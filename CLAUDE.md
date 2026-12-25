@@ -62,8 +62,8 @@ game design, the architecture decisions, and the roadmap.
   menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the
   burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
-  `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, as the game's own have no place yet.
-  `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons, for a picture or `-bench` (docs/bog.md).
+  `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, as only one of the game's own, The Bubbling Bog, has a place yet.
+  `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).
   `-meadow cmd/emberkeep/testdata/meadow` makes the land with the Mossy Meadowlands and a dressed home; add `-bog` with the same folder for the bog beside them (docs/meadow.md).
   `-crags cmd/emberkeep/testdata/crags` makes the land with the Goblin Crags; add `-meadow` with the same folder for the meadow beside them (docs/crags.md).
   Add `-workshop` to start in the player's workshop (with `-demo` to save two demo blueprints, a tower and a tower with a wall, and show the Game Guide at the workshop with their pictures; add `-menu toolbar` for no menu, to see the workshop's toolbar, `-menu box` for it with a box chosen and the top layers hidden, `-menu ghost` for the ghost of the tower-and-wall blueprint being placed, `-menu myblocks` to paint four own blocks, build with them and show the bar's first My Blocks page, `-menu myblockspage` for the Guide's My Blocks page with them, or `-menu painter` for the block painter open on one).

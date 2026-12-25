@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"hash/fnv"
 	"math"
 	"math/rand/v2"
@@ -11,6 +12,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zoneplan"
@@ -188,6 +190,8 @@ func (s *Server) encounterSites(zone string) []encounter.Site {
 	switch zone {
 	case bog.ZoneID:
 		return bogSites(s.land)
+	case meadow.ZoneID:
+		return meadowSites(s.land)
 	case crags.ZoneID:
 		return cragsSites(s.land)
 	}
@@ -198,6 +202,15 @@ func (s *Server) encounterSites(zone string) []encounter.Site {
 // Bog: none for a land with no bog.
 func bogSites(l worldgen.Land) []encounter.Site {
 	if plan := l.Bog(); plan != nil {
+		return planSites(plan.Sites)
+	}
+	return nil
+}
+
+// meadowSites gives those of the Mossy Meadowlands (#570): none for a land
+// with no meadow.
+func meadowSites(l worldgen.Land) []encounter.Site {
+	if plan := l.Meadow(); plan != nil {
 		return planSites(plan.Sites)
 	}
 	return nil
@@ -223,7 +236,7 @@ func planSites(plan []zoneplan.Site) (out []encounter.Site) {
 // creatureKind gives the game's number of a creature id: false for one the
 // game has no health or attack for.
 func (s *Server) creatureKind(id string) (int, bool) {
-	kind, ok := kindNumbers[id]
+	kind, ok := openLandKind(id)
 	if s.testKinds != nil {
 		kind, ok = s.testKinds[id]
 	}
@@ -275,6 +288,7 @@ func (s *Server) pocketTick() {
 	dt := s.now - b.ticked
 	b.ticked = s.now
 	kw := b.ward
+	var waiting []waker
 	for _, pk := range b.pockets {
 		tune := pk.zone.tune
 		near := math.Inf(1)
@@ -289,7 +303,7 @@ func (s *Server) pocketTick() {
 		case near <= tune.WakeReach:
 			pk.left = 0
 			if !pk.awake && !pk.cleared && clear && s.now >= pk.again {
-				s.pocketWake(pk)
+				waiting = append(waiting, waker{pk, near})
 			}
 		case !pk.awake:
 		case pk.left == 0:
@@ -298,6 +312,7 @@ func (s *Server) pocketTick() {
 			s.pocketSleep(pk)
 		}
 	}
+	s.pocketsWake(waiting)
 	if kw.run == nil {
 		return
 	}
@@ -329,6 +344,32 @@ func (s *Server) pocketTick() {
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
 			s.pocketFight(pk)
+		}
+	}
+}
+
+// waker is a site that is to wake, and how far the nearest keeper is from it.
+type waker struct {
+	pocket *pocket
+	near   float64
+}
+
+// pocketsWake wakes the sites that are to wake, the nearest to a keeper
+// first. One that there is no room for keeps the room there is, so that
+// those behind it do not take it again and again: those of its zone wait
+// with it when its zone is full, and all of them when the land is.
+func (s *Server) pocketsWake(waiting []waker) {
+	slices.SortStableFunc(waiting, func(a, b waker) int { return cmp.Compare(a.near, b.near) })
+	held := map[*packZone]bool{}
+	for _, w := range waiting {
+		if held[w.pocket.zone] {
+			continue
+		}
+		switch s.pocketWake(w.pocket) {
+		case zoneFull:
+			held[w.pocket.zone] = true
+		case landFull:
+			return
 		}
 	}
 }
@@ -429,18 +470,28 @@ func (s *Server) pocketSleep(pk *pocket) {
 	}
 }
 
+// What there is no room for a site's creatures in.
+type full int
+
+const (
+	notFull  full = iota
+	zoneFull      // its zone has most_awake out
+	landFull      // all the zones together have encounter.MaxAwake out
+)
+
 // pocketWake brings a site's creatures out, all of them or, with too many
-// awake in its zone, none.
-func (s *Server) pocketWake(pk *pocket) {
+// awake in its zone or in all of them, none. It says which had no room.
+func (s *Server) pocketWake(pk *pocket) full {
 	b := s.packs
 	cached := pk.slots != nil
 	if !cached && !s.pocketFill(pk) {
 		pk.again = s.now + pocketAgain
-		return
+		return notFull
 	}
 	r := b.ward.run
-	left := pk.zone.tune.MostAwake
+	left, all := pk.zone.tune.MostAwake, encounter.MaxAwake
 	if r != nil {
+		all -= len(r.foes)
 		for _, t := range r.foes {
 			if t.den().pocket.zone == pk.zone {
 				left--
@@ -450,10 +501,14 @@ func (s *Server) pocketWake(pk *pocket) {
 	for _, sl := range pk.slots {
 		if !sl.den.beaten {
 			left--
+			all--
 		}
 	}
-	if left < 0 {
-		return
+	switch {
+	case left < 0:
+		return zoneFull
+	case all < 0:
+		return landFull
 	}
 	// A neighbour may have moved onto a place while this site slept
 	// or waited for room under the cap. Keep the pack together.
@@ -467,7 +522,7 @@ func (s *Server) pocketWake(pk *pocket) {
 			at, ok := s.pocketPlace(pk, rng, girth)
 			if !ok {
 				pk.again = s.now + pocketAgain
-				return
+				return notFull
 			}
 			sl.at = at
 		}
@@ -495,6 +550,7 @@ func (s *Server) pocketWake(pk *pocket) {
 		r.foes = append(r.foes, t)
 		s.tellOf(r, t.said())
 	}
+	return notFull
 }
 
 // most gives a creature's whole health, so many times its own.

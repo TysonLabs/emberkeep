@@ -7,7 +7,6 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/crags"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zoneplan"
 )
@@ -34,14 +33,15 @@ var (
 // previewCrags takes the -crags flag: the land of a picture or a measurement
 // is made with the crags.
 func previewCrags(dir string, picture bool, join string, players int) error {
-	hexes, set, err := previewZone(dir, picture, join, crags.ZoneID, crags.MaxHexes, func(hexes []hexgrid.Hex, h hexgrid.Hex) bool {
-		return worldgen.New(0, players).WithCrags(hexes...).Kind(h) == worldgen.Crags
-	})
+	hexes, err := previewZone(dir, picture, join, crags.ZoneID)
+	if err == nil {
+		land := worldgen.Fresh(0, players)
+		err = worldgen.CheckCrags(players, append(land.BogHexes(), land.MeadowHexes()...), hexes)
+	}
 	if err != nil {
 		return err
 	}
 	worldgen.PreviewCrags(hexes)
-	pictureZones = set
 	return nil
 }
 

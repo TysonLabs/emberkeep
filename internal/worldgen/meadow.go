@@ -8,12 +8,13 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/world"
-	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // The Mossy Meadowlands (#570, docs/meadow.md) is the land of the zone
 // "mossy_meadowlands". Package meadow lays it out; here it becomes blocks.
-// While the zone has no hexagons nothing in this file makes any land.
+// A world keeps the hexagons its meadow was made on (WithMeadow,
+// MeadowHexes), or none: in a land with no meadow nothing in this file makes
+// any land.
 
 // meadowHexes is the meadow's hexagons, held so that a Land can still be
 // compared.
@@ -23,35 +24,36 @@ type meadowHexes struct {
 }
 
 // WithMeadow gives the land with its meadow on the listed hexagons, at most
-// meadow.MaxHexes, in place of the zone's own. All that is made of the
-// meadow reads its hexagons from the Land, so a world can come to carry its
-// own (docs/meadow.md "Before the zone gets its hexagons").
+// meadow.MaxHexes, in place of any it has. CheckMeadow says whether they are
+// right for one.
 func (l Land) WithMeadow(hexes ...hexgrid.Hex) Land {
 	l.meadow = meadowHexes{}
 	l.meadow.n = copy(l.meadow.at[:], hexes)
 	return l
 }
 
+// MeadowHexes gives the hexagons the land's meadow was made on, for
+// WithMeadow: nil in a land with no meadow.
+func (l Land) MeadowHexes() []hexgrid.Hex {
+	return append([]hexgrid.Hex(nil), l.meadow.at[:l.meadow.n]...)
+}
+
+// CheckMeadow says what is wrong with hexagons for the meadow of a land for
+// a number of players that has its bog on the hexagons bogs, as checkZone
+// does.
+func CheckMeadow(players int, bogs, hexes []hexgrid.Hex) error {
+	return checkZone("meadow", meadow.MaxHexes, players, bogs, hexes)
+}
+
 var previewMeadow []hexgrid.Hex
 
-// PreviewMeadow has every Land made after it by New hold a meadow on the
+// PreviewMeadow has every Land made after it by Fresh hold a meadow on the
 // listed hexagons. Only a picture or a measurement of the meadow calls it
 // (-meadow), before any world is made: such a world is never saved.
 func PreviewMeadow(hexes []hexgrid.Hex) { previewMeadow = hexes }
 
-// zoneMeadow is the meadow of the zones built into the game.
-func zoneMeadow() (m meadowHexes) {
-	hexes := previewMeadow
-	if hexes == nil {
-		for _, z := range zones.Built().All() {
-			if z.ID == meadow.ZoneID {
-				hexes = z.Hexes
-			}
-		}
-	}
-	m.n = copy(m.at[:], hexes)
-	return m
-}
+// zoneMeadow is where the zones built into the game have the meadow.
+func zoneMeadow() []hexgrid.Hex { return zoneAt(meadow.ZoneID, previewMeadow) }
 
 // inMeadow reports whether a hexagon is the meadow's. The Heart, a player's
 // hexagon and the bog's are never.
@@ -81,6 +83,7 @@ func (l Land) zoneLand() []hexgrid.Hex {
 type meadowKey struct {
 	seed uint32
 	at   meadowHexes
+	bog  bogHexes
 }
 
 var meadowPlans sync.Map // meadowKey to *meadow.Plan
@@ -92,14 +95,14 @@ func (l Land) Meadow() *meadow.Plan {
 	if len(l.meadowLand()) == 0 {
 		return nil
 	}
-	k := meadowKey{l.Seed, l.meadow}
+	k := meadowKey{l.Seed, l.meadow, l.bog}
 	if p, ok := meadowPlans.Load(k); ok {
 		return p.(*meadow.Plan)
 	}
 	hexes := slices.Clone(l.meadow.at[:l.meadow.n])
 	// No trail leads to the bog beside it, which is for higher levels.
 	open := func(h hexgrid.Hex) bool {
-		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers
+		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers && !slices.Contains(l.bog.at[:l.bog.n], h)
 	}
 	p, _ := meadowPlans.LoadOrStore(k, meadow.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

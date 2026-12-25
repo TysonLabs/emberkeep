@@ -371,7 +371,7 @@ func New(c Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	land, fresh := worldgen.New(c.Seed, c.Capacity), generate
+	land, fresh := worldgen.Fresh(c.Seed, c.Capacity), generate
 	if c.Generate != nil {
 		fresh = c.Generate
 	}
@@ -478,7 +478,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	s.reopenLeverRoom(p.pos, physics.HalfWidth)
 	p.name, p.here, s.dirty = name, true, true
 	stored := s.world.StoredChunks()
-	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, At: p.pos, Chunks: len(stored)})
+	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, Zones: s.land.Zones(), At: p.pos, Chunks: len(stored)})
 	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}

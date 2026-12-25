@@ -32,6 +32,13 @@ const (
 	houndNear = 5.0 // a Cinderhound circles its target no nearer than this
 	houndFar  = 7.0 // and no farther than this
 	closeIn   = 2.5 // a creature that walks to its target stops this near it
+	burstNear = 0.1 // one whose burst comes next walks this far inside its range (#570)
+
+	// How a hit-and-run creature looks for its way off (slither, #570), in
+	// blocks: a step, how far ahead it looks, and the least it must gain.
+	slitherStep = 0.25
+	slitherLook = 1.5
+	slitherGain = 0.1
 )
 
 // manner is how a kind of creature moves and attacks.
@@ -55,12 +62,25 @@ type manner struct {
 	// recovery until the creature may start another. The wait before the
 	// creature's next attack is the same after it as after attack.
 	special *creature.Attack
+	// flee is how far from its target it slithers while its attack waits, in
+	// blocks (#570): the Meadow Snake's hit and run. 0 stays near.
+	flee float64
+	// rooted stands where it grew: it turns, and nothing moves it (#570).
+	rooted bool
 }
 
 var manners = map[int]manner{
 	proto.Sproutling:  {attack: creature.SeedlingHop, speed: 4},
 	proto.Cinderhound: {attack: creature.EmberLunge, speed: 5, circle: true},
 	proto.Brambleback: {attack: creature.BrambleRoll, speed: 3},
+	// The Mossy Meadowlands' (#570).
+	proto.MeadowSproutling:  {attack: creature.HopLunge, special: creature.PollenPop, speed: 3.5},
+	proto.AcornSlinger:      {attack: creature.AcornLob, special: creature.AcornScatter, speed: 2.5, stand: 4.5},
+	proto.MeadowBrambleback: {attack: creature.HornCharge, special: creature.ThornShake, speed: 3},
+	proto.MossyRuinGolem:    {attack: creature.StoneSweep, special: creature.RuinStomp, speed: 2, stand: 3, big: true},
+	proto.MeadowSnake:       {attack: creature.CoilStrike, speed: 5, flee: 6},
+	proto.GlasswingMoth:     {attack: creature.PrismSwoop, special: creature.DazzlingDust, speed: 3, stand: 3.5},
+	proto.VineLash:          {attack: creature.VineWhip, special: creature.SpinLash, rooted: true},
 	// The Spring dungeons' (#325). A dungeon's file gives their speed,
 	// reach, harm and wait; these are the moves.
 	proto.MireNewt:        {attack: creature.MudLob, speed: 3, stand: 6},
@@ -291,7 +311,7 @@ func (s *Server) thinkRun(r *run) {
 func (s *Server) follow(t *thing) {
 	b := t.brain
 	a := b.attack
-	if !b.rooted {
+	if !t.rooted() {
 		f := a.Forward(s.now-b.start, b.toArea)
 		s.moveTo(t, [3]float64{b.from[0] + b.way[0]*f, b.from[1], b.from[2] + b.way[1]*f}, t.yaw)
 	}
@@ -399,6 +419,8 @@ func (s *Server) roam(t *thing) {
 	speed := s.pace(t)
 	step := speed * dt
 	switch {
+	case m.flee > 0 && s.now < b.ready:
+		wx, wz, step = s.slither(t, p, wx, wz, min(step, m.flee-d))
 	case m.circle && s.now < b.ready && d < houndNear:
 		wx, wz = -wx, -wz
 		step = min(step, houndNear-d)
@@ -407,10 +429,45 @@ func (s *Server) roam(t *thing) {
 	case m.circle && s.now < b.ready:
 		step = min(step, d-houndFar)
 	default:
-		step = min(step, max(0, d-max(closeIn, m.stand)))
+		stop := max(closeIn, m.stand)
+		if a := m.special; a != nil && a.Around && b.attacked && b.ready >= b.specialAt {
+			stop = min(stop, a.Range-burstNear) // its burst comes next, and is round it (#570)
+		}
+		step = min(step, max(0, d-stop))
 	}
 	step = max(step, 0) // a creature that stays still still makes room
 	s.stride(t, wx, wz, step, speed*dt)
+}
+
+// slither gives the way a hit-and-run creature goes while its attack waits,
+// and how far of a step (#570): the way that takes it farthest from its
+// target, of those its ground lets it go. At a wall or the end of its leash
+// that is along it. In a corner, or as far away as it goes, it stays and
+// faces its target (fx, fz), until it may strike again.
+func (s *Server) slither(t *thing, p *player, fx, fz, step float64) (wx, wz, most float64) {
+	if !(step > 0) {
+		return fx, fz, 0
+	}
+	d, best := flat(p.pos, t.pos), slitherGain
+	side := float64(1 - 2*int(t.id%2)) // of two ways as good, each creature takes its own
+	to := func(wx, wz, far float64) [3]float64 {
+		return s.barred(t, s.keep(t, [3]float64{t.pos[0] + wx*far, t.pos[1], t.pos[2] + wz*far}))
+	}
+	for i := range 12 {
+		// Straight away first, then 30 degrees to each side, and so on.
+		sin, cos := math.Sincos(side * float64((i+1)/2*(1-i%2*2)) * math.Pi / 6)
+		x, z := -fx*cos+fz*sin, -fz*cos-fx*sin
+		if flat(to(x, z, slitherStep), t.pos) < slitherStep/2 {
+			continue // something is in the way at once
+		}
+		if gain := flat(to(x, z, slitherLook), p.pos) - d; gain > best+1e-6 {
+			wx, wz, best = x, z, gain
+		}
+	}
+	if wx == 0 && wz == 0 {
+		return fx, fz, 0
+	}
+	return wx, wz, step
 }
 
 // stride walks a creature a step the way of (wx, wz), making room for the
@@ -496,7 +553,13 @@ func (s *Server) keep(t *thing, to [3]float64) [3]float64 {
 		return r.delve.lay.Rooms[r.delve.room].Keep(to, t.girth+roomGap)
 	}
 	if r := t.run; r != nil && r.kw != nil {
-		return s.wardKeep(t, to) // a ward of the Keep (#443)
+		at := s.wardKeep(t, to) // a ward of the Keep (#443)
+		// A pocket allows a two-block drop but only a one-block climb.
+		// Keep a fleeing snake on ground it can climb back from.
+		if t.den() != nil && manners[t.kind].flee > 0 && s.now < t.brain.ready && at[1] < t.pos[1]-1 {
+			return t.pos
+		}
+		return at
 	}
 	if r := t.run; r != nil && r.quest != nil {
 		return s.questKeep(t, to) // #462

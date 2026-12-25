@@ -50,6 +50,12 @@ var creatureFolders = map[int]string{
 	// The Bubbling Bog's (#567).
 	proto.BarfBlob: "barf_blob", proto.BogGoblinMage: "bog_goblin_mage",
 	proto.SwampBear: "swamp_bear", proto.BarfHound: "barf_hound",
+
+	// The Mossy Meadowlands' (#570).
+	proto.MeadowSproutling: "sproutling", proto.AcornSlinger: "acorn_slinger",
+	proto.MeadowBrambleback: "brambleback", proto.MossyRuinGolem: "mossy_ruin_golem",
+	proto.MeadowSnake: "meadow_snake", proto.GlasswingMoth: "glasswing_moth", proto.VineLash: "vine_lash",
+
 	// The Goblin Crags' (#575).
 	proto.GoblinScavenger: "goblin_scavenger", proto.GoblinSapper: "goblin_sapper", proto.GoblinShaman: "goblin_shaman",
 	proto.CragTroll: "crag_troll", proto.CrystalTrollBoss: "crystal_troll_boss",

@@ -41,7 +41,7 @@ func turnOf(s rig.Stance, bone int, axis rig.Axis) float64 {
 
 // Each built-in clip file reads back as the bytes the playground would
 // write for it, so a save changes only what was changed. The Bubbling Bog's
-// (#567) are Design's files, kept byte for byte: they say the same as the
+// (#567) and the Mossy Meadowlands' (#570) are Design's files, kept byte for byte: they say the same as the
 // playground would write, with their fields in another order, and -update
 // leaves them alone.
 func TestTheClipFilesAreWrittenAsTheyAre(t *testing.T) {
@@ -54,7 +54,9 @@ func TestTheClipFilesAreWrittenAsTheyAre(t *testing.T) {
 			}
 			got := k.WriteClip(c)
 			designs := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound",
-				"goblin_scavenger", "goblin_sapper", "goblin_shaman", "crag_troll", "crystal_troll_boss"}, k.Folder)
+				"acorn_slinger", "duck_family", "glasswing_moth", "meadow_snake", "mossy_ruin_golem", "vine_lash",
+				"goblin_scavenger", "goblin_sapper", "goblin_shaman", "crag_troll", "crystal_troll_boss"}, k.Folder) ||
+				slices.Contains([]string{"sproutling", "brambleback"}, k.Folder) && (name == "attack" || name == "special")
 			if *update && !designs {
 				if err := os.WriteFile(file, got, 0o644); err != nil {
 					t.Fatal(err)
@@ -151,14 +153,15 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 	if bolt := c.Marks[len(c.Marks)-1]; bolt.At != StaffBolt.WindUp {
 		t.Errorf("the bolt leaves the staff at %v, and the hit is at %v", bolt.At, StaffBolt.WindUp)
 	}
-	// The goblins of the Crags hit late too (#575). Every other attack's clip
-	// hits as its wind-up ends, as before.
+	// So do three of the Mossy Meadowlands' (#570) and the goblins of the
+	// Crags (#575). Every other attack's clip hits as its wind-up ends, as
+	// before.
 	for a, hit := range map[*Attack]float64{ScrapSlash: 0.72, BombLob: 0.82, CrystalBolt: 0.76} {
 		if a.WindUp != hit {
 			t.Errorf("%s hits at %v, not %v", a.Name, a.WindUp, hit)
 		}
 	}
-	late := []*Attack{StaffBolt, ScrapSlash, BombLob, CrystalBolt}
+	late := []*Attack{StaffBolt, AcornLob, PrismSwoop, VineWhip, ScrapSlash, BombLob, CrystalBolt}
 	for _, ac := range attackClips {
 		if c := named(ac.folder).Clips[ac.clip]; !slices.Contains(late, ac.attack) && (c.Hit != c.WindUp || ac.attack.WindUp != c.WindUp) {
 			t.Errorf("%s hits at %v, its clip winds up for %v", ac.attack.Name, ac.attack.WindUp, c.WindUp)
@@ -282,6 +285,7 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 		// circle, and the rest stand where they are.
 		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8,
 			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6,
+			"Acorn Slinger": 0.18, "Mossy Ruin Golem": 0.38, "Meadow Snake": 1.1, "Glasswing Moth": 0.75, "Vine Lash": 0.08,
 			"Goblin Scavenger": 0.45, "Goblin Sapper": 0.15, "Goblin Shaman": 0.25, "Crag Troll": 0.35, "Crystal Troll Boss": 0.35}[k.Name]
 		if f := a.Forward(a.WindUp, 5+a.Short); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)

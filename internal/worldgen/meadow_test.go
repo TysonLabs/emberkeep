@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // previewMeadowAt is the preview's meadow and bogNextDoor the bog's three
@@ -320,5 +321,58 @@ func TestMeadowIsMade(t *testing.T) {
 	}
 	if len(l.Bog().Hexes) != bog.MaxHexes {
 		t.Error("the bog beside it is not whole")
+	}
+}
+
+// TestMeadowNoTrailToBog holds that no trail leads to a bog beside the
+// meadow, also where the bog lies on a hexagon a player could have.
+func TestMeadowNoTrailToBog(t *testing.T) {
+	t.Parallel()
+	h := hexgrid.Place(2)
+	l := New(1, 1).WithMeadow(hexgrid.Place(3))
+	for _, land := range []Land{l, l.WithBog(h)} {
+		found := slices.ContainsFunc(land.Meadow().Walks, func(w meadow.Walk) bool {
+			return land.Grid().At(w.AX, w.AZ) == h
+		})
+		if found == land.inBog(h) {
+			t.Errorf("a trail to %v: %v, the bog there: %v", h, found, land.inBog(h))
+		}
+	}
+}
+
+// A land's zones are what WithZones makes the same land from: the bog, the
+// meadow, both or neither. It takes away what the land had, and says no to a
+// meadow no land can have.
+func TestZonesOfTheMeadow(t *testing.T) {
+	t.Parallel()
+	plain := New(testSeed, 1)
+	for _, l := range []Land{plain, plain.WithBog(bogNextDoor...), plain.WithMeadow(previewMeadowAt...), plain.WithBog(bogNextDoor...).WithMeadow(previewMeadowAt...)} {
+		if got, err := meadowLands[1].WithZones(l.Zones()); err != nil || got.bog != l.bog || got.meadow != l.meadow {
+			t.Errorf("%v: %+v, %v", l.Zones(), got, err)
+		}
+	}
+	if plain.Meadow() != nil || plain.Zones() != nil || Fresh(testSeed, 1).Meadow() != nil {
+		t.Error("the game has a meadow already")
+	}
+	at := func(h ...[2]int) zonefile.Placing { return zonefile.Placing{ID: meadow.ZoneID, Hexes: h} }
+	bogs := zonefile.Placing{ID: bog.ZoneID, Hexes: [][2]int{{3, 1}}}
+	for what, all := range map[string][]zonefile.Placing{
+		"none":              {at()},
+		"twice":             {at([2]int{1, 3}), at([2]int{2, 2})},
+		"one twice":         {at([2]int{1, 3}, [2]int{1, 3})},
+		"the Heart's":       {at([2]int{0, 1})},
+		"on the bog":        {bogs, at([2]int{3, 1})},
+		"on the bog, first": {at([2]int{3, 1}), bogs},
+		"apart":             {at([2]int{1, 3}, [2]int{4, -1})},
+		"four":              {at([2]int{1, 3}, [2]int{2, 2}, [2]int{3, 1}, [2]int{4, 0})},
+		"where no land is":  {at([2]int{20, 0})},
+		"another zone":      {{ID: "sunlit_glassgardens", Hexes: [][2]int{{1, 3}}}},
+	} {
+		if l, err := plain.WithZones(all); err == nil || l != plain {
+			t.Errorf("%s: accepted", what)
+		}
+	}
+	if _, err := plain.WithZones([]zonefile.Placing{at([2]int{2, 2}), bogs}); err != nil {
+		t.Errorf("a meadow beside the bog: %v", err)
 	}
 }

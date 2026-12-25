@@ -453,7 +453,7 @@ func (s *Server) questCounts(r *run, t *thing) {
 				continue
 			}
 			same := slices.ContainsFunc(v.s.Defeat.Foes, func(f quest.Foe) bool {
-				return f.Name == "" && kindNumbers[f.Kind] == t.kind
+				return f.Name == "" && (kindNumbers[f.Kind] == t.kind || openLandKinds[f.Kind] == t.kind)
 			})
 			if !same {
 				continue

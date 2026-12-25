@@ -28,7 +28,7 @@ func TestTheShippedZones(t *testing.T) {
 	var got []string
 	for _, z := range Built().All() {
 		got = append(got, z.Name+" "+z.Band()+" "+z.Dungeon)
-		if z.Placed() || z.Season != "spring" || z.Icon == "" || z.Tint.A != 255 {
+		if z.Placed() != (z.ID == "bubbling_bog") || z.Season != "spring" || z.Icon == "" || z.Tint.A != 255 {
 			t.Errorf("%+v", z)
 		}
 	}
@@ -140,6 +140,28 @@ func TestMistakesAreRefused(t *testing.T) {
 		}
 		if s == nil || len(s.All()) > 0 {
 			t.Errorf("%s: the set is %v, want an empty one", name, s)
+		}
+	}
+}
+
+// A world says where its own bog is: With puts one zone there, and leaves the
+// others and the set it came from as they were.
+func TestAZoneOnOtherHexagons(t *testing.T) {
+	at, was := []hexgrid.Hex{{Q: 4, R: -1}}, Built().All()
+	for _, hexes := range [][]hexgrid.Hex{at, nil} {
+		for i, z := range Built().With("bubbling_bog", hexes).All() {
+			want := was[i].Hexes
+			if z.ID == "bubbling_bog" {
+				want = hexes
+			}
+			if !slices.Equal(z.Hexes, want) {
+				t.Errorf("%s is on %v, want %v", z.ID, z.Hexes, want)
+			}
+		}
+	}
+	for i, z := range Built().All() {
+		if !slices.Equal(z.Hexes, was[i].Hexes) {
+			t.Errorf("the game's %s moved to %v", z.ID, z.Hexes)
 		}
 	}
 }

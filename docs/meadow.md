@@ -6,10 +6,13 @@ is sunny and gentle, the first wild place beside home. This page is about the la
 and how it is drawn, and about how a player's home is to look different beside it.
 Creatures, encounters and effects have their own pages.
 
-**The game has no meadow yet.** The zone's list of hexagons in
+**No world of the game has a meadow yet.** The zone's list of hexagons in
 `data/world/zones.json` is empty. While it is, the generator makes the same land as
 before, block for block (`TestLandAsBeforeTheBog`, `TestNoMeadowYet`). The meadow is
-made only for a picture or a measurement, with `-meadow`.
+made only for a picture or a measurement, with `-meadow`. All its parts are joined:
+once a new world has the hexagons, its sites fill with creatures
+([Encounter pockets](architecture.md#encounter-pockets-567-570)) and a Duck Family
+swims on each stream.
 
 Tyson decided on 25 December 2026 where it will lie: **`[0, 1]`, `[-1, 1]` and
 `[-1, 2]`**. Those are the Heart's land today, so it waits for #549 Phase 2, which
@@ -21,9 +24,10 @@ shrinks the Heart to `[0, 0]`. See [below](#before-the-zone-gets-its-hexagons).
 
 `-meadow DIR` makes the land with the meadow on the hexagons `mossy_meadowlands` has
 in `world/zones.json` in that folder. `cmd/emberkeep/testdata/meadow` has two made-up
-ones, `[1, 3]` and `[2, 2]`, beside player 1's hexagon. The same file has the Bubbling
-Bog on `[3, 1]`, `[4, 0]` and `[4, -1]`: add
-`-bog cmd/emberkeep/testdata/meadow` for both, with a border between them. The flag
+ones, `[1, 3]` and `[2, 2]`, beside player 1's hexagon. The game's own
+Bubbling Bog is on `[3, 1]`, `[4, 0]` and `[4, -1]`, so the picture has both, with a
+border between them. The same file has the bog there too, for
+`-bog cmd/emberkeep/testdata/meadow` if the game's bog moves. The flag
 works only with `-screenshot` or `-bench`, and not with `-join`: such a world is made
 in memory and never saved. The hexagons must form one group along shared sides, and
 none may be the Heart's, a player's or the bog's.
@@ -48,8 +52,8 @@ the other [signs of life](life.md).
 ## How it is laid out
 
 `internal/meadow` lays it out (`meadow.New` gives a `Plan`) on one to three hexagons,
-from the seed and the hexagons alone, so it is the same for every player and stays the
-same when one joins. It knows nothing of where in the world they are.
+from the seed, the meadow hexagons and the sides open to trails. The bog closes
+any side it shares with the meadow. The plan stays the same when a player joins.
 `internal/worldgen/meadow.go` makes it of blocks. What it shares with the bog is in
 `internal/zoneplan`.
 
@@ -79,7 +83,8 @@ same when one joins. It knows nothing of where in the world they are.
   this land.
 - **The edge.** Over the last 34 blocks the meadow's height and surface pass into those
   of the land beside it, all inside its own hexagons: no block of a neighbour changes
-  (`TestMeadowLeavesItsNeighbours`).
+  (`TestMeadowLeavesItsNeighbours`). Only the leaves of a tree at the edge of the land
+  may reach into the empty fog behind it, as beside the bog.
 - **Whose it is.** A meadow hexagon has the kind `worldgen.Meadow`: anyone may walk
   there, and nobody may build or dig. The Heart, a plot and the bog come before it.
 
@@ -119,7 +124,7 @@ the other.
 ## What it costs
 
 `-bench -bench-still`, 1280x720, high detail, 25 December 2026, on a Mac that other work
-kept very busy, so take small differences as noise. Each view was run at least twice.
+kept very busy. Each view was run at least twice.
 
 | View | Mean frame, main | Mean frame, this change |
 |---|---|---|
@@ -129,6 +134,9 @@ kept very busy, so take small differences as noise. Each view was run at least t
 | The meadow, the first view above | | 4.2 and 4.3 ms |
 | The conservatory, away from the Keep (`-x 1133 -z 1284 -face 1151,1302`) | | 4.2 and 4.3 ms |
 | The conservatory, with the Keep behind it (`-x 1176 -z 1326 -face 1151,1302`) | | 15.9 to 16.4 ms |
+
+The lawn at home was slower with this change in all four pairs of runs, by 0.1 to 0.9 ms
+(0.4 on average): the tended grass has a small cost there.
 
 The last one is slow because of the Keep: 5.4 million faces are in view, against 1.2
 million from the other side of the same dome. It costs the same with Detail off.
@@ -143,10 +151,12 @@ Giving the zone its hexagons is a change of its own. It needs:
    Keep's land and all that stands on it.
 2. **A new protocol version**, as the chunks then hold blocks an older game does not
    know ([server.md](server.md#update-it)).
-3. **A decision for saved worlds.** A saved world keeps the land it was made with. Either
-   the meadow is for new worlds only, and the world keeps its zones' hexagons, or that
-   land is made anew. The hexagons are a value in `worldgen.Land` (`WithMeadow`), set in
-   one place, `worldgen.New`: a world can come to carry its own there.
+
+**Saved worlds are ready for it.** A world says itself which zones it has and where, in
+its save and to each game that joins, as it does for the bog
+([Which worlds have it](bog.md#which-worlds-have-it)). `worldgen.Fresh` gives the meadow
+to a world made after the zone has its hexagons. A world from before keeps its land and
+has none.
 
 ## Numbers to tune
 

@@ -12,13 +12,11 @@ import (
 )
 
 func noPreview(t *testing.T) {
-	old := pictureZones
 	t.Cleanup(func() {
 		worldgen.PreviewBog(nil)
 		worldgen.PreviewMeadow(nil)
 		worldgen.PreviewCrags(nil)
 		worldgen.PreviewHomes(false)
-		pictureZones = old
 	})
 }
 
@@ -40,7 +38,7 @@ func TestMeadowPreviewIsForPictures(t *testing.T) {
 		if err := previewMeadow(c.dir, c.picture, c.join, 1); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.name, err)
 		}
-		if got := worldgen.New(1, 1).Meadow() != nil; got != c.ok {
+		if got := worldgen.Fresh(1, 1).Meadow() != nil; got != c.ok {
 			t.Errorf("%s: a new land has a meadow: %v", c.name, got)
 		}
 	}
@@ -56,7 +54,7 @@ func TestMeadowPreviewBesideTheBog(t *testing.T) {
 	if err := previewMeadow("testdata/meadow", true, "", 1); err != nil {
 		t.Fatal(err)
 	}
-	l := worldgen.New(1, 1)
+	l := worldgen.Fresh(1, 1)
 	for h, want := range map[hexgrid.Hex]worldgen.Kind{{Q: 1, R: 3}: worldgen.Meadow, {Q: 2, R: 2}: worldgen.Meadow, {Q: 3, R: 1}: worldgen.Bog, {Q: 4, R: 0}: worldgen.Bog, {Q: 4, R: -1}: worldgen.Bog} {
 		if got := l.Kind(h); got != want {
 			t.Errorf("%v is %v, want %v", h, got, want)

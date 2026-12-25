@@ -1,19 +1,24 @@
 package worldgen
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // The Bubbling Bog (#567, docs/bog.md) is the land of the zone
-// "bubbling_bog". Package bog lays it out; here it becomes blocks. While
-// the zone has no hexagons nothing in this file makes any land.
+// "bubbling_bog". Package bog lays it out; here it becomes blocks. A world
+// keeps the hexagons its bog was made on (WithBog, BogHexes), or none: in a
+// land with no bog nothing in this file makes any land.
 
 // bogHexes is the bog's hexagons, held so that a Land can still be compared.
 type bogHexes struct {
@@ -22,32 +27,126 @@ type bogHexes struct {
 }
 
 // WithBog gives the land with its bog on the listed hexagons, at most
-// bog.MaxHexes, in place of the zone's own. It is for tests and pictures.
+// bog.MaxHexes, in place of any it has. CheckBog says whether they are right
+// for one.
 func (l Land) WithBog(hexes ...hexgrid.Hex) Land {
 	l.bog = bogHexes{}
 	l.bog.n = copy(l.bog.at[:], hexes)
 	return l
 }
 
+// BogHexes gives the hexagons the land's bog was made on, for WithBog: nil
+// in a land with no bog.
+func (l Land) BogHexes() []hexgrid.Hex {
+	return append([]hexgrid.Hex(nil), l.bog.at[:l.bog.n]...)
+}
+
+// CheckBog says what is wrong with hexagons for the bog of a land for a
+// number of players, as checkZone does.
+func CheckBog(players int, hexes []hexgrid.Hex) error {
+	return checkZone("bog", bog.MaxHexes, players, nil, hexes)
+}
+
+// checkZone says what is wrong with hexagons for a zone's land in a land for
+// a number of players: there are too many, one is there twice, is the
+// Heart's, a player's or another zone's (taken), or is where no land can be,
+// or they are not one group along shared sides. No hexagons are right: a
+// land without that zone.
+func checkZone(zone string, most, players int, taken, hexes []hexgrid.Hex) error {
+	if len(hexes) > most {
+		return fmt.Errorf("the %s has %d hexagons, more than %d", zone, len(hexes), most)
+	}
+	now, full := New(0, players), New(0, MaxPlayers)
+	for i, h := range hexes {
+		// With at most three hexagons, any group in parts leaves at least
+		// one hexagon without a neighbour.
+		beside := func(o hexgrid.Hex) bool { n := h.Neighbours(); return slices.Contains(n[:], o) }
+		switch {
+		case slices.Contains(hexes[:i], h):
+			return fmt.Errorf("the %s has hexagon %v twice", zone, h)
+		case now.placed(h):
+			return fmt.Errorf("the %s's hexagon %v belongs to the Heart or a player", zone, h)
+		case slices.Contains(taken, h):
+			return fmt.Errorf("the %s's hexagon %v is another zone's", zone, h)
+		case full.Kind(h) == Beyond:
+			return fmt.Errorf("the %s's hexagon %v is where no land is", zone, h)
+		case len(hexes) > 1 && !slices.ContainsFunc(hexes, beside):
+			return fmt.Errorf("the %s's hexagons must share sides in one connected group", zone)
+		}
+	}
+	return nil
+}
+
+// Zones gives the zones whose land this land has, and where, for WithZones:
+// nil without any. A saved world and a server's Welcome have it.
+func (l Land) Zones() (all []zonefile.Placing) {
+	for _, z := range []struct {
+		id    string
+		hexes []hexgrid.Hex
+	}{{bog.ZoneID, l.BogHexes()}, {meadow.ZoneID, l.MeadowHexes()}, {crags.ZoneID, l.CragsHexes()}} {
+		if len(z.hexes) == 0 {
+			continue
+		}
+		p := zonefile.Placing{ID: z.id}
+		for _, h := range z.hexes {
+			p.Hexes = append(p.Hexes, [2]int{h.Q, h.R})
+		}
+		all = append(all, p)
+	}
+	return all
+}
+
+// WithZones gives the land with those zones' land and no other. It says no to
+// what it cannot make: a zone that has no land in this game, one that is
+// there twice, or hexagons that are not right for it (CheckBog, CheckMeadow,
+// CheckCrags).
+func (l Land) WithZones(all []zonefile.Placing) (Land, error) {
+	at := map[string][]hexgrid.Hex{}
+	for _, p := range all {
+		switch {
+		case p.ID != bog.ZoneID && p.ID != meadow.ZoneID && p.ID != crags.ZoneID:
+			return l, fmt.Errorf("this game has no land for a zone %q", p.ID)
+		case len(p.Hexes) == 0 || at[p.ID] != nil:
+			return l, fmt.Errorf("the zone %q has no hexagons, or is there twice", p.ID)
+		}
+		for _, h := range p.Hexes {
+			at[p.ID] = append(at[p.ID], hexgrid.Hex{Q: h[0], R: h[1]})
+		}
+	}
+	bogs, meadows, cragged := at[bog.ZoneID], at[meadow.ZoneID], at[crags.ZoneID]
+	if err := CheckBog(l.Players, bogs); err != nil {
+		return l, err
+	}
+	if err := CheckMeadow(l.Players, bogs, meadows); err != nil {
+		return l, err
+	}
+	if err := CheckCrags(l.Players, slices.Concat(bogs, meadows), cragged); err != nil {
+		return l, err
+	}
+	return l.WithBog(bogs...).WithMeadow(meadows...).WithCrags(cragged...), nil
+}
+
 var previewBog []hexgrid.Hex
 
-// PreviewBog has every Land made after it by New hold a bog on the listed
+// PreviewBog has every Land made after it by Fresh hold a bog on the listed
 // hexagons. Only a picture or a measurement of the bog calls it (-bog),
 // before any world is made: such a world is never saved.
 func PreviewBog(hexes []hexgrid.Hex) { previewBog = hexes }
 
-// zoneBog is the bog of the zones built into the game.
-func zoneBog() (b bogHexes) {
-	hexes := previewBog
-	if hexes == nil {
-		for _, z := range zones.Built().All() {
-			if z.ID == bog.ZoneID {
-				hexes = z.Hexes
-			}
+// zoneBog is where the zones built into the game have the bog.
+func zoneBog() []hexgrid.Hex { return zoneAt(bog.ZoneID, previewBog) }
+
+// zoneAt is where a preview has a zone, or else the zones built into the game.
+func zoneAt(id string, preview []hexgrid.Hex) []hexgrid.Hex {
+	if preview != nil {
+		return preview
+	}
+	for _, z := range zones.Built().All() {
+		if z.ID == id {
+			return z.Hexes
 		}
 	}
-	b.n = copy(b.at[:], hexes)
-	return b
+	return nil
 }
 
 // inBog reports whether a hexagon is the bog's. The Heart and a player's

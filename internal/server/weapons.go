@@ -651,7 +651,7 @@ func (s *Server) tickSpots() {
 func (s *Server) slowAt(t *thing) float64 {
 	share := 1.0
 	if s.now < t.pinUntil {
-		if b := t.brain; b != nil && (b.rooted || b.boss != nil) {
+		if b := t.brain; b != nil && (t.rooted() || b.boss != nil) {
 			share = combat.PinBoss
 		} else {
 			return 0
@@ -672,7 +672,7 @@ func (s *Server) slowAt(t *thing) float64 {
 // knock pushes a creature a skill hit away from the player, on the sand
 // and apart from the others: a skill's knock_blocks.
 func (s *Server) knock(p *player, t *thing, blocks float64) {
-	if t.brain == nil || t.brain.rooted {
+	if t.brain == nil || t.rooted() {
 		return // the dummy, a seedling and the end boss stand
 	}
 	dx, dz := t.pos[0]-p.pos[0], t.pos[2]-p.pos[2]

@@ -178,7 +178,7 @@ func TestANewServer(t *testing.T) {
 	}
 	// The land for every place is there from the start.
 	s := newServer(t, 3)
-	if s.Land().Players != 3 || s.Land().Seed != 7 || !s.World().Same(worldgen.New(7, 3).Generate()) || !s.Changed() {
+	if s.Land().Players != 3 || s.Land().Seed != 7 || !s.World().Same(worldgen.Fresh(7, 3).Generate()) || !s.Changed() {
 		t.Error("a new server does not hold the land for each of its places")
 	}
 }

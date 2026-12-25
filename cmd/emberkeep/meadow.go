@@ -5,7 +5,6 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zoneplan"
@@ -29,15 +28,15 @@ const (
 // previewMeadow takes the -meadow flag: the land of a picture or a
 // measurement is made with a meadow, and with the players' hexagons dressed.
 func previewMeadow(dir string, picture bool, join string, players int) error {
-	hexes, set, err := previewZone(dir, picture, join, meadow.ZoneID, meadow.MaxHexes, func(hexes []hexgrid.Hex, h hexgrid.Hex) bool {
-		return worldgen.New(0, players).WithMeadow(hexes...).Kind(h) == worldgen.Meadow
-	})
+	hexes, err := previewZone(dir, picture, join, meadow.ZoneID)
+	if err == nil {
+		err = worldgen.CheckMeadow(players, worldgen.Fresh(0, players).BogHexes(), hexes)
+	}
 	if err != nil {
 		return err
 	}
 	worldgen.PreviewMeadow(hexes)
 	worldgen.PreviewHomes(true)
-	pictureZones = set
 	return nil
 }
 

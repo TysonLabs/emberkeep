@@ -176,7 +176,7 @@ func main() {
 	cragsFlag := flag.String("crags", "", "with -screenshot or -bench, and no -join: make the land with the Goblin Crags on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/crags; never in play, and never in a world that is kept (#575, docs/crags.md)")
 	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
-	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
+	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish), ducks (with -screenshot: a Duck Family crossing the view) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
 	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")
@@ -1974,7 +1974,7 @@ func (p loadProgress) changeLook(a arrival, pressed bool) bool {
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Type) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
-	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
+	if joinAddr == "" && !startAtWelcome && !worldgen.Fresh(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
 		return closed // known before any land is made
 	}
 	readPiecesEarly() // while the land is made or comes
@@ -2044,7 +2044,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	defer link.Close()
 	me = welcome.You
-	land := worldgen.New(welcome.Seed, welcome.Players)
+	land, err := worldgen.New(welcome.Seed, welcome.Players).WithZones(welcome.Zones)
+	if err != nil {
+		return outside{fmt.Errorf("the server's welcome makes no sense: %w", err)}
+	}
 	if startAtWelcome {
 		x, z = welcome.At[0], welcome.At[2]
 	}
@@ -2556,6 +2559,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...)  // quest_march.go
 		sc.beasts = append(sc.beasts, g.wearers(float64(rl.GetFrameTime()))...) // quest_newts.go
+		sc.beasts = append(sc.beasts, sc.ducks.update(g, loading.done())...)    // ducks.go
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))

@@ -10,7 +10,10 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
@@ -33,11 +36,14 @@ func readPictureZones(dir string) error {
 	return nil
 }
 
-func mapZones() *zones.Set {
+// mapZones gives the zones of a land: the game's, with the bog,
+// the meadow and the crags where this world has them, or nowhere in a world made before
+// there was one.
+func mapZones(l worldgen.Land) *zones.Set {
 	if pictureZones != nil {
 		return pictureZones
 	}
-	return zones.Built()
+	return zones.Built().With(bog.ZoneID, l.BogHexes()).With(meadow.ZoneID, l.MeadowHexes()).With(crags.ZoneID, l.CragsHexes())
 }
 
 // mapEdge gives the two ends of the side between a hexagon and a neighbour,
@@ -103,7 +109,7 @@ func overlaps(a, b ui.Rect) bool {
 // keeper's own land, the zones, the Keep, and whose each other plot is.
 func (g *game) landLabels(level mapLevel) (out []landLabel) {
 	grid := g.land.Grid()
-	for _, z := range mapZones().All() {
+	for _, z := range mapZones(g.land).All() {
 		if !z.Placed() {
 			continue
 		}
@@ -199,7 +205,7 @@ func (s *scene) drawMapLand(g *game, level mapLevel, at func(x, z float64) rl.Ve
 		p, q := mapEdge(grid, a, b)
 		rl.DrawLineEx(at(p[0], p[1]), at(q[0], q[1]), wide*sc, c)
 	}
-	set := mapZones()
+	set := mapZones(g.land)
 	for _, z := range set.All() {
 		tint := z.Tint
 		tint.A = 0x48

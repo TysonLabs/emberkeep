@@ -31,7 +31,7 @@ func TestCragsPreviewIsForPictures(t *testing.T) {
 		if err := previewCrags(c.dir, c.picture, c.join, c.players); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.name, err)
 		}
-		if got := worldgen.New(1, 1).Crags() != nil; got != c.ok {
+		if got := worldgen.Fresh(1, 1).Crags() != nil; got != c.ok {
 			t.Errorf("%s: a new land has the crags: %v", c.name, got)
 		}
 	}
@@ -39,8 +39,8 @@ func TestCragsPreviewIsForPictures(t *testing.T) {
 	if err := previewMeadow("testdata/crags", true, "", 1); err != nil {
 		t.Fatal(err)
 	}
-	l := worldgen.New(1, 1)
-	for h, want := range map[hexgrid.Hex]worldgen.Kind{{Q: 4, R: -2}: worldgen.Crags, {Q: 4, R: -3}: worldgen.Crags, {Q: 5, R: -3}: worldgen.Crags, {Q: 4, R: -1}: worldgen.Meadow} {
+	l := worldgen.Fresh(1, 1)
+	for h, want := range map[hexgrid.Hex]worldgen.Kind{{Q: 4, R: -2}: worldgen.Crags, {Q: 4, R: -3}: worldgen.Crags, {Q: 5, R: -3}: worldgen.Crags, {Q: 5, R: -2}: worldgen.Meadow, {Q: 4, R: -1}: worldgen.Bog} {
 		if got := l.Kind(h); got != want {
 			t.Errorf("%v is %v, want %v", h, got, want)
 		}
@@ -49,7 +49,7 @@ func TestCragsPreviewIsForPictures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, hexes := range []string{"[-2, 1], [-2, 0], [-3, 1]", "[4, -2], [1, 3]", "[4, -1]"} {
+	for _, hexes := range []string{"[-2, 1], [-2, 0], [-3, 1]", "[4, -2], [1, 3]", "[4, -1]", "[5, -2]"} {
 		dir := t.TempDir()
 		if err := os.Mkdir(dir+"/world", 0755); err != nil {
 			t.Fatal(err)

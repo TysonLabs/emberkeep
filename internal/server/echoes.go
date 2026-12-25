@@ -199,5 +199,10 @@ func echoCreature(t *thing) string {
 			return id
 		}
 	}
+	for id, n := range openLandKinds {
+		if n == t.kind {
+			return id
+		}
+	}
 	return ""
 }

@@ -1,20 +1,150 @@
 {
   "$schema_version": 1,
   "name": "Brambleback",
-  "note": "a slow, armoured roller with a bramble shell, on four stubby legs",
+  "note": "chunky mossy-shelled meadow bruiser with leafy bramble spines and blunt horns, on four sturdy legs",
   "voxels_per_block": 16,
   "vary_shades": true,
-  "smooth": ["#f0e6c4"],
-  "size": {"long": 2.4, "tall": 1.7, "wide": 1.9, "stand": 0.8125},
-  "stars": {"forward": 0.2, "up": 2.2},
-  "bones": [
-    {"name": "root", "turns": {"pitch": "spin", "roll": "spin", "yaw": [-30, 30]}},
-    {"name": "body", "parent": "root", "part": "body.vox", "joint": [15, 15, 11], "turns": {"pitch": [-20, 20], "yaw": [-20, 20]}},
-    {"name": "head", "parent": "body", "at": [13, -3, 0], "part": "head.vox", "joint": [4, 9, 4], "turns": {"pitch": [-60, 40], "yaw": [-40, 40]}},
-    {"name": "fore_r", "parent": "body", "at": [7, -7, 9], "part": "leg.vox", "joint": [3, 3, 7], "turns": {"pitch": [-100, 100], "roll": [-60, 60]}},
-    {"name": "fore_l", "mirror_of": "fore_r"},
-    {"name": "hind_r", "parent": "body", "at": [-8, -7, 9], "part": "leg.vox", "joint": [3, 3, 7], "turns": {"pitch": [-100, 100], "roll": [-60, 60]}},
-    {"name": "hind_l", "mirror_of": "hind_r"}
+  "smooth": [
+    "#ffffff",
+    "#f4eedc"
   ],
-  "gait": {"trot": 3, "stride": 0.8, "legs": []}
+  "size": {
+    "long": 2.6,
+    "tall": 2.3,
+    "wide": 1.7,
+    "stand": 0.8125
+  },
+  "stars": {
+    "forward": 0.2,
+    "up": 2.7
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": "spin",
+        "roll": "spin",
+        "yaw": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        12,
+        14,
+        8
+      ],
+      "turns": {
+        "pitch": [
+          -20,
+          20
+        ],
+        "yaw": [
+          -20,
+          20
+        ],
+        "roll": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        12,
+        -1,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        6,
+        11,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "fore_r",
+      "parent": "body",
+      "at": [
+        7,
+        -4,
+        9
+      ],
+      "part": "fore_r.vox",
+      "joint": [
+        2,
+        2,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -100,
+          100
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "fore_l",
+      "mirror_of": "fore_r"
+    },
+    {
+      "name": "hind_r",
+      "parent": "body",
+      "at": [
+        -8,
+        -4,
+        9
+      ],
+      "part": "hind_r.vox",
+      "joint": [
+        2,
+        2,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -100,
+          100
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "hind_l",
+      "mirror_of": "hind_r"
+    }
+  ],
+  "gait": {
+    "trot": 3,
+    "stride": 0.8,
+    "legs": []
+  }
 }

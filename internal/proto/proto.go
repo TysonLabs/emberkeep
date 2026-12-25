@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // Version is the version of these messages. A client and a server must
@@ -105,10 +106,14 @@ import (
 // Version 32 (#505) aims shots in all three dimensions: Target on Strike, the
 // place under the reticle, and Rise on Moved.
 //
+// Version 33 (#567) has the Bubbling Bog: its blocks (world.Peat to
+// world.LilyPad) in chunks and its creatures on the land, which an older game
+// does not know; and Zones on Welcome, which says where this world has it.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 32
+const Version = 33
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -538,10 +543,14 @@ type Event interface{ event() }
 // Welcome is the first event a client gets. It says which player the
 // client is, what the land is, and where the player stands.
 type Welcome struct {
-	You     int        // the player's number, from 1: it owns the hexagon of that number
-	Seed    uint32     // the seed of the land
-	Players int        // how many hexagons of land there are: one for each player the server has room for
-	At      [3]float64 // where the player's feet are
+	You     int    // the player's number, from 1: it owns the hexagon of that number
+	Seed    uint32 // the seed of the land
+	Players int    // how many hexagons of land there are: one for each player the server has room for
+	// Zones is the zones whose land this world was made with, and where
+	// (protocol 33): none in a world from before there were any. A game goes
+	// by it, and never by its own zones file, which is for worlds made now.
+	Zones []zonefile.Placing
+	At    [3]float64 // where the player's feet are
 	// Chunks is how many Chunk events follow at once: the whole world as
 	// it is now. A game has the world when it has taken that many.
 	Chunks int
@@ -797,7 +806,16 @@ const (
 	BogGoblinMage = 13 // a goblin with a crooked staff: Staff Bolt and Bubbling Hex
 	SwampBear     = 14 // the Mossback Swamp Bear: Heavy Claw Swipe and Bog Slam
 	BarfHound     = 15 // the Three-Headed Barf Hound: Triple-Bite and Slime-Lob
-	// 16 to 22 are kept for the Mossy Meadowlands' (#570).
+	// The Mossy Meadowlands' (#570). Its Sproutling and Brambleback have
+	// the bodies of kinds 2 and 4, and attacks of their own: 2 and 4 stay
+	// as they are in sparring, dungeons, wards and quests.
+	MeadowSproutling  = 16 // Headbutt Hop-Lunge and Pollen Pop
+	AcornSlinger      = 17 // a squirrel with a slingshot: Acorn Lob and Triple-Acorn Scatter
+	MeadowBrambleback = 18 // Horn Charge and Thorn-Shake
+	MossyRuinGolem    = 19 // the stone circle's guardian: Heavy Stone-Fist Sweep and Ruin Ground-Stomp
+	MeadowSnake       = 20 // it strikes and slithers away: Coil Strike
+	GlasswingMoth     = 21 // a floating stained-glass moth: Prism Swoop and Dazzling Dust
+	VineLash          = 22 // a rooted garden vine: Vine Whip and Blossom Spin-Lash
 	// The Goblin Crags' (#575).
 	GoblinScavenger  = 23 // a goblin with a scrap cleaver: Scrap Slash and Spin Leap
 	GoblinSapper     = 24 // a goblin with a keg of bombs: Bomb Lob and Big Bomb
@@ -958,7 +976,20 @@ const (
 	BogHex      = 20 // the Bog Goblin Mage's Bubbling Hex: a circle
 	BogSlam     = 21 // the Swamp Bear's Bog Slam: a circle
 	SlimeLob    = 22 // the Barf Hound's Slime-Lob: a circle
-	// 23 to 35 are kept for the Mossy Meadowlands' (#570).
+	// The Mossy Meadowlands' (#570): each creature's attack and special.
+	HopLunge     = 23 // the meadow Sproutling leaps onto a circle
+	PollenPop    = 24 // its Pollen Pop: a circle round it
+	AcornLob     = 25 // the Acorn Slinger's shot down a strip
+	AcornScatter = 26 // its Triple-Acorn Scatter: a circle round it
+	HornCharge   = 27 // the meadow Brambleback charges down a strip
+	ThornShake   = 28 // its Thorn-Shake: a circle round it
+	StoneSweep   = 29 // the Mossy Ruin Golem's fist: a strip
+	RuinStomp    = 30 // its Ruin Ground-Stomp: a circle round it
+	CoilStrike   = 31 // the Meadow Snake springs down a strip
+	PrismSwoop   = 32 // the Glasswing Moth's dart down a strip
+	DazzlingDust = 33 // its Dazzling Dust: a circle round it
+	VineWhip     = 34 // the Vine Lash's whip down a strip
+	SpinLash     = 35 // its Blossom Spin-Lash: a circle round it
 	// The Goblin Crags' (#575): each creature's attack, then its special.
 	ScrapSlash  = 36 // the Goblin Scavenger's two slashes down a strip
 	SpinLeap    = 37 // the Goblin Scavenger leaps, spinning, onto a circle

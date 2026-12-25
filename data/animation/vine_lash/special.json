@@ -1,0 +1,293 @@
+{
+  "$schema_version": 1,
+  "action": "special",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 950,
+    "strike_ms": 550,
+    "recover_ms": 650
+  },
+  "hit_ms": 1220,
+  "hit": {
+    "shape": "circle",
+    "radius": 2.5
+  },
+  "events": [
+    {
+      "ms": 760,
+      "cue": "flare",
+      "bone": "vine_l"
+    },
+    {
+      "ms": 760,
+      "cue": "flare",
+      "bone": "vine_r"
+    },
+    {
+      "ms": 950,
+      "cue": "flare",
+      "bone": "vine_l"
+    },
+    {
+      "ms": 950,
+      "cue": "flare",
+      "bone": "vine_r"
+    },
+    {
+      "ms": 1220,
+      "vfx": "petal_whirl",
+      "bone": "body"
+    }
+  ],
+  "keys": [
+    {
+      "ms": 0,
+      "name": "ready, the circle appears around it",
+      "ease": "out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": 0,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 0,
+        "vine_r.roll": 0,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 0,
+        "vine_l.roll": 0
+      }
+    },
+    {
+      "ms": 220,
+      "name": "tell: crouches down, tendrils tuck in",
+      "ease": "in-out",
+      "joints": {
+        "root.up": -0.04,
+        "root.forward": 0,
+        "root.squash": 0.92,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": 4,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 10,
+        "vine_r.roll": -20,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 10,
+        "vine_l.roll": -20
+      }
+    },
+    {
+      "ms": 520,
+      "name": "rising: stalk stretches tall, tendrils lift out wide",
+      "ease": "out",
+      "joints": {
+        "root.up": 0.04,
+        "root.forward": 0,
+        "root.squash": 1.06,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": -4,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": -6,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 20,
+        "vine_r.roll": 30,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -20,
+        "vine_l.roll": 30
+      }
+    },
+    {
+      "ms": 760,
+      "name": "rears tall, both tendrils raised high and glowing (flare cues on vine_l and vine_r)",
+      "ease": "in-out",
+      "joints": {
+        "root.up": 0.08,
+        "root.forward": 0,
+        "root.squash": 1.12,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": -8,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": -12,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 30,
+        "vine_r.roll": 70,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -30,
+        "vine_l.roll": 70
+      }
+    },
+    {
+      "ms": 950,
+      "name": "held tall, trembling, glow peaks so players can step out of the circle",
+      "ease": "in",
+      "joints": {
+        "root.up": 0.08,
+        "root.forward": 0,
+        "root.squash": 1.13,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": -8,
+        "upper.yaw": 0,
+        "upper.roll": 3,
+        "head.pitch": -12,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 34,
+        "vine_r.roll": 75,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -34,
+        "vine_l.roll": 75
+      }
+    },
+    {
+      "ms": 1080,
+      "name": "spin start: whole plant whirls, tendrils flung out level",
+      "ease": "linear",
+      "joints": {
+        "root.up": 0.02,
+        "root.forward": 0,
+        "root.squash": 1.02,
+        "body.pitch": 0,
+        "body.yaw": 120,
+        "body.roll": 0,
+        "upper.pitch": -2,
+        "upper.yaw": 30,
+        "upper.roll": 0,
+        "head.pitch": -4,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 40,
+        "vine_r.roll": 10,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -40,
+        "vine_l.roll": 10
+      }
+    },
+    {
+      "ms": 1220,
+      "name": "Blossom Spin-Lash: full turn, both tendrils sweep the garden all around, petals whirl out",
+      "ease": "linear",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 0.98,
+        "body.pitch": 0,
+        "body.yaw": 300,
+        "body.roll": 0,
+        "upper.pitch": 0,
+        "upper.yaw": 40,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 6,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 45,
+        "vine_r.roll": -5,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -45,
+        "vine_l.roll": -5
+      }
+    },
+    {
+      "ms": 1400,
+      "name": "spin finishes the full circle, tendrils trail",
+      "ease": "out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 0.97,
+        "body.pitch": 0,
+        "body.yaw": 420,
+        "body.roll": 0,
+        "upper.pitch": 0,
+        "upper.yaw": 10,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": -4,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 20,
+        "vine_r.roll": -12,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -20,
+        "vine_l.roll": -12
+      }
+    },
+    {
+      "ms": 1750,
+      "name": "recover: unwinds, tendrils droop and settle",
+      "ease": "in-out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 360,
+        "body.roll": 0,
+        "upper.pitch": 0,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 5,
+        "vine_r.roll": -4,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -5,
+        "vine_l.roll": -4
+      }
+    },
+    {
+      "ms": 2150,
+      "name": "ready",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 360,
+        "body.roll": 0,
+        "upper.pitch": 0,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 0,
+        "vine_r.roll": 0,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 0,
+        "vine_l.roll": 0
+      }
+    }
+  ]
+}

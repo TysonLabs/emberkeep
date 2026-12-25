@@ -16,7 +16,11 @@ import (
 
 // steady says whether a creature stands whatever is done to it. The dummy
 // is steady: it has no mind and no legs.
-func (t *thing) steady() bool { return t.brain == nil || t.brain.rooted || t.brain.boss != nil }
+func (t *thing) steady() bool { return t.brain == nil || t.rooted() || t.brain.boss != nil }
+
+// rooted says whether a creature never leaves its place: the end boss, and
+// a kind that grows there (manner.rooted).
+func (t *thing) rooted() bool { return t.brain != nil && (t.brain.rooted || manners[t.kind].rooted) }
 
 // shift puts a creature somewhere it may stand, with the attack it may be
 // in the middle of: its ground stays, and its body goes on from the new

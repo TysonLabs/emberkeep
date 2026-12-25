@@ -146,7 +146,6 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`}, {
   "note"`, `}, null, {
   "note"`, "zones[2] is null"},
-		{`"most_awake": 60`, `"most_awake": 61`, "ask for 121 together"},
 		{`"stream": [`, `"strem": [`, "strem"},
 		{`"sites": 2`, `"sites": 0`, "first_pockets: sites 0"},
 		{`"leash": 12,`, ``, "leash"},
@@ -184,6 +183,20 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		if f != nil || len(errs) == 0 || !strings.HasPrefix(errs[0].Error(), "x.json: ") || !strings.Contains(errs[0].Error(), c[2]) {
 			t.Errorf("%s as %s: %v, want %q", c[0], c[1], errs, c[2])
 		}
+	}
+}
+
+// Each zone may ask for as many awake as the server lets out in all: it is
+// the server that holds them to it together.
+func TestTheZonesMayAskForMoreThanAllTogether(t *testing.T) {
+	good, err := fs.ReadFile(data.World, Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := strings.ReplaceAll(string(good), `"most_awake": 60`, `"most_awake": 120`)
+	all, errs := Read("x.json", []byte(b))
+	if len(errs) > 0 || len(all) < 2 || all[0].MostAwake != MaxAwake || all[1].MostAwake != MaxAwake {
+		t.Errorf("%d zones, %v", len(all), errs)
 	}
 }
 

@@ -187,6 +187,9 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 	if s.land.Seed != m.Seed || s.land.Players != m.Hexes || len(s.players) != len(m.Players) {
 		t.Fatalf("seed %d, %d hexagons, %d players; saved %d, %d, %d", s.land.Seed, s.land.Players, len(s.players), m.Seed, m.Hexes, len(m.Players))
 	}
+	if got := s.land.Zones(); !reflect.DeepEqual(got, m.Zones) || form < 22 && got != nil {
+		t.Errorf("the zones with land are %v, not %v", got, m.Zones)
+	}
 	for _, c := range m.Cells {
 		if got := s.world.At(c[0], c[1], c[2]); got != world.BlockID(c[3]) {
 			t.Errorf("the block at %v is %v, not %v", c[:3], got, c[3])

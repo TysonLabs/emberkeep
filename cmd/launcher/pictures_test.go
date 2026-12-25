@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -9,6 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/worldmap"
@@ -46,12 +48,12 @@ func TestWorldPicture(t *testing.T) {
 	// A save: its picture is drawn and kept.
 	writeSave(t, home, 4242)
 	f := lookPicture(ask, quietLog)
-	key := pictureKey(worldgen.New(4242, 1))
+	key := pictureKey(worldgen.Fresh(4242, 1))
 	kept := picturePath(dir, "w1", key)
 	if f.kind != picPicture || f.key != key || f.img == nil {
 		t.Fatalf("a world with a save: %+v", f)
 	}
-	if !bytes.Equal(f.img.Pix, worldmap.Draw(worldgen.New(4242, 1)).Pix) {
+	if !bytes.Equal(f.img.Pix, worldmap.Draw(worldgen.Fresh(4242, 1)).Pix) {
 		t.Error("the picture is not the land's")
 	}
 	if _, err := os.Stat(kept); err != nil {
@@ -78,7 +80,7 @@ func TestWorldPicture(t *testing.T) {
 	// A new seed: a new picture, and the old one is removed.
 	writeSave(t, home, 77)
 	g := lookPicture(picAsk{dir: dir, id: "w1", home: home, was: f.save, key: key}, quietLog)
-	if g.kind != picPicture || g.key != pictureKey(worldgen.New(77, 1)) {
+	if g.kind != picPicture || g.key != pictureKey(worldgen.Fresh(77, 1)) {
 		t.Fatalf("a new seed: %+v", g)
 	}
 	if _, err := os.Stat(kept); !os.IsNotExist(err) {
@@ -115,7 +117,7 @@ func TestBadKeptPicture(t *testing.T) {
 	dir := t.TempDir()
 	home := worldHome(dir, firstWorld)
 	writeSave(t, home, 9)
-	land := worldgen.New(9, 1)
+	land := worldgen.Fresh(9, 1)
 	kept := picturePath(dir, firstWorld, pictureKey(land))
 	os.MkdirAll(filepath.Dir(kept), 0o755)
 	want := worldmap.Draw(land).Pix
@@ -160,5 +162,17 @@ func TestForgetPictures(t *testing.T) {
 		if left[i] != want[i] {
 			t.Fatalf("left %v, want %v", left, want)
 		}
+	}
+}
+
+// A world's picture goes by where its bog is, too; one with no bog keeps the
+// key it had before there were bogs, so its kept picture is not drawn again.
+func TestAPictureKeyTellsTheBog(t *testing.T) {
+	old := worldgen.New(9, 1)
+	if got, want := pictureKey(old), fmt.Sprintf("9-1-v%d", worldmap.Version); got != want {
+		t.Errorf("a world with no bog has the key %q, want %q", got, want)
+	}
+	if a, b := pictureKey(worldgen.Fresh(9, 1)), pictureKey(old.WithBog(hexgrid.Hex{Q: 4, R: -1})); a == b || a == pictureKey(old) {
+		t.Errorf("the keys are %q and %q", a, b)
 	}
 }

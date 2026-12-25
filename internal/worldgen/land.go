@@ -107,9 +107,20 @@ type Land struct {
 }
 
 // New returns the land for a seed and a number of players. The number is
-// brought into the range from 0 to MaxPlayers.
+// brought into the range from 0 to MaxPlayers. The land has no bog and
+// no meadow: a world that is there already says where its zones are
+// (WithZones), in its save and in the server's Welcome, and one made now is
+// Fresh.
 func New(seed uint32, players int) Land {
-	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog(), meadow: zoneMeadow(), crags: zoneCrags(), homes: previewHomes}
+	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), homes: previewHomes}
+}
+
+// Fresh returns the land of a world that is made now: as New, with the bog,
+// the meadow and the crags where the game's zones have them today. Only what
+// makes a new world calls it. For a world that is there already it would
+// name land a zone that is not.
+func Fresh(seed uint32, players int) Land {
+	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...).WithCrags(zoneCrags()...)
 }
 
 // Grid returns the layout of the hexagons. The heart is in the middle of the
