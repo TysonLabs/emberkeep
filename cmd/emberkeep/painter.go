@@ -48,11 +48,11 @@ type painter struct {
 	tool   paintTool
 	colour byte
 	name   ui.Field
-	// initialName is the name the slot opened with. copied is true when
+	// initial is the block the slot opened with. copied is true when
 	// Make a copy put a block in an empty slot: even before another edit,
 	// closing would lose that unsaved copy.
-	initialName string
-	copied      bool
+	initial myblock.Block
+	copied  bool
 	studioPointer
 	// asking is the question a button asks before it does what it says:
 	// "leave" for Cancel with changes, "down" for 32 to 16, "forget".
@@ -61,7 +61,10 @@ type painter struct {
 
 // changed says whether closing the painter would lose work.
 func (p *painter) changed() bool {
-	return p.copied || p.canvas.CanUndo() || p.name.Text != p.initialName
+	// Undo can run out before the painting returns to its starting state.
+	b, c := p.initial, p.canvas
+	return p.copied || p.name.Text != b.Name || c.Size != b.Size || c.Same != b.Same ||
+		c.Finish != b.Finish || !bytes.Equal(c.Pixels, b.Pixels)
 }
 
 // partsEnabled says whether the painter's buttons and fields may use this
@@ -101,7 +104,7 @@ func (g *game) openPainter(slot int) {
 	if _, have := g.mine(slot); have != nil {
 		b = *have
 	}
-	p := &painter{slot: slot, canvas: myblock.NewCanvas(b), colour: myblock.Red, initialName: b.Name}
+	p := &painter{slot: slot, canvas: myblock.NewCanvas(b), colour: myblock.Red, initial: b}
 	p.stage.table = turntable.New()
 	p.name = ui.Field{Label: "Name", Text: b.Name, Max: proto.MaxName}
 	g.guide.painting = p
@@ -138,6 +141,9 @@ func (g *game) shelvePainter() {
 // leavePainter is Cancel and Esc: with changes, it asks first.
 func (g *game) leavePainter() {
 	p := g.guide.painting
+	if p.held {
+		return // Esc waits for the stroke to finish, just like Cancel.
+	}
 	if p.changed() && p.asking != "leave" {
 		p.asking = "leave"
 		return
@@ -164,6 +170,7 @@ func (g *game) savePainter() {
 // copyToNew copies the chosen block to the first empty slot and opens
 // the painter on the copy: "Start from" an own block.
 func (g *game) copyToNew(from int) {
+	g.myPage.asking = false
 	_, b := g.mine(from)
 	if b == nil {
 		return
@@ -180,6 +187,12 @@ func (g *game) copyToNew(from int) {
 			return
 		}
 	}
+}
+
+func (g *game) putMyBlockOnBar(item proto.BarSlot, name string) {
+	g.myPage.asking = false
+	i := g.offerToBar(item)
+	g.say(fmt.Sprintf("Put %s on your bar: slot %d", name, i+1))
 }
 
 // drawMyBlocks draws the Guide's My Blocks page below its words: the
@@ -239,8 +252,7 @@ func (s *scene) drawMyBlocks(g *game, x, y, wide float32) {
 		put = "On your bar"
 	}
 	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, put, ui.Quiet, chosen != nil && g.onBar(item) < 0) {
-		i := g.offerToBar(item)
-		g.say(fmt.Sprintf("Put %s on your bar: slot %d", chosen.Name, i+1))
+		g.putMyBlockOnBar(item, chosen.Name)
 	}
 	by += ui.ButtonHeight + barGap
 	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, "Make a copy", ui.Quiet, chosen != nil) {

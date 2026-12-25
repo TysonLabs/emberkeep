@@ -2307,9 +2307,12 @@ and `travel.go`.
     mouse works, or asks "Click 16 × 16 again. Some detail will go away."
   - **A stroke** goes over every side it crosses, with no gap, stops where
     the pointer is off the block and goes on when it comes back: one step
-    of undo. A press that begins off the block does nothing. A line and a
+    of undo through the release pixel. Brush and Eraser stop at the stage
+    edge even when zoom hides part of the block. A press that begins off
+    the block does nothing. A line and a
     rectangle stay on the side they began on and show before they are let
-    go. The view stands still during a stroke.
+    go. The view stands still during a stroke. Esc and Cancel are disabled
+    until release. Another action clears a pending confirmation.
   - **Under the stage**, 50 tall, a picture over a Small word: Spin left
     and Spin right (an eighth of a turn), Flip (the block turned over, to
     paint its bottom), Front, Side, Top, and Reset (three quarters from

@@ -159,6 +159,7 @@ func (g *game) enters(e proto.Entered) bool {
 	if g.rpg.open == rpgMap {
 		g.closeRPG() // it was of the old world: a friend started a dungeon
 	}
+	g.myPage.asking = false
 	g.shelvePainter() // the menu goes with the old world
 	// Everything known of the old world is over.
 	*g.valley = world.World{}

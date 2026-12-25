@@ -239,6 +239,9 @@ func (s *scene) drawPainter(g *game, p ui.Rect) {
 	f := studioLayout(p)
 	s.drawStage(g, f.stage)
 	hint := pt.stageHint()
+	// Dark behind the words: the pedestal is pale, seen from above.
+	wide := k.Measure(hint, ui.Small, ui.Strong)
+	k.SmallBox(ui.Rect{X: f.stage.X + 6, Y: f.stage.Y + 5, W: wide + 12, H: 22}, ui.Slate.Well, clear, 0)
 	k.Label(f.stage.X+12, f.stage.Y+10, hint, ui.Small, ui.Strong, ui.Text)
 	s.drawRail(pt, f, parts)
 	for b, r := range f.views {

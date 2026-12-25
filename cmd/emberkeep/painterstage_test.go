@@ -500,3 +500,119 @@ func TestTheStudioFitsEveryWindow(t *testing.T) {
 		}
 	}
 }
+
+func TestStrokeIncludesReleaseFrame(t *testing.T) {
+	for _, tool := range []paintTool{brushPencil, brushLine, brushRect} {
+		_, pt, h := painting(t)
+		pt.tool = tool
+		h.press(turntable.South, .1, .3)
+		h.spot(turntable.South, .9, .7)
+		h.release()
+		if pt.canvas.At(14, 11) != myblock.Red {
+			t.Errorf("%s missed the release pixel", paintToolNames[tool])
+		}
+		pt.canvas.Undo()
+		if pt.canvas.CanUndo() || count(pt.canvas.Pixels, myblock.Red) != 0 {
+			t.Error("one undo did not clear the stroke")
+		}
+	}
+}
+
+func TestZoomedStrokeStopsAtStageBorder(t *testing.T) {
+	_, pt, h := painting(t)
+	pt.useView(viewTop)
+	pt.stage.table.Step(0, true)
+	pt.stage.table.Zoom(100)
+	h.press(turntable.Up, .51, .51)
+	h.in.y = h.r.Y - 60
+	h.frame()
+	n := count(pt.canvas.Pixels, myblock.Red)
+	h.in.x += 100
+	h.frame()
+	if count(pt.canvas.Pixels, myblock.Red) != n || pt.canvas.At(8, 1) == myblock.Red {
+		t.Error("painted hidden pixels above the stage")
+	}
+	h.spot(turntable.Up, .7, .5)
+	h.frame()
+	h.release()
+	if pt.canvas.At(11, 8) != myblock.Red {
+		t.Error("stroke did not resume")
+	}
+}
+
+func TestKeptPaintingAfterUndoHistoryFills(t *testing.T) {
+	g, pt, _ := painting(t)
+	for i := 0; i < 65; i++ {
+		at := [2]int{i % 16, i / 16}
+		pt.canvas.Line(at, at, myblock.Red)
+	}
+	for pt.canvas.CanUndo() {
+		pt.canvas.Undo()
+	}
+	if pt.canvas.At(0, 0) != myblock.Red {
+		t.Fatal("expected first edit beyond undo history")
+	}
+	g.closeMenu()
+	g.openPainter(0)
+	if g.guide.painting.canvas.At(0, 0) != myblock.Red {
+		t.Error("lost the edit beyond undo history")
+	}
+}
+
+func TestPainterQuestionDuringStroke(t *testing.T) {
+	g, pt, h := painting(t)
+	h.press(turntable.South, .2, .2)
+	g.escape()
+	h.spot(turntable.South, .8, .8)
+	h.frame()
+	h.release()
+	g.escape()
+	if g.guide.painting != pt || pt.asking != "leave" {
+		t.Error("Esc discarded the continued stroke")
+	}
+}
+
+func TestForgetQuestionAfterWorldChange(t *testing.T) {
+	g := fighter()
+	g.at.menu, g.myPage.asking = true, true
+	if !g.enters(proto.Entered{World: proto.Dungeon}) || g.myPage.asking {
+		t.Error("Forget still armed in the new world")
+	}
+}
+
+func TestForgetQuestionWhenCopyHasNoRoom(t *testing.T) {
+	g, pt, _ := painting(t)
+	pt.name.Text = "Kept"
+	g.closeMenu()
+	for i := 1; i < 100; i++ {
+		g.learnMyBlock(proto.MyBlock{Who: me, Slot: i, Block: myblock.Blank(myblock.Small)})
+	}
+	g.myPage.chosen, g.myPage.asking = 1, true
+	g.copyToNew(1)
+	if g.myPage.asking || g.guide.painting != nil || g.myPage.kept[0] != pt {
+		t.Error("failed copy left Forget armed or replaced work")
+	}
+}
+
+func TestForgetQuestionAfterPutOnBar(t *testing.T) {
+	g := &game{}
+	g.link = linkFunc(func(proto.Request) {})
+	g.myPage.asking = true
+	g.putMyBlockOnBar(proto.BarSlot{Kind: proto.BarMyBlock, Index: 0}, "Block")
+	if g.myPage.asking {
+		t.Error("Put on bar left Forget armed")
+	}
+}
+
+func TestPainterQuestionAfterRightPress(t *testing.T) {
+	_, pt, h := painting(t)
+	pt.asking = "down"
+	h.spot(turntable.South, .5, .5)
+	h.in.right = true
+	h.frame()
+	h.in.right = false
+	h.frame()
+	if pt.asking != "" {
+		t.Error("starting a turn left the question armed")
+	}
+}

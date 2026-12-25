@@ -38,7 +38,7 @@ type stageView struct {
 const stageTurn = 0.009
 
 // use turns and zooms the view with the mouse over the stage r. can false
-// lets nothing new begin. It reports whether the view was moved.
+// lets nothing new begin. It reports whether the player turned, began turning or zoomed.
 func (v *stageView) use(in stageInput, r ui.Rect, can bool) (moved bool) {
 	pressed := in.right && !v.right
 	v.right = in.right
@@ -54,7 +54,7 @@ func (v *stageView) use(in stageInput, r ui.Rect, can bool) (moved bool) {
 		v.table.Orbit(float64(v.x-in.x)*stageTurn, float64(in.y-v.y)*stageTurn)
 		moved = true
 	case pressed && over:
-		v.turning = true
+		v.turning, moved = true, true
 	}
 	v.x, v.y = in.x, in.y
 	if over && in.wheel != 0 {
@@ -141,10 +141,14 @@ func (pt *painter) pointer(in stageInput, r ui.Rect) {
 		pt.within, pt.under = true, spot
 	}
 	switch {
-	case pt.held && !in.left:
-		pt.land()
 	case pt.held:
-		pt.drag(in, r, spot, on)
+		// The last movement and the release can arrive in the same frame.
+		if in.left || in.x != pt.x || in.y != pt.y {
+			pt.drag(in, r, spot, on)
+		}
+		if !in.left {
+			pt.land()
+		}
 	case pressed && r.Has(in.x, in.y) && !pt.stage.turning:
 		pt.held, pt.doing = true, paintTools
 		pt.acted()
@@ -172,6 +176,26 @@ func (pt *painter) press(spot turntable.Spot) {
 	}
 }
 
+// clipStage keeps only the visible part of a segment. At close zoom the
+// block can extend behind the buttons outside the stage.
+func clipStage(r ui.Rect, x0, y0, x1, y1 float32) (float32, float32, float32, float32, bool) {
+	lo, hi := float32(0), float32(1)
+	clip := func(a, d, start, end float32) bool {
+		if d == 0 {
+			return start <= a && a < end
+		}
+		t0, t1 := (start-a)/d, (end-a)/d
+		lo = max(lo, min(t0, t1))
+		hi = min(hi, max(t0, t1))
+		return lo <= hi
+	}
+	dx, dy := x1-x0, y1-y0
+	if !clip(x0, dx, r.X, r.X+r.W) || !clip(y0, dy, r.Y, r.Y+r.H) {
+		return 0, 0, 0, 0, false
+	}
+	return x0 + lo*dx, y0 + lo*dy, x0 + hi*dx, y0 + hi*dy, true
+}
+
 // drag goes on with a press. The brush paints every side it crosses, and
 // stops off the block; a line and a rectangle stay on their side.
 func (pt *painter) drag(in stageInput, r ui.Rect, spot turntable.Spot, on bool) {
@@ -184,11 +208,15 @@ func (pt *painter) drag(in stageInput, r ui.Rect, spot turntable.Spot, on bool) 
 			pt.last = at
 			return
 		}
-		was := pt.stage.ray(in.x, in.y, r)
-		if pt.area == r { // the window kept its size
-			was = pt.stage.ray(pt.x, pt.y, r)
+		x, y := pt.x, pt.y
+		if pt.area != r { // the window changed size
+			x, y = in.x, in.y
 		}
-		for _, s := range turntable.Across(was, pt.stage.ray(in.x, in.y, r)) {
+		x0, y0, x1, y1, visible := clipStage(r, x, y, in.x, in.y)
+		if !visible {
+			return
+		}
+		for _, s := range turntable.Across(pt.stage.ray(x0, y0, r), pt.stage.ray(x1, y1, r)) {
 			pt.choose(s.To.Face)
 			c.Dot(s.From.Cell(c.Size), s.To.Cell(c.Size), pt.ink())
 		}
@@ -429,10 +457,12 @@ func (s *scene) drawStage(g *game, r ui.Rect) {
 			var ends [2]rl.Vector2
 			for e, p := range points[i-1 : i+1] {
 				x, y := pt.stage.table.Point(pt.under.Face.At(p[0], p[1]), float64(r.W), float64(r.H))
-				// A side that is very near may go past the stage.
-				ends[e] = rl.NewVector2(min(max(r.X+float32(x), r.X), r.X+r.W)*k.Scale(), min(max(r.Y+float32(y), r.Y), r.Y+r.H)*k.Scale())
+				ends[e] = rl.NewVector2(r.X+float32(x), r.Y+float32(y))
 			}
-			rl.DrawLineEx(ends[0], ends[1], 2*k.Scale(), ui.Gold)
+			if x0, y0, x1, y1, ok := clipStage(r, ends[0].X, ends[0].Y, ends[1].X, ends[1].Y); ok {
+				sc := k.Scale()
+				rl.DrawLineEx(rl.NewVector2(x0*sc, y0*sc), rl.NewVector2(x1*sc, y1*sc), 2*sc, ui.Gold)
+			}
 		}
 	}
 	if pt.canvas.Mirror {
