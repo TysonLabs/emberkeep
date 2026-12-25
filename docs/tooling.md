@@ -106,8 +106,10 @@ The day and night of the land (#400). Each name ends in its unit.
 
 The leveling zones of the land (#549): groups of 1 to 3 hexagons, each with
 a name and a level band, for the map to draw. They are data only: the plots,
-the quests and the dungeons do not change with them. The land does for one zone:
-hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#before-the-zone-gets-its-hexagons). The game
+the quests and the dungeons do not change with them. The land does for three:
+hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#before-the-zone-gets-its-hexagons), those given to
+`mossy_meadowlands` [the Mossy Meadowlands](meadow.md#before-the-zone-gets-its-hexagons), and those given to
+`goblin_crags` [the Goblin Crags](crags.md#before-the-zone-gets-its-hexagons). The game
 reads them with `internal/zones` (`Built`, or `Load` for a folder; with no
 file there are no zones). `zones` is a list, in the order a list shows them.
 Every key is required.

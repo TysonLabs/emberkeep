@@ -52,12 +52,16 @@ var (
 	moss       = rgb{0.29, 0.36, 0.17}
 	slate      = rgb{0.25, 0.30, 0.28}
 	slime      = rgb{0.52, 0.86, 0.16}
+	emerald    = rgb{0.16, 0.52, 0.27} // the Mossy Meadowlands' (#570)
 	boardwalk  = rgb{0.58, 0.52, 0.42}
 	shallow    = rgb{0.24, 0.52, 0.64}
 	deep       = rgb{0.07, 0.22, 0.38}
 	leaves     = rgb{0.13, 0.36, 0.11}
 	mistColour = rgb{0.42, 0.45, 0.54}
 	ember      = rgb{1.00, 0.62, 0.22}
+	terracotta = rgb{0.62, 0.43, 0.35}
+	quarry     = rgb{0.33, 0.37, 0.45}
+	crystal    = rgb{0.36, 0.80, 0.88}
 	dusk       = rgb{0.55, 0.40, 0.30} // a little of the launcher's evening over all
 )
 
@@ -153,6 +157,16 @@ func Draw(l worldgen.Land) *image.RGBA {
 				col = slate
 			case c.top == world.BogPool:
 				col = slime
+			case c.top == world.Water:
+				col = shallow
+			case c.top == world.Clover:
+				col = emerald
+			case c.top == world.CragEarth, c.top == world.Terracotta, c.top == world.TerracottaPale, c.top == world.TerracottaDark:
+				col = terracotta
+			case c.top == world.CragScree, c.top == world.QuarrySlate, c.top == world.QuarrySlateDark:
+				col = quarry
+			case c.top == world.CrystalVein:
+				col = crystal
 			case c.top == world.BogPlanks:
 				col = boardwalk
 			default:

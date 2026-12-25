@@ -32,38 +32,51 @@ const (
 )
 
 // previewBog takes the -bog flag: the land of a picture or a measurement is
-// made with a bog. It is refused for anything else, so that no world that is
-// kept, and no other player's, can hold one.
+// made with a bog.
 func previewBog(dir string, picture bool, join string, players int) error {
+	hexes, set, err := previewZone(dir, picture, join, bog.ZoneID, bog.MaxHexes, func(hexes []hexgrid.Hex, h hexgrid.Hex) bool {
+		return worldgen.New(0, players).WithBog(hexes...).Kind(h) == worldgen.Bog
+	})
+	if err != nil {
+		return err
+	}
+	worldgen.PreviewBog(hexes)
+	pictureZones = set
+	return nil
+}
+
+// previewZone reads the hexagons that a zone of a data folder has, for the
+// land of a picture or a measurement. It refuses them for anything else, so
+// that no world that is kept, and no other player's, can hold them. free
+// says whether a hexagon of the list can be the zone's.
+func previewZone(dir string, picture bool, join, id string, most int, free func([]hexgrid.Hex, hexgrid.Hex) bool) ([]hexgrid.Hex, *zones.Set, error) {
 	if !picture || join != "" {
-		return errors.New("it needs -screenshot or -bench, and no -join")
+		return nil, nil, errors.New("it needs -screenshot or -bench, and no -join")
 	}
 	set, errs := zones.Load(os.DirFS(dir))
 	if len(errs) > 0 {
-		return errs[0]
+		return nil, nil, errs[0]
 	}
 	for _, z := range set.All() {
-		if z.ID == bog.ZoneID && len(z.Hexes) > 0 && len(z.Hexes) <= bog.MaxHexes {
-			land := worldgen.New(0, players).WithBog(z.Hexes...)
-			for _, h := range z.Hexes {
-				if land.Kind(h) != worldgen.Bog {
-					return fmt.Errorf("hexagon %v belongs to the Heart or a player", h)
-				}
-				// With at most three hexagons, any disconnected group
-				// leaves at least one hexagon without a neighbour.
-				neighbours := h.Neighbours()
-				if len(z.Hexes) > 1 && !slices.ContainsFunc(z.Hexes, func(other hexgrid.Hex) bool {
-					return slices.Contains(neighbours[:], other)
-				}) {
-					return errors.New("the bog's hexagons must share sides in one connected group")
-				}
-			}
-			worldgen.PreviewBog(z.Hexes)
-			pictureZones = set
-			return nil
+		if z.ID != id || len(z.Hexes) == 0 || len(z.Hexes) > most {
+			continue
 		}
+		for _, h := range z.Hexes {
+			if !free(z.Hexes, h) {
+				return nil, nil, fmt.Errorf("hexagon %v belongs to the Heart, a player or another zone", h)
+			}
+			// With at most three hexagons, any disconnected group leaves at
+			// least one hexagon without a neighbour.
+			neighbours := h.Neighbours()
+			if len(z.Hexes) > 1 && !slices.ContainsFunc(z.Hexes, func(other hexgrid.Hex) bool {
+				return slices.Contains(neighbours[:], other)
+			}) {
+				return nil, nil, errors.New("the zone's hexagons must share sides in one connected group")
+			}
+		}
+		return z.Hexes, set, nil
 	}
-	return fmt.Errorf("world/zones.json in %s gives %s no hexagons, or more than %d", dir, bog.ZoneID, bog.MaxHexes)
+	return nil, nil, fmt.Errorf("world/zones.json in %s gives %s no hexagons, or more than %d", dir, id, most)
 }
 
 // bogSpot is a place a bubble rises, or a drift of mist lies.

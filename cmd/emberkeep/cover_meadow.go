@@ -164,6 +164,10 @@ func coverMeadow(s *coverSculpt, x, z int) {
 		return
 	}
 	kind := meadowAt(s.w, x, y, z)
+	mown := s.tended != nil && s.tended(x, z)
+	if mown {
+		kind = mow(kind)
+	}
 	if kind == meadowNone {
 		return
 	}
@@ -188,7 +192,11 @@ func coverMeadow(s *coverSculpt, x, z int) {
 	m := meadowBrush{s, x, y + 1, z, &r}
 	switch kind {
 	case meadowShort:
-		m.blades(3+r.n(3), 1, 4, 0, &meadowGreens)
+		greens := &meadowGreens
+		if mown {
+			greens = &tendedGreens
+		}
+		m.blades(3+r.n(3), 1, 4, 0, greens)
 	case meadowTuft:
 		m.tuft()
 	case meadowLong:
