@@ -107,8 +107,10 @@ With no hexagons there are no sites, so no goblin is in the game
   for the special's own cooldown, and makes it only with its target in reach
   (`TestTheCragsPacksKeepTheRuleForSpecials`).
 
-`crags_whole_test.go` in `internal/server` checks all of it on the generated land of the
-preview's hexagons, and the distances between sites on the zone's own three.
+In `internal/server`, `crags_whole_test.go` checks packs, respawn, sunrise and specials
+on the preview land. It also checks distances between sites on the zone's own three
+hexagons. In `pockets_test.go`, `TestPocketHealthGrowsWithTheKeepersThere` and
+`TestNightIsGentle` check the shared party and night rules with bog creatures.
 
 ## What it is built of
 

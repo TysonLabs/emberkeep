@@ -195,8 +195,8 @@ Whispering Amberwood (#576) the Lantern-Cap Myconid, the Hollow-Gourd
 Scarecrow, the Shrine-Bound Will-o'-Wisp, the Amber Treant and the Elder
 Owlbear. A
 test (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
-that the creatures draw as recorded, until their files are changed. To
-change one, change its files in the source and build again.
+that the Sproutling and the Cinderhound draw as recorded. To change a
+creature, change its files in the source and build again.
 
 - The Mossy Meadowlands' eight are Design's own files, byte for byte, from
   the same branch as the bog's (below). Two of them, the Sproutling and the

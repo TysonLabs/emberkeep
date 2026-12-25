@@ -214,7 +214,6 @@ func TestTheCragsPacksKeepTheRuleForSpecials(t *testing.T) {
 		stepTo(s, ann, offEdge(s, pk, 500))
 		pass(s, 0.1)
 		approach(t, s, ann, pk)
-		stepTo(s, ann, onGround(s, pk.X+3, pk.Z))
 		s.Events(ann.who)
 		kind := map[uint32]int{}
 		for _, sl := range pk.slots {
@@ -222,7 +221,10 @@ func TestTheCragsPacksKeepTheRuleForSpecials(t *testing.T) {
 		}
 		last := map[uint32]proto.WindUp{}
 		ended := map[uint32]float64{} // when the last special started
-		for range 40 * 20 {
+		for n := range 40 * 20 {
+			if n%80 == 0 { // now and then she is all at once out of reach
+				stepTo(s, ann, onGround(s, pk.X+3-9*float64(n/80%2), pk.Z))
+			}
 			pass(s, 0.05)
 			for _, w := range events[proto.WindUp](s, ann.who) {
 				id := uint32(w.ID)
@@ -334,7 +336,9 @@ func TestAWorldWithNoCragsHasNoGoblins(t *testing.T) {
 // ones after it is saved and loaded, though the zones file has none.
 func TestAWorldKeepsItsCrags(t *testing.T) {
 	t.Parallel()
-	s := serverOn(t, cragsLand())
+	// A world is kept only with its zones off every later player's place, which
+	// the preview's [4, -3] is.
+	s := serverOn(t, worldgen.Fresh(7, 1).WithCrags(hexgrid.Hex{Q: 5, R: -3}, hexgrid.Hex{Q: 4, R: -2}))
 	want := s.land.Zones()
 	if len(want) != 2 || want[1].ID != crags.ZoneID {
 		t.Fatalf("the land's zones are %v", want)
