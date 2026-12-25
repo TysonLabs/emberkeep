@@ -129,3 +129,32 @@ func TestTheBogSpecialsStartWhereDesignSays(t *testing.T) {
 		}
 	}
 }
+
+// The goblins' throws start at the hand or the staff at the hit, and their
+// bursts on the ground they hit (#575).
+func TestTheGoblinsEffectsStartAtTheirHits(t *testing.T) {
+	for _, c := range []struct {
+		clip  *Clip
+		a     *Attack
+		vfx   string
+		place string
+	}{
+		{Named("goblin_sapper").AttackClip, BombLob, "bomb_lob", "bomb"},
+		{Named("goblin_sapper").SpecialClip, BigBomb, "big_bomb", "ground"},
+		{Named("goblin_shaman").AttackClip, CrystalBolt, "crystal_bolt", "staff_tip"},
+		{Named("goblin_shaman").SpecialClip, CrystalHex, "crystal_hex", "ground"},
+	} {
+		n := 0
+		for _, m := range c.clip.Marks {
+			if m.VFX != "" {
+				n++
+				if m.VFX != c.vfx || m.Place() != c.place || m.At != c.a.WindUp {
+					t.Errorf("%s starts %s at %s at %v s; want %s at %s at %v s", c.a.Name, m.VFX, m.Place(), m.At, c.vfx, c.place, c.a.WindUp)
+				}
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s starts %d effects", c.a.Name, n)
+		}
+	}
+}

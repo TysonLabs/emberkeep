@@ -11,15 +11,17 @@ import (
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 
 func TestTheAttacksAreWhole(t *testing.T) {
-	ids := map[int]bool{}
-	for i, a := range Attacks {
+	// The numbers go up one by one. 23 to 35 are kept for #570, and may be
+	// missing.
+	last := 0
+	for _, a := range Attacks {
 		if err := a.Check(); err != nil {
 			t.Error(err)
 		}
-		if a.ID != i+1 || ids[a.ID] || AttackNumbered(a.ID) != a {
+		if a.ID != last+1 && !(last == 22 && a.ID == 36) || AttackNumbered(a.ID) != a {
 			t.Errorf("%s has number %d", a.Name, a.ID)
 		}
-		ids[a.ID] = true
+		last = a.ID
 	}
 	if SeedlingHop.ID != proto.SeedlingHop || EmberLunge.ID != proto.EmberLunge || BrambleRoll.ID != proto.BrambleRoll ||
 		MudLob.ID != proto.MudLob || ThornLob.ID != proto.ThornLob || Splash.ID != proto.Splash || ThornRing.ID != proto.ThornRing ||
@@ -27,10 +29,13 @@ func TestTheAttacksAreWhole(t *testing.T) {
 		ElementalSweep.ID != proto.ElementalSweep || ThornWalls.ID != proto.ThornWalls || BloomBlast.ID != proto.BloomBlast ||
 		FallingPetals.ID != proto.FallingPetals ||
 		BounceSplat.ID != proto.BounceSplat || StaffBolt.ID != proto.StaffBolt || ClawSwipe.ID != proto.ClawSwipe || TripleBite.ID != proto.TripleBite ||
-		BlobSpit.ID != proto.BlobSpit || BogHex.ID != proto.BogHex || BogSlam.ID != proto.BogSlam || SlimeLob.ID != proto.SlimeLob {
+		BlobSpit.ID != proto.BlobSpit || BogHex.ID != proto.BogHex || BogSlam.ID != proto.BogSlam || SlimeLob.ID != proto.SlimeLob ||
+		ScrapSlash.ID != proto.ScrapSlash || SpinLeap.ID != proto.SpinLeap || BombLob.ID != proto.BombLob || BigBomb.ID != proto.BigBomb ||
+		CrystalBolt.ID != proto.CrystalBolt || CrystalHex.ID != proto.CrystalHex || ClubChop.ID != proto.ClubChop || CragSlam.ID != proto.CragSlam ||
+		MaulChop.ID != proto.MaulChop || CrystalSlam.ID != proto.CrystalSlam {
 		t.Error("the attacks' numbers are not the protocol's")
 	}
-	if AttackNumbered(0) != nil || AttackNumbered(len(Attacks)+1) != nil {
+	if AttackNumbered(0) != nil || AttackNumbered(last+1) != nil {
 		t.Error("an attack has a number that is none")
 	}
 }
@@ -64,6 +69,17 @@ func TestTheAttacksTimes(t *testing.T) {
 		{BogHex, combat.Circle, 3, 0, 0, 6, 16, 1.25, 1.1, 1.75, 2.3, 8, 0.15},
 		{BogSlam, combat.Circle, 3, 0, 0, 3.5, 24, 1.15, 0, 1.8, 2.55, 8, 0},
 		{SlimeLob, combat.Circle, 2, 0, 0, 6, 20, 1.5, 0.95, 1.7, 2.3, 7, 0.3},
+		// The Goblin Crags' (#575). The goblins hit after their wind-ups.
+		{ScrapSlash, combat.Strip, 0, 2.5, 1.5, 2.6, 10, 0.72, 0.6, 1.1, 1.55, 2, 0}, // it springs back
+		{SpinLeap, combat.Circle, 2.5, 0, 0, 4, 14, 1.25, 0.9, 1.5, 2.3, 7, 3},
+		{BombLob, combat.Strip, 0, 6, 1.5, 6, 12, 0.82, 0.7, 1.15, 1.65, 2.5, 0.15},
+		{BigBomb, combat.Circle, 3, 0, 0, 6, 16, 1.25, 1.1, 1.7, 2.25, 8, 0.3},
+		{CrystalBolt, combat.Strip, 0, 6, 1.5, 6, 13, 0.76, 0.65, 1.15, 1.65, 2.5, 0.25},
+		{CrystalHex, combat.Circle, 3, 0, 0, 6, 16, 1.25, 1.1, 1.75, 2.3, 8, 0.15},
+		{ClubChop, combat.Strip, 0, 4, 2.5, 3.5, 18, 0.85, 0.81, 1.4, 2.05, 2.5, 0},
+		{CragSlam, combat.Circle, 3.5, 0, 0, 3.7, 22, 1.3, 0, 1.95, 2.8, 8, 0},
+		{MaulChop, combat.Strip, 0, 4.5, 2.5, 4.15, 22, 1, 0.96, 1.6, 2.4, 2.5, 0},
+		{CrystalSlam, combat.Circle, 4, 0, 0, 4.2, 25, 1.5, 0, 2.2, 3.15, 8, 0},
 	} {
 		a := c.a
 		if a.Form != c.form || a.Radius != c.radius || a.Length != c.length || a.Width != c.width {
@@ -93,7 +109,7 @@ func TestTheAttacksTimes(t *testing.T) {
 		last := 0.0
 		for s := 0.0; s <= a.RecoverEnd; s += 0.01 {
 			f := a.Forward(s, 3)
-			if f < last-1e-12 {
+			if f < last-1e-12 && a != ScrapSlash {
 				t.Errorf("%s goes back at %v s", a.Name, s)
 			}
 			last = f
@@ -196,6 +212,18 @@ func TestAnAttackThatStopsShort(t *testing.T) {
 	} {
 		if f := a.Forward(a.RecoverEnd, c.away); !near(f, c.want) {
 			t.Errorf("a target %v away: it goes %v, want %v", c.away, f, c.want)
+		}
+	}
+	// One that springs back is held to its farthest, and ends where it
+	// stood (#575).
+	s := ScrapSlash
+	for _, c := range []struct{ away, want float64 }{{1, 0}, {s.Short + 0.35, 0.35}, {s.Range, 0.7}} {
+		far := 0.0
+		for at := 0.0; at < s.RecoverEnd; at += 0.01 {
+			far = max(far, s.Forward(at, c.away))
+		}
+		if !near(far, c.want) || s.Forward(s.RecoverEnd, c.away) != 0 {
+			t.Errorf("a slash at a target %v away goes %v, want %v, and ends %v along", c.away, far, c.want, s.Forward(s.RecoverEnd, c.away))
 		}
 	}
 	if area, _ := a.Area([3]float64{1, 0, 1}, [3]float64{4, 7, 5}); area.Radius != 5 || area.Length != a.Length {

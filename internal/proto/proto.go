@@ -797,6 +797,13 @@ const (
 	BogGoblinMage = 13 // a goblin with a crooked staff: Staff Bolt and Bubbling Hex
 	SwampBear     = 14 // the Mossback Swamp Bear: Heavy Claw Swipe and Bog Slam
 	BarfHound     = 15 // the Three-Headed Barf Hound: Triple-Bite and Slime-Lob
+	// 16 to 22 are kept for the Mossy Meadowlands' (#570).
+	// The Goblin Crags' (#575).
+	GoblinScavenger  = 23 // a goblin with a scrap cleaver: Scrap Slash and Spin Leap
+	GoblinSapper     = 24 // a goblin with a keg of bombs: Bomb Lob and Big Bomb
+	GoblinShaman     = 25 // a masked goblin with a crystal staff: Crystal Bolt and Crystal Hex
+	CragTroll        = 26 // a hunched troll with a stone club: Club Chop and Crag Slam
+	CrystalTrollBoss = 27 // the Crystal Quarry's great troll: Maul Chop and Crystal Slam
 )
 
 // Thing says that something that is not a player is in the world, where
@@ -951,6 +958,18 @@ const (
 	BogHex      = 20 // the Bog Goblin Mage's Bubbling Hex: a circle
 	BogSlam     = 21 // the Swamp Bear's Bog Slam: a circle
 	SlimeLob    = 22 // the Barf Hound's Slime-Lob: a circle
+	// 23 to 35 are kept for the Mossy Meadowlands' (#570).
+	// The Goblin Crags' (#575): each creature's attack, then its special.
+	ScrapSlash  = 36 // the Goblin Scavenger's two slashes down a strip
+	SpinLeap    = 37 // the Goblin Scavenger leaps, spinning, onto a circle
+	BombLob     = 38 // the Goblin Sapper's bomb down a strip
+	BigBomb     = 39 // the Goblin Sapper's great bomb: a circle
+	CrystalBolt = 40 // the Goblin Shaman's bolt down a strip
+	CrystalHex  = 41 // the Goblin Shaman's hex: a circle
+	ClubChop    = 42 // the Crag Troll's overhead chop: a strip
+	CragSlam    = 43 // the Crag Troll's slam: a circle round it
+	MaulChop    = 44 // the Crystal Troll Boss's overhead chop: a strip
+	CrystalSlam = 45 // the Crystal Troll Boss's slam: a circle round it
 )
 
 // The forms of the ground an attack covers, in WindUp. They are the same

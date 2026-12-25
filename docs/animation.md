@@ -1046,8 +1046,8 @@ in the folder, or the built-in ones, and lists the names there are.
 ### A creature's special
 
 A creature may have a second attack with a clip of its own, by habit
-`special.json` (#567). The four of the Bubbling Bog have one. It takes three
-lines of code beside the clip:
+`special.json` (#567). The four of the Bubbling Bog and the five of
+the Goblin Crags (#575) have one. It takes three lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
   `Harm` and `Cooldown`. Its ground and times come from the clip, as an

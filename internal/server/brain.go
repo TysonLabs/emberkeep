@@ -73,6 +73,13 @@ var manners = map[int]manner{
 	proto.BogGoblinMage: {attack: creature.StaffBolt, special: creature.BogHex, speed: 2.5, stand: 4.5},
 	proto.SwampBear:     {attack: creature.ClawSwipe, special: creature.BogSlam, speed: 3, stand: 2.85, big: true},
 	proto.BarfHound:     {attack: creature.TripleBite, special: creature.SlimeLob, speed: 3.5, stand: 4.1, big: true},
+	// The Goblin Crags' (#575). The trolls stand so near that the club and
+	// the maul, which reach 2.0 and 2.7 blocks at the hit, meet their target.
+	proto.GoblinScavenger:  {attack: creature.ScrapSlash, special: creature.SpinLeap, speed: 4},
+	proto.GoblinSapper:     {attack: creature.BombLob, special: creature.BigBomb, speed: 2.5, stand: 4.5},
+	proto.GoblinShaman:     {attack: creature.CrystalBolt, special: creature.CrystalHex, speed: 2.5, stand: 4.5},
+	proto.CragTroll:        {attack: creature.ClubChop, special: creature.CragSlam, speed: 2.5, stand: 2.7, big: true},
+	proto.CrystalTrollBoss: {attack: creature.MaulChop, special: creature.CrystalSlam, speed: 2.5, stand: 3.3, big: true},
 }
 
 // splashGap is how far apart the middles of the Drowned Gardener's three
