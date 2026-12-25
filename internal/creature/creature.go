@@ -80,6 +80,9 @@ type Kind struct {
 	Jaw  int
 	Tail []int
 
+	// Life is its small movement between attacks, or nil for none.
+	Life *Life
+
 	// Trot is the speed at which the walk has become a run, in blocks a
 	// second, and Stride is how far a full stride carries it at a walk.
 	Trot, Stride float64
@@ -269,6 +272,16 @@ type Animator struct {
 	turn   float64 // smoothed turning
 	breath float64 // radians through a breath
 
+	// Seed sets this creature apart from others of its kind: when it
+	// twitches, blinks and looks about.
+	Seed            uint64
+	lived           float64   // seconds, for its twitches
+	own, last, from []float64 // the values under the clip, those last shown, and those faded from
+	lastClip        *Clip
+	fade            float64
+	quiet           bool                  // no twitches: a picture that must join its own start
+	springs         [maxTrails][2]float64 // how far each trail leans, and how fast that changes
+
 	attacking bool
 	attackAt  float64 // seconds since the wind-up began
 	// playing is a clip Show lays over the gait in place of the attack's,
@@ -318,6 +331,9 @@ func (a *Animator) Advance(in Input, dt float64) {
 		a.phase = math.Mod(a.phase+back*a.speed/stride*dt+1, 1)
 	}
 	a.breath = math.Mod(a.breath+breathRate*(1+1.5*a.run())*dt, 2*math.Pi)
+	if k.Life != nil {
+		a.trail(dt)
+	}
 	if a.attacking {
 		a.attackAt += dt
 		if c := a.clip(); !c.Loop && a.attackAt >= c.Length() {
@@ -387,15 +403,27 @@ func (a *Animator) Attacking() (act *pose.Action, phase pose.Phase, since float6
 // Squash is how far the attack squashes or stretches the whole body, up
 // and down about the ground: 1 when it does not.
 func (a *Animator) Squash() float64 {
-	if !a.attacking {
+	if a.Kind == nil {
 		return 1
 	}
+	swell := a.swell()
 	k := a.Kind
+	if !a.attacking {
+		if k.Life != nil {
+			if c, t := a.act(); c != nil {
+				vals, touched := a.room()
+				vals[k.move(MoveSquash)] = 1
+				c.lay(k, t, vals, touched)
+				return swell + (vals[k.move(MoveSquash)]-1)*(1-a.moving)
+			}
+		}
+		return swell
+	}
 	sq := k.move(MoveSquash)
 	vals, touched := a.room()
 	vals[sq] = 1
 	a.clip().lay(k, a.attackAt, vals, touched)
-	return vals[sq]
+	return vals[sq] + (swell-1)*math.Max(k.lifeUnder(a.clip(), a.attackAt), a.moving)
 }
 
 // room gives the room to lay a clip in, cleared.
@@ -424,6 +452,9 @@ func (a *Animator) Stars() (show, turn float64) {
 // above the ground. It writes into s, which is made longer if it is too
 // short, and gives it back.
 func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
+	if a.Kind.Life != nil {
+		return a.lively(s)
+	}
 	s, lift := a.gait(s)
 	if !a.attacking {
 		return s, lift
@@ -443,6 +474,16 @@ func (k *Kind) Laid(c *Clip, t float64, s rig.Stance, lift float64, room *Animat
 	vals, touched := room.room()
 	k.under(s, lift, vals)
 	c.lay(k, t, vals, touched)
+	k.turnTo(s, vals, touched)
+	if up := k.move(MoveUp); touched[up] {
+		lift = k.Stand + vals[up]
+	}
+	return s, lift
+}
+
+// turnTo turns the bones that have a joint touched, from the values, each
+// bone's turns in its file's order.
+func (k *Kind) turnTo(s rig.Stance, vals []float64, touched []bool) {
 	for i := range k.Joints {
 		j := &k.Joints[i]
 		if !touched[i] || j.Move != 0 {
@@ -459,10 +500,6 @@ func (k *Kind) Laid(c *Clip, t float64, s rig.Stance, lift float64, room *Animat
 		}
 		s[j.Bone] = turns
 	}
-	if up := k.move(MoveUp); touched[up] {
-		lift = k.Stand + vals[up]
-	}
-	return s, lift
 }
 
 // gait gives the stance of the creature's own movement, with no clip: the

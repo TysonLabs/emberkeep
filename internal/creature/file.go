@@ -53,6 +53,7 @@ type creatureFile struct {
 	Stars          *starsFile          `json:"stars,omitempty"`
 	Bones          []boneFile          `json:"bones,omitempty"`
 	Gait           *gaitFile           `json:"gait,omitempty"`
+	Life           *lifeFile           `json:"life,omitempty"`
 	Layers         map[string][]string `json:"layers,omitempty"`
 	Looks          map[string]lookFile `json:"looks,omitempty"`
 }
@@ -226,6 +227,11 @@ func readKind(folder fs.FS, b []byte) (*Kind, error) {
 	if f.Gait != nil {
 		if err := k.readGait(f.Gait); err != nil {
 			return nil, fmt.Errorf("gait: %w", err)
+		}
+	}
+	if f.Life != nil {
+		if err := k.readLife(f.Life); err != nil {
+			return nil, fmt.Errorf("life: %w", err)
 		}
 	}
 	if err := k.readLayers(f.Layers); err != nil {
