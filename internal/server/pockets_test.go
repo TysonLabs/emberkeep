@@ -692,7 +692,7 @@ func TestSunriseRemembersAPocketAfterHealingAndSleep(t *testing.T) {
 	stepTo(s, ann, offEdge(s, pk, 0))
 	pass(s, 0.1)
 	first(pk).health = 1
-	stepTo(s, ann, offEdge(s, pk, 40))
+	stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach-2))
 	pass(s, s.encounters.HealAfter+1)
 	s.Leave(ann.who)
 	pass(s, s.encounters.SleepAfter+1)
@@ -710,7 +710,7 @@ func TestSunriseDoesNotRefillAFightStartedAfterDawn(t *testing.T) {
 	pk := s.bog.pockets[0]
 	ann := join(t, s, "Ann")
 	approach(t, s, ann, pk)
-	stepTo(s, ann, offEdge(s, pk, 40))
+	stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach-2))
 	s.dawns++
 	s.Tick(0.05)
 	stepTo(s, ann, offEdge(s, pk, 0))
