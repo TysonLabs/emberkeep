@@ -112,7 +112,7 @@ func (f *flow) compare(m *update.Manifest) {
 		f.st.newer = m.Version
 	default:
 		f.st.newer = "" // a release can be taken back
-		if c == 0 && f.st.behind == offline {
+		if c == 0 && (f.st.behind == offline || f.st.behind == updateFailed) {
 			f.st.behind, f.st.note = "", "Version "+m.Version+" is the newest."
 		}
 	}

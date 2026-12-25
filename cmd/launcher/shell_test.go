@@ -89,6 +89,7 @@ func TestTheVersionLine(t *testing.T) {
 		{status{stage: ready, version: "2.6.0", rejected: "2.6.1"}, true, "Update failed", kit.Danger, true},
 		{status{stage: ready, version: "2.6.0", rejected: "2.6.1"}, false, "Update failed", kit.Danger, false},
 		{status{stage: failed}, true, "Update failed", kit.Danger, true},
+		{status{stage: ready, version: "2.6.0", behind: updateFailed}, true, "Update failed", kit.Danger, true},
 		{status{stage: ready, version: "2.6.0", newer: "2.7.0"}, true, "v2.7.0 is out", slate.Gold, true},
 		{status{stage: ready, version: "2.6.0", newer: "2.7.0"}, false, "v2.7.0 is out", slate.Gold, false},
 		{status{stage: failed, newer: "2.7.0"}, true, "v2.7.0 is out", slate.Gold, true},

@@ -104,6 +104,21 @@ func TestTheAddressAFamilyTypes(t *testing.T) {
 	}
 }
 
+func TestOpenGrownTakesTypingInAddressOnly(t *testing.T) {
+	u := readyUI(t, false)
+	u.show(atJoin)
+	u.recent = []recent{{Addr: "dad.local", Name: "Dad"}}
+	u.addr.text = "dad.local"
+	u.openGrown()
+	u.ff.addr.Stop()
+	u.ff.joinPass.Focus()
+	u.escape()
+	u.openGrown()
+	if !u.ff.addr.Typing() || u.ff.name.Typing() || u.ff.joinPass.Typing() || u.ff.hostPass.Typing() {
+		t.Fatal("typing a new address can go to another field")
+	}
+}
+
 func TestEscClosesTheAddressFirst(t *testing.T) {
 	u := readyUI(t, false)
 	u.show(atJoin)

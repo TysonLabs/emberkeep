@@ -330,3 +330,17 @@ func TestEveryPlaceThatOffersTheUpdateGetsIt(t *testing.T) {
 		}
 	}
 }
+
+// A download that fails is not taken for no network: Home says why, and
+// the sidebar has Try again.
+func TestHomeShowsFailedDownload(t *testing.T) {
+	u, f, s := liveUI(t)
+	s.publish("0.2.0", "game", priv)
+	lookNow(t, u, u.checkNow)
+	delete(s.files, update.FileName(update.Client, f.os, f.arch))
+	u.update()
+	st := settle(t, f)
+	if line, _ := u.homeLine(st); !strings.Contains(line, "could not be downloaded") || st.behind == offline {
+		t.Fatalf("Home says %q, %+v", line, st)
+	}
+}

@@ -24,8 +24,11 @@ const (
 	restarting               // a newer launcher is in this one's place: start it
 )
 
-// offline is what status.behind says when the newest version could not be had.
-const offline = "Offline"
+// What status.behind says when the version played may not be the newest.
+const (
+	offline      = "Offline"       // there was no newest version to be had
+	updateFailed = "Update failed" // it was found, and could not be installed
+)
 
 // status is what the window shows.
 type status struct {
@@ -101,9 +104,9 @@ func (f *flow) serverPath() string {
 
 // fallBack ends a check that could not get the newest release: the game
 // on disk is played if there is one.
-func (f *flow) fallBack(why string) {
+func (f *flow) fallBack(behind, why string) {
 	if v, path, ok := f.installed(); ok {
-		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), behind: offline, note: why + " Playing version " + v + ", which is installed."})
+		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), behind: behind, note: why + " Playing version " + v + ", which is installed."})
 		return
 	}
 	f.set(status{stage: failed, note: why})
@@ -193,19 +196,19 @@ func (f *flow) run(ctx context.Context) {
 	}
 	f.set(status{stage: checking, note: "Looking for the newest version..."})
 	if len(f.keys) == 0 {
-		f.fallBack("This launcher was built with no release key, so it cannot check a download.")
+		f.fallBack(offline, "This launcher was built with no release key, so it cannot check a download.")
 		return
 	}
 	m, err := f.source.Latest(ctx, f.keys)
 	switch {
 	case errors.Is(err, update.ErrSignature):
-		f.fallBack("The newest release is not signed by the makers of the game. It was not installed.")
+		f.fallBack(updateFailed, "The newest release is not signed by the makers of the game. It was not installed.")
 		return
 	case errors.Is(err, update.ErrManifest):
-		f.fallBack("The newest release is not put together rightly. It was not installed.")
+		f.fallBack(updateFailed, "The newest release is not put together rightly. It was not installed.")
 		return
 	case err != nil:
-		f.fallBack("The newest version could not be looked for. Is this computer online?")
+		f.fallBack(offline, "The newest version could not be looked for. Is this computer online?")
 		return
 	}
 	// A newer launcher comes first: it may know things this one does not.
@@ -232,7 +235,7 @@ func (f *flow) run(ctx context.Context) {
 	}
 	file, ok := m.For(update.Client, f.os, f.arch)
 	if !ok {
-		f.fallBack(fmt.Sprintf("Version %s has no game for this kind of computer (%s, %s).", m.Version, f.os, f.arch))
+		f.fallBack(updateFailed, fmt.Sprintf("Version %s has no game for this kind of computer (%s, %s).", m.Version, f.os, f.arch))
 		return
 	}
 	host, hosts := m.For(update.Server, f.os, f.arch)
@@ -265,7 +268,7 @@ func (f *flow) run(ctx context.Context) {
 		if _, err := f.source.Fetch(ctx, host, f.store.VersionDir(m.Version), func(done, of int64) {
 			f.set(status{stage: downloading, version: m.Version, done: done, of: total, note: note})
 		}); err != nil {
-			f.fallBack(notGot(err))
+			f.fallBack(updateFailed, notGot(err))
 			return
 		}
 		before = host.Size
@@ -281,11 +284,11 @@ func (f *flow) run(ctx context.Context) {
 	})
 	switch {
 	case errors.Is(err, update.ErrOlder):
-		f.fallBack("The release on offer is older than the game that is installed. It was not installed.")
+		f.fallBack(offline, "The release on offer is older than the game that is installed. It was not installed.")
 	case errors.Is(err, update.ErrFile):
-		f.fallBack("The download was not the file the release lists. It was not kept.")
+		f.fallBack(updateFailed, "The download was not the file the release lists. It was not kept.")
 	case err != nil:
-		f.fallBack(notGot(err))
+		f.fallBack(updateFailed, notGot(err))
 	default:
 		f.newest(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: "Version " + m.Version + " is installed."})
 	}

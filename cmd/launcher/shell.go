@@ -161,8 +161,8 @@ func versionLine(s status, nothingRuns bool) (words string, ink color.RGBA, retr
 		return "Getting v" + s.version, slate.Gold, false
 	case s.newer != "":
 		return "v" + s.newer + " is out", slate.Gold, nothingRuns
-	case s.stage == failed || s.rejected != "":
-		return "Update failed", kit.Danger, nothingRuns
+	case s.stage == failed || s.rejected != "" || s.behind == updateFailed:
+		return updateFailed, kit.Danger, nothingRuns
 	case s.behind != "":
 		return "v" + s.version + " · " + s.behind, slate.Dim, false
 	}
@@ -489,9 +489,9 @@ func (u *ui) tryUpdate(s status) {
 	switch {
 	case s.newer != "":
 		u.update()
-	case s.stage == failed:
-		u.f.again()
-	default:
+	case s.rejected != "":
 		u.tryAgain()
+	default:
+		u.f.again()
 	}
 }

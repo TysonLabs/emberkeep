@@ -98,6 +98,13 @@ func (u *ui) familyGames(now time.Time) []familyGame {
 // openGrown opens the part where a grown-up types an address.
 func (u *ui) openGrown() {
 	u.say("", false)
+	// The link's Tab index depends on the number of saved games. Do
+	// not transfer it to a field or button in the address form.
+	u.dropFocus()
+	u.ff.name.Stop()
+	u.ff.joinPass.Stop()
+	u.ff.hostPass.Stop()
+	u.ff.addr.Focus()
 	u.ff.grown = true
 	u.ff.name.Text = u.nameOf(u.addr.text)
 }
