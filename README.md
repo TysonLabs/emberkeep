@@ -9,8 +9,8 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-The newest release is 2.6.0. A world made in 1.0.0 does not open in it: start a
-new world. One to four players on a family's own server can:
+The newest release is 2.7.0. It opens the worlds of 2.6.0. A world made in 1.0.0
+does not open in it: start a new world. One to four players on a family's own server can:
 
 - **Build** on their own land with half-metre blocks, down to pieces of 3 cm.
 - **Fight** with 16 weapons, each with its own skills and Twists, and mix their
