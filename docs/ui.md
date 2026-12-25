@@ -1549,6 +1549,14 @@ out in `cmd/internal/smallmap` (`whole.go`).
   way to what is in it. Words are drawn only where they are whole and cover no
   mark and no other word: a zone's or a plot's name goes to another place of its
   land when the first is taken.
+- **A world with the Home layout** ([the world's hexagons](world_hex_map.md)) has the
+  Home Keep in place of the Keep: its name with the name of its stage under it where
+  that fits in its hexagon, and its hearth, whose card says the stage too.
+  The land nobody has yet says "The wild", once, where there is room. The plots lie
+  one under the other there, so a friend's name goes outside its hexagon only over
+  the wild. Where the whole world shows, the names of your land and of the Home Keep
+  may go beside their hexagons, never over a friend's land, and the Home Keep's gives way
+  to a zone's that has no other place. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
 - **Marks.** Rest the pointer on one for its name and a line; click it, and a card
   keeps them until you click elsewhere. The list beside the picture says what those
   shown mean. The keeper, their hearth, friends and the next step of the quest are
@@ -1557,7 +1565,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
 | Mark | What it is | Filter |
 |---|---|---|
 | Gold arrow | The keeper, and the way they face | |
-| Copper diamond | Their hearth; with a light in it, the Keep's | |
+| Copper diamond | Their hearth; with a light in it, the Keep's or the Home Keep's | |
 | Gold arch | A dungeon's door | |
 | Gold star | The next step of the quest they follow; a small one, who needs them | Quests |
 | Gold ! in a ring | A quest to take now, over who gives it | Quests |
@@ -2739,6 +2747,9 @@ never "wipe".
   Woken in the Hearthyard after a fall: the banner [hearth ember] "You
   woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
   `-x` and `-z` in a ward.
+- **The Home Keep's new stage** (#549): the same banner with the stage's name, and
+  "The Home Keep" under it, once, when the player is on the land. Picture:
+  `-home -home-stage 2 -demo -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
   by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.

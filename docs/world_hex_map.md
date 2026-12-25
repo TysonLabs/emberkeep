@@ -43,6 +43,7 @@ There are two layouts of the hexagons (`hexgrid.Layout`). A world keeps the one 
 - **Ring 5 is fog**, but for the mountain at `[0, -5]`.
 - **Daily bounties** are of the zones' creatures (`home_bounties` in `data/keep/bounties.json`), and the Codex leaves out "Secrets of the Keep". See [Daily bounties](keep.md#daily-bounties).
 - **Roads** go from each plot to the Home Hex, round every zone but the Meadowlands, where the zone's trails lead on.
+- **What tells the player where to go:** the Map names the Home Keep with its stage, the zones, the plots and the wild ([User interface](ui.md#map)). The far view, the Heartfire, the Keep's sound places and its secrets are off without `Land.HasKeep`. `cmd/emberkeep/home_guides_test.go` holds that no mark, word or sound place of a Home world is the old Keep's, and that an Old world's stay. The launcher's picture shows all of the land ([The launcher](launcher.md)).
 - **See it:** `go run ./cmd/emberkeep -home -players 4 -screenshot home.png -x 896 -z 930 -face 896,800`.
 
-**Not there yet:** places for the quests that send a keeper to the old Keep, the ways into the zones and their borders, and the Map and travel.
+**Not there yet:** places for the quests that send a keeper to the old Keep, and the ways into the zones and their borders.

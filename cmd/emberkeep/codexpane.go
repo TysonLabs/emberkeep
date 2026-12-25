@@ -383,6 +383,14 @@ func showMenu(g *game, what string) {
 		g.slice = 4
 		return
 	}
+	if what == "keeprise" { // with -home -home-stage: the stage as it comes (#549)
+		g.keepRose = true
+		g.tellKeepRose()
+		for i := range g.wardBanners {
+			g.wardBanners[i].at -= 0.6 // it has faded in
+		}
+		return
+	}
 	if what == "levelup" {
 		showLevelUp(g)
 		return
