@@ -3,6 +3,7 @@ package creature
 import (
 	"math"
 	"reflect"
+	"slices"
 	"sort"
 	"testing"
 

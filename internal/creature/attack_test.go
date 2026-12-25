@@ -11,14 +11,14 @@ import (
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 
 func TestTheAttacksAreWhole(t *testing.T) {
-	// The numbers go up one by one. 23 to 45 are kept for #570 and #575, and
-	// 50 and 51 for the Shrine Wisp's (#576), and may be missing.
+	// The numbers go up one by one. 36 to 45 are kept for #575, and 50 and 51
+	// for the Shrine Wisp's (#576), and may be missing.
 	last := 0
 	for _, a := range Attacks {
 		if err := a.Check(); err != nil {
 			t.Error(err)
 		}
-		if gap := last == 22 && a.ID == 46 || last == 49 && a.ID == 52; a.ID != last+1 && !gap || AttackNumbered(a.ID) != a {
+		if gap := last == 35 && a.ID == 46 || last == 49 && a.ID == 52; a.ID != last+1 && !gap || AttackNumbered(a.ID) != a {
 			t.Errorf("%s has number %d", a.Name, a.ID)
 		}
 		last = a.ID
