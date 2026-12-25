@@ -218,6 +218,25 @@ func TestARisingHomeKeepMovesOnlyWhoIsInItsWay(t *testing.T) {
 	}
 }
 
+func TestARisingHomeKeepLeavesAnOfflineVisitorOnThePlot(t *testing.T) {
+	t.Parallel()
+	s := homeServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	cell := own(s, ann.who)
+	at := [3]float64{float64(cell[0]) + 0.5, float64(cell[1]), float64(cell[2]) + 0.5}
+	s.Handle(bob.who, proto.Moved{Pos: at})
+	s.Leave(bob.who)
+	if s.Handle(ann.who, proto.Place{Cell: cell, Size: 1, Block: world.Brick}) != 1 {
+		t.Fatal("Ann could not build where Bob stood")
+	}
+	homeClears(t, s, ann.who, "root_cellar")
+	s.Handle(ann.who, proto.Break{Cell: cell, Size: 1})
+	bob = joinAs(t, s, hello("Bob"))
+	if bob.welcome.At != at {
+		t.Errorf("Bob returned to %v, want %v", bob.welcome.At, at)
+	}
+}
+
 // homeFreePlaces gives the places of the Home Hex where a body stands now: in
 // are those where it is in a block of the world later, out the others.
 func homeFreePlaces(s *Server, later *world.World) (in, out [][3]float64) {

@@ -57,6 +57,9 @@ func (s *Server) raiseHome() {
 // world, comes back to that place later: they are put there now.
 func (s *Server) stepOut(p *player) {
 	at, yaw := p.onLand()
+	if !s.overlapsHeart(at) {
+		return // what stands there is a player's own
+	}
 	body := physics.Player{Pos: at}
 	if body.Free(s.world); body.Pos == at {
 		return
