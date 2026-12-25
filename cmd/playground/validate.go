@@ -35,6 +35,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/questprop"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // -validate DIR (#221): check every data file in a folder with the game's
@@ -295,7 +296,8 @@ func validate(dir string) validation {
 		}
 		return v.quests(files, tier)
 	})
-	v.folder(read, questprop.Dir, v.questProps) // how their things look (#467)
+	v.file(read, zonefile.Name, func(path string, b []byte) error { return v.zones(path, b, tier) }) // the leveling zones (#549)
+	v.folder(read, questprop.Dir, v.questProps)                                                      // how their things look (#467)
 	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
 	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
 		for _, sub := range []string{"figures", "clips"} {
@@ -315,7 +317,7 @@ func validate(dir string) validation {
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/, world/)", dir))
 	}
 	return v
 }
