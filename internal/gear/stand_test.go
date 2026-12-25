@@ -77,6 +77,9 @@ func TestAShownPieceIsOnlyShown(t *testing.T) {
 	if _, _, err := n.BreakDown(tn, helm.ID); !errors.Is(err, ErrOnStand) {
 		t.Errorf("salvage of a shown piece: %v", err)
 	}
+	if got, err := n.TakeOff(tn, helm.ID); !errors.Is(err, ErrOnStand) || !got.Equal(n) {
+		t.Errorf("taken off the keeper: %v", err)
+	}
 	if _, err := n.Equip(helm.ID); !errors.Is(err, ErrOnStand) {
 		t.Errorf("wearing a shown piece: %v", err)
 	}

@@ -139,6 +139,15 @@ func (g *game) useStand() bool {
 	return ok
 }
 
+// pressUseKey is pressUse from the keyboard. As with pressRPGKey, a mouse press
+// from before the key must not press a button of the stand it opened.
+func (g *game) pressUseKey(mouseActive bool) {
+	g.pressUse()
+	if mouseActive && g.stands.pane.open {
+		g.hudPress = true
+	}
+}
+
 // ownStands gives every stand on the player's land, the nearest first. It goes
 // through all fittings of the land: for a click, not for every frame.
 func (g *game) ownStands() (out []gear.Place) {
@@ -161,6 +170,11 @@ func (g *game) ownStands() (out []gear.Place) {
 // every gear request; where there is no stand to ask for, the words are here.
 func (g *game) toStand(piece uint32) {
 	kit := g.kit()
+	g.gear.said = "" // the words of the request before are done
+	if kit.IsWorn(piece) {
+		g.gear.said, g.gear.saidAge = "Take it off first. Then you can show it.", 0
+		return
+	}
 	all := g.ownStands()
 	for _, at := range all {
 		n, err := kit.Show(at, piece)

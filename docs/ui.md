@@ -2207,9 +2207,9 @@ Built for #604. Code: `cmd/emberkeep/standpane.go` (the screen) and `stands.go`
   the tiers but for its weapons) may be put there, and its card says that it is safe.
 - What is worn is not in the list. In a dungeon or a fight the screen says why nothing
   can change. It closes when the stand is taken away.
-- `game.toStand(piece)` is the one call to show a piece from another screen: the
-  nearest stand on the keeper's land that has room for it, or words that say what
-  to do first.
+- "Show it" under a piece's card in the ten slots puts it on the nearest stand on the
+  keeper's land that has room for it (`game.toStand`), or says what to do first: take
+  it off, go home, or place a stand.
 - A weapon leans on the stand as in the loot pictures. Nothing moves, so reduced motion changes
   nothing.
 

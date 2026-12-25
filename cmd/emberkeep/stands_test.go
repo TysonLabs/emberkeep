@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
@@ -174,9 +175,15 @@ func TestFOpensTheKeepersOwnStand(t *testing.T) {
 	if g.promptWord() != "Armour stand" || promptKey(g.promptWord()) != "F" {
 		t.Fatalf("the prompt says %q", g.promptWord())
 	}
-	g.pressUse()
+	g.pressUseKey(true)
+	if !g.hudPress {
+		t.Error("the click held before F can press a button of the stand")
+	}
 	if !g.stands.pane.open || g.stands.pane.at != at || !g.inMenu() || !drawsGameUI("x.png", false, g) {
 		t.Fatal("F did not open the stand")
+	}
+	if g.pressRPG(rpgInventory); g.rpg.open != rpgNone { // I in the same frame as F
+		t.Fatal("Inventory opened over the stand")
 	}
 	if g.escape(); g.stands.pane.open || g.menu.open {
 		t.Fatal("Esc did not close it alone")
@@ -218,7 +225,7 @@ func TestTheStandScreenShowsTheStandAndThePack(t *testing.T) {
 	}
 }
 
-// The one call for the keeper's own pane.
+// The one call for the keeper's own pane, by the pane's own button.
 func TestAPieceGoesToTheNearestStandWithRoom(t *testing.T) {
 	g := fighter()
 	l := new(told)
@@ -250,10 +257,14 @@ func TestAPieceGoesToTheNearestStandWithRoom(t *testing.T) {
 			other = p.ID
 		}
 	}
-	g.toStand(other) // the near stand has a helm
-	g.toStand(chest) // and no chest
+	g.kitLoot().Stand(fmt.Sprint(other)) // the near stand has a helm
+	g.toStand(chest)                     // and no chest
 	if len(l.asked) != 3 || l.asked[1].(proto.StandAct).At != far || l.asked[2].(proto.StandAct).At != near {
 		t.Errorf("asked %+v", l.asked)
+	}
+	g.kitLoot().Stand(fmt.Sprint(kit.Worn[loot.MainHand]))
+	if len(l.asked) != 3 || g.gear.said != "Take it off first. Then you can show it." {
+		t.Errorf("a worn piece: asked %+v, said %q", l.asked[3:], g.gear.said)
 	}
 }
 

@@ -483,12 +483,14 @@ func (k Kit) putOn(on [loot.Slots]uint32, p Piece) [loot.Slots]uint32 {
 
 // TakeOff takes a worn piece off, into the pack: with no room there it stays
 // on (ErrPackFull). A piece that is in the pack already stays there, so asking
-// twice is the same as once.
+// twice is the same as once. One on a stand is taken off there (Unshow).
 func (k Kit) TakeOff(t *Tuning, id uint32) (Kit, error) {
 	p, ok := k.Piece(id)
 	switch {
 	case !ok:
 		return k, ErrNoPiece
+	case k.OnStand(id):
+		return k, ErrOnStand
 	case !k.IsWorn(id):
 		return k, nil
 	case k.packFull(t):

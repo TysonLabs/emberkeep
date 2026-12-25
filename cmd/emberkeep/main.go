@@ -2344,7 +2344,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if rl.IsKeyPressed(rl.KeyTab) {
 					g.toggleGuide()
 				} else if rl.IsKeyPressed(rl.KeyF) {
-					g.pressUse()
+					g.pressUseKey(rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft))
 				}
 			}
 			g.holdQuestKey(free && loading.done() && rl.IsKeyDown(rl.KeyF), float64(rl.GetFrameTime())) // #467
