@@ -58,6 +58,13 @@ type Item struct {
 	// fist as a weapon does, not on the arm as a shield does.
 	Alone bool
 
+	// Rest is how a body rests with it, for a weapon that is held in its own
+	// way ("" for the stances of the character's own weapon).
+	Rest pose.Rest
+	// haft is the part of its length the left hand holds too, in blocks from
+	// its grip along +Y, or nil for a thing held in one hand (twohands.go).
+	haft *[2]float64
+
 	// hung are the parts that hang from the item on a chain, the Ember
 	// Censer's links and lantern (chain.go), with their meshes; hungIn says
 	// they are placed in the world, and loose is where the item itself is
@@ -66,6 +73,8 @@ type Item struct {
 	hungMesh []rl.Mesh
 	hungIn   bool
 	loose    *rig.Mat
+
+	stand *Stand // for an armour stand shown as an item (Stand.Item)
 
 	shape *grid // what mesh was made from (Silhouette, Covers)
 	mesh  rl.Mesh

@@ -10,6 +10,7 @@ package figure
 
 import (
 	"errors"
+	"maps"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -33,7 +34,10 @@ type Model struct {
 	// Weapon and Shield are the items the character came with. Either may
 	// be nil. Any character can hold them.
 	Weapon, Shield *Item
-	vox            *voxParts
+	// Cape is the cape it came with (Dress), or nil. A Figure's own Cape is
+	// worn in its place.
+	Cape *Cape
+	vox  *voxParts
 	// sculpt is what a person is made of, kept so that the hands slot
 	// can show another piece (WearHands). It is nil for a creature.
 	sculpt *sculpt
@@ -110,6 +114,15 @@ func (m *Model) WearHands(from *Model) error {
 	c := *m.sculpt
 	c.forearm, _ = m.sculpt.armAndHand()
 	c.hand = hand
+	// Keep the glove sleeve, but let the borrowed hand replace its fist.
+	// Rejoin them at the wrist when parts builds both arms.
+	if sleeve := c.swap[pose.BoneForearmR]; sleeve != nil {
+		c.forearm = sleeve
+		c.swap = maps.Clone(c.swap)
+		for _, b := range []int{pose.BoneForearmR, pose.BoneHandR, pose.BoneForearmL, pose.BoneHandL} {
+			delete(c.swap, b)
+		}
+	}
 	m.sculpt = &c
 	parts := c.parts()
 	m.fistLo, m.fistHi = boxOf(parts[pose.BoneHandL])
@@ -216,6 +229,9 @@ func (f *Figure) place() []rig.Mat {
 	}
 	m.stance = f.Pose.Stance(m.stance)
 	m.placed = m.Rig.Place(m.stance, f.frame(), m.placed)
+	if f.Prop == nil {
+		gripHaft(m.placed, f.main())
+	}
 	return m.placed
 }
 
@@ -272,9 +288,17 @@ func (f *Figure) body() {
 	if f.Prop != nil {
 		part(f.Prop.mesh, f.Prop.at(placed))
 	}
-	if f.Cape != nil {
-		f.Cape.draw(placed, f.CapeLift)
+	if cape := f.cape(); cape != nil {
+		cape.draw(placed, f.CapeLift)
 	}
+}
+
+// cape gives the cape that shows: the figure's own look, or else its model's.
+func (f *Figure) cape() *Cape {
+	if f.Cape != nil {
+		return f.Cape
+	}
+	return f.Model.Cape
 }
 
 func shaderLoadFailed(id, defaultID uint32) bool {

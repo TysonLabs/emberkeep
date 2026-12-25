@@ -175,6 +175,10 @@ func (it *Item) draw(at rig.Mat) {
 	if it.loose != nil {
 		at = *it.loose
 	}
+	if it.stand != nil {
+		it.stand.drawAt(at)
+		return
+	}
 	part(it.mesh, at)
 	for i, p := range it.placedPieces(at) {
 		part(it.hungMesh[i], p.at)

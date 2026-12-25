@@ -177,6 +177,9 @@ func (v *viewer) load() {
 	if v.models, err = addExternal(v.models); err != nil {
 		fmt.Fprintln(io.MultiWriter(os.Stderr, &said), "playground:", err)
 	}
+	if err := wearLook(v.models); err != nil {
+		fmt.Fprintln(&said, "playground:", err)
+	}
 	if err := wearHands(v.models); err != nil {
 		fmt.Fprintln(&said, "playground:", err)
 	}
@@ -1251,6 +1254,7 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 			who.Pose, who.Yaw = v.posed.pose, 0
 		}
 		who.Main, who.Off = handsIn(&who.Pose, m, v.items, v.hold)
+		who.CapeLift = v.fx.flying(v.motions[v.motion], v.clock)
 		act, _, _, since = v.anim.Acting()
 	}
 	if err != nil {

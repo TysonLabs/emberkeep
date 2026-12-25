@@ -371,6 +371,8 @@ func dimmed(c rl.Color, k float32) rl.Color {
 
 // gear is one set of things to wear and carry: its colours and how heavy it is.
 type gear struct {
+	// bare leaves the nose guard off a face with no hat (bareHead).
+	bare       bool
 	name, note string
 	tier       int // 0 cloth, 1 iron, 2 ember-forged
 	// What its weapon is called, and its shield if it has one.
@@ -420,6 +422,8 @@ type voxParts struct {
 	bones []rl.Mesh // by the place of the bone in the rig
 	// order is the order the parts are drawn in: the bones that have one.
 	order []int
+	// over are the pieces worn over the bones' own parts (wear.go).
+	over []layerMesh
 }
 
 // bone is the colour of horn and spikes.
@@ -942,8 +946,9 @@ func (s *gear) fineHead(g *grid) {
 		both(front, 4, out, stubble, false) // a moustache's shadow
 	}
 	if s.tier == 1 {
-		// The helm's nose guard goes back on over the nose.
-		g.box(front+1, 6, 16, front+4, 13, 19, s.metal)
+		if !s.bare { // the helm's nose guard goes back on over the nose
+			g.box(front+1, 6, 16, front+4, 13, 19, s.metal)
+		}
 		return
 	}
 	// The hat. The brim is a round disc that curls up at the sides.
@@ -1018,6 +1023,10 @@ type sculpt struct {
 	weapon, shield                 *grid
 	weaponTilt                     float64
 	weaponName, shieldName         string
+	// swap are the parts some bones carry in place of the sculpt's own, and
+	// over what is worn over a bone besides (wear.go).
+	swap map[int]*grid
+	over []layer
 }
 
 func (s *gear) sculpt() *sculpt {
@@ -1074,25 +1083,29 @@ func (c *sculpt) parts() []*grid {
 	} {
 		out[pair.right], out[pair.left] = pair.g, pair.g.mirror()
 	}
-	// Each shin is cut at the ankle, and its foot at the toe's line (#202).
-	ankle := float32(-voxBody.Shin / float64(c.shin.voxel()))
-	toeAt := float32(pose.ToeAhead / float64(c.shin.voxel()))
-	sole := float32(-voxBody.Foot / float64(c.shin.voxel()))
-	leg := func(g *grid) (shin, foot, toe *grid) {
-		below, above := g.split(ankle)
-		f := below.from(ankle)
-		back, front := f.splitX(toeAt)
-		return above, back, front.fromX(toeAt).from(sole)
-	}
-	out[pose.BoneShinR], out[pose.BoneFootR], out[pose.BoneToeR] = leg(c.shin)
-	out[pose.BoneShinL], out[pose.BoneFootL], out[pose.BoneToeL] = leg(c.shin.mirror())
+	out[pose.BoneShinR], out[pose.BoneFootR], out[pose.BoneToeR] = cutLeg(c.shin)
+	out[pose.BoneShinL], out[pose.BoneFootL], out[pose.BoneToeL] = cutLeg(c.shin.mirror())
 	var left *grid
 	if c.hand != nil {
 		left = c.hand.mirror()
 	}
 	out[pose.BoneHandR], out[pose.BoneForearmR] = hand(c.forearm, c.hand)
 	out[pose.BoneHandL], out[pose.BoneForearmL] = hand(c.forearm.mirror(), left)
+	for bone, g := range c.swap {
+		out[bone] = g
+	}
 	return out
+}
+
+// cutLeg cuts a shin at the ankle, and its foot at the toe's line (#202).
+func cutLeg(g *grid) (shin, foot, toe *grid) {
+	ankle := float32(-voxBody.Shin / float64(g.voxel()))
+	toeAt := float32(pose.ToeAhead / float64(g.voxel()))
+	sole := float32(-voxBody.Foot / float64(g.voxel()))
+	below, above := g.split(ankle)
+	f := below.from(ankle)
+	back, front := f.splitX(toeAt)
+	return above, back, front.fromX(toeAt).from(sole)
 }
 
 // armAndHand gives the forearm and the right hand as parts of their own:
@@ -1163,6 +1176,9 @@ func (c *sculpt) upload() *voxParts {
 		if g != nil {
 			p.bones[bone] = g.mesh()
 		}
+	}
+	for _, l := range c.over {
+		p.over = append(p.over, layerMesh{l.bone, l.g.mesh()})
 	}
 	return p
 }
@@ -1310,6 +1326,11 @@ func (v *voxParts) drawSome(placed []rig.Mat, holds [slotCount]*Item, keep func(
 			continue
 		}
 		part(v.bones[bone], placed[bone])
+		for i := range v.over {
+			if v.over[i].bone == bone {
+				part(v.over[i].mesh, placed[bone])
+			}
+		}
 		// What a hand holds is drawn after the fist that holds it.
 		for slot, arm := range [slotCount]int{MainHand: pose.BoneHandR, OffHand: pose.BoneHandL} {
 			if it := holds[slot]; it != nil && bone == arm {
@@ -1381,6 +1402,7 @@ func Unload(models []Model) {
 		}
 		models[i].Weapon.unload()
 		models[i].Shield.unload()
+		models[i].Cape.Unload()
 	}
 }
 
@@ -1388,6 +1410,9 @@ func (v *voxParts) unload() {
 	var all []*rl.Mesh
 	for i := range v.bones {
 		all = append(all, &v.bones[i])
+	}
+	for i := range v.over {
+		all = append(all, &v.over[i].mesh)
 	}
 	for _, m := range all {
 		gpumesh.Free(m)

@@ -161,6 +161,27 @@ you started from. A finer character has more voxels in the same length: at
 - The sun, the shade of the land and the dark creases between voxels are
   added by the game. Paint the colours as they look in plain light.
 
+## The loot pieces
+
+`models/gear` holds what a keeper can wear and hold (#604). It is not a character, so the
+game does not look for a `model.json` there. The files are part of the program.
+
+- `models/gear/tiers/<tier>/` has `helm.vox`, `chest.vox`, `cape.vox`, `sword.vox` and `shield.vox`.
+  `<tier>` is the tier's id in `data/gear/catalogue.json`. Every tier's file of a kind has the same size
+  and the same places, so that one fit does for all of them.
+- `models/gear/uniques/<id>.vox` is a boss's piece, by its `model` in the catalogue.
+- `models/props/armor_stand.vox` is the armour stand.
+
+`cmd/internal/figure/wear.go` says how each kind fits: how many voxels make a block, and
+where the joint is (`helmFit`, `chestFit`, `capeFit`, `swordFit`, `guardFit` and `uniques`). It cuts
+the chest at the chest's joint and at the shoulder pieces, and the cape under its collar.
+A maul, a staff or a greatsword also has the part of its haft that the left hand takes.
+
+The legs, boots and gloves of the tiers have no file yet. They are the built-in shapes in
+the tier's colours (`tierSets` in `weartier.go`), as placeholders. A `Look` names the piece in
+each slot, `Dress` puts it on a character, and `NewStand` on an armour stand. Nothing in the
+game gives a keeper a look yet: only the playground does (`-wear`, see [The playground](playground.md)).
+
 ## Limits and errors
 
 - A part is at most 128 voxels along each side.

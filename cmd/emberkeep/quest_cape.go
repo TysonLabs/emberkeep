@@ -1,7 +1,6 @@
 package main
 
 import (
-	"math"
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -15,12 +14,6 @@ import (
 // capesMade are the capes, by their button. Each is made when it is first
 // seen, and kept: there are eight at most.
 var capesMade [figure.CapeButtons]*figure.Cape
-
-const (
-	capeHangs = 0.10 // how far the cloth is off the back of one who stands, in radians
-	capeFlies = 0.055
-	capeMost  = 0.95
-)
 
 // wearsCape says whether a keeper has the cape on.
 func (g *game) wearsCape(who int) bool {
@@ -40,14 +33,5 @@ func (g *game) capeOf(who int, speed float64) (*figure.Cape, float64) {
 	if capesMade[n] == nil {
 		capesMade[n] = figure.BlanketCape(n, true)
 	}
-	return capesMade[n], capeLift(speed, g.quests.age+float64(who), g.settings.ReducedMotion)
-}
-
-// capeLift gives how far the cloth is off the back.
-func capeLift(speed, t float64, still bool) float64 {
-	lift := capeHangs + capeFlies*max(0, speed)
-	if !still {
-		lift += 0.03*math.Sin(t*1.7) + min(speed, 12)*0.008*math.Sin(t*11)
-	}
-	return max(capeHangs/2, min(capeMost, lift))
+	return capesMade[n], figure.CapeLift(speed, g.quests.age+float64(who), g.settings.ReducedMotion)
 }

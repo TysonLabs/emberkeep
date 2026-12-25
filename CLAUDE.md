@@ -80,7 +80,8 @@ game design, the architecture decisions, and the roadmap.
   movement moment by moment, and with no `-motion` a sheet of the character
   from five sides. `-motion slash` (or chop, thrust, block, cast) shows an
   action with its hit moment and reach. `-item NAME` shows a weapon alone and
-  `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
+  `-hold NAME` puts it in the hand. `-wear bog_hide,bog_walker_boots`
+  dresses it in loot (add `-item "Armour stand"` for the stand in it). `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
   (movements: stand, walk, run, turn, attack); `-motion attack -at 0,800,1200`
   shows its sparring attack at those ms, and `-telegraph` adds
   the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
