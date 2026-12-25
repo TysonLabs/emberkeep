@@ -293,7 +293,14 @@ func (s *Server) follow(t *thing) {
 	a := b.attack
 	if !b.rooted {
 		f := a.Forward(s.now-b.start, b.toArea)
-		s.moveTo(t, [3]float64{b.from[0] + b.way[0]*f, b.from[1], b.from[2] + b.way[1]*f}, t.yaw)
+		to := [3]float64{b.from[0] + b.way[0]*f, b.from[1], b.from[2] + b.way[1]*f}
+		if a.Leap && a == manners[t.kind].special {
+			// A tick can cross a whole stair. Walk the same steps as canLeap.
+			at, _ := s.leapTo(t, to)
+			s.placeMoved(t, at, t.yaw)
+		} else {
+			s.moveTo(t, to, t.yaw)
+		}
 	}
 	if !b.landed && s.now >= b.hitAt() {
 		s.landAttack(t, b.hitAt())
@@ -517,6 +524,11 @@ func keep(to [3]float64) [3]float64 {
 // that is a change.
 func (s *Server) moveTo(t *thing, to [3]float64, yaw float64) {
 	to = s.barred(t, s.keep(t, to)) // a raised wall stops it (#480)
+	s.placeMoved(t, to, yaw)
+}
+
+// placeMoved reports only the final position, even after several steps.
+func (s *Server) placeMoved(t *thing, to [3]float64, yaw float64) {
 	if to == t.pos && yaw == t.yaw {
 		return
 	}
@@ -529,16 +541,21 @@ func (s *Server) moveTo(t *thing, to [3]float64, yaw float64) {
 // leap waits for that: a game draws the whole leap, through what would stop
 // it here.
 func (s *Server) canLeap(t *thing, to [3]float64) bool {
+	_, ok := s.leapTo(t, to)
+	return ok
+}
+
+func (s *Server) leapTo(t *thing, to [3]float64) ([3]float64, bool) {
 	o := *t // it goes there in thought only
 	n := int(math.Ceil(flat(t.pos, to) / solidStep))
 	for i := 1; i <= n; i++ {
 		f := float64(i) / float64(n)
 		at := [3]float64{t.pos[0] + (to[0]-t.pos[0])*f, o.pos[1], t.pos[2] + (to[2]-t.pos[2])*f}
 		if o.pos = s.barred(&o, s.keep(&o, at)); flat(o.pos, at) > 1e-9 {
-			return false
+			return o.pos, false
 		}
 	}
-	return true
+	return o.pos, true
 }
 
 // pick gives the attack a creature starts on a target this far away, or

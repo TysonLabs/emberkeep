@@ -197,6 +197,7 @@ func TestTheStoneSlamKeepsOutOfWalls(t *testing.T) {
 		"level ground": {0, 0, 0, true},
 		"a step up":    {3, 8, 1, true},
 		"a wall":       {3, 8, 4, false},
+		"two steps":    {2, 8, 2, true},
 	} {
 		s := bogServer(t, 1, encounter.Pocket)
 		ann := join(t, s, "Ann")
@@ -217,14 +218,14 @@ func TestTheStoneSlamKeepsOutOfWalls(t *testing.T) {
 				s.world.Set(x+i, y-1, z+k, world.Stone)
 				for h := 0; h < 8; h++ {
 					b := world.Air
-					if i >= c.from && i < c.to && h < c.tall {
+					if i >= c.from && i < c.to && h < c.tall || c.tall == 2 && i == 1 && h == 0 {
 						b = world.Stone
 					}
 					s.world.Set(x+i, y+h, z+k, b)
 				}
 			}
 		}
-		foe.pos = [3]float64{float64(x) + 0.5, float64(y), float64(z) + 0.5}
+		foe.pos = [3]float64{float64(x) + 0.2, float64(y), float64(z) + 0.5}
 		p := s.at(ann.who)
 		p.pos = [3]float64{foe.pos[0] + 5, float64(y + c.tall), foe.pos[2]}
 		p.prev, p.safeUntil = p.pos, math.Inf(1)

@@ -189,6 +189,7 @@ type attacking struct {
 	facing float64
 	toArea float64    // how far the middle of the ground was from its feet: how far a leap goes; for a strip that stops short, how far its target was
 	ground [3]float64 // the middle of its circle, for the clip's events on the ground
+	landed bool       // Stone Slam has reached its server position
 	ended  bool       // cancelled: the creature was defeated in its wind-up
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
@@ -273,6 +274,9 @@ func (g *game) creatureEvent(e proto.Event) {
 func (g *game) attackLands(e proto.Landed, b *beast) {
 	if b.wind == nil || b.wind.ended || !finite(e.At) {
 		return
+	}
+	if b.wind.attack == creature.StoneSlam {
+		b.wind.landed = true
 	}
 	var tg *telegraph.Telegraph
 	for i := len(g.warnings) - 1; i >= 0; i-- {
@@ -533,6 +537,11 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 				continue
 			}
 			shrink = s
+		}
+		if w := b.wind; w != nil && w.landed {
+			// A wall raised during Stone Slam can stop the leap short.
+			// Keep the circle fixed and play the recovery at the server's feet.
+			w.from, w.toArea = t.pos, 0
 		}
 		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)

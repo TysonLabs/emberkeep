@@ -469,10 +469,46 @@ func TestALeapUpAStepIsDrawnOnTheStep(t *testing.T) {
 	if y := g.things[8].beast.shown[1]; y != feet[1] {
 		t.Errorf("before the step it is drawn at %v", y)
 	}
-	for at := 3.4; at < 2+creature.StoneSlam.WindUp+0.1; at += 1.0 / 60 {
+	for at := 3.4; at < 2+creature.StoneSlam.WindUp-0.001; at += 1.0 / 60 {
 		s.play(g, &clock, at)
 	}
-	if b := g.things[8].beast; b.wind == nil || math.Abs(b.shown[1]-up[1]) > 0.02 || math.Abs(b.shown[0]-up[0]) > 0.02 {
+	hit := 2 + creature.StoneSlam.WindUp
+	b := g.things[8].beast
+	marks := b.marksNow(8, hit, 1.0/60)
+	bodies, _ := s.play(g, &clock, g.sclock.local(hit))
+	flares := 0
+	for _, m := range marks {
+		if m.mark.Cue == "flare" {
+			flares++
+			bone, ok := bodies[0].Bone(m.mark.Bone)
+			if !ok || math.Abs(m.at[1]-bone.Origin()[1]) > 0.02 {
+				t.Errorf("%s flare at %v, drawn bone at %v", m.mark.Bone, m.at, bone.Origin())
+			}
+		}
+	}
+	if flares != 2 {
+		t.Errorf("got %d arm flares, want 2", flares)
+	}
+	if b.wind == nil || math.Abs(b.shown[1]-up[1]) > 0.02 || math.Abs(b.shown[0]-up[0]) > 0.02 {
 		t.Errorf("landed, it is drawn at %v, want %v", b.shown, up)
+	}
+}
+
+// A wall raised after the wind-up can leave the gargoyle short of its
+// circle. The hit stays there, but its recovery plays where it landed.
+func TestStoneSlamRecoversWhereTheWallStoppedIt(t *testing.T) {
+	a := creature.StoneSlam
+	at := [3]float64{95, 11, 90}
+	g, play := bogGame(t, proto.ObsidianGargoyle, proto.WindUp{
+		Attack: a.ID, Form: a.Form, At: at, Radius: a.Radius, WindUp: a.WindUp,
+	})
+	play(3.8)
+	stop := [3]float64{92, 11, 90}
+	g.creatureEvent(proto.ThingMoved{ID: 8, Pos: stop})
+	g.creatureEvent(proto.Landed{ID: 8, At: 2 + a.WindUp})
+	play(4)
+	b := g.things[8].beast
+	if b.shown != stop || b.wind == nil || b.wind.ground != at {
+		t.Errorf("recovering at %v, want %v with the hit at %v", b.shown, stop, at)
 	}
 }

@@ -2033,7 +2033,6 @@ and the game cannot disagree:
 | Staff Bolt | Bog Goblin Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
-
 | Sword Chop | Skeleton Warrior | strip 2.1 × 1.5 | 0.64–0.98 s, to 1.6 blocks from its target at the nearest, at most 0.95 blocks | 0.76 s | to 1.1 s | 1.5 s | 2.3 s |
 | Ember Bolt | Skeleton Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
 | Phantom Reach | Keep Phantom | strip 2.1 × 1.5 | from 0.24 s 0.25 blocks back, then 0.64–0.98 s, to 1.36 blocks from its target at the nearest, at most 1.15 blocks | 0.76 s | to 1.1 s | 1.6 s | 2.5 s |
