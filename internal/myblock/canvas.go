@@ -202,7 +202,7 @@ func (c *Canvas) Stamp(p Pattern, colour byte) {
 	scale := c.Size / Small // a pattern's pixel is a 16 by 16 canvas's
 	for y := 0; y < c.Size; y++ {
 		for x := 0; x < c.Size; x++ {
-			if stamps[p][(y/scale)%8]>>(7-(x/scale)%8)&1 == 1 {
+			if p.On(x/scale, y/scale) {
 				c.set(x, y, colour)
 			}
 		}
@@ -343,6 +343,9 @@ var stamps = [patterns][8]byte{
 	Stars:   {0x10, 0x10, 0xFE, 0x38, 0x6C, 0x44, 0x00, 0x00},
 	Hearts:  {0x6C, 0xFE, 0xFE, 0x7C, 0x38, 0x10, 0x00, 0x00},
 }
+
+// On says whether a pattern colours a pixel of a 16 by 16 canvas.
+func (p Pattern) On(x, y int) bool { return stamps[p][y%8]>>(7-x%8)&1 == 1 }
 
 // Ghost gives the face as it would be with a line, or a rectangle's
 // edge, between two cells: what a drag shows before it is let go. The
