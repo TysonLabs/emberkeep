@@ -18,9 +18,9 @@ game design, the architecture decisions, and the roadmap.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
   to start somewhere else, for example `-x 896 -z 896` for the heart's hearth.
   Add `-y N` to start at that height, flying, for example inside a cavern, and `-face X,Z`
-  to look at that column. Add `-x 896 -z 1330 -pitch 28` for the Keep from the
+  to look at that column. Add `-old-land -x 896 -z 1330 -pitch 28` for the giant Keep from the
   Heart's land south of it, the view tilted up to its top (#383), or
-  `-players 18 -x 940 -z 1540` for the Keep on the horizon from player 1's plot, drawn as its far outline (#431);
+  `-old-land -players 18 -x 940 -z 1540` for the Keep on the horizon from player 1's plot, drawn as its far outline (#431);
   `-hour 23` shows it at night, and `-bench 10 -bench-still` with the same place measures that view's frames. Add
   `-third` for the third-person view. Add `-size 1920x1080` to take the
   picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first (`-demo-wall house` builds it of timber, plaster and roof tile, to check their fine detail)
@@ -44,7 +44,7 @@ game design, the architecture decisions, and the roadmap.
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
   `-dig` digs a trench from the pond nearest the `-face` column into its bank first and waits for the water
   to run in (#388); `-spring` puts a spring on a pillar at the `-face` column, to look at flowing water, for example
-  `-x 896 -z 1498 -y 195 -face 902,1508 -spring`.
+  `-old-land -x 896 -z 1498 -y 195 -face 902,1508 -spring`.
   `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera, `gallery:fox` that one in each of its poses,
   `-wildlife night` the night's animals and `-wildlife off` none; `-bench 20 -bench-low 8` flies low among them.
   `-quest ID -quest-step N` starts on that step of that quest, with the quests before it done (`-quest-all`: every other one too; #465, `docs/quests.md`;
@@ -63,12 +63,14 @@ game design, the architecture decisions, and the roadmap.
   menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the
   burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
-  `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, as only one of the game's own, The Bubbling Bog, has a place yet.
+  `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, in place of the game's own.
   `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).
   `-meadow cmd/emberkeep/testdata/meadow` makes the land with the Mossy Meadowlands and a dressed home; add `-bog` with the same folder for the bog beside them (docs/meadow.md).
   `-crags cmd/emberkeep/testdata/crags` makes the land with the Goblin Crags; add `-meadow` with the same folder for the meadow beside them (docs/crags.md).
   `-amberwood cmd/emberkeep/testdata/amberwood`, with `-bog` and the same folder, makes the land with the Whispering Amberwood (docs/amberwood.md).
   `-mountain cmd/emberkeep/testdata/mountain` makes the land with Dragon's Mountain Keep (docs/mountain.md).
+  The land of a picture is a new world's, in the Home layout with all five zones (docs/world_hex_map.md); add `-players 4` for four plots, and `-old-land` for
+  the land of a world from before, with the giant Keep: every place in the Keep or on ring 4 above needs it. `-home-stage 4` shows the Home Keep whole (docs/home-keep.md).
   Add `-workshop` to start in the player's workshop (with `-demo` to save two demo blueprints, a tower and a tower with a wall, and show the Game Guide at the workshop with their pictures; add `-menu toolbar` for no menu, to see the workshop's toolbar, `-menu box` for it with a box chosen and the top layers hidden, `-menu ghost` for the ghost of the tower-and-wall blueprint being placed, `-menu myblocks` to paint four own blocks, build with them and show the bar's first My Blocks page, `-menu myblockspage` for the Guide's My Blocks page with them, or `-menu painter` for the block painter open on one).
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring

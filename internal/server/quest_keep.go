@@ -95,8 +95,13 @@ func (s *Server) keepOf(v questView) (quest.Prop, bool) {
 		id = v.s.Use.Prop
 	}
 	pr, ok := v.q.Prop(id)
-	return pr, ok && pr.Keep != ""
+	return pr, ok && s.ofTheKeep(&pr)
 }
+
+// ofTheKeep says whether a thing is one of the Keep's own keys, locks or
+// levers. Where no Keep stands (#549) it is a thing of the quest like any
+// other: a key to take and a lock to open, with no room behind it.
+func (s *Server) ofTheKeep(pr *quest.Prop) bool { return pr.Keep != "" && s.land.HasKeep() }
 
 // keyWanted gives where the key of the locked door by a place lies, for a
 // keeper who has not got it while the door is shut.

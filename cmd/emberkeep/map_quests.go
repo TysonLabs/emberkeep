@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -93,10 +92,11 @@ func (g *game) turnIn(q *quest.Quest) (t turnedIn, ok bool) {
 	}
 	switch {
 	case home.In == quest.InKeep && home.At != nil:
-		x, y, z := g.land.KeepOrigin()
-		t.at = [3]float64{float64(x) + home.At[0], float64(y) + home.At[1], float64(z) + home.At[2]}
+		if t.at, ok = g.land.KeepPlace(*home.At); !ok {
+			return t, false
+		}
 	case home.In == quest.InHearth && home.At == nil:
-		t.at[0], t.at[2] = g.land.Grid().Centre(hexgrid.Place(me))
+		t.at[0], t.at[2] = g.land.Grid().Centre(g.land.Layout.Place(me))
 	default:
 		return t, false
 	}

@@ -2,8 +2,8 @@
 
 <!-- Written by "go run ./cmd/questart". Change cmd/questart, not this file. -->
 
-The things that the scripts of [quests 7 to 25](scripts/00-read-me-first.md) need: 273 pieces of 3 cm voxels in
-`data/pieces`, 60 models that are too large or too round for a piece in `models/props`, and 136 icons in `cmd/emberkeep/art/quest`. They are
+The things that the scripts of [quests 7 to 25](scripts/00-read-me-first.md) need: 275 pieces of 3 cm voxels in
+`data/pieces`, 61 models that are too large or too round for a piece in `models/props`, and 136 icons in `cmd/emberkeep/art/quest`. They are
 drawn by code. A quest's things are in the game as the quest is: `data/questprops` says where each is used.
 
 - A prop's `model` in a quest file ([Quests](../quests.md)) can be a name from this table. Every one starts with `quest_`.
@@ -368,6 +368,9 @@ the weapons.
 | `quest_claw_high` | The mark high on an arch: three thin lines. It is only lines, to lie on any wall | 23 x 55 x 1 | 11, 0, 0 | 72 | 48 |
 | `quest_claw_high_glow` | The same mark when the card is near | 23 x 55 x 1 | 11, 0, 0 | 72 | 48 |
 | `quest_banner_pole_bow` | The banner's pole, bent, bent back, and tied up with a bow | 62 x 21 x 7 | 31, 10, 3 | 308 | 134 |
+| `quest_claw_ground` | The mark on the ground of a Home world, to look down at: three long scratches with the earth thrown up beside them | 40 x 2 x 60 | 20, 0, 30 | 192 | 120 |
+| `quest_claw_ground_glow` | The same mark when the card is near | 40 x 2 x 60 | 20, 0, 30 | 192 | 120 |
+| `quest_banner_pole_tall` | The same pole as it stands in the grass of a Home world: tall, bent, bent back, and tied up with a bow | 26 x 81 x 10 | 13, 0, 5 | model | - |
 | `quest_chimney_wrong` | A chimney pot, put back with great care, the wrong way up | 36 x 48 x 36 | 18, 0, 18 | model | - |
 | `quest_ladder_book` | The very thin book that folds out into a ladder | 22 x 62 x 21 | 11, 0, 10 | 301 | 182 |
 | `quest_roof_lamp_dark` | A lamp on the dragon's way over the roofs, dark | 14 x 37 x 14 | 7, 0, 7 | 137 | 110 |

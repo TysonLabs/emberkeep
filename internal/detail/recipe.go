@@ -180,6 +180,9 @@ func plainWhenCoarse(r Recipe) bool {
 type Site struct {
 	Plan    *keep.Plan
 	X, Y, Z int
+	// Layout is the number of the hexgrid.Layout the plots lie in. It is a plain
+	// number, since the tools use this package and may not know the land.
+	Layout uint8
 }
 
 // Place is the recipe of one place of the world: a house, a road, a tree.

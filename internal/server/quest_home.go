@@ -4,7 +4,6 @@ import (
 	"math"
 	"slices"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/homecheck"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -50,7 +49,7 @@ func (s *Server) landOf(n int) homecheck.Land {
 	if l, ok := s.questGround[n]; ok {
 		return l
 	}
-	x, z := s.land.Grid().Centre(hexgrid.Place(n))
+	x, z := s.land.Grid().Centre(s.land.Layout.Place(n))
 	l := homecheck.Land{
 		W:      s.world,
 		Mine:   func(x, z int) bool { return s.land.Owner(s.land.HexAt(x, z)) == n },

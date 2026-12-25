@@ -42,8 +42,8 @@ var (
 func previewAmberwood(dir string, picture bool, join string, players int) error {
 	hexes, err := previewZone(dir, picture, join, amberwood.ZoneID)
 	if err == nil {
-		at := worldgen.Fresh(0, players)
-		err = worldgen.CheckAmberwood(players, slices.Concat(at.BogHexes(), at.MeadowHexes(), at.CragsHexes()), hexes)
+		at := worldgen.FreshOld(0, players)
+		err = worldgen.CheckAmberwood(worldgen.New(0, players), slices.Concat(at.BogHexes(), at.MeadowHexes(), at.CragsHexes()), hexes)
 	}
 	if err != nil {
 		return err

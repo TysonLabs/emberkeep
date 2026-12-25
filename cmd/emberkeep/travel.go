@@ -11,7 +11,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -56,7 +55,7 @@ func (g *game) atHearth() bool {
 	if g.at.realm != proto.Land || g.flying {
 		return false
 	}
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(g.land.Layout.Place(me))
 	return math.Hypot(g.player.Pos[0]-x, g.player.Pos[2]-z) <= hearthNear
 }
 

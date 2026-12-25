@@ -13,7 +13,7 @@ import (
 // wardServer is a server with its wards placed.
 func wardServer(t *testing.T, capacity int) *Server {
 	t.Helper()
-	s := newServer(t, capacity)
+	s := oldServer(t, capacity)
 	s.makeWards()
 	return s
 }
@@ -369,7 +369,7 @@ func TestWardHealthGrowsWithTheKeepersNear(t *testing.T) {
 // nor in one ward than most_in_ward, however many wards are awake.
 func TestTheWardCapsHold(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 6)
+	s := oldServer(t, 6)
 	rules := *s.wardRules()
 	rules.MostAwake, rules.MostInWard = 9, 4
 	s.wardsRules = &rules
@@ -671,6 +671,32 @@ func TestAKeeperOutOfTheWardsIsWholeAgain(t *testing.T) {
 	pass(s, s.wardRules().RestAfter+1)
 	if p.health == p.most() {
 		t.Error("a keeper hurt away from the wards was made whole by their rest")
+	}
+}
+
+// A world with no Keep has no wards, and its packs' keepers rest all the same.
+func TestAKeeperOutOfAPackOfAHomeWorldIsWholeAgain(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 2)
+	ann := join(t, s, "Ann")
+	p := s.at(ann.who)
+	p.safeUntil = math.Inf(1)
+	pk := homeZones(s)[meadowID][0]
+	comeTo(t, s, ann, pk)
+	stepTo(s, ann, offEdge(s, pk, -1))
+	pass(s, 0.1)
+	if p.inWard != s.packs.ward {
+		t.Fatal("Ann is not at the pack")
+	}
+	p.health = 10
+	stepTo(s, ann, homeStand(s))
+	pass(s, s.wardRules().RestAfter-0.5)
+	if p.health != 10 {
+		t.Fatal("Ann was whole before her time")
+	}
+	pass(s, 1)
+	if p.health != p.most() {
+		t.Errorf("away from the pack Ann's health is %d of %d", p.health, p.most())
 	}
 }
 

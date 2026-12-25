@@ -100,6 +100,9 @@ func placeLine(l worldgen.Land, realm int, pos [3]float64) string {
 	switch realm {
 	case proto.Land:
 		x, y, z := l.KeepOrigin()
+		if !l.HasKeep() {
+			return fmt.Sprintf("from the Home Hex's middle: %.1f, %.1f, %.1f", pos[0]-float64(x), pos[1]-float64(y), pos[2]-float64(z))
+		}
 		return fmt.Sprintf("in the Keep's numbers: %.1f, %.1f, %.1f", pos[0]-float64(x), pos[1]-float64(y), pos[2]-float64(z))
 	case proto.Grounds:
 		return fmt.Sprintf("in the grounds: %.1f, %.1f, %.1f", pos[0], pos[1], pos[2])

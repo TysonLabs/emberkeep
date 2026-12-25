@@ -180,7 +180,7 @@ func TestTheChoiceScreen(t *testing.T) {
 // A Twist is changed beside any hearth: the game's rule is the server's.
 func TestByHearth(t *testing.T) {
 	g := fighter()
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(hexgrid.Old.Place(me))
 	g.player.Pos = [3]float64{x + 2, 0, z}
 	if !g.byHearth() {
 		t.Error("not beside her own hearth")

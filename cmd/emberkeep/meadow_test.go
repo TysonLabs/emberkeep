@@ -38,8 +38,9 @@ func TestMeadowPreviewIsForPictures(t *testing.T) {
 		if err := previewMeadow(c.dir, c.picture, c.join, 1); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.name, err)
 		}
-		if got := worldgen.Fresh(1, 1).Meadow() != nil; got != c.ok {
-			t.Errorf("%s: a new land has a meadow: %v", c.name, got)
+		// A new world of play has the zone in its own place (#549).
+		if l := worldgen.Fresh(1, 1); l.Meadow() == nil || (l != worldgen.FreshHome(1, 1)) != c.ok {
+			t.Errorf("%s: a new land is %+v", c.name, l)
 		}
 	}
 }
@@ -89,7 +90,7 @@ func TestMeadowPreviewBesideTheBog(t *testing.T) {
 // nearest hearths, and none where there are none.
 func TestTendedGrass(t *testing.T) {
 	l := worldgen.New(1, 2)
-	x, z := l.Grid().Centre(hexgrid.Place(1))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(1))
 	if !mown(l.Hearths(), int(x), int(z)+12) || mown(l.Hearths(), int(x), int(z)+tendedMown+1) {
 		t.Error("the mown grass does not end where it should")
 	}

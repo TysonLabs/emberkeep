@@ -7,8 +7,8 @@ is laid out, what it is built of and how it is drawn. Creatures, encounters and
 effects have their own pages.
 
 **It is in new worlds only.** A world made now has the bog on `[3, 1]`,
-`[4, 0]` and `[4, -1]`, the hexagons of the zone in `data/world/zones.json`: east of
-the Heart, in the ring of players' land. [The world hex map](world_hex_map.md) decides
+`[4, 0]` and `[4, -1]` (`homeZones` in `internal/worldgen/home.go`), east of
+the Home Hex. [The world hex map](world_hex_map.md) decides
 where each zone lies. A world made before the bog was in the game has none, and
 never gets one: start a new world to see it. See
 [Which worlds have it](#which-worlds-have-it).
@@ -64,8 +64,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
 - **Coming back.** A cleared pocket or roam is full again after 60 to 90 seconds with nobody
   near, and the arena after 3 to 5 minutes ([Balance](balance.md#the-zones-pace-549)).
 - **Boardwalks** (`Plan.Walks`) join every site, with some loops, and one goes
-  to each side where open land lies. They are 4 blocks wide, never step more than one
-  block, and have 7 blocks of air over them. Off them a keeper can wade: a pool is one
+  to each side where open land lies. They are 4 blocks wide and
+  have 7 blocks of air over them. Off them a keeper can wade: a pool is one
   block deep and does no harm.
 - **Heights** count from `Plan.Base`, the top of the pools' beds: mud 1, islands 2,
   the walks' top 3.
@@ -73,6 +73,21 @@ hexagons alone, so it is the same for every player and stays the same when one j
   of the land beside it. All of it is inside the bog's own hexagons: no block of a
   neighbour changes (`TestBogLeavesItsNeighbours`), but for leaves that reach into
   fogged land from the fogged land that is made behind the bog.
+- **The ways in** each go in an even slope, no step over one block, from the land at
+  the border to the bog's height, or to the first site if that comes sooner (#611).
+  Over a pond they begin level with the water. The ground is eased to the boards for
+  11 blocks to each side (`TestTheBogsWaysInAreWalked`). In a Home world, 2 of the
+  2,000 ways in from `[2, 2]` and `[4, -2]` that were tried need one jump of two
+  blocks: the land there falls about as far as the way is long. The neighbour's own
+  hillside, outside the bog, can be steeper. Of the boardwalks between the sites,
+  about 1 in 250 has a step of more than one block near the border.
+- **What is locked.** Design has settled the layout (#567): the height, the sites, the
+  boardwalks and where the ways come in. `TestTheBogIsLockedButForItsWaysIn` holds all
+  that, and each column farther than 11 blocks from a way in.
+- **More ways in.** A Home world (`docs/world_hex_map.md`) has more open land beside
+  the bog. `bog.New` takes those hexagons apart from the first (`more`): their
+  boardwalks come last, and change neither the height, the sites, nor the other
+  boardwalks.
 - **Whose it is.** A bog hexagon has the kind `worldgen.Bog`: anyone may walk there,
   and nobody may build or dig. The Heart and a plot come before it. So the game's own
   bog may only have hexagons that can never be a plot
@@ -122,21 +137,21 @@ What the shader's new parts cost outside the bog is within what two runs differ 
 ## Which worlds have it
 
 A world says itself which zones have land in it, and on which hexagons. Nothing else
-may be asked: the zones file says only where a world made now gets the bog.
+may be asked: `homeZones` says only where a world made now gets the bog.
 
 | Where | What |
 |---|---|
-| `worldgen.Fresh` | The land of a world made now, with the bog, the [meadow](meadow.md) and the other zones that have land where the zones file has them. Only what makes a new world calls it |
+| `worldgen.Fresh` | The land of a world made now, in the Home layout, with all five zones. Only what makes a new world calls it |
 | `worldgen.New` | A land with none of them |
 | `Land.Zones`, `Land.WithZones` | The zones a land has, and a land with those. `WithZones` says no to a zone or a place that no world can have |
-| The save, form 22 | The record of `Land.Zones` (`zones.AppendPlacings`): each zone's id and hexagons. An older form has none, so its world has no bog |
-| `Welcome.Zones`, protocol 33 | The same record. The game makes its land from it: the ground, the fog, the light, the bubbles and the Map |
+| The save, from form 22 | The record of `Land.Zones` (`zones.AppendPlacings`): each zone's id and hexagons. An older form has none, so its world has no bog |
+| `Welcome.Zones`, from protocol 33 | The same record. The game makes its land from it: the ground, the fog, the light, the bubbles and the Map |
 
 So:
 
 - **An older world keeps its land,** block for block, also when it grows for more
   players (`TestAWorldFromBeforeTheBogHasNone`). The Map does not show the bog there.
-- **The bog can move.** Change the hexagons in `data/world/zones.json`. A world that has
+- **The bog can move.** Change its hexagons in `homeZones`. A world that has
   the bog keeps it where it was made (`TestAWorldKeepsItsBogWhereItWasMade`).
 - **How the bog is laid out may not change for a world that has one.** Only the
   hexagons are saved. The sites, and the way the ground is laid, are worked out again

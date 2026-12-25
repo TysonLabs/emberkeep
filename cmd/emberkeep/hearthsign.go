@@ -5,7 +5,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -32,7 +31,7 @@ func (g *game) hearthSign() ([3]float64, bool) {
 	if g.at.realm != proto.Land {
 		return [3]float64{}, false
 	}
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(g.land.Layout.Place(me))
 	return [3]float64{x + hearthSignOffset[0], float64(g.land.Ground(int(x), int(z))), z + hearthSignOffset[1]}, true
 }
 

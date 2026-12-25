@@ -38,11 +38,10 @@ func (l Land) MountainHexes() []hexgrid.Hex {
 	return append([]hexgrid.Hex(nil), l.mountain.at[:l.mountain.n]...)
 }
 
-// CheckMountain says what is wrong with hexagons for the mountain of a land
-// for a number of players whose other zones are on the hexagons taken, as
+// CheckMountain says what is wrong with hexagons for the mountain of a land whose other zones are on the hexagons taken, as
 // checkZone does.
-func CheckMountain(players int, taken, hexes []hexgrid.Hex) error {
-	return checkZone("mountain", mountain.MaxHexes, players, taken, hexes)
+func CheckMountain(l Land, taken, hexes []hexgrid.Hex) error {
+	return l.checkZone("mountain", mountain.MaxHexes, taken, hexes)
 }
 
 var previewMountain []hexgrid.Hex

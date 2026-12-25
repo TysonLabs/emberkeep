@@ -65,6 +65,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
+| `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
@@ -78,7 +79,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
 | `keep/wards.json` | 1 | `internal/keep` (`wards.go`); its kinds are checked against `dungeons/spring.json` (the folder's, else the built-in one) | "The Keep's wards" below, and "The Keep's wards" in [Architecture](architecture.md) |
 | `keep/loot.json` | 1 | `internal/keep` (`loot.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | "The Keep's loot and bounties" below, and in [Architecture](architecture.md) |
-| `keep/bounties.json` | 1 | `internal/keep` (`bounty.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | The same |
+| `keep/bounties.json` | 1 | `internal/keep` (`bounty.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones), and the built-in `world/encounters.json` | The same |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
@@ -108,12 +109,13 @@ The day and night of the land (#400). Each name ends in its unit.
 
 The leveling zones of the land (#549): groups of 1 to 3 hexagons, each with
 a name and a level band, for the map to draw. They are data only: the plots,
-the quests and the dungeons do not change with them. The land does for five:
-hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#before-the-zone-gets-its-hexagons), those given to
-`mossy_meadowlands` [the Mossy Meadowlands](meadow.md#before-the-zone-gets-its-hexagons), those given to
-`goblin_crags` [the Goblin Crags](crags.md#before-the-zone-gets-its-hexagons), those given to
-`whispering_amberwood` [the Whispering Amberwood](amberwood.md#before-the-zone-gets-its-hexagons), and one given to
-`dragons_mountain_keep` [Dragon's Mountain Keep](mountain.md#before-the-zone-gets-its-hexagon). The game
+the quests and the dungeons do not change with them. The land does for five, in the Old
+layout, which only pictures and tests make anew (a new world's zones are in `homeZones`, [The world hex map](world_hex_map.md#the-home-layout-in-the-code)):
+hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#which-worlds-have-it), those given to
+`mossy_meadowlands` [the Mossy Meadowlands](meadow.md#which-worlds-have-it), those given to
+`goblin_crags` [the Goblin Crags](crags.md#which-worlds-have-it), those given to
+`whispering_amberwood` [the Whispering Amberwood](amberwood.md#which-worlds-have-it), and one given to
+`dragons_mountain_keep` [Dragon's Mountain Keep](mountain.md#which-worlds-have-it). The game
 reads them with `internal/zones` (`Built`, or `Load` for a folder; with no
 file there are no zones). `zones` is a list, in the order a list shows them.
 Every key is required.
@@ -163,25 +165,32 @@ are the same, and the meadow's too but for a `leash` of 10.
 | `boss_respawn_s` | Optional: the same for the zone's boss, in its `arena` or `court` (`[180, 300]`), so that nobody farms one boss. Left out, it is `respawn_s` |
 | `above_band` | Optional: less XP for a keeper above the zone's levels. `free` levels above the highest cost nothing (1), `each` level more takes this share off (0.25), and `least` is always left (0.25). It counts for each keeper alone: a friend within the levels has all of theirs. The Amberwood and the mountain have none, for no keeper is so far above them |
 | `on_return` | What a keeper who comes back within `clear_reach` does to that time: `pause` it, or `reset` it to the start (`pause`) |
-| `most_awake` | The most creatures out in the whole zone (60; the mountain's 50). 1 to 120. A site that would pass it waits. The zones may ask for more than 120 together, but no more than 120 creatures are ever out in all of them: see below |
-| `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`) |
+| `most_awake` | The most creatures out in the whole zone (60; the mountain's 50). 1 to 160. A site that would pass it waits. The zones may ask for more than 160 together, but no more than 160 creatures are ever out in all of them: see below |
+| `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`). In the Home layout, a keeper who is safe at home is not counted |
 | `night_speed` | Their speed by night, times that by day (0.9) |
 | `stroll` | With nobody to fight: `speed`, a share of their own, and `rest_s`, how long one that roams stands between two walks |
 | `pocket`, `roam`, `arena`, `conservatory`, `stream`, `bridge`, `vent`, `wall`, `court` | The creatures of a site of that role. Leave out a role the zone's land has no site of; an empty list is a mistake. Only the meadow has `conservatory` and `stream`, and only the mountain the last four |
 | `first_pockets` | Optional, the meadow's: the first `sites` pockets of the zone, the nearest to a way in, have the creatures of its own `pocket` in place of the others' |
 
-**Never more than 120 in all.** `encounter.MaxAwake` (120) is the most creatures out in
+**Never more than 160 in all.** `encounter.MaxAwake` (160) is the most creatures out in
 every zone together. When there is no room, a site waits whole; the waiting site nearest
-to a player comes out first. The limit is there for the data sent, not for the server's
-time: a player near any site that is awake is told of every creature that is out, in all
-the zones. As an indication only, from one run on a busy Mac with 18 players at ten sites:
+to a player comes out first. It was 120 until the five zones were all in the world. Then
+a player could walk up to a camp and find it empty, because the others' packs were out.
 
-| Creatures out | Mean tick | Sent to each player |
-|---|---|---|
-| 120 | 0.29 ms | 84 KB/s |
-| 280 | 0.78 ms | 185 KB/s |
+The limit is there for the data sent, not for the server's time: a player near any site
+that is awake is told of every creature that is out, in all the zones. A tick has 50 ms.
+As an indication only, 18 players at 18 sites over the five zones, seed 7, on a Mac with
+other work (load 7 to 8):
 
-To raise it, first send each player only the creatures near them.
+| Limit | Sites | Creatures out | Sites empty | Mean tick | 99 of 100 ticks under | Sent to each player |
+|---|---|---|---|---|---|---|
+| 120 | spread over the zones | 115 | 1 | 0.39 ms | 0.59 ms | 74 KB/s |
+| 160 | spread over the zones | 132 | 0 | 0.42 ms | 0.65 ms | 83 KB/s |
+| 120 | the 18 fullest | 120 | 7 | 0.43 ms | 0.71 ms | 51 KB/s |
+| 160 | the 18 fullest | 160 | 3 | 0.50 ms | 0.79 ms | 82 KB/s |
+
+With 18 players at random sites, 400 tries, the limit of 120 kept a pack in 12 of them,
+and 160 in none. To raise it further, first send each player only the creatures near them.
 
 Each creature has `creature` (its id), `count` (`[least, most]`, at most 20),
 `night_extra` (so many more by night, never past the most), `levels`
@@ -221,6 +230,13 @@ file has no field for one. Words are for a child of six: short and plain.
 | `uniques[]` | The signature pieces, always Legendary: `id`, `name`, `slot`, `tier`, `weapon` (a weapon type, for a main-hand piece only), `model` (the file's name without `.vox`, or `""` while there is no file: the piece is known but does not drop) and `perk` |
 | `perk_chance` | How often a `rare` and an `epic` piece that drops has a perk (0 to 1) |
 | `drops` | For an `enemy`, a `pack_leader`, a `boss` and a `raid_boss`, what each keeper gets: `materials` (least and most) at `material_chance`; `pieces` pieces (0 to 10), each at `piece_chance`, their `rarities` in percent (they make 100, and Legendary is 0); and one of the zone's uniques at `unique_chance`, or an Epic piece in a zone with none that has a model |
+
+A creature may have `"by_party": true`. Its number is then not rolled: it is the least of
+`count` for one keeper, the most for four or more, and evenly between for two and three.
+`night_extra` comes on top, never past the most. The keepers who count are those within
+`wake_reach` and `join_reach` together of the site's edge as it comes out
+([the mountain's guard](mountain.md#creatures-and-packs)). Creatures of one `share` all have it, or none.
+Left out, the number is rolled. Only the warriors and mages of the mountain's `bridge` have it.
 
 ### The Keep's plan
 
@@ -376,6 +392,7 @@ the keeper and the weapon in hand.
 | `board_reach_blocks` | How near the board a keeper takes or claims a bounty (2 to 32) |
 | `share_reach_blocks` | How near a friend in a keeper's party counts with them (0 to 128) |
 | `bounties[]` | At most 64. `id` (as a chest's), `group` (1 to `groups`; every group has one), `text` (the board's line, at most 48 letters), `goal` and `reward`. A `goal` is a `kind`: `defeat` (`count` creatures in `ward`, of `creature`'s kind if named, which must be one of the ward's), `chest` (open `count` of the Keep's chests; no ward) or `reach` (come into `ward`; `count` 1); `count` is 1 to 100 |
+| `home_bounties[]` | The board's bounties in a world with no giant Keep (`#549`), in the same form. A `goal` is only `defeat`: `count` creatures in `zone` (a zone's id in `world/encounters.json`), of `creature`'s kind if named, which must be one of the zone's. No id is in both lists, and the two together are at most 64. With none, that board is empty |
 
 Each group's bounties come in turn, a day each, from the group's own
 place, so a day gives the same offers on every server with the same

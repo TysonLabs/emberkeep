@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -183,13 +184,33 @@ func (s *Server) giveHaste(p, by *player, h *combat.Haste, at float64) {
 	}
 }
 
-// hasteOf gives how many times their speed a player runs at a moment. The
-// player's game moves the body, and is told the same (Status).
-func (p *player) hasteOf(at float64) float64 {
-	if at < p.parts.hasteUntil && !p.down {
-		return p.parts.haste
+// giveSlow slows a player whom an attack hurt, if it is one that does
+// (#578). It never adds up: a new hit takes the place of the last, so only
+// its time starts again.
+func (s *Server) giveSlow(p *player, a *creature.Attack, at float64) {
+	if a.Slow <= 0 || p.down {
+		return
 	}
-	return 1
+	k := &p.parts
+	k.slow, k.slowUntil = a.Slow, at+a.SlowFor
+	s.status(p, proto.StatusSlow, 0, k.slow, k.slowUntil)
+}
+
+// hasteOf gives how many times their speed a player runs at a moment, with
+// a friend's haste and a creature's chill. The player's game moves the
+// body, and is told the same (Status).
+func (p *player) hasteOf(at float64) float64 {
+	share := 1.0
+	if p.down {
+		return share
+	}
+	if at < p.parts.hasteUntil {
+		share = p.parts.haste
+	}
+	if at < p.parts.slowUntil {
+		share *= p.parts.slow
+	}
+	return share
 }
 
 // sees says whether the creatures of a run may pick a player: up in it,

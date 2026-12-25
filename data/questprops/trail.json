@@ -10,14 +10,15 @@
     "letter_empty": {"scenery": true, "here": [{"piece": "quest_letter_crumpled", "times": 2}]},
     "labels_forty": {"scenery": true, "here": [{"piece": "quest_labels_forty"}]},
     "pips_notebook": {"scenery": true, "here": [{"piece": "quest_pips_notebook", "at": [0, 30, 0]}]},
-    "claw_mark": {"word": "Look at", "here": [{"piece": "quest_claw_high", "at": [0, 320, 0]}], "done": [{"piece": "quest_claw_high_glow", "at": [0, 320, 0]}]},
+    "claw_mark": {"word": "Look at", "here": [{"piece": "quest_claw_high", "at": [0, 320, 0], "layout": "old"}, {"piece": "quest_claw_ground", "layout": "home"}], "done": [{"piece": "quest_claw_high_glow", "at": [0, 320, 0], "layout": "old"}, {"piece": "quest_claw_ground_glow", "layout": "home"}]},
+    "claw_mark_mat": {"word": "Look at", "here": [{"piece": "quest_claw_high", "at": [0, 320, 0], "layout": "old"}, {"piece": "quest_claw_ground", "at": [0, 4, 0], "layout": "home"}], "done": [{"piece": "quest_claw_high_glow", "at": [0, 320, 0], "layout": "old"}, {"piece": "quest_claw_ground_glow", "at": [0, 4, 0], "layout": "home"}]},
     "doormat": {"scenery": true, "here": [{"piece": "quest_doormat_giant"}]},
     "roof_lamp": {"scenery": true, "here": [{"piece": "quest_roof_lamp_dark"}], "done": [{"piece": "quest_roof_lamp_lit"}]},
     "door_tiny_latch": {"word": "Open", "here": [{"piece": "quest_door_latch"}], "done": [{"piece": "quest_door_latch_open"}]},
     "high_lantern": {"word": "Light", "here": [{"piece": "quest_lantern_high"}]},
     "chimney_nest": {"scenery": true, "here": [{"piece": "quest_chimney_nest"}]},
     "wrong_chimney": {"scenery": true, "here": [{"piece": "quest_chimney_wrong"}]},
-    "bow_pole": {"scenery": true, "here": [{"piece": "quest_banner_pole_bow", "at": [0, 60, 0]}]},
+    "bow_pole": {"scenery": true, "here": [{"piece": "quest_banner_pole_bow", "at": [0, 60, 0], "layout": "old"}, {"piece": "quest_banner_pole_tall", "layout": "home"}]},
     "claw_card": {"scenery": true, "sometimes": true, "here": [{"piece": "quest_claw_card_glow", "at": [0, 50, 0], "spot": 1, "from": "doormat", "until": "banner"}, {"piece": "quest_claw_card_glow", "at": [0, 50, 0], "spot": 2, "from": "banner", "until": "wall"}, {"piece": "quest_claw_card_glow", "at": [0, 50, 0], "spot": 3, "from": "wall", "until": "roofs"}]}
   }
 }

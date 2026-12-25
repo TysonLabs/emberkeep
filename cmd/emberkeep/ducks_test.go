@@ -219,10 +219,10 @@ func TestTheDucksFollowTheMeadowsStreams(t *testing.T) {
 	oldModels := creatureModels
 	t.Cleanup(func() { creatureModels = oldModels })
 	creatureModels = []figure.Model{{Kind: creature.Named("duck_family")}}
-	if got := duckStreams(&game{land: worldgen.Fresh(1, 1)}); len(got) != 0 {
+	if got := duckStreams(&game{land: worldgen.New(1, 1)}); len(got) != 0 {
 		t.Errorf("a land with no meadow has %d streams", len(got))
 	}
-	l := worldgen.Fresh(1, 1).WithMeadow(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2})
+	l := worldgen.FreshOld(1, 1).WithMeadow(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2})
 	streams := duckStreams(&game{land: l})
 	if len(streams) != len(l.Meadow().Streams) || len(streams) == 0 {
 		t.Fatalf("%d streams of %d", len(streams), len(l.Meadow().Streams))

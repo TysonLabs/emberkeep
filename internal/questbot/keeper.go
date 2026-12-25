@@ -34,6 +34,8 @@ type keeper struct {
 	kit     gear.Kit
 	mark    proto.QuestMarker
 	props   map[thingOf]proto.QuestProp
+	doing   string // the step it does: of steps in any order, not always the first
+	moved   bool   // one of them is another way since Config.Watch saw them
 	cast    map[string]proto.CastAt
 	foes    map[int]proto.Thing
 	talks   []proto.TalkOpened // opened and not yet read
@@ -76,6 +78,9 @@ func (k *keeper) join() error {
 	if err != nil {
 		return fmt.Errorf("questbot: %s cannot join: %w", k.hello.Name, err)
 	}
+	if s, ok := k.p.s.(interface{ WaitForStages() }); ok {
+		s.WaitForStages()
+	}
 	k.who, k.realm, k.down, k.fights, k.talks = who, proto.Land, false, false, nil
 	k.forget()
 	k.hear()
@@ -108,11 +113,13 @@ func (k *keeper) hear() {
 	for _, e := range k.p.s.Events(k.who) {
 		switch e := e.(type) {
 		case proto.Welcome:
-			land, err := worldgen.New(e.Seed, e.Players).WithZones(e.Zones)
+			land, err := worldgen.Make(e.Seed, e.Players, hexgrid.Layout(e.Layout), e.KeepStage, e.Zones)
 			if err != nil {
 				panic(err) // the bot's own server, of the same build
 			}
 			k.land, k.pos = land, e.At
+		case proto.KeepStage:
+			k.land.KeepStage = e.Stage
 		case proto.Entered:
 			k.forget()
 			k.realm, k.pos, k.yaw, k.fights = e.World, e.At, e.Yaw, false
@@ -129,6 +136,7 @@ func (k *keeper) hear() {
 		case proto.QuestProp:
 			if e.Quest == k.p.q.ID {
 				k.props[thingOf{e.Prop, e.Spot}] = e
+				k.moved = true
 			}
 		case proto.CastAt:
 			k.clock = e.At - k.p.now
@@ -408,6 +416,7 @@ const near = 2.0
 
 // do does the step.
 func (k *keeper) do(s *quest.Step, e quest.Entry) {
+	k.doing = s.ID
 	if s.WearOrHold == nil && k.away(s) || k.goesIn(s) {
 		return
 	}
@@ -460,7 +469,7 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 		if !k.holds(s.Carry.Prop) && k.opens(s.Carry.Prop) || k.leads(s.Carry) || k.turns(s.Carry) {
 			return // steps.go
 		}
-		k.bring(s.Carry.Prop, func() ([3]float64, bool) {
+		k.bring(s.Carry.Prop, s.Carry.To, func() ([3]float64, bool) {
 			if len(k.marks()) > 0 && s.AnyOrder == "" {
 				return k.marks()[0], true
 			}
@@ -470,7 +479,7 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 		// The robot knows the answer, which is in the file.
 		for _, pair := range s.Match.Pairs {
 			if p, _ := k.p.q.Prop(pair.Prop); !slices.Contains(e.Marks, p.Mark(1)) {
-				k.bring(pair.Prop, func() ([3]float64, bool) { return k.at(pair.To) })
+				k.bring(pair.Prop, pair.To, func() ([3]float64, bool) { return k.at(pair.To) })
 				return
 			}
 		}
@@ -499,7 +508,9 @@ func (k *keeper) do(s *quest.Step, e quest.Entry) {
 		if s.Follow.Prop != "" {
 			k.after(s.Follow.Prop) // trail.go
 		} else if c, ok := k.cast[s.Follow.Who]; ok && c.Shown {
-			k.walk(c.Pos, near)
+			if k.walk(c.Pos, near) {
+				k.reached(s.Follow.Who, 0, false, c.Pos)
+			}
 		} else {
 			k.toMark(near)
 		}
@@ -593,13 +604,11 @@ func (k *keeper) at(p quest.Place) ([3]float64, bool) {
 		}
 	case quest.InKeep:
 		if p.ID != "" {
-			r, ok := k.land.KeepSecrets().Room(p.ID)
-			return [3]float64{float64(r.X0+r.X1) / 2, float64(r.Y0), float64(r.Z0+r.Z1) / 2}, ok
+			return k.land.KeepRoomPlace(p.ID)
 		}
-		x, y, z := k.land.KeepOrigin()
-		return [3]float64{float64(x) + at[0], float64(y) + at[1], float64(z) + at[2]}, true
+		return k.land.KeepPlace(at)
 	case quest.InHearth, quest.InOwnLand:
-		x, z := k.land.Grid().Centre(hexgrid.Place(k.who))
+		x, z := k.land.Grid().Centre(k.land.Layout.Place(k.who))
 		return [3]float64{x + at[0], float64(k.land.Ground(int(x), int(z))) + at[1], z + at[2]}, true
 	}
 	return at, p.At != nil
@@ -613,6 +622,7 @@ func (k *keeper) talkTo(who string) {
 		return
 	}
 	if k.walk(c.Pos, near) {
+		k.reached(who, 0, false, c.Pos)
 		k.ask(proto.TalkAct{Act: proto.TalkStart, Who: who, Quest: k.p.q.ID})
 	}
 }
@@ -626,6 +636,7 @@ func (k *keeper) catch(who string) {
 		return
 	}
 	if k.walk(c.Pos, 1) {
+		k.reached(who, 0, false, c.Pos)
 		k.ask(proto.PropAct{Act: proto.PropTake, Quest: k.p.q.ID, Prop: who, At: c.Pos})
 	}
 }
@@ -647,6 +658,7 @@ func (k *keeper) touch(prop string, spot, act int) {
 		return
 	}
 	if k.walk(best.Pos, near) {
+		k.reached(prop, best.Spot, false, best.Pos)
 		k.ask(proto.PropAct{Act: act, Quest: k.p.q.ID, Prop: prop, Spot: best.Spot, At: best.Pos})
 	}
 }
@@ -661,11 +673,15 @@ func (k *keeper) holds(prop string) bool {
 	return false
 }
 
-// bring picks up one of a prop's things and puts it down at a place.
-func (k *keeper) bring(prop string, to func() ([3]float64, bool)) {
+// bring picks up one of a prop's things and puts it down where to says, for
+// the step's place.
+func (k *keeper) bring(prop string, place quest.Place, to func() ([3]float64, bool)) {
 	for t, p := range k.props {
 		if t.prop == prop && p.State == proto.PropCarried && p.Who == k.who {
 			if at, ok := to(); ok && k.walk(at, 1) {
+				if goes, ok := k.at(place); ok {
+					k.reached(prop, t.spot, true, goes)
+				}
 				k.ask(proto.PropAct{Act: proto.PropPut, Quest: k.p.q.ID, Prop: prop, Spot: t.spot, At: at})
 			}
 			return

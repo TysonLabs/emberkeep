@@ -112,7 +112,7 @@ func (w *trailWalk) check() {
 func questStops(l worldgen.Land, w *world.World, id string) (steps []string, at [][3]float64) {
 	b := quest.Written()
 	x, y, z := l.KeepOrigin()
-	hx, hz := l.Grid().Centre(hexgrid.Place(me))
+	hx, hz := l.Grid().Centre(hexgrid.Old.Place(me))
 	home := [3]float64{math.Floor(hx) + 0.5, float64(l.Ground(int(hx), int(hz)) + 1), math.Floor(hz) + 0.5}
 	place := func(p quest.Place) (out [3]float64, ok bool) {
 		if p.Near != "" {
@@ -173,7 +173,7 @@ func TestTheTrailStaysOnEveryWalk(t *testing.T) {
 		setNow(g, 100)
 		g.valley, g.land = w, l
 		g.quests.book = quest.Written()
-		x, z := l.Grid().Centre(hexgrid.Place(me))
+		x, z := l.Grid().Centre(hexgrid.Old.Place(me))
 		g.player.Pos = [3]float64{x + 4.5, float64(l.Ground(int(x)+4, int(z)) + 1), z + 0.5}
 		walk := &trailWalk{t: t, g: g, name: id}
 		for i, to := range stops {

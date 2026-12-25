@@ -3,7 +3,6 @@ package server
 import (
 	"math"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -37,7 +36,7 @@ func (s *Server) hearthOf(p *player) [3]float64 {
 	if at, ok := s.hearths[p.number]; ok {
 		return at // asked many times a tick, and the land is made once
 	}
-	x, z := s.land.Grid().Centre(hexgrid.Place(p.number))
+	x, z := s.land.Grid().Centre(s.land.Layout.Place(p.number))
 	at := [3]float64{math.Floor(x) + 0.5, 0, math.Floor(z) + 0.5}
 	at[1] = float64(s.land.Ground(int(math.Floor(at[0])), int(math.Floor(at[2]))) + 1)
 	if s.hearths == nil {
@@ -58,15 +57,20 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 		out.in, out.at = c.in, c.pos
 		return out, ok
 	case pl.In == quest.InKeep && pl.ID != "":
-		r, ok := s.land.KeepSecrets().Room(pl.ID)
-		out.at = [3]float64{float64(r.X0+r.X1) / 2, float64(r.Y0), float64(r.Z0+r.Z1) / 2}
+		var ok bool
+		if out.at, ok = s.land.KeepRoomPlace(pl.ID); ok && !s.land.HasKeep() {
+			out.at = s.onFloor(out.in, out.at, 12)
+		}
 		return out, ok
 	case pl.In == quest.InKeep && pl.At != nil:
-		x, y, z := s.land.KeepOrigin()
-		out.at = [3]float64{float64(x) + pl.At[0], float64(y) + pl.At[1], float64(z) + pl.At[2]}
-		if math.Hypot(pl.At[0], pl.At[2]) > float64(keepplan.MustShipped().Crag.Radius) {
+		var ok bool
+		if out.at, ok = s.land.KeepPlace(*pl.At); !ok {
+			return out, false
+		}
+		if !s.land.HasKeep() || math.Hypot(pl.At[0], pl.At[2]) > float64(keepplan.MustShipped().Crag.Radius) {
 			// The Causeway and the roads go down to the land, which is not
 			// at one height everywhere: what is there stands on the floor.
+			// So does everything in the Home Hex, where no Keep is.
 			out.at = s.onFloor(out.in, out.at, 12)
 		}
 		return out, true
@@ -111,7 +115,7 @@ func (s *Server) isAt(p *player, v questView, pl quest.Place) bool {
 	case pl.In == quest.InDungeon:
 		r := s.dungeonOf(p.in)
 		return r != nil && r.delve != nil && r.delve.d.ID == pl.ID
-	case pl.In == quest.InKeep && pl.ID != "":
+	case pl.In == quest.InKeep && pl.ID != "" && s.land.HasKeep():
 		r, ok := s.land.KeepSecrets().Room(pl.ID)
 		return ok && p.in == proto.Land && x >= r.X0 && x < r.X1 && y >= r.Y0-1 && y < r.Y1 && z >= r.Z0 && z < r.Z1
 	}

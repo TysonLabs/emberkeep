@@ -74,6 +74,9 @@ type Config struct {
 	// Generate makes the world of a land, nil for the usual way: for tests
 	// of other packages that make many servers with the same land.
 	Generate func(worldgen.Land) *world.World
+	// OldLayout makes the new world with the Old layout of land and not the
+	// Home layout (#549): for tests of what a world from before still plays.
+	OldLayout bool
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -305,7 +308,10 @@ type Server struct {
 	questFights          []*run
 	questScenesOn        []*questScene
 	questStages          map[string]*world.World
-	questLands           map[int]*landLook // quest_home.go
+	planReady            <-chan struct{}                  // closed when plan has its worlds
+	plan                 func() map[string]*world.World   // quest_scene_plan.go
+	generate             func(worldgen.Land) *world.World // Config's, or nil
+	questLands           map[int]*landLook                // quest_home.go
 	questGround          map[int]homecheck.Land
 	samples              map[[3]int][3]int // quest_sample.go: where each is
 	questLast, questNext float64
@@ -377,10 +383,13 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land, fresh := worldgen.Fresh(c.Seed, c.Capacity), generate
+	if c.OldLayout {
+		land = worldgen.FreshOld(c.Seed, c.Capacity)
+	}
 	if c.Generate != nil {
 		fresh = c.Generate
 	}
-	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, generate: c.Generate, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -481,9 +490,10 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	// A lever door may have been closed while this keeper was offline.
 	// Reopen it before their first chunks if they return inside its room.
 	s.reopenLeverRoom(p.pos, physics.HalfWidth)
+	s.makePlan() // quest_scene_plan.go
 	p.name, p.here, s.dirty = name, true, true
 	stored := s.world.StoredChunks()
-	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, Zones: s.land.Zones(), At: p.pos, Chunks: len(stored)})
+	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, Zones: s.land.Zones(), Layout: uint8(s.land.Layout), KeepStage: s.land.KeepStage, At: p.pos, Chunks: len(stored)})
 	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
@@ -514,7 +524,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 // hearth, on the side towards the heart.
 func (s *Server) home(number int) (x, z float64) {
 	g := s.land.Grid()
-	x, z = g.Centre(hexgrid.Place(number))
+	x, z = g.Centre(s.land.Layout.Place(number))
 	hx, hz := g.Centre(hexgrid.Hex{})
 	d := math.Hypot(hx-x, hz-z)
 	return x + (hx-x)/d*9, z + (hz-z)/d*9

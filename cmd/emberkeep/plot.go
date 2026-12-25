@@ -107,6 +107,9 @@ func whose(l worldgen.Land, me int, x, z float64) string {
 	h := l.Grid().At(x, z)
 	switch l.Kind(h) {
 	case worldgen.Heart:
+		if l.Layout == hexgrid.Home {
+			return "the Home Hex"
+		}
 		return "the heart"
 	case worldgen.Plot:
 		if l.Owner(h) == me {
@@ -123,6 +126,8 @@ func whose(l worldgen.Land, me int, x, z float64) string {
 		return "the Whispering Amberwood"
 	case worldgen.Mountain:
 		return "Dragon's Mountain Keep"
+	case worldgen.Wild:
+		return "the wild"
 	case worldgen.Fog:
 		return "fogged land"
 	}

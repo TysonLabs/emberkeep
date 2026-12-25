@@ -208,7 +208,7 @@ func TestTheTrailIsSwitchedAndKept(t *testing.T) {
 func TestAnUntrackedQuestHasOnlyAStar(t *testing.T) {
 	g, asked := questGame(t)
 	g.progress.Character = progress.New()
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(hexgrid.Old.Place(me))
 	g.player.Pos = [3]float64{x, 8, z}
 	g.valley = new(world.World)
 	g.cam.X, g.cam.Y, g.cam.Z = float32(x), 10.7, float32(z)

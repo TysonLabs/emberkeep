@@ -12,6 +12,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // The Keep's loot and bounties (#451, docs/keep.md "Loot for each keeper"
@@ -258,8 +260,21 @@ func (s *scene) drawBoard(g *game, p ui.Rect) {
 	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), g.closeKeys()+" closes the board", ui.Small, ui.Plain, ui.TextDim)
 }
 
-// bountyGroups are the words over each group's bounty on the board.
-var bountyGroups = []string{"Near the Hearthyard", "The middle wards", "High in the Keep"}
+// bountyGroups are the words over each group's bounty on the board, and
+// homeBountyGroups those in a world with no giant Keep (#549).
+var (
+	bountyGroups     = []string{"Near the Hearthyard", "The middle wards", "High in the Keep"}
+	homeBountyGroups = []string{"The meadow", "The crags and the bog", "The amberwood and the mountain"}
+)
+
+// boardWords gives the words over each group's bounty in a land, and where
+// its page says the board is.
+func boardWords(l worldgen.Land) (groups []string, where string) {
+	if !l.HasKeep() {
+		return homeBountyGroups, "Take and claim bounties at the quest board by the Central Hearth."
+	}
+	return bountyGroups, "Take and claim bounties at the quest board in the Keep's Hearthyard."
+}
 
 // bountyCard is how tall a bounty is on the Bounties page.
 const bountyCard = 112
@@ -309,8 +324,9 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 	k := s.hud
 	_, b := keepLootRules()
 	here := g.atBoard()
+	groups, where := boardWords(g.land)
 	if !here {
-		k.Label(x, y, "Take and claim bounties at the quest board in the Keep's Hearthyard.", ui.Small, ui.Strong, ui.Cream)
+		k.Label(x, y, where, ui.Small, ui.Strong, ui.Cream)
 		y += 28
 	}
 	if len(g.keepLoot.offers) == 0 {
@@ -331,8 +347,8 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 		}
 		k.Box(r, ui.PanelRaised, edge, ui.BorderWidth)
 		group := ""
-		if bt.Group >= 1 && bt.Group <= len(bountyGroups) {
-			group = bountyGroups[bt.Group-1]
+		if bt.Group >= 1 && bt.Group <= len(groups) {
+			group = groups[bt.Group-1]
 		}
 		k.Label(r.X+16, r.Y+12, strings.ToUpper(group), ui.Small, ui.Strong, ui.TextDim)
 		k.Label(r.X+16, r.Y+32, bt.Text, ui.Body, ui.Strong, ui.Text)
@@ -389,6 +405,12 @@ func shortGoal(bt keep.Bounty) string {
 	g := bt.Goal
 	switch g.Kind {
 	case keep.GoalDefeat:
+		if g.Zone != "" && g.Creature == "" {
+			return landZoneName(g.Zone)
+		}
+		if g.Zone != "" && g.Count == 1 {
+			return upFirst(strings.ReplaceAll(g.Creature, "_", " "))
+		}
 		if g.Creature != "" {
 			return upFirst(strings.ReplaceAll(g.Creature, "_", " ")) + "s"
 		}
@@ -399,6 +421,16 @@ func shortGoal(bt keep.Bounty) string {
 		return "Reach " + g.Ward
 	}
 	return bt.Text
+}
+
+// landZoneName gives a zone of the land its name, by its id.
+func landZoneName(id string) string {
+	for _, z := range zones.Built().All() {
+		if z.ID == id {
+			return z.Name
+		}
+	}
+	return ""
 }
 
 // drawBountyTracker draws the bounties taken and not yet claimed at the
@@ -505,6 +537,9 @@ func showKeepLoot(g *game, what string) bool {
 		_, b := keepLootRules()
 		if len(t.offers) == 0 {
 			t.offers = b.Offers(t.day)
+			if !g.land.HasKeep() {
+				t.offers = b.HomeOffers(t.day, func(keep.Goal) bool { return true })
+			}
 		}
 		for i, id := range t.offers[:min(2, len(t.offers))] {
 			bt, _ := b.Bounty(id)
@@ -529,14 +564,19 @@ func showKeepLoot(g *game, what string) bool {
 			Pieces: []gear.Piece{{ID: 30, Slot: gear.Hands, Quality: gear.Uncommon, Line: gear.Melee, Armour: 4, Health: 2}}}
 		ts, _ := toastsFor(gear.Built(), f)
 		g.gear.toasts = ts
-		// The tracker: the Garden's bounty done, and the chests' on its way.
+		// The tracker: the Garden's bounty done, and the chests' on its way,
+		// or two of a Home world's.
 		t := &g.keepLoot
-		t.offers = []string{"garden_sweep", "chest_hunt"}
-		t.ledger, _ = t.ledger.Take("garden_sweep")
-		t.ledger, _ = t.ledger.Count("garden_sweep", 8, 8)
-		t.ledger, _ = t.ledger.Take("chest_hunt")
-		t.ledger, _ = t.ledger.Count("chest_hunt", 2, 6)
-		g.keepNote(proto.KeepNote{Note: proto.NoteDone, ID: "garden_sweep"})
+		done, going, n := "garden_sweep", "chest_hunt", 8
+		if !g.land.HasKeep() {
+			done, going, n = "meadow_sweep", "bog_blobs", 10
+		}
+		t.offers = []string{done, going}
+		t.ledger, _ = t.ledger.Take(done)
+		t.ledger, _ = t.ledger.Count(done, n, n)
+		t.ledger, _ = t.ledger.Take(going)
+		t.ledger, _ = t.ledger.Count(going, 2, 6)
+		g.keepNote(proto.KeepNote{Note: proto.NoteDone, ID: done})
 		g.gear.bigAge = 1 // faded in
 	case "secretfound":
 		rooms := g.keepSecrets().Rooms

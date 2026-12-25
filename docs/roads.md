@@ -5,6 +5,14 @@ lanes, the Causeway, the climb and the sky bridges. It changes no block.
 [Fine detail](detail.md) has the contract of a recipe, and
 [the Keep](keep.md) the blocks themselves.
 
+This page is about the Old layout, of worlds from before #549 Phase 2. In a new
+world, of the Home layout, the roads and
+the trails to the zones are plain earth and planks with lanterns, and the
+recipe dresses none of them
+([The Home layout](world_hex_map.md#the-home-layout-in-the-code)).
+A road keeps its lanterns where it crosses a plot's hexagon. Like the road,
+they are no part of the plot: its keeper cannot take them away.
+
 **The idea: the road knows where you are going.** A keeper aged six, who
 cannot read, can find the Keep and find a friend, by the road alone.
 

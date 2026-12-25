@@ -15,11 +15,13 @@ package questbot
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // Server is the server as the robot needs it: a *server.Server is one.
@@ -54,6 +56,10 @@ type Config struct {
 	// StepSeconds is the most a step may take, in the server's seconds: 0
 	// for DefaultStepSeconds.
 	StepSeconds float64
+	// Watch is shown the quest's things each time one of them is another way
+	// on the land for the first keeper, with the step they are on, from 0. nil
+	// is for nobody.
+	Watch func(land worldgen.Land, step int, things []proto.QuestProp)
 	// Log is told what happens, nil for nobody.
 	Log func(format string, a ...any)
 }
@@ -67,6 +73,7 @@ type Report struct {
 	Steps   []StepTime
 	Seconds float64 // the whole quest, in the server's seconds
 	Left    int     // how many times a keeper left and came back
+	Reached []Reach // what the robots put their hands on, in order
 }
 
 // StepTime is how long the first keeper took for a step.
@@ -154,6 +161,12 @@ func (p *play) turn() {
 	p.now += tick
 	for _, k := range p.keepers {
 		k.hear()
+	}
+	if k := p.keepers[0]; p.Watch != nil && k.moved && k.realm == proto.Land {
+		k.moved = false
+		if e, on := k.entry(); on && !e.Done {
+			p.Watch(k.land, p.q.Step(e.Step), slices.Collect(maps.Values(k.props)))
+		}
 	}
 }
 

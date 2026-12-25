@@ -21,7 +21,8 @@ func TestEverySpokenLineHasAnIDOfItsOwn(t *testing.T) {
 		}
 		all[id] = s
 	}
-	for _, q := range Built().Quests {
+	// The words for a Home world are lines too, and have ids of their own.
+	for _, q := range slices.Concat(Built().Quests, Built().Home().Quests) {
 		for _, k := range q.Talks {
 			for _, l := range k.Lines {
 				if l.Who != You {

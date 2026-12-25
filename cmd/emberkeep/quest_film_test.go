@@ -100,7 +100,7 @@ func TestTheOutlineOfABuild(t *testing.T) {
 	for _, e := range []quest.Entry{{ID: "playhouse_please", Step: "playhouse"}, {ID: "window_box_wars", Step: "flowers"}, {ID: "large_chair", Step: "chair"}} {
 		g := inWritten(e)
 		g.quests.journal.Following = e.ID
-		x, z := g.land.Grid().Centre(hexgrid.Place(me))
+		x, z := g.land.Grid().Centre(hexgrid.Old.Place(me))
 		g.cam.X, g.cam.Z = float32(x), float32(z)
 		if len(g.buildOutline()) != 0 {
 			t.Errorf("%s: it is there before the hint", e.ID)

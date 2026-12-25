@@ -107,11 +107,11 @@ func TestTheKeepIsMadeAgainOnlyWhenItsRevDiffers(t *testing.T) {
 	}
 }
 
-// A new world has the Keep, and a keeper is never put in it: they start on
-// their own land.
-func TestANewWorldHasTheKeep(t *testing.T) {
+// A world with the Old layout has the giant Keep, and a keeper is never put in
+// it: they start on their own land.
+func TestAnOldWorldHasTheKeep(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
 	hx, hz := heartMiddle(s)
@@ -129,12 +129,12 @@ func TestANewWorldHasTheKeep(t *testing.T) {
 // its columns. Restamping the Crag must not leave their body in its stone.
 func TestRestampingMovesAKeeperWhoOverlapsTheHeart(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
 	g := s.land.Grid()
 	hx, hz := g.Centre(hexgrid.Hex{})
-	px, pz := g.Centre(hexgrid.Place(1))
+	px, pz := g.Centre(hexgrid.Old.Place(1))
 	// Just on the plot side of the border, on the line from player 1's
 	// middle to the Heart's: the keeper's middle and its block column are
 	// in the plot, but its body reaches into the Heart.

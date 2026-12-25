@@ -1,5 +1,9 @@
 # The Keep
 
+**Which worlds have it.** Only worlds made before the Home layout (#549) have the giant Keep
+in their middle, and they keep it. A new world has the Home Keep there instead
+([The world hex map](world_hex_map.md)). To look at the giant Keep, add `-old-land`.
+
 **Status: parts K1 (#383), K2 (#419), K3 (#420), K4 (#431), K5 (#429),
 K6 (#430), K7 (#433), K8 (#444), K9 (#443), K10 (#451) and K11 (#432) built: the
 format, the tools, the structure of three climbing rings on the Crag, the
@@ -17,7 +21,7 @@ engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
 96 m of rock under it, and a Heart of 37 small hexagons (the centre and
-rings 1 to 3, hexagons of 1.25 acres, `hexgrid.HeartRings`). Players'
+rings 1 to 3, hexagons of 1.25 acres, `hexgrid.Old.HeartRings`). Players'
 plots are in ring 4; the farthest plot's far edge is about 690 blocks
 (345 m) from the centre. When #368 settles its numbers, the heights here move
 with the ground surface (every height below is "ground + n" first).
@@ -408,6 +412,15 @@ A bounty gives XP, ember essence, a material and a piece; a high one a
 sure uncommon weapon. The pool, the amounts and the reset time are in the
 data. They reset at 04:00 server time. Finding a hidden room, ringing the
 bell and the towers' top rooms come with those parts.
+
+**A world with the Home layout** (`#549`) has no giant Keep, so none of these
+bounties can be done there. Its board, by the Central Hearth, has 16 of its own, `home_bounties` in the
+same file: creatures to defeat in the five zones. Group 1 is the Mossy
+Meadowlands, group 2 the Goblin Crags and the Bubbling Bog, and group 3 the
+Whispering Amberwood and the Dragon's Mountain Keep. The rules and each group's
+reward are the same. The board offers only a bounty whose creature lives in that
+world. The Keep's chests, hidden rooms, keys and wards are not in such a world,
+and nothing stands in for them.
 
 ### Quests
 

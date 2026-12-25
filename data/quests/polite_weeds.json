@@ -9,7 +9,7 @@
   "icon": "gardener",
   "needs": {"quests": ["better_together"]},
   "props": [
-    {"id": "stair_lantern", "name": "the stair lantern", "model": "weeds_stair_lantern", "spots": [{"place": {"in": "keep", "at": [-16, 0, 131]}}]},
+    {"id": "stair_lantern", "name": "the stair lantern", "home": "the tall lantern", "model": "weeds_stair_lantern", "spots": [{"place": {"in": "keep", "at": [-16, 0, 131]}}]},
     {"id": "cold_brazier", "name": "the Gardener's brazier", "model": "weeds_brazier", "spots": [{"place": {"in": "keep", "at": [-166, 0, 10]}}]},
     {"id": "hiding_moon", "name": "the moon flower", "model": "weeds_flower_moon", "spots": [{"place": {"in": "keep", "id": "herb_nook"}}]},
     {"id": "sunning_sun", "name": "the sun flower", "model": "weeds_flower_sun", "spots": [{"place": {"in": "keep", "at": [-92, 60, 200]}}]},
@@ -22,7 +22,7 @@
   ],
   "talks": [
     {"id": "stairs", "lines": [
-      {"who": "pip", "text": "Those are the great stairs, and each one is a small cliff. We are taking the lantern, like clever people."}
+      {"who": "pip", "text": "Those are the great stairs, and each one is a small cliff. We are taking the lantern, like clever people.", "home": "With giants, each stair is a small cliff. We are taking the lantern, like clever people."}
     ]},
     {"id": "otters", "lines": [
       {"who": "old_keeper", "text": "Wake the others.", "clip": "point"},
@@ -60,10 +60,10 @@
       {"who": "gardener", "text": "I am only a memory, dear. The rest of me popped downstairs, and so did my bad knees.", "more": true}
     ]},
     {"id": "behind_a_wall", "lines": [
-      {"who": "pip", "text": "It is hiding behind a wall. I also hide behind walls, so I respect it."}
+      {"who": "pip", "text": "It is hiding behind a wall. I also hide behind walls, so I respect it.", "home": "It is hiding in the grass. I also hide in the grass, so I respect it."}
     ]},
     {"id": "sit_down", "lines": [
-      {"who": "pip", "text": "It climbed all this way for the sun. I came for the sit-down."}
+      {"who": "pip", "text": "It climbed all this way for the sun. I came for the sit-down.", "home": "It came all this way for the sun. I came for the sit-down."}
     ]},
     {"id": "feet", "lines": [
       {"who": "pip", "text": "That flower has feet. Is that allowed?"}
@@ -130,12 +130,12 @@
     ]}
   ],
   "steps": [
-    {"id": "lantern", "kind": "use", "objective": "Touch the lantern by the great stair.", "icon": "stair_lantern", "before": "stairs", "hints": {"nudge": "Go in at the Keep's big gate. Straight on, past the fountain.", "show": "Follow my little embers to the lantern, then press the key."}, "use": {"prop": "stair_lantern", "count": 1}},
+    {"id": "lantern", "kind": "use", "objective": "Touch the lantern by the great stair.", "icon": "stair_lantern", "before": "stairs", "hints": {"nudge": "Go in at the Keep's big gate. Straight on, past the fountain.", "show": "Follow my little embers to the lantern, then press the key."}, "home": {"objective": "Touch the tall lantern in the south.", "nudge": "Go south from the hearth. Straight on, past the old wall."}, "use": {"prop": "stair_lantern", "count": 1}},
     {"id": "others", "kind": "talk", "objective": "Talk to the Old Keeper.", "icon": "old_keeper", "in": "hall_supper", "hints": {"nudge": "He is by the fire on the left. You cannot miss him, he is the size of a house.", "show": "Walk to the big fire and press the key."}, "talk": {"who": "old_keeper", "talk": "otters"}},
-    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier in the garden.", "icon": "brazier_cold", "before": "ember_in", "hints": {"nudge": "Go west from the fountain. The path ends at the garden.", "show": "Stand by the brazier and press the key."}, "use": {"prop": "cold_brazier", "count": 1, "wakes": "gardener"}},
+    {"id": "brazier", "kind": "use", "objective": "Light the cold brazier in the garden.", "icon": "brazier_cold", "before": "ember_in", "hints": {"nudge": "Go west from the fountain. The path ends at the garden.", "show": "Stand by the brazier and press the key."}, "home": {"objective": "Light the cold brazier in the west.", "nudge": "Go west from the hearth, and out past the old wall."}, "use": {"prop": "cold_brazier", "count": 1, "wakes": "gardener"}},
     {"id": "gardener", "kind": "talk", "objective": "Talk to the Gardener.", "icon": "gardener", "after": "said_please", "hints": {"nudge": "The one in the hat. The very big hat.", "show": "Walk to the Gardener and press the key."}, "talk": {"who": "gardener", "talk": "gossips"}},
-    {"id": "moon", "kind": "find", "objective": "Find the flower behind the cracked wall.", "icon": "cracked_wall", "after": "behind_a_wall", "hints": {"nudge": "Look for a wall with cracks, near the big lime tree.", "show": "Push the cracked stones! Press the key."}, "find": {"prop": "hiding_moon", "count": 1}},
-    {"id": "sun", "kind": "find", "objective": "Find the flower at the tower's top door.", "icon": "tower_flower", "after": "sit_down", "hints": {"nudge": "Go into the round tower with the pots and pans. Climb the stairs.", "show": "Keep going up. Go out of the high door, onto the wall."}, "find": {"prop": "sunning_sun", "count": 1}},
+    {"id": "moon", "kind": "find", "objective": "Find the flower behind the cracked wall.", "icon": "cracked_wall", "after": "behind_a_wall", "hints": {"nudge": "Look for a wall with cracks, near the big lime tree.", "show": "Push the cracked stones! Press the key."}, "home": {"objective": "Find the moon flower in the grass.", "nudge": "Look in the grass, not far from the Gardener.", "show": "The moon flower, hiding in the grass! Press the key."}, "find": {"prop": "hiding_moon", "count": 1}},
+    {"id": "sun", "kind": "find", "objective": "Find the flower at the tower's top door.", "icon": "tower_flower", "after": "sit_down", "hints": {"nudge": "Go into the round tower with the pots and pans. Climb the stairs.", "show": "Keep going up. Go out of the high door, onto the wall."}, "home": {"objective": "Find the sun flower in the grass.", "nudge": "Go a little way south. Look for a very small sun.", "show": "That one, sunning itself in the grass! Press the key."}, "find": {"prop": "sunning_sun", "count": 1}},
     {"id": "drop", "kind": "chase", "objective": "Catch the flower that hops away.", "icon": "sproutling_flower", "before": "feet", "hints": {"nudge": "It stops to look back. Run then!", "show": "It is out of breath. Walk up and press the key."}, "chase": {"prop": "hopping_drop", "path": [{"in": "keep", "at": [-170, 0, -30]}, {"in": "keep", "at": [-158, 0, -34]}, {"in": "keep", "at": [-162, 0, -46]}, {"in": "keep", "at": [-174, 0, -42]}], "catches": 3}},
     {"id": "beds", "kind": "match", "objective": "Plant each flower by its own picture.", "icon": "flower_beds", "before": "look_at_petals", "after": "tuck_in", "hints": {"nudge": "Sun goes with sun. Moon goes with moon.", "show": "That one goes there! Look for the same picture on the stone."}, "match": {"pairs": [{"prop": "sun_flower", "to": {"in": "keep", "at": [-150, 0, 18], "within": 2.5}}, {"prop": "moon_flower", "to": {"in": "keep", "at": [-156, 0, 20], "within": 2.5}}, {"prop": "drop_flower", "to": {"in": "keep", "at": [-162, 0, 22], "within": 2.5}}]}},
     {"id": "water", "kind": "order", "objective": "Turn the 3 wheels to move the water.", "icon": "water_wheel", "before": "asked", "hints": {"nudge": "The water stops there. Turn that wheel!", "show": "Start at the wheel by the brazier. Then turn the next one along."}, "order": {"prop": "water_wheel", "spots": [1, 2, 3]}},

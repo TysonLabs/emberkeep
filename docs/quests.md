@@ -2,7 +2,7 @@
 
 The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
-besides. The formats are built (`internal/quest`, protocol 33, save form 22).
+besides. The formats are built (`internal/quest`, protocol 34, save form 23).
 So are the tools (#465): the checker, the quest map, the robot player and
 [the writer's guide](#writing-a-quest), and
 [the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
@@ -78,6 +78,25 @@ short sentences), and optional `clip` (a movement: `laugh`, `think`, `point`),
 line's id, only when it is not the one worked out from the talk, see
 [Spoken lines](speech.md)). A choice is `id`, `text` (at most 48) and
 optional `then`, the talk that follows. No answer is wrong.
+
+### Words for a Home world
+
+A new world (the Home layout, #549) has no giant Keep. A text that names a place
+of the Keep has other words for such a world, beside the old ones:
+
+| Where | Field |
+|---|---|
+| A line of a talk | `home`: the other text |
+| A prop | `home`: the other name |
+| A step | `home`: `objective`, `nudge`, `show` and `marker`, each only when it is another |
+
+They follow the same rules as the old words and may not be the same as them. A
+recorded line's Home words are a line of their own, with `-home` at the end of
+the id ([Spoken lines](speech.md)). The client picks by the world it is in
+(`Book.Home` in `internal/quest/home.go`), and so does the server for the `marker`; an older world never sees them. All of
+them are in [one table](quests/home-words.md): add a new one there too.
+`TestAHomeWorldNamesNoGonePlace` fails when a text of a Home world names a place
+that is not there. A step in a set piece is passed: it brings its place along.
 
 ### A step
 
@@ -427,6 +446,15 @@ between the places the server tells. A part may say more:
 | `look` | It is this one of the looks of a thing that leads the way (`follow.prop`), from 1: the ball of wool as an apple, a pumpkin and a chin |
 | `times` | How many times as large it is; it is seen from farther then |
 | `fixed`, `ray` | It stays as the thing turns; the mirrors' ray starts here |
+| `layout` | It is there in worlds of this layout only: `old`, with the giant Keep, or `home` |
+| `stands` | What the height in `at` counts from in a Home world, where the ground is not level: `ground` is the ground right under the part, `top` the higher side of a ledge that a low part lies astride of, and the id of another thing of the quest is that thing's floor. Left out it is the thing's own floor, as always in an old world |
+
+A thing that is high on a wall of the Keep, or parts that lie far from their thing,
+hang in the air or are stuck in a hill of a Home world: give them `layout` or
+`stands`. `TestRobotsFinishEveryQuestAtHome` finds them, and a trail that does not
+end at what its step wants (`stand_test.go` and `reach_test.go` in
+`internal/questbot`, with what may be so and why). A model for a set piece has
+neither: those look the same in every world.
 
 And a model: `word`, what the key says before the thing's name ("Knock on");
 `held` with `behind`, for what slides after its keeper on a rope; `within`,
@@ -490,7 +518,7 @@ have one, `place` (where they are when no quest moves them) and `voice`. Optiona
 giant looks at who comes.
 Optional `rest`: `sit` or `kneel`, how they are at their place where the room is
 low (the Cook, the Stargazer). Optional `carved`: they are a part of the Keep (the
-two gate guardians), so they are there to talk to and no body is drawn. Someone
+two gate guardians), so they are there to talk to and no body is drawn (where no Keep stands, it is). Someone
 with no `place`, as the ghost or the onion, is where a step's `people` puts them.
 One with a seat is a cold brazier until a keeper lights it; one without, like
 the weeds, is always awake. A step wakes
@@ -566,7 +594,10 @@ This is all you need to add a small quest. You write one file, and no code.
 ### Finding a place
 
 A place in the Keep is counted from the Keep's middle at the Crag's top: x to
-the east, y up, z to the south. The game's `-x`, `-y` and `-z` count from the
+the east, y up, z to the south. Write it so for every world: a Home world has no
+giant Keep, and the game finds the spot in the Home Hex by itself
+(`Land.KeepPlace`, `internal/worldgen/keepplace.go`). A place outside every box of
+`planSites` there has no spot, and `TestEveryPlaceOfTheQuestsIsInTheHomeHex` says so. The game's `-x`, `-y` and `-z` count from the
 corner of the world, so add 896, 308 and 896. The Cook at `[20, 64, -40]` is:
 
 ```sh
@@ -681,6 +712,9 @@ for good (`Config.Gone`). `builds_test.go` does the same for quests 18 to 20, fo
 for good (`Config.Gone`). `warm_thing_test.go` does both with quests 23 to 25, from the book of all that is written. With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
 the four lessons that give the basic weapons take over 15 minutes together.
 Only play tells the real time.
+
+`home_test.go` plays every quest again in a Home land, and the whole story in one
+world, from the first quest to the last, in an Old and in a Home land.
 
 At a `use` with `hit`, the robot holds the weapon, stands where its blow or
 skill reaches, and strikes until the server counts it (`strike.go`).

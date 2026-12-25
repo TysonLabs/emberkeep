@@ -175,24 +175,28 @@ func Join(g hexgrid.Grid, seed uint32, at [][2]float64, doors [][2]hexgrid.Hex, 
 		// own height, straight, to the nearest site.
 		a, b := Side(g, e[0], e[1])
 		best, at := math.Inf(1), stop{}
-		for k := 3; k <= 7; k++ {
+		from, to := 3, 7
+		if e[1] == (hexgrid.Hex{}) {
+			from, to = 5, 5 // the Home Hex's ways out are in the middle of its sides
+		}
+		for k := from; k <= to; k++ {
 			t := float64(k) / 10
 			x, z := a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t
 			if off := snap(math.Abs(natural(x, z)-high) + math.Abs(t-0.5)); off < best {
 				best, at = off, stop{x, z}
 			}
 		}
-		to, d := stops[0], math.Inf(1)
+		site, d := stops[0], math.Inf(1)
 		for _, s := range stops[:inner] {
 			if n := snap(math.Hypot(s.x-at.x, s.z-at.z)); n < d {
-				to, d = s, n
+				site, d = s, n
 			}
 		}
 		// It starts a little outside, so it is whole at the border.
 		cx, cz := g.Centre(e[0])
 		ox, oz := g.Centre(e[1])
 		n := math.Hypot(ox-cx, oz-cz)
-		walk(stop{at.x + (ox-cx)/n*3, at.z + (oz-cz)/n*3}, to, 0)
+		walk(stop{at.x + (ox-cx)/n*3, at.z + (oz-cz)/n*3}, site, 0)
 	}
 	return walks
 }

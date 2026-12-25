@@ -129,6 +129,7 @@ type roads struct {
 // roadsWay is the whole layout, made once for a world and read only.
 type roadsWay struct {
 	x, y, z int // the Keep's plan's (0, 0, 0) in the world
+	layout  hexgrid.Layout
 	lines   []roadsLine
 	// marks is what stands on a column of the Rim Road or a lane, by its
 	// place in the plan.
@@ -244,7 +245,7 @@ func (r *roads) Dress(c *detail.Context, out *detail.Block) {
 
 // roadsMake lays out the ways of one world.
 func roadsMake(site detail.Site) []detail.Place {
-	w := &roadsWay{x: site.X, y: site.Y, z: site.Z, marks: map[[2]int]roadsMark{}}
+	w := &roadsWay{x: site.X, y: site.Y, z: site.Z, layout: hexgrid.Layout(site.Layout), marks: map[[2]int]roadsMark{}}
 	w.layLines()
 	w.markRim()
 	w.markLanes()
@@ -327,21 +328,21 @@ func roadsMake(site detail.Site) []detail.Place {
 func (w *roadsWay) layLines() {
 	g, _ := hexgrid.ForAcres(hexgrid.PlotAcres, 0, 0)
 	for n := 1; n <= roadsLanes; n++ {
-		h := hexgrid.Place(n)
+		h := w.layout.Place(n)
 		x, z := g.Centre(h)
 		d := math.Hypot(x, z)
 		l := roadsLineOf(x, z, x/d*worldgen.RimRoad, z/d*worldgen.RimRoad)
 		l.n = n
 		// Where it comes into the Heart.
 		for s := l.length; s > 0; s-- {
-			if px, pz := l.at(s); !g.At(px, pz).InHeart() {
+			if px, pz := l.at(s); !w.layout.InHeart(g.At(px, pz)) {
 				l.border = s + 1
 				break
 			}
 		}
 		w.lines = append(w.lines, l)
 		for _, m := range h.Neighbours() {
-			if k := hexgrid.Index(m); k > n && k <= roadsLanes {
+			if k := w.layout.Index(m); k > n && k <= roadsLanes {
 				bx, bz := g.Centre(m)
 				b := roadsLineOf(x, z, bx, bz)
 				b.sways, b.patch = true, 4

@@ -67,16 +67,13 @@ func (g *game) hearTold(e proto.QuestTold) {
 	}
 }
 
-// keepSpot gives a place in the Keep in the land's blocks.
+// keepSpot gives a place of the Keep's plan in the land's blocks: in the Home
+// layout, where the Home Hex has it (worldgen.Land.KeepPlace).
 func (g *game) keepSpot(at *[3]float64) ([3]float64, bool) {
 	if at == nil || g.at.realm != proto.Land {
 		return [3]float64{}, false
 	}
-	if _, _, _, _, ok := g.land.KeepFar(); !ok {
-		return [3]float64{}, false
-	}
-	x, y, z := g.land.KeepOrigin()
-	return [3]float64{float64(x) + at[0], float64(y) + at[1], float64(z) + at[2]}, true
+	return g.land.KeepPlace(*at)
 }
 
 // stillMute says whether a sound of the land is not to be heard yet: a quest

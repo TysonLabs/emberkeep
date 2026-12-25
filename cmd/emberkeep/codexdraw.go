@@ -59,7 +59,7 @@ func drawEntryIcon(k *ui.Kit, r ui.Rect, icon string, c color.RGBA) {
 func (s *scene) drawCodex(g *game) {
 	k := s.hud
 	v := &g.menu.codex
-	cats := codexBook.Categories
+	cats := v.shown().Categories
 	w := min(codexWide, k.W()-128) // the panel keeps 64 at each side
 	h := min(codexTall, k.H()-48)
 	p := ui.Rect{X: (k.W() - w) / 2, Y: (k.H() - h) / 2, W: w, H: h}
@@ -229,7 +229,7 @@ func (s *scene) codexTile(r ui.Rect, e *codex.Entry, found, selected, focused bo
 func (s *scene) drawCodexResults(g *game, x, y, wide float32) {
 	k := s.hud
 	v := &g.menu.codex
-	found := codexBook.Search(g.found, v.text)
+	found := v.shown().Search(g.found, v.text)
 	k.Label(x, y, "SEARCH", ui.Dialog, ui.Strong, ui.Gold)
 	y += 44
 	if len(found) == 0 {

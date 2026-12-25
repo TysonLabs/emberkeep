@@ -49,6 +49,7 @@ twice. The tool and the game (`internal/quest/speech.go`) work out the same id f
 |---|---|---|
 | Line 2 of the talk `cold` of `small_fire` | `<quest>-<talk>-<line>` | `small_fire-cold-2` |
 | The hints of its step `logs` | `<quest>-<step>-nudge`, `-show` | `small_fire-logs-nudge` |
+| The other words of one of these in a Home world ([Quests](quests.md#words-for-a-home-world)) | its id and `-home` | `polite_weeds-sun-nudge-home` |
 | Pip's jokes (`data/jokes/pip.json`, [Pip](pip.md)), and the answer of a riddle | `joke-<id>-1`, `-2` | `joke-riddle_stick-2` |
 | What the game itself has Pip say (`tools/speech/lines/wake.json`) | `wake-…` | `wake-hello-1` |
 | An answer of the talk `gossips` of `polite_weeds`, by the reader | `<reader>-<quest>-<talk>-<answer>` | `hero-polite_weeds-gossips-hello` |

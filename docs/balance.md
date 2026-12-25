@@ -211,10 +211,10 @@ alone about 7 hours from level 1 to 10, and a fast party of four no less than 3.
 | Whispering Amberwood | one, fast | 68% → 72% | 0% → 0% | 2791 → 818 | 1.5 → 5.0 | 19.6 (5.2) → 17.6 (3.3) | 67 → 58 | 828 → 783 |
 | Whispering Amberwood | four, casual | 74% → 77% | 0% → 0% | 2440 → 717 | 1.7 → 5.7 | 17.3 (4.5) → 15.9 (3.9) | 59 → 54 | 736 → 682 |
 | Whispering Amberwood | four, fast | 49% → 62% | 5% → 0% | 3172 → 1093 | 1.3 → 3.7 | 22.3 (6.1) → 23.0 (3.3) | 77 → 73 | 936 → 1053 |
-| Dragon's Mountain Keep | one, casual | 35% → 84% | 54% → 0% | 922 → 575 | 4.4 → 7.1 | 10.2 (5.9) → 10.3 (5.0) | 42 → 41 | 338 → 369 |
-| Dragon's Mountain Keep | one, fast | 18% → 68% | 70% → 0% | 958 → 890 | 4.2 → 4.6 | 10.8 (6.2) → 13.6 (5.7) | 45 → 52 | 364 → 513 |
-| Dragon's Mountain Keep | four, casual | 23% → 75% | 66% → 0% | 955 → 798 | 4.3 → 5.1 | 10.8 (6.2) → 12.9 (6.0) | 45 → 51 | 359 → 471 |
-| Dragon's Mountain Keep | four, fast | 12% → 53% | 77% → 2% | 973 → 1079 | 4.2 → 3.8 | 11.0 (6.4) → 16.1 (6.5) | 46 → 61 | 365 → 620 |
+| Dragon's Mountain Keep | one, casual | 35% → 83% | 54% → 0% | 922 → 592 | 4.4 → 6.9 | 10.2 (5.9) → 11.0 (5.8) | 42 → 45 | 338 → 382 |
+| Dragon's Mountain Keep | one, fast | 18% → 67% | 70% → 0% | 958 → 881 | 4.2 → 4.6 | 10.8 (6.2) → 13.2 (5.8) | 45 → 51 | 364 → 493 |
+| Dragon's Mountain Keep | four, casual | 23% → 76% | 66% → 0% | 955 → 799 | 4.3 → 5.1 | 10.8 (6.2) → 13.1 (5.7) | 45 → 51 | 359 → 488 |
+| Dragon's Mountain Keep | four, fast | 12% → 55% | 77% → 2% | 973 → 1117 | 4.2 → 3.6 | 11.0 (6.4) → 17.1 (6.6) | 46 → 65 | 365 → 662 |
 
 | All zones, each level in its own | Before | Now |
 |---|---|---|
@@ -247,8 +247,8 @@ bosses" is low for the slow, for they take the nearest site first and seldom rea
 Every number is a first value for Design, and no robot has fought a whole pack: how hard one is for one keeper is for a
 playtest.
 
-- **The bog** (levels 5 to 7) is in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). The other four
-  are not in the game yet.
+- **The bog** (levels 5 to 7) is in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). So are the
+  other four zones.
 - **The meadow** (1 to 3). The two pockets nearest the ways in are gentler: 5 or 6 Sproutlings and 1 Acorn Slinger, all of
   level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's creatures do 0.8 of theirs. There are no
   more of any kind by night.
@@ -257,7 +257,8 @@ playtest.
 - **The wood** (7 to 9). A pocket is 5 to 8 myconids and 1 or 2 leaders, each a scarecrow or a wisp. By night it has two
   more myconids, never past 8.
 - **The mountain** (9 and 10). Nine sites: the guard on the bridge, two packs in the chasm, four vents, the gargoyle and
-  the knight. By night a guard or a pack has one more warrior and a vent one more hatchling, never past the most.
+  the knight. The guard is 4 creatures for one keeper, 5 for two, 6 for three and 7 for four or more.
+  By night a guard or a pack has one more warrior and a vent one more hatchling, never past the most.
 
 ## The new loot (#604)
 

@@ -19,7 +19,7 @@
   ],
   "talks": [
     {"id": "more_stairs", "lines": [
-      {"who": "pip", "text": "More stairs. I am beginning to think that giants had no friends with short legs."}
+      {"who": "pip", "text": "More stairs. I am beginning to think that giants had no friends with short legs.", "home": "More walking. I am beginning to think giants had no friends with short legs."}
     ]},
     {"id": "moon_moved", "lines": [
       {"who": "stargazer", "text": "Somebody has moved the moon. I left it over the bakery.", "clip": "point"}
@@ -94,7 +94,7 @@
     ]}
   ],
   "steps": [
-    {"id": "up_to_stars", "kind": "use", "objective": "Light the cold brazier at the tower's top.", "icon": "brazier_cold", "before": "more_stairs", "hints": {"nudge": "The tower with the soup in it. All the way up.", "show": "Past the soup, past the socks, up to the paper stars."}, "use": {"prop": "tower_brazier", "count": 1, "wakes": "stargazer"}},
+    {"id": "up_to_stars", "kind": "use", "objective": "Light the cold brazier at the tower's top.", "icon": "brazier_cold", "before": "more_stairs", "hints": {"nudge": "The tower with the soup in it. All the way up.", "show": "Past the soup, past the socks, up to the paper stars."}, "home": {"objective": "Light the cold brazier, south and west.", "nudge": "South and west, past the wall. Keep going.", "show": "Past the wall, past the lamps, up to the gold mark."}, "use": {"prop": "tower_brazier", "count": 1, "wakes": "stargazer"}},
     {"id": "moon_moved", "kind": "talk", "objective": "Talk to the Stargazer.", "icon": "stargazer", "hints": {"nudge": "Look up. That is only a knee, so keep looking up.", "show": "Walk to the glowing slippers and press the key."}, "talk": {"who": "stargazer", "talk": "moon_moved"}},
     {"id": "star_keeper", "kind": "use", "objective": "Turn the mirror to light 3 stars.", "icon": "stars_keeper", "marker": {"in": "scene", "at": [18, 20, 20]}, "after": "the_keeper", "in": "moved_the_moon", "hints": {"nudge": "Push the mirror round, slowly. Watch the sky.", "show": "A bit more, a bit more, stop!"}, "use": {"prop": "keeper_star", "count": 3, "aim": "mirror", "mirrors": 1}},
     {"id": "star_spoon", "kind": "use", "objective": "Use 2 mirrors to light 4 stars.", "icon": "stars_spoon", "marker": {"in": "scene", "at": [40, 20, 20]}, "after": "the_spoon", "in": "moved_the_moon", "hints": {"nudge": "Send the light to the other mirror first.", "show": "Leave this one now. Turn that one."}, "use": {"prop": "spoon_star", "count": 4, "aim": "mirror", "mirrors": 2}},

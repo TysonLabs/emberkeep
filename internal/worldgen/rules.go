@@ -3,6 +3,7 @@ package worldgen
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -27,13 +28,13 @@ const (
 )
 
 // Open reports whether players may stand at (x, z): in the Heart, on any
-// player's land or in the bog, the meadow, the crags, the Amberwood or the mountain. Fogged land, and where there is no land, are closed.
+// player's land, in a leveling zone or in the wild. Fogged land, and where there is no land, are closed.
 func (l Land) Open(x, z float64) bool {
 	if math.IsNaN(x) || math.IsNaN(z) || math.IsInf(x, 0) || math.IsInf(z, 0) {
 		return false
 	}
 	k := l.Kind(l.Grid().At(x, z))
-	return k == Heart || k == Plot || k == Bog || k == Meadow || k == Crags || k == Amberwood || k == Mountain
+	return k != Beyond && k != Fog
 }
 
 // FitsOpen reports whether an axis-aligned square centred at (x, z) lies
@@ -118,7 +119,7 @@ func (l Land) OnHearth(x, z int) bool {
 func (l Land) Mist(x, z float64) float64 {
 	g := l.Grid()
 	nearest := math.Inf(1)
-	for _, h := range append(l.placedHexes(), l.zoneLand()...) {
+	for _, h := range l.openHexes() {
 		nearest = math.Min(nearest, g.Outside(h, x, z))
 	}
 	if nearest <= 0 {
@@ -129,10 +130,10 @@ func (l Land) Mist(x, z float64) float64 {
 }
 
 // Placed lists the middles of the placed hexagons: the Heart's, the
-// middle first, then each player's, in order, then the bog's, the meadow's, the crags', the Amberwood's and the mountain's. There are at most MaxPlaced.
+// middle first, then each player's, in order, then the bog's, the meadow's, the crags', the Amberwood's and the mountain's, then the wild ones. There are at most MaxPlaced.
 func (l Land) Placed() [][2]float64 {
 	g := l.Grid()
-	hexes := append(l.placedHexes(), l.zoneLand()...)
+	hexes := l.openHexes()
 	out := make([][2]float64, 0, len(hexes))
 	for _, h := range hexes {
 		x, z := g.Centre(h)
@@ -141,7 +142,19 @@ func (l Land) Placed() [][2]float64 {
 	return out
 }
 
-// Hearths lists the hearth in the Keep's Hearthyard, then the middle of
+// Homes lists the middle of each player's hexagon, in order.
+func (l Land) Homes() [][2]float64 {
+	g := l.Grid()
+	out := make([][2]float64, 0, l.Players)
+	for n := 1; n <= l.Players; n++ {
+		x, z := g.Centre(l.Layout.Place(n))
+		out = append(out, [2]float64{x, z})
+	}
+	return out
+}
+
+// Hearths lists the hearth in the Keep's Hearthyard, or in the middle of the
+// Home Hex, then the middle of
 // each player's hexagon, in order.
 func (l Land) Hearths() [][2]float64 {
 	g := l.Grid()
@@ -150,7 +163,7 @@ func (l Land) Hearths() [][2]float64 {
 		out = append(out, [2]float64{float64(x) + 0.5, float64(z) + 0.5}) // the embers' middle
 	}
 	for _, h := range l.placedHexes() {
-		if !h.InHeart() && l.hearth(h) {
+		if !l.Layout.InHeart(h) && l.hearth(h) {
 			x, z := g.Centre(h)
 			out = append(out, [2]float64{x, z})
 		}
@@ -165,8 +178,10 @@ func (l Land) Hearths() [][2]float64 {
 //
 // Every column that the new layout generates differently is replaced: the
 // new player's hexagon, the fogged land that comes into being, and a strip
-// where each new road runs. What players built there is lost: a road goes
-// through. Every other column keeps the changes players have made.
+// where each new road runs. Every other column keeps the changes players have
+// made. In the Old layout what players built where a road comes is lost: the
+// road goes through. In the Home layout a road can cross an earlier player's
+// plot, so there it goes round every block they changed.
 func (l Land) Join(w *world.World) (Land, bool) {
 	if l.Players >= MaxPlayers {
 		return l, false
@@ -195,6 +210,9 @@ func (l Land) Join(w *world.World) (Land, bool) {
 				continue
 			}
 			for y := 0; y < world.WorldSizeY; y++ {
+				if l.Layout == hexgrid.Home && (w.At(x, y, z) != before.At(x, y, z) || w.PartAt(x, y, z) != nil || len(w.Fittings(x, y, z)) != 0) {
+					continue
+				}
 				if b := after.At(x, y, z); w.At(x, y, z) != b || w.PartAt(x, y, z) != nil {
 					w.Set(x, y, z, b)
 				}

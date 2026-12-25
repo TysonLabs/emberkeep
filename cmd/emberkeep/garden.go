@@ -9,7 +9,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -306,7 +305,7 @@ func (g *game) gardenNow(local float64) gardenMarks {
 		}
 	}
 	if g.at.realm == proto.Land && g.deeds.SeasonDone() {
-		x, z := g.land.Grid().Centre(hexgrid.Place(me))
+		x, z := g.land.Grid().Centre(g.land.Layout.Place(me))
 		m.hearth = [3]float64{x, float64(g.land.Ground(int(x), int(z))) + 1, z}
 		m.hearthShow = true
 	}
@@ -551,7 +550,7 @@ func showGarden(g *game, name string) {
 // lookAtHearth stands the keeper beside their own hearth, looking at it,
 // for a picture of it.
 func lookAtHearth(g *game) {
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(g.land.Layout.Place(me))
 	y := float64(g.land.Ground(int(x), int(z))) + 1
 	g.player.Pos = [3]float64{x + 3.5, y, z + 3.5}
 	g.from = eye(&g.player)
