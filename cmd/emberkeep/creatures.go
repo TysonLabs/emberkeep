@@ -185,8 +185,8 @@ type attacking struct {
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
 	shift float64
-	// shown is how far into the attack its clip's bone marks have been
-	// started, in seconds; below 0 before the first (clipevents.go).
+	// shown is the latest server time checked for bone marks, in seconds
+	// or negative infinity before the first frame (clipevents.go).
 	shown float64
 }
 
@@ -377,7 +377,7 @@ func (g *game) windUp(e proto.WindUp) {
 	// Another shape of an attack already under way (#325): its ground
 	// only.
 	more := b.wind != nil && !b.wind.ended && b.wind.start == e.Start && b.wind.attack == a
-	w := &attacking{attack: a, start: e.Start, from: t.pos, facing: e.Facing, shift: e.WindUp - a.WindUp, shown: -1}
+	w := &attacking{attack: a, start: e.Start, from: t.pos, facing: e.Facing, shift: e.WindUp - a.WindUp, shown: math.Inf(-1)}
 	switch e.Form {
 	case proto.Circle:
 		if !(e.Radius > 0) {
@@ -522,7 +522,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			}
 			shrink = s
 		}
-		w := b.wind // move forgets it at its end
+		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {
@@ -550,7 +550,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			continue // one of a quest's cast (#468)
 		}
 		if b.kind != nil {
-			marks = append(marks, b.marksNow(id, w, now, size)...)
+			marks = append(marks, frameMarks...)
 			s, lift := b.anim.Stance(b.stance)
 			b.stance = s
 			squash := b.anim.Squash()

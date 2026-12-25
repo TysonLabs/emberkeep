@@ -62,6 +62,23 @@ func burstOf(ems []*abilityEmitter, hit string) []*abilityEmitter {
 	return out
 }
 
+// BurstLife bounds the lifetime of a burst in seconds, including motes
+// started when its first motes end. Followers cannot have followers.
+func BurstLife(field, name string) float64 {
+	uses := burstUses[name]
+	if field == "cue" {
+		uses = cueUses[name]
+	}
+	var life float64
+	for _, em := range uses {
+		life = max(life, em.life[1])
+		for _, f := range em.followers {
+			life = max(life, em.life[1]+f.life[1])
+		}
+	}
+	return life
+}
+
 // Burst shows a clip's effect (vfx) or cue at a place, once: field is
 // which of the two it is, and dir the way the bone points. It stays where
 // it starts. The same seed scatters it the same. An effect or a cue the

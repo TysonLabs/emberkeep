@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
 // The effects and cues that a creature's attack clip starts at its bones
@@ -38,21 +39,27 @@ func sinceAt(k *creature.Kind, w *attacking, at float64) float64 {
 }
 
 // marksNow gives the marks of the creature's attack that came since the
-// last frame, each once, now in server seconds. w is its attack as the
-// frame began, and size how large it is drawn.
-func (b *beast) marksNow(id int, w *attacking, now, size float64) []boneBurst {
-	if w == nil || w.ended || b.fading || b.kind.Attack == nil || b.kind.AttackClip == nil || len(b.kind.AttackClip.Marks) == 0 {
+// last frame, each once, now in server seconds.
+// Sample before move so a late frame only turns and advances to the mark.
+func (b *beast) marksNow(id int, now, dt float64) []boneBurst {
+	w := b.wind
+	if b.kind == nil || w == nil || w.ended || b.fading || b.kind.Attack == nil || b.kind.AttackClip == nil || len(b.kind.AttackClip.Marks) == 0 {
 		return nil
 	}
 	var out []boneBurst
-	since, from := now-w.start, w.shown
-	w.shown = math.Max(from, since) // the clock's offset can improve, and time go back
+	from := w.shown
+	w.shown = math.Max(from, now) // the clock's offset can improve, and time go back
 	for i, m := range b.kind.AttackClip.Marks {
 		due := math.Min(sinceAt(b.kind, w, m.At), w.end())
-		if due <= from || due > since || since-due > marksLate {
+		stamp := w.start + due
+		if stamp <= from || stamp > now || now > stamp+marksLate {
 			continue
 		}
-		at, dir, ok := b.boneAt(w, m, due, size)
+		size := 1.0
+		if b.since > 0 {
+			size = spawnSize(stamp - b.since)
+		}
+		at, dir, ok := b.boneAt(w, m, due, size, math.Max(0, dt-(now-stamp)))
 		if !ok {
 			continue
 		}
@@ -64,8 +71,9 @@ func (b *beast) marksNow(id int, w *attacking, now, size float64) []boneBurst {
 
 // boneAt gives where a mark's bone is in the world and the way it points,
 // due seconds into the attack: the body as it is drawn, at that moment.
-func (b *beast) boneAt(w *attacking, m creature.BoneMark, due, size float64) (at, dir [3]float64, ok bool) {
+func (b *beast) boneAt(w *attacking, m creature.BoneMark, due, size, dt float64) (at, dir [3]float64, ok bool) {
 	anim := b.anim
+	anim.Advance(creature.Input{}, dt)
 	// An attack is over at its very end: its last pose is just before.
 	anim.AttackAt(math.Min(m.At, math.Nextafter(b.kind.Attack.RecoverEnd, 0)), w.toArea)
 	stance, lift := anim.Stance(nil)
@@ -74,7 +82,7 @@ func (b *beast) boneAt(w *attacking, m creature.BoneMark, due, size float64) (at
 	who := figure.Figure{
 		Model: &figure.Model{Kind: b.kind, Rig: b.kind.Rig},
 		X:     float32(w.from[0] + cos*f), Y: float32(w.from[1]), Z: float32(w.from[2] + sin*f),
-		Yaw:    float32(b.turned),
+		Yaw:    float32(pose.Turn(b.turned, w.facing, attackTurn, dt)),
 		Stance: stance, Lift: lift,
 		Scale: float32(size), Squash: float32(anim.Squash()),
 	}

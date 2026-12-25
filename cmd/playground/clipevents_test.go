@@ -130,3 +130,27 @@ func TestValidateChecksTheNamesOfClipEffects(t *testing.T) {
 		t.Errorf("a cue the folder's file does not have: %v", v.problems)
 	}
 }
+
+func TestLongCueSurvivesIntoNextPlaying(t *testing.T) {
+	v := markedLunge(t)
+	p, _ := v.clipPlaying()
+	p.clip.Marks = []creature.BoneMark{{Cue: "glint", Bone: "head"}}
+	was := impact.TunedAbilities()
+	t.Cleanup(func() { impact.UseAbilities(was) })
+	f, err := impact.BuiltInAbilities()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := f.Cues["glint"].Emitters[0]
+	g.LifeMS = [2]float64{5000, 5000}
+	f.Cues["glint"] = impact.AbilityFile{Emitters: []impact.AbilityEmitterFile{g}}
+	f, err = impact.ReadAbilities("abilities.json", impact.WriteAbilities(f))
+	if err != nil {
+		t.Fatal(err)
+	}
+	impact.UseAbilities(f)
+	now := beastPeriod(p.clip) + 0.1
+	if got := eventEffects(p.fired(now, 7), now).Motes(); len(got) != 2 {
+		t.Errorf("want both playings' glints at %v, got %v", now, got)
+	}
+}

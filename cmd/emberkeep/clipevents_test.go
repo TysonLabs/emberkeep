@@ -107,12 +107,14 @@ func TestALateFrameStartsItsMarksOnce(t *testing.T) {
 	marksFor(t, creature.Cinderhound, creature.BoneMark{At: 0.7, Cue: "glint", Bone: "jaw"})
 	g, to := lunger(t, nil)
 	to(2.6)
-	who := to(2.7 + justAfter)
-	jaw, _ := who.Where("jaw")
+	// A turn depends on frame time. Give herd the full elapsed time
+	// instead of script.play's fixed 1/60 second.
+	bodies, _ := g.herd(2.7+justAfter, 0.1+justAfter)
+	jaw, _ := bodies[0].Where("jaw")
 	g, to = lunger(t, nil)
 	to(2.6)
-	who = to(2.78)
-	now, _ := who.Where("jaw")
+	bodies, _ = g.herd(2.78, 0.18)
+	now, _ := bodies[0].Where("jaw")
 	if n, at := glints(g); n != 1 || !closeTo(at, jaw, 0.02) || closeTo(now, jaw, 0.1) {
 		t.Errorf("80 ms late: %d marks at %v, want one at %v (the jaw is at %v now)", n, at, jaw, now)
 	}
@@ -186,5 +188,35 @@ func TestAStretchedClipsMarksStretch(t *testing.T) {
 	want, _ = bodies[0].Where(bone)
 	if n, got := glints(g); n != 2 || !closeTo(got, want, 1e-3) {
 		t.Errorf("after the hit: %d marks at %v, want two, the last at %v", n, got, want)
+	}
+}
+
+func TestLateMarkUsesTurnAtMarkTime(t *testing.T) {
+	marksFor(t, creature.Cinderhound, creature.BoneMark{At: 0.01, Cue: "glint", Bone: "jaw"})
+	run := func(dt float64) (*figure.Figure, [3]float64) {
+		g, to := lunger(t, nil)
+		to(2)
+		bodies, _ := g.herd(2+dt, dt)
+		n, at := glints(g)
+		if n != 1 {
+			t.Fatalf("got %d glints", n)
+		}
+		return bodies[0], at
+	}
+	onTime, _ := run(0.01 + justAfter)
+	want, _ := onTime.Where("jaw")
+	_, got := run(0.1)
+	if !closeTo(got, want, 1e-4) {
+		t.Errorf("late mark at %v, want jaw at %v", got, want)
+	}
+}
+
+func TestMarkExactlyAtRecoveryEnd(t *testing.T) {
+	marksFor(t, creature.Cinderhound, creature.BoneMark{At: 2.6, Cue: "glint", Bone: "jaw"})
+	g, to := lunger(t, nil)
+	to(2)
+	to(4.6)
+	if n, _ := glints(g); n != 1 {
+		t.Errorf("at 4.6 got %d glints", n)
 	}
 }

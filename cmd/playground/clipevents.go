@@ -21,7 +21,6 @@ import (
 
 const (
 	eventMarkLast = 0.25 // how long an event's mark takes to fade, in seconds
-	eventsLast    = 3.0  // no effect of an event shows longer than this
 	eventMarkSize = 0.14 // half of a mark's arms, in blocks
 )
 
@@ -44,11 +43,14 @@ type firedMark struct {
 	clear     float64
 }
 
-// fired gives the marks started in the last eventsLast seconds before a
-// time of the clock, the oldest first.
+// fired gives the recent marks that can still affect the picture, oldest first.
 func (p clipPlay) fired(now float64, seed uint32) []firedMark {
 	if p.clip == nil || len(p.clip.Marks) == 0 {
 		return nil
+	}
+	eventsLast := 3.0 // keep recent history for shared caps
+	for _, m := range p.clip.Marks {
+		eventsLast = max(eventsLast, impact.BurstLife(m.Name()))
 	}
 	var out []firedMark
 	last, _ := beastCycle(p.clip, now)
