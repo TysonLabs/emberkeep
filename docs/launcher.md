@@ -543,7 +543,7 @@ by itself is updated by hand: see "Update it" in
 
 ## World pictures
 
-![Worlds: three cards, each with a picture of its own land from above, and a new world that has no save yet with the dusk art](images/launcher-world-pictures.png)
+![Worlds: a card for each world with a picture of its own land from above and PLAY, and a new world that has no save yet with the dusk art](images/launcher-world-pictures.png)
 
 Each world card on **Worlds**, and the CONTINUE card on Home, show a
 picture of that world: its land from above, drawn from the seed in the
