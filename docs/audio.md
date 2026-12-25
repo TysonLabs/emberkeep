@@ -94,6 +94,8 @@ file needs no code: the readers read every file there.
   Meadow Snake the Mire Newt's, the Glasswing Moth the Bloomwarden's, the Vine Lash the Bloom Spitter's. The ducks make no sound yet.
   So do the Goblin Crags' five (#575): the Goblin Scavenger the Sproutling's, the Sapper the Mire Newt's, the Shaman the Bloom
   Spitter's, the Crag Troll the Brambleback's, the Crystal Troll Boss the Old Rootmother's.
+  So do four of the Whispering Amberwood's (#576): the Lantern-Cap Myconid the Sproutling's, the Hollow-Gourd Scarecrow the
+  Drowned Gardener's, the Amber Treant the Old Rootmother's, the Elder Owlbear the Brambleback's.
 - A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
   `bosses.blossom_mending_<start, loop or end>`, `bosses.fight_start` and `bosses.fight_won`. A boss's attack plays these instead of its
   creature's own `windup` and `attack`.

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -48,7 +49,8 @@ type manner struct {
 	circle bool // circles its target while its attack waits, as a Cinderhound does
 	// stand is the nearest it walks to its target, in blocks: a lobber
 	// throws from afar (#325), and a long body keeps its head out of its
-	// target (#567). 0 walks in to closeIn.
+	// target (#567), and a short reach comes nearer than closeIn (#576).
+	// 0 walks in to closeIn.
 	stand float64
 	// big is a creature wider than the others make room for: it and any
 	// other creature keep both their girths apart (#567).
@@ -100,6 +102,12 @@ var manners = map[int]manner{
 	proto.GoblinShaman:     {attack: creature.CrystalBolt, special: creature.CrystalHex, speed: 2.5, stand: 4.5},
 	proto.CragTroll:        {attack: creature.ClubChop, special: creature.CragSlam, speed: 2.5, stand: 2.7, big: true},
 	proto.CrystalTrollBoss: {attack: creature.MaulChop, special: creature.CrystalSlam, speed: 2.5, stand: 3.3, big: true},
+	// The Whispering Amberwood's (#576). They fight hand to hand, and
+	// stand so near that their attack reaches their target.
+	proto.LanternMyconid:  {attack: creature.CapBash, special: creature.SporeFlash, speed: 3.5, stand: 1.9},
+	proto.HollowScarecrow: {attack: creature.ScytheSweep, special: creature.HarvestWhirl, speed: 4, stand: 2.05},
+	proto.AmberTreant:     {attack: creature.BranchHaymaker, special: creature.RootQuake, speed: 2, stand: 2.6, big: true},
+	proto.ElderOwlbear:    {attack: creature.ClawCombo, special: creature.WingGust, speed: 3, stand: 2.55, big: true},
 }
 
 // splashGap is how far apart the middles of the Drowned Gardener's three
@@ -429,7 +437,7 @@ func (s *Server) roam(t *thing) {
 	case m.circle && s.now < b.ready:
 		step = min(step, d-houndFar)
 	default:
-		stop := max(closeIn, m.stand)
+		stop := cmp.Or(m.stand, closeIn)
 		if a := m.special; a != nil && a.Around && b.attacked && b.ready >= b.specialAt {
 			stop = min(stop, a.Range-burstNear) // its burst comes next, and is round it (#570)
 		}

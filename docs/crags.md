@@ -5,7 +5,7 @@ terracotta and slate cliffs with scrap heaps, a goblin camp behind a palisade, a
 dark quarry of glowing cyan crystal where the boss waits. This page is about the land:
 where it is, how it is laid out, what it is built of and how it is drawn. The packs
 that live here are under "Creatures and packs"; how a pack works is in
-[Architecture](architecture.md#encounter-pockets-567-570-575).
+[Architecture](architecture.md#encounter-pockets-567-570-575-576).
 
 **The game has no crags yet.** The zone's list of hexagons in `data/world/zones.json`
 is empty. Its place is decided, `[-2, 1]`, `[-2, 0]` and `[-3, 1]`, but today those are

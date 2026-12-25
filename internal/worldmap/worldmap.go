@@ -62,6 +62,9 @@ var (
 	terracotta = rgb{0.62, 0.43, 0.35}
 	quarry     = rgb{0.33, 0.37, 0.45}
 	crystal    = rgb{0.36, 0.80, 0.88}
+	fallen     = rgb{0.68, 0.55, 0.24}
+	woodMoss   = rgb{0.40, 0.46, 0.22}
+	oldStone   = rgb{0.56, 0.56, 0.50}
 	dusk       = rgb{0.55, 0.40, 0.30} // a little of the launcher's evening over all
 )
 
@@ -167,6 +170,12 @@ func Draw(l worldgen.Land) *image.RGBA {
 				col = quarry
 			case c.top == world.CrystalVein:
 				col = crystal
+			case c.top == world.AmberLitter, c.top == world.AmberEarth:
+				col = fallen
+			case c.top == world.AmberMoss:
+				col = woodMoss
+			case c.top == world.BridgeStone, c.top == world.ShrineStone:
+				col = oldStone
 			case c.top == world.BogPlanks:
 				col = boardwalk
 			default:

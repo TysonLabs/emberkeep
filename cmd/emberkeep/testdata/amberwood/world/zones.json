@@ -1,0 +1,8 @@
+{
+  "$schema_version": 1,
+  "note": "Not the game's zones: hexagons made up for tests and pictures of the Whispering Amberwood (-amberwood, docs/amberwood.md). None of them can ever be a player's. The game's own bog lies there, so this moves it far away: give -bog the same folder. The wood's real place waits for #549 Phase 2.",
+  "zones": [
+    {"id": "whispering_amberwood", "season": "spring", "name": "Whispering Amberwood", "hexes": [[3, 1], [4, 0], [4, -1]], "levels": [7, 9], "tint": "#e3c34a", "icon": "lantern_mushroom", "quests": [], "dungeon": "", "secrets": []},
+    {"id": "bubbling_bog", "season": "spring", "name": "The Bubbling Bog", "hexes": [[-5, 0]], "levels": [5, 7], "tint": "#d4e04a", "icon": "bubbles", "quests": [], "dungeon": "", "secrets": []}
+  ]
+}

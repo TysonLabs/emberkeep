@@ -11,7 +11,7 @@ Creatures, encounters and effects have their own pages.
 before, block for block (`TestLandAsBeforeTheBog`, `TestNoMeadowYet`). The meadow is
 made only for a picture or a measurement, with `-meadow`. All its parts are joined:
 once a new world has the hexagons, its sites fill with creatures
-([Encounter pockets](architecture.md#encounter-pockets-567-570-575)) and a Duck Family
+([Encounter pockets](architecture.md#encounter-pockets-567-570-575-576)) and a Duck Family
 swims on each stream.
 
 Tyson decided on 25 December 2026 where it will lie: **`[0, 1]`, `[-1, 1]` and

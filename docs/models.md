@@ -186,11 +186,14 @@ and for the Spring dungeons (#325) the Brambleback, the Mire Newt, the
 Bloom Spitter, the three mini-bosses (the Drowned Gardener, the
 Bloomwarden and the Old Rootmother), the Nature Elemental and its
 Seedling, and for the Bubbling Bog (#567) the Barf Blob, the Bog Goblin
-Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound, and for
-the Mossy Meadowlands (#570) the Acorn Slinger, the Mossy Ruin Golem, the
-Meadow Snake, the Glasswing Moth, the Vine Lash and the Duck Family, and
-for the Goblin Crags (#575) the Goblin Scavenger, the Goblin Sapper, the
-Goblin Shaman, the Crag Troll and the Crystal Troll Boss. A
+Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound, for the
+Mossy Meadowlands (#570) the Acorn Slinger, the Mossy Ruin Golem, the
+Meadow Snake, the Glasswing Moth, the Vine Lash and the Duck Family, for
+the Goblin Crags (#575) the Goblin Scavenger, the Goblin Sapper, the
+Goblin Shaman, the Crag Troll and the Crystal Troll Boss, and for the
+Whispering Amberwood (#576) the Lantern-Cap Myconid, the Hollow-Gourd
+Scarecrow, the Shrine-Bound Will-o'-Wisp, the Amber Treant and the Elder
+Owlbear. A
 test (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
 that the Sproutling and the Cinderhound draw as recorded. To change a
 creature, change its files in the source and build again.
@@ -220,6 +223,12 @@ creature, change its files in the source and build again.
   `3d81a2c9` on `design/ui-pass-1`. The Sapper's and the Shaman's
   `attack.json` and `special.json` have one event more than Design's: the
   one that starts the bomb's or the crystal's effect.
+- The Whispering Amberwood's five are Design's own files too, from commit
+  `735c9d16`. Five of their clips have one event more than Design's, which
+  starts the clip's effect: `special.json` of the Lantern-Cap Myconid, the
+  Amber Treant and the Elder Owlbear, and both clips of the Shrine-Bound
+  Will-o'-Wisp. The wisp has no attack in the game yet
+  ([architecture.md](architecture.md)).
 - A `creatures` folder in the folder of characters is not read as a
   character. The game reads only the built-in creatures for now.
 

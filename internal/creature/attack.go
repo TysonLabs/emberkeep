@@ -124,7 +124,7 @@ func (a *Attack) Forward(t, toArea float64) float64 {
 		f *= toArea / last
 	}
 	if a.Short > 0 && toArea > 0 {
-		// Its farthest is not always its last: the scavenger springs back.
+		// Its farthest is not always its last: the scavenger and the myconid spring back.
 		most := 0.0
 		for _, s := range a.Path {
 			most = max(most, s.Forward)
@@ -367,6 +367,37 @@ var (
 	MaulChop = &Attack{ID: 44, Name: "Maul Chop", Range: 4.15, Harm: 22, Cooldown: 2.5, Short: 3.7}
 	// CrystalSlam is its special: a circle round it.
 	CrystalSlam = &Attack{ID: 45, Name: "Crystal Slam", Range: 4.2, Harm: 25, Cooldown: 8, Around: true}
+
+	// The Whispering Amberwood's (#576), for levels 7 to 9: each creature's
+	// attack, attack.json, and its special, special.json. Their ground,
+	// times and travel are their clips'. Harm is the harm at the creature's
+	// own level, as the bog's is. Short leaves about 0.9 blocks between the
+	// foremost part of the body or the weapon and where the target stood.
+	// The Range of one with a Short is where its whole travel still ends
+	// Short, and not the end of its strip, which is longer than it reaches.
+
+	// CapBash is the Lantern Myconid's: its cap is at most 0.7 blocks ahead
+	// of its middle.
+	CapBash = &Attack{ID: 46, Name: "Cap Bash", Range: 2.05, Harm: 12, Cooldown: 2, Short: 1.6}
+	// SporeFlash is its special: a circle round it.
+	SporeFlash = &Attack{ID: 47, Name: "Spore Flash", Range: 2.7, Harm: 16, Cooldown: 8, Around: true}
+	// ScytheSweep is the Hollow Scarecrow's: its scythe is at most 0.97
+	// blocks ahead of its middle.
+	ScytheSweep = &Attack{ID: 48, Name: "Scythe Sweep", Range: 2.2, Harm: 16, Cooldown: 2, Short: 1.85}
+	// HarvestWhirl is its special: a circle round it.
+	HarvestWhirl = &Attack{ID: 49, Name: "Harvest Whirl", Range: 2.7, Harm: 20, Cooldown: 7, Around: true}
+	// BranchHaymaker is the Amber Treant's: its fist is at most 1.52 blocks
+	// ahead of its middle.
+	BranchHaymaker = &Attack{ID: 52, Name: "Branch Haymaker", Range: 2.75, Harm: 24, Cooldown: 2.5, Short: 2.4}
+	// RootQuake is its special, the Root Slam: a circle round it. RootSlam
+	// is the Old Rootmother's.
+	RootQuake = &Attack{ID: 53, Name: "Root Slam", Range: 4.2, Harm: 29, Cooldown: 8, Around: true}
+	// ClawCombo is the Elder Owlbear's: its claws are at most 1.4 blocks
+	// ahead of its middle as they swipe. It shows two swipes and hits once.
+	ClawCombo = &Attack{ID: 54, Name: "Claw Combo", Range: 2.7, Harm: 26, Cooldown: 2.5, Short: 2.3}
+	// WingGust is its special: a leap onto the middle of its circle, where
+	// its target stood.
+	WingGust = &Attack{ID: 55, Name: "Wing Gust", Range: 3.5, Harm: 31, Cooldown: 8}
 )
 
 // The Mossy Meadowlands' (#570), for levels 1 to 3. Harm is the harm at the
@@ -438,6 +469,10 @@ var attackClips = []attackClip{
 	{CrystalBolt, "goblin_shaman", "attack"},
 	{ClubChop, "crag_troll", "attack"},
 	{MaulChop, "crystal_troll_boss", "attack"},
+	{CapBash, "lantern_myconid", "attack"},
+	{ScytheSweep, "hollow_scarecrow", "attack"},
+	{BranchHaymaker, "amber_treant", "attack"},
+	{ClawCombo, "elder_owlbear", "attack"},
 }
 
 // specialClips names the clip each special is played from, as attackClips
@@ -459,6 +494,10 @@ var specialClips = []attackClip{
 	{CrystalHex, "goblin_shaman", "special"},
 	{CragSlam, "crag_troll", "special"},
 	{CrystalSlam, "crystal_troll_boss", "special"},
+	{SporeFlash, "lantern_myconid", "special"},
+	{HarvestWhirl, "hollow_scarecrow", "special"},
+	{RootQuake, "amber_treant", "special"},
+	{WingGust, "elder_owlbear", "special"},
 }
 
 // wildClips names the clip of an attack that a creature makes on the open
@@ -505,6 +544,8 @@ var Attacks = []*Attack{
 	CoilStrike, PrismSwoop, DazzlingDust, VineWhip, SpinLash,
 	ScrapSlash, SpinLeap, BombLob, BigBomb, CrystalBolt, CrystalHex,
 	ClubChop, CragSlam, MaulChop, CrystalSlam,
+	CapBash, SporeFlash, ScytheSweep, HarvestWhirl,
+	BranchHaymaker, RootQuake, ClawCombo, WingGust,
 }
 
 // AttackNumbered gives the attack with a protocol number, or nil.

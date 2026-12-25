@@ -213,6 +213,14 @@ goblins is 15 to 27 XP. Level 5 takes 400 from level 4, so about 19 packs, or a 
 A keeper of level 4 does 15% less harm to a Sapper or a Shaman of level 5, and 30% less to the boss of level 6. All of it
 is counted, not measured: no robot has fought a whole pack, so how hard ten goblins are for one keeper is for a playtest.
 
+## The wood's pockets (#576)
+
+Not in the game yet, and every number is a first value for Design. The zone is for levels 7 to 9, and gives what the bog
+does: a Lantern-Cap Myconid 2 XP, a Hollow-Gourd Scarecrow 5, an Amber Treant 10 and the Elder Owlbear 20. A pocket is 15
+to 30 XP. By night a pocket has two more myconids, never past 10, so the most it gives is the same. Myconids drop nothing,
+and the owlbear drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard
+ten myconids are for one keeper is for a playtest.
+
 ## Not measured
 
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.

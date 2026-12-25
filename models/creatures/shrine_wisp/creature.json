@@ -1,0 +1,145 @@
+{
+  "$schema_version": 1,
+  "name": "Shrine-Bound Will-o'-Wisp",
+  "note": "floating warm pale-gold lantern-spirit orb with a little face, bronze shrine ring, trailing golden-teal rune ribbons",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [],
+  "size": {
+    "long": 1.18,
+    "tall": 1.55,
+    "wide": 1.3,
+    "stand": 1.1875
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 1.65
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -120,
+          60
+        ],
+        "yaw": "spin",
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        7,
+        5,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "name": "ribbon_l",
+      "parent": "body",
+      "at": [
+        -4,
+        -4,
+        -3
+      ],
+      "part": "ribbon_l.vox",
+      "joint": [
+        2,
+        0,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -50,
+          50
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "ribbon_r",
+      "parent": "body",
+      "at": [
+        -4,
+        -4,
+        3
+      ],
+      "part": "ribbon_r.vox",
+      "joint": [
+        3,
+        -1,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -50,
+          50
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "tail",
+      "parent": "body",
+      "at": [
+        -4,
+        -5,
+        0
+      ],
+      "part": "tail.vox",
+      "joint": [
+        2,
+        0,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -50,
+          50
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -50,
+          50
+        ]
+      }
+    }
+  ]
+}

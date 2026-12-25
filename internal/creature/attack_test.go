@@ -11,12 +11,14 @@ import (
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 
 func TestTheAttacksAreWhole(t *testing.T) {
+	// The numbers go up one by one. 50 and 51 are kept for the Shrine Wisp's
+	// (#576), and may be missing.
 	last := 0
 	for _, a := range Attacks {
 		if err := a.Check(); err != nil {
 			t.Error(err)
 		}
-		if a.ID != last+1 || AttackNumbered(a.ID) != a {
+		if gap := last == 49 && a.ID == 52; a.ID != last+1 && !gap || AttackNumbered(a.ID) != a {
 			t.Errorf("%s has number %d", a.Name, a.ID)
 		}
 		last = a.ID
@@ -30,7 +32,9 @@ func TestTheAttacksAreWhole(t *testing.T) {
 		BlobSpit.ID != proto.BlobSpit || BogHex.ID != proto.BogHex || BogSlam.ID != proto.BogSlam || SlimeLob.ID != proto.SlimeLob ||
 		ScrapSlash.ID != proto.ScrapSlash || SpinLeap.ID != proto.SpinLeap || BombLob.ID != proto.BombLob || BigBomb.ID != proto.BigBomb ||
 		CrystalBolt.ID != proto.CrystalBolt || CrystalHex.ID != proto.CrystalHex || ClubChop.ID != proto.ClubChop || CragSlam.ID != proto.CragSlam ||
-		MaulChop.ID != proto.MaulChop || CrystalSlam.ID != proto.CrystalSlam {
+		MaulChop.ID != proto.MaulChop || CrystalSlam.ID != proto.CrystalSlam ||
+		CapBash.ID != proto.CapBash || SporeFlash.ID != proto.SporeFlash || ScytheSweep.ID != proto.ScytheSweep || HarvestWhirl.ID != proto.HarvestWhirl ||
+		BranchHaymaker.ID != proto.BranchHaymaker || RootQuake.ID != proto.RootQuake || ClawCombo.ID != proto.ClawCombo || WingGust.ID != proto.WingGust {
 		t.Error("the attacks' numbers are not the protocol's")
 	}
 	if AttackNumbered(0) != nil || AttackNumbered(last+1) != nil {
@@ -78,6 +82,15 @@ func TestTheAttacksTimes(t *testing.T) {
 		{CragSlam, combat.Circle, 3.5, 0, 0, 3.7, 22, 1.3, 0, 1.95, 2.8, 8, 0},
 		{MaulChop, combat.Strip, 0, 4.5, 2.5, 4.15, 22, 1, 0.96, 1.6, 2.4, 2.5, 0},
 		{CrystalSlam, combat.Circle, 4, 0, 0, 4.2, 25, 1.5, 0, 2.2, 3.15, 8, 0},
+		// The Whispering Amberwood's (#576). The first two spring back.
+		{CapBash, combat.Strip, 0, 2, 1.5, 2.05, 12, 0.72, 0.22, 1.05, 1.5, 2, 0.2},
+		{SporeFlash, combat.Circle, 2.5, 0, 0, 2.7, 16, 1, 0, 1.45, 1.9, 8, 0},
+		{ScytheSweep, combat.Strip, 0, 2.5, 2, 2.2, 16, 0.82, 0.68, 1.18, 1.7, 2, 0.15},
+		{HarvestWhirl, combat.Circle, 2.5, 0, 0, 2.7, 20, 1.25, 0, 1.45, 2.15, 7, 0},
+		{BranchHaymaker, combat.Strip, 0, 4.5, 3, 2.75, 24, 1.15, 1, 1.7, 2.4, 2.5, 0.35},
+		{RootQuake, combat.Circle, 4, 0, 0, 4.2, 29, 1.55, 0, 2.25, 3.15, 8, 0},
+		{ClawCombo, combat.Strip, 0, 4, 3, 2.7, 26, 0.95, 0.85, 1.45, 2.05, 2.5, 0.4},
+		{WingGust, combat.Circle, 3.5, 0, 0, 3.5, 31, 1.5, 1.05, 1.75, 2.45, 8, 3},
 	} {
 		a := c.a
 		if a.Form != c.form || a.Radius != c.radius || a.Length != c.length || a.Width != c.width {
@@ -107,7 +120,7 @@ func TestTheAttacksTimes(t *testing.T) {
 		last := 0.0
 		for s := 0.0; s <= a.RecoverEnd; s += 0.01 {
 			f := a.Forward(s, 3)
-			if f < last-1e-12 && a != ScrapSlash {
+			if f < last-1e-12 && a != ScrapSlash && a != CapBash && a != ScytheSweep {
 				t.Errorf("%s goes back at %v s", a.Name, s)
 			}
 			last = f
@@ -222,6 +235,17 @@ func TestAnAttackThatStopsShort(t *testing.T) {
 		}
 		if !near(far, c.want) || s.Forward(s.RecoverEnd, c.away) != 0 {
 			t.Errorf("a slash at a target %v away goes %v, want %v, and ends %v along", c.away, far, c.want, s.Forward(s.RecoverEnd, c.away))
+		}
+	}
+	// One that springs back is held to its farthest (#576).
+	b := CapBash
+	for _, c := range []struct{ away, want float64 }{{1, 0}, {b.Short + 0.2, 0.2}, {b.Range, 0.45}, {b.Range + 3, 0.45}} {
+		far := 0.0
+		for at := 0.0; at < b.RecoverEnd; at += 0.01 {
+			far = max(far, b.Forward(at, c.away))
+		}
+		if !near(far, c.want) {
+			t.Errorf("a bash at a target %v away goes %v, want %v", c.away, far, c.want)
 		}
 	}
 	if area, _ := a.Area([3]float64{1, 0, 1}, [3]float64{4, 7, 5}); area.Radius != 5 || area.Length != a.Length {
