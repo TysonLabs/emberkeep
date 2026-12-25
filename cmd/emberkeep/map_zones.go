@@ -75,6 +75,8 @@ type mapLabel struct {
 	w          float32
 	text, more string // more is a smaller line under them, or ""
 	ink        color.RGBA
+	zone       bool // a zone's name
+	yields     bool // it gives way to a zone's (fitLand)
 }
 
 const mapLabelH = float32(ui.Body) + 4
@@ -106,6 +108,38 @@ func fitLabels(want []mapLabel, taken []ui.Rect, pic ui.Rect) (out []mapLabel) {
 	return out
 }
 
+// fitLand is fitLabels for the land's words: where a zone would have no name
+// because of a label that yields, that label comes after the zones.
+func fitLand(want []mapLabel, taken []ui.Rect, pic ui.Rect) []mapLabel {
+	named := func(ls []mapLabel) (n int) {
+		for _, l := range ls {
+			if l.zone {
+				n++
+			}
+		}
+		return n
+	}
+	out := fitLabels(want, taken, pic)
+	if named(out) == named(want) {
+		return out
+	}
+	var later, first []mapLabel
+	last := 0 // how many of first are up to the last zone
+	for _, l := range want {
+		if l.yields {
+			later = append(later, l)
+			continue
+		}
+		if first = append(first, l); l.zone {
+			last = len(first)
+		}
+	}
+	if after := fitLabels(slices.Insert(first, last, later...), taken, pic); named(after) > named(out) {
+		return after
+	}
+	return out
+}
+
 func overlaps(a, b ui.Rect) bool {
 	return a.X < b.X+b.W && b.X < a.X+a.W && a.Y < b.Y+b.H && b.Y < a.Y+a.H
 }
@@ -130,7 +164,7 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 	}
 	if home { // its marks leave it few places, so it comes before the zones
 		x, z := grid.Centre(hexgrid.Hex{})
-		out = append(out, fits(landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: "The Home Keep", more: homeKeepStage(g.land.KeepStage), ink: ui.Gold, plot: true, beside: true}))
+		out = append(out, fits(landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: "The Home Keep", more: homeKeepStage(g.land.KeepStage), ink: ui.Gold, plot: true, beside: true, yields: true}))
 	}
 	for _, z := range mapZones(g.land).All() {
 		if !z.Placed() {
@@ -152,7 +186,7 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 		for _, c := range slices.Clone(at) {
 			at = append(at, [2]float64{c[0], c[1] + grid.Side*mapAside}, [2]float64{c[0], c[1] - grid.Side*mapAside})
 		}
-		out = append(out, landLabel{at: at, text: z.Name, more: z.Band(), ink: ui.Cream})
+		out = append(out, landLabel{at: at, text: z.Name, more: z.Band(), ink: ui.Cream, zone: true})
 	}
 	if x, z, _, whole, ok := g.land.KeepFar(); ok && level != mapLocal {
 		// North of its walls, where nothing of it is.
@@ -201,7 +235,8 @@ type landLabel struct {
 
 	notUnder, notOver bool // a plot's that may not go there
 	beside            bool // a plot's that may go beside it too, when all else is taken
-	left              bool // and there the left comes first: the right is a keeper's
+	left              bool // and there only on the left: the right is a keeper's
+	zone, yields      bool // as a mapLabel's
 }
 
 // under gives the label's second line, wide wide: a land's that may go beside
@@ -241,10 +276,10 @@ func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32
 		if l.beside {
 			_, mid := v.at(p[0], p[1]-side*mapAside)
 			off := float32(side*v.per) + w/2 + 6
-			if l.left {
-				off = -off
+			if !l.left {
+				out = append(out, [2]float32{float32(x) + off, float32(mid)})
 			}
-			out = append(out, [2]float32{float32(x) + off, float32(mid)}, [2]float32{float32(x) - off, float32(mid)})
+			out = append(out, [2]float32{float32(x) - off, float32(mid)})
 		}
 	}
 	return out

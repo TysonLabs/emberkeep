@@ -1554,7 +1554,9 @@ out in `cmd/internal/smallmap` (`whole.go`).
   that fits in its hexagon, and its hearth, whose card says the stage too.
   The land nobody has yet says "The wild", once, where there is room. The plots lie
   one under the other there, so a friend's name goes outside its hexagon only over
-  the wild. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
+  the wild. Where the whole world shows, the names of your land and of the Home Keep
+  may go beside their hexagons, never over a friend's land, and the Home Keep's gives way
+  to a zone's that has no other place. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
 - **Marks.** Rest the pointer on one for its name and a line; click it, and a card
   keeps them until you click elsewhere. The list beside the picture says what those
   shown mean. The keeper, their hearth, friends and the next step of the quest are

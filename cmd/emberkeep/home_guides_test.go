@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/keep"
@@ -193,10 +194,50 @@ func TestTheHomeKeepsNameIsBesideNoPlot(t *testing.T) {
 				continue
 			}
 			at := w.places(g.land.Grid().Side, 5000, v)
-			if len(at) != 2 || (at[0][0] > 0) != right || (at[1][0] > 0) == right {
+			want := 1 // on a keeper's land never
+			if right {
+				want = 2
+			}
+			if len(at) != want || (at[0][0] > 0) != right || at[want-1][0] > 0 {
 				t.Errorf("with %d keepers it may be at %v", players, at)
 			}
 		}
+	}
+}
+
+// A zone keeps its name where the Home Keep's would take its place, and the
+// Home Keep's comes first everywhere else.
+func TestAZoneKeepsItsNameBesideTheHomeKeep(t *testing.T) {
+	pic := ui.Rect{W: 400, H: 400}
+	at := func(ps ...[2]float32) [][2]float32 { return ps }
+	keep := mapLabel{text: "The Home Keep", w: 80, yields: true, at: at([2]float32{200, 200})}
+	zone := mapLabel{text: "Goblin Crags", w: 80, zone: true, at: at([2]float32{180, 205})}
+	plot := mapLabel{text: "A friend's land", w: 80, at: at([2]float32{200, 210})}
+	names := func(ls []mapLabel) (out []string) {
+		for _, l := range ls {
+			out = append(out, l.text)
+		}
+		return out
+	}
+	if got := names(fitLand([]mapLabel{keep, zone, plot}, nil, pic)); !slices.Equal(got, []string{zone.text}) {
+		t.Errorf("one place for all gives %q", got)
+	}
+	zone.at = append(zone.at, [2]float32{180, 300})
+	if got := names(fitLand([]mapLabel{keep, zone, plot}, nil, pic)); !slices.Equal(got, []string{keep.text, zone.text}) {
+		t.Errorf("a second place for the zone gives %q", got)
+	}
+	g := guidesKeeper(guidesHome(t, 4, 0))
+	zones, yields := 0, 0
+	for _, l := range g.landLabels(mapWorld) {
+		if l.zone {
+			zones++
+		}
+		if l.yields {
+			yields++
+		}
+	}
+	if zones != 5 || yields != 1 {
+		t.Errorf("%d zones and %d that yield", zones, yields)
 	}
 }
 

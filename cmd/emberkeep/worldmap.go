@@ -667,7 +667,7 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 	var want []mapLabel
 	for _, l := range g.landLabels(v.level()) {
 		l.more = l.under(g.land.Grid().Side, k.Measure(l.more, ui.Small, ui.Strong), v)
-		out := mapLabel{text: l.text, more: l.more, ink: l.ink}
+		out := mapLabel{text: l.text, more: l.more, ink: l.ink, zone: l.zone, yields: l.yields}
 		out.w = max(k.Measure(l.text, ui.Body, ui.Strong), k.Measure(l.more, ui.Small, ui.Strong))
 		for _, p := range l.places(g.land.Grid().Side, out.w, v) {
 			out.at = append(out.at, [2]float32{pic.X + pic.W/2 + p[0], pic.Y + pic.H/2 + p[1]})
@@ -682,7 +682,7 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 			}})
 		}
 	}
-	for _, l := range fitLabels(want, taken, pic) {
+	for _, l := range fitLand(want, taken, pic) {
 		x, r := l.at[0][0], l.rect(l.at[0])
 		k.OutlinedThin(x-k.Measure(l.text, ui.Body, ui.Strong)/2, r.Y+2, l.text, ui.Body, ui.Strong, l.ink)
 		if l.more != "" {
