@@ -121,3 +121,35 @@ func TestWhatIsOfTheKeepsStoneInAHomeLand(t *testing.T) {
 		}
 	}
 }
+
+// A part that stands on the ground is on it in a Home land, and not at the
+// height of its thing. In a set piece, in a hand and in an older land it is
+// where it always was.
+func TestAPartStandsOnTheGroundOfAHomeLand(t *testing.T) {
+	part := questprop.Part{Stands: questprop.OnGround}
+	at := [3]float64{4.5, 13, 4.5}
+	for _, c := range []struct {
+		what  string
+		l     worldgen.Land
+		realm int
+		state int
+		want  float64
+	}{
+		{"a Home land", worldgen.FreshHome(3, 1), proto.Land, proto.PropHere, 10},
+		{"an old land", worldgen.New(3, 1), proto.Land, proto.PropHere, 13},
+		{"a set piece", worldgen.FreshHome(3, 1), proto.Scene, proto.PropHere, 13},
+		{"a hand", worldgen.FreshHome(3, 1), proto.Land, proto.PropCarried, 13},
+	} {
+		g := &game{land: c.l, valley: new(world.World)}
+		g.at.realm = c.realm
+		g.valley.Set(4, 9, 4, world.Dirt)
+		if got := g.partFloor(proto.QuestProp{State: c.state}, part, at[1], at); got != c.want {
+			t.Errorf("in %s it counts from %v, not %v", c.what, got, c.want)
+		}
+	}
+	g := &game{land: worldgen.FreshHome(3, 1), valley: new(world.World)}
+	g.quests.props = map[questThing]proto.QuestProp{{"q", "anvil", 1}: {Pos: [3]float64{0, 21, 0}}}
+	if got := g.partFloor(proto.QuestProp{Quest: "q"}, questprop.Part{Stands: "anvil"}, 13, at); got != 21 {
+		t.Errorf("on the anvil it counts from %v", got)
+	}
+}

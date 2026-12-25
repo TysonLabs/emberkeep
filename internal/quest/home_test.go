@@ -174,6 +174,10 @@ func TestHomeWordsAreChecked(t *testing.T) {
 			q.Steps[0].Home = &HomeWords{Objective: "One two three four five six seven eight nine."}
 		}},
 		{"a long nudge", "nudge", func(q *Quest) { q.Steps[0].Home = &HomeWords{Nudge: strings.Repeat("x", MaxText+1)} }},
+		{"the same mark", "home.marker", func(q *Quest) {
+			q.Steps[0].Marker, q.Steps[0].Home = &Place{In: InHearth}, &HomeWords{Marker: &Place{In: InHearth}}
+		}},
+		{"a mark nowhere", "home.marker", func(q *Quest) { q.Steps[0].Home = &HomeWords{Marker: &Place{In: "attic"}} }},
 		{"a prop's own name", "leave it out", func(q *Quest) { q.Props[0].Home = q.Props[0].Name }},
 		{"a line's own words", "leave it out", func(q *Quest) { q.Talks[0].Lines[0].Home = q.Talks[0].Lines[0].Text }},
 	} {
@@ -225,5 +229,22 @@ func TestTheHomeWordsAreInTheirTable(t *testing.T) {
 	}
 	if n := strings.Count(table, "\n| ") - 1; n != len(want) {
 		t.Errorf("the table has %d rows and the quests %d Home texts", n, len(want))
+	}
+}
+
+// A step's gold mark may be elsewhere in a Home world, and stays where it was
+// in the others.
+func TestAHomeWorldHasItsOwnMark(t *testing.T) {
+	old, home := Place{In: InHearth}, Place{In: InKeep, ID: "reading_nook"}
+	b := &Book{Quests: []*Quest{{ID: "q", Steps: []Step{
+		{ID: "a", Marker: &old, Home: &HomeWords{Marker: &home}},
+		{ID: "b", Marker: &old},
+	}}}}
+	h := b.Home().Quests[0].Steps
+	if *h[0].Marker != home || *h[1].Marker != old {
+		t.Errorf("the marks of a Home world are %+v and %+v", h[0].Marker, h[1].Marker)
+	}
+	if was := b.Quests[0].Steps[0].Marker; *was != old {
+		t.Errorf("the mark of the other worlds is now %+v", was)
 	}
 }

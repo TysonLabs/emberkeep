@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/questbot"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // Robots finish every quest of the game on a real server, one alone and a
@@ -34,7 +35,7 @@ func TestRobotsFinishEveryQuest(t *testing.T) {
 			if testing.Short() && i > 0 {
 				t.Skip("-short plays the first quest only")
 			}
-			alone := playIt(t, book, q.ID, hexgrid.Old)
+			alone, _ := playIt(t, book, q.ID, hexgrid.Old, 3, nil)
 			if q.Chapter == quest.Chapters[0].ID && q.Rewards.Weapon != "" {
 				mu.Lock()
 				weapons += alone
@@ -47,8 +48,8 @@ func TestRobotsFinishEveryQuest(t *testing.T) {
 // playIt plays a quest alone and as four, on one server: one keeper has the
 // first piece of land, and the four the next ones. It gives childTime of the
 // one alone.
-func playIt(t *testing.T, book *quest.Book, id string, layout hexgrid.Layout) (alone float64) {
-	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 5, OldLayout: layout == hexgrid.Old})
+func playIt(t *testing.T, book *quest.Book, id string, layout hexgrid.Layout, seed uint32, watch func(worldgen.Land, int, []proto.QuestProp)) (alone float64, reached []questbot.Reach) {
+	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: seed, Capacity: 5, OldLayout: layout == hexgrid.Old})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,17 +65,18 @@ func playIt(t *testing.T, book *quest.Book, id string, layout hexgrid.Layout) (a
 				t.Fatal(err)
 			}
 		}
-		r, err := questbot.Play(s, questbot.Config{Book: book, Quest: id, Keepers: len(hellos), Hellos: hellos, Answer: len(hellos)})
+		r, err := questbot.Play(s, questbot.Config{Book: book, Quest: id, Keepers: len(hellos), Hellos: hellos, Answer: len(hellos), Watch: watch})
 		t.Logf("%s, %d robots:\n%s", id, len(hellos), r)
 		if err != nil {
 			t.Errorf("%d robots: %v", len(hellos), err)
 		}
 		if len(hellos) == 1 {
+			reached = r.Reached
 			alone = childTime(book.Quest(id), r.Seconds)
 			t.Logf("%s, alone: about %.0f s for a new reader", id, alone)
 		}
 	}
-	return alone
+	return alone, reached
 }
 
 // weaponsTime is how long the lessons that give the four basic weapons may

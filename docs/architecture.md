@@ -3198,9 +3198,12 @@ open world" in [The Keep](keep.md).
   wakes in the Hearthyard after `home_alone_s` (3 s), otherwise after
   `home_wait_s` (8 s) if no friend is helping: `Up` at
   `Land.KeepLanding` with full health, and they settle there (`heed`
-  takes no `Moved` from far away until the game has moved them). Out of
-  every ward for `rest_after_s` (10 s), a keeper's health is whole again
-  (`Vitals`).
+  takes no `Moved` from far away until the game has moved them). Where they
+  wake is saved. A keeper who comes in is told who is down (`tellFallen`):
+  `Downed`, and `Revive` if a friend has begun to help, after the `WardState`
+  with the name. Out of every ward for `rest_after_s` (10 s), a keeper's
+  health is whole again (`Vitals`), also in a world with no Keep, where it is
+  the packs they leave.
 - **XP and drops.** A creature beaten gives every keeper in its ward the
   enemy XP (`awards.enemy`) and their own drop for its level (part K10,
   below).
@@ -3251,7 +3254,9 @@ zone with hexagons and a creature the game does not have.
   circles may meet, so every site of every zone is part of one `keepWard` with
   `packs` set, held in `Server.packs` and not among `keepWards`. Its creatures think, wind
   up, harm, are beaten and are told of as the Keep's wards' are, and a keeper
-  who falls there is helped up or wakes in the Hearthyard as in a ward.
+  who falls there is helped up or wakes in the Hearthyard as in a ward. As
+  the run is the whole land's, only a keeper who is up at the same site counts
+  as one who may help (`together`): with none, the wait is `home_alone_s`.
   `wardsOnLand` gives it with the Keep's.
 - **Several zones.** Each site goes by its own zone's numbers (`packZone`).
   `most_awake` is each zone's own, so a full zone never holds up another. All
@@ -3307,10 +3312,11 @@ zone with hexagons and a creature the game does not have.
   `xp_share` of the enemy XP, less for one above the zone's levels
   (`Tuning.XPFor`). One creature is worth less than one XP, so the server adds it
   up for each site (`player.packXP`) and pays the whole part as the site is cleared, or as the
-  keeper leaves the packs, falls or leaves the game (`payPacks`). What is left
-  over counts for the next pack, and is not saved. Unless `loot` is `none` they
-  roll their own drop for its level too, at its `loot_chance`. It counts on no
-  bounty.
+  keeper leaves the packs, falls or leaves the game (`payPacks`), or as the host stops (`Settle`, before the last save). What is left
+  over counts for the next pack, and is not saved. An autosave pays nothing, so a crash loses the XP of the
+  packs not yet cleared, with whatever else came after the last save. Unless `loot` is `none` they
+  roll their own drop for its level too, at its `loot_chance`, but never for a key of the Keep. It counts on
+  the zone bounties of a Home world (`countZoneDefeat`).
 - **Nothing is saved.** A server that starts has every site full and asleep.
 
 **Measured.** Four keepers, each in a pocket of their own with the most it
