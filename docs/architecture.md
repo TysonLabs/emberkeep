@@ -2998,8 +2998,8 @@ What a zone's leaders and bosses and a dungeon's bosses drop of
   (`sweepLoot`), when the keeper leaves the site, the dungeon or the world they
   are in, goes down, or leaves the game, and after 180 seconds. A saved world has
   what lies in the kit already (`wholeKit`), so a server that stops loses none.
-  Only a kit with 2000 pieces, the most its record holds, has it broken down
-  (`gear.Kit.Take`).
+  Once the kit holds 2000 pieces, further ground loot is broken down
+  (`gear.Kit.Take`). The record holds up to 2048 pieces to allow for quest gifts.
 - **After the last boss** the clear screen waits up to 8 seconds more while
   pieces lie, and then has them all in the haul.
 - **Two perks work.** Second Wind gives 5% of the most health for each enemy

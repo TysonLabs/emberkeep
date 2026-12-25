@@ -8,9 +8,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
-// A full pack refuses a piece, unless it comes over the pack's size. A kit as
-// full as its record may be breaks it down: it still gives something, and the
-// record can still be read.
+// A full pack refuses a piece, unless it comes over the pack's size. At the
+// ground-loot limit it breaks down instead, and the record still loads.
 func TestTakingAPieceFromTheGround(t *testing.T) {
 	tn := Built()
 	it, ok := loot.Built().Piece(loot.Helm, loot.BogHide, loot.Rare, progress.NoWeapon)
@@ -36,7 +35,7 @@ func TestTakingAPieceFromTheGround(t *testing.T) {
 	}
 	n, f, err := k.Take(tn, it, true)
 	if err != nil || len(n.Pieces) != maxPieces || len(f.Pieces) != 0 || len(f.Materials) == 0 {
-		t.Errorf("at the most a record holds: %v, %d pieces, found %+v", err, len(n.Pieces), f)
+		t.Errorf("at the ground-loot limit: %v, %d pieces, found %+v", err, len(n.Pieces), f)
 	}
 	got, err := ReadRecord(n.Append(nil), tn)
 	if err != nil || len(got.Pieces) != maxPieces {

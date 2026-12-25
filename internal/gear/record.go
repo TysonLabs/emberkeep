@@ -23,9 +23,14 @@ const maxKeepsake = record.MaxID
 // KeepsakeOK says whether id may be a keepsake's (record.IDOK).
 func KeepsakeOK(id string) bool { return record.Fits(id, maxKeepsake) }
 
-// maxPieces is the most pieces a record may hold: far more than a pack, and
+// maxPieces is the limit for taking ground loot intact. It is
 // twice what an earlier form may, as each of its Swords & Shields becomes two.
 const maxPieces = 2 * olderPieces
+
+// Quest gifts bypass the pack and ground-loot limits. Leave room for all
+// sixteen first weapons and the keepsakes, even after a keeper swept up
+// maxPieces. Keep this bound independent of the current catalogue.
+const maxRecordedPieces = 2048
 
 // Append adds the kit's record to dst:
 //
@@ -150,7 +155,7 @@ func (r *reader) materials(t *Tuning, tiers bool) map[string]int {
 // pieces reads pieces, each one that can be (Piece.fault): ids not 0, once and
 // below next, and a keepsake once.
 func (r *reader) pieces(next uint32) []Piece {
-	n := int(r.num(maxPieces))
+	n := int(r.num(maxRecordedPieces))
 	var ps []Piece
 	seen, kept := map[uint32]bool{}, map[string]bool{}
 	for i := 0; i < n && r.failed == nil; i++ {

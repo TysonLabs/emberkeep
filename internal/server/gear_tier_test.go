@@ -298,3 +298,24 @@ func TestLoanOverBareHandsPreservesShield(t *testing.T) {
 		t.Errorf("returning loan left hand %v and worn %v", p.char.Hand, p.kit.Worn)
 	}
 }
+
+// A keeper can sweep loot up to the ground-loot limit before finishing a
+// quest. Its gifts still have to fit in the saved gear record.
+func TestQuestGiftsAfterSweepingLootLoad(t *testing.T) {
+	t.Parallel()
+	s, _, p := bare(t)
+	s.giveWeapon(p, progress.SwordShield)
+	item := s.gearTuning().Item(tierPiece(t, loot.Helm, loot.BogHide, loot.Rare, 0))
+	for range 2000 - len(p.kit.Pieces) {
+		p.drops = []*groundDrop{{item: item}}
+		s.sweepLoot(p)
+		p.out = nil
+	}
+	s.questGive(p, s.questBook().Quest("hide_and_seek"))
+	if len(p.kit.Pieces) != 2002 {
+		t.Fatal("expected the sling and Night Light above the ground-loot limit")
+	}
+	if !saveAndLoad(t, s).players[0].kit.Equal(p.kit) {
+		t.Error("the saved kit lost loot or quest gifts")
+	}
+}

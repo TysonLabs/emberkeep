@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 2.8.0, protocol 35
+emberkeep-server 0.0.0, protocol 35
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -272,7 +272,8 @@ The world is one file, `world.emberkeep`, in the server's folder.
   found each mix and Echo first ([Quests: the formats](quests.md#what-is-saved)).
   The file is form 24: from it on (#604) a keeper's gear is in ten slots, with tiers, perks,
   the zones' materials and what is on their armour stands; loot that lay on the ground is in their
-  pack. From form 23 (#549) it says which layout of the hexagons the world has,
+  pack. If the kit already holds 2000 pieces, further ground loot is broken down instead.
+  From form 23 (#549) it says which layout of the hexagons the world has,
   and the stage of its Home Keep ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)). From form 22 (#567) it says which zones have land in the world,
   and where ([The Bubbling Bog](bog.md#which-worlds-have-it)). From form 21 (#472) a journal says where a keeper built what a
   quest asked for. From form 20 (#469) a keeper's record has all sixteen weapon types. Form 18 (#459) brought the land in fine detail, with blocks of
