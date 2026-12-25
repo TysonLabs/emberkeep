@@ -124,6 +124,9 @@ What Design still needs to make for this system:
 
 ## 8. Open Details (not yet decided; do not block the core loop)
 
+Until they are decided, `data/gear/catalogue.json` holds placeholder values for the drop rates, the salvage yields, the
+costs and the numbers ([Tooling](tooling.md#gearcataloguejson)); [Balance](balance.md) counts what they give.
+
 - Exact drop rates per rarity, and whether Common/Uncommon pieces ever carry a perk (locked: perks are on Rare/Epic/Legendary).
 - Salvage yields per rarity and tier.
 - Whether gear can be traded or gifted between family members (earlier design allowed gifting with limits on ember-forged gear).
