@@ -103,6 +103,28 @@ Content notes:
 
 ---
 
+## 3.1 Endgame Gear & Character Visual References
+
+Silhouette inspiration Tyson approved on 24 December 2026, found while browsing Meshy.ai community listings. These are **shape references only**: each one is recreated as an **original Emberkeep voxel model** in our own voxel modeler, never copied or imported directly.
+
+### Dragon Scale Shield (Endgame Shield Reward)
+
+- **Reference:** [Dragon Scale Fantasy Shield](https://www.meshy.ai/posts/dragon-scale-fantasy-shield-01a1ed16-5cb5-753b-bc5e-fb837eb62105) (Meshy.ai).
+- **Silhouette to keep:** a chunky kite-shield outline, a jagged metal rim, layered scale relief across the face, and a horned dragon-head crest at the top centre. Simplify these into bold voxel steps so the shield reads cleanly in both first- and third-person.
+- **Palette:** dark slate, burnished gold/bronze, and cream-gold fire, matching the Heartfire Dragon (cream, gold and warm brown). The reference's red scales and flame are **not** carried over: danger orange `#FF8A24` and red stay strictly for danger and hostile cues.
+- **Back grip:** a clean recessed leather grip/strap on the player's side, so the player's fist never shows through the front face.
+- **Role:** the showpiece endgame shield reward from the Dragon's Mountain Keep.
+
+### Shadowbound Sentinel Silhouette (Dual Use: Keeper Outfit + Mountain Keep Guardian Enemy)
+
+- **Reference:** [Shadowbound Sentinel](https://www.meshy.ai/posts/01a2341b-6df6-7669-b77a-25a457c717a3) (Meshy.ai).
+- **Silhouette to keep:** a hooded cloak, a single armored shoulder pauldron, a cross-body leather belt, and a sword-and-shield stance.
+- **Translation:** chunky, kid-friendly Emberkeep voxel proportions for ages 6+, adventurous rather than grimdark.
+- **Use 1: Unlockable Keeper armor / outfit set.** A hooded Hearthguard/Ranger cloak in dark slate cloth with burnished gold/copper pauldron trim.
+- **Use 2: Dragon's Mountain Keep guardian enemy.** An **Ashen Sentinel** guarding the climb ledges of the Dragon's Mountain Keep. As a hostile, its danger cues may use danger orange `#FF8A24` or red; its body stays slate, ash and warm metal.
+
+---
+
 ## 4. Visual & Map Integration (#546)
 
 The `[M]` map is the main navigation tool once #542 removes the HUD minimap, so this world structure must read clearly there. #546 already draws zones from data; this spec supplies that data.
