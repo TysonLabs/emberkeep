@@ -50,8 +50,8 @@ func siteOf(s *Server, role string) (pk, next *pocket) {
 }
 
 // On a wood of one, two and three hexagons every site has all the creatures
-// of its role out, on open ground of its own: 5 to 10 myconids with 1 or 2
-// scarecrows, a treant, or the owlbear. The sites are far enough apart for the
+// of its role out, on open ground of its own: 5 to 8 myconids with a scarecrow
+// and a wisp, 10 at most in all, a treant, or the owlbear. The sites are far enough apart for the
 // game's reaches.
 func TestEverySiteOfTheWoodIsFilled(t *testing.T) {
 	t.Parallel()
@@ -78,7 +78,7 @@ func TestEverySiteOfTheWoodIsFilled(t *testing.T) {
 			ok := false
 			switch pk.Role {
 			case encounter.Pocket:
-				ok = n["lantern_myconid"] >= 5 && n["lantern_myconid"] <= 10 && n["hollow_scarecrow"] >= 1 && n["hollow_scarecrow"] <= 2 && len(n) == 2
+				ok = n["lantern_myconid"] >= 5 && n["lantern_myconid"] <= 8 && n["hollow_scarecrow"] == 1 && n["shrine_wisp"] == 1 && len(n) == 3 && len(pk.slots) <= 10
 			case encounter.Roam:
 				ok = n["amber_treant"] == 1 && len(pk.slots) == 1
 			case encounter.Arena:
@@ -100,8 +100,9 @@ func TestEverySiteOfTheWoodIsFilled(t *testing.T) {
 	}
 }
 
-// By night a pocket has as many more myconids as the file says, never past the
-// most, and of any other creature never more than its own most.
+// By night a pocket has as many more myconids as the file says, and never
+// more than 10 creatures in all. Of any other creature it never has more than
+// its own most.
 func TestTheWoodHasMoreMyconidsByNight(t *testing.T) {
 	t.Parallel()
 	s := wholeWood(t, 3)
@@ -118,6 +119,9 @@ func TestTheWoodHasMoreMyconidsByNight(t *testing.T) {
 			for _, sl := range pk.slots {
 				had[i][sl.kindID]++
 			}
+			if len(pk.slots) > 10 {
+				t.Errorf("%s has %d creatures at %v o'clock", pk.ID, len(pk.slots), hour)
+			}
 		}
 		pk.slots = nil
 		for _, k := range pk.kind {
@@ -128,7 +132,7 @@ func TestTheWoodHasMoreMyconidsByNight(t *testing.T) {
 				}
 				continue
 			}
-			if want := min(day+k.NightExtra, 10); night != want {
+			if want := min(day+2, 8); night != want {
 				t.Errorf("%s has %d %s by day and %d by night, want %d", pk.ID, day, k.ID, night, want)
 			}
 			more += night - day

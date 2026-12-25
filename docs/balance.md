@@ -216,10 +216,10 @@ is counted, not measured: no robot has fought a whole pack, so how hard ten gobl
 ## The wood's pockets (#576)
 
 Not in the game yet, and every number is a first value for Design. The zone is for levels 7 to 9, and gives what the bog
-does: a Lantern-Cap Myconid 2 XP, a Hollow-Gourd Scarecrow 5, an Amber Treant 10 and the Elder Owlbear 20. A pocket is 15
-to 30 XP. By night a pocket has two more myconids, never past 10, so the most it gives is the same. Myconids drop nothing,
-and the owlbear drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard
-ten myconids are for one keeper is for a playtest.
+does: a Lantern-Cap Myconid 2 XP, a Hollow-Gourd Scarecrow and a Shrine-Bound Will-o'-Wisp 5 each, an Amber Treant 10 and
+the Elder Owlbear 20. A pocket is 5 to 8 myconids, a scarecrow and a wisp: 20 to 26 XP. By night it has two more myconids,
+never past 8, so the most it gives is the same. Myconids drop nothing, and the owlbear drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard
+ten creatures are for one keeper is for a playtest.
 
 ## The mountain's packs (#578)
 

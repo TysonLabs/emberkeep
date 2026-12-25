@@ -37,7 +37,6 @@ func TestTheShippedZones(t *testing.T) {
 		"Sunlit Glassgardens Lv 4–6 glasshouse",
 		"Goblin Crags Lv 4–6 ",
 		"The Bubbling Bog Lv 5–7 ",
-		"Whispering Hollows Lv 7–9 old_tree_hollow",
 		"Whispering Amberwood Lv 7–9 ",
 		"The Elemental's Terrace Lv 9–10 elementals_garden",
 		"Dragon's Mountain Keep Lv 9–10 ",

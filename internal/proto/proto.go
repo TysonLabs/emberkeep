@@ -825,9 +825,9 @@ const (
 	// The Whispering Amberwood's (#576).
 	LanternMyconid  = 28 // a walking mushroom with a glowing cap: Cap Bash and Spore Flash
 	HollowScarecrow = 29 // a gourd-headed scarecrow with a scythe: Scythe Sweep and Harvest Whirl
-	// 30 is kept for the Shrine Wisp, whose attack waits on Design.
-	AmberTreant  = 31 // a tall tree guardian: Branch Haymaker and Root Slam
-	ElderOwlbear = 32 // the horned autumn owlbear: Claw Combo and Wing Gust
+	ShrineWisp      = 30 // a will-o'-wisp in a floating shrine lantern: Ember Spark and Lure Flash
+	AmberTreant     = 31 // a tall tree guardian: Branch Haymaker and Root Slam
+	ElderOwlbear    = 32 // the horned autumn owlbear: Claw Combo and Wing Gust
 	// The mountain's (#578).
 	SkeletonWarrior  = 33 // a skeleton with a sword and a round shield: Sword Chop and Shield Bash
 	SkeletonMage     = 34 // a skeleton with an ember staff: Ember Bolt and Lava Ring
@@ -1016,11 +1016,12 @@ const (
 	CrystalSlam = 45 // the Crystal Troll Boss's slam: a circle round it
 	// The Whispering Amberwood's (#576): each creature's attack, then its
 	// special.
-	CapBash      = 46 // the Lantern Myconid's butt with its cap: a strip
-	SporeFlash   = 47 // the Lantern Myconid's puff: a circle round it
-	ScytheSweep  = 48 // the Hollow Scarecrow's sweep: a strip
-	HarvestWhirl = 49 // the Hollow Scarecrow's spin: a circle round it
-	// 50 and 51 are kept for the Shrine Wisp's Ember Spark and Lure Flash.
+	CapBash        = 46 // the Lantern Myconid's butt with its cap: a strip
+	SporeFlash     = 47 // the Lantern Myconid's puff: a circle round it
+	ScytheSweep    = 48 // the Hollow Scarecrow's sweep: a strip
+	HarvestWhirl   = 49 // the Hollow Scarecrow's spin: a circle round it
+	EmberSpark     = 50 // the Shrine Wisp's spark down a strip
+	LureFlash      = 51 // the Shrine Wisp's flash: a circle round it
 	BranchHaymaker = 52 // the Amber Treant's swing: a strip
 	RootQuake      = 53 // the Amber Treant's Root Slam: a circle round it
 	ClawCombo      = 54 // the Elder Owlbear's swipe: a strip

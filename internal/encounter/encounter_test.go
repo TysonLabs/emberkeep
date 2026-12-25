@@ -134,14 +134,14 @@ func TestTheShippedCragsAreTheEpics(t *testing.T) {
 	}
 }
 
-// The Amberwood's are its epic's (#576): 5 to 10 myconids of level 7, up to two
-// more by night, with 1 or 2 scarecrows of level 8; a roaming treant of level
-// 8 or 9; the owlbear of level 9; back in 3 to 5 minutes. The wisp waits for
-// its clip, and a pocket that asked for it would not be placed.
+// The Amberwood's are its epic's (#576): 5 to 8 myconids of level 7, up to two
+// more by night, with a scarecrow of level 8 and a wisp of level 7 or 8, and so
+// 5 to 10 in all, by night too; a roaming treant of level 8 or 9; the owlbear
+// of level 9; back in 3 to 5 minutes.
 func TestTheShippedAmberwoodIsTheEpics(t *testing.T) {
 	a := built(t, "whispering_amberwood")
 	for role, want := range map[string]string{
-		Pocket: "lantern_myconid 5-10 +2 at 7-7 hollow_scarecrow 1-2 +0 at 8-8", Roam: "amber_treant 1-1 +0 at 8-9", Arena: "elder_owlbear 1-1 +0 at 9-9",
+		Pocket: "lantern_myconid 5-8 +2 at 7-7 hollow_scarecrow 1-1 +0 at 8-8 shrine_wisp 1-1 +0 at 7-8", Roam: "amber_treant 1-1 +0 at 8-9", Arena: "elder_owlbear 1-1 +0 at 9-9",
 	} {
 		got := ""
 		for _, c := range a.Of(role) {
