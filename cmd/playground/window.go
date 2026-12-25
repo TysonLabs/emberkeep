@@ -9,6 +9,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -136,6 +137,8 @@ type viewer struct {
 	frames              *impact.Frames // the pictures of the puffs, for the preview
 	pictures            string         // the folder Ctrl+P saves the window's picture in
 	takePicture         bool           // Ctrl+P was pressed: save this frame's picture
+	review              reviewing      // the note being made (F9)
+	eyeAway             float64        // blocks from the eye to what it looks at, as last drawn
 	copied              float32        // seconds the panel still says the joints were copied
 	panelHeld           bool           // the mouse was pressed on the joints' panel and is still down
 
@@ -338,12 +341,20 @@ func (v *viewer) keys() {
 		v.takePicture = true // in every mode, typing a number too
 		return
 	}
+	if v.review.open {
+		v.noteKeys() // every letter goes to the note
+		return
+	}
 	if v.posed.typing {
 		v.typeKeys() // every key goes to the number until it is entered
 		return
 	}
 	if v.tune.typing {
 		v.tuneKeys()
+		return
+	}
+	if rl.IsKeyPressed(rl.KeyF9) || (!modDown() && rl.IsKeyPressed(rl.KeySlash)) {
+		v.askNote()
 		return
 	}
 	v.editKeys()
@@ -882,6 +893,7 @@ var helpColumns = [2][]string{{
 	"Shift N  paths from here, to here, all",
 	"P  pose by hand",
 	"Ctrl P  save a picture",
+	"F9 or /  a note on this moment, with its picture",
 	"T  tune the effects",
 	"E  the hit as the game shows it (a creature: its telegraph)",
 	"G  the ground, with E",
@@ -939,7 +951,7 @@ type windowExtras struct {
 	vfxSheet bool
 }
 
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions, extra windowExtras) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures, notes string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions, extra windowExtras) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -959,7 +971,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	defer puffs.Unload()
-	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &puffs, pictures: pictures, counts: startCounts}
+	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &puffs, pictures: pictures, review: reviewing{dir: notes}, counts: startCounts}
 	if skeleton {
 		v.bones = 2
 	}
@@ -970,6 +982,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	v.noHelp = view != thirdView || snap != "" || len(snapAt) > 0
 	v.load()
 	defer func() { figure.Unload(v.models) }()
+	defer v.endNote()
 	if _, _, err := handsSource(v.models); err != nil {
 		return err
 	}
@@ -1130,6 +1143,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.drawEventList()
 			v.drawCounts()
 			v.drawBar()
+			v.drawNote()
 		}
 		v.drawWarnings() // in every picture too, -frames-out's included
 		rl.EndDrawing()
@@ -1140,6 +1154,11 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				v.ed.say(err.Error(), true)
 			} else {
 				v.ed.say("saved the picture "+path, false)
+			}
+		}
+		if v.review.due {
+			if err := v.takeNote(time.Now()); err != nil {
+				v.ed.say(err.Error(), true)
 			}
 		}
 		if saving != nil {
@@ -1261,6 +1280,7 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		return err
 	}
 	from, at := f.eyeFor(v.cam)
+	v.eyeAway = math.Hypot(math.Hypot(float64(from[0]-at[0]), float64(from[1]-at[1])), float64(from[2]-at[2]))
 	s := showFigure(who)
 	fx := v.fx.on && m.Kind == nil
 	switch {

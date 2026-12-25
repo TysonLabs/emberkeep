@@ -28,7 +28,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
-	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // Dir is where the scenes are, in the data folder.
@@ -661,7 +661,7 @@ func (s *Scene) checkPlace(bad func(string, ...any)) {
 		bad("place: want one of a zone, a dungeon and a spot")
 	}
 	if p.Zone != "" {
-		if !slices.ContainsFunc(zones.Built().All(), func(z zones.Zone) bool { return z.ID == p.Zone }) {
+		if !slices.ContainsFunc(builtZones(), func(z zonefile.Zone) bool { return z.ID == p.Zone }) {
 			bad("place: there is no zone %q", p.Zone)
 		}
 		if !slices.Contains(Roles, p.Site) || p.Nth < 0 {

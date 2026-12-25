@@ -5,8 +5,10 @@ game design, the architecture decisions, and the roadmap.
 
 ## Commands
 
-- `make gate`: format check, spoken lines, vet, tests, and build. Run it before every pull request: GitHub runs no
-  checks, so nothing else tests the change.
+- `make quick`: the check before a merge, five minutes at most: format, vet, build, and the tests of what changed. It says
+  what it did not run. GitHub runs no checks, so nothing else tests the change.
+- `make gate`: everything, once per release. Run nothing heavy beside it.
+- `make playtest SCENE="troll level=4 weapon=bow"`: start at an exact place, level and gear (docs/playtesting.md). With no SCENE it lists them.
 - `make release-check`: the check before a release, on main, on a Mac. It builds every program of a release for the
   Mac, Windows and Linux from a clean checkout. It runs no tests. A version is tagged only when it passes.
 - `make test`: tests only. Packages under `internal/` need no window.
@@ -105,6 +107,21 @@ game design, the architecture decisions, and the roadmap.
   See `docs/playground.md`. `go run ./cmd/playground -validate DIR` checks
   every data file in a folder with the game's readers; `docs/tooling.md`
   lists the data formats and what a tool may import.
+
+## How we work
+
+Fast rounds and short playtests come before long automatic testing.
+
+- **While building,** run only the tests of what you change, by name, two minutes at most.
+- **Before a merge,** `make quick` passes. A look, a feel or a fight is also played: give the tester a playtest scene and
+  two or three questions. Playtest scenes are the main test of the game.
+- **A review by another model** is for risky changes only: saved worlds, playing together, and updates.
+- **Per release,** run `make gate` and `make release-check` once, then tag. Release small and often.
+- **Hold a release only for** a lost world or lost progress, a game that does not start, join or update, or a quest that
+  cannot be finished. Everything else is fixed in the next one.
+- **Stop any run that passes 10 minutes** (`make gate` aside) and look at why.
+- **Say what was not run** and what nobody has played, in the pull request and the release.
+- **Ask the owner first** before a change takes away or changes something people have in their saved worlds.
 
 ## Rules
 

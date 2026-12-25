@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -58,6 +59,9 @@ func (v *viewer) snapShots(at []string) ([]shot, error) {
 			}
 			return out, nil
 		}
+		if c := v.beastClip(); c != nil && !spinning && (k.Attack == nil || !creature.Motions[v.motions[v.motion]].Attack) {
+			return clipShots(c, at)
+		}
 		if k.Attack == nil || !creature.Motions[v.motions[v.motion]].Attack {
 			return nil, errors.New("-at with -snap picks moments of a creature's attack: use -motion attack")
 		}
@@ -78,6 +82,24 @@ func (v *viewer) snapShots(at []string) ([]shot, error) {
 		}
 		label, hit := v.clip.momentLabel(i, t, said)
 		out = append(out, shot{t: t, label: label, hit: hit})
+	}
+	return out, nil
+}
+
+// clipShots gives the moments of a creature's clip that is not an attack
+// of the game's: its hit, when it has one, or a time in ms.
+func clipShots(c *creature.Clip, at []string) ([]shot, error) {
+	var out []shot
+	for i, asked := range at {
+		t := c.Hit
+		if name := strings.TrimSpace(asked); name != "hit" || c.Area == nil {
+			ms, err := strconv.ParseFloat(name, 64)
+			if err != nil || !(ms >= 0 && ms <= c.Length()*1000) {
+				return nil, fmt.Errorf("-at %q: a time in this clip is from 0 to %d ms", asked, int(math.Round(c.Length()*1000)))
+			}
+			t = ms / 1000
+		}
+		out = append(out, shot{t: t, label: fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000))), hit: c.Area != nil && math.Abs(t-c.Hit) < nearly})
 	}
 	return out, nil
 }
