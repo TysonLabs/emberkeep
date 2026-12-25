@@ -92,6 +92,9 @@ func Middle(g hexgrid.Grid, a, b hexgrid.Hex) (x, z float64) {
 // two. Two lengths that ought to be equal could so sort one way on a Mac and
 // the other way on Windows, and the plan's ways came out different (#594).
 // Whatever a plan compares to choose between things is snapped first.
+// A number that lies right on the edge between two steps can still go either
+// way: one seed in many millions, and what it costs is a light or a bubble
+// out of place on a player's screen, as the blocks are the server's.
 func snap(x float64) float64 { return math.Round(x*65536) / 65536 }
 
 // Side gives the two ends of the side between two neighbours.
