@@ -175,3 +175,44 @@ func TestMeasureHomeZones(t *testing.T) {
 		}
 	}
 }
+
+// A keeper can step home while a creature winds up, still in its attack.
+func TestPocketAttackStopsAtHome(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, worldgen.MaxPlayers)
+	ann := join(t, s, "Ann")
+	p := s.at(ann.who)
+	p.safeUntil = math.Inf(1)
+	for _, pk := range s.packs.pockets {
+		if pk.ID != "crags_roam_1" {
+			continue
+		}
+		comeTo(t, s, ann, pk)
+		at, _ := nearestHome(s, pk)
+		outside := at
+		outside[2]--
+		outside[1] = float64(s.land.Ground(int(outside[0]), int(outside[2])))
+		if !pk.fights(outside) || !pk.home(at) {
+			t.Fatal("expected a step across the plot boundary")
+		}
+		stepTo(s, ann, outside)
+		for range 160 {
+			pass(s, 0.1)
+			for _, sl := range pk.slots {
+				c := sl.thing
+				if c == nil || !c.brain.winding() || !c.brain.inside(at, 0) || c.brain.hitAt()-s.now < 0.3 {
+					continue
+				}
+				stepTo(s, ann, at)
+				p.safeUntil = 0
+				before := p.health
+				pass(s, c.brain.hitAt()-s.now+0.01)
+				if p.health != before {
+					t.Fatalf("hit at home: health %d to %d", before, p.health)
+				}
+				return
+			}
+		}
+	}
+	t.Fatal("no attack reached home")
+}

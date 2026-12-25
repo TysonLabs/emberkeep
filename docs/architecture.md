@@ -3283,8 +3283,9 @@ zone with hexagons and a creature the game does not have.
   `leash` of its site and 12 blocks of its height (`thing.minds`), and
   `pocketKeep` holds it to that circle, off the plots and the Heart, a block
   up or two down at a step. In the Home layout a keeper on a plot or the Home
-  Hex is out of its fight even within the leash (`pocket.fights`), but still
-  gets their share if it is beaten just then. With nobody to fight it walks to
+  Hex is out of its fight even within the leash (`pocket.fights`): a blow that
+  lands after they step home misses, but they still get their share if it is
+  beaten just then. With nobody to fight it walks to
   its place; an elite walks from place to place in its round (`stroll`).
 - **An ambush.** A creature with a `notice` waits in its place until a keeper
   it can see comes that near to it, or one hurts it (`thing.waiting`). From
