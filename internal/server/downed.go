@@ -146,7 +146,7 @@ func (s *Server) delveUp(r *run, p *player) {
 	p.safeUntil = p.upAt + rv.Safe
 	p.settling = true
 	p.revive, p.helped = 0, false
-	s.tellOf(r, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	s.tellUp(r, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.wind {
 		p.wind = false
 		p.out = append(p.out, proto.DungeonNote{Note: proto.NoteWind, At: p.upAt})

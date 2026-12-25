@@ -78,8 +78,7 @@ func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 	}
 	p.resetVitals()
 	p.prev, p.settling, p.safeUntil = p.pos, true, s.now+s.revive().Safe
-	// To the whole land, as delveUp: one who saw the fall may be away since.
-	s.tellIn(p.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	s.tellUp(kw.run, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.pos != fell {
 		s.dirty = true // where they stand is saved
 		s.watchAt(p, rules)
@@ -89,6 +88,17 @@ func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 		s.tell(p, p.shown())
 	}
 	p.out = append(p.out, p.vitals())
+}
+
+// tellUp tells of a keeper who is up again. On the open land that is everyone
+// there: one who saw the fall may have walked out of the ward's reach since,
+// and their game would show the bubble for good.
+func (s *Server) tellUp(r *run, up proto.Up) {
+	if r.kw != nil {
+		s.tellIn(proto.Land, nil, up)
+		return
+	}
+	s.tellOf(r, up)
 }
 
 // safeGround says whether a keeper may get up at a place of the land: firm,

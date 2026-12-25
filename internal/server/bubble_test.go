@@ -333,28 +333,37 @@ func TestBubbleSkipsGroundBuiltOver(t *testing.T) {
 
 func TestBubbleEndsAcrossWardWatchBoundary(t *testing.T) {
 	t.Parallel()
-	s := wardServer(t, 2)
-	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	garden, middle := wardNamed(t, s, "Garden Ward"), wardNamed(t, s, "Middle Ward")
-	stepTo(s, ann, wardSpot(t, s, garden, true, 3, 40, 15))
-	stepTo(s, bob, middle.slots[4].at)
-	p, q := s.at(ann.who), s.at(bob.who)
-	p.safeUntil, q.safeUntil = 1e9, 1e9
-	pass(s, 0.1)
-	if q.inWard != middle || !slices.Contains(garden.watch, q) {
-		t.Fatal("Bob is not watching the Garden from the Middle Ward")
-	}
-	s.Events(bob.who)
-	s.knockDown(p, s.now)
-	if len(events[proto.Downed](s, bob.who)) == 0 {
-		t.Fatal("Bob missed Ann's fall")
-	}
-	stepTo(s, bob, middle.slots[0].at)
-	pass(s, 12.2)
-	if q.inWard != middle || slices.Contains(garden.watch, q) {
-		t.Fatal("Bob did not leave watch range within the Middle Ward")
-	}
-	if len(events[proto.Up](s, bob.who)) == 0 {
-		t.Fatal("Bob saw Ann fall but never saw her get up")
+	for _, helped := range []bool{false, true} {
+		s := wardServer(t, 3)
+		ann, bob, cat := join(t, s, "Ann"), join(t, s, "Bob"), join(t, s, "Cat")
+		garden, middle := wardNamed(t, s, "Garden Ward"), wardNamed(t, s, "Middle Ward")
+		stepTo(s, ann, wardSpot(t, s, garden, true, 3, 40, 15))
+		stepTo(s, bob, middle.slots[4].at)
+		p, q := s.at(ann.who), s.at(bob.who)
+		p.safeUntil, q.safeUntil = 1e9, 1e9
+		pass(s, 0.1)
+		if q.inWard != middle || !slices.Contains(garden.watch, q) {
+			t.Fatal("Bob is not watching the Garden from the Middle Ward")
+		}
+		s.Events(bob.who)
+		s.knockDown(p, s.now)
+		if len(events[proto.Downed](s, bob.who)) == 0 {
+			t.Fatal("Bob missed Ann's fall")
+		}
+		stepTo(s, bob, middle.slots[0].at)
+		pass(s, 0.1) // out of the Garden's reach before she is up
+		if helped {
+			s.at(cat.who).safeUntil = 1e9
+			stepTo(s, cat, p.pos)
+			pass(s, 2.2)
+		} else {
+			pass(s, 12.2)
+		}
+		if q.inWard != middle || slices.Contains(garden.watch, q) {
+			t.Fatal("Bob did not leave watch range within the Middle Ward")
+		}
+		if len(events[proto.Up](s, bob.who)) == 0 {
+			t.Fatalf("helped %v: Bob saw Ann fall but never saw her get up", helped)
+		}
 	}
 }
