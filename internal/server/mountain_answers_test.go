@@ -229,3 +229,21 @@ func TestOnlyTheBridgeGoesByTheParty(t *testing.T) {
 		}
 	}
 }
+
+// A guard met by day and left whole has its night's warrior for the same keeper
+// after dark.
+func TestGuardRecountsAtNightForTheSameParty(t *testing.T) {
+	t.Parallel()
+	s, pk, all := guardParty(t, 1)
+	approach(t, s, all[0], pk)
+	stepTo(s, all[0], offEdge(s, pk, 500))
+	pass(s, pk.zone.tune.SleepAfter+0.5)
+	if pk.awake {
+		t.Fatal("the guard did not sleep")
+	}
+	s.day = daytime.Built().Phase(23)
+	approach(t, s, all[0], pk)
+	if got := guardOf(pk); got != [3]int{3, 1, 1} {
+		t.Errorf("one keeper returning at night met %v", got)
+	}
+}

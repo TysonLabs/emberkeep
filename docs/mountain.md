@@ -124,7 +124,7 @@ a first value for Design. A world with no mountain has none of these creatures.
   A keeper counts who is on the land and within 50 blocks of the site's edge at that moment: the 36 it wakes at, and 14
   more for friends a little behind. A guard that is out never grows or shrinks. A friend who comes later only makes it
   healthier, if the fight has not begun (`party_health`). A guard that went to sleep with none of it beaten is counted
-  again for those who come next. The packs in the chasm and the vents do not go by the party.
+  again for those who come next, and for the hour. The packs in the chasm and the vents do not go by the party.
 - **The phantom's chill.** A Chill Pulse that takes health from a keeper leaves them 75% of their walk for 1.5 seconds
   (`Slow` and `SlowFor` of `creature.ChillPulse`). It never adds up: a new hit only starts the time again. It is no root:
   a dodge roll and swimming are as fast as ever, and an attack's or a raised shield's own slower walk is not made slower by it.

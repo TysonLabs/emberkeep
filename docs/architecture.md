@@ -3265,7 +3265,8 @@ zone with hexagons and a creature the game does not have.
   and how many times it was filled: counts, levels, places and the time it
   will be empty (`Tuning.RespawnOf`: a boss has a longer one). A creature with `by_party` has no roll: its
   number is by the keepers near as the site comes out (`pocketParty`, `CountFor`), and a site that slept with
-  none beaten is filled again when that number is another. The hour adds `night_extra`. Creatures with one `share` have one count,
+  none beaten is filled again if the party size changed or day turned to night or night to day.
+  The hour adds `night_extra`. Creatures with one `share` have one count,
   and each of that number is one of them. A place is on dry, open ground,
   clear of every body on the land; never on a plot or the Heart's hexagon.
 - **Coming back** (`pocketCount`). When the last creature is beaten the site

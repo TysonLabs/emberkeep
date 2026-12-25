@@ -84,6 +84,7 @@ type pocket struct {
 	fills uint64
 	rng   *rand.Rand // where one that roams goes
 	party int        // how many keepers came as it was filled, up to encounter.MaxParty
+	night bool       // whether the fill included night_extra
 
 	awake   bool
 	left    float64 // when the last keeper went out of its wake reach, 0 with one in it
@@ -518,13 +519,15 @@ const (
 // awake in its zone or in all of them, none. It says which had no room.
 func (s *Server) pocketWake(pk *pocket) full {
 	b := s.packs
-	if n := s.pocketParty(pk); n != pk.party {
-		// Other keepers come to a guard that goes by them, and that has
-		// slept or never been out: it is counted anew, unless some of it
-		// is beaten (#578).
-		pk.party = n
-		if pk.byParty() && !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
+	if pk.byParty() {
+		// Recount an unbeaten guard if the party or the night bonus
+		// changed while it slept or waited for room (#578).
+		day := daytime.Built()
+		n := s.pocketParty(pk)
+		if (n != pk.party || pk.night != day.Night(day.Hour(s.day))) &&
+			!slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
 			pk.slots = nil
+			pk.party = n
 		}
 	}
 	cached := pk.slots != nil
@@ -631,7 +634,7 @@ func (s *Server) pocketFill(pk *pocket) bool {
 	pk.respawn = respawn[0] + rng.Float64()*(respawn[1]-respawn[0])
 	pk.wait = pk.respawn
 	day := daytime.Built()
-	night := day.Night(day.Hour(s.day))
+	pk.night = day.Night(day.Hour(s.day))
 	for i := range pk.kind {
 		of := pk.sharing(i)
 		if of == nil {
@@ -643,7 +646,7 @@ func (s *Server) pocketFill(pk *pocket) bool {
 		} else {
 			n = between(of[0].Count)
 		}
-		if night {
+		if pk.night {
 			n = min(n+of[0].NightExtra, of[0].Count[1])
 		}
 		for range n {

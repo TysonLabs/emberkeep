@@ -67,7 +67,7 @@ func showParts(g *game, name string, now float64) bool {
 	case "parts-states":
 		friend(2, 5, 3)
 		friend(3, 5, -4)
-		friend(4, 4, 0.8)
+		friend(4, 3, -2)
 		wanders, sleeps, drowses := thing(0, 8, -8), thing(1, 9, -1.5), thing(2, 8, 7)
 		g.hear([]proto.Event{
 			proto.Status{Who: me, What: proto.StatusHaste, Amount: 1.3, Until: now + 4, At: now},

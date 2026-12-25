@@ -274,22 +274,22 @@ func drawKeeperStates(k keeperLook, now float64) {
 			}
 		}
 	}
-	smoke := func(n int, tall float64, colour rl.Color) {
+	smoke := func(n int, tall float64, colour rl.Color, alpha uint8) {
 		for i := range n {
 			s, c := math.Sincos(float64(i)*2.4 + now*0.7)
 			at := [3]float64{k.at[0] + c*0.8, k.at[1] + 0.25 + tall*float64(i)/float64(n) + 0.08*math.Sin(now*2+float64(i)), k.at[2] + s*0.8}
-			orb(v3(at), float32(0.34+0.08*float64(i%3)), 6, 8, faint(colour, 80))
+			orb(v3(at), float32(0.34+0.08*float64(i%3)), 6, 8, faint(colour, alpha))
 		}
 	}
 	const shins = 0.7 // smoke this high does not hide the view
 	switch {
 	case k.hidden && k.mine:
-		smoke(6, shins, partCream)
+		smoke(6, shins, partCream, 80)
 	case k.hidden:
-		smoke(10, physics.Height, partCream)
+		smoke(10, physics.Height, partCream, 80)
 	}
 	if k.slow {
-		smoke(8, shins, iceShade) // the chill clings to the feet it slows (#578)
+		smoke(8, shins, iceShade, 170) // the chill clings to the feet it slows (#578)
 	}
 	for i := range k.keeps {
 		s, c := math.Sincos(float64(i)*2*math.Pi/float64(k.keeps) + now*2.5)
