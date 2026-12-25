@@ -704,6 +704,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			case c.beast != nil:
 				if c.act != nil {
 					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph, r.fx.block, r.fx.seed, puffs)
+					s.extra = clipPlay{kind, creature.Motions[r.motion], kind.AttackClip}.with(s.extra, c.since, r.fx.seed, puffs)
 				}
 			case c.act != nil:
 				shape := blowShape(c.act, c.since)

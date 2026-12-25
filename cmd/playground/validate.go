@@ -311,6 +311,7 @@ func validate(dir string) validation {
 	})
 	v.audio(read)  // the sound files (docs/audio.md)
 	v.speech(read) // the spoken lines (docs/speech.md)
+	v.clipEffects()
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {

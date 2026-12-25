@@ -75,6 +75,8 @@ type abilityRun struct {
 	hit      bool      // a projectile that hit: its loops stop
 	tracked  bool      // told of since the last Sweep
 	beat     int       // a timed run's beat, as its place in BeatNames
+	burst    bool      // a creature's effect at a bone (bonefx.go): in the air, and an enemy's
+	clear    float64   // how far a burst is drawn towards the eye, in blocks
 }
 
 // ribbonKey names one ribbon: its run and its emitter.
@@ -115,6 +117,8 @@ type mote struct {
 	halo      float64 // its halo's share; 0 for none
 	level     int
 	friend    bool
+	burst     bool // its run was a burst: nothing of it lies on the ground
+	clear     float64
 }
 
 // abilitySeed gives the seed of a run: the same for the same ability and
@@ -287,7 +291,7 @@ func (e *Effects) fire(run *abilityRun, em *abilityEmitter, at [3]float64) {
 	n := int(math.Round(float64(em.count) * caps.RateShare * countShare(a)))
 	if em.flash {
 		// One picture, at every quality and level, or none.
-		if (a.Friend && !tunedBeats.Friend.Flash) || caps.RateShare <= 0 || !e.MayFlash(abilitySides[run.key.Ability] == EnemySide) {
+		if (a.Friend && !tunedBeats.Friend.Flash) || caps.RateShare <= 0 || !e.MayFlash(run.burst || abilitySides[run.key.Ability] == EnemySide) {
 			return
 		}
 		n = em.count
@@ -397,8 +401,11 @@ func (e *Effects) passAbilities(dt float64) {
 // same in every game.
 func (e *Effects) fireAfter(caps AbilityCaps, m mote, early float64) {
 	at := Anchor{At: m.pos, Dir: m.vel, Level: m.level, Friend: m.friend}
-	run := &abilityRun{key: m.key, now: at, was: at, r: rng{s: m.seed}}
+	run := &abilityRun{key: m.key, now: at, was: at, r: rng{s: m.seed}, burst: m.burst, clear: m.clear}
 	for _, f := range m.em.followers {
+		if m.burst && onGround(f.kind) {
+			continue
+		}
 		n := int(math.Round(float64(f.count) * caps.RateShare * countShare(at)))
 		for range n {
 			follower := e.makeMote(run, f, m.pos, m.pos, 1)
@@ -683,7 +690,9 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 		}
 		mid = a.At
 		start = [3]float64{a.At[0] + d*math.Cos(t), a.At[1], a.At[2] + d*math.Sin(t)}
-		start[1] += e.ground(a.At, a.Radius+1).Rise(start[0], start[2], a.At[1]) // #506
+		if !run.burst {
+			start[1] += e.ground(a.At, a.Radius+1).Rise(start[0], start[2], a.At[1]) // #506
+		}
 	}
 	start[1] += lift
 	if em.jitter > 0 {
@@ -742,7 +751,7 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 		spin:  spin,
 		key:   run.key,
 		seed:  seed,
-		size:  grow.SizeShare, alpha: alpha, halo: halo, level: a.Level, friend: a.Friend,
+		size:  grow.SizeShare, alpha: alpha, halo: halo, level: a.Level, friend: a.Friend, burst: run.burst, clear: run.clear,
 	}
 	return m
 }

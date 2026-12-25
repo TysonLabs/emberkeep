@@ -33,6 +33,9 @@ func (e *Effects) DrawAbilities(lens rl.Camera3D, f *Frames) {
 	looks := make([]MoteLook, 0, len(e.motes))
 	for i := range e.motes {
 		if l := e.motes[i].look(caps); l.Colour.A > 0 && l.Size > 0 {
+			if c := e.motes[i].clear; c > 0 {
+				l = towardsEye(l, lens.Position, c)
+			}
 			looks = append(looks, l)
 		}
 	}

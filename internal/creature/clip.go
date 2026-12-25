@@ -169,6 +169,9 @@ type Clip struct {
 	// Sounds are the clip's sound marks, in the clip's own time. A clip
 	// played stretched stretches them too: see SoundTime.
 	Sounds []pose.SoundMark
+	// Marks are the effects and the cues that start at a bone, in the
+	// clip's own time and in time order (bonemark.go).
+	Marks []BoneMark
 
 	ms    [3]float64 // the phases as written, in ms, so their sums are exact
 	layer []bool     // the bones in the layer, or nil for every bone
@@ -287,7 +290,8 @@ type clipFile struct {
 	HitMS   *float64   `json:"hit_ms,omitempty"`
 	Hit     *hitFile   `json:"hit,omitempty"`
 	Leap    *bool      `json:"leap,omitempty"`
-	// Events are the clip's sound marks, as a person's clip has them.
+	// Events are the clip's sound marks, as a person's clip has them, and
+	// its effects and cues at a bone.
 	Events []pose.SoundMarkFile `json:"events,omitempty"`
 	Keys   []keyFile            `json:"keys,omitempty"`
 }
@@ -408,11 +412,9 @@ func (k *Kind) readClip(name string, b []byte) (*Clip, error) {
 	if err := k.readKeys(c, f.Keys, length); err != nil {
 		return nil, err
 	}
-	sounds, err := pose.ReadSoundMarks(f.Events, c.Length(), c.Loop)
-	if err != nil {
+	if err := k.readEvents(c, f.Events); err != nil {
 		return nil, err
 	}
-	c.Sounds = sounds
 	if c.Area != nil {
 		side := k.move(MoveSide)
 		for i := range c.Keys {
@@ -736,7 +738,7 @@ func (k *Kind) WriteClip(c *Clip) []byte {
 			b.WriteString("  \"leap\": true,\n")
 		}
 	}
-	b.WriteString(pose.WriteSoundMarks(c.Sounds))
+	b.WriteString(c.writeEvents())
 	b.WriteString("  \"keys\": [\n")
 	keys := append([]Key(nil), c.Keys...)
 	sort.SliceStable(keys, func(i, j int) bool { return keys[i].At < keys[j].At })

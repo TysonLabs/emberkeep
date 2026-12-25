@@ -1124,6 +1124,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.drawTune()
 			v.words()
 			v.readout()
+			v.drawEventList()
 			v.drawCounts()
 			v.drawBar()
 		}
@@ -1280,6 +1281,9 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		shape := blowShape(act, since)
 		s.reach, s.arc, s.wide = shape.ReachWith(length(who.Main)), shape.Arc, shape.Wide
 		s.hit = justHit(act, since)
+	}
+	if p, ok := v.clipPlaying(); ok {
+		s.extra = p.with(s.extra, v.clock, v.fx.seed, v.frames)
 	}
 	if !fx && !(v.telegraph && m.Kind != nil) {
 		st.paint(ground)
