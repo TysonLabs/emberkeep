@@ -23,8 +23,8 @@ var bubbleSky = rl.NewColor(0x5C, 0xC8, 0xFF, 0xFF)
 const bubbleAlone = "Hang on! You will be up again soon!"
 
 const (
-	bubbleWide   = 1.3  // blocks from its middle to its skin
-	bubbleMiddle = 0.95 // its middle over the feet
+	bubbleWide   = 1.9  // blocks from its middle to its skin: round a keeper who sits
+	bubbleMiddle = 1.35 // its middle over the feet
 	bubbleGrow   = 0.35 // seconds until it is whole
 	bubbleSides  = 48   // of its rings
 )
@@ -35,6 +35,7 @@ type bubbleLook struct {
 	size    float64    // how far it has grown, 0 to 1
 	left    float64    // how much of its time is left, 0 to 1
 	revived float64    // how far they are helped up, 0 to 1
+	inside  bool       // seen from in it: its rings alone show
 }
 
 // inBubble says whether falls are shown with a bubble: in a ward of the Keep
@@ -72,6 +73,9 @@ func (g *game) bubblesNow() (out []bubbleLook) {
 	}
 	if body.downed {
 		add(me, [3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}, body.downAt, body.opens)
+		for i := range out {
+			out[i].inside = !g.flying && !g.third
+		}
 	}
 	for who, f := range body.fallen {
 		if o := g.others[who]; o != nil && !f.rising {
@@ -85,7 +89,7 @@ func (g *game) bubblesNow() (out []bubbleLook) {
 // player's bubble, and so may come and help.
 func (g *game) friendNear() bool {
 	for who, o := range g.others {
-		if g.fightRun().fallenOf(who) == nil && dist(o.shown, g.player.Pos) <= friendSeen {
+		if f := g.fightRun().fallenOf(who); (f == nil || f.rising) && dist(o.shown, g.player.Pos) <= friendSeen {
 			return true
 		}
 	}
@@ -103,9 +107,11 @@ func drawBubbles(list []bubbleLook) {
 		}
 		r := bubbleWide * b.size
 		mid := up(b.at, bubbleMiddle)
-		rl.DrawSphereEx(v3(mid), float32(r), 14, 24, faint(bubbleSky, 70))
-		// Its shine, high on one side.
-		rl.DrawSphereEx(v3([3]float64{mid[0] + 0.45*r, mid[1] + 0.68*r, mid[2] + 0.3*r}), float32(0.13*r), 6, 8, rl.NewColor(255, 255, 255, 150))
+		if !b.inside {
+			rl.DrawSphereEx(v3(mid), float32(r), 14, 24, faint(bubbleSky, 70))
+			// Its shine, high on one side.
+			rl.DrawSphereEx(v3([3]float64{mid[0] + 0.45*r, mid[1] + 0.68*r, mid[2] + 0.3*r}), float32(0.13*r), 6, 8, rl.NewColor(255, 255, 255, 150))
+		}
 		low := up(b.at, bubbleMiddle-0.55*r)
 		bubbleRing(low, 0.9*r, 0.05, b.left, 150)
 		if b.revived > 0 {
@@ -143,6 +149,7 @@ func demoBubble(g *game, what string) bool {
 		return false
 	}
 	now := g.sclock.server(g.now())
+	g.sclock.hear(g.now(), now) // or the fall, told late, would set the clock
 	g.hear([]proto.Event{proto.WardState{Name: "Garden Ward", Levels: [2]int{1, 3}}})
 	g.wardBanners = nil
 	if what == "bubble-own" {

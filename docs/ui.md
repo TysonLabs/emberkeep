@@ -2954,8 +2954,8 @@ never "wipe".
   `-x` and `-z` in a ward.
 - **The Hearth-Bubble** (#609; `hearthbubble.go`): on the open land (the
   Keep's wards and the encounter sites) each keeper who is down is in a
-  see-through sky-blue `#5CC8FF` bubble, 2.6 blocks across, with a small
-  shine. A thin ring low round it runs out until it opens by itself; a
+  see-through sky-blue `#5CC8FF` bubble, 3.8 blocks across, with a small
+  shine; from inside, in first person, only its rings show. A thin ring low round it runs out until it opens by itself; a
   thick ring round its middle fills while a friend helps (2 s), and the
   revive chime plays as they get up. It grows in over 0.35 s; with reduced
   motion it is there at once. It lies under every danger mark. The keeper's
