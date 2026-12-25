@@ -80,7 +80,7 @@ Each drop shows a tall, colour-coded light beam and plays its own distinct chime
 | # | Zone | Level | Material Tier |
 |---|---|---|---|
 | 1 | Zone 1: **Mossy Meadowlands** | Lv 1–3 | **Meadow Copper** |
-| 2 | Zone 2: **Goblin Crags** | Lv 4–6 | **Crag Iron / Crystal-Forged** |
+| 2 | Zone 2: **Goblin Crags** | Lv 4–6 | **Crag Iron / Crystal-Forged**, "Crag Crystal" on screen |
 | 3 | Zone 3: **The Bubbling Bog** | Lv 5–7 | **Bog-Hide / Moss-Iron** |
 | 4 | Zone 4: **Whispering Amberwood** | Lv 7–9 | **Amber-Gilt / Lantern-Wood** |
 | 5 | Zone 5: **Dragon's Mountain Keep** | Lv 9–10 | **Ashen Obsidian** |
@@ -89,10 +89,11 @@ Each drop shows a tall, colour-coded light beam and plays its own distinct chime
 Each tier must be unmistakable at a distance by silhouette, material colour and trim.
 
 ### 5.2 Signature boss uniques (examples)
+- **Mossy Ruin Golem's Meadowthorn Buckler** (Mossy Meadowlands, from its open-world mini-boss): an off-hand shield with **Thorn Bounce**, "Enemies that hit you get poked back by thorns."
 - **Crystal Troll's Heavy Maul** (Goblin Crags)
 - **Bog-Walker Boots** (The Bubbling Bog) — ignores muck slow
 - **Amber Lantern Staff** (Whispering Amberwood)
-- **Dread Knight's Ashen Blade** (Dragon's Mountain Keep)
+- **Dread Knight's Ashen Blade** (Dragon's Mountain Keep): a greatsword for both hands
 - **Heartfire Dragon Scale Shield** (Heartfire Dragon raid; see Epic #579 victory reward hook) and **Heartfire Greatsword**
 
 These names are design examples; final names and perks are set with Design when each unique is built.
@@ -114,7 +115,7 @@ These names are design examples; final names and perks are set with Design when 
 What Design still needs to make for this system:
 
 - [ ] **Voxel gear tiers (6):** visible armour, cape, and core weapons/shields for **Meadow Copper**, **Crag Iron / Crystal-Forged**, **Bog-Hide / Moss-Iron**, **Amber-Gilt / Lantern-Wood**, **Ashen Obsidian** and **Heartfire Dragonscale**, across the 10 slots.
-- [ ] **Signature boss uniques:** Crystal Troll's Heavy Maul, Bog-Walker Boots, Amber Lantern Staff, Dread Knight's Ashen Blade, Heartfire Dragon Scale Shield, Heartfire Greatsword (and one per zone/raid as rosters lock).
+- [ ] **Signature boss uniques:** Mossy Ruin Golem's Meadowthorn Buckler, Crystal Troll's Heavy Maul, Bog-Walker Boots, Amber Lantern Staff, Dread Knight's Ashen Blade, Heartfire Dragon Scale Shield, Heartfire Greatsword (and one per zone/raid as rosters lock).
 - [ ] **Accessory & material icons:** Amulets, Rings, zone crafting materials (copper ore, crag iron/crystal, bog-hide, amber sap/lantern-wood, ashen steel/obsidian, dragon scales) and salvage icons.
 - [ ] **Drop VFX & audio:** 5 rarity light beams (White / Emerald / Sky Blue / Royal Purple / Hearth-Gold), loot-fountain pop particles, and 5 distinct rarity chimes.
 - [ ] **UI:** the 1-second ground comparison card and the **10-slot paperdoll** character pane.
@@ -125,9 +126,13 @@ What the game's code has of it (#604), shown by the playground and not in play y
 - Each tier's helm, chest, cape, sword and shield, the six boss pieces and the armour stand, from `models/gear` and
   `models/props` (see [Making a character](models.md), "The loot pieces"). Look at them with `-wear`
   ([The playground](playground.md)).
-- The legs, boots and gloves of each tier are the built-in shapes in the tier's colours: placeholders.
+- A worn off-hand shield takes the place of the shield a character came with, so nobody has two.
+- The Meadowthorn Buckler has no model yet. The catalogue knows it, and it does not drop: the Meadowlands give an Epic
+  piece in its place until its model is named there ([Tooling](tooling.md#gearcataloguejson)).
+- The legs, boots and gloves of each tier are the built-in shapes in the tier's colours: placeholders Design agreed to
+  until they draw them.
 - The icons are in `cmd/internal/ui/art`, by slot, tier, material and rarity (`cmd/internal/ui/looticons.go`). A piece
-  that has no icon of its tier has its slot's Ashen Obsidian one: a placeholder.
+  that has no icon of its tier has its slot's Ashen Obsidian one in the tier's colours: a placeholder until Design draws it.
 
 ---
 

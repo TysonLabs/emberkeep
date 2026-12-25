@@ -43,8 +43,8 @@ type Haul struct {
 //
 // weapons are the types the keeper may hold: a main-hand piece is of one of
 // them, and with none no ordinary piece is a weapon (#466). A unique is what
-// it is, whatever they hold. A zone that has no unique yet gives an Epic
-// piece in its place. An unknown source or tier drops nothing.
+// it is, whatever they hold. A zone with no unique that has a model gives
+// an Epic piece in its place. An unknown source or tier drops nothing.
 func (c *Catalogue) Roll(from Source, t Tier, weapons []progress.Type, r Rand) Haul {
 	info, ok := c.Tier(t)
 	if from < 0 || from >= Sources || !ok {

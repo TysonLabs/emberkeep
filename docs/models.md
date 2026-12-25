@@ -169,7 +169,8 @@ game does not look for a `model.json` there. The files are part of the program.
 - `models/gear/tiers/<tier>/` has `helm.vox`, `chest.vox`, `cape.vox`, `sword.vox` and `shield.vox`.
   `<tier>` is the tier's id in `data/gear/catalogue.json`. Every tier's file of a kind has the same size
   and the same places, so that one fit does for all of them.
-- `models/gear/uniques/<id>.vox` is a boss's piece, by its `model` in the catalogue.
+- `models/gear/uniques/<id>.vox` is a boss's piece, by its `model` in the catalogue. To add one, add the file, its
+  fit in `uniques` (`wear.go`) and its `model` in the catalogue: from then on it drops.
 - `models/props/armor_stand.vox` is the armour stand.
 
 `cmd/internal/figure/wear.go` says how each kind fits: how many voxels make a block, and
@@ -179,7 +180,9 @@ A maul, a staff or a greatsword also has the part of its haft that the left hand
 
 The legs, boots and gloves of the tiers have no file yet. They are the built-in shapes in
 the tier's colours (`tierSets` in `weartier.go`), as placeholders. A `Look` names the piece in
-each slot, `Dress` puts it on a character, and `NewStand` on an armour stand. Nothing in the
+each slot, `Dress` puts it on a character, and `NewStand` on an armour stand. A worn shield replaces the
+character's own; `Model.Hands` says the same of the things the game gives a weapon type. On the stand, 14 voxels
+make a block, the crossbar is cut to end inside the shoulders (`trimBar`), and the weapon leans on the wood (`leanOn`). Nothing in the
 game gives a keeper a look yet: only the playground does (`-wear`, see [The playground](playground.md)).
 
 ## Limits and errors

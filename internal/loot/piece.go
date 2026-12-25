@@ -65,10 +65,10 @@ func (c *Catalogue) Unique(id string) (Item, bool) {
 	return Item{}, false
 }
 
-// UniquesOf gives a tier's signature pieces.
+// UniquesOf gives a tier's signature pieces that can drop: those with a model.
 func (c *Catalogue) UniquesOf(t Tier) (out []Item) {
-	for _, u := range c.uniques {
-		if u.Tier == t {
+	for i, u := range c.uniques {
+		if u.Tier == t && c.Uniques[i].Model != "" {
 			out = append(out, u)
 		}
 	}

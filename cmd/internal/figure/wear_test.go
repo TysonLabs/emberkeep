@@ -118,7 +118,12 @@ func TestEveryPieceOfTheCatalogueCanBeWorn(t *testing.T) {
 			t.Errorf("%s is called %q here and %q in the catalogue", tier.ID, tierNames[tier.ID], tier.Name)
 		}
 	}
+	named := map[string]bool{"": true} // a piece with no model yet does not drop
 	for _, u := range c.Uniques {
+		named[u.Model] = true
+		if u.Model == "" {
+			continue
+		}
 		it, ok := c.Unique(u.ID)
 		if !ok {
 			t.Fatalf("no piece %q", u.ID)
@@ -136,11 +141,61 @@ func TestEveryPieceOfTheCatalogueCanBeWorn(t *testing.T) {
 			t.Errorf("%s: held in both hands is %v, and the rules say %v", u.ID, m.Weapon.Alone, it.TwoHanded)
 		}
 	}
+	for _, id := range Uniques() {
+		if !named[id] {
+			t.Errorf("%s has a file, and no piece of the catalogue names it as its model", id)
+		}
+	}
 	for tier := loot.NoTier + 1; tier < loot.Tiers; tier++ {
 		m := wear(t, LookOf(tier))
 		if m.Cape == nil || m.Weapon == nil || m.Shield == nil {
 			t.Errorf("%s: a piece is missing", tier.ID())
 		}
+	}
+}
+
+// A keeper who came with a shield and wears one from loot has only the worn
+// one, in third and in first person, also when the game gives them the sword
+// and the shield of their weapon type (Hands).
+func TestAWornShieldReplacesTheKeepersOwn(t *testing.T) {
+	own := func(slot Slot, name string) *Item { return newItem(name, slot, newGrid(1, 1, 1, 0, 0, 0), 0) }
+	for _, id := range append(ModelsFor(loot.OffHand), "") {
+		base := wayfarer()
+		sword, shield := own(MainHand, "own sword"), own(OffHand, "own shield")
+		base.Weapon, base.Shield = sword, shield
+		m, err := Dress(base, Look{OffHand: id}, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		main, off := m.Hands(sword, shield)
+		if main != sword || (off == shield) != (id == "") {
+			t.Errorf("with the shield %q the hands hold %v and %v", id, main, off)
+		}
+		if id != "" && off != m.Shield {
+			t.Errorf("%s: the hands hold %q, and the look %q", id, off.Name, m.Shield.Name)
+		}
+		// Both views have one place for a shield, and show what it is given.
+		third := Figure{Model: &m, Main: main, Off: off}
+		first := FirstPerson{Model: &m, Main: main, Off: off, View: viewmodel.Tuned()}
+		if got := first.gripped(); third.Off != off || got == nil || got.shape != off.shape {
+			t.Errorf("%q: first person does not hold the same shield", id)
+		}
+	}
+	// A bow is in the off hand, and a weapon for both hands leaves no room.
+	m := wear(t, Look{OffHand: "bog_hide"})
+	bow := own(OffHand, "bow")
+	bow.Alone = true
+	if main, off := m.Hands(nil, bow); main != nil || off != bow {
+		t.Errorf("with a bow the hands hold %v and %v", main, off)
+	}
+	maul := own(MainHand, "maul")
+	maul.Alone = true
+	if main, off := m.Hands(maul, nil); main != maul || off != nil {
+		t.Errorf("with a maul the hands hold %v and %v", main, off)
+	}
+	m = hold(t, "dread_knight_ashen_blade")
+	if main, off := m.Hands(own(MainHand, "own sword"), own(OffHand, "own shield")); main != m.Weapon || off != nil {
+		t.Errorf("with the Ashen Blade the hands hold %v and %v", main, off)
 	}
 }
 
@@ -278,7 +333,7 @@ func through(t *testing.T, m *Model, see func(motion string, f *Figure, anim *po
 // left arm has moved.
 func TestBothHandsAreOnAHaftInEveryMovement(t *testing.T) {
 	left := armBones[1][:]
-	for _, id := range []string{"crystal_troll_maul", "amber_lantern_staff", "heartfire_greatsword"} {
+	for _, id := range []string{"crystal_troll_maul", "amber_lantern_staff", "dread_knight_ashen_blade", "heartfire_greatsword"} {
 		m := hold(t, id)
 		if m.Weapon.haft == nil {
 			t.Fatalf("%s has no haft", id)

@@ -724,7 +724,7 @@ of.
 - The slots are `helm`, `chest`, `legs`, `boots`, `gloves`, `cape`, `main_hand` and `off_hand`. An amulet and a ring do not show.
 
 `-hold` and `-hands` still work, and go over what `-wear` gives. A weapon for both hands
-leaves the off hand empty. Look at the maul and the greatsword in the `great-axe-` movements, and at
+leaves the off hand empty. Look at the maul, the greatsword and the Ashen Blade in the `great-axe-` movements, and at
 the staff in the `staff-` ones: in a movement made for another weapon the left hand lets go
 when it cannot reach. Reduced motion stops cape sway while keeping the lift from movement.
 

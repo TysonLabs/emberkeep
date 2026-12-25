@@ -137,9 +137,10 @@ const (
 	WarmSpark     = "warm_spark"
 	LuckyFinder   = "lucky_finder"
 	GoodFriend    = "good_friend"
+	ThornBounce   = "thorn_bounce"
 )
 
-var perkIDs = [...]string{MuckWalker, BreathBlocker, BigShove, LanternLight, SecondWind, WarmSpark, LuckyFinder, GoodFriend}
+var perkIDs = [...]string{MuckWalker, BreathBlocker, BigShove, LanternLight, SecondWind, WarmSpark, LuckyFinder, GoodFriend, ThornBounce}
 
 // Unique is a signature piece. It is always Legendary.
 type Unique struct {
@@ -149,7 +150,8 @@ type Unique struct {
 	Tier string `json:"tier"`
 	// Weapon is a main-hand piece's weapon type, "" for every other piece.
 	Weapon string `json:"weapon,omitempty"`
-	// Model is its model's file name, without .vox.
+	// Model is its model's file name, without .vox, or "" while there is no
+	// file: the piece is then known but does not drop (UniquesOf).
 	Model string `json:"model"`
 	Perk  string `json:"perk"`
 }
@@ -307,8 +309,8 @@ func (c *Catalogue) checkUniques() error {
 		tier, okTier := TierByID(u.Tier)
 		weapon, okWeapon := progress.TypeByID(u.Weapon)
 		switch {
-		case !goodID(u.ID) || !goodID(u.Model) || u.Name == "":
-			return fmt.Errorf("%s: needs an id and a model (a to z, 0 to 9 and _) and a name", at)
+		case !goodID(u.ID) || u.Model != "" && !goodID(u.Model) || u.Name == "":
+			return fmt.Errorf("%s: needs an id (a to z, 0 to 9 and _), a name and a model of the same letters, or \"\" for none yet", at)
 		case seen[u.ID]:
 			return fmt.Errorf("%s: %q twice", at, u.ID)
 		case !okSlot:
