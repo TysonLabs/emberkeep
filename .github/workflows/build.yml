@@ -1,5 +1,8 @@
-# Builds and tests the game on every pull request, and on main. The Mac job
-# runs only on main; before a release, `make ci-mac` also checks main on a Mac.
+# On a pull request: checks and builds the game on Windows, and the server for
+# every system, without the tests, which take 30 to 40 minutes. Whoever opens
+# it runs `make gate` first. On main: all the tests, on Windows, Linux and a
+# Mac. A version is tagged only when main has passed; before a release,
+# `make ci-mac` also checks main on a Mac.
 #
 # The game is played on Windows and hosted on a Mac, and is written on a
 # Mac. Without this, a change that breaks Windows is found when a family
@@ -10,15 +13,19 @@ on:
   pull_request:
   push:
     branches: [main]
+  # All the tests on a branch, for a change that Windows or Linux may take
+  # another way: gh workflow run build.yml --ref BRANCH
+  workflow_dispatch:
 
 # The jobs only read the code.
 permissions:
   contents: read
 
-# A new push to a branch stops the run for the push before it.
+# A new push to a pull request stops the run for the push before it. A run on
+# main is finished, so that it shows which change broke it.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # The world, its rules and the server use no graphics library. They are
@@ -43,6 +50,7 @@ jobs:
       - name: Vet
         run: go vet ./internal/... ./cmd/emberkeep-server/...
       - name: Test
+        if: github.event_name != 'pull_request'
         run: go test -timeout 55m ./internal/... ./cmd/emberkeep-server/...
       # The server uses no C code: it builds for every system from here.
       - name: Build the server
@@ -53,10 +61,10 @@ jobs:
 
   mac:
     name: game (Mac)
-    # Only on main. GitHub has too few Apple Silicon Mac runners, so a pull
-    # request merges on Windows and Linux. Before a release, `make ci-mac`
-    # checks main on a Mac (see scripts/ci-mac.sh).
-    if: github.event_name == 'push'
+    # Not on a pull request: GitHub has too few Apple Silicon Mac runners, and
+    # `make gate` runs on a Mac. Before a release, `make ci-mac` checks main on
+    # a Mac (see scripts/ci-mac.sh).
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 75
     steps:
@@ -98,9 +106,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      # Vet compiles the tests too.
       - name: Vet
         run: go vet ./...
       - name: Build
         run: go build ./cmd/...
       - name: Test
+        if: github.event_name != 'pull_request'
         run: go test -timeout 55m ./...
