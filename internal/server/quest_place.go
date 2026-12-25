@@ -60,6 +60,8 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 		r, ok := s.land.KeepSecrets().Room(pl.ID)
 		out.at = [3]float64{float64(r.X0+r.X1) / 2, float64(r.Y0), float64(r.Z0+r.Z1) / 2}
 		return out, ok
+	case pl.In == quest.InKeep && pl.At != nil && !s.land.HasKeep():
+		return out, false
 	case pl.In == quest.InKeep && pl.At != nil:
 		x, y, z := s.land.KeepOrigin()
 		out.at = [3]float64{float64(x) + pl.At[0], float64(y) + pl.At[1], float64(z) + pl.At[2]}

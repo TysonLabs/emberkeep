@@ -139,7 +139,7 @@ func (l Land) zoneKey() zoneKey {
 // level and dry in the middle, and the land's own at the sides.
 func (l Land) homeGround(g hexgrid.Grid, h, fx, fz float64) float64 {
 	cx, cz := g.Centre(hexgrid.Hex{})
-	level := math.Max(dry, natural(l.Seed, cx, cz))
+	level := math.Max(WaterLevel+beachHeight+1, natural(l.Seed, cx, cz)) // grass, not sand
 	return level + (h-level)*smoothstep(homeLevel, homeEase, math.Hypot(fx-cx, fz-cz))
 }
 

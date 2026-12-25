@@ -91,7 +91,7 @@ func (g *game) turnIn(q *quest.Quest) (t turnedIn, ok bool) {
 		return t, false
 	}
 	switch {
-	case home.In == quest.InKeep && home.At != nil:
+	case home.In == quest.InKeep && home.At != nil && g.land.HasKeep():
 		x, y, z := g.land.KeepOrigin()
 		t.at = [3]float64{float64(x) + home.At[0], float64(y) + home.At[1], float64(z) + home.At[2]}
 	case home.In == quest.InHearth && home.At == nil:

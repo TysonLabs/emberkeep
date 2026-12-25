@@ -288,8 +288,8 @@ func TestTheHomeHexIsLevel(t *testing.T) {
 		l := FreshHome(seed, 1)
 		cx, cz := l.Grid().Centre(hexgrid.Hex{})
 		want := l.Ground(int(cx)+7, int(cz))
-		if want < int(dry) {
-			t.Errorf("seed %d: the Home Hex is at %d, under water", seed, want)
+		if top := surface(seed, int(cx)+7, int(cz), want); top != world.Grass {
+			t.Errorf("seed %d: the Home Hex is at %d, of %v", seed, want, top)
 		}
 		for a := range 32 {
 			for r := hearthFloor + 2.0; r <= homeLevel-2; r += 4 {
