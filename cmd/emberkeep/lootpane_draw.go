@@ -29,6 +29,7 @@ type lootKeeper struct {
 	model  int
 	look   figure.Look
 	weapon progress.Type // the type in hand, or NoWeapon
+	off    bool          // something is worn in the other hand
 }
 
 func (a *lootArt) unload() {
@@ -86,7 +87,7 @@ func (s *scene) prepareLoot(g *game) {
 		return
 	}
 	v := p.view()
-	want := lootKeeper{model: g.model, look: v.lookOf(), weapon: progress.NoWeapon}
+	want := lootKeeper{model: g.model, look: v.lookOf(), weapon: progress.NoWeapon, off: v.Worn[loot.OffHand] != nil}
 	if m := v.Worn[loot.MainHand]; m != nil {
 		want.weapon = m.Item.Weapon
 	}
@@ -97,18 +98,20 @@ func (s *scene) prepareLoot(g *game) {
 	if a.keeper.ID != 0 {
 		rl.UnloadTexture(a.keeper)
 	}
-	a.keeper, a.of = keeperPicture(&models[g.model], want, v.Worn[loot.OffHand] != nil), want
+	a.keeper, a.of = keeperPicture(&models[g.model], want), want
 }
 
 // lootShot is the size of the keeper's picture, in pixels, and lootShotTall
 // how many blocks of the world its height shows.
 const (
 	lootShotW, lootShotH = 768, 1024
-	lootShotTall         = 2.25
+	// The body is almost three blocks tall. The rest is for a high helm and
+	// a long weapon: what is left over is cut off after.
+	lootShotTall = 4.6
 )
 
-// keeperPicture draws a character in a look, on nothing.
-func keeperPicture(m *figure.Model, k lootKeeper, off bool) rl.Texture2D {
+// keeperPicture draws a character in a look, on nothing, cut to its shape.
+func keeperPicture(m *figure.Model, k lootKeeper) rl.Texture2D {
 	dressed, err := figure.Dress(m, k.look, true)
 	if err != nil {
 		glog.Printf("the keeper's picture: %v", err)
@@ -125,11 +128,11 @@ func keeperPicture(m *figure.Model, k lootKeeper, off bool) rl.Texture2D {
 		// the keeper holds it in play.
 		f.Main, f.Off = arms(m, k.weapon)
 	}
-	if off {
+	if k.off {
 		f.Off = dressed.Shield
 	}
 	rest := ""
-	if f.Main != nil || f.Off != nil && !off {
+	if f.Main != nil || f.Off != nil && !k.off {
 		rest = k.weapon.ID()
 	}
 	var still pose.Animator
@@ -144,7 +147,7 @@ func keeperPicture(m *figure.Model, k lootKeeper, off bool) rl.Texture2D {
 	rl.BeginTextureMode(view)
 	rl.ClearBackground(rl.Blank)
 	rl.BeginMode3D(rl.Camera3D{
-		Position: rl.NewVector3(5, 1.9, 1.8), Target: rl.NewVector3(0, 0.98, 0),
+		Position: rl.NewVector3(5, 2.42, 1.8), Target: rl.NewVector3(0, 1.5, 0),
 		Up: rl.NewVector3(0, 1, 0), Fovy: lootShotTall, Projection: rl.CameraOrthographic,
 	})
 	f.Draw()
@@ -153,6 +156,7 @@ func keeperPicture(m *figure.Model, k lootKeeper, off bool) rl.Texture2D {
 	img := rl.LoadImageFromTexture(view.Texture)
 	defer rl.UnloadImage(img)
 	rl.ImageFlipVertical(img)
+	rl.ImageAlphaCrop(img, 0.1)
 	t := rl.LoadTextureFromImage(img)
 	rl.GenTextureMipmaps(&t)
 	rl.SetTextureFilter(t, rl.FilterTrilinear)
@@ -243,9 +247,7 @@ func (s *scene) drawLootWear(p *lootPane, v *keeperLoot, l lootWearLayout) {
 	k := s.hud
 	k.Box(l.doll, fadedBy(ui.PanelRaised, 0.6), ui.Border, ui.BorderWidth)
 	if t := s.lootArt.keeper; t.ID != 0 {
-		h := l.figure.H
-		w := h * lootShotW / lootShotH
-		s.picture(t, ui.Rect{X: l.figure.X + (l.figure.W-w)/2, Y: l.figure.Y, W: w, H: h}, ui.White)
+		s.picture(t, lootStanding(l.figure, float32(t.Width), float32(t.Height)), ui.White)
 	}
 	n := v.worn().Numbers()
 	k.Hair(l.totals.X+8, l.totals.Y-4, l.totals.W-16)

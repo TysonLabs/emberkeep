@@ -43,6 +43,11 @@ func TestTheLootPaneFitsEveryScreen(t *testing.T) {
 				}
 			}
 		}
+		for _, pic := range [][2]float32{{300, 700}, {640, 700}} { // a sword down, and a long weapon across
+			if at := lootStanding(l.figure, pic[0], pic[1]); !inside(at, l.figure) || at.W < l.figure.W-0.1 && at.H < l.figure.H-0.1 {
+				t.Errorf("%s: a picture of %v is at %+v in %+v", name, pic, at, l.figure)
+			}
+		}
 		if l.card.H < tallestCard || !inside(l.pack, room) || !inside(l.acts[1], room) || l.pack.W < 220 {
 			t.Errorf("%s: the card has %.0f, the pack is %+v, the buttons %+v in %+v", name, l.card.H, l.pack, l.acts, room)
 		}

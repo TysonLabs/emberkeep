@@ -62,6 +62,14 @@ func layLootWear(room ui.Rect) (l lootWearLayout) {
 	return l
 }
 
+// lootStanding gives the place of a picture w wide and h high in a room: all
+// of it, as large as it fits, with its feet on the room's floor.
+func lootStanding(in ui.Rect, w, h float32) ui.Rect {
+	by := min(in.W/w, in.H/h)
+	w, h = w*by, h*by
+	return ui.Rect{X: in.X + (in.W-w)/2, Y: in.Y + in.H - h, W: w, H: h}
+}
+
 // lootCardColumn gives the card's column at the right of a room, and what is
 // left of it from x on.
 func lootCardColumn(room ui.Rect, x float32) (card, rest ui.Rect) {
