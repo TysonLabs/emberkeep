@@ -47,7 +47,27 @@ func (s *Server) makePlan() {
 		}
 		return out
 	})
-	go s.plan()
+	ready := make(chan struct{})
+	s.planReady = ready
+	go func(build func() map[string]*world.World) {
+		build()
+		close(ready)
+	}(s.plan)
+}
+
+// stageReady lets the game loop retry entry on a later tick while the
+// background Keep is still being built after a restart.
+func (s *Server) stageReady(st *quest.Stage) bool {
+	if s.land.HasKeep() || st.Copy == nil || st.Copy.Of != quest.InKeep {
+		return true
+	}
+	s.makePlan()
+	select {
+	case <-s.planReady:
+		return true
+	default:
+		return false
+	}
 }
 
 // stageOfPlan gives the blocks a set piece copies from the Keep, for a land

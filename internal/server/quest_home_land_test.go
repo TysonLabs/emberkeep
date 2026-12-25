@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/homehex"
@@ -324,5 +325,40 @@ func TestAKeepsKeyIsAThingInAHomeLand(t *testing.T) {
 		if s.ofTheKeep(&quest.Prop{}) {
 			t.Errorf("layout %v: a plain thing is the Keep's own", l)
 		}
+	}
+}
+
+// Who asks for supper while the Keep's copy is still being made gets it later,
+// and the server goes on.
+func TestHomeSupperWaitsWithoutBlockingTheServer(t *testing.T) {
+	t.Parallel()
+	s := homeServer(t, 1)
+	release := make(chan struct{})
+	s.generate = func(l worldgen.Land) *world.World {
+		<-release
+		return new(world.World)
+	}
+	ann := join(t, s, "Ann")
+	p := s.at(ann.who)
+	p.journal, _ = p.journal.Open("supper_any_time")
+	at, hall := s.supperWay(p)
+	if hall == nil {
+		close(release)
+		t.Fatal("no supper")
+	}
+	p.pos = at.at
+	timer := time.AfterFunc(2*time.Second, func() { close(release) })
+	s.useLasting(p, "supper_any_time")
+	if !timer.Stop() {
+		t.Fatal("the server waited for the Keep")
+	}
+	close(release)
+	if p.q.scene != nil {
+		t.Fatal("entered before the hall was ready")
+	}
+	<-s.planReady
+	s.questKeeper(p, questEvery)
+	if p.q.scene == nil || p.q.scene.id != hall.ID {
+		t.Fatal("the supper request was lost")
 	}
 }

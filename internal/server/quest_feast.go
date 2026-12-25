@@ -202,6 +202,11 @@ func (s *Server) goToSupper(p *player) bool {
 		p.q.left = "" // their step is up there: they are in it at the next look
 		return true
 	}
+	if !s.stageReady(hall) {
+		p.q.pendingSupper = true
+		return true
+	}
+	p.q.pendingSupper = false
 	var c *questScene
 	for _, o := range partyOf(p) {
 		if x := o.q.scene; o != p && x != nil && x.supper && x.id == hall.ID {
@@ -222,6 +227,10 @@ func (s *Server) goToSupper(p *player) bool {
 // They go home as from any set piece. Who follows a quest whose step is there is
 // in that step's scene instead.
 func (s *Server) supping(p *player) bool {
+	if p.q.pendingSupper {
+		p.q.pendingSupper = false
+		s.useLasting(p, "supper_any_time")
+	}
 	c := p.q.scene
 	if c == nil || !c.supper {
 		return false

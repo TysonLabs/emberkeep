@@ -73,7 +73,8 @@ type questing struct {
 	cast   map[string]proto.CastAt
 	marker proto.QuestMarker
 
-	scene *questScene // the set piece they are in
+	pendingSupper bool        // they wait for the hall to be made (quest_scene_plan.go)
+	scene         *questScene // the set piece they are in
 	// left is the step whose scene they walked out of: they come in again
 	// when they come up to the way in anew, or a while after leftAt. homeAt is when the engine takes
 	// them home from a scene that is over at the latest.

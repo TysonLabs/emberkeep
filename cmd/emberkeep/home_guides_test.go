@@ -440,3 +440,21 @@ func TestWhoseLandInAHomeWorld(t *testing.T) {
 		}
 	}
 }
+
+// The Home Keep's name is never on a friend's plot, with one on each side.
+func TestHomeKeepLabelBetweenOccupiedPlots(t *testing.T) {
+	l := guidesHome(t, worldgen.MaxPlayers, 0)
+	v := aMap(896, 896)
+	v.per = v.near(0.86)
+	for _, w := range guidesKeeper(l).landLabels(mapWorld) {
+		if w.text != "The Home Keep" {
+			continue
+		}
+		for _, p := range w.places(l.Grid().Side, 120, v) {
+			x, z := v.block(float64(p[0])+50, float64(p[1])-6)
+			if n := l.Owner(l.Grid().At(x, z)); n != 0 {
+				t.Errorf("the Home Keep label is on plot %d", n)
+			}
+		}
+	}
+}

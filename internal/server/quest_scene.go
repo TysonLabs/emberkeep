@@ -187,6 +187,9 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 	if !close || talking || p.down || s.questFightOf(p) != nil || s.sparring(p) {
 		return false
 	}
+	if !s.stageReady(s.stageOf(want)) {
+		return false
+	}
 	s.enterScene(p, v, want)
 	return true
 }

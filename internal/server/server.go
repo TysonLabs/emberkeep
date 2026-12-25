@@ -304,6 +304,7 @@ type Server struct {
 	questFights          []*run
 	questScenesOn        []*questScene
 	questStages          map[string]*world.World
+	planReady            <-chan struct{}                  // closed when plan has its worlds
 	plan                 func() map[string]*world.World   // quest_scene_plan.go
 	generate             func(worldgen.Land) *world.World // Config's, or nil
 	questLands           map[int]*landLook                // quest_home.go

@@ -158,7 +158,8 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 			}
 			l.notUnder, l.notOver = taken(math.Sqrt(3)-mapAside), taken(-math.Sqrt(3)-mapAside)
 			h := grid.At(l.at[0][0], l.at[0][1])
-			l.left = g.land.Owner(hexgrid.Hex{Q: h.Q + 1, R: h.R - 1}) != 0 || g.land.Owner(hexgrid.Hex{Q: h.Q + 1, R: h.R}) != 0
+			l.noLeft = g.land.Owner(hexgrid.Hex{Q: h.Q - 1, R: h.R + 1}) != 0 || g.land.Owner(hexgrid.Hex{Q: h.Q - 1, R: h.R}) != 0
+			l.noRight = g.land.Owner(hexgrid.Hex{Q: h.Q + 1, R: h.R - 1}) != 0 || g.land.Owner(hexgrid.Hex{Q: h.Q + 1, R: h.R}) != 0
 		}
 		return l
 	}
@@ -235,7 +236,7 @@ type landLabel struct {
 
 	notUnder, notOver bool // a plot's that may not go there
 	beside            bool // a plot's that may go beside it too, when all else is taken
-	left              bool // and there only on the left: the right is a keeper's
+	noLeft, noRight   bool // a keeper owns land on that side
 	zone, yields      bool // as a mapLabel's
 }
 
@@ -276,10 +277,12 @@ func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32
 		if l.beside {
 			_, mid := v.at(p[0], p[1]-side*mapAside)
 			off := float32(side*v.per) + w/2 + 6
-			if !l.left {
+			if !l.noRight {
 				out = append(out, [2]float32{float32(x) + off, float32(mid)})
 			}
-			out = append(out, [2]float32{float32(x) - off, float32(mid)})
+			if !l.noLeft {
+				out = append(out, [2]float32{float32(x) - off, float32(mid)})
+			}
 		}
 	}
 	return out
