@@ -78,7 +78,7 @@ Rules for the stages:
 
 | Zone | Hexes | Level band | Theme & mood | Signature creatures | Quest mini-arc (`!` / `?`) | Secrets & dungeon hook |
 |---|---|---|---|---|---|---|
-| **1. Mossy Meadowlands** | 2 hexes | **Lv 1–3** | Sunny, welcoming clover fields, mossy stone ruins and shallow streams, right beside the Home Hex. | **Sproutling**, **Cinderhound** (plus **Brambleback** on the far edge) | 2–3 starter quests from Pip: *"Wake the Hearth"*, *"Sprouts in the Cellar"* and *"First Spar"*. | 2–3 tucked-away chests and a mossy well; entrance to **Flooded Root Cellar** (mini-boss: Drowned Gardener). |
+| **1. Mossy Meadowlands** | 2 hexes | **Lv 1–3** | Sunny, welcoming clover fields, mossy stone ruins and shallow streams, right beside the Home Hex. | **Sproutling**, **Cinderhound** (plus **Brambleback** on the far edge); **Meadow Snake** critter | 2–3 starter quests from Pip: *"Wake the Hearth"*, *"Sprouts in the Cellar"* and *"First Spar"*. | 2–3 tucked-away chests and a mossy well; entrance to **Flooded Root Cellar** (mini-boss: Drowned Gardener). |
 | **2. Sunlit Glassgardens** | 2 hexes | **Lv 4–6** | Bright, overgrown terrace gardens, cracked glass domes and floating pollen: lively and colourful, never gloomy. | **Glasswing Moth**, **Vine Lash**; **Goblins & Trolls** (locked roster: scrappy packs of 6–8 mischievous Goblins led by a chunky Troll elite) | 2–3 quests: *"The Tangled Dome"*, *"Moth Lanterns"*, plus a family Odd Job to smooth the XP curve. | Hidden greenhouse alcove and petal mosaic secret; entrance to **Overgrown Glasshouse** (mini-boss: Bloomwarden). |
 | **3. Whispering Hollows** | 2–3 hexes | **Lv 7–9** | Cozy, dim ancient-tree groves lit by warm glowing mushrooms and fireflies (never pitch-black or scary for ages 6+). | **Glowcap Sprite**, **Burrow Grub**; **Skeletons & Ghosts** (locked roster: rattling Skeleton packs by day, glowing pale-blue Ghosts around the ruins at night) | 2–3 quests: *"Follow the Glowcaps"*, *"Roots Below"*, and an Odd Job that bridges cleanly into Lv 8–9. | Hollow-log hideout and glowing mushroom ring; entrance to **Hollow Under the Old Tree** (mini-boss: Old Rootmother). |
 | **4. The Elemental's Terrace** | 1–2 hexes | **Lv 9–10** | A dramatic, blossoming terraced sanctuary woven from giant roots, thorns and pink-gold flowers: the Spring climax. | **Thornling Swarm**, **Bloom Spitter** | Final Spring quest arc: *"The Lost Spring Ember"* (`!` at the Home Keep, `?` back at the Hearth after the boss). | Ancient keeper shrine and echo stone; entrance to **The Elemental's Garden** (mid-boss: Garden Heart; end boss: **Nature Elemental** → guaranteed **Spring Ember**). |
@@ -89,11 +89,19 @@ Direction from Tyson, 24 December 2026: the **Three-Headed Barf Hound**, invente
 
 | Zone | Hexes | Level band | Theme & mood | Enemies (1:5–1:10 ARPG packs) | Zone mini-boss |
 |---|---|---|---|---|---|
-| **The Bubbling Bog** | 2 hexes | **Lv 5–7** (mid-tier) | Bright, goofy cartoon swamp: glowing green lily pads, bubbling mud geysers and bouncy stepping logs. Colorful and hilarious for ages 6+, never gloomy or gross. | Bouncy **Barf Blobs** (Slime Blobs) that burp glowing green puddles players hop over. | **Three-Headed Barf Hound**: a goofy three-headed dog monster, each head with its own silly expression, that lobs bouncy glowing slime puddles. |
+| **The Bubbling Bog** | 2 hexes | **Lv 5–7** (mid-tier) | Bright, goofy cartoon swamp: glowing green lily pads, bubbling mud geysers and bouncy stepping logs. Colorful and hilarious for ages 6+, never gloomy or gross. | Bouncy **Barf Blobs** (Slime Blobs) that burp glowing green puddles players hop over; **Meadow Snake** critter. | **Three-Headed Barf Hound**: a goofy three-headed dog monster, each head with its own silly expression, that lobs bouncy glowing slime puddles. |
 
 - **Placement.** The Bubbling Bog is a **side zone alongside the four Spring leveling zones**, not a step in the main 1 → 4 progression. It sits at mid-tier **Lv 5–7**, between Sunlit Glassgardens (Lv 4–6) and Whispering Hollows (Lv 7–9), and is marked on `[M]` like any other zone with its name, a `Lv 5–7` pill and its own colour/icon cue.
 - **No change to the main loop.** It does not replace, reorder or retune Zones 1–4, their dungeons or the Home Keep rebuild stages. Its hexes, quest hook and any dungeon entrance are still to be decided; its hex list follows the same layout decision as the other zones.
 - **Spawning.** Barf Blob packs follow §2.1: 5–10 per encounter pocket, the rolling respawn once players move out of range, and the dawn refresh.
+
+### Critter: Meadow Snake (Mossy Meadowlands & The Bubbling Bog)
+
+Idea from Tyson's daughter, 24 December 2026: little snake critters that strike when you get close, then slither away to a safe distance.
+
+- **Meadow Snake.** A bright emerald-and-gold little snake critter found in **Mossy Meadowlands** and **The Bubbling Bog**.
+- **Behaviour.** When a player gets close, it coils up, gives a quick, clearly telegraphed strike, and then slithers away to a safe distance.
+- **Feel.** A cheeky hit-and-run ambient/starter critter: cute, and easy to spot in the grass for ages 6+.
 
 Content notes:
 - The zone quest names above are **proposed content** from HearthKeeper. They do not replace or rename the existing Spring quests (for example *A Very Small Fire*, *The Warm Thing Under the Mountain*, quests 21–25 with the dragon). How the proposed mini-arcs map onto existing quests is a Content decision; engineering must not rewrite existing quests to match these names.
