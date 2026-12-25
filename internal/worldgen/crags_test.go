@@ -141,6 +141,10 @@ func TestCragsAreReached(t *testing.T) {
 			doors++
 			fromMeadow = fromMeadow || l.inMeadow(g.At(k.AX, k.AZ))
 			start := [2]int{int(k.AX), int(k.AZ)}
+			for step := 0.5; step <= 3 && !fits(start[0], start[1]); step += 0.5 {
+				x, z := k.At(step) // a tree of the neighbour's stands on the first block
+				start = [2]int{int(x), int(z)}
+			}
 			seen := map[[2]int]bool{start: true}
 			for queue := [][2]int{start}; len(queue) > 0; queue = queue[1:] {
 				c := queue[0]
@@ -313,6 +317,57 @@ func TestCragsHeightsAreWhole(t *testing.T) {
 				}
 				if d := float64(l.Ground(x, z)) - natural(l.Seed, fx, fz); math.Abs(d) > 3 {
 					t.Errorf("land %d: the border at %d,%d is %.1f blocks off the land's own height", i, x, z, d)
+				}
+			}
+		}
+	}
+}
+
+// Fused and separate multiply-add used to give seed 4 different loops.
+// Check the bends of the three extra paths in the shipped preview.
+func TestCragsPreviewLoops(t *testing.T) {
+	t.Parallel()
+	p := New(4, 1).WithCrags(previewCragsAt...).Crags()
+	first := len(p.Sites) + len(p.Marks) - 1
+	for i, want := range [][2]int{{1395, 771}, {1460, 706}, {1408, 859}} {
+		w := p.Walks[first+i]
+		x, z := w.At(w.Length / 4)
+		if got := [2]int{int(math.Round(x)), int(math.Round(z))}; got != want {
+			t.Errorf("loop %d bends through %v, want %v", i, got, want)
+		}
+	}
+}
+
+// TestCragsEntrySteps: a way in climbs one block at a time from the border to
+// its site, on many seeds: one in five had a step of two.
+func TestCragsEntrySteps(t *testing.T) {
+	t.Parallel()
+	for seed := range uint32(40) {
+		cragsEntrySteps(t, seed)
+	}
+}
+
+func cragsEntrySteps(t *testing.T, seed uint32) {
+	p := New(seed, 1).WithCrags(previewCragsAt...).Crags()
+	for _, w := range p.Walks {
+		if p.In(w.AX, w.AZ) {
+			continue
+		}
+		for k := 0.; k < w.Length; k++ {
+			x, z := w.At(k)
+			x, z = math.Floor(x)+0.5, math.Floor(z)+0.5
+			if !p.In(x, z) {
+				continue
+			}
+			c := p.At(x, z)
+			for _, d := range [][2]float64{{1, 0}, {0, 1}, {-1, 0}, {0, -1}} {
+				a, b := x+d[0], z+d[1]
+				if !p.In(a, b) {
+					continue
+				}
+				n := p.At(a, b)
+				if c.Path && n.Path && math.Abs(float64(c.Ground-n.Ground)) > 1 {
+					t.Errorf("seed %d: a way in steps from %d at %.1f,%.1f to %d at %.1f,%.1f", seed, c.Ground, x, z, n.Ground, a, b)
 				}
 			}
 		}
