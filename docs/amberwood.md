@@ -90,7 +90,7 @@ it shares with the other zones is in `internal/zoneplan`.
 
 `data/world/encounters.json` says who comes out at each site, and `amberwoodSites`
 (`internal/server/pockets.go`) gives the server the sites
-([Encounter pockets](architecture.md#encounter-pockets-567-570-575-576)). Every number is a
+([Encounter pockets](architecture.md#encounter-pockets-567-570-575-576-578)). Every number is a
 first value for Design.
 
 | Role | Creatures | Levels |

@@ -2122,7 +2122,7 @@ and the gargoyle are `big`: they and any other creature keep both their girths b
 the rest keep 1.2 blocks. The bog's four come out of its pockets
 ([The Bubbling Bog](bog.md)), the Crags' five out of theirs
 ([The Goblin Crags](crags.md)), the Amberwood's four out of
-[theirs](#encounter-pockets-567-570-575-576) and the mountain's six out of
+[theirs](#encounter-pockets-567-570-575-576-578) and the mountain's six out of
 theirs ([Dragon's Mountain Keep](mountain.md)), in a world that has them; no
 world of the game has the last three zones yet.
 
@@ -2200,7 +2200,7 @@ The mountain's attacks (#578) follow the same rules:
   the ground, and a shot under its hem hits it too.
 
 **The Mossy Meadowlands' seven** (#570) are for levels 1 to 3. Every number
-is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570-575-576)
+is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570-575-576-578)
 bring them out:
 
 | Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
@@ -3198,20 +3198,21 @@ open world" in [The Keep](keep.md).
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
 
-## Encounter pockets (#567, #570, #575, #576)
+## Encounter pockets (#567, #570, #575, #576, #578)
 
 Packs of creatures on the open land of The Bubbling Bog, the Mossy
-Meadowlands, the Goblin Crags and the Whispering Amberwood, that come back
-(`internal/server/pockets.go`). The numbers are in
+Meadowlands, the Goblin Crags, the Whispering Amberwood and Dragon's Mountain
+Keep, that come back (`internal/server/pockets.go`). The numbers are in
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
 The sites are those of the generated land (`Land.Bog`,
 [The Bubbling Bog](bog.md); `Land.Meadow`, [The Mossy Meadowlands](meadow.md);
 `Land.Crags`, [The Goblin Crags](crags.md); `Land.Amberwood`,
-[The Whispering Amberwood](amberwood.md)).
+[The Whispering Amberwood](amberwood.md); `Land.Mountain`,
+[Dragon's Mountain Keep](mountain.md)).
 A world made before the bog was in the game has no bog, so it has no sites,
 and nothing here runs in it ([Which worlds have it](bog.md#which-worlds-have-it)).
-The meadow, the crags and the Amberwood have no hexagons in `data/world/zones.json` yet,
+The meadow, the crags, the Amberwood and the mountain have no hexagons in `data/world/zones.json` yet,
 so no world of the game has their sites. On this land the Sproutling and the Brambleback
 are the meadow's own kinds (`openLandKind`).
 
@@ -3223,7 +3224,9 @@ zone with hexagons and a creature the game does not have.
 - **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
   pack; `roam`, the round of an elite; `arena`, the mini-boss's;
   `conservatory`, the creatures of the meadow's glass house; `stream`, those of
-  a stream's bank. Only the meadow has the last two. They are placed once, on
+  a stream's bank. Only the meadow has the last two. The mountain has four of
+  its own: `bridge`, a guard; `vent`, a clutch of hatchlings; `wall`, the
+  gargoyle; `court`, the dread-knight. They are placed once, on
   the first tick (`makePockets`), zone by zone. The land gives each zone's
   sites with the nearest to a way in first, so the zone's `first_pockets`
   are the first ones a new keeper comes to.
@@ -3269,6 +3272,10 @@ zone with hexagons and a creature the game does not have.
   `pocketKeep` holds it to that circle, off the plots and the Heart, a block
   up or two down at a step. With nobody to fight it walks to its place; an
   elite walks from place to place in its round (`stroll`).
+- **An ambush.** A creature with a `notice` waits in its place until a keeper
+  comes that near to it, or hurts it (`thing.waiting`). From then on the leash
+  alone counts, as for the others, until it has nobody left to fight and is
+  whole. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
   pack, not changed in the fight.
@@ -3287,9 +3294,10 @@ has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
 | Four in the bog | 48 | 0.050 ms | 0.076 ms | 26 KB/s |
 | Two in the bog and two in the meadow | 44 | 0.046 ms | 0.073 ms | 23 KB/s |
 | Four in the Amberwood (#576), with the Mac busy | 48 | 0.082 ms | 0.117 ms | 31 KB/s |
+| Four on the mountain (#578): the bridge, two vents and the courtyard | 22 | 0.039 ms | 0.064 ms | 14 KB/s |
 | Four, with the pockets empty | 0 | 0.022 ms | 0.044 ms | 3 KB/s |
 
-In the Amberwood's own run the full bog took 0.055 ms and 0.087 ms, and the wood's empty pockets 0.030 ms and 0.057 ms.
+In the Amberwood's own run the full bog took 0.055 ms and 0.087 ms, and the wood's empty pockets 0.030 ms and 0.057 ms. In the mountain's run the full bog took 0.055 ms and 0.090 ms, and the mountain's empty sites 0.025 ms and 0.050 ms.
 
 ## The Keep's loot and bounties (#451, part K10)
 

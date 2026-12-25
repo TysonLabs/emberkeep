@@ -10,6 +10,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/wire"
 )
@@ -18,7 +19,8 @@ import (
 // the Keep: four keepers, each walking small circles in a pocket of their
 // own with the most creatures a pocket has, against the same keepers there
 // with no creatures; then two of them in the bog and two in the meadow
-// (#570), and four in the wood (#576).
+// (#570), four in the wood (#576), and four on the mountain (#578): one on the
+// bridge, one at each vent and one in the courtyard.
 // It runs only with EMBERKEEP_POCKET_MEASURE=1
 // (docs/architecture.md, "Encounter pockets").
 func TestMeasurePockets(t *testing.T) {
@@ -44,6 +46,14 @@ func TestMeasurePockets(t *testing.T) {
 		s := woodMeasurement(t)
 		t.Log("the wood:", measurePockets(t, s, full))
 	}
+	for _, full := range []bool{false, true} {
+		s := newServer(t, 4)
+		s.land = s.land.WithMountain(mountainHex)
+		s.world = madeLand(s.land)
+		s.makePockets()
+		s.packs.pockets = slices.DeleteFunc(sitesOf(s, mountain.ZoneID), func(pk *pocket) bool { return pk.Role == encounter.Wall })
+		t.Log("the mountain:", measurePockets(t, s, full))
+	}
 }
 
 // woodMeasurement is a server with four pockets of the wood and no other site.
@@ -59,7 +69,9 @@ func woodMeasurement(t *testing.T) *Server {
 
 func measurePockets(t *testing.T, s *Server, full bool) string {
 	for _, pk := range s.packs.pockets {
-		pk.kind[0].Count[0], pk.kind[1].Count[0] = pk.kind[0].Count[1], pk.kind[1].Count[1]
+		for i := range pk.kind {
+			pk.kind[i].Count[0] = pk.kind[i].Count[1]
+		}
 		if !full {
 			pk.cleared, pk.wait = true, math.Inf(1)
 		}

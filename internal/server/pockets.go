@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
+	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zoneplan"
@@ -21,9 +22,9 @@ import (
 )
 
 // Encounter pockets on the open land: The Bubbling Bog (#567), The Mossy
-// Meadowlands (#570), the Goblin Crags (#575) and The Whispering Amberwood
-// (#576); data/world/encounters.json, docs/architecture.md "Encounter
-// pockets".
+// Meadowlands (#570), the Goblin Crags (#575), The Whispering Amberwood
+// (#576) and Dragon's Mountain Keep (#578); data/world/encounters.json,
+// docs/architecture.md "Encounter pockets".
 //
 // A site is a circle of the land: a pocket with a pack, the round of an
 // elite, or the mini-boss's arena. All of them together, of every zone, are
@@ -198,6 +199,8 @@ func (s *Server) encounterSites(zone string) []encounter.Site {
 		return cragsSites(s.land)
 	case amberwood.ZoneID:
 		return amberwoodSites(s.land)
+	case mountain.ZoneID:
+		return mountainSites(s.land)
 	}
 	return nil
 }
@@ -233,6 +236,15 @@ func cragsSites(l worldgen.Land) []encounter.Site {
 // land with no wood.
 func amberwoodSites(l worldgen.Land) []encounter.Site {
 	if plan := l.Amberwood(); plan != nil {
+		return planSites(plan.Sites)
+	}
+	return nil
+}
+
+// mountainSites gives those of Dragon's Mountain Keep (#578): none for a land
+// with no mountain.
+func mountainSites(l worldgen.Land) []encounter.Site {
+	if plan := l.Mountain(); plan != nil {
 		return planSites(plan.Sites)
 	}
 	return nil
@@ -280,6 +292,15 @@ func (t *thing) den() *den {
 func (t *thing) minds(p *player) bool {
 	d := t.den()
 	return d == nil || d.pocket.holds(p.pos, d.pocket.zone.tune.Leash)
+}
+
+// waiting says whether a creature waits still in its place (#578): one with a
+// notice of its own that nobody has hurt, and after nobody, while no keeper it
+// could go for is that near.
+func (t *thing) waiting(r *run) bool {
+	d := t.den()
+	return d != nil && d.kind.Notice > 0 && t.brain.target == nil && t.health == t.most &&
+		!slices.ContainsFunc(r.players, func(p *player) bool { return flat(p.pos, t.pos) <= d.kind.Notice })
 }
 
 // wardsOnLand gives every ward of the land: the Keep's and the packs'.
@@ -606,12 +627,15 @@ func (s *Server) pocketFill(pk *pocket) bool {
 	return len(pk.slots) > 0
 }
 
+// middles are the roles of a site with one elite.
+var middles = []string{encounter.Roam, encounter.Arena, encounter.Wall, encounter.Court}
+
 // pocketPlace finds a place in a site for a creature: dry ground, clear of
 // every body on the land and of the site's others.
 func (s *Server) pocketPlace(pk *pocket, rng *rand.Rand, girth float64) ([3]float64, bool) {
 	for try := range pocketTries {
 		a, d := rng.Float64()*2*math.Pi, math.Sqrt(rng.Float64())*pk.Radius
-		if try == 0 && (pk.Role == encounter.Roam || pk.Role == encounter.Arena) {
+		if try == 0 && slices.Contains(middles, pk.Role) {
 			d = 0 // the middle is an elite's own place
 		}
 		at, ok := s.pocketGround(pk, pk.X+math.Cos(a)*d, pk.Z+math.Sin(a)*d)

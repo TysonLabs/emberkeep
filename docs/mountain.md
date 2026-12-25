@@ -4,7 +4,9 @@ The land of the leveling zone `dragons_mountain_keep` (#578, #549), for levels 9
 10: dark basalt cliffs that climb to the north, amber-gold ember vents, a stone
 bridge carved as two dragons, a walled courtyard, and the shut summit gate. This page
 is about the land: where it is, how it is laid out, what it is built of and how it is
-drawn. Creatures, encounters and effects have their own pages. It is not the Heart's
+drawn. The packs that live here are under "Creatures and packs"; how a pack works is in
+[Architecture](architecture.md#encounter-pockets-567-570-575-576-578), with the creatures'
+attacks. It is not the Heart's
 [Keep](keep.md).
 
 **The game has no mountain yet.** The zone's list of hexagons in
@@ -59,7 +61,7 @@ bridge, through the keep's gate and the courtyard, and up the stairs to the summ
   | `mountain_wall_1` | `wall` | 9 | 43, -45 | The gargoyles' terrace, under the peaks |
 
   At least 28.3 blocks lie between the edges of any two (the courtyard and the terrace),
-  over the packs' `clear_reach` of 28. There is one `bridge` site: a second does not fit.
+  over the zone's `clear_reach` of 24. There is one `bridge` site: a second does not fit.
 - **Ways** (`Plan.Walks`) join every site. They never step more than one block and have
   7 blocks of air over them. From the courtyard a gate on each side leads to the vents. The
   terrace is reached from the summit and from the eastern vents.
@@ -79,6 +81,38 @@ bridge, through the keep's gate and the courtyard, and up the stairs to the summ
   nobody may build or dig. The Heart, a plot and the zones before it come first.
 
 **The summit gate** is a landmark. Its doors are shut and nothing opens them.
+
+## Creatures and packs
+
+Each site has creatures that come back. The numbers are the entry `dragons_mountain_keep`
+of `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)), and
+`mountainSites` in `internal/server/pockets.go` gives the server the sites. Every number is
+a first value for Design. A world with no mountain has none of these creatures.
+
+| Site | Creatures | Level |
+|---|---|---|
+| `bridge` | A guard: 2 to 4 Skeleton Warriors (one more by night, never over 4), 1 or 2 Skeleton Mages, 1 Keep Phantom | 9 |
+| `vent` | 4 to 7 Cinder-Scale Hatchlings (one more by night, never over 7) | 9 |
+| `court` | 1 Ashen Dread-Knight, in the middle | 10 |
+| `wall` | 1 Obsidian Gargoyle, in the middle | 10 |
+
+- **The guard.** The warriors walk up to a keeper and the mages stop 4.5 blocks from one, so
+  the warriors stand in front (`TestTheWarriorsStandInFrontOfTheMages`). That comes from how
+  near each kind goes. No warrior guards a mage on purpose.
+- **The ambush.** The gargoyle waits still on the terrace, on the ground, until a keeper is
+  within 7 blocks of it (`notice`) or hurts it. It opens with its rake, never with its leap.
+  When it has nobody left to fight and is whole, it waits again.
+- **Smaller reaches.** The sites are nearer together than in the other zones. A site wakes
+  for a keeper 36 blocks from its edge, and comes out and comes back only with every keeper
+  more than 24 away. Its creatures go 10 blocks past its edge.
+- **Coming back.** A cleared site is full again after 3 to 5 minutes, also while a keeper
+  fights at the next one. Sunrise fills every site that was fought in.
+- **On the bridge** no creature leaves the deck: they go a block up or two down at a step,
+  and the parapets are 3 high.
+
+In `internal/server`, `mountain_whole_test.go` checks all of it on the land of three seeds:
+who is there, coming back, sunrise, the ambush, and that no creature is ever in a block, in the
+air or past its leash while it fights on its own site.
 
 ## What it is built of
 
@@ -120,6 +154,8 @@ decision for saved worlds.
 
 - `internal/mountain/mountain.go`: the first `const` block (sites, bridge, courtyard and
   heights), and `peaks`.
+- `data/world/encounters.json`: who is at each site, how many, their levels and XP, the
+  gargoyle's `notice`, the reaches, and when they come back.
 - `cmd/emberkeep/mountain.go`: how many embers, how high they and the smoke rise, their
   colours, and how far off they are drawn.
 - `scene.go`: `lamps` for the light of the vents, and the colour of the dusk.
