@@ -156,15 +156,33 @@ func TestAKeeperInTheWildIsNotLeftInANewPlot(t *testing.T) {
 
 func TestHomeGrowthClearsTheWholeBody(t *testing.T) {
 	t.Parallel()
-	before, after := worldgen.FreshHome(7, 2), worldgen.FreshHome(7, 3)
-	// The road to plot 3 raises column 944, but not 943 under Ann's centre.
-	pos := [3]float64{943.75, 192, 920.5}
-	if before.Ground(943, 920) != 192 || before.Ground(944, 920) > 192 || after.Ground(943, 920) != 192 || after.Ground(944, 920) <= 192 {
-		t.Fatal("road has moved")
+	before, after := worldgen.FreshHome(7, 3), worldgen.FreshHome(7, 4)
+	// Somewhere the road to plot 4 raises a column, but not the one beside it
+	// under Ann's centre.
+	hx, hz := before.Grid().Centre(hexgrid.Home.Place(4))
+	x, z, y, side := 0, 0, 0, 0
+	for i := range 400 * 400 {
+		x, z = int(hx)-200+i%400, int(hz)-200+i/400
+		y = before.Ground(x, z)
+		if before.KindAt(x, z) != after.KindAt(x, z) || after.Ground(x, z) != y {
+			continue
+		}
+		for _, d := range []int{-1, 1} {
+			if before.Ground(x+d, z) <= y && after.Ground(x+d, z) > y {
+				side = d
+			}
+		}
+		if side != 0 {
+			break
+		}
 	}
+	if side == 0 {
+		t.Fatal("the road raises no column beside one it leaves")
+	}
+	pos := [3]float64{float64(x) + 0.5 + 0.25*float64(side), float64(y), float64(z) + 0.5}
 	p := &player{number: 1, pos: pos}
 	s := &Server{land: after, world: after.Generate(), players: []*player{p}}
-	if !s.world.At(944, 192, 920).Solid() {
+	if !s.world.At(x+side, y, z).Solid() {
 		t.Fatal("the road does not reach Ann")
 	}
 	s.offNewGround(before)
