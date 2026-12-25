@@ -272,6 +272,9 @@ func (s *Server) wardDrop(p *player, t *thing) {
 		w = b.StrongDrop
 	}
 	s.win(p, w)
+	if t.run.kw.packs != nil {
+		return // the Keep's keys are found in the Keep
+	}
 	s.keyDrops(p, func(k keepplan.KeyDrop) bool { return k.Ward == t.run.kw.name })
 }
 
