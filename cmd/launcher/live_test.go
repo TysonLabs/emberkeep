@@ -366,6 +366,20 @@ func TestGoingBackWhileHostingDoesNotUpdate(t *testing.T) {
 	}
 }
 
+// A host who joins a newer server is turned away. Looking for the newer
+// version must not put a new launcher in place, which stops their server.
+func TestTurnedAwayWhileHostingOnlyLooks(t *testing.T) {
+	u, f, s := liveUI(t)
+	s.publish("0.3.0", "the game, 0.3.0", priv)
+	s.addLauncher(t, "the launcher, 0.3.0")
+	f.launcher = "0.2.0"
+	f.swap = func(string) error { t.Error("the launcher was replaced while hosting"); return nil }
+	u.srv = &proc{}
+	if st := lookNow(t, u, u.olderGame); st.stage != ready || st.newer != "0.3.0" || u.srv == nil {
+		t.Errorf("while hosting: %+v", st)
+	}
+}
+
 // slowEnd is a download that sends a part and then waits to be stopped,
 // and a disk that takes a moment to keep what came.
 type slowEnd struct {

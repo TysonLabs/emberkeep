@@ -259,14 +259,14 @@ newest version's news was opened.
 in `cmd/launcher/art/highlights`:
 
 ```json
-{"version": "2.6.0", "short": "25 quests & 16 weapons",
- "cards": [{"picture": "highlights/quests", "title": "25 quests!", "line": "…"}]}
+{"version": "2.7.0", "short": "Find family games & a map",
+ "cards": [{"picture": "highlights/map", "title": "A map of the land", "line": "…"}]}
 ```
 
 - `version` is the `version` of the newest entry of `notes.json`. If it is
   another one, the tab shows that entry's first new things with no
   pictures. An item that starts with "Grown-ups" is left out of them.
-- `short` is on Home's button after "New in 2.6". It has at most 30
+- `short` is on Home's button after "New in 2.7". It has at most 30
   letters, a title 24 and a line 50.
 
 **Where the notes come from.** They are in `cmd/launcher/notes.json`,
@@ -473,9 +473,10 @@ A release is made by pushing a version tag. Nothing else publishes one.
 
 **Before the tag**, merge a pull request that renames the `"next"`
 entry of `cmd/launcher/notes.json` to the new version, and adds the
-day. A day before the one of the note below it fails a test, and so the release. What's New then shows the right version and day. If there is no
+day. A day before the one of the note below it fails a test. What's New then shows the right version and day. If there is no
 `next` entry, add one for the release. Give
-`cmd/launcher/highlights.json` the same version, with its pictures.
+`cmd/launcher/highlights.json` the same version, with its pictures. Then run
+`make release-check` on `main`: the release workflow runs no tests.
 
 ```sh
 git switch main && git pull
@@ -487,16 +488,16 @@ git push origin v0.4.2
 
 1. Checks that the tag is on the default branch. A release holds only code
    that was merged.
-2. On a Windows machine and on a Mac: runs the tests, and builds the game,
-   the launcher and the server with the version set from the tag. On a
-   Linux machine: tests and builds the server alone.
+2. On a Windows machine and on a Mac: builds the game, the launcher and the
+   server with the version set from the tag. On a Linux machine: builds the
+   server alone.
 3. On a third machine: writes the list of files and signs it, checks the
    result as a launcher will (`mkrelease -verify`), and publishes the files
    as a release on GitHub, with `THIRD_PARTY_NOTICES.txt` beside them. That file
    is not in the signed list, so a launcher does not fetch it.
 
-The tests take most of the time: 15 to 30 minutes, and more when GitHub has no
-free Mac. A build job is stopped after 90 minutes.
+It runs no tests: `make gate` ran them before the pull request. It waits when
+GitHub has no free Mac. A build job is stopped after 45 minutes.
 
 If any step fails, nothing is published. Fix the cause and push the next
 version number; a version is never published twice.

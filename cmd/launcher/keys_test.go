@@ -11,6 +11,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/lan"
 )
 
 // windowEnv runs the test that needs a window, which a build computer may
@@ -50,6 +51,7 @@ func pressKeys() {
 		fail("%v", err)
 	}
 	defer os.RemoveAll(dir)
+	os.Setenv(actEnv, "busy") // a program it starts by mistake ends at once: it is this one
 	portBusy = func(string) bool { return false }
 	rl.SetTraceLogLevel(rl.LogWarning)
 	rl.SetConfigFlags(rl.FlagWindowHidden | rl.FlagWindowUndecorated)
@@ -152,6 +154,30 @@ func pressKeys() {
 			fail("REMOVE, then key %d: asked %v, worlds %v", answer, u.removing, u.worlds)
 		}
 	}
+
+	// SAVE's place is taken by another part, such as HOST A GAME: a second
+	// Enter must start nothing. Nor may it join a game that has just come
+	// up before the one the keyboard was on (Astra's review of 2.7.0).
+	still := func(what string) {
+		press(rl.KeyEnter)
+		if u.srv != nil || u.game != nil || u.waiting || u.joining != "" {
+			fail("%s, then Enter: server %v, game %v, joining %q", what, u.srv != nil, u.game != nil, u.joining)
+		}
+	}
+	u.goTo(spotFriends)
+	u.recent = []recent{{Addr: "10.0.0.1", Name: "Ann's game"}}
+	u.openGrown()
+	u.addr.text = "10.0.0.2"
+	ask("SAVE", 5, func() bool { return !u.ff.grown && len(u.recent) == 2 })
+	still("SAVE")
+	u.show(atHome)
+	u.goTo(spotFriends)
+	frame()
+	press(rl.KeyTab) // JOIN of the first game
+	u.found = []lan.Found{found("Bo", "Pine Hollow", "10.0.0.9:27400")}
+	u.leaveCard() // as meet does
+	still("a game that came up")
+	u.found, u.recent = nil, nil
 
 	// The widest name a world can have, with the password field open.
 	u.goTo(spotFriends)
