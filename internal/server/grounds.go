@@ -121,6 +121,7 @@ func (s *Server) travel(p *player, to int) {
 func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, yaw float64) {
 	// A player who leaves the grounds leaves the run. Those in the world
 	// the player leaves see them go.
+	s.sweepLoot(p) // #604
 	s.leaveRun(p)
 	s.tryOver(p)    // #469
 	s.questMoves(p) // #462

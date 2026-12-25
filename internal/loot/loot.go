@@ -4,16 +4,15 @@
 // every piece, what it costs, what it gives back and what drops it, and
 // Worn is what a keeper wears. The design is in docs/loot_and_gear.md.
 //
-// Nothing here is saved or sent yet: package gear still has the seven slots
-// of #323. It takes these over in a change of its own, with an upgrade of
-// saved worlds.
+// Package gear keeps what a keeper owns in these slots, rarities and tiers,
+// and saves and sends their numbers.
 //
 // It does not use the graphics library.
 package loot
 
 import "github.com/TysonLabs/emberkeep/internal/progress"
 
-// Slot is where a piece is worn. Its number will be saved: add new slots at
+// Slot is where a piece is worn. Its number is saved: add new slots at
 // the end.
 type Slot int
 
@@ -42,7 +41,7 @@ func (s Slot) ID() string {
 	return slotIDs[s]
 }
 
-// Rarity is how rare a piece is. Its number will be saved: add new ones at
+// Rarity is how rare a piece is. Its number is saved: add new ones at
 // the end.
 type Rarity int
 
@@ -95,7 +94,7 @@ func (r Rarity) Colour() string {
 func (r Rarity) HasPerk() bool { return r >= Rare && r < Rarities }
 
 // Tier is what a crafted piece is made of, one for each zone. Its number
-// will be saved: add new ones at the end.
+// is saved: add new ones at the end.
 type Tier int
 
 const (

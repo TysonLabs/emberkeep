@@ -17,7 +17,7 @@ import (
 
 // Grinding feels good (#367 part 4): the "+10 XP" that rises from what
 // gave it, the HUD's XP line that fills, the level-up burst of gold
-// light and its sound cue, the Power number and the Ember-Forged hint on
+// light and its sound cue, the Power number and the Epic hint on
 // Character. See "Levels" in docs/ui.md.
 
 const (
@@ -271,21 +271,21 @@ func powerOf(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.Chara
 	return t.Might(kit, c, hand, pt).Power()
 }
 
-// pityWords gives Character's line on the end boss's Ember-Forged piece:
+// pityWords gives Character's line on the end boss's Epic piece:
 // how many more wins, at most, until one is sure.
 func pityWords(t *gear.Tuning, kit gear.Kit) string {
 	switch left := t.PityLeft(kit); left {
 	case 1:
-		return "Your next Nature Elemental win gives an Ember-Forged piece!"
+		return "Your next Nature Elemental win gives an Epic piece!"
 	default:
-		return fmt.Sprintf("Ember-Forged piece: sure within %d Nature Elemental wins", left)
+		return fmt.Sprintf("Epic piece: sure within %d Nature Elemental wins", left)
 	}
 }
 
-// pityHintH is the height of Character's Ember-Forged card.
+// pityHintH is the height of Character's Epic card.
 const pityHintH = 36
 
-// drawPityHint draws Character's Ember-Forged card: a flame and the line
+// drawPityHint draws Character's Epic card: a flame and the line
 // of pityWords, gold when the next win is sure.
 func (s *scene) drawPityHint(t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 	k := s.hud

@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -19,7 +20,7 @@ func TestEveryPresetIsAKeeper(t *testing.T) {
 	for _, name := range Names() {
 		for _, w := range progress.AllBuilt() {
 			for level := 1; level <= progress.MaxLevel; level++ {
-				k, err := Named(name, level, level, w)
+				k, err := Named(name, level, level, w, "")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -28,7 +29,7 @@ func TestEveryPresetIsAKeeper(t *testing.T) {
 				if c.Level != level || c.Weapons[w].Level != level || c.Hand != w || !c.Has(w) {
 					t.Fatalf("%s: level %d gave level %d, weapon level %d, %s in hand", at, level, c.Level, c.Weapons[w].Level, c.Hand.ID())
 				}
-				if held, ok := k.Kit.WornIn(gear.Weapon); !ok {
+				if held, ok := k.Kit.WornIn(loot.MainHand); !ok {
 					t.Fatalf("%s at %d holds nothing", at, level)
 				} else if f, _ := held.WeaponType(); f != w {
 					t.Fatalf("%s at %d holds a %s", at, level, f.ID())
@@ -51,7 +52,7 @@ func TestEveryPresetIsAKeeper(t *testing.T) {
 // runs to level 4, 3 to level 5 and 7 to level 8.
 func TestTheUsualKeeperIsTheMeasuredOne(t *testing.T) {
 	for level, runs := range map[int]int{1: 0, 4: 2, 5: 3, 8: 7} {
-		k, _ := Named(NameUsual, level, level, progress.SwordShield)
+		k, _ := Named(NameUsual, level, level, progress.SwordShield, "")
 		if d := k.Runs - runs; d < -1 || d > 1 {
 			t.Errorf("level %d took %d runs, and the robot %d", level, k.Runs, runs)
 		}
@@ -66,7 +67,7 @@ func TestThePresetsGoUp(t *testing.T) {
 		for level := 1; level <= progress.MaxLevel; level++ {
 			var p [3]int
 			for i, name := range []string{NameBare, NameUsual, NameBest} {
-				k, _ := Named(name, level, level, w)
+				k, _ := Named(name, level, level, w, "")
 				p[i] = power(k)
 			}
 			if w == progress.SwordShield {
@@ -89,7 +90,7 @@ func TestAWrongPresetIsRefused(t *testing.T) {
 		level, weapon int
 		w             progress.Type
 	}{{"gold", 1, 1, 0}, {NameBest, 0, 1, 0}, {NameBest, 1, 11, 0}, {NameBest, 1, 1, progress.NoWeapon}} {
-		if _, err := Named(c.name, c.level, c.weapon, c.w); err == nil {
+		if _, err := Named(c.name, c.level, c.weapon, c.w, ""); err == nil {
 			t.Errorf("%+v was taken", c)
 		}
 	}

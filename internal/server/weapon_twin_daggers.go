@@ -386,7 +386,7 @@ func (s *Server) booSaw(p *player, t *thing, harm int, at float64, cause int) {
 		if o.host != p || o.in != t.in || at >= o.until {
 			continue
 		}
-		if o.host == o.by && (cause != proto.CauseBlow || p.char.Hand != progress.TwinDaggers) || cause == proto.CauseBurn || cause == proto.CauseThorns {
+		if o.host == o.by && (cause != proto.CauseBlow || p.char.Hand != progress.TwinDaggers) || cause == proto.CauseBurn || cause == proto.CauseThorns || cause == proto.CauseSpark {
 			continue
 		}
 		k.copies = append(k.copies, booCut{by: o.by, on: t, harm: max(1, int(math.Round(float64(harm)*o.def.Share*(1+o.more)))), at: at + o.def.Late})

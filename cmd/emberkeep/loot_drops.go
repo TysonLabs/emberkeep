@@ -15,8 +15,8 @@ import (
 // Loot on the ground (#604, docs/ui.md): pieces that pop up, fly and lie,
 // each under a beam of light in its rarity's colour, with its chime and its
 // card. How they fly is package lootdrop's, the light cmd/internal/impact's
-// (loot.go), the card loot_card.go's. No server sends any yet: -loot-demo
-// (loot_demo.go) does.
+// (loot.go), the card loot_card.go's. The server sends it (loot_take.go), and
+// so does -loot-demo (loot_demo.go).
 
 // lootSeen is the loot on the ground as this game knows it.
 type lootSeen struct {
@@ -24,7 +24,7 @@ type lootSeen struct {
 	drawnAt float64 // use the same instant for the pieces and their card
 	// chimes are the sounds of what was dropped in this frame.
 	chimes []lootdrop.Chime
-	worn   loot.Worn // what the keeper wears, to compare with
+	worn   loot.Worn // what the demo compares with (groundCard)
 	demo   lootDemo
 }
 
@@ -95,11 +95,19 @@ func (s *scene) drawLootLights(lens rl.Camera3D) {
 
 // lootLooked gives the piece whose card shows, and false for none.
 func (g *game) lootLooked(cam *flycam.Camera) (loot.Item, bool) {
-	fx, fy, fz := cam.Forward()
-	i := lootdrop.Looked(g.loot.drops, g.loot.drawnAt, g.settings.ReducedMotion, g.player.Pos,
-		[3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}, [3]float64{float64(fx), float64(fy), float64(fz)})
+	if d, ok := g.lootHere(); ok {
+		return d.Item, true // the one F picks up
+	}
+	i := g.lootLookedOf(g.loot.drops, cam, g.loot.drawnAt)
 	if i < 0 {
 		return loot.Item{}, false
 	}
 	return g.loot.drops[i].Item, true
+}
+
+// lootLookedOf gives which of some pieces is looked at, and -1 for none.
+func (g *game) lootLookedOf(of []lootdrop.Drop, cam *flycam.Camera, now float64) int {
+	fx, fy, fz := cam.Forward()
+	return lootdrop.Looked(of, now, g.settings.ReducedMotion, g.player.Pos,
+		[3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}, [3]float64{float64(fx), float64(fy), float64(fz)})
 }

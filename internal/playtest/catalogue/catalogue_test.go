@@ -103,7 +103,9 @@ func TestACommandChangesAScene(t *testing.T) {
 	if s.ID != "crystal_troll" || s.Level != 4 || s.Weapons[0].ID != "bow" || s.WeaponLevel(s.Weapons[0]) != 4 || *s.Hour != 20 || !s.NoHarm {
 		t.Errorf("got %+v", s)
 	}
-	if !slices.ContainsFunc(s.Gear, func(p playtest.Piece) bool { return p.Weapon == "bow" && p.Gild == 5 }) {
+	if !slices.ContainsFunc(s.Gear, func(p playtest.Piece) bool {
+		return p.Weapon == "bow" && p.Tier == "crag_crystal" && p.Rarity == "epic" && p.Perk != ""
+	}) {
 		t.Errorf("no best bow in %+v", s.Gear)
 	}
 	was, _ := Find("troll")

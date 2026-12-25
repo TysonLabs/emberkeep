@@ -6,15 +6,17 @@ import (
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// Season 1 gear (#323): each keeper's worn pieces, backpack, materials,
-// ember essence, fragments and embers are kept in player.kit, saved with
+// Gear (#323, #604): each keeper's worn pieces, backpack, materials, ember
+// essence, fragments and embers are kept in player.kit, saved with
 // the world (save.go, form 7), and told to the keeper in a proto.Gear when
 // they join, after each gear request and after loot. The rules are
-// package gear's, read from data/gear/gear.json.
+// package gear's, read from data/gear/gear.json, and for a tier's pieces
+// package loot's, read from data/gear/catalogue.json. Going down takes no gear.
 //
 // The hearth (Craft, UpgradePiece, Forge, BreakDown, Gild) works from
 // anywhere, as the Game Guide that opens it does, outside a fight. Equip
@@ -74,6 +76,8 @@ func refusal(err error) proto.Refusal {
 		return proto.NotEnough
 	case errors.Is(err, gear.ErrPackFull):
 		return proto.PackFull
+	case errors.Is(err, gear.ErrStands):
+		return proto.StandsFull
 	}
 	return proto.NotThat
 }
@@ -95,9 +99,12 @@ func (s *Server) gearRequest(p *player, r proto.Request) {
 	case proto.Equip:
 		act, id = proto.ActEquip, r.Piece
 		kit, err = p.kit.Equip(r.Piece)
+	case proto.TakeOff:
+		act, id = proto.ActTakeOff, r.Piece
+		kit, err = p.kit.TakeOff(t, r.Piece)
 	case proto.Craft:
 		act = proto.ActCraft
-		kit, made, err = p.kit.CraftType(t, r.Slot, r.Line, r.Weapon, roll)
+		kit, made, err = craft(p.kit, t, r, roll)
 		id = made.ID
 	case proto.UpgradePiece:
 		act, id = proto.ActUpgrade, r.Piece
@@ -137,13 +144,38 @@ func (s *Server) gearRequest(p *player, r proto.Request) {
 	p.toldGear(act, id, proto.Kept)
 }
 
-// keepKit gives a keeper a new kit. A weapon put on is held, so the
-// family in hand follows it; their most health follows their gear.
+// craft makes what a Craft asks for: a tier's piece by its recipe, whose
+// rarity the asker must have right, or a common Spring piece.
+func craft(k gear.Kit, t *gear.Tuning, r proto.Craft, roll gear.Rand) (gear.Kit, gear.Piece, error) {
+	if r.Tier == loot.NoTier {
+		if r.Rarity != loot.Common {
+			return k, gear.Piece{}, gear.ErrQuality
+		}
+		return k.CraftType(t, r.Slot, r.Line, r.Weapon, roll)
+	}
+	n, made, err := k.CraftTier(t, r.Slot, r.Tier, r.Weapon)
+	if err == nil && made.Rarity != r.Rarity {
+		return k, gear.Piece{}, gear.ErrQuality
+	}
+	return n, made, err
+}
+
+// keepKit gives a keeper a new kit. A weapon put on is held, so the type in
+// hand follows it, and so it does when a piece for the off-hand takes a weapon
+// for both hands off: the hands are bare. Their most health follows their gear.
 func (s *Server) keepKit(p *player, kit gear.Kit) {
-	was := p.kit.Worn[gear.Weapon]
+	was := p.kit.Worn[loot.MainHand]
+	// An unlocked two-handed type can still be held after its last piece
+	// was broken down. A shield displaces that weapon too.
+	offChanged := kit.Worn[loot.OffHand] != p.kit.Worn[loot.OffHand]
+	displaced := offChanged && p.char.Hand.Built() && loot.Built().Weapons[p.char.Hand].TwoHanded
 	p.kit, s.dirty = kit, true
-	if w, ok := kit.WornIn(gear.Weapon); ok && w.ID != was {
-		if f, _ := w.WeaponType(); f != p.char.Hand {
+	if id := kit.Worn[loot.MainHand]; id != was || displaced {
+		f := progress.NoWeapon
+		if w, ok := kit.WornIn(loot.MainHand); ok {
+			f, _ = w.WeaponType()
+		}
+		if f != p.char.Hand {
 			p.char.Hand = f
 			s.tell(p, proto.Wielded{Who: p.number, Family: f})
 			s.partyNews = true // the party screen shows each weapon (#326)
@@ -168,11 +200,21 @@ func (s *Server) refit(p *player) {
 // holdFamily wears the best weapon of the family in hand from the pack,
 // after a SetWeapon, and tells the keeper their gear when it changed.
 func (s *Server) holdFamily(p *player) {
-	kit := p.kit.HoldType(s.gearTuning(), p.char.Hand)
+	hand := p.char.Hand
+	kit := p.kit.HoldType(s.gearTuning(), hand)
+	// HoldType leaves the old gear alone if no piece of this type remains.
+	// SetWeapon still selects the unlocked type and frees the hands it needs.
+	w, _ := kit.WornIn(loot.MainHand)
+	if f, ok := w.WeaponType(); !ok || f != hand {
+		kit.Worn[loot.MainHand] = 0
+		if loot.Built().Weapons[hand].TwoHanded {
+			kit.Worn[loot.OffHand] = 0
+		}
+	}
 	if kit.Equal(p.kit) {
 		return
 	}
-	s.keepKit(p, kit)
+	p.kit = kit // setWeapon already changed the hand and will refit
 	p.toldGear(proto.ActNone, 0, proto.Kept)
 }
 

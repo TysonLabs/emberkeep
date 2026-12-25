@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -79,7 +79,7 @@ func TestSkipToStepGivesWhatTheQuestsBeforeGive(t *testing.T) {
 	}
 	join(t, s, "Ann")
 	p := s.players[0]
-	g, worn := p.kit.WornIn(gear.Weapon)
+	g, worn := p.kit.WornIn(loot.MainHand)
 	if f, _ := g.WeaponType(); p.char.Hand != progress.Bow || !worn || f != progress.Bow {
 		t.Errorf("they hold %v and wear %+v, want the Bow", p.char.Hand, g)
 	}

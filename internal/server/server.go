@@ -135,6 +135,8 @@ type player struct {
 	// kit is the keeper's gear (gear.go, #323). A Kit is never changed
 	// in place, so it is shared with snapshots.
 	kit gear.Kit
+	// drops are the pieces that lie on the ground for them alone (grounddrops.go).
+	drops []*groundDrop
 	// lent says that a quest lent the weapon type in hand (unlock.go), over
 	// lentOver, which they held before. Not saved.
 	lent     bool
@@ -147,6 +149,7 @@ type player struct {
 	charm              proto.CharmUsed
 	charmIn            int
 	charmAgain, helpAt float64
+	sparkAt            float64 // when their next Warm Spark may fly (perks.go)
 	// deeds are the dungeons they have cleared and the challenges they
 	// have done (dungeon.go, #324). Never changed in place either.
 	deeds dungeon.Deeds
@@ -166,6 +169,8 @@ type player struct {
 	// outfitTold is what the others were last told they wear (outfit.go),
 	// and built what they built since the last Tick (heard.go).
 	outfitTold proto.Outfit
+	// standsTold is what everyone was last told of their stands (stands.go).
+	standsTold []proto.Stand
 	built      proto.Built
 	// extra is what their worn gear and keeper level add to their most
 	// health (gear.go).
@@ -287,11 +292,12 @@ type Server struct {
 
 	// shots, spots and burns are the starter weapons' arrows and bolts in
 	// flight, placed skills on the ground, and burning hits (weapons.go).
-	shots []*shot
-	spots []*spot
-	burns []*burn
-	parts parts  // the shared skill parts (#480, parts.go)
-	mixes mixing // a skill through a friend's (#484, mixes.go)
+	shots    []*shot
+	spots    []*spot
+	burns    []*burn
+	perkHits []perkHit // sparks and thorns on their way (perks.go)
+	parts    parts     // the shared skill parts (#480, parts.go)
+	mixes    mixing    // a skill through a friend's (#484, mixes.go)
 	// lanterns are the parties' (#485, lantern.go).
 	lanterns []*lantern
 
@@ -525,6 +531,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, proto.Secrets{Finds: p.finds})
 	s.tellKeep(p)
 	s.toldRecords(p)
+	s.toldStands(p) // #604
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
@@ -552,6 +559,7 @@ func (s *Server) Leave(who int) {
 	if p == nil {
 		return
 	}
+	s.sweepLoot(p) // #604
 	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
@@ -696,6 +704,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		s.askStraw(p, r.ID) // #484
 		s.ownAsked(p, r.ID) // #469
 		return 0
+	case proto.TakeLoot: // #604
+		s.takeLoot(p, r.ID)
+		return 0
 	case proto.OpenChest:
 		s.openKeepChest(p, r.ID)
 		return 0
@@ -824,8 +835,11 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.SetWeapon:
 		s.setWeapon(p, r.Family)
 		return 0
-	case proto.Equip, proto.Craft, proto.UpgradePiece, proto.Forge, proto.BreakDown, proto.Gild:
+	case proto.Equip, proto.TakeOff, proto.Craft, proto.UpgradePiece, proto.Forge, proto.BreakDown, proto.Gild:
 		s.gearRequest(p, r)
+		return 0
+	case proto.StandAct:
+		s.standRequest(p, r) // #604
 		return 0
 	case proto.RenameBlueprint:
 		s.renameBlueprint(p, r.Slot, r.Name)

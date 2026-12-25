@@ -4,7 +4,7 @@
 **Audience:** Engineering, Design and Content workers building gear, drops, crafting and the character pane.
 **Tracked by:** the GitHub Epic "Epic: Loot & Gear System (Borderlands Drops × RuneScape 10-Slot Progression)" on `TysonLabs/emberkeep`.
 
-> **Relationship to earlier gear design.** `docs/design.md` ("Gear") and `docs/ui.md` describe an earlier seven-slot model (weapon, head, chest, arms, hands, legs, charm) with three qualities (common, uncommon, ember-forged). **This document replaces those slot and quality rules** with the 10-slot paperdoll and five rarity tiers below. Where the two disagree, this document wins. Rules from the earlier design that this document does not mention (for example, ember essence as the currency, gear never wearing out, and looks kept apart from numbers) are not changed here.
+> **Relationship to earlier gear design.** `docs/design.md` ("Gear") records an earlier seven-slot model (weapon, head, chest, arms, hands, legs, charm) with three qualities (common, uncommon, ember-forged). **This document replaces those slot and quality rules** with the 10-slot paperdoll and five rarity tiers below. Where the two disagree, this document wins. Rules from the earlier design that this document does not mention (for example, ember essence as the currency, gear never wearing out, and looks kept apart from numbers) are not changed here.
 
 ---
 
@@ -121,7 +121,25 @@ What Design still needs to make for this system:
 - [ ] **UI:** the 1-second ground comparison card and the **10-slot paperdoll** character pane.
 - [ ] **Prop:** the **Home Keep Armor Stand**.
 
-What the game's code has of it (#604), shown by the playground and not in play yet:
+What is in play (#604):
+
+- A keeper has the ten slots, and old gear is converted with nothing lost ([Architecture](architecture.md), "Season 1
+  gear"). Gear from before the tiers is Spring gear: it has no tier, and no look of its own on the body.
+- The server crafts and salvages the tiers' pieces, and a win in a zone with a tier gives that tier's pieces. The
+  Character menu shows the ten slots and the pack, makes the tiers' pieces, and takes off worn gear when the pack has room.
+  Salvage accepts packed pieces except keepsakes. The
+  Hearth crafts, forges and gilds Spring pieces ([UI](ui.md#the-keepers-ten-slots-making-and-salvage)).
+- A worn piece of a tier shows on the keeper, in first person and to friends.
+- Leaders and bosses of the zones, and the bosses of the dungeons, drop each keeper's own pieces on the ground. F picks one
+  up, and what is left lying comes to the backpack ([Architecture](architecture.md#loot-on-the-ground-604)).
+- Every perk a piece can be got with works ([below](#perks)).
+- A keeper shows spare gear on an Armour Stand on their own land, for all to see. It is a Small Thing of the Build
+  Library (Home). F beside it opens its screen ([UI](ui.md), "Armour stands"). Only the owner changes it. One piece goes
+  in each slot. A piece on a stand gives no strength, takes no room in the pack and can not be salvaged or worn until it
+  is taken off. When the stand goes, all of it is back in the pack, over its size if need be. A keeper may have gear on
+  20 stands (placeholder: `gear.MaxStands`).
+
+The models and pictures there are:
 
 - Each tier's helm, chest, cape, sword and shield, the six boss pieces and the armour stand, from `models/gear` and
   `models/props` (see [Making a character](models.md), "The loot pieces"). Look at them with `-wear`
@@ -136,6 +154,29 @@ What the game's code has of it (#604), shown by the playground and not in play y
 
 ---
 
+### Perks
+
+A perk works for the keeper who wears its piece, from when it is worn until it is taken off, in every fight and in
+co-op. **One rule for all of them: a perk works once, however many worn pieces have it** (`gear.Kit.HasPerk`). A main-hand
+piece counts only with its weapon type in hand, as its numbers do. The numbers are `perk_numbers` in
+`data/gear/catalogue.json`, all placeholders until a playtest.
+
+| Perk | What it does | Placeholder |
+|---|---|---|
+| Big Shove | A hit that takes a big share of a creature's full health pushes it away, never through a wall, another body or out of its place, and the same creature only after a rest. Bosses, leaders, large creatures and rooted ones stay where they are | 35% of its health, 1.5 blocks, 2 s |
+| Lantern Light | The keeper carries a light. It shows at night, in caves and in dungeons, to friends too. One keeper has one light, whatever they wear | 9 blocks |
+| Second Wind | An enemy that falls in the keeper's fight gives some of their most health back | 5% |
+| Warm Spark | A hit throws a cream and gold spark at the nearest other enemy in the fight that no wall hides. It does a share of the hit's harm. Harm of a spark, a thorn or a burn throws none | 20% of the harm, 5 blocks, one each 0.5 s |
+| Lucky Finder | A drop has more of the zone's material. A part of one is found by chance | 25% more |
+| Good Friend | Friends in the same fight who are near take less harm of each hit. Not the wearer, and two such friends help no more than one | 15% less, 8 blocks |
+| Thorn Bounce | A creature that hits the keeper from near by takes a share of the hit, counted before armour. A thrown attack gives none back | 20%, 3 blocks |
+| Muck Walker | Shallow water is no slower to walk in | whole |
+| Breath Blocker | Nothing yet: no attack in the game is Heartfire breath. It is only on the Heartfire Dragon Scale Shield, and no place gives a piece of that tier | none |
+
+What a spark, a thorn or a shove does counts as the keeper's own: harm of it earns what other harm earns.
+`TestEveryPerkYouCanGetWorks` rolls what every place gives and fails when a perk found there has no effect. It also fails
+when Breath Blocker can be got: whoever builds the Heartfire Dragon gives the perk its effect first.
+
 ## 8. Open Details (not yet decided; do not block the core loop)
 
 Until they are decided, `data/gear/catalogue.json` holds placeholder values for the drop rates, the salvage yields, the
@@ -143,5 +184,6 @@ costs and the numbers ([Tooling](tooling.md#gearcataloguejson)); [Balance](balan
 
 - Exact drop rates per rarity, and whether Common/Uncommon pieces ever carry a perk (locked: perks are on Rare/Epic/Legendary).
 - Salvage yields per rarity and tier.
+- How much each perk does ([Perks](#perks)).
 - Whether gear can be traded or gifted between family members (earlier design allowed gifting with limits on ember-forged gear).
 - How the earlier ember-essence, fragment and gilding rules map onto the six material tiers.

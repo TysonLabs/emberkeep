@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -90,6 +91,7 @@ func laterMessages() []any {
 		filled[proto.QuestNote](), filled[proto.TalkOpened](), filled[proto.QuestReward](), filled[proto.QuestProp](),
 		filled[proto.CastAt](), filled[proto.QuestMarker](), proto.QuestMarker{}, filled[proto.SceneState](),
 		filled[proto.TalkAnswered](), filled[proto.QuestTold](), filled[proto.UseLasting](),
+		filled[proto.StandAct](), filled[proto.Stand](), proto.Stand{Who: 1},
 		filled[proto.PickTwist](), filled[proto.Outfit](), proto.Outfit{Who: 2}, filled[proto.UseCharm](), filled[proto.CharmUsed](),
 		proto.SaveLook{Look: small(0)}, filled[proto.LookAct](), proto.MadeLook{Who: 3, Look: small(9)},
 		proto.Looks{Shelf: s, Refused: true}, proto.Looks{},
@@ -100,6 +102,7 @@ func laterMessages() []any {
 		filled[proto.CodexNote](), filled[proto.Mixed](), filled[proto.Emote](), proto.Emote{}, filled[proto.Emoted](),
 		filled[proto.Lantern](), filled[proto.HoldKey](), filled[proto.KeyHeld](), filled[proto.OldKeeper](),
 		filled[proto.Motion](), filled[proto.Motioned](), filled[proto.Built](),
+		filled[proto.LootDropped](), proto.LootDropped{}, filled[proto.TakeLoot](), filled[proto.LootNote](), filled[proto.PerkSpark](),
 	}
 }
 
@@ -159,5 +162,22 @@ func TestALaterMessageThatIsNotOne(t *testing.T) {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
 			t.Errorf("%s was read as %#v, %v", name, m, err)
 		}
+	}
+}
+
+func TestShortLootDrop(t *testing.T) {
+	it, ok := loot.Built().Piece(loot.Helm, loot.MeadowCopper, loot.Common, progress.NoWeapon)
+	if !ok {
+		t.Fatal("no helm")
+	}
+	m := proto.LootDropped{From: [3]float64{1, 41, 2}, Drops: []proto.LootDrop{
+		{ID: 23, Item: it, To: [3]float64{2.5, 40, 3.5}, At: 30, Seed: 57},
+	}}
+	b, err := Append(nil, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Parse(b); err != nil || !reflect.DeepEqual(got, m) {
+		t.Fatalf("short loot drop decoded as %v, %v", got, err)
 	}
 }

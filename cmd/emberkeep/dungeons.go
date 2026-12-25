@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -629,7 +630,7 @@ const (
 var clearPointer = [...]string{
 	"Gear and materials go to your Inventory [I].",
 	"Character [P] shows the gear you wear.",
-	"Craft at the Hearth.",
+	"Craft at the Hearth, or in Character.",
 }
 
 // clearGo is a button of the clear screen's second row: where to look at
@@ -657,32 +658,25 @@ func clearGoes(h proto.DungeonHaul) []clearGo {
 // clearGoWords are the second row's buttons' words.
 var clearGoWords = [...]string{goInventory: "Open Inventory", goCharacter: "Open Character", goHearth: "Visit Hearth"}
 
-// useClearGo does what a second-row button says. Inventory and Character
-// open over the clear screen, Inventory on the loot, and Esc goes back to it; the
-// Hearth is at home, so Visit Hearth leaves and opens it there.
+// useClearGo does what a second-row button says. Inventory (the newest pieces
+// first) and Character (on the slot of the piece found) open over the clear
+// screen, and Esc goes back to it; the Hearth is at home, so Visit Hearth
+// leaves and opens it there.
 func (g *game) useClearGo(b clearGo) {
 	switch b {
 	case goInventory:
 		g.openRPG(rpgInventory)
-		g.rpg.gear = lootView(g.dungeon.haul.Found)
 		g.rpg.waitDraw = true
 	case goCharacter:
 		g.openRPG(rpgCharacter)
+		if found := g.dungeon.haul.Found.Pieces; len(found) > 0 {
+			g.lootPane.pick(found[0].Slot)
+		}
 		g.rpg.waitDraw = true
 	case goHearth:
 		g.leaveDungeon()
 		g.hearthNext = true
 	}
-}
-
-// lootView is the Inventory's view of what was found: the gear of the
-// first piece's slot ("Show all" lists the rest), else all of it, with
-// the materials beside.
-func lootView(f gear.Found) gearView {
-	if len(f.Pieces) == 0 {
-		return gearView{}
-	}
-	return gearView{only: true, slot: f.Pieces[0].Slot}
 }
 
 // visitHearth opens the Hearth asked for by Visit Hearth once the keeper is
@@ -992,7 +986,7 @@ func showDungeon(g *game, name string) {
 	case "clear":
 		g.hear([]proto.Event{proto.DungeonHaul{XP: 295, Found: gear.Found{
 			Essence: 14, Materials: map[string]int{"root_fibre": 3, "bright_sap": 1},
-			Pieces: []gear.Piece{{ID: 30, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Melee, Armour: 4, Health: 2}},
+			Pieces: []gear.Piece{{ID: 30, Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Melee, Numbers: loot.Numbers{Defense: 4, Health: 2}}},
 		}}})
 		state(proto.DungeonClear)
 	case "down":

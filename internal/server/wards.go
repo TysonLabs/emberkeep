@@ -359,6 +359,7 @@ func (s *Server) outOfWard(p *player, home bool) {
 	if kw == nil {
 		return
 	}
+	s.sweepLoot(p) // #604
 	p.inWard = nil
 	p.echo.leaves = nil // #486
 	if p.here && p.in == proto.Land {

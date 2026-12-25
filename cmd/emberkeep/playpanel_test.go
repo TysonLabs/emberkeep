@@ -1,14 +1,17 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -134,32 +137,65 @@ func TestPanelWeaponsPicksAndBarStayGood(t *testing.T) {
 	}
 }
 
+// Whatever is pressed on the page of gear, in any order, is a piece the server
+// takes, and the one that was asked for.
 func TestPanelEveryPieceOfGearIsGood(t *testing.T) {
-	lines := gear.Built().LineList
-	for i := range gear.Slots {
-		sl, p := gear.Slot(i), panelOn(t)
-		for q := range gear.Qualities {
-			piece := p.plainPiece(sl)
-			piece.Quality = gear.Quality(q).ID()
-			if sl == gear.Weapon {
-				for _, id := range builtWeapons() {
-					piece.Weapon = id
-					p.wearPiece(piece)
-					panelGood(t, p, sl.ID()+" "+id)
-					if p.draft.Weapons[0].ID != id {
+	cat := loot.Built()
+	for sl := loot.Slot(0); sl < loot.Slots; sl++ {
+		p := panelOn(t)
+		tiers := []string{""}
+		if !gear.Spring(sl) {
+			tiers = nil
+		}
+		for _, one := range cat.TierList {
+			tiers = append(tiers, one.ID)
+		}
+		types := []string{""}
+		if sl == loot.MainHand {
+			types = builtWeapons()
+		}
+		for _, tier := range append(tiers, tiers...) { // from each to each other
+			for r := loot.Common; r < loot.Legendary; r++ {
+				if tier == "" && !gear.SpringRarity(r) {
+					continue
+				}
+				for _, id := range types {
+					q := p.ofTier(sl, p.base(sl), tier)
+					q.Rarity = r.ID()
+					if id != "" {
+						q.Weapon = id
+					}
+					if perks := playtest.PerksOf(sl); tier != "" && len(perks) > 0 {
+						q.Perk = perks[0]
+					}
+					if tier == "" {
+						q.Gild = gear.MaxGild
+					}
+					p.wearPiece(q)
+					panelGood(t, p, sl.ID()+" "+tier+" "+r.ID()+" "+id)
+					at := p.worn(sl)
+					if p.bad || at < 0 {
+						t.Fatalf("%+v is not worn: %s", q, p.said)
+					}
+					made, _ := p.draft.Gear[at].Made()
+					if made.Tier.ID() != q.Tier && q.Tier != "" || made.Rarity != r || (made.Perk != "") != (tier != "" && r.HasPerk()) || (made.Gild > 0) != (tier == "" && r == loot.Epic) {
+						t.Errorf("%+v is worn as %+v", q, made)
+					}
+					if id != "" && p.draft.Weapons[0].ID != id {
 						t.Errorf("a %s is worn and not in hand", id)
 					}
 				}
-				continue
 			}
-			for l := range lines {
-				piece.Line, piece.Gild = gear.Line(l).ID(), gear.MaxGild
-				p.wearPiece(piece)
-				panelGood(t, p, sl.ID()+" "+piece.Line)
+			if u := uniqueFor(sl, tier); u != "" {
+				p.wearPiece(playtest.Piece{Unique: u})
+				panelGood(t, p, u)
+				if at := p.worn(sl); at < 0 || p.draft.Gear[at].Unique != u {
+					t.Errorf("%s is not worn", u)
+				}
+				if q := p.base(sl); q.Unique != "" || q.Tier != tier {
+					t.Errorf("%s changes from %+v", u, q)
+				}
 			}
-		}
-		if n := len(p.draft.Gear); sl != gear.Weapon && n != 1 {
-			t.Errorf("%s: %d pieces after changing one", sl.ID(), n)
 		}
 		p.packOne(sl)
 		panelGood(t, p, "a pack")
@@ -181,22 +217,64 @@ func TestPanelEveryPieceOfGearIsGood(t *testing.T) {
 	}
 }
 
-// TestPanelSwapsWornWeapons: a weapon's gear goes in the pack with it, and is
-// worn again when it comes back in the hand.
-func TestPanelSwapsWornWeapons(t *testing.T) {
-	p, ids := panelOn(t), builtWeapons()
-	q := p.plainPiece(gear.Weapon)
-	q.Quality, q.Gild = gear.EmberForged.ID(), 2
-	p.wearPiece(q)
-	p.hold(ids[1])
-	if p.worn(gear.Weapon) >= 0 {
-		t.Error("the first weapon's piece is worn with the second")
+// Every unique of the game is on the page of gear: no two share a slot and a
+// tier.
+func TestPanelHasEveryUnique(t *testing.T) {
+	for _, u := range loot.Built().Uniques {
+		slot, _ := loot.SlotByID(u.Slot)
+		if got := uniqueFor(slot, u.Tier); got != u.ID {
+			t.Errorf("%s: the page offers %q", u.ID, got)
+		}
 	}
-	p.hold(ids[0])
-	if i := p.worn(gear.Weapon); i < 0 || p.draft.Gear[i] != q {
-		t.Errorf("the piece did not come back: %v", p.draft.Gear)
+}
+
+// TestPanelSwapsWornWeapons: a weapon's gear goes in the pack with it, and is
+// worn again when it comes back in the hand; so does an off-hand piece.
+func TestPanelSwapsWornWeapons(t *testing.T) {
+	p := panelOn(t)
+	const one, two = "sword_shield", "bow"
+	p.hold(one)
+	q := p.plainPiece(loot.MainHand)
+	q.Rarity, q.Gild = loot.Epic.ID(), 2
+	p.wearPiece(q)
+	shield := p.plainPiece(loot.OffHand)
+	p.wearPiece(shield)
+	p.hold(two)
+	panelGood(t, p, "a weapon for both hands")
+	if p.worn(loot.MainHand) >= 0 || p.worn(loot.OffHand) >= 0 || p.packed() != 2 {
+		t.Errorf("with a bow, %+v", p.draft.Gear)
+	}
+	p.hold(one)
+	for s, want := range map[loot.Slot]playtest.Piece{loot.MainHand: q, loot.OffHand: shield} {
+		if i := p.worn(s); i < 0 || p.draft.Gear[i] != want {
+			t.Errorf("%s did not come back: %v", s.ID(), p.draft.Gear)
+		}
 	}
 	panelGood(t, p, "two weapons")
+
+	// An off-hand piece brings a weapon for one hand, and says so.
+	for _, bare := range []bool{false, true} {
+		p = panelOn(t)
+		if p.hold(two); bare {
+			for len(p.draft.Weapons) > 0 {
+				p.drop(p.draft.Weapons[0].ID)
+			}
+		}
+		p.wearPiece(shield)
+		panelGood(t, p, "an off-hand piece")
+		if p.worn(loot.OffHand) < 0 || !p.draft.OffHandFree() || p.said == "" || p.bad {
+			t.Errorf("bare %v: %+v with %v: %q", bare, p.draft.Gear, p.draft.Weapons, p.said)
+		}
+	}
+
+	// A unique weapon goes with its type too.
+	p.wearPiece(playtest.Piece{Unique: "crystal_troll_maul"})
+	panelGood(t, p, "the maul")
+	p.drop("great_axe")
+	panelGood(t, p, "the maul dropped")
+	if p.worn(loot.MainHand) >= 0 {
+		t.Error("the maul stays when its type is dropped")
+	}
 }
 
 func TestPanelEveryPlaceCreatureAndStepIsGood(t *testing.T) {
@@ -314,8 +392,8 @@ func TestPanelChangesTheKeeper(t *testing.T) {
 	p.hold(id)
 	p.setLevel(7)
 	p.pick(id, 0, 2)
-	q := p.plainPiece(gear.Head)
-	q.Quality, q.Gild = gear.EmberForged.ID(), 3
+	q := p.plainPiece(loot.Helm)
+	q.Rarity, q.Gild = loot.Epic.ID(), 3
 	p.wearPiece(q)
 	p.draft.Essence = 110
 	if !p.changed() {
@@ -330,7 +408,7 @@ func TestPanelChangesTheKeeper(t *testing.T) {
 	if c.Level != 7 || c.Hand.ID() != id || c.Weapons[c.Hand].Twists.Picks[0] != 2 {
 		t.Errorf("level %d, %s in hand, picks %v", c.Level, c.Hand.ID(), c.Weapons[c.Hand].Twists.Picks)
 	}
-	if head, ok := g.gear.last.Kit.WornIn(gear.Head); !ok || head.Quality != gear.EmberForged || head.Gild != 3 || g.gear.last.Kit.Essence != 110 {
+	if head, ok := g.gear.last.Kit.WornIn(loot.Helm); !ok || head.Rarity != loot.Epic || head.Gild != 3 || g.gear.last.Kit.Essence != 110 {
 		t.Errorf("on the head %+v, essence %d", head, g.gear.last.Kit.Essence)
 	}
 	g.playtestKeys(func(k int32) bool { return k == levelUpKey })
@@ -435,6 +513,71 @@ func TestPanelCreatureWithoutLevel(t *testing.T) {
 		panelGood(t, p, k.ID)
 		if got := p.siteRows(kinds, 1, 0)[0].Level; got != k.Levels[0] {
 			t.Errorf("%s shows level %d, want %d", k.ID, got, k.Levels[0])
+		}
+	}
+}
+
+func TestPanelArmourEditLeavesPackedHandsAlone(t *testing.T) {
+	p := panelOn(t)
+	p.hold("sword_shield")
+	for _, slot := range []loot.Slot{loot.MainHand, loot.OffHand} {
+		p.wearPiece(p.plainPiece(slot))
+		p.packOne(slot)
+		p.takeOff(slot)
+	}
+	p.wearPiece(p.plainPiece(loot.Helm))
+	if p.packed() != 2 || p.worn(loot.MainHand) >= 0 || p.worn(loot.OffHand) >= 0 {
+		t.Fatalf("changing the helm equipped packed gear: %+v", p.draft.Gear)
+	}
+}
+
+// Every choice the page of gear enables is taken and worn, from every piece a
+// slot can have, and one that is on already changes nothing.
+func TestPanelEveryGearChoiceIsWorn(t *testing.T) {
+	for sl := range loot.Slots {
+		start := panelOn(t)
+		if first := start.gearRows(sl)[0].choices[0].words; (first == "Starting") != (gear.StartBare(gear.Built()).Worn[sl] != 0 || sl == loot.MainHand) {
+			t.Errorf("%s: with none of the scene's gear it says %q", sl.ID(), first)
+		}
+		state := func(p *playPanel) string {
+			if at := p.worn(sl); at >= 0 {
+				return fmt.Sprintf("%+v", p.draft.Gear[at])
+			}
+			return "nothing"
+		}
+		seen := map[string]bool{state(start): true}
+		for todo := []playtest.Scene{start.draft}; len(todo) > 0; todo = todo[1:] {
+			from := &playPanel{draft: todo[0]}
+			for i, row := range from.gearRows(sl) {
+				for j, c := range row.choices {
+					if !c.can {
+						continue
+					}
+					p := &playPanel{draft: todo[0].Clone()}
+					p.choose(p.gearRows(sl)[i].choices[j])
+					what := fmt.Sprintf("%s: %s, then %s", sl.ID(), state(from), c.words)
+					if p.bad {
+						t.Fatalf("%s: refused: %s", what, p.said)
+					}
+					if c.on {
+						if !reflect.DeepEqual(p.draft, todo[0]) {
+							t.Fatalf("%s: it was chosen already, and now it is %s", what, state(p))
+						}
+						continue
+					}
+					if !p.gearRows(sl)[i].choices[j].on {
+						t.Fatalf("%s: it is not worn, but %s", what, state(p))
+					}
+					if key := state(p); !seen[key] {
+						seen[key] = true
+						panelGood(t, p, what)
+						todo = append(todo, p.draft)
+					}
+				}
+			}
+		}
+		if len(seen) < 20 {
+			t.Errorf("%s: only %d pieces were tried", sl.ID(), len(seen))
 		}
 	}
 }

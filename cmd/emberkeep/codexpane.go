@@ -7,6 +7,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 )
@@ -265,11 +266,11 @@ func showMenu(g *game, what string) {
 	}
 	if what == "loot" {
 		// The toasts of a chest's piece, a boss's essence and sap, a
-		// fragment, and the banner of a rare ember-forged piece.
+		// fragment, and the banner of an Epic piece.
 		f := gear.Found{Essence: 5, Fragments: 1, Materials: map[string]int{"root_fibre": 2},
 			Pieces: []gear.Piece{
-				{ID: 20, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged, Armour: 5, Health: 3},
-				{ID: 21, Slot: gear.Weapon, Quality: gear.EmberForged, Line: gear.Ranged, Damage: 27},
+				{ID: 20, Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Ranged, Numbers: loot.Numbers{Defense: 5, Health: 3}},
+				{ID: 21, Slot: loot.MainHand, Rarity: loot.Epic, Line: gear.Ranged, Numbers: loot.Numbers{Attack: 27}},
 			}}
 		g.gear.toasts, g.gear.big = toastsFor(gear.Built(), f)
 		g.gear.bigAge = 1 // faded in
@@ -318,6 +319,9 @@ func showMenu(g *game, what string) {
 	}
 	if showQuests(g, what) {
 		return
+	}
+	if showLootPane(g, what) {
+		return // #604
 	}
 	if showKeepLoot(g, what) {
 		return // #451
@@ -408,6 +412,10 @@ func showMenu(g *game, what string) {
 		demoCharm(g, id) // no menu: a keepsake at work (#466)
 		return
 	}
+	if what == "perk-warm_spark" {
+		demoSpark(g) // no menu: the perk at work (#604)
+		return
+	}
 	if demoEcho(g, what) {
 		return // #486
 	}
@@ -419,6 +427,7 @@ func showMenu(g *game, what string) {
 		g.gear.last = proto.Gear{Kit: sampleKit()}
 		g.openRPG(pane)
 		demoWeapons(g, what)
+		demoKeeperPage(g, what)
 		if pane == rpgMap {
 			demoMap(g, what)
 		}
@@ -501,6 +510,8 @@ var rpgPictures = map[string]rpgPane{
 	"weapons-bare":   rpgWeapons,
 	"weapons-locked": rpgWeapons,
 	"inventory":      rpgInventory,
+	"keeper-stats":   rpgCharacter,
+	"salvage":        rpgCharacter,
 
 	"inventory-keepsakes": rpgInventory,
 	"talents":             rpgTalents,
@@ -535,7 +546,6 @@ var hearthPictures = map[string]hearthTab{
 	"hearth":        tabCraft,
 	"forge":         tabForge,
 	"gild":          tabGild,
-	"breakdown":     tabBreak,
 	"upgradehearth": tabUpgrade,
 	// #325: the Spring Ember in the pack, the question, the Season 1
 	// complete screen, and the upgraded tab.
@@ -547,7 +557,7 @@ var hearthPictures = map[string]hearthTab{
 
 // showHearth opens the Hearth at a tab, with sampleKit's gear, for a
 // picture: Craft with a common piece chosen to upgrade, Gild on the
-// gilded ember-forged gloves, Break Down asking about a spare chest.
+// gilded Epic gloves.
 func showHearth(g *game, tab hearthTab, what string) {
 	g.progress.Character = sampleKeeper()
 	g.wield(g.progress.Character.Hand)
@@ -559,14 +569,10 @@ func showHearth(g *game, tab hearthTab, what string) {
 	v.tab = tab
 	for _, p := range g.kit().Pieces {
 		switch {
-		case tab == tabCraft && p.Slot == gear.Legs && p.Quality == gear.Common && p.Line != gear.Cloth,
-			tab == tabGild && p.Quality == gear.EmberForged,
-			tab == tabBreak && p.Slot == gear.Chest && !g.kit().IsWorn(p.ID):
+		case tab == tabCraft && p.Slot == loot.Legs && p.Rarity == loot.Common && p.Line != gear.Cloth,
+			tab == tabGild && gear.Gildable(p):
 			v.sel = p.ID
 		}
-	}
-	if tab == tabBreak {
-		v.confirm = v.sel
 	}
 	if tab == tabCraft {
 		v.page = 1 // the common leggings are on the second page

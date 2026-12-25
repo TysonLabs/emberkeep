@@ -195,26 +195,26 @@ alone about 7 hours from level 1 to 10, and a fast party of four no less than 3.
 
 | Zone | Who | Fighting | Nothing to fight | XP an hour | Hours, level 1 to 10 | Gear an hour (of it from bosses) | Materials an hour | Essence an hour |
 |---|---|---|---|---|---|---|---|---|
-| Mossy Meadowlands | one, casual | 49% → 66% | 17% → 0% | 1590 → 644 | 2.6 → 6.3 | 6.0 (1.9) → 5.7 (1.7) | 64 → 61 | 269 → 255 |
-| Mossy Meadowlands | one, fast | 26% → 50% | 36% → 0% | 1703 → 930 | 2.4 → 4.4 | 6.4 (2.0) → 8.1 (1.8) | 69 → 93 | 289 → 376 |
-| Mossy Meadowlands | four, casual | 32% → 56% | 29% → 0% | 1687 → 835 | 2.4 → 4.9 | 6.3 (1.9) → 7.4 (1.7) | 68 → 85 | 284 → 341 |
-| Mossy Meadowlands | four, fast | 17% → 34% | 43% → 2% | 1740 → 1019 | 2.3 → 4.0 | 6.4 (2.0) → 9.0 (1.9) | 68 → 105 | 289 → 418 |
-| Goblin Crags | one, casual | 81% → 82% | 0% → 0% | 2022 → 490 | 2.0 → 8.3 | 13.0 (1.5) → 11.3 (0.1) | 167 → 155 | 611 → 561 |
-| Goblin Crags | one, fast | 60% → 69% | 0% → 0% | 3025 → 834 | 1.3 → 4.9 | 19.9 (3.2) → 18.8 (0.5) | 252 → 257 | 915 → 928 |
-| Goblin Crags | four, casual | 70% → 73% | 0% → 0% | 2818 → 724 | 1.4 → 5.6 | 18.6 (3.0) → 16.4 (0.8) | 236 → 220 | 857 → 798 |
-| Goblin Crags | four, fast | 41% → 57% | 8% → 0% | 3284 → 1146 | 1.2 → 3.6 | 21.8 (3.6) → 25.7 (2.0) | 275 → 340 | 998 → 1236 |
-| The Bubbling Bog | one, casual | 79% → 84% | 1% → 0% | 1899 → 526 | 2.1 → 7.7 | 10.7 (3.6) → 9.1 (1.3) | 68 → 60 | 445 → 423 |
-| The Bubbling Bog | one, fast | 45% → 67% | 24% → 0% | 2182 → 875 | 1.9 → 4.7 | 12.2 (3.8) → 15.3 (3.1) | 76 → 97 | 517 → 686 |
-| The Bubbling Bog | four, casual | 55% → 75% | 18% → 0% | 2146 → 759 | 1.9 → 5.4 | 12.1 (3.7) → 12.9 (2.2) | 75 → 84 | 513 → 590 |
-| The Bubbling Bog | four, fast | 29% → 54% | 38% → 0% | 2253 → 1116 | 1.8 → 3.6 | 12.8 (4.0) → 19.3 (3.5) | 78 → 123 | 540 → 880 |
-| Whispering Amberwood | one, casual | 84% → 84% | 0% → 0% | 1717 → 495 | 2.4 → 8.2 | 12.0 (3.1) → 11.1 (2.8) | 41 → 38 | 514 → 473 |
-| Whispering Amberwood | one, fast | 68% → 72% | 0% → 0% | 2791 → 818 | 1.5 → 5.0 | 19.6 (5.2) → 17.6 (3.3) | 67 → 58 | 828 → 783 |
-| Whispering Amberwood | four, casual | 74% → 77% | 0% → 0% | 2440 → 717 | 1.7 → 5.7 | 17.3 (4.5) → 15.9 (3.9) | 59 → 54 | 736 → 682 |
-| Whispering Amberwood | four, fast | 49% → 62% | 5% → 0% | 3172 → 1093 | 1.3 → 3.7 | 22.3 (6.1) → 23.0 (3.3) | 77 → 73 | 936 → 1053 |
-| Dragon's Mountain Keep | one, casual | 35% → 83% | 54% → 0% | 922 → 592 | 4.4 → 6.9 | 10.2 (5.9) → 11.0 (5.8) | 42 → 45 | 338 → 382 |
-| Dragon's Mountain Keep | one, fast | 18% → 67% | 70% → 0% | 958 → 881 | 4.2 → 4.6 | 10.8 (6.2) → 13.2 (5.8) | 45 → 51 | 364 → 493 |
-| Dragon's Mountain Keep | four, casual | 23% → 76% | 66% → 0% | 955 → 799 | 4.3 → 5.1 | 10.8 (6.2) → 13.1 (5.7) | 45 → 51 | 359 → 488 |
-| Dragon's Mountain Keep | four, fast | 12% → 55% | 77% → 2% | 973 → 1117 | 4.2 → 3.6 | 11.0 (6.4) → 17.1 (6.6) | 46 → 65 | 365 → 662 |
+| Mossy Meadowlands | one, casual | 49% → 66% | 17% → 0% | 1590 → 644 | 2.6 → 6.3 | 6.0 (1.9) → 4.9 (3.7) | 64 → 60 | 269 → 255 |
+| Mossy Meadowlands | one, fast | 26% → 50% | 36% → 0% | 1703 → 930 | 2.4 → 4.4 | 6.4 (2.0) → 5.9 (3.9) | 69 → 87 | 289 → 376 |
+| Mossy Meadowlands | four, casual | 32% → 56% | 29% → 0% | 1687 → 835 | 2.4 → 4.9 | 6.3 (1.9) → 5.3 (3.6) | 68 → 78 | 284 → 341 |
+| Mossy Meadowlands | four, fast | 17% → 34% | 43% → 2% | 1740 → 1019 | 2.3 → 4.0 | 6.4 (2.0) → 6.3 (4.1) | 68 → 96 | 289 → 418 |
+| Goblin Crags | one, casual | 81% → 82% | 0% → 0% | 2022 → 490 | 2.0 → 8.3 | 13.0 (1.5) → 6.0 (0.3) | 167 → 82 | 611 → 561 |
+| Goblin Crags | one, fast | 60% → 69% | 0% → 0% | 3025 → 834 | 1.3 → 4.9 | 19.9 (3.2) → 10.9 (1.5) | 252 → 136 | 915 → 928 |
+| Goblin Crags | four, casual | 70% → 73% | 0% → 0% | 2818 → 724 | 1.4 → 5.6 | 18.6 (3.0) → 10.2 (2.1) | 236 → 117 | 857 → 798 |
+| Goblin Crags | four, fast | 41% → 57% | 8% → 0% | 3284 → 1146 | 1.2 → 3.6 | 21.8 (3.6) → 17.7 (5.4) | 275 → 183 | 998 → 1236 |
+| The Bubbling Bog | one, casual | 79% → 84% | 1% → 0% | 1899 → 526 | 2.1 → 7.7 | 10.7 (3.6) → 6.8 (3.4) | 68 → 54 | 445 → 423 |
+| The Bubbling Bog | one, fast | 45% → 67% | 24% → 0% | 2182 → 875 | 1.9 → 4.7 | 12.2 (3.8) → 13.5 (8.3) | 76 → 89 | 517 → 686 |
+| The Bubbling Bog | four, casual | 55% → 75% | 18% → 0% | 2146 → 759 | 1.9 → 5.4 | 12.1 (3.7) → 10.4 (5.8) | 75 → 76 | 513 → 590 |
+| The Bubbling Bog | four, fast | 29% → 54% | 38% → 0% | 2253 → 1116 | 1.8 → 3.6 | 12.8 (4.0) → 16.0 (9.3) | 78 → 113 | 540 → 880 |
+| Whispering Amberwood | one, casual | 84% → 84% | 0% → 0% | 1717 → 495 | 2.4 → 8.2 | 12.0 (3.1) → 7.5 (4.5) | 41 → 51 | 514 → 473 |
+| Whispering Amberwood | one, fast | 68% → 72% | 0% → 0% | 2791 → 818 | 1.5 → 5.0 | 19.6 (5.2) → 10.5 (5.3) | 67 → 83 | 828 → 783 |
+| Whispering Amberwood | four, casual | 74% → 77% | 0% → 0% | 2440 → 717 | 1.7 → 5.7 | 17.3 (4.5) → 10.6 (6.2) | 59 → 73 | 736 → 682 |
+| Whispering Amberwood | four, fast | 49% → 62% | 5% → 0% | 3172 → 1093 | 1.3 → 3.7 | 22.3 (6.1) → 12.5 (5.3) | 77 → 111 | 936 → 1053 |
+| Dragon's Mountain Keep | one, casual | 35% → 83% | 54% → 0% | 922 → 592 | 4.4 → 6.9 | 10.2 (5.9) → 10.6 (9.3) | 42 → 37 | 338 → 382 |
+| Dragon's Mountain Keep | one, fast | 18% → 67% | 70% → 0% | 958 → 881 | 4.2 → 4.6 | 10.8 (6.2) → 11.2 (9.3) | 45 → 45 | 364 → 493 |
+| Dragon's Mountain Keep | four, casual | 23% → 76% | 66% → 0% | 955 → 799 | 4.3 → 5.1 | 10.8 (6.2) → 11.1 (9.1) | 45 → 45 | 359 → 488 |
+| Dragon's Mountain Keep | four, fast | 12% → 55% | 77% → 2% | 973 → 1117 | 4.2 → 3.6 | 11.0 (6.4) → 13.4 (10.6) | 46 → 59 | 365 → 662 |
 
 | All zones, each level in its own | Before | Now |
 |---|---|---|
@@ -237,8 +237,8 @@ bosses" is low for the slow, for they take the nearest site first and seldom rea
   four or more 25% (`above_band`). A friend with them has all of theirs.
 - **Bosses** still take 3 to 5 minutes (`boss_respawn_s`), and give 15 XP each, down from 20.
 - **Loot.** The small creatures still drop nothing. Leaders and elites drop at 65% of their falls in the meadow, 90% in
-  the crags, the bog and the wood, and 45% on the mountain (`loot_chance`); bosses always. That holds a casual keeper alone within 20% of
-  what an hour gave before.
+  the crags, the bog and the wood, and 45% on the mountain (`loot_chance`); bosses always. That holds a casual keeper's essence
+  within 20% of what an hour gave before. The pieces and the materials are of the new loot ([below](#the-new-loot-604)).
 - **To tune it,** change `xp_share` for XP, `loot_chance` for loot and `respawn_s` for how full the zones are, in
   `data/world/encounters.json`.
 
@@ -262,13 +262,13 @@ playtest.
 
 ## The new loot (#604)
 
-Not in the game yet, and every number is a placeholder in `data/gear/catalogue.json`. All of it is counted, not
-measured. `go test ./internal/loot -v -run 'Strength|Hour'` prints it again.
+Every number is a placeholder in `data/gear/catalogue.json`. Its pieces and its drops are in the game. All of it is counted, not
+measured. `go test ./internal/loot -v -run Strength` prints the strength again.
 
 **How strong a full set is**, in Power ([Architecture](architecture.md), "Season 1 gear"), without levels: a keeper with
 no gear has 100. Attack counts as a weapon's damage percent, defense as armour and health as health. The best gear of
-`gear.json` (every piece ember-forged, with its best rolls) has 284, and 350 fully gilded. At level 10, with the weapon at
-level 10, that is 700 and 843, and no gear is 280.
+`gear.json` (every piece Epic, with its best rolls) has 314, and 394 fully gilded. At level 10, with the weapon at
+level 10, that is 749 and 915, and no gear is 280.
 
 | Tier | Common | Uncommon (crafted) | Rare | Epic | Crafted, at level 10 | Crafted: attack, defense, health |
 |---|---|---|---|---|---|---|
@@ -283,20 +283,29 @@ The table is for a one-handed weapon and an off-hand piece. A two-handed weapon 
 stands between today's best gear plain and gilded, and the last two tiers go past it: their bosses need more
 strength than today's end boss when they are built.
 
-**What an hour gives one keeper.** A pack is 7 ordinary enemies and 1.5 leaders, back 60 to 90 seconds after it falls. A keeper who
-waits by one pack beats 34 an hour (75 seconds to come back and 30 to fight), and one who always has the next pack ready
-beats 60. Both also beat 4 bosses. This count is rougher than the one of the zones' pace above, which walks from site to site and
-uses `loot_chance`: there a keeper finds about 6 to 26 pieces an hour. So the piece chances here are too high. They come down, by
-that count (`internal/server/zonepace_test.go`), when the server gives this loot.
+**What an hour gives one keeper.** More action must not mean faster progress, so a zone gives no more pieces an hour than
+`gear.json` gave there before this loot took its place. The table of [the zones' pace](#the-zones-pace-549) has the pieces and the
+materials, and this one what a whole crafted set (150 materials) takes, with every piece that drops salvaged.
+`TestTheZonesKeepTheirPace` counts both from the data files and holds them: at most the old pieces for each zone and party, and 36
+minutes or more for a set. `EMBERKEEP_ZONE_PACE=1 go test ./internal/server -v -run TestZonePaceTable` prints it.
 
-| In an hour | 34 packs | 60 packs |
-|---|---|---|
-| Materials that drop | 70 | 112 |
-| Pieces that drop | 24 | 36 |
-| of them Common, Uncommon | 8.0, 8.4 | 14, 12 |
-| of them Rare, Epic, Legendary | 5.4, 1.3, 1.3 | 6.9, 1.5, 1.7 |
-| Materials if every piece is salvaged | 58 more | 80 more |
-| A whole crafted set (150 materials) | 70 minutes; 128 with no salvage | 47 minutes; 80 with no salvage |
+| Zone | Pieces, one casual (the most allowed) | Pieces, four fast (the most allowed) | A set: one casual | one fast | four casual | four fast |
+|---|---|---|---|---|---|---|
+| Mossy Meadowlands | 4.9 (5.7) | 6.3 (9.0) | 123 min | 88 min | 97 min | 80 min |
+| Goblin Crags | 6.0 (11.3) | 17.7 (25.7) | 94 min | 56 min | 63 min | 39 min |
+| The Bubbling Bog | 6.8 (9.1) | 16.0 (19.3) | 123 min | 70 min | 85 min | 56 min |
+| Whispering Amberwood | 7.5 (11.1) | 12.5 (23.0) | 123 min | 79 min | 86 min | 62 min |
+| Dragon's Mountain Keep | 10.6 (11.0) | 13.4 (17.1) | 125 min | 110 min | 112 min | 88 min |
+
+- A leader or an elite drops a piece at 2.5% and a unique at 0.2% of the falls that drop at all, and 1 or 2 materials at 25%. A
+  zone's boss drops a piece at 70%, a unique at 10%, and 1 or 2 materials always. In the meadow, where
+  bosses fall so often that this gives more than the most allowed, 40% of the pieces drop (`piece_share`).
+- The materials are now the tier's own, and no longer Spring ones: those come from the dungeons and the Keep. The crags gave more than twice the
+  materials of the other zones, and now give about half of that, so that a fast party does not have a set in half an hour.
+- The four dungeons' bosses drop as a zone's boss does, once each in a run, beside what `gear.json` gives. No table counts it.
+- **Perks are not in these tables.** Lucky Finder gives 25% more of what drops, so the fastest set, of four fast keepers in the crags, takes
+  about 33 minutes with it, by the table's own numbers. Big Shove, Warm Spark, Good Friend, Thorn Bounce and Second Wind are in no table of
+  fights either: the robots wear no perk. [What each does](loot_and_gear.md#perks) is a placeholder, and none adds up with a second piece.
 
 A raid boss gives each keeper 17.5 materials, 3 pieces (Rare or Epic) and a unique. The last tier's material comes from the raid
 alone, so its crafted set is about 9 wins, or 4 with every piece salvaged.

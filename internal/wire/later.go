@@ -7,6 +7,8 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -75,6 +77,17 @@ const (
 	tQuestTold    = 158
 	// The quests of 2.5 (#472, #473).
 	tUseLasting = 159
+	// A piece taken off (#604).
+	tTakeOff = 173
+	// Loot on the ground (#604).
+	tLootDropped = 170
+	tTakeLoot    = 171
+	tLootNote    = 172
+	// The perks (#604).
+	tPerkSpark = 174
+	// Armour stands (#604).
+	tStandAct = 180
+	tStand    = 181
 )
 
 var later = kinds(
@@ -109,6 +122,15 @@ var later = kinds(
 	kind(tTalkAnswered, func(c *codec, m *proto.TalkAnswered) { c.int(&m.Who).id(&m.Quest, &m.Talk, &m.Choice) }),
 	kind(tQuestTold, func(c *codec, m *proto.QuestTold) { c.int(&m.Who).id(&m.Quest, &m.Step).real(&m.At) }),
 	kind(tUseLasting, func(c *codec, m *proto.UseLasting) { c.id(&m.ID) }),
+	kind(tTakeOff, func(c *codec, m *proto.TakeOff) { c.piece(&m.Piece) }),
+	kind(tStandAct, func(c *codec, m *proto.StandAct) {
+		do := int(m.Do)
+		c.int(&do).stand(&m.At).piece(&m.Piece)
+		m.Do = proto.StandDo(do)
+	}),
+	kind(tStand, func(c *codec, m *proto.Stand) {
+		c.int(&m.Who).stand(&m.At).shown(&m.Gear).weapon(&m.Weapon)
+	}),
 	kind(tPickTwist, func(c *codec, m *proto.PickTwist) { c.weapon(&m.Type).int(&m.At, &m.Choice) }),
 	kind(tOutfit, func(c *codec, m *proto.Outfit) {
 		c.int(&m.Who)
@@ -118,7 +140,9 @@ var later = kinds(
 		c.small(&m.Twists.Mastery)
 		list(c, &m.Keepsakes, proto.MaxKeepsakes, 1, func(s *string) { c.id(s) })
 		c.piece(&m.Look)
+		c.shown(&m.Gear).flag(&m.Lantern)
 	}),
+	kind(tPerkSpark, func(c *codec, m *proto.PerkSpark) { c.int(&m.Who, &m.From, &m.To).real(&m.At, &m.Lands) }),
 	kind(tUseCharm, func(c *codec, m *proto.UseCharm) { c.id(&m.Keepsake).place(&m.At) }),
 	kind(tCharmUsed, func(c *codec, m *proto.CharmUsed) {
 		c.int(&m.Who).id(&m.Keepsake).place(&m.At).real(&m.From, &m.Until)
@@ -181,6 +205,19 @@ var later = kinds(
 	kind(tMotion, func(c *codec, m *proto.Motion) { c.int(&m.What).real(&m.Force) }),
 	kind(tMotioned, func(c *codec, m *proto.Motioned) { c.int(&m.Who, &m.What).real(&m.Force).place(&m.Pos).real(&m.At) }),
 	kind(tBuilt, func(c *codec, m *proto.Built) { c.int(&m.Who, &m.What).block(&m.Block).int(&m.Count).place(&m.Pos) }),
+
+	kind(tLootDropped, func(c *codec, m *proto.LootDropped) {
+		c.place(&m.From)
+		list(c, &m.Drops, proto.MaxDrops, 44, func(d *proto.LootDrop) {
+			it := &d.Item
+			slot, rarity, tier := int(it.Slot), int(it.Rarity), int(it.Tier)
+			c.int(&d.ID, &slot, &rarity, &tier, &it.Attack, &it.Defense, &it.Health)
+			it.Slot, it.Rarity, it.Tier = loot.Slot(slot), loot.Rarity(rarity), loot.Tier(tier)
+			c.id(&it.Perk, &it.Unique).weapon(&it.Weapon).flag(&it.TwoHanded).place(&d.To).real(&d.At).piece(&d.Seed)
+		})
+	}),
+	kind(tTakeLoot, func(c *codec, m *proto.TakeLoot) { c.int(&m.ID) }),
+	kind(tLootNote, func(c *codec, m *proto.LootNote) { c.int(&m.Note, &m.ID) }),
 )
 
 // message is how one kind is written and read.
@@ -326,6 +363,28 @@ func (c *codec) block(v *world.BlockID) *codec {
 		*v = c.in.block()
 	} else {
 		c.out = binary.AppendUvarint(c.out, uint64(*v))
+	}
+	return c
+}
+
+// stand is where an armour stand is.
+func (c *codec) stand(v *gear.Place) *codec {
+	id := int(v.Fitting.ID)
+	c.int(&v.Home[0], &v.Home[1], &v.Home[2], &id)
+	v.Fitting.ID = world.FittingID(id)
+	for i := range v.Fitting.At {
+		c.small(&v.Fitting.At[i])
+	}
+	c.small(&v.Fitting.Turn).flag(&v.Fitting.Mirror)
+	return c
+}
+
+// shown is what others see of gear, by slot.
+func (c *codec) shown(v *[loot.Slots]gear.Shown) *codec {
+	for i := range v {
+		tier := int(v[i].Tier)
+		c.int(&tier).id(&v[i].Unique)
+		v[i].Tier = loot.Tier(tier)
 	}
 	return c
 }

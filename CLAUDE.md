@@ -55,6 +55,7 @@ game design, the architecture decisions, and the roadmap.
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-scene crystal_troll -scene-level 4 -scene-weapon bow` starts in a playtest scene, in a world that is not kept; F5 starts it again (#624, `docs/playtest-scenes.md`).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
+  `-stand-demo row|hall|screen` puts up dressed armour stands, 20 for `hall` with `-bench`, or opens the screen of one (#604; `docs/ui.md`, "Armour stands").
   `-loot-demo fountain|beams|card` puts loot on the ground before the start (#604; `fountain,1.2` is 1.2 s after the pop; also in play, with the chimes, and 20 pieces for fountain and beams with `-bench`; `docs/ui.md`, "Loot on the ground").
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
@@ -66,6 +67,8 @@ game design, the architecture decisions, and the roadmap.
   `-menu character`, `-menu weapons`, `-menu inventory` and `-menu talents` draw the Character, Weapons, Inventory and Talents & Abilities
   menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the
   burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
+  `-menu paperdoll` (and `paperdoll-pack`, `-hands`, `-empty`, `-busy`) and `-menu lootcraft` (and `lootcraft-weapon`, `-salvage`, `-sure`) draw the
+  keeper's ten slots, making and salvage over made-up loot (`cmd/emberkeep/lootpane.go`, #604). P and I open them in play over the real kit (`keeperloot.go`): `-menu character`, `keeper-stats`, `inventory` and `salvage`.
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
   `-scene crystal_troll -menu panel-keeper` (and more, see docs/ui.md) draws the playtest panel (`cmd/emberkeep/playpanel.go`);
   `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, in place of the game's own.

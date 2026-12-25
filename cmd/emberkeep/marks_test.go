@@ -179,6 +179,39 @@ func TestTheBoxWaitsForTheEndOfAFight(t *testing.T) {
 	}
 }
 
+// The box waits behind the pane of the ten slots and an armour stand's screen
+// (#604), and once it is open their keys and the panel's do nothing.
+func TestTheBoxWaitsForTheGearScreens(t *testing.T) {
+	g, _ := marker(t)
+	defer g.endMarks()
+	panelWorld(t)
+	at := putStand(t, g, 1, 0)
+	g.takeMark(nil, 60)
+	for _, p := range []rpgPane{rpgCharacter, rpgInventory} {
+		g.openRPG(p)
+		if g.passMarks(1, false); g.marks.asking || g.lootPane.view == nil {
+			t.Fatal("the box opened over the ten slots")
+		}
+		g.closeRPG()
+	}
+	g.pressUseKey(true)
+	if g.passMarks(1, false); g.marks.asking || !g.stands.pane.open || g.stands.pane.at != at {
+		t.Fatal("the box opened over the armour stand")
+	}
+	for _, key := range []int32{panelKey, levelUpKey} { // a level would start the scene again
+		if g.playtestKeys(func(k int32) bool { return k == key }); g.rpg.open != rpgNone || !g.stands.pane.open {
+			t.Fatal("the panel opened over the armour stand")
+		}
+	}
+	g.escape()
+	if g.passMarks(1, false); !g.noteOpen() {
+		t.Fatal("the box did not come after the screens")
+	}
+	if g.playtestKeys(func(k int32) bool { return k == panelKey }); g.rpg.open != rpgNone {
+		t.Error("the panel opened over the box")
+	}
+}
+
 func TestATalkWaitsForTheNote(t *testing.T) {
 	g, _ := marker(t)
 	defer g.endMarks()

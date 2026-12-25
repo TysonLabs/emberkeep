@@ -502,6 +502,7 @@ func (s *Server) defeat(t *thing, at float64) {
 		s.telegraphCancelled(t, at)
 	}
 	s.tellThing(t, proto.Vanished{ID: t.id, At: at, Fade: true})
+	s.secondWind(r, t) // #604
 	if r != nil && r.quest != nil {
 		s.questCalm(r, t) // #462
 		return
@@ -619,11 +620,13 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 		return false // they read (#501)
 	}
 	s.echoStopAt(p, at)        // being hit ends an Echo (#486)
+	s.thorns(p, by, harm, at)  // Thorn Bounce (#604)
 	harm = s.armoured(p, harm) // #323
 	whole := harm
 	harm = s.guarded(p, by, harm, at) // a raised shield (#371 S3)
 	blocked := harm < whole
 	harm = s.ownStruck(p, by, harm, at) // a weapon's own part (#469)
+	harm = s.befriended(r, p, harm)     // a friend's Good Friend (#604)
 	harm = s.warded(p, harm, at)        // then a ward takes what it can
 	if harm <= 0 {
 		s.diaryStruck(p, by, 0, blocked)
@@ -644,7 +647,8 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 // the creatures wait calmTime after that.
 func (s *Server) knockDown(p *player, at float64) {
 	r := s.runOf(p)
-	s.untaunt(p) // Shield Bang ends, rather than resuming if they get up soon.
+	s.sweepLoot(p) // A dungeon retry can stand them up before the next tick.
+	s.untaunt(p)   // Shield Bang ends, rather than resuming if they get up soon.
 	if r.delve != nil {
 		s.delveDown(r, p, at) // downed and revive (#326)
 		return

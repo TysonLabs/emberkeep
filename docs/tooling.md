@@ -71,7 +71,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
 | `quests/*.json` | 1 | `internal/quest`; the whole set is checked by `internal/questcheck` | [Quests](quests.md) |
 | `questprops/*.json` | 1 | `internal/questprop` | [Quests: how a thing looks](quests.md#how-a-thing-looks) |
-| `playtest/*.json` | 1 | `internal/playtest` | [Playtest scenes](playtest-scenes.md) |
+| `playtest/*.json` | 2 (1 is refused, with what to write instead) | `internal/playtest` | [Playtest scenes](playtest-scenes.md) |
 | `quests/scenes/*.json` | 1 | `internal/quest` (`ReadStage`, `CheckStages`) | [Quests: a set piece](quests.md#a-set-piece) |
 | `castmodel/skeletons.json`, `castmodel/figures/*.json`, `castmodel/clips/*.json` | 1 | `internal/castmodel` | [The cast](cast.md). The folder is read as a whole |
 | `fittings/fittings.json` | 1 | `internal/fitting` | "fittings/fittings.json" below, and [Building in fine detail](fine-building.md) |
@@ -162,6 +162,7 @@ are the same, and the meadow's too but for a `leash` of 10.
 | `leash` | How far its creatures go from it, and from where they can be hurt (12; the mountain's 10) |
 | `join_reach` | A keeper this much further out than the leash is told where they are, and can be helped up (16; the mountain's 14) |
 | `heal_after_s` | With no keeper within the leash this long, its creatures are whole again (10) |
+| `piece_share` | Optional, 0 to 1. The share of the pieces of `gear/catalogue.json` that the zone's leaders and bosses drop; 0 or left out is all of them. Less where they are beaten often: [Balance](balance.md#the-new-loot-604) |
 | `respawn_s` | A cleared site is empty for a time between these two (`[60, 90]`). The pace of the game hangs on it, with `xp_share` and `loot_chance`: [Balance](balance.md#the-zones-pace-549) |
 | `boss_respawn_s` | Optional: the same for the zone's boss, in its `arena` or `court` (`[180, 300]`), so that nobody farms one boss. Left out, it is `respawn_s` |
 | `above_band` | Optional: less XP for a keeper above the zone's levels. `free` levels above the highest cost nothing (1), `each` level more takes this share off (0.25), and `least` is always left (0.25). It counts for each keeper alone: a friend within the levels has all of theirs. The Amberwood and the mountain have none, for no keeper is so far above them |
@@ -214,7 +215,9 @@ Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
 
 Every piece of the new loot (#604, [Loot and gear](loot_and_gear.md)): what
 it gives, what it costs to craft, what it gives back and what drops it. The
-game does not use it yet. The reader refuses an unknown or missing field, and
+game uses all of it but the `drops` of an `enemy` and a `raid_boss` and the perk Breath Blocker. A saved world names slots,
+rarities and tiers by their place in the lists, and perks, unique pieces and
+materials by `id`: never remove one, and add new ones at the end. The reader refuses an unknown or missing field, and
 a list that is not whole and in its order. No piece asks for a level, so the
 file has no field for one. Words are for a child of six: short and plain.
 
@@ -228,6 +231,7 @@ file has no field for one. Words are for a child of six: short and plain.
 | `craft_rarity` | The rarity a craft gives: `common` or `uncommon` |
 | `salvage` | How much of its tier's material a piece of each rarity gives back: at least 1, never less than the rarity before, and always less than the cheapest `cost` |
 | `perks[]` | The perks, a closed list (the game needs code for each): `id`, `name`, `words`, and `slots`, whose Rare and Epic pieces may drop with it (none: only uniques have it) |
+| `perk_numbers` | How much each perk does ([Perks](loot_and_gear.md#perks)): a share is more than 0 and at most 1, `blocks` at most 16, and a time in seconds at most 60. Muck Walker and Breath Blocker have none |
 | `uniques[]` | The signature pieces, always Legendary: `id`, `name`, `slot`, `tier`, `weapon` (a weapon type, for a main-hand piece only), `model` (the file's name without `.vox`, or `""` while there is no file: the piece is known but does not drop) and `perk` |
 | `perk_chance` | How often a `rare` and an `epic` piece that drops has a perk (0 to 1) |
 | `drops` | For an `enemy`, a `pack_leader`, a `boss` and a `raid_boss`, what each keeper gets: `materials` (least and most) at `material_chance`; `pieces` pieces (0 to 10), each at `piece_chance`, their `rarities` in percent (they make 100, and Legendary is 0); and one of the zone's uniques at `unique_chance`, or an Epic piece in a zone with none that has a model |
@@ -467,6 +471,7 @@ file from before them lacks the fields too:
 | `progress/progress.json` | 1 | `level_power.below_enemy` and `least_harm` | #367 part 2 |
 | `progress/progress.json` | 1 | `awards.daily_first_clear` | #367 part 4 |
 | `gear/gear.json` | 1 | `loot.end_boss.ember_forged_pity` | #367 part 4 |
+| `gear/gear.json` | 1 | The ten `slots`, the quality `epic` in place of `ember_forged`, and the `stats` of `helm`, `boots`, `gloves`, `amulet` (its `health`) and `main_hand`. `off_family` is gone. A file from before is refused | #604 |
 | `dungeons/spring.json` | 1 | Each dungeon's and the end's `foe_level` (a foe's `level` is optional) | #367 part 2 |
 | `movement/fluidity.json` | 1 | `combo.split_ms`, `step_ms`, `slash_back_hit_ms` and `finisher_hit_ms`; `step.finisher_blocks` and `finisher_start_ms`; `cancel.finisher_open_ms`; the `finisher` section | #243 |
 | `movement/fluidity.json` | 1 | The `relaxed` section | #270 |

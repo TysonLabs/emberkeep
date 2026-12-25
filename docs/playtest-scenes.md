@@ -33,11 +33,11 @@ A line over the fighting bar says what to do. A wrong flag stops the game before
 
 | Field | What |
 |---|---|
-| `$schema_version`, `id`, `name`, `do`, `level` | Version 1; the file's name; the name for people and for what a playtest records; the line on the screen; the keeper's level |
+| `$schema_version`, `id`, `name`, `do`, `level` | Version 2; the file's name; the name for people and for what a playtest records; the line on the screen; the keeper's level |
 | `ask` | At most two questions for afterwards |
 | `weapons` | The weapon types unlocked, the first one in hand: `id`, and if wanted `level`, `twists`, `mastery`, `bar` |
-| `gear` | Pieces worn, or carried with `pack`: a `keepsake`, or a `slot`, `quality`, `line`, `weapon` and `gild`. Their rolls are the middle ones |
-| `essence`, `fragments`, `embers`, `materials` | What the keeper carries |
+| `gear` | Pieces worn, or carried with `pack`: see [Gear in a scene](#gear-in-a-scene) |
+| `essence`, `fragments`, `embers`, `materials` | What the keeper carries. A material is one of `gear.json`, or a tier's: `meadow_copper_ore`, `crag_crystal_shard`, `bog_hide_moss_iron`, `amber_sap`, `ashen_obsidian_ingot`, `heartfire_dragon_scale` |
 | `place` | `zone` and `site` (a role of `encounters.json`) with `nth`; or `dungeon`, with `last_room`; or `spot`: `own_hearth`, `central_hearth`, `training_grounds` |
 | `hour` | The hour of the day |
 | `party` | Creatures at the encounter sites have the health for this many keepers. Dungeons keep to those who are there |
@@ -47,6 +47,35 @@ A line over the fighting bar says what to do. A wrong flag stops the game before
 | `home_stage` | The stage of the Home Keep, 0 to 4 |
 
 A quest's own conditions still count: a `done` quest that makes the story skip the `step` starts the next one.
+
+### Gear in a scene
+
+A piece is one of four kinds, in the ids of `data/gear/catalogue.json` (#604):
+
+```
+"gear": [
+  {"slot": "chest", "tier": "crag_crystal", "rarity": "rare", "perk": "second_wind"},
+  {"slot": "main_hand", "tier": "meadow_copper", "rarity": "common", "weapon": "sword_shield"},
+  {"unique": "bog_walker_boots"},
+  {"slot": "helm", "rarity": "epic", "line": "melee", "gild": 3, "pack": true},
+  {"keepsake": "night_light"}
+]
+```
+
+- **A tier's piece** has a `slot`, a `tier` and a `rarity`, from `common` to `epic`. `main_hand` has a `weapon` too. A `perk` is
+  for a rare or epic piece, one that its slot may have; it may be left out.
+- **A unique** has its id alone, and is the only legendary piece.
+- **A Spring piece** has no `tier`. It has a `line`, or a `weapon` in `main_hand`, and is `common`, `uncommon` or `epic`. Only an epic
+  one has a `gild`, to 5. There is none for `cape`, `ring` and `off_hand`. The line `cloth` is for common armour only. Its rolls are the middle ones.
+- **A keepsake** has its id alone, and is in a scene once.
+- One piece is worn in a slot, and the worn weapon is of the type in hand. An `off_hand` piece is worn only with a weapon for one hand:
+  beside a bow or another weapon for both, it wants `pack`.
+
+The slots are `helm`, `chest`, `legs`, `boots`, `gloves`, `cape`, `amulet`, `ring`, `main_hand` and `off_hand`. A scene of version 1, from
+2.8.0's playtest tools, is refused, and the error says what to write instead.
+
+**The scene for loot and gear** is `loot_and_gear`: a keeper in tiered gear with a perk and a unique, before a goblin pack whose
+leaders drop. The pack holds pieces to wear and to salvage, and materials to make more.
 
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 
@@ -58,4 +87,4 @@ Then it makes the keeper anew, and every encounter site as in a new world.
 A keeper starts on open ground just outside the clear reach of the site, facing it.
 So its creatures come out at once, and none is on top of the tester.
 
-What was built or dug in the world stays when a scene starts again, also on the house or chair that a quest scene puts up. A friend in the same scene is not supported.
+Loot that lies on the ground goes when a scene starts, so the last scene's never comes into the new kit. What was built or dug in the world stays when a scene starts again, also on the house or chair that a quest scene puts up. A friend in the same scene is not supported.

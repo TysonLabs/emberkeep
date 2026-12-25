@@ -664,11 +664,16 @@ type scene struct {
 	keepChests []keepChestShown
 	keepChestT float64
 	loot       []lootShown // the loot on the ground (loot_drops.go, #604)
+	lootArt    lootArt     // the pictures of the keeper's loot (lootpane_draw.go, #604)
 	quest      questScene  // what the quests draw (#464)
 	charms     charmsShown // the keepsakes' looks (charms.go, #466)
 	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
 	echoes     []echoLook  // the Echoes' (echoes.go, #486)
 	ground     *impact.Shape
+	// The gear on armour stands (stands.go, #604).
+	stands       []standDrawn
+	standMade    standMade
+	standPicture standPicture
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
 	frames impact.Frames
@@ -910,6 +915,9 @@ func (s *scene) unload() {
 	s.whole.unload()
 	s.mapLayer.unload()
 	s.hints.unload()
+	s.lootArt.unload()
+	s.standMade.unload()
+	s.standPicture.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -1371,6 +1379,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		for _, o := range s.others {
 			o.Draw()
 		}
+	})
+	parts.run("stands", func() { // #604
+		s.drawStands(eye, ahead, aspect)
 	})
 	s.drawCharms(s.charms) // #466
 	s.drawEchoes(s.echoes) // #486

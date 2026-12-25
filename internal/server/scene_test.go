@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"errors"
 	"math"
+	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -263,5 +266,80 @@ func TestSceneOfAQuestStartsBeforeItsThing(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// A scene that starts again leaves nothing of the last one on the ground: it
+// would come to the new kit (#604).
+func TestSceneLeavesNoLootLying(t *testing.T) {
+	t.Parallel()
+	s, p := sceneServer(t)
+	scene := sceneTroll(t)
+	grounds := scene.Clone()
+	grounds.Place = &playtest.Place{Spot: playtest.TrainingGrounds}
+	for _, to := range []playtest.Scene{scene, grounds} {
+		if err := s.ApplyScene(p.number, scene); err != nil {
+			t.Fatal(err)
+		}
+		had := len(p.kit.Pieces)
+		s.layLoot(p, p.pos, somePieces(t, 2), anywhere)
+		if len(p.drops) != 2 {
+			t.Fatal("nothing lies")
+		}
+		ids := []int{p.drops[0].id, p.drops[1].id}
+		s.Events(p.number)
+		if err := s.ApplyScene(p.number, to); err != nil {
+			t.Fatal(err)
+		}
+		pass(s, lootLies+1)
+		if len(p.drops) != 0 || len(p.kit.Pieces) != had {
+			t.Errorf("%d pieces lie, and the kit has %d, want %d", len(p.drops), len(p.kit.Pieces), had)
+		}
+		var gone []int
+		for _, n := range eventsOf[proto.LootNote](s.Events(p.number)) {
+			if gone = append(gone, n.ID); n.Note != proto.LootNone {
+				t.Errorf("the keeper is told note %d", n.Note)
+			}
+		}
+		if !slices.Equal(gone, ids) {
+			t.Errorf("the game hears that %v are gone, want %v", gone, ids)
+		}
+	}
+}
+
+// The scene for #604 has what its line speaks of: tiered gear with a perk and
+// a unique, a hand for each kind, leaders that drop, and what to make and
+// salvage.
+func TestTheSceneOfLootAndGear(t *testing.T) {
+	t.Parallel()
+	scene, err := playtest.Find("loot_and_gear")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, p := sceneServer(t)
+	if err := s.ApplyScene(p.number, *scene); err != nil {
+		t.Fatal(err)
+	}
+	if !p.wears("second_wind") || !p.wears("muck_walker") || p.kit.Materials["crag_crystal_shard"] != 30 || len(p.kit.Pack()) < 6 {
+		t.Errorf("the kit is %+v", p.kit)
+	}
+	if off, ok := p.kit.WornIn(loot.OffHand); !ok || off.Tier != loot.CragCrystal {
+		t.Errorf("in the off hand %+v", off)
+	}
+	leaders := 0
+	_, out := sceneOut(t, s, *scene)
+	for _, c := range out {
+		if c.loot == gear.FromEnemy {
+			leaders++
+		}
+	}
+	if leaders == 0 {
+		t.Error("no leader of the pack is out")
+	}
+	for range 40 { // each rolls by chance
+		s.zoneDrops(p, out[0], loot.CragCrystal)
+	}
+	if p.kit.Materials["crag_crystal_shard"] <= 30 || len(p.drops) == 0 {
+		t.Errorf("the leaders drop nothing: %d lie", len(p.drops))
 	}
 }

@@ -78,7 +78,7 @@ Each line has `event`, the time `at`, and `t`, the server's clock in seconds sin
 | `scene` | A [playtest scene](playtest-scenes.md) started, or started again: its name, level, weapon and questions. What follows was played in it |
 | `fall` | A keeper's health was gone: what did it, its level, where |
 | `xp` | XP, what it was for, and whether it brought a level |
-| `loot` | What a keeper got |
+| `loot` | What a keeper got: each piece by its name with its rarity, and the counts of the rest. A piece on the ground is told when it is theirs, picked up or left lying |
 | `quest` | A step: where they were when they came (`on`), a quest taken, a step begun, a hint (`nudge`, `show`), a quest done |
 
 **What is one fight:** a keeper and a creature that hit or dodge one another are in a fight

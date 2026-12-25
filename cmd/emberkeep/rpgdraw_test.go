@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -31,9 +32,10 @@ func TestTheMenusRowsFit(t *testing.T) {
 				}
 			}
 		}
-		// Active Twists, under the stats and the weapon.
-		above := (rpgSecHead + statH + rpgSecPad) + rpgGap + (rpgSecHead + equippedH + rpgSecPad) + rpgGap
-		in := sectionRoom(room.W*0.5-rpgGap/2, room.H-float32(above))
+		// The page Stats, and Active Twists under the weapon.
+		l := layKeeperStats(room)
+		check("part of Stats", room, []ui.Rect{l.level, l.stats, l.pity, l.weapon, l.twists}, pityHintH)
+		in := sectionRoom(l.twists.W, l.twists.H)
 		for n := 1; n <= progress.TwistMastery+1; n++ {
 			rows, _ := activeRows(in, n)
 			check("Twist picked", in, rows, float32(ui.Small)+4)
@@ -50,6 +52,12 @@ func TestTheMenusRowsFit(t *testing.T) {
 			rows = append(rows, materialRow(in, i, n, 0))
 		}
 		check("material", in, rows, 32)
+		// And with some of every zone's.
+		rows, n = nil, n+len(loot.Built().TierList)
+		for i := range n {
+			rows = append(rows, materialRow(in, i, n, 0))
+		}
+		check("material of many", in, rows, float32(ui.Body)+4)
 		// TWISTS, under the abilities.
 		in = sectionRoom(room.W-min(280, room.W*0.27)-rpgGap, room.H-(rpgSecHead+abilitiesTall+rpgSecPad)-rpgGap)
 		rows = nil
@@ -57,16 +65,12 @@ func TestTheMenusRowsFit(t *testing.T) {
 			rows = append(rows, twistPlace(in, i, progress.TwistMastery+1))
 		}
 		check("Twist's row", in, rows, 32)
-		// Two rows of found gear, over the pager, at their full height.
-		if in = sectionRoom(room.W, room.H); 2*foundCardH+foundGap+28 > in.H {
-			t.Errorf("%v: two rows of found gear need %d, there is %v", size, 2*foundCardH+foundGap+28, in.H)
+		// The page Pack: rows as wide as those beside the paper doll, whose
+		// names have room beside Wear.
+		pack, stuff := layKeeperPack(room)
+		check("part of Pack", room, []ui.Rect{pack, stuff}, 300)
+		if row := lootRowAt(sectionRoom(pack.W, pack.H), 2, 0); row.W < 220 {
+			t.Errorf("%v: a piece in the pack is %.0f wide", size, row.W)
 		}
-	}
-}
-
-// A common piece has the panels' own line; a better one has its colour.
-func TestABetterPieceStandsOut(t *testing.T) {
-	if qualityEdge(gear.Common) != ui.Border || qualityEdge(gear.Uncommon) != ui.Uncommon || qualityEdge(gear.EmberForged) != ui.Gold {
-		t.Error("the lines round the qualities are not told apart")
 	}
 }

@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -50,8 +51,8 @@ func xbowBossFrom(t *testing.T, turn float64, f progress.Type, l loadout, limit 
 	// it would go without its mastery, and the Bow has its own on its first.
 	p.char.Loadout[f] = [progress.BarSlots]uint8{1, 4, 6, 8}
 	if l.damage > 0 {
-		p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: 9000, Slot: gear.Weapon, Quality: gear.Uncommon, Line: gear.LineOf(f), Damage: l.damage})
-		p.kit.Worn[gear.Weapon] = 9000
+		p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: 9000, Slot: loot.MainHand, Rarity: loot.Uncommon, Line: gear.LineOf(f), Numbers: loot.Numbers{Attack: l.damage}})
+		p.kit.Worn[loot.MainHand] = 9000
 	}
 	s.levelHealth(p)
 	k := &simKeeper{who: who[0], p: p, f: f, angle: -math.Pi/2 + turn, from: -1}

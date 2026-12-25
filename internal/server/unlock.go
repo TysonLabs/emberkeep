@@ -1,14 +1,18 @@
 package server
 
 import (
+	"slices"
+
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // Weapon types are unlocked by quests (#466). The server refuses a type the
-// keeper has not unlocked: holding it, wearing one and making one. A keeper
+// keeper has not unlocked: holding it and making one, but for a piece of it
+// that they own (mayWear). A keeper
 // may have bare hands (progress.NoWeapon): they walk, build and quest, but
 // strike nothing, and a dungeon or Sparring sends them to Pip first.
 
@@ -118,7 +122,7 @@ func (s *Server) tryOut(p *player, f progress.Type) bool {
 	switch {
 	case p.in != proto.Grounds || p.lent && !p.trying:
 		return false // a weapon a quest lent stays
-	case p.char.Has(f):
+	case p.mayHold(f):
 		if p.trying {
 			s.takeBack(p)
 		}
@@ -161,11 +165,27 @@ func (s *Server) takeUp(p *player, f progress.Type) {
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})
 		s.partyNews = true // the party screen shows each weapon (#326)
 	}
-	if f.Built() {
+	// A loan overlays the worn gear, even if the keeper owns a matching piece.
+	if !p.lent && f.Built() {
 		p.kit = p.kit.HoldType(s.gearTuning(), f)
 	}
 	s.refit(p)
 	p.health = min(p.health, p.most())
+}
+
+// mayWear says whether a keeper may wear a weapon they own of a type. #604's
+// working assumption is that they may, also one no quest has unlocked for
+// them; it gives such a weapon its harm and first skills, but no XP and no
+// levels (progress). To turn that back, return p.char.Has(f).
+func (p *player) mayWear(f progress.Type) bool { return f.Built() }
+
+// mayHold says whether a keeper may take a weapon type in hand: one they have
+// unlocked, or have a piece of that they may wear.
+func (p *player) mayHold(f progress.Type) bool {
+	return p.char.Has(f) || p.mayWear(f) && slices.ContainsFunc(p.kit.Pieces, func(g gear.Piece) bool {
+		w, ok := g.WeaponType()
+		return ok && w == f && !p.kit.OnStand(g.ID)
+	})
 }
 
 // ownHands puts right what a keeper holds as they join: a weapon lent when
@@ -175,29 +195,37 @@ func (p *player) ownHands() {
 	if p.lent {
 		p.lent, p.char.Hand = false, p.lentOver
 	}
-	if p.char.Hand == progress.NoWeapon || p.char.Has(p.char.Hand) {
+	if p.char.Hand == progress.NoWeapon || p.mayHold(p.char.Hand) {
 		return
 	}
 	p.char.Hand = progress.NoWeapon
-	if g, ok := p.kit.WornIn(gear.Weapon); ok {
-		if f, _ := g.WeaponType(); p.char.Has(f) {
+	if g, ok := p.kit.WornIn(loot.MainHand); ok {
+		if f, _ := g.WeaponType(); p.mayHold(f) {
 			p.char.Hand = f
 		}
 	}
 }
 
 // locked says whether a gear request is for a weapon the keeper may not
-// hold: one of a type they have not unlocked, or any while one is lent.
+// have: making one of a type they have not unlocked, wearing one they may not
+// (mayWear), or while one is lent wearing or taking off any, or a piece for
+// the off-hand.
 func (p *player) locked(r proto.Request) bool {
 	var f progress.Type
 	var weapon bool
 	switch r := r.(type) {
 	case proto.Equip:
 		g, _ := p.kit.Piece(r.Piece)
-		if f, weapon = g.WeaponType(); weapon && p.lent {
-			return true
-		}
+		f, weapon = g.WeaponType()
+		return p.lent && (weapon || g.Slot == loot.OffHand) || weapon && !p.mayWear(f)
+	case proto.TakeOff:
+		g, _ := p.kit.Piece(r.Piece)
+		return p.lent && (g.Slot == loot.MainHand || g.Slot == loot.OffHand)
 	case proto.Craft:
+		if r.Tier != loot.NoTier {
+			f, weapon = r.Weapon, r.Slot == loot.MainHand
+			break
+		}
 		f, weapon = gear.MadeAs(r.Slot, r.Line, r.Weapon)
 	case proto.Forge:
 		f, weapon = gear.MadeAs(r.Slot, r.Line, r.Weapon)

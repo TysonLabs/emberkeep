@@ -21,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/playtest/preset"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -128,7 +129,11 @@ func (m *maker) dressed(s playtest.Scene, level int, w progress.Type) playtest.S
 // Dress gives the scene with a preset's keeper in it: their levels, weapons,
 // picks, gear and what they carry. The place, the quest and the rest stay.
 func Dress(s playtest.Scene, name string, level, weaponLevel int, w progress.Type) (playtest.Scene, error) {
-	k, err := preset.Named(name, level, weaponLevel, w)
+	zone := ""
+	if s.Place != nil {
+		zone = s.Place.Zone
+	}
+	k, err := preset.Named(name, level, weaponLevel, w, zone)
 	if err != nil {
 		return s, err
 	}
@@ -151,18 +156,12 @@ func Dress(s playtest.Scene, name string, level, weaponLevel int, w progress.Typ
 			weapon(t)
 		}
 	}
-	for sl := range gear.Slots {
+	for sl := range loot.Slots {
 		p, ok := k.Kit.WornIn(sl)
-		switch {
-		case !ok || p.Line == gear.Cloth && p.Keepsake == "":
-		case p.Keepsake != "":
-			o.Gear = append(o.Gear, playtest.Piece{Keepsake: p.Keepsake})
-		case sl == gear.Weapon:
-			if p.Quality != gear.Common { // the plain one comes with the type
-				o.Gear = append(o.Gear, playtest.Piece{Slot: sl.ID(), Quality: p.Quality.ID(), Weapon: w.ID(), Gild: p.Gild})
-			}
-		default:
-			o.Gear = append(o.Gear, playtest.Piece{Slot: sl.ID(), Quality: p.Quality.ID(), Line: p.Line.ID(), Gild: p.Gild})
+		starting := p.Tier == loot.NoTier && p.Keepsake == "" && // the cloth, and the plain weapon that comes with a type
+			(sl == loot.MainHand && p.Rarity == loot.Common || sl != loot.MainHand && p.Line == gear.Cloth)
+		if ok && !starting {
+			o.Gear = append(o.Gear, playtest.Of(p))
 		}
 	}
 	o.Essence, o.Fragments, o.Embers, o.Materials = k.Kit.Essence, k.Kit.Fragments, k.Kit.Embers, nil
@@ -414,5 +413,10 @@ func limitQuestWeapons(s *playtest.Scene) {
 		gave[q.Rewards.Weapon] = true
 	}
 	s.Weapons = slices.DeleteFunc(s.Weapons, func(w playtest.Weapon) bool { return !gave[w.ID] })
-	s.Gear = slices.DeleteFunc(s.Gear, func(p playtest.Piece) bool { return p.Weapon != "" && !gave[p.Weapon] })
+	s.Gear = slices.DeleteFunc(s.Gear, func(p playtest.Piece) bool {
+		g, _ := p.Made()
+		w, ok := g.WeaponType()
+		return ok && !gave[w.ID()]
+	})
+	s.FitHands()
 }

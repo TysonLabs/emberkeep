@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -16,6 +17,8 @@ import (
 // beside it as JSON by the build that saved it (savefixture_gen_test.go),
 // so TestEverySavedFormLoads can check that a newer build loads all of it.
 type fixtureManifest struct {
+	world string // its name in testdata/saves
+
 	Form    uint64          `json:"form"`
 	Commit  string          `json:"commit"` // the commit whose server wrote the world
 	Seed    uint32          `json:"seed"`
@@ -64,8 +67,16 @@ type fixturePlayer struct {
 	// (only in worlds written since form 19 was made).
 	Hand    string          `json:"hand,omitempty"`
 	Weapons []fixtureWeapon `json:"weapons,omitempty"`
-	Kit     []fixturePiece  `json:"kit,omitempty"`
-	Worn    []uint32        `json:"worn,omitempty"`
+	// Kit is the gear of a world from before gear record form 4 (#604), and
+	// Gear of a later one; sinceBuilt makes the first into the second.
+	Kit  []fixturePiece `json:"kit,omitempty"`
+	Gear []gear.Piece   `json:"gear,omitempty"`
+	Worn []uint32       `json:"worn,omitempty"`
+	// Form 24 on (#604): the materials, the armour stands with gear on, and the
+	// end-boss defeats without an Epic piece.
+	Materials map[string]int `json:"materials,omitempty"`
+	Stands    []gear.Stand   `json:"stands,omitempty"`
+	Dry       int            `json:"dry,omitempty"`
 	// Form 19 on: the weapons' types and the keepsakes of Kit's pieces by
 	// their ids, the journal, what they know of the Codex, and the made
 	// looks as their record.
@@ -89,8 +100,8 @@ type fixtureWeapon struct {
 	Twists []uint8 `json:"twists,omitempty"`
 }
 
-// fixturePiece is a piece of gear: its id, then its slot, quality, line,
-// damage, armour, health, essence and gild.
+// fixturePiece is a piece of gear as it was before #604: its id, then its
+// slot, quality, line, damage, armour, health, essence and gild.
 type fixturePiece [9]int
 
 // carried fills what a player has of each weapon type and their gear.
@@ -103,10 +114,13 @@ func (fp *fixturePlayer) carried(p *player) {
 		}
 		fp.Weapons = append(fp.Weapons, x)
 	}
-	for _, g := range p.kit.Pieces {
-		fp.Kit = append(fp.Kit, fixturePiece{int(g.ID), int(g.Slot), int(g.Quality), int(g.Line), g.Damage, g.Armour, g.Health, g.Essence, g.Gild})
-	}
+	fp.Gear = slices.Clone(p.kit.Pieces)
 	fp.Worn = slices.Clone(p.kit.Worn[:])
+}
+
+// form24 fills what form 24 added.
+func (fp *fixturePlayer) form24(p *player) {
+	fp.Materials, fp.Stands, fp.Dry = p.kit.Materials, p.kit.Stands, p.kit.EndBossDry
 }
 
 // kept fills what form 19 added.

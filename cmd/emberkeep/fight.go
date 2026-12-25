@@ -714,7 +714,7 @@ func (g *game) hurts(e proto.Hurt) {
 		g.meet(codex.HitEnemy, "dummy")
 		g.stats.hits++
 	}
-	if e.By == me {
+	if e.By == me && !ofPerk(e.Cause) {
 		k := impact.Light
 		if g.blow > 0 {
 			k = impact.Heavy

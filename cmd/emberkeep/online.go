@@ -20,8 +20,10 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -188,6 +190,8 @@ type other struct {
 	fighting bool            // their weapon is out
 	weapon   progress.Type   // the family of what they hold (#321)
 	twists   progress.Twists // on their weapon, from Outfit (#477)
+	// gear is what they are seen in, from Outfit (#604).
+	gear [loot.Slots]gear.Shown
 
 	name   string
 	pos    [3]float64 // where the server last said their feet are
@@ -340,6 +344,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnGear(e)
 		case proto.Found:
 			g.learnFound(e)
+		case proto.LootDropped:
+			g.learnLoot(e) // #604
+		case proto.LootNote:
+			g.lootNote(e)
 		case proto.Secrets:
 			g.learnSecrets(e) // #444
 		case proto.SecretNote:
@@ -429,8 +437,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			}
 		case proto.Outfit:
 			if o := g.others[e.Who]; o != nil {
-				o.twists = e.Twists
+				o.twists, o.gear = e.Twists, e.Gear
 			}
+		case proto.Stand:
+			g.learnStand(e) // #604
 		case proto.Gone:
 			delete(g.others, e.Who)
 			delete(g.parts.keepers, e.Who)
@@ -612,12 +622,13 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		o.turned = pose.Turn(o.turned, o.yaw, turnRate, dt)
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
-		m := &models[0]
+		m := dressed(&models[0], gearLook(o.gear, o.weapon))
 		main, off := held(m, o.fighting && !g.echoing(who), o.weapon)
 		var made weaponMade
 		if c, own := carried(o.weapon, 1, &o.anim); own && (main != nil || off != nil) {
 			made, main, off = c, c.main, c.off // #469
 		}
+		main, off = inHands(m, main, off)
 		cape, lift := g.capeOf(who, math.Hypot(vx, vz)) // quest_cape.go
 		body := func() *figure.Figure {
 			return &figure.Figure{

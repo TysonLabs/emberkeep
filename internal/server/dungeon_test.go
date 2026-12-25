@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -46,7 +47,7 @@ func intoRoom(s *Server, r *run, who, k int) {
 }
 
 // clearRun beats every room of a run, walking into each, and lets the
-// "Dungeon clear!" moment pass.
+// "Dungeon clear!" moment pass, and the wait for loot left on the ground.
 func clearRun(t *testing.T, s *Server, r *run, who int) {
 	t.Helper()
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -65,6 +66,9 @@ func clearRun(t *testing.T, s *Server, r *run, who int) {
 		t.Fatalf("every room beaten, the run is in phase %d", r.phase)
 	}
 	pass(s, dungeonWon+0.05)
+	if r.phase == proto.DungeonWon && len(p.drops) > 0 {
+		pass(s, lootWait) // #604
+	}
 }
 
 func dungeonStates(events []proto.Event) (out []proto.DungeonState) {
@@ -227,11 +231,11 @@ func TestGearIsRefusedInsideADungeon(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	rich(s, ann.who)
-	id := give(s, ann.who, gear.Piece{Slot: gear.Head, Quality: gear.Common, Line: gear.Melee, Armour: 2})
+	id := give(s, ann.who, gear.Piece{Slot: loot.Helm, Rarity: loot.Common, Line: gear.Melee, Numbers: loot.Numbers{Defense: 2}})
 	goDungeon(t, s, ann.who, "root_cellar")
 	s.Events(ann.who)
 	kit := s.at(ann.who).kit
-	for _, req := range []proto.Request{proto.Equip{Piece: id}, proto.Craft{Slot: gear.Legs, Line: gear.Melee}, proto.BreakDown{Piece: id}} {
+	for _, req := range []proto.Request{proto.Equip{Piece: id}, proto.Craft{Slot: loot.Legs, Line: gear.Melee}, proto.BreakDown{Piece: id}} {
 		s.Handle(ann.who, req)
 		if g := lastGear(t, s, ann.who); g.Refused != proto.NotDungeon {
 			t.Errorf("%T was answered %d, want NotDungeon", req, g.Refused)

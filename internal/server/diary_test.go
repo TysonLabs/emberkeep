@@ -14,6 +14,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/journal"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -396,5 +397,32 @@ func TestTheJournalKeepsHowFarAFightCame(t *testing.T) {
 	lines(journal.EventFight, &fs)
 	if len(fs) != 1 || fs[0].Foes[0].Left != after || after == foe.most {
 		t.Errorf("the fights are %+v, want %d health left", fs, after)
+	}
+}
+
+// What lay on the ground is in the journal when it is a keeper's: picked up,
+// left lying, and a tier's material (#604).
+func TestTheJournalTellsOfLootFromTheGround(t *testing.T) {
+	t.Parallel()
+	s, ann, _, pk, lines := diaryServer(t)
+	drops := lay(t, s, ann, 2).Drops
+	pass(s, 1)
+	s.Handle(ann.who, proto.TakeLoot{ID: drops[0].ID})
+	s.sweepLoot(s.at(ann.who))
+	s.rollDrops(s.at(ann.who), first(pk), loot.FromBoss, loot.BogHide, 0, func(_, _, _ int) bool { return false })
+	var got []journal.Loot
+	lines(journal.EventLoot, &got)
+	if len(got) < 3 {
+		t.Fatalf("%d lines of loot: %+v", len(got), got)
+	}
+	for _, l := range got[:2] {
+		if want := []string{"Rare Bog-Hide Hood"}; l.Keeper != "Ann" || !slices.Equal(l.Items, want) {
+			t.Errorf("%+v, want %v", l, want)
+		}
+	}
+	if !slices.ContainsFunc(got, func(l journal.Loot) bool {
+		return slices.ContainsFunc(l.Items, func(i string) bool { return strings.HasSuffix(i, " bog_hide_moss_iron") })
+	}) {
+		t.Errorf("no material in %+v", got)
 	}
 }

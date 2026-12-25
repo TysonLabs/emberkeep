@@ -8,6 +8,7 @@ make playtest SCENE="troll level=4"       # the Crystal Troll, two levels too so
 make playtest SCENE="troll level=4 weapon=bow gear=best"
 make playtest SCENE="bow dummy"           # a weapon at level 5, before the dummy
 make playtest SCENE="quest small fire"    # the start of a quest
+make playtest SCENE="loot"                # tiered gear, a pack leader, things to salvage
 make playtest SCENE="home 3"              # the Home Keep at a stage
 make playtest                             # every scene, and every change
 make playtest SCENE="list bog"            # those with a word in them
@@ -33,7 +34,10 @@ one or two questions. Answer how it **felt**; a fault goes in a report.
   the hardest solo dungeon of their level when a quest wants a higher one, and the drops of each win.
   After a run they wear what is stronger, and craft. The XP is that of `data/progress` and `data/quests`, the
   drops and costs of `data/gear`. It takes about the dungeon runs that a robot took ([Balance](balance.md)).
-- **best**: ember-forged in every slot, gilded all the way, and every weapon.
+  They have also made the set of each zone whose levels are below theirs, and the weapon and the chest piece of a zone
+  they are past the first level of. That part is a guess.
+- **best**: every weapon, and in every slot the unique or the epic piece, with a perk, of the scene's zone, else of the zone for the level.
+  A weapon for both hands leaves the off hand empty.
 - **bare**: a new keeper's cloth and plain weapon.
 
 All have the first choice of each Twist. Changing the level, weapon or gear dresses the keeper anew, as usual if `gear=` says nothing.

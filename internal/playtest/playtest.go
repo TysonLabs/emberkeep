@@ -24,6 +24,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
@@ -33,8 +34,13 @@ import (
 // Dir is where the scenes are, in the data folder.
 const Dir = "playtest"
 
-// Version is the version of a scene's file this code reads.
-const Version = 1
+// Version is the version of a scene's file this code reads. Version 1 had the
+// gear of before #604, and is refused (older).
+const Version = 2
+
+// older is what somebody with a file of version 1 is told.
+const older = `a scene of version 1 has gear as it was before the ten slots: write "$schema_version": 2, and in each piece ` +
+	`"rarity" for "quality", "epic" for "ember_forged", and the slot helm, gloves, amulet or main_hand for head, arms, charm or weapon`
 
 // Scene is everything about a tester as they start. What is left out is as for
 // a new keeper, unless its field says otherwise.
@@ -57,7 +63,7 @@ type Scene struct {
 	Essence   int            `json:"essence,omitempty"`
 	Fragments int            `json:"fragments,omitempty"`
 	Embers    int            `json:"embers,omitempty"`
-	Materials map[string]int `json:"materials,omitempty"` // by the ids of gear.json
+	Materials map[string]int `json:"materials,omitempty"` // by their ids: a tier's, or gear.json's
 
 	// Place is where they start. Left out, it is where the quest's step
 	// starts, and with no quest beside their own hearth.
@@ -100,17 +106,24 @@ type Weapon struct {
 	Bar []int `json:"bar,omitempty"`
 }
 
-// Piece is a piece of gear. Its numbers are in the middle of what may be
-// rolled, so that two tries of a scene are the same.
+// Piece is a piece of gear, named by the ids of gear/catalogue.json. It is one
+// of four: a Keepsake, a Unique, a piece of a Tier, or without a tier a Spring
+// piece, as the dungeons and the Keep give. Two tries of a scene are the same:
+// a Spring piece's numbers are in the middle of what may be rolled.
 type Piece struct {
-	// Keepsake is a keepsake's id, and then of the rest only Pack is given.
+	// Keepsake or Unique is an id, and then of the rest only Pack is given.
 	Keepsake string `json:"keepsake,omitempty"`
-	Slot     string `json:"slot,omitempty"`    // as in gear.json, as are the next two
-	Quality  string `json:"quality,omitempty"` // its rarity
-	Line     string `json:"line,omitempty"`    // left out for a weapon
-	Weapon   string `json:"weapon,omitempty"`  // a weapon's type
-	Gild     int    `json:"gild,omitempty"`    // its level: 0 to gear.MaxGild, ember-forged only
-	Pack     bool   `json:"pack,omitempty"`    // in the pack, and not worn
+	Unique   string `json:"unique,omitempty"`
+
+	Slot   string `json:"slot,omitempty"`
+	Tier   string `json:"tier,omitempty"`
+	Rarity string `json:"rarity,omitempty"`
+	Weapon string `json:"weapon,omitempty"` // a main_hand piece's weapon type
+	Perk   string `json:"perk,omitempty"`   // of a tier's Rare or Epic piece
+	Line   string `json:"line,omitempty"`   // a Spring piece's, left out for a weapon
+	Gild   int    `json:"gild,omitempty"`   // its level: 0 to gear.MaxGild, an Epic Spring piece only
+
+	Pack bool `json:"pack,omitempty"` // in the pack, and not worn
 }
 
 // Place is where the tester starts: one of Zone with Site, Dungeon or Spot.
@@ -149,7 +162,10 @@ var Roles = []string{encounter.Pocket, encounter.Roam, encounter.Arena, encounte
 // messages. Every mistake is named.
 func Read(name string, b []byte) (*Scene, error) {
 	s := new(Scene)
-	_, err := strictjson.Version(b, Version)
+	v, err := strictjson.Version(b, 1, Version)
+	if err == nil && v == 1 {
+		err = errors.New(older)
+	}
 	if err == nil {
 		err = strictjson.Decode(b, s)
 	}
@@ -264,8 +280,7 @@ func (s *Scene) AtLevel(level int) Scene {
 }
 
 // WithWeapon gives the scene with a weapon type in hand, one that it has or a
-// plain one of the keeper's level. What was worn as a weapon goes in the pack,
-// unless it is of the type.
+// plain one of the keeper's level. What does not go with it is in the pack.
 func (s *Scene) WithWeapon(id string) Scene {
 	o := s.Clone()
 	w := Weapon{ID: id}
@@ -274,12 +289,33 @@ func (s *Scene) WithWeapon(id string) Scene {
 		o.Weapons = slices.Delete(o.Weapons, i, i+1)
 	}
 	o.Weapons = append([]Weapon{w}, o.Weapons...)
-	for i := range o.Gear {
-		if g := &o.Gear[i]; g.Slot == gear.Weapon.ID() && g.Weapon != id {
-			g.Pack = true
-		}
-	}
+	o.FitHands()
 	return o
+}
+
+// FitHands puts in the pack what is worn and does not go with the weapon in
+// hand, the first of the weapons: a weapon of another type, and an off-hand
+// piece beside a weapon for both hands or with none.
+func (s *Scene) FitHands() {
+	for i := range s.Gear {
+		p := &s.Gear[i]
+		g, err := p.Made()
+		if err != nil {
+			continue // Check says it
+		}
+		w, _ := g.WeaponType()
+		p.Pack = p.Pack || g.Slot == loot.MainHand && (len(s.Weapons) == 0 || s.Weapons[0].ID != w.ID()) ||
+			g.Slot == loot.OffHand && !s.OffHandFree()
+	}
+}
+
+// OffHandFree says whether the weapon in hand leaves the off hand free.
+func (s *Scene) OffHandFree() bool {
+	if len(s.Weapons) == 0 {
+		return false
+	}
+	w, ok := progress.TypeByID(s.Weapons[0].ID)
+	return ok && w.Built() && !loot.Built().Weapons[w].TwoHanded
 }
 
 // StepNumber gives the number of the scene's step in its quest, from 1.
@@ -426,42 +462,43 @@ func (w Weapon) Slots() (bar [progress.BarSlots]uint8, ok bool) {
 }
 
 func (s *Scene) checkGear(bad func(string, ...any)) {
-	t, worn := gear.Built(), map[gear.Slot]bool{}
-	wear := func(sl gear.Slot, pack bool) {
-		if !pack && worn[sl] {
-			bad("gear: two pieces are worn as %s", sl.ID())
-		}
-		worn[sl] = worn[sl] || !pack
-	}
+	worn := map[loot.Slot]bool{}
+	kept := map[string]bool{}
 	for _, p := range s.Gear {
-		if p.Keepsake != "" {
-			k, ok := gear.KeepsakeOf(p.Keepsake)
-			if !ok || p != (Piece{Keepsake: p.Keepsake, Pack: p.Pack}) {
-				bad("gear: keepsake %q: want a keepsake's id, and nothing else but pack", p.Keepsake)
-				continue
-			}
-			wear(k.Slot, p.Pack)
-			continue
-		}
-		slot, _, _, _, err := p.Kind()
+		g, err := p.Made()
 		if err != nil {
 			bad("gear: %w", err)
 			continue
 		}
-		wear(slot, p.Pack)
-		if slot == gear.Weapon && !slices.ContainsFunc(s.Weapons, func(w Weapon) bool { return w.ID == p.Weapon }) {
-			bad("gear: a %s, and the weapons have none", p.Weapon)
+		if p.Keepsake != "" {
+			if kept[p.Keepsake] {
+				bad("gear: keepsake %q appears twice: a keeper can have only one", p.Keepsake)
+			}
+			kept[p.Keepsake] = true
 		}
-		if slot == gear.Weapon && !p.Pack && len(s.Weapons) > 0 && s.Weapons[0].ID != p.Weapon {
-			bad("gear: a %s is worn, and the first of the weapons is %s", p.Weapon, s.Weapons[0].ID)
+		if !p.Pack && worn[g.Slot] {
+			bad("gear: two pieces are worn as %s", g.Slot.ID())
+		}
+		worn[g.Slot] = worn[g.Slot] || !p.Pack
+		if g.Slot == loot.OffHand && !p.Pack && !s.OffHandFree() {
+			bad("gear: an off_hand piece is worn, and the first of the weapons is for both hands, or there is none: want it in the pack")
+		}
+		w, ok := g.WeaponType()
+		if !ok {
+			continue
+		}
+		if !slices.ContainsFunc(s.Weapons, func(o Weapon) bool { return o.ID == w.ID() }) {
+			bad("gear: a %s, and the weapons have none", w.ID())
+		} else if !p.Pack && s.Weapons[0].ID != w.ID() {
+			bad("gear: a %s is worn, and the first of the weapons is %s", w.ID(), s.Weapons[0].ID)
 		}
 	}
 	if s.Essence < 0 || s.Fragments < 0 || s.Embers < 0 || max(s.Essence, s.Fragments, s.Embers) > MostOf {
 		bad("essence %d, fragments %d, embers %d: want 0 to %d", s.Essence, s.Fragments, s.Embers, MostOf)
 	}
 	for id, n := range s.Materials {
-		if !slices.ContainsFunc(t.Materials, func(m gear.Material) bool { return m.ID == id }) || n < 0 || n > MostOf {
-			bad("material %q, %d of it: want an id of gear.json, and 0 to %d", id, n, MostOf)
+		if !slices.Contains(Materials(), id) || n < 0 || n > MostOf {
+			bad("material %q, %d of it: want one of %v, and 0 to %d", id, n, Materials(), MostOf)
 		}
 	}
 }
@@ -469,28 +506,144 @@ func (s *Scene) checkGear(bad func(string, ...any)) {
 // MostOf is the most a scene gives of essence, of embers or of a material.
 const MostOf = 100000
 
-// Kind gives an ordinary piece as gear has it.
-func (p Piece) Kind() (s gear.Slot, q gear.Quality, l gear.Line, w progress.Type, err error) {
-	var ok bool
-	if s, ok = gear.SlotByID(p.Slot); !ok {
-		return s, q, l, w, fmt.Errorf("there is no slot %q", p.Slot)
+// Materials gives the ids of the materials there are: gear.json's, and then
+// each tier's.
+func Materials() (ids []string) {
+	for _, m := range gear.Built().Materials {
+		ids = append(ids, m.ID)
 	}
-	if q, ok = gear.QualityByID(p.Quality); !ok {
-		return s, q, l, w, fmt.Errorf("%s: there is no quality %q", p.Slot, p.Quality)
+	for _, t := range loot.Built().TierList {
+		ids = append(ids, t.Material.ID)
 	}
-	if p.Gild < 0 || p.Gild > gear.MaxGild || p.Gild > 0 && q != gear.EmberForged {
-		return s, q, l, w, fmt.Errorf("%s: gild %d: want 0 to %d, and 0 for one that is not ember-forged", p.Slot, p.Gild, gear.MaxGild)
-	}
-	if s == gear.Weapon {
-		if w, ok = progress.TypeByID(p.Weapon); !ok || !w.Built() || p.Line != "" {
-			return s, q, l, w, fmt.Errorf("a weapon has a weapon type, and no line: not %q and %q", p.Weapon, p.Line)
+	return ids
+}
+
+// Made gives the piece as a keeper owns it, or what is wrong with it. A
+// keepsake has only its slot and its id: Kit.GiveKeepsake makes it.
+func (p Piece) Made() (gear.Piece, error) {
+	none, cat := gear.Piece{}, loot.Built()
+	if p.Keepsake != "" {
+		k, ok := gear.KeepsakeOf(p.Keepsake)
+		if !ok || p != (Piece{Keepsake: p.Keepsake, Pack: p.Pack}) {
+			return none, fmt.Errorf("keepsake %q: want a keepsake's id, and nothing else but pack", p.Keepsake)
 		}
-		return s, q, gear.LineOf(w), w, nil
+		return gear.Piece{Slot: k.Slot, Keepsake: k.ID}, nil
 	}
-	if l, ok = gear.LineByID(p.Line); !ok || p.Weapon != "" {
-		return s, q, l, w, fmt.Errorf("%s: want a line, and no weapon type: not %q and %q", p.Slot, p.Line, p.Weapon)
+	if p.Unique != "" {
+		it, ok := cat.Unique(p.Unique)
+		if !ok || p != (Piece{Unique: p.Unique, Pack: p.Pack}) {
+			return none, fmt.Errorf("unique %q: want one of %v, and nothing else but pack", p.Unique, ids(cat.Uniques[:], func(u loot.Unique) string { return u.ID }))
+		}
+		return gear.PieceOf(it), nil
 	}
-	return s, q, l, w, nil
+	slot, ok := loot.SlotByID(p.Slot)
+	if !ok {
+		return none, fmt.Errorf("there is no slot %q: want one of %v", p.Slot, ids(slots(), loot.Slot.ID))
+	}
+	rarity, ok := loot.RarityByID(p.Rarity)
+	if !ok || rarity == loot.Legendary {
+		return none, fmt.Errorf("%s: rarity %q: want common, uncommon, rare or epic; a legendary piece is a unique, by its id", p.Slot, p.Rarity)
+	}
+	w := progress.NoWeapon
+	if slot == loot.MainHand {
+		if w, ok = progress.TypeByID(p.Weapon); !ok || !w.Built() {
+			return none, fmt.Errorf("main_hand: want a weapon type, not %q", p.Weapon)
+		}
+	} else if p.Weapon != "" {
+		return none, fmt.Errorf("%s: a weapon type %q: only main_hand has one", p.Slot, p.Weapon)
+	}
+	if p.Tier == "" {
+		return p.spring(slot, rarity, w)
+	}
+	tier, ok := loot.TierByID(p.Tier)
+	if !ok || tier == loot.NoTier {
+		return none, fmt.Errorf("%s: there is no tier %q: want one of %v", p.Slot, p.Tier, ids(cat.TierList[:], func(t loot.TierInfo) string { return t.ID }))
+	}
+	if p.Line != "" || p.Gild != 0 {
+		return none, fmt.Errorf("%s: a piece of a tier has no line and no gild: those are a Spring piece's, which has no tier", p.Slot)
+	}
+	it, ok := cat.Piece(slot, tier, rarity, w)
+	if !ok {
+		return none, fmt.Errorf("%s: there is no such piece of %s", p.Slot, p.Tier)
+	}
+	if p.Perk != "" {
+		if k, ok := cat.Perk(p.Perk); !ok || !slices.Contains(k.Slots, p.Slot) || !rarity.HasPerk() {
+			return none, fmt.Errorf("%s: perk %q: want one of %v, on a rare or epic piece", p.Slot, p.Perk, PerksOf(slot))
+		}
+		it.Perk = p.Perk
+	}
+	return gear.PieceOf(it), nil
+}
+
+// spring gives a piece of no tier.
+func (p Piece) spring(slot loot.Slot, r loot.Rarity, w progress.Type) (gear.Piece, error) {
+	none := gear.Piece{}
+	line, ok := gear.LineByID(p.Line)
+	switch {
+	case !gear.Spring(slot):
+		return none, fmt.Errorf("%s: want a tier: there is no Spring %s", p.Slot, p.Slot)
+	case !gear.SpringRarity(r):
+		return none, fmt.Errorf("%s: want a tier: a Spring piece is common, uncommon or epic, not %s", p.Slot, p.Rarity)
+	case p.Perk != "":
+		return none, fmt.Errorf("%s: want a tier: a Spring piece has no perk", p.Slot)
+	case slot == loot.MainHand && p.Line != "":
+		return none, fmt.Errorf("main_hand: a line %q: a weapon's is its type's", p.Line)
+	case slot == loot.MainHand:
+		line = gear.LineOf(w)
+	case !ok:
+		return none, fmt.Errorf("%s: want a tier, or a Spring piece's line, not %q", p.Slot, p.Line)
+	case line == gear.Cloth && (!gear.Armour(slot) || r != loot.Common):
+		return none, fmt.Errorf("%s: cloth is only for common armour", p.Slot)
+	}
+	g := gear.Built().Middle(slot, r, line, w)
+	if g.Gild = p.Gild; p.Gild < 0 || p.Gild > gear.MaxGild || p.Gild > 0 && !gear.Gildable(g) {
+		return none, fmt.Errorf("%s: gild %d: want 0 to %d, and 0 for one that is not epic", p.Slot, p.Gild, gear.MaxGild)
+	}
+	return g, nil
+}
+
+// PerksOf gives the ids of the perks a slot's Rare and Epic pieces may have.
+func PerksOf(s loot.Slot) (of []string) {
+	for _, k := range loot.Built().Perks {
+		if slices.Contains(k.Slots, s.ID()) {
+			of = append(of, k.ID)
+		}
+	}
+	return of
+}
+
+func slots() (all []loot.Slot) {
+	for s := range loot.Slots {
+		all = append(all, s)
+	}
+	return all
+}
+
+func ids[T any](of []T, id func(T) string) (all []string) {
+	for _, x := range of {
+		all = append(all, id(x))
+	}
+	return all
+}
+
+// Of gives a piece of a kit as a scene has it.
+func Of(p gear.Piece) Piece {
+	switch {
+	case p.Keepsake != "":
+		return Piece{Keepsake: p.Keepsake}
+	case p.Unique != "":
+		return Piece{Unique: p.Unique}
+	}
+	o := Piece{Slot: p.Slot.ID(), Rarity: p.Rarity.ID(), Perk: p.Perk, Gild: p.Gild}
+	if w, ok := p.WeaponType(); ok {
+		o.Weapon = w.ID()
+	}
+	if p.Tier != loot.NoTier {
+		o.Tier = p.Tier.ID()
+	} else if p.Slot != loot.MainHand {
+		o.Line = p.Line.ID()
+	}
+	return o
 }
 
 func (s *Scene) checkPlace(bad func(string, ...any)) {

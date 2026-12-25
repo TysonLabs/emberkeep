@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -21,7 +22,7 @@ func bare(t *testing.T) (*Server, *client, *player) {
 
 func weapons(k gear.Kit) (n int) {
 	for _, p := range k.Pieces {
-		if p.Slot == gear.Weapon {
+		if p.Slot == loot.MainHand {
 			n++
 		}
 	}
@@ -39,12 +40,12 @@ func TestANewKeeperStartsBare(t *testing.T) {
 		t.Errorf("a new keeper with Armed has %+v", p.char)
 	}
 	_, _, q := bare(t)
-	if q.char.Hand != progress.NoWeapon || weapons(q.kit) != 0 || q.kit.Worn[gear.Weapon] != 0 || q.kit.Worn[gear.Head] == 0 || q.char.Has(progress.SwordShield) {
+	if q.char.Hand != progress.NoWeapon || weapons(q.kit) != 0 || q.kit.Worn[loot.MainHand] != 0 || q.kit.Worn[loot.Helm] == 0 || q.char.Has(progress.SwordShield) {
 		t.Errorf("a new keeper of the lessons has %+v and %+v", q.char, q.kit)
 	}
 }
 
-// A type that is not unlocked is not held, worn or made.
+// A type that is not unlocked is not made, nor held with no piece of it.
 func TestTheServerRefusesALockedType(t *testing.T) {
 	t.Parallel()
 	s, ann, p := bare(t)
@@ -53,17 +54,15 @@ func TestTheServerRefusesALockedType(t *testing.T) {
 	}
 	p.kit.Essence, p.kit.Fragments = 1000, 100
 	p.kit.Materials = map[string]int{"root_fibre": 100}
-	p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: p.kit.Next, Slot: gear.Weapon, Line: gear.Magic, Type: progress.FireStaff})
-	staff := p.kit.Next
-	p.kit.Next++
+	p.kit.Materials["bog_hide"] = 100
 	s.Events(ann.who)
 	was := p.kit
 	for _, r := range []proto.Request{
 		proto.SetWeapon{Family: progress.FireStaff}, proto.SetWeapon{Family: progress.NoWeapon}, proto.SetWeapon{Family: progress.GreatAxe},
-		proto.Equip{Piece: staff},
-		proto.Craft{Slot: gear.Weapon, Line: gear.Magic, Weapon: progress.FireStaff},
-		proto.Craft{Slot: gear.Weapon, Line: gear.Magic, Weapon: progress.Bow}, // is made as a Fire Staff
-		proto.Forge{Slot: gear.Weapon, Line: gear.Melee},
+		proto.Craft{Slot: loot.MainHand, Line: gear.Magic, Weapon: progress.FireStaff},
+		proto.Craft{Slot: loot.MainHand, Line: gear.Magic, Weapon: progress.Bow}, // is made as a Fire Staff
+		proto.Craft{Slot: loot.MainHand, Tier: loot.BogHide, Rarity: loot.Uncommon, Weapon: progress.FireStaff},
+		proto.Forge{Slot: loot.MainHand, Line: gear.Melee},
 	} {
 		s.Handle(ann.who, r)
 		if p.char.Hand != progress.Bow || !p.kit.Equal(was) {
@@ -75,8 +74,8 @@ func TestTheServerRefusesALockedType(t *testing.T) {
 			t.Errorf("answered %v", e.Refused)
 		}
 	}
-	s.Handle(ann.who, proto.Craft{Slot: gear.Weapon, Line: gear.Ranged, Weapon: progress.Bow})
-	s.Handle(ann.who, proto.Craft{Slot: gear.Head, Line: gear.Magic})
+	s.Handle(ann.who, proto.Craft{Slot: loot.MainHand, Line: gear.Ranged, Weapon: progress.Bow})
+	s.Handle(ann.who, proto.Craft{Slot: loot.Helm, Line: gear.Magic})
 	if len(p.kit.Pieces) != len(was.Pieces)+2 {
 		t.Error("a bow and a hood were not made")
 	}
@@ -190,7 +189,7 @@ func TestIKnowAllThis(t *testing.T) {
 		t.Error("Ann was not told")
 	}
 	s.Handle(ann.who, proto.SetWeapon{Family: progress.SwordShield})
-	if w, _ := p.kit.WornIn(gear.Weapon); p.char.Hand != progress.SwordShield || w.Type != progress.SwordShield || w.ID == 0 {
+	if w, _ := p.kit.WornIn(loot.MainHand); p.char.Hand != progress.SwordShield || w.Type != progress.SwordShield || w.ID == 0 {
 		t.Errorf("holds %v, wears %+v", p.char.Hand, w)
 	}
 	// Not in a dungeon.
@@ -210,7 +209,7 @@ func TestAQuestGivesAWeapon(t *testing.T) {
 	bob := join(t, s, "Bob")
 	s.Events(ann.who)
 	id, ok := s.giveWeapon(p, progress.Bow)
-	if !ok || p.char.Hand != progress.Bow || p.kit.Worn[gear.Weapon] != id {
+	if !ok || p.char.Hand != progress.Bow || p.kit.Worn[loot.MainHand] != id {
 		t.Fatalf("%v: %+v", ok, p.char)
 	}
 	if got := events[proto.Wielded](s, bob.who); len(got) != 1 || got[0].Family != progress.Bow {
@@ -281,7 +280,7 @@ func TestALentWeaponGoesBack(t *testing.T) {
 	// Saved with a lent weapon in hand, the world gives it back on joining.
 	p.char.Hand, p.char.Weapons[progress.Bow].Unlocked, p.lent = progress.Bow, false, false
 	p.ownHands()
-	if w, _ := p.kit.WornIn(gear.Weapon); p.char.Hand != w.Type {
+	if w, _ := p.kit.WornIn(loot.MainHand); p.char.Hand != w.Type {
 		t.Errorf("holds %v and wears %v", p.char.Hand, w.Type)
 	}
 }

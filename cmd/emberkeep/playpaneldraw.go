@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -128,10 +129,16 @@ func (s *scene) pick(r ui.Rect, label string, on, can bool) bool {
 // picks draws choices beside each other in equal boxes, across in a row, and
 // gives the one used, or -1. can nil is all of them.
 func (s *scene) picks(r ui.Rect, across int, labels []string, on func(int) bool, can func(int) bool) int {
+	r.H = panelRow
+	return s.picksLow(r, across, labels, on, can)
+}
+
+// picksLow is picks with boxes as tall as r.
+func (s *scene) picksLow(r ui.Rect, across int, labels []string, on func(int) bool, can func(int) bool) int {
 	used := -1
 	w := (r.W - float32(across-1)*panelGap) / float32(across)
 	for i, l := range labels {
-		b := ui.Rect{X: r.X + float32(i%across)*(w+panelGap), Y: r.Y + float32(i/across)*(panelRow+panelGap), W: w, H: panelRow}
+		b := ui.Rect{X: r.X + float32(i%across)*(w+panelGap), Y: r.Y + float32(i/across)*(r.H+panelGap), W: w, H: r.H}
 		if s.pick(b, l, on(i), can == nil || can(i)) {
 			used = i
 		}
@@ -299,22 +306,21 @@ func (s *scene) drawPanelSkills(p *playPanel, r ui.Rect) {
 }
 
 // drawPanelGear draws the slots at the left, and the piece in one at the
-// right.
+// right: its tier, its rarity, what it is for, and its perk or its gild.
 func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
-	k, t := s.hud, gear.Built()
+	k, cat := s.hud, loot.Built()
 	const wide = 268
-	pitch := min(46, r.H/float32(gear.Slots))
-	for i := range gear.Slots {
-		sl := gear.Slot(i)
-		words, ink := "Starting piece", ui.TextDim
+	pitch := min(46, r.H/float32(loot.Slots))
+	for sl := loot.Slot(0); sl < loot.Slots; sl++ {
+		words, ink := p.startCalled(sl), ui.TextDim
 		if at := p.worn(sl); at >= 0 {
 			q := p.draft.Gear[at]
 			words, ink = pieceCalled(q), ui.Text
-			if quality, ok := gear.QualityByID(q.Quality); ok {
-				ink = qualityInk(quality)
+			if made, err := q.Made(); err == nil && made.Keepsake == "" {
+				ink = qualityInk(made.Rarity)
 			}
 		}
-		b := ui.Rect{X: r.X, Y: r.Y + float32(i)*pitch, W: wide, H: pitch - 6}
+		b := ui.Rect{X: r.X, Y: r.Y + float32(sl)*pitch, W: wide, H: pitch - 4}
 		used, over := k.Pressed(b, true)
 		body, edge, line := ui.PanelRaised, ui.Border, float32(ui.BorderWidth)
 		if p.slot == sl {
@@ -323,98 +329,49 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 			edge = ui.Gold
 		}
 		k.Box(b, body, edge, line)
-		k.Label(b.X+10, b.Y+3, t.SlotList[sl].Name, ui.Small, ui.Strong, ui.TextDim)
-		k.Label(b.X+10, b.Y+17, fitIn(k, words, ui.Body, ui.Strong, wide-20), ui.Body, ui.Strong, ink)
+		k.Label(b.X+10, b.Y+1, cat.SlotList[sl].Name, ui.Small, ui.Strong, ui.TextDim)
+		k.Label(b.X+10, b.Y+b.H-21, fitIn(k, words, ui.Body, ui.Strong, wide-20), ui.Body, ui.Strong, ink)
 		if used {
 			p.slot = sl
 		}
 	}
-	in := s.section(ui.Rect{X: r.X + wide + rpgGap, Y: r.Y, W: r.W - wide - rpgGap, H: r.H}, t.SlotList[p.slot].Name, "", "")
+	in := s.section(ui.Rect{X: r.X + wide + rpgGap, Y: r.Y, W: r.W - wide - rpgGap, H: r.H}, cat.SlotList[p.slot].Name, "", "")
 	at := p.worn(p.slot)
-	now := p.plainPiece(p.slot)
-	if at >= 0 && p.draft.Gear[at].Keepsake == "" {
-		now = p.draft.Gear[at]
+	// A weapon has the most rows, and between them 4 of the wider gaps.
+	const most, apart = 2 + 1 + 4 + 1 + 1, 4
+	tall := min(panelRow, (in.H-4*apart+panelGap)/most-panelGap)
+	y := in.Y
+	row := func(rows int) ui.Rect {
+		b := ui.Rect{X: in.X, Y: y, W: in.W, H: tall}
+		y += float32(rows)*(tall+panelGap) + apart
+		return b
 	}
 
-	// The rarity: none is the starting piece.
-	labels := []string{"Starting"}
-	for _, q := range t.Qualities {
-		labels = append(labels, q.Name)
-	}
-	if i := s.picks(in, len(labels), labels, func(i int) bool {
-		return i == 0 && at < 0 || i > 0 && at >= 0 && p.draft.Gear[at].Quality == gear.Quality(i-1).ID()
-	}, nil); i == 0 {
-		p.takeOff(p.slot)
-		return
-	} else if i > 0 {
-		now.Quality = gear.Quality(i - 1).ID()
-		p.wearPiece(now)
-		return
-	}
-	y := in.Y + panelRow + 12
-	plain := at >= 0 && p.draft.Gear[at].Keepsake == ""
-
-	// What it is for: a weapon's type, or the line of another piece.
-	var ids []string
-	across := 3
-	labels = labels[:0]
-	if p.slot == gear.Weapon {
-		ids = builtWeapons()
-		for _, id := range ids {
-			labels = append(labels, weaponCalled(id))
+	rows := p.gearRows(p.slot)
+	for _, one := range rows {
+		if len(one.choices) == 0 {
+			continue
 		}
-	} else {
-		for i, l := range t.LineList {
-			ids, labels = append(ids, gear.Line(i).ID()), append(labels, l.Word)
+		if one.name == "Keepsakes" {
+			k.Label(in.X, y-4, one.name, ui.Small, ui.Strong, ui.TextDim)
+			y += 14
 		}
-		across = len(ids)
-	}
-	if i := s.picks(ui.Rect{X: in.X, Y: y, W: in.W}, across, labels, func(i int) bool {
-		return plain && (now.Weapon == ids[i] || now.Line == ids[i])
-	}, nil); i >= 0 {
-		if p.slot == gear.Weapon {
-			now.Weapon = ids[i]
-		} else {
-			now.Line = ids[i]
+		b := row((len(one.choices) + one.across - 1) / one.across)
+		if one.name != "" && one.name != "Keepsakes" {
+			b = s.word(b, one.name, 72)
 		}
-		p.wearPiece(now)
-		return
-	}
-	y += picksTall(len(ids), across) + 12
-
-	// Its level, for the best only.
-	row := s.word(ui.Rect{X: in.X, Y: y, W: in.W, H: panelRow}, "Gilded", 72)
-	labels = labels[:0]
-	for i := range gear.MaxGild + 1 {
-		labels = append(labels, fmt.Sprintf("+%d", i))
-	}
-	best := plain && now.Quality == gear.EmberForged.ID()
-	if i := s.picks(row, len(labels), labels, func(i int) bool { return best && now.Gild == i }, func(int) bool { return best }); i >= 0 {
-		now.Gild = i
-		p.wearPiece(now)
-		return
-	}
-	y += panelRow + 12
-
-	// The keepsakes of the slot.
-	var keep []gear.Keepsake
-	labels = nil
-	for _, one := range gear.Keepsakes() {
-		if one.Slot == p.slot {
-			keep, labels = append(keep, one), append(labels, one.Name)
+		labels := make([]string, len(one.choices))
+		for i, c := range one.choices {
+			labels[i] = c.words
 		}
-	}
-	if len(keep) > 0 {
-		k.Label(in.X, y, "Keepsakes", ui.Small, ui.Strong, ui.TextDim)
-		y += 20
-		if i := s.picks(ui.Rect{X: in.X, Y: y, W: in.W}, 3, labels, func(i int) bool { return at >= 0 && p.draft.Gear[at].Keepsake == keep[i].ID }, nil); i >= 0 {
-			p.wearPiece(playtest.Piece{Keepsake: keep[i].ID})
+		if i := s.picksLow(b, one.across, labels, func(i int) bool { return one.choices[i].on }, func(i int) bool { return one.choices[i].can }); i >= 0 {
+			p.choose(one.choices[i])
 			return
 		}
 	}
-	foot := ui.Rect{X: in.X, Y: in.Y + in.H - panelRow + 4, W: in.W, H: panelRow}
-	switch s.picks(foot, 2, []string{"Put one like it in the pack", fmt.Sprintf("Empty the pack (%d)", p.packed())}, func(int) bool { return false }, func(i int) bool {
-		return i == 0 && plain || i == 1 && p.packed() > 0
+	foot := ui.Rect{X: in.X, Y: in.Y + in.H - tall, W: in.W, H: tall}
+	switch s.picksLow(foot, 2, []string{"Put one like it in the pack", fmt.Sprintf("Empty the pack (%d)", p.packed())}, func(int) bool { return false }, func(i int) bool {
+		return i == 0 && at >= 0 && p.draft.Gear[at].Keepsake == "" || i == 1 && p.packed() > 0
 	}) {
 	case 0:
 		p.packOne(p.slot)
@@ -425,12 +382,12 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 
 // drawPanelBag draws the counts of what is not a piece.
 func (s *scene) drawPanelBag(p *playPanel, r ui.Rect) {
-	d, t := &p.draft, gear.Built()
+	d, materials := &p.draft, playtest.Materials()
 	in := s.section(r, "In the bag", "", "")
-	y := in.Y
+	y, pitch := in.Y, min(panelRow+10, in.H/float32(3+len(materials)))
 	count := func(name string, n int) int {
-		row := s.word(ui.Rect{X: in.X, Y: y, W: min(in.W, 660), H: panelRow}, name, 150)
-		y += panelRow + 10
+		row := s.word(ui.Rect{X: in.X, Y: y, W: min(in.W, 700), H: pitch - min(10, pitch/7)}, name, 190)
+		y += pitch
 		by := []int{-100, -10, -1, 0, 1, 10, 100}
 		const w = 52
 		x := row.X
@@ -450,14 +407,14 @@ func (s *scene) drawPanelBag(p *playPanel, r ui.Rect) {
 	d.Essence = count("Ember essence", d.Essence)
 	d.Fragments = count("Fragments", d.Fragments)
 	d.Embers = count("Tier embers", d.Embers)
-	for _, m := range t.Materials {
-		was := d.Materials[m.ID]
-		if n := count(m.Name, was); n != was {
+	for _, id := range materials {
+		was := d.Materials[id]
+		if n := count(gear.Built().MaterialName(id), was); n != was {
 			if d.Materials == nil {
 				d.Materials = map[string]int{}
 			}
-			if d.Materials[m.ID] = n; n == 0 {
-				delete(d.Materials, m.ID)
+			if d.Materials[id] = n; n == 0 {
+				delete(d.Materials, id)
 			}
 		}
 	}

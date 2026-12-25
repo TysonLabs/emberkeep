@@ -38,11 +38,14 @@ var (
 	lootEdge  = color.RGBA{0x2A, 0x2D, 0x38, 0xFF}
 )
 
-// drawLootPiece draws one piece as it flies or lies. It is a placeholder, a
-// simple shape for each slot, until the pieces' own models are joined: only
-// this function changes then.
+// drawLootPiece draws one piece as it flies or lies: Design's model of it
+// (figure.Lying), or a simple shape for its slot where there is none yet.
 func drawLootPiece(it loot.Item, p lootdrop.Pose) {
 	if it.Slot < 0 || it.Slot >= loot.Slots {
+		return
+	}
+	if l := lyingPiece(it); l != nil {
+		l.Draw(p.At, p.Yaw, p.Tumble)
 		return
 	}
 	rl.PushMatrix()

@@ -17,6 +17,21 @@ How playtesters report what they see, and what to try in the current build.
   2.8.0): the game keeps a picture and your note on your computer. See
   [the playtest journal](playtest-journal.md).
 
+## What to try in the next build
+
+The next build is protocol 35: it does not play with 2.8.0. Every game and server must
+update. Worlds of 2.6.0 to 2.8.0 open in it, but a world that was opened in it does not
+open in 2.8.0 again.
+
+- **Your old gear (#604).** Open a world of 2.8.0 and press P. Is every piece still
+  there, and is your Power no lower? Each Sword & Shield now has a shield of its own.
+- **Loot on the ground (#604).** Win a fight and pick up what drops. Leave one piece,
+  quit, and open the world again: the piece must be in your pack.
+- **A short way in (#604).** `make playtest SCENE="loot"` starts beside a goblin pack in tiered gear, with pieces to
+  wear and to salvage. Can you tell which piece is better, and what salvage gives?
+- **Armour stands (#604).** Put one on your land and dress it. Does a friend see it, and
+  is it still dressed after you open the world again?
+
 ## What to try in 2.8.0
 
 2.8.0 is protocol 34: it does not play with 2.7.0. Every game and server must
@@ -504,8 +519,8 @@ and grinding feels worth it, with your keeper level and weapon.
 - **Power.** Press P: the first stat is Power, one number for how strong
   you are. It grows with your Keeper Level, your weapon's level and
   better gear. Report whether it moved when you expected it to.
-- **A sure Ember-Forged piece.** The Nature Elemental gives an
-  Ember-Forged piece 1 time in 20, and always on the 11th win in a row
+- **A sure Epic piece.** The Nature Elemental gives an
+  Epic piece 1 time in 20, and always on the 11th win in a row
   without one. The card at the bottom of Character's gear counts down.
 - **First clear of the day.** Each dungeon's first clear of the day gives
   +100 XP more ("First clear today!"). Clear it again: no bonus until the
@@ -748,9 +763,9 @@ too easy or unclear, with your keeper level and weapon.
   Bow, click Choose! and pick Following Cloud or Downpour, then use Rain of
   Arrows. Change it at a hearth; away from one the button says so. Try
   Encore! at level 10. A friend sees what your Twist does.
-- **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
-  another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
-  Craft, Forge, Gild and Break Down once you have loot.
+- **Gear.** Press P. Wear a piece, take it off, and compare
+  another (green up, rose down). Press Tab, Your land, Hearth: try
+  Craft, Forge and Gild once you have loot. Salvage and Make are in Character (P).
 - **Dungeons.** Press Tab, Dungeons. Play the Flooded Root Cellar, the
   Overgrown Glasshouse and the Hollow Under the Old Tree. Check that
   doors open when a room is beaten, chests give loot, and "Dungeon

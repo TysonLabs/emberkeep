@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -122,6 +123,10 @@ func (d *director) hurt(g *game, e proto.Hurt) {
 	}
 	if e.Harm == 0 {
 		d.cue("hits.shell", at)
+		return
+	}
+	if ofPerk(e.Cause) {
+		d.out.Cue(audio.Cue{Event: "hits.light", Pos: at, Gain: hitShare}) // a small knock, and none of a weapon's sounds
 		return
 	}
 	now := g.sclock.server(g.now())
@@ -250,6 +255,12 @@ func (d *director) geared(g *game, e proto.Gear) {
 		} else {
 			d.here("menus.unequip")
 		}
+	case proto.ActStand:
+		if e.Kit.OnStand(e.Piece) {
+			d.here("menus.equip")
+		} else {
+			d.here("menus.unequip")
+		}
 	case proto.ActCraft:
 		d.here("menus.craft")
 	case proto.ActUpgrade:
@@ -274,12 +285,12 @@ func (d *director) found(f gear.Found) {
 	var say []string
 	best := -1
 	for _, p := range f.Pieces {
-		best = max(best, int(p.Quality))
+		best = max(best, int(p.Rarity))
 	}
 	switch {
-	case best >= int(gear.EmberForged):
+	case best >= int(loot.Epic):
 		say = append(say, "loot_ember_forged")
-	case best >= int(gear.Uncommon):
+	case best >= int(loot.Uncommon):
 		say = append(say, "loot_uncommon")
 	case best >= 0:
 		say = append(say, "loot_common")

@@ -69,7 +69,6 @@ type rpgView struct {
 	// and the menu it opens. Otherwise that same release can use a control
 	// under the button in the newly drawn menu.
 	waitDraw bool
-	gear     gearView    // Inventory's slot filter and page
 	world    mapPane     // what the Map looks at (worldmap.go)
 	weapons  weaponsView // the type Weapons shows
 	skills   skillsView  // the weapon Talents & Abilities shows
@@ -106,14 +105,25 @@ func (g *game) typing() bool {
 
 // rpgKeysWork says whether the menus' keys work now: not while a name is
 // typed, with the game menu (Esc) open, on a Sparring screen (its end
-// screens too), on a dungeon's screens (Dungeon Clear too), or between
-// two worlds.
+// screens too), on a dungeon's screens (Dungeon Clear too), at an armour
+// stand's, or between two worlds.
 func (g *game) rpgKeysWork() bool {
-	if g.menu.open || g.typing() || g.busy() {
+	if g.menu.open || g.typing() || g.busy() || g.stands.pane.open {
 		return false
 	}
 	// A menu opened from Dungeon Clear (#338) closes with its key too.
 	return g.rpg.open != rpgNone || !g.sparUI.open() && !g.dungeonModal()
+}
+
+// pressRPGKey is pressRPG from the keyboard. A mouse press that began
+// before the key must not press a button of the pane that the key opened
+// when the player lets go.
+func (g *game) pressRPGKey(p rpgPane, mouseActive bool) {
+	before := g.rpg.open
+	g.pressRPG(p)
+	if mouseActive && before != g.rpg.open && g.lootPane.view != nil {
+		g.hudPress = true
+	}
 }
 
 // pressRPG is a menu's key pressed: it opens that menu, or closes it when
@@ -144,7 +154,12 @@ func (g *game) openRPG(p rpgPane) {
 	}
 	g.closeLibrary()
 	g.rpg = rpgView{open: p, stripKeeper: g.rpg.stripKeeper, stripWeapon: g.rpg.stripWeapon}
-	if p == rpgInventory {
+	g.lootPane = lootPane{}
+	switch p { // the keeper's ten slots (#604)
+	case rpgCharacter:
+		g.lootPane = newLootPane(g.kitLoot, lootWear)
+	case rpgInventory:
+		g.lootPane = newLootPane(g.kitLoot, lootPack)
 		g.gearNew = false
 	}
 	g.gear.said = ""
@@ -161,8 +176,16 @@ func (g *game) closeRPG() {
 	if g.rpg.open == rpgMap {
 		g.mapGoes()
 	}
-	g.rpg.open = rpgNone
+	g.rpg.open, g.lootPane = rpgNone, lootPane{}
 	g.settle()
+}
+
+// followPane follows the pane of the ten slots to its other pages: the menu open
+// is the one the page belongs to.
+func (g *game) followPane() {
+	if g.rpg.open = g.lootPane.tab.menu(); g.rpg.open == rpgInventory {
+		g.gearNew = false
+	}
 }
 
 // --- The micro menu bar ---
@@ -409,12 +432,10 @@ func (s *scene) drawStrip(g *game) {
 // drawRPG draws the menu open.
 func (s *scene) drawRPG(g *game) {
 	switch g.rpg.open {
-	case rpgCharacter:
-		s.drawCharacter(g)
+	case rpgCharacter, rpgInventory:
+		s.drawLootPane(g)
 	case rpgWeapons:
 		s.drawWeapons(g)
-	case rpgInventory:
-		s.drawInventory(g)
 	case rpgTalents:
 		s.drawTalents(g)
 	case rpgMap:
@@ -434,8 +455,7 @@ func keeperStats(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.C
 	return [][2]string{
 		{"Health", fmt.Sprint(m.Health)},
 		{"Damage", fmt.Sprintf("+%d%%", percent(m.Harm-1))},
-		{"Armour", fmt.Sprintf("%.0f", m.Armour)},
-		{"Essence find", fmt.Sprintf("+%.0f%%", m.Essence)},
+		{"Defense", fmt.Sprintf("%.0f", m.Armour)},
 	}
 }
 

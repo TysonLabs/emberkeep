@@ -155,6 +155,10 @@ func (s *Server) SceneStart(who int) (at [3]float64, yaw float64) {
 // sceneLeaves takes a keeper out of everything they are in the middle of. They
 // stay in the world they are in.
 func (s *Server) sceneLeaves(p *player) {
+	for _, g := range p.drops { // the last scene's: not for the new kit (#604)
+		p.out = append(p.out, proto.LootNote{Note: proto.LootNone, ID: g.id})
+	}
+	p.drops = nil
 	s.dropBlows(p)
 	s.stance(p, false)
 	s.quitDungeon(p)
@@ -253,8 +257,8 @@ func (s *Server) sceneKeeper(p *player, scene playtest.Scene) (stood *[3]float64
 			}
 			continue
 		}
-		sl, q, l, f, _ := g.Kind() // Check has seen it
-		p.kit, _ = p.kit.Put(t, sl, q, l, f, g.Gild, !g.Pack)
+		piece, _ := g.Made() // Check has seen it
+		p.kit, _ = p.kit.Put(piece, !g.Pack)
 	}
 	p.kit.Essence, p.kit.Fragments, p.kit.Embers = scene.Essence, scene.Fragments, scene.Embers
 	for id, n := range scene.Materials {

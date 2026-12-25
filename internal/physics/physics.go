@@ -136,6 +136,9 @@ type Input struct {
 	// and the steering in the air are that much slower. 0, 1 or more is
 	// full speed: no attack. A dodge roll and swimming are never slowed.
 	AttackShare float64
+	// Sure says that water and muck round the feet do not slow the body: the
+	// Bog-Walker Boots (#604). Swimming is as slow as ever.
+	Sure bool
 	// Haste is how many times its speed a body walks and sprints at (#480:
 	// March!, Hurrah), above 1 up to maxHaste. Anything else is its own
 	// speed. A dodge roll and swimming are never faster.
@@ -332,7 +335,7 @@ func (p *Player) Step(w *world.World, in Input) {
 		if forward == 0 && right == 0 {
 			grip = stopGrip
 		}
-		if wading {
+		if wading && !in.Sure {
 			speed *= wadeFactor
 		}
 	}

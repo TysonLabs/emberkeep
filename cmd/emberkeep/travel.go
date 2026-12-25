@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -281,6 +282,12 @@ func (g *game) promptWord() string {
 	}
 	if h, ok := g.questHere(); ok {
 		return h.word // F there talks, takes or uses for a quest (#464)
+	}
+	if d, ok := g.lootHere(); ok && !g.questModal() {
+		return "Pick up " + loot.Built().Name(d.Item) // #604
+	}
+	if _, ok := g.standHere(); ok && !g.inMenu() {
+		return "Armour stand" // F there opens it (#604)
 	}
 	switch {
 	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):

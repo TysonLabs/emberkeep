@@ -15,7 +15,8 @@ import (
 )
 
 // The armour stand (#604): a wooden stand that has a Look on, as a keeper
-// would. It is only drawn. Nothing places it in the world yet.
+// would. The bare wood is a fitting that keepers place (fitting.ArmourStand),
+// and NewStandGear is what they have put on it.
 
 // StandName is the stand's name.
 const StandName = "Armour stand"
@@ -88,16 +89,20 @@ func (g *grid) corners(at rig.Mat) [][3]float64 {
 	return out
 }
 
-// leanOn gives where a weapon is that stands on the ground at the right of the
-// stand and leans in on its wood. up says that its grip end is on the ground.
-func leanOn(wood, g *grid, up bool, lean, ahead float64) rig.Mat {
+// leanOn gives where a weapon is, of the parts in g, that stands on the ground
+// at the right of the stand and leans in on its wood. up says that its grip end
+// is on the ground.
+func leanOn(wood *grid, g []standPart, up bool, lean, ahead float64) rig.Mat {
 	turn := rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: math.Pi / 2})
 	if !up {
 		turn = rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: math.Pi}).Then(turn)
 	}
 	turn = rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: -lean}).Then(turn)
 
-	corners := g.corners(turn)
+	var corners [][3]float64
+	for i := range g {
+		corners = append(corners, g[i].g.corners(turn.Then(g[i].at))...)
+	}
 	low := math.Inf(1)
 	for _, p := range corners {
 		low = min(low, p[1])
@@ -144,6 +149,7 @@ type Stand struct {
 	Sun     float32
 
 	parts []standPart
+	whole rl.Mesh // all the parts as one, for NewStandGear
 }
 
 type standPart struct {
@@ -156,6 +162,79 @@ type standPart struct {
 // bare. With upload set it is put on the graphics card, which needs the window
 // open; Unload frees it.
 func NewStand(look Look, upload bool) (*Stand, error) {
+	s, err := newStand(look, nil)
+	if err != nil {
+		return nil, err
+	}
+	if upload {
+		for i := range s.parts {
+			s.parts[i].mesh = s.parts[i].g.mesh()
+		}
+	}
+	return s, nil
+}
+
+// NewStandGear makes what a look and a weapon put on a stand, without the
+// stand's own wood: it is drawn over the fitting. The weapon, of a type that
+// the tiers have no model for, may be nil, and gives way to the look's. All of
+// it is one mesh, so that a hall full of stands costs one draw each.
+func NewStandGear(look Look, weapon *Item, upload bool) (*Stand, error) {
+	s, err := newStand(look, weapon)
+	if err != nil {
+		return nil, err
+	}
+	s.parts = s.parts[1:]
+	if upload {
+		s.whole = joined(s.parts)
+	}
+	return s, nil
+}
+
+// joined puts parts on the graphics card as one mesh, each at its place.
+func joined(parts []standPart) rl.Mesh {
+	var pos, nrm []float32
+	var col []uint8
+	for i := range parts {
+		p, n, c := parts[i].g.faces()
+		at, o := parts[i].at, parts[i].at.Origin()
+		for k := 0; k < len(p); k += 3 {
+			v := at.Apply([3]float64{float64(p[k]), float64(p[k+1]), float64(p[k+2])})
+			d := at.Apply([3]float64{float64(n[k]), float64(n[k+1]), float64(n[k+2])})
+			long := math.Hypot(math.Hypot(d[0]-o[0], d[1]-o[1]), d[2]-o[2])
+			for a := range v {
+				pos = append(pos, float32(v[a]))
+				nrm = append(nrm, float32((d[a]-o[a])/long))
+			}
+		}
+		col = append(col, c...)
+	}
+	if len(pos) == 0 {
+		return rl.Mesh{}
+	}
+	m := rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Normals: &nrm[0], Colors: &col[0]}
+	gpumesh.Upload(&m)
+	return m
+}
+
+// bits gives the parts of an item, in its own frame.
+func (it *Item) bits() []standPart {
+	out := []standPart{{g: it.shape, at: rig.Identity}}
+	for _, p := range it.placedPieces(rig.Identity) {
+		out = append(out, standPart{g: p.g, at: p.at})
+	}
+	if it.bow != nil {
+		b := *it.bow // at rest, whatever a keeper does with it
+		b.held, b.fan, b.nock = 0, 0, b.middle()
+		var buf [bowPieces]bowPiece
+		for _, p := range b.pieces(&buf) {
+			out = append(out, standPart{g: b.grids[p.shape], at: p.at})
+		}
+	}
+	return out
+}
+
+// newStand makes a stand with a look on, and a weapon where the look has none.
+func newStand(look Look, weapon *Item) (*Stand, error) {
 	for _, slot := range ShownSlots() {
 		if err := new(Look).Put(slot, *look.at(slot)); err != nil {
 			return nil, err
@@ -216,12 +295,19 @@ func NewStand(look Look, upload bool) (*Stand, error) {
 	}
 	// A weapon leans on the right of the stand: a blade on its point, a long
 	// haft on its end. A shield leans on the front of it.
+	if main == nil {
+		main = weapon
+	}
 	if main != nil {
 		lean, ahead := swordLean, swordAhead
 		if main.Alone {
 			lean, ahead = longLean, longAhead
 		}
-		add(main.shape, leanOn(wood, main.shape, main.haft != nil && main.haft[1] > 0, lean, ahead))
+		bits := main.bits()
+		at := leanOn(wood, bits, main.haft != nil && main.haft[1] > 0, lean, ahead)
+		for _, b := range bits {
+			add(b.g, at.Then(b.at))
+		}
 	}
 	if off != nil {
 		// After the quarter turn, the bottom and back corner of each
@@ -244,11 +330,6 @@ func NewStand(look Look, upload bool) (*Stand, error) {
 			Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: lean})).
 			Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: math.Pi / 2})))
 	}
-	if upload {
-		for i := range s.parts {
-			s.parts[i].mesh = s.parts[i].g.mesh()
-		}
-	}
 	return s, nil
 }
 
@@ -265,6 +346,10 @@ func (s *Stand) body() {
 }
 
 func (s *Stand) drawAt(at rig.Mat) {
+	if s.whole.VertexCount > 0 {
+		part(s.whole, at)
+		return
+	}
 	for i := range s.parts {
 		part(s.parts[i].mesh, at.Then(s.parts[i].at))
 	}
@@ -278,6 +363,7 @@ func (s *Stand) CastShadow() {
 
 // Unload takes the stand off the graphics card.
 func (s *Stand) Unload() {
+	gpumesh.Free(&s.whole)
 	for i := range s.parts {
 		gpumesh.Free(&s.parts[i].mesh)
 	}

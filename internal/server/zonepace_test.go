@@ -13,8 +13,10 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
@@ -58,6 +60,54 @@ const (
 // shares of the time.
 type pace struct {
 	fight, empty, xp, essence, materials, gear, bossGear float64
+	salvage                                              float64 // the materials that every piece broken down gives
+}
+
+// set is the hours a whole crafted set takes, with all that drops salvaged.
+func (p pace) set(t *testing.T, zone string) (hours float64) {
+	t.Helper()
+	tier, _ := loot.Built().TierOf(zone)
+	cost := 0
+	for slot := range loot.Slots {
+		_, stuff, ok := loot.Built().Recipe(slot, tier, progress.SwordShield)
+		if !ok {
+			t.Fatalf("no recipe for %v of %v", slot, tier)
+		}
+		cost += stuff.Count
+	}
+	return float64(cost) / (p.materials + p.salvage)
+}
+
+// lootMean is what one creature's roll of the loot catalogue gives, the mean.
+type lootMean struct{ pieces, materials, salvage float64 }
+
+// lootOf counts it over many rolls, with the zone's share of the pieces, as
+// zoneDrops does.
+func lootOf(t *testing.T, tune *encounter.Tuning, from loot.Source) (m lootMean) {
+	t.Helper()
+	tier, ok := loot.Built().TierOf(tune.Zone)
+	if !ok {
+		t.Fatalf("%s has no tier of loot", tune.Zone)
+	}
+	share := tune.PieceShare
+	if share == 0 {
+		share = 1
+	}
+	rng := rand.New(rand.NewPCG(604, uint64(from)))
+	const rolls = 200000
+	for range rolls {
+		h := loot.Built().Roll(from, tier, progress.AllBuilt(), rng)
+		m.materials += float64(h.Stuff.Count) / rolls
+		m.pieces += share * float64(len(h.Items)) / rolls
+		for _, it := range h.Items {
+			back, ok := loot.Built().Salvage(it)
+			if !ok {
+				t.Fatalf("%v gives nothing back", it)
+			}
+			m.salvage += share * float64(back.Count) / rolls
+		}
+	}
+	return m
 }
 
 // paceSites gives a zone's sites in a world of its own.
@@ -80,7 +130,10 @@ func paceSites(zone string, seed uint32) []encounter.Site {
 // paceIn counts an hour of a zone, the mean of some worlds.
 func paceIn(t *testing.T, tune *encounter.Tuning, who paceWho) (mean pace) {
 	t.Helper()
-	loot := (&Server{}).keepLoot()
+	bands := (&Server{}).keepLoot()
+	per := map[string]lootMean{
+		encounter.LootCommon: lootOf(t, tune, loot.FromPackLeader), encounter.LootStrong: lootOf(t, tune, loot.FromBoss),
+	}
 	for seed := range uint32(paceSeeds) {
 		sites := paceSites(tune.Zone, seed)
 		if len(sites) == 0 {
@@ -92,7 +145,7 @@ func paceIn(t *testing.T, tune *encounter.Tuning, who paceWho) (mean pace) {
 			if c.Loot == encounter.LootNone {
 				return
 			}
-			band := loot.Band(c.Levels[0] + rng.IntN(c.Levels[1]-c.Levels[0]+1))
+			band := bands.Band(c.Levels[0] + rng.IntN(c.Levels[1]-c.Levels[0]+1))
 			w, chance := band.Drop, 1.0
 			if c.Loot == encounter.LootStrong {
 				w = band.StrongDrop
@@ -101,10 +154,12 @@ func paceIn(t *testing.T, tune *encounter.Tuning, who paceWho) (mean pace) {
 				chance = *c.LootChance
 			}
 			add.essence += chance * float64(w.Essence[0]+w.Essence[1]) / 2
-			add.materials += chance * w.Chance * float64(w.Count[0]+w.Count[1]) / 2
-			add.gear += chance * w.PieceChance
+			got := per[c.Loot]
+			add.materials += chance * got.materials
+			add.salvage += chance * got.salvage
+			add.gear += chance * got.pieces
 			if boss {
-				add.bossGear += chance * w.PieceChance
+				add.bossGear += chance * got.pieces
 			}
 		})
 		mean.fight += one.fight / paceSeeds
@@ -113,6 +168,7 @@ func paceIn(t *testing.T, tune *encounter.Tuning, who paceWho) (mean pace) {
 		mean.essence += one.essence / paceSeeds
 		mean.materials += one.materials / paceSeeds
 		mean.gear += one.gear / paceSeeds
+		mean.salvage += one.salvage / paceSeeds
 		mean.bossGear += one.bossGear / paceSeeds
 	}
 	return mean
@@ -234,7 +290,7 @@ func paceSpellIn(tune *encounter.Tuning, sites []encounter.Site, who paceWho, rn
 		spend(fight)
 	}
 	hour := now / 3600
-	return pace{sum.fight / now, sum.empty / now, sum.xp / hour, sum.essence / hour, sum.materials / hour, sum.gear / hour, sum.bossGear / hour}
+	return pace{sum.fight / now, sum.empty / now, sum.xp / hour, sum.essence / hour, sum.materials / hour, sum.gear / hour, sum.bossGear / hour, sum.salvage / hour}
 }
 
 // paceHours is how long the zones alone take from level 1 to 10: each level
@@ -257,8 +313,8 @@ func paceHours(rate map[string]pace) (hours float64) {
 func paceTable(t *testing.T) (map[string]map[string]pace, string) {
 	t.Helper()
 	var b strings.Builder
-	fmt.Fprintln(&b, "| Zone | Who | Fighting | Empty | XP an hour | Hours, 1 to 10 at that | Gear an hour (from bosses) | Materials | Essence |")
-	fmt.Fprintln(&b, "|---|---|---|---|---|---|---|---|---|")
+	fmt.Fprintln(&b, "| Zone | Who | Fighting | Empty | XP an hour | Hours, 1 to 10 at that | Gear an hour (from bosses) | Materials | Essence | A crafted set, minutes |")
+	fmt.Fprintln(&b, "|---|---|---|---|---|---|---|---|---|---|")
 	all := map[string]map[string]pace{}
 	total := 0
 	for _, xp := range (&Server{}).tuning().KeeperXP {
@@ -271,8 +327,8 @@ func paceTable(t *testing.T) (map[string]map[string]pace, string) {
 		for _, who := range []paceWho{paceCasual, paceFast, paceCasuals, paceFasts} {
 			p := paceIn(t, tuneOf(id), who)
 			all[who.name][id] = p
-			fmt.Fprintf(&b, "| %s | %s | %.0f%% | %.0f%% | %.0f | %.1f | %.1f (%.1f) | %.0f | %.0f |\n",
-				zoneByID(id).Name, who.name, 100*p.fight, 100*p.empty, p.xp, float64(total)/p.xp, p.gear, p.bossGear, p.materials, p.essence)
+			fmt.Fprintf(&b, "| %s | %s | %.0f%% | %.0f%% | %.0f | %.1f | %.1f (%.1f) | %.0f | %.0f | %.0f |\n",
+				zoneByID(id).Name, who.name, 100*p.fight, 100*p.empty, p.xp, float64(total)/p.xp, p.gear, p.bossGear, p.materials, p.essence, 60*p.set(t, id))
 		}
 	}
 	for _, who := range []paceWho{paceCasual, paceFast, paceCasuals, paceFasts} {
@@ -303,6 +359,23 @@ var paceBefore = map[string]pace{
 	mountain.ZoneID:  {gear: 10.2, materials: 42, essence: 338},
 }
 
+// paceMostGear is the most pieces an hour in a zone may give: what gear.json's
+// drops gave there in 2.8.0, before the loot catalogue's took their place (#604), in the
+// order of paceWho's four. More action must not mean faster progress.
+var paceMostGear = map[string][4]float64{
+	meadow.ZoneID:    {5.7, 8.1, 7.4, 9.0},
+	crags.ZoneID:     {11.3, 18.8, 16.4, 25.7},
+	bog.ZoneID:       {9.1, 15.3, 12.9, 19.3},
+	amberwood.ZoneID: {11.1, 17.6, 15.9, 23.0},
+	mountain.ZoneID:  {11.0, 13.2, 13.1, 17.1},
+}
+
+// paceStuff is the materials an hour a casual keeper alone had then. The
+// crags gave more than twice what the others did, and now give about the same.
+var paceStuff = map[string]float64{
+	meadow.ZoneID: 61, crags.ZoneID: 155, bog.ZoneID: 60, amberwood.ZoneID: 38, mountain.ZoneID: 45,
+}
+
 // The zones are full of fights, take a casual keeper about seven hours from
 // level 1 to 10 and a fast party no less than three and a half, and give a
 // casual keeper about the loot they gave before the packs came back fast.
@@ -319,12 +392,19 @@ func TestTheZonesKeepTheirPace(t *testing.T) {
 				t.Errorf("%s: %s has %.0f XP an hour, want at most 1150, and nothing to fight for %.0f%% of it", id, who, p.xp, 100*p.empty)
 			}
 		}
-		was := paceBefore[id]
-		for what, v := range map[string][2]float64{
-			"gear": {alone.gear, was.gear}, "materials": {alone.materials, was.materials}, "essence": {alone.essence, was.essence},
-		} {
-			if k := v[0] / v[1]; k < 0.8 || k > 1.2 {
-				t.Errorf("%s: %.1f %s an hour, and %.1f before", id, v[0], what, v[1])
+		if k := alone.essence / paceBefore[id].essence; k < 0.8 || k > 1.2 {
+			t.Errorf("%s: %.0f essence an hour, and %.0f before", id, alone.essence, paceBefore[id].essence)
+		}
+		if k := alone.materials / paceStuff[id]; k < 0.5 || k > 1.4 {
+			t.Errorf("%s: %.0f materials an hour, and %.0f from gear.json", id, alone.materials, paceStuff[id])
+		}
+		for i, who := range []paceWho{paceCasual, paceFast, paceCasuals, paceFasts} {
+			p := all[who.name][id]
+			if most := paceMostGear[id][i]; p.gear > most || p.gear < most/4 {
+				t.Errorf("%s: %s finds %.1f pieces an hour, want at most %.1f, and at least a quarter of that", id, who.name, p.gear, most)
+			}
+			if h := p.set(t, id); h < 0.6 {
+				t.Errorf("%s: %s has a whole crafted set in %.0f minutes, want 36 or more", id, who.name, 60*h)
 			}
 		}
 	}

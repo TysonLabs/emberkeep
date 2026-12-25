@@ -6,8 +6,9 @@
 // the quests in the book's order, and the hardest solo dungeon of their level
 // whenever the next quest wants a higher one, as the robot of docs/balance.md,
 // "The quests' XP", does it. XP comes from data/progress and data/quests, and
-// each win rolls its drops from data/gear. So a change of those files changes
-// the preset with them. The dice are fixed: a preset is the same each time.
+// each win rolls its drops from data/gear. They also wear what they would have
+// crafted in the zones by then (crafted), where it makes them stronger. So a
+// change of those files changes the preset with them. The dice are fixed: a preset is the same each time.
 //
 // It does not use the graphics library.
 package preset
@@ -19,8 +20,11 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // The presets a scene can name.
@@ -44,8 +48,8 @@ type Keeper struct {
 }
 
 // Named gives the preset of a name: a keeper of level, with a weapon of type w
-// at weaponLevel in their hands.
-func Named(name string, level, weaponLevel int, w progress.Type) (Keeper, error) {
+// at weaponLevel in their hands. zone is the id of the zone they are in, or "".
+func Named(name string, level, weaponLevel int, w progress.Type, zone string) (Keeper, error) {
 	for _, l := range []int{level, weaponLevel} {
 		if l < 1 || l > progress.MaxLevel {
 			return Keeper{}, fmt.Errorf("a level is from 1 to %d, not %d", progress.MaxLevel, l)
@@ -58,18 +62,12 @@ func Named(name string, level, weaponLevel int, w progress.Type) (Keeper, error)
 	case NameUsual:
 		return usual(level, weaponLevel, w), nil
 	case NameBest:
-		return best(level, weaponLevel, w), nil
+		return best(level, weaponLevel, w, zone), nil
 	case NameBare:
 		return bare(level, weaponLevel, w), nil
 	}
 	return Keeper{}, fmt.Errorf("there is no gear %q: it is one of %v", name, Names())
 }
-
-// sure is a Rand for the top of every range: the best rolls. IntN(n) is n-1.
-type sure struct{}
-
-func (sure) IntN(n int) int   { return n - 1 }
-func (sure) Float64() float64 { return 0 }
 
 // usual lives a keeper's life up to a level.
 func usual(level, weaponLevel int, w progress.Type) Keeper {
@@ -133,7 +131,48 @@ func usual(level, weaponLevel int, w progress.Type) Keeper {
 		run()
 	}
 	k.Character = at(k.Character, level, weaponLevel, w)
+	k.Kit = wearBest(crafted(k.Kit, level, w), w)
 	return k
+}
+
+// crafted puts in the pack what a keeper of a level has made in the zones: the
+// set of each zone whose levels are behind them, and the weapon and the chest
+// piece of one they are past the first level of. This is a guess, not
+// measured: a casual keeper makes a set in one and a half to two hours
+// (docs/balance.md, "The new loot"), and is in a zone for about as long.
+func crafted(k gear.Kit, level int, w progress.Type) gear.Kit {
+	for _, z := range zones.Built().All() {
+		tier, ok := loot.Built().TierOf(z.ID)
+		if !ok || level <= z.MinLevel {
+			continue
+		}
+		for s := range loot.Slots {
+			if level <= z.MaxLevel && s != loot.MainHand && s != loot.Chest {
+				continue
+			}
+			if it, _, ok := loot.Built().Recipe(s, tier, w); ok {
+				k, _ = k.Put(gear.PieceOf(it), false)
+			}
+		}
+	}
+	return k
+}
+
+// tierFor gives the tier of the zone a keeper is in when it is one for their
+// level, and else that of the last zone they are of a level for.
+func tierFor(level int, zone string) loot.Tier {
+	best := loot.MeadowCopper
+	for _, z := range zones.Built().All() {
+		t, ok := loot.Built().TierOf(z.ID)
+		if !ok || level < z.MinLevel {
+			continue
+		}
+		if z.ID == zone && level <= z.MaxLevel {
+			return t
+		}
+		best = max(best, t)
+	}
+	return best
 }
 
 // drops are the gear's sources for a dungeon foe's drops.
@@ -150,8 +189,8 @@ func tidy(k gear.Kit, w progress.Type, roll gear.Rand) gear.Kit {
 	gt := gear.Built()
 	line := gear.LineOf(w)
 	k = wearBest(k, w)
-	for s := range gear.Slots {
-		if p, ok := k.WornIn(s); ok && p.Line != gear.Cloth {
+	for s := range loot.Slots {
+		if p, ok := k.WornIn(s); ok && (p.Line != gear.Cloth || p.Tier != loot.NoTier) {
 			continue
 		}
 		if n, p, err := k.CraftType(gt, s, line, w, roll); err == nil {
@@ -160,8 +199,8 @@ func tidy(k gear.Kit, w progress.Type, roll gear.Rand) gear.Kit {
 			}
 		}
 	}
-	for s := range gear.Slots {
-		if p, ok := k.WornIn(s); ok && p.Quality == gear.Common {
+	for s := range loot.Slots {
+		if p, ok := k.WornIn(s); ok && p.Tier == loot.NoTier && p.Rarity == loot.Common {
 			if n, _, err := k.Upgrade(gt, p.ID, roll); err == nil {
 				k = n
 			}
@@ -170,8 +209,7 @@ func tidy(k gear.Kit, w progress.Type, roll gear.Rand) gear.Kit {
 	return k
 }
 
-// wearBest wears each piece that makes the keeper's Power more, and the best
-// charm, which Power does not count.
+// wearBest wears each piece that makes the keeper's Power more.
 func wearBest(k gear.Kit, w progress.Type) gear.Kit {
 	gt, pt, c := gear.Built(), progress.Built(), hold(w)
 	k = k.HoldType(gt, w)
@@ -183,19 +221,19 @@ func wearBest(k gear.Kit, w progress.Type) gear.Kit {
 		if err != nil {
 			continue
 		}
-		was, now := gt.Might(k, c, w, pt), gt.Might(n, c, w, pt)
-		if now.Power() > was.Power() || now.Power() == was.Power() && now.Essence > was.Essence {
+		if gt.Might(n, c, w, pt).Power() > gt.Might(k, c, w, pt).Power() {
 			k = n
 		}
 	}
 	return k
 }
 
-// best has every weapon, each at weaponLevel, and for the one in hand the best
-// roll of ember-forged gear in every slot, gilded all the way, with enough left
-// over to change it at the hearth.
-func best(level, weaponLevel int, w progress.Type) Keeper {
-	gt := gear.Built()
+// best has every weapon, each at weaponLevel, and in every slot the best piece
+// of the tier that suits them: its unique for the slot, if there is one for the
+// weapon in hand, or else an Epic piece with a perk. They have enough left over
+// to change it at the hearth and in Make.
+func best(level, weaponLevel int, w progress.Type, zone string) Keeper {
+	gt, cat, tier := gear.Built(), loot.Built(), tierFor(level, zone)
 	c := progress.New()
 	kit := gear.Start(gt, w)
 	for _, t := range progress.AllBuilt() {
@@ -204,25 +242,27 @@ func best(level, weaponLevel int, w progress.Type) Keeper {
 		kit, _ = kit.FirstWeapon(gt, t)
 	}
 	c = at(c, level, weaponLevel, w)
-	for s := range gear.Slots {
-		kit.Fragments = gt.ForgeFragments
-		n, p, err := kit.ForgeType(gt, s, gear.LineOf(w), w, sure{})
-		if err != nil {
+	for s := range loot.Slots {
+		if s == loot.OffHand && cat.Weapons[w].TwoHanded {
 			continue
 		}
-		for range gear.MaxGild {
-			n.Essence = gt.GildCost(p.Gild)
-			if g, q, err := n.Gild(gt, p.ID); err == nil {
-				n, p = g, q
+		it, ok := cat.Piece(s, tier, loot.Epic, w)
+		if !ok {
+			continue
+		}
+		if perks := playtest.PerksOf(s); len(perks) > 0 {
+			it.Perk = perks[0]
+		}
+		for _, u := range cat.UniquesOf(tier) {
+			if u.Slot == s && (s != loot.MainHand || u.Weapon == w) {
+				it = u
 			}
 		}
-		if n, err = n.Equip(p.ID); err == nil {
-			kit = n
-		}
+		kit, _ = kit.Put(gear.PieceOf(it), true)
 	}
 	kit.Essence, kit.Fragments = plenty, plenty
-	for _, m := range gt.Materials {
-		kit.Materials[m.ID] = plenty
+	for _, id := range playtest.Materials() {
+		kit.Materials[id] = plenty
 	}
 	return Keeper{Character: c, Kit: kit}
 }

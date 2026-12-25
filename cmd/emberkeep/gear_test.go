@@ -1,9 +1,11 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -13,15 +15,17 @@ import (
 func TestGearAnswersSayTheCopy(t *testing.T) {
 	tu := gear.Built()
 	old := sampleKit()
-	hood := gear.Piece{ID: old.Next, Slot: gear.Head, Quality: gear.Common, Line: gear.Ranged, Armour: 2}
+	hood := gear.Piece{ID: old.Next, Slot: loot.Helm, Rarity: loot.Common, Line: gear.Ranged, Numbers: loot.Numbers{Defense: 2}}
 	made := old
 	made.Pieces = append(append([]gear.Piece(nil), old.Pieces...), hood)
-	gloves := old.Pieces[len(old.Pieces)-2] // the ember-forged gloves, +2
+	gloves := old.Pieces[len(old.Pieces)-2] // the Epic gloves, +2
 	full := old
 	full.Pieces = append([]gear.Piece(nil), old.Pieces...)
 	full.Pieces[len(full.Pieces)-2].Gild = gear.MaxGild
 	broken := old
 	broken.Fragments += 3
+	scales := old
+	scales.Materials = map[string]int{"root_fibre": 7, "bright_sap": 3, "bog_hide_moss_iron": 2}
 	essence := old
 	essence.Essence += 8
 	for _, c := range []struct {
@@ -32,6 +36,7 @@ func TestGearAnswersSayTheCopy(t *testing.T) {
 		{proto.Gear{Kit: old, Act: proto.ActGild, Piece: gloves.ID}, "Gilded! +2"},
 		{proto.Gear{Kit: full, Act: proto.ActGild, Piece: gloves.ID}, "Fully gilded! +5"},
 		{proto.Gear{Kit: broken, Act: proto.ActBreakDown, Piece: 99}, "+3 Fragments"},
+		{proto.Gear{Kit: scales, Act: proto.ActBreakDown, Piece: 99}, "+2 Bog-Hide"},
 		{proto.Gear{Kit: essence, Act: proto.ActBreakDown, Piece: 99}, "+8 Ember Essence"},
 		{proto.Gear{Kit: old, Act: proto.ActForge, Refused: proto.NotEnough}, "Need 4 more fragments"},
 		{proto.Gear{Kit: old, Act: proto.ActEquip, Refused: proto.NotFighting}, "Not while fighting!"},
@@ -68,14 +73,14 @@ func TestEachGearAnswerReplacesTheLastWords(t *testing.T) {
 	}
 }
 
-// Loot shows as the copy's toasts, a rare ember-forged piece as the big
-// banner, and the quality word is always in a piece's toast.
+// Loot shows as the copy's toasts, an Epic piece as the big
+// banner, and the rarity's word is always in a piece's toast.
 func TestLootToasts(t *testing.T) {
 	tu := gear.Built()
 	f := gear.Found{Essence: 5, Fragments: 1, Materials: map[string]int{"root_fibre": 2},
 		Pieces: []gear.Piece{
-			{ID: 1, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged},
-			{ID: 2, Slot: gear.Weapon, Quality: gear.EmberForged, Line: gear.Ranged},
+			{ID: 1, Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Ranged},
+			{ID: 2, Slot: loot.MainHand, Rarity: loot.Epic, Line: gear.Ranged},
 		}}
 	got, big := toastsFor(tu, f)
 	want := []string{"Found! Uncommon Bramble Hood", "+5 Ember Essence", "+2 Root Fibre", "+1 Fragment"}
@@ -91,43 +96,8 @@ func TestLootToasts(t *testing.T) {
 			t.Errorf("toast %d: %q, want %q", i, words, want[i])
 		}
 	}
-	if big != "Ember-Forged! Ember-Forged Bow" {
+	if big != "Epic! Bow" {
 		t.Errorf("banner %q", big)
-	}
-}
-
-// Compare says Better or Weaker against the worn piece; armour of another
-// family is said to fit; a weapon is "Hold it".
-func TestCompare(t *testing.T) {
-	tu := gear.Built()
-	k := sampleKit() // wears a common Bramble Vest, holds the Bow
-	var spare, legs gear.Piece
-	for _, p := range k.Pack() {
-		switch {
-		case p.Slot == gear.Chest && p.Line == gear.Melee:
-			spare = p
-		case p.Slot == gear.Legs:
-			legs = p
-		}
-	}
-	c := compare(tu, k, spare, progress.Bow)
-	if len(c) != 2 || !c[0].better || c[0].weaker {
-		t.Errorf("an uncommon vest beside a common one: %+v", c)
-	}
-	if !gear.OffFamily(spare, progress.Bow) || gear.OffFamily(legs, progress.Bow) {
-		t.Error("the Oakbark vest should fit, but a bit weaker, with the Bow")
-	}
-	worn, _ := k.WornIn(gear.Chest)
-	weaker := spare
-	weaker.Armour, weaker.Health = 1, 0
-	if c := compare(tu, k, weaker, progress.Bow); !c[0].weaker || c[0].better {
-		t.Errorf("a weaker vest than %+v: %+v", worn, c)
-	}
-	if c := compare(tu, k, worn, progress.Bow); c[0].better || c[0].weaker || !c[0].nothingToMatch {
-		t.Errorf("the worn vest against itself: %+v", c)
-	}
-	if equipWords(gear.Piece{Slot: gear.Weapon}) != "Hold it" || equipWords(spare) != "Wear it" {
-		t.Error("the equip words")
 	}
 }
 
@@ -170,3 +140,62 @@ func TestTheGameLearnsGear(t *testing.T) {
 		t.Errorf("after they show: toasts %+v, said %q", g.gear.toasts, g.gear.said)
 	}
 }
+
+// Salvage offers a tier's piece for its material, Craft can upgrade only
+// Spring's common pieces, and Gild only its Epic ones (#604).
+func TestTheHearthTellsSpringFromTheTiers(t *testing.T) {
+	k := sampleKit()
+	var tiered []uint32
+	for _, r := range []loot.Rarity{loot.Common, loot.Epic} {
+		it, ok := loot.Built().Piece(loot.Chest, loot.BogHide, r, progress.NoWeapon)
+		if !ok {
+			t.Fatal("no Bog-Hide chest")
+		}
+		p := gear.PieceOf(it)
+		p.ID = k.Next
+		k.Next++
+		k.Pieces, tiered = append(k.Pieces, p), append(tiered, p.ID)
+	}
+	shield := gear.Piece{ID: k.Next, Slot: loot.OffHand, Line: gear.Melee}
+	k.Next++
+	k.Pieces = append(k.Pieces, shield)
+	tu := gear.Built()
+	for name, list := range map[string][]gear.Piece{"upgradable": upgradable(tu, k), "gildable": gildable(k)} {
+		if len(list) == 0 {
+			t.Errorf("nothing is %s", name)
+		}
+		for _, p := range list {
+			if slices.Contains(tiered, p.ID) || p.ID == shield.ID {
+				t.Errorf("%+v is %s", p, name)
+			}
+		}
+	}
+	for _, p := range upgradable(tu, k) {
+		k.Essence, k.Materials = 1000, map[string]int{"root_fibre": 100, "bright_sap": 100}
+		if _, _, err := k.Upgrade(tu, p.ID, fixedRand{}); err != nil {
+			t.Errorf("%+v is offered, and refused: %v", p, err)
+		}
+	}
+}
+
+// Every rarity's piece has its own word and colour in the Found toast; an Epic
+// or a Legendary one has the banner; a tier's material has its name.
+func TestToastsOfTheTiers(t *testing.T) {
+	tu := gear.Built()
+	for r := range loot.Rarities {
+		it, _ := loot.Built().Piece(loot.Cape, loot.BogHide, r, progress.NoWeapon)
+		p := gear.PieceOf(it)
+		ts, big := toastsFor(tu, gear.Found{Pieces: []gear.Piece{p}, Materials: map[string]int{"bog_hide_moss_iron": 3}})
+		if banner := r >= loot.Epic; banner != (big == r.Name()+"! "+tu.Plain(p)) || banner == (len(ts) == 2) {
+			t.Errorf("%s: %+v and %q", r.Name(), ts, big)
+		}
+		if last := ts[len(ts)-1]; last.words != "+3 Bog-Hide" {
+			t.Errorf("the material says %q", last.words)
+		}
+	}
+}
+
+type fixedRand struct{}
+
+func (fixedRand) Float64() float64 { return 0 }
+func (fixedRand) IntN(int) int     { return 0 }

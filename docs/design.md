@@ -463,7 +463,7 @@ Delver, Wright).
   at 10), and each keeper level above 1 adds 8 most health (172 at 10)
   and 1% harm whatever the weapon. The two harms add (×1.63 at 10 and
   10) and multiply with the gear's damage: a level 10 keeper in the best
-  gilded Ember-Forged weapon does about 2.2 times the harm of a new
+  gilded Epic weapon does about 2.2 times the harm of a new
   keeper. Every blow has it: hits, arrows, bolts and their burns, waves
   and placed skills. The weapon level makes heals and wards more by the
   same 6% a level (×1.54 at 10: Ring of Embers' 4 a tick becomes 6); the
@@ -521,6 +521,15 @@ Open:
 
 ### Decided
 
+> **Since #604** the slots, qualities, material tiers and drops are those of
+> [Loot and gear](loot_and_gear.md): ten slots and five rarities. Below,
+> "ember-forged" is now Epic, the weapon is the Main Hand, arms are Boots, hands
+> are Gloves, and a charm is an Amulet. Essence, fragments, forging and gilding
+> work as before for the gear from before the tiers. Which of them stay is not
+> decided. The tiers' gear is made, and all gear salvaged, in the Character menu.
+> The new pieces of leaders and bosses lie on the ground, for their keeper alone,
+> until F picks them up; nothing left lying is lost.
+
 - **Getting gear is a grind, and it is random.** Players run dungeons
   many times for the pieces they want. What drops is a matter of luck.
 - **There is a small amount of protection against bad luck.** Enough that
@@ -533,7 +542,7 @@ Open:
   when it drops, not something a player expects. Fragments are the usual
   reward. How rare is set by play testing: 5% a defeat to start.
 - **A long dry run ends in a finished piece** (#367 part 4, built). After
-  10 end-boss defeats in a row without a finished Ember-Forged piece, the
+  10 end-boss defeats in a row without a finished Epic piece, the
   next one always gives one (`loot.end_boss.ember_forged_pity` in
   `data/gear/gear.json`). Each keeper's count is saved with their gear,
   and a lucky piece starts it again. Character shows how many wins, at
@@ -546,11 +555,10 @@ Open:
 - **A second copy breaks down into a few fragments.** The end boss may
   drop a finished piece that the player already has. They can break it
   down, so a repeat is never wasted.
-- **Seven slots** (the table below).
-- **Armour belongs to a family.** There is a line of armour for melee, for
-  ranged, for magic and for support. Each gives clear advantages to
-  weapons of its own family. Any player may wear any armour, and armour
-  of another family still protects; it is weaker for them, not useless.
+- **Ten slots** (the table below, #604).
+- **You are what you equip** (#604). Any player may wear any armour, and it
+  gives all it has with every weapon. The older lines of armour (melee,
+  ranged, magic, support) are names and looks only.
 - **Each player gets their own loot.** A chest or a boss gives every
   member of the party their own drop. Nobody rolls against a friend.
 - **Gear can be given to a friend, but for ember-forged gear.** Each
@@ -564,7 +572,8 @@ Open:
 - **Ember-forged gear is the best of a tier.** It comes from the end boss
   in two ways: as a finished piece, by luck, or forged at the hearth from
   fragments.
-- **Gear has three qualities: common, uncommon and ember-forged.**
+- **Gear has five rarities: Common, Uncommon, Rare, Epic and Legendary**
+  (#604; there were three).
 - **Enemies in dungeons drop common and uncommon materials.** They are
   used to craft gear and to gild it.
 - **The boss drops the rare thing.** The end boss of a tier drops what
@@ -591,26 +600,29 @@ Open:
 - **A new tier does not make old gear worthless.** The more a piece is
   gilded, the longer it stays worth wearing in later tiers. Each player
   decides how much time and effort to put into gear.
-- **Charms are extras.** A charm is a fun trinket with a side effect. It
-  is not a source of power, and no player needs a certain charm.
+- **Keepsakes are extras.** A keepsake is a fun trinket with a side effect. No
+  player needs a certain one. An amulet or a ring gives a little power (#604).
 
 | Slot | What goes in it | What it gives |
 |---|---|---|
-| Weapon | One weapon type, held in one or both hands. A sword and shield is one item | Damage, and the weapon's skills |
-| Head | A hood, cap or helm | Armour and health |
-| Chest | A tunic, coat or breastplate | Armour and health, the most of any piece |
-| Arms | Sleeves, bracers or pauldrons | Armour and health |
-| Hands | Gloves or gauntlets | Armour and health |
-| Legs | Trousers, greaves and boots, as one piece | Armour and health |
-| Charm | One small thing: a ring, a token, a lantern | One special effect, and no armour |
+| Main Hand | One weapon type, held in one or both hands | Damage, and the weapon's skills |
+| Off-Hand | A shield, beside a sword only: every other weapon takes both hands | Defense and health |
+| Helm | A hood, cap or helm | Defense and health |
+| Chest | A tunic, coat or breastplate | Defense and health, the most of any piece |
+| Legs | Trousers or greaves | Defense and health |
+| Boots | Boots or shoes | Defense and health |
+| Gloves | Gloves or gauntlets | Defense and health |
+| Cape | A cape or cloak | Defense and health |
+| Amulet | One small thing round the neck, or a keepsake | Health |
+| Ring | A ring | Damage |
 
 The five armour slots are meant to match parts of the character that are
-sculpted apart, so each piece shows on the body. That is not so yet: a
-gear set today is a whole character. Decided, 15 December 2026: the
+sculpted apart, so each piece shows on the body. A piece of a zone's tier
+does (#604). Gear from before the tiers does not: there a gear set is a
+whole character. Decided, 15 December 2026: the
 hands slot stays, and the hand becomes a part of its own. Built (#193):
 the hand is its own part, `hand.vox`, on the hand bone, so the hands
-slot can show its own piece; every gear set draws as it did. No slot
-puts it on yet: the playground's `-hands` shows one set's hands on
+slot can show its own piece; every gear set draws as it did. The playground's `-hands` shows one set's hands on
 another (see "The hand" in [models.md](models.md)).
 
 A character designer, with male and female variants, is a future

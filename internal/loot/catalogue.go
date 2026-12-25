@@ -38,6 +38,8 @@ type Catalogue struct {
 	Salvaged [Rarities]int              `json:"salvage"`
 	Perks    [len(perkIDs)]Perk         `json:"perks"`
 	Uniques  []Unique                   `json:"uniques"`
+	// PerkNumbers is how much each perk does.
+	PerkNumbers PerkNumbers `json:"perk_numbers"`
 	// PerkChance is how often a piece that drops has a perk.
 	PerkChance struct {
 		Rare float64 `json:"rare"`
@@ -139,6 +141,83 @@ const (
 	GoodFriend    = "good_friend"
 	ThornBounce   = "thorn_bounce"
 )
+
+// PerkNumbers is how much each perk does. Muck Walker is whole or not at all,
+// and nothing breathes Heartfire yet, so neither has a number. Shares are
+// from 0 to 1.
+type PerkNumbers struct {
+	// BigShove pushes an enemy Blocks back for a hit that takes at least
+	// HealthShare of its full health, and the same enemy not again for Rest.
+	BigShove struct {
+		HealthShare float64 `json:"health_share"`
+		Blocks      float64 `json:"blocks"`
+		Rest        float64 `json:"rest_s"`
+	} `json:"big_shove"`
+	// LanternLight lights the dark so far round its keeper.
+	LanternLight struct {
+		Blocks float64 `json:"blocks"`
+	} `json:"lantern_light"`
+	// SecondWind gives HealthShare of the keeper's most health back.
+	SecondWind struct {
+		HealthShare float64 `json:"health_share"`
+	} `json:"second_wind"`
+	// WarmSpark does HarmShare of a hit to one more enemy within Blocks, after
+	// Flight, at most once each Rest.
+	WarmSpark struct {
+		HarmShare float64 `json:"harm_share"`
+		Blocks    float64 `json:"blocks"`
+		Flight    float64 `json:"flight_s"`
+		Rest      float64 `json:"rest_s"`
+	} `json:"warm_spark"`
+	// LuckyFinder adds MoreShare to the materials of a drop.
+	LuckyFinder struct {
+		MoreShare float64 `json:"more_share"`
+	} `json:"lucky_finder"`
+	// GoodFriend takes LessShare off a hit on another keeper within Blocks.
+	GoodFriend struct {
+		LessShare float64 `json:"less_share"`
+		Blocks    float64 `json:"blocks"`
+	} `json:"good_friend"`
+	// ThornBounce gives HarmShare of a hit back to an attacker whose body is
+	// within Blocks.
+	ThornBounce struct {
+		HarmShare float64 `json:"harm_share"`
+		Blocks    float64 `json:"blocks"`
+	} `json:"thorn_bounce"`
+}
+
+// The most a perk may do.
+const (
+	maxPerkBlocks  = 16
+	maxPerkSeconds = 60
+)
+
+func (n *PerkNumbers) check() error {
+	for _, v := range []struct {
+		at       string
+		is, most float64
+	}{
+		{"big_shove.health_share", n.BigShove.HealthShare, 1},
+		{"big_shove.blocks", n.BigShove.Blocks, maxPerkBlocks},
+		{"big_shove.rest_s", n.BigShove.Rest, maxPerkSeconds},
+		{"lantern_light.blocks", n.LanternLight.Blocks, maxPerkBlocks},
+		{"second_wind.health_share", n.SecondWind.HealthShare, 1},
+		{"warm_spark.harm_share", n.WarmSpark.HarmShare, 1},
+		{"warm_spark.blocks", n.WarmSpark.Blocks, maxPerkBlocks},
+		{"warm_spark.flight_s", n.WarmSpark.Flight, 1},
+		{"warm_spark.rest_s", n.WarmSpark.Rest, maxPerkSeconds},
+		{"lucky_finder.more_share", n.LuckyFinder.MoreShare, 1},
+		{"good_friend.less_share", n.GoodFriend.LessShare, 1},
+		{"good_friend.blocks", n.GoodFriend.Blocks, maxPerkBlocks},
+		{"thorn_bounce.harm_share", n.ThornBounce.HarmShare, 1},
+		{"thorn_bounce.blocks", n.ThornBounce.Blocks, maxPerkBlocks},
+	} {
+		if !(v.is > 0 && v.is <= v.most) {
+			return fmt.Errorf("perk_numbers.%s: %v is not above 0 and at most %v", v.at, v.is, v.most)
+		}
+	}
+	return nil
+}
 
 var perkIDs = [...]string{MuckWalker, BreathBlocker, BigShove, LanternLight, SecondWind, WarmSpark, LuckyFinder, GoodFriend, ThornBounce}
 
@@ -294,6 +373,9 @@ func (c *Catalogue) checkPerks() error {
 				return fmt.Errorf("%s.slots: %q is not a slot or is there twice", at, s)
 			}
 		}
+	}
+	if err := c.PerkNumbers.check(); err != nil {
+		return err
 	}
 	if err := share("perk_chance.rare", c.PerkChance.Rare); err != nil {
 		return err

@@ -53,14 +53,13 @@ func (s *Server) blocksOf(in int) *world.World {
 	return nil
 }
 
-// setWeapon keeps a SetWeapon when the player may change weapons and has
-// unlocked the type (#466), and
-// tells them their progress either way.
+// setWeapon keeps a SetWeapon when the player may change weapons and may
+// hold the type (mayHold), and tells them their progress either way.
 func (s *Server) setWeapon(p *player, f progress.Type) {
 	if s.mayPick(p) && s.tryOut(p, f) {
 		return // lent, and told (#469)
 	}
-	if s.mayPick(p) && p.char.Has(f) && !p.lent && f != p.char.Hand {
+	if s.mayPick(p) && p.mayHold(f) && !p.lent && f != p.char.Hand {
 		p.char.Hand = f
 		s.dirty = true
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})
@@ -308,6 +307,7 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 		s.diaryHit(p, t, harm)           // #622
 		s.friendHit(p, t, at)            // #469
 		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
+		s.perksHit(p, t, raw, harm, at, cause)
 	}
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
 	if foe && harm > 0 {
@@ -794,6 +794,7 @@ func (s *Server) has(t *thing) bool {
 // what the shared parts keep of them (#480).
 func (s *Server) dropOwn(p *player) {
 	s.dropParts(p)
+	s.perkHits = keepIf(s.perkHits, func(h perkHit) bool { return h.by != p }) // #604
 	shots := s.shots[:0]
 	for _, f := range s.shots {
 		if f.by != p {

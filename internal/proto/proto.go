@@ -12,6 +12,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -113,10 +114,19 @@ import (
 // Version 34 (#549) has the land's layout and the Home Keep's stage on Welcome,
 // and KeepStage, for a stage that comes while players are there.
 //
+// Version 35 (#604) is Loot & Gear. The gear record in Gear is its form 4, with
+// ten slots, tiers, five rarities, perks, signature pieces, the zones' materials
+// and armour stands; the pieces in Found and DungeonHaul have the same. Slot in
+// Craft and Forge is a loot.Slot, and Craft has Tier and Rarity. Outfit has
+// Gear, what each slot shows, and Lantern, a perk that others see. Hurt has
+// CauseSpark, and PerkSpark is new, for the perk Warm Spark. New too are LootDropped, TakeLoot and LootNote, for
+// loot on the ground; TakeOff, with ActTakeOff; and StandAct and Stand, with
+// ActStand and StandsFull, for the Armour Stand, a new fitting.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 34
+const Version = 35
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -1302,22 +1312,27 @@ const (
 // the family in hand changes with it, as by SetWeapon.
 type Equip struct{ Piece uint32 }
 
-// Craft asks the hearth to make a common piece of a slot and a line. For a
-// weapon, Weapon is its type (protocol 29); one of another family than the
+// Craft asks the hearth to make a piece of a slot. One of a Tier is made of
+// the tier's material, by the recipe of internal/loot, and Rarity is the one
+// the recipe makes: a game that knows another is told NotThat. With no Tier it
+// is a common Spring piece of a Line, and Rarity is Common. For a weapon,
+// Weapon is its type (protocol 29); a Spring one of another family than the
 // line's counts as the line's basic type.
 type Craft struct {
-	Slot   gear.Slot
-	Line   gear.Line
+	Slot   loot.Slot
+	Tier   loot.Tier
+	Rarity loot.Rarity
 	Weapon progress.Type
+	Line   gear.Line
 }
 
-// UpgradePiece asks the hearth to make a common piece uncommon.
+// UpgradePiece asks the hearth to make a common Spring piece uncommon.
 type UpgradePiece struct{ Piece uint32 }
 
-// Forge asks the hearth to forge an ember-forged piece of a slot and a
-// line from fragments. Weapon is as in Craft.
+// Forge asks the hearth to forge an Epic Spring piece of a slot and a line
+// from fragments. Weapon is as in Craft.
 type Forge struct {
-	Slot   gear.Slot
+	Slot   loot.Slot
 	Line   gear.Line
 	Weapon progress.Type
 }
@@ -1325,7 +1340,7 @@ type Forge struct {
 // BreakDown asks the hearth to break a piece in the pack down.
 type BreakDown struct{ Piece uint32 }
 
-// Gild asks the hearth to gild an ember-forged piece one level more.
+// Gild asks the hearth to gild an Epic Spring piece one level more.
 type Gild struct{ Piece uint32 }
 
 func (Equip) request()        {}
@@ -1347,6 +1362,8 @@ const (
 	ActBreakDown                // BreakDown
 	ActGild                     // Gild
 	ActHearth                   // UpgradeHearth (#325)
+	ActTakeOff                  // TakeOff (#604)
+	ActStand                    // StandAct (#604)
 	// GearActs is how many there are.
 	GearActs
 )
@@ -1356,6 +1373,13 @@ const (
 // tier, once. The answer is a Gear with ActHearth, and the Deeds with the
 // hearth's new tier when it is kept.
 type UpgradeHearth struct{}
+
+// TakeOff asks to take a worn piece off, into the pack (#604). It is refused
+// with PackFull when there is no room. With its weapon off, a keeper's hands
+// are bare. One that is off already is kept.
+type TakeOff struct{ Piece uint32 }
+
+func (TakeOff) request() {}
 
 // Refusal says why a gear request was not kept.
 type Refusal int
@@ -1369,6 +1393,8 @@ const (
 	NotThat                    // no such piece, or not one this can be done to
 	// NotAgain: the hearth already burns as bright as it can (#325).
 	NotAgain
+	// StandsFull: as many stands as may be have gear on (#604).
+	StandsFull
 	// Refusals is how many there are.
 	Refusals
 )

@@ -1,5 +1,5 @@
 {
-  "$schema_version": 1,
+  "$schema_version": 2,
   "id": "crystal_troll",
   "name": "The Crystal Troll",
   "do": "Walk ahead and fight the Crystal Troll.",

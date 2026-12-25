@@ -57,7 +57,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/soundtool` | Renders, draws, checks and compares the game's sounds, plays scene files through the game's mixer to a file, and writes the page on which people vote on them. It opens no window and no audio device. See [The synth and the sound tool](soundtool.md) |
 | `internal/synth` | Makes the samples of a sound from its recipe (`data/audio/recipes`), the same on every computer. No graphics or audio library dependency |
 | `internal/soundstage` | The part of the sound's director that needs no window: loops, beds, bird calls, walls and the music's states over the mixer (`internal/audio`). The game feeds it from `cmd/emberkeep/audio_*.go`, and `cmd/soundtool scene` from a file |
-| `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Gathers the glowing voxels of a creature into the spots its halos sit on (`halo.go`, #557). Dresses a character, or an armour stand, in loot (`wear.go`, `stand.go`, #604). Shared by every program with a window |
+| `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Gathers the glowing voxels of a creature into the spots its halos sit on (`halo.go`, #557). Dresses a character, or an armour stand, in loot (`wear.go`, `stand.go`, #604), and lays a piece on the ground (`lying.go`). Shared by every program with a window |
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
 | `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash, the marks on the ground (`marks.go`, `marks_draw.go`: the trail, the crack ring, which lies in a carved crater through `Effects.Surface`, the ripple, the scorch, the embers), the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Draws the halos of creatures (`halos.go`). Shared by the game and the playground, so the playground previews what the game plays |
@@ -112,7 +112,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
-| `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), not used in play yet: the ten slots, five rarities and six tiers. It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
+| `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are the server's loot on the ground ([below](#loot-on-the-ground-604)). It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/homekeep` | The Home Keep's rebuild stages (#549, [The Home Keep's stages](home-keep.md)): reads `data/world/home_keep.json` strictly (`Read`, `Built`), gives a world's stage from its keepers' deeds (`Reached`) and what is open at it (`Opens`, `At`) |
 | `internal/homehex` | The Home Hex of the Home layout (#549, [The Home Keep](home-keep.md#the-home-hex)): its ground (`NewGround`), and all that stands in it at each stage of the Home Keep (`Stamp`), with the places of the arches, the board and the pedestals. `internal/worldgen` puts it into the land (`homehex.go`) |
@@ -1962,7 +1962,9 @@ for every pull request:
   upgraded to 22 (#567): no zone has land of its own, so the world has no Bubbling
   Bog ([Which worlds have it](bog.md#which-worlds-have-it)). Form 22 is upgraded to 23
   (#549): the world has the Old layout of the hexagons, and its Home Keep is at stage 0
-  ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)).
+  ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)). Form 23 is upgraded to
+  24 (#604): the gear record in it is converted as it is read, by the table under
+  ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1981,8 +1983,8 @@ for every pull request:
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
   for block, that each player's blueprints, own blocks, build bar, levels,
-  gear, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
-  the form written now. A record inside the save with its own form
+  gear, materials, armour stands, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
+  the form written now (`TestAWorldSavedAgainIsTheSame`: byte for byte the same). A record inside the save with its own form
   (`progress`, `gear`, `dungeon.Deeds`, `keep.Finds`, `keep.Ledger`, the
   chunk forms)
   keeps reading its older forms the same way: the old saved worlds hold
@@ -2748,31 +2750,44 @@ in the playground.
 
 ## Season 1 gear (protocol 12, #323)
 
-Each keeper owns gear: pieces worn in seven slots, a backpack of other
+Each keeper owns gear: pieces worn in ten slots, a backpack of other
 pieces, materials, ember essence, fragments and embers
-(`internal/gear`, `internal/server/gear.go`).
+(`internal/gear`, `internal/server/gear.go`). The slots, rarities, tiers and
+the rules of what is worn are those of `internal/loot` (#604,
+[Loot and gear](loot_and_gear.md)).
 
 - **The model.** A `gear.Piece` has an ID (never 0, never used again in
-  the keeper's kit), a slot (Weapon, Head, Chest, Arms, Hands, Legs,
-  Charm), a quality (Common, Uncommon, Ember-Forged), a line, its rolled
-  stats and its gild level (0 to 5). The lines are the four weapon
-  families' (Melee, Ranged, Magic, Support, in `progress.Family` order)
-  and Cloth, the starting set's, which belongs to no family. A weapon's
-  line is its family. A `gear.Kit` holds every piece in `Pieces`, the ID
-  worn in each slot in `Worn` (0 for none), `Materials` by id,
+  the keeper's kit), a slot (Helm, Chest, Legs, Boots, Gloves, Cape,
+  Amulet, Ring, Main Hand, Off-Hand), a rarity (Common, Uncommon, Rare,
+  Epic, Legendary), a tier, its attack, defense and health, at most one
+  perk, and the id of the signature piece it is, if it is one. A main-hand
+  piece has a weapon type. There are two kinds:
+  - **A tier's piece** (`Tier` 1 to 6) is made by `internal/loot` and
+    `data/gear/catalogue.json`. Nothing of it is rolled here.
+  - **A Spring piece** (`loot.NoTier`) is of the gear from before the tiers.
+    It also has a line, for its name and its numbers: the four weapon
+    families' (Melee, Ranged, Magic, Support, in `progress.Family` order)
+    and Cloth, the starting set's. It may have a gild level (0 to 5) or be a
+    keepsake. `data/gear/gear.json` has its numbers. Spring has no Cape and
+    no Ring, and makes no Off-Hand piece.
+
+  A `gear.Kit` holds every piece in `Pieces`, the ID worn in each slot in
+  `Worn` (0 for none), `Materials` by id (Spring's and the tiers'),
   `Essence`, `Fragments`, `Embers` and the next ID. The pack is the
   pieces not worn. A Kit is never changed in place: every change gives a
   new one, so the server shares it with snapshots and messages.
-- **Names.** The quality, then the line's word and the slot's noun
-  ("Uncommon Bramble Hood"); a weapon is the quality and its family's
-  name ("Ember-Forged Bow"). The words and nouns are drafts in the data.
-- **Stats** (`Tuning.Of`, `Tuning.Stats`), for the family in hand: a
-  weapon gives `damage`, a percent more harm, but only while it is the
-  one in hand. Armour gives `armour` and `health`; armour of another
-  family's line gives `off_family` (0.75) of both; cloth gives all to
-  everyone. A charm gives `essence`, a percent more ember essence from
-  drops (the one draft charm). Each gild level adds `gild.step` (5%) of
-  the piece's stats.
+- **Names.** A tier's piece has the catalogue's name ("Copper Cap"). A
+  Spring piece has the line's word and the slot's noun ("Bramble Hood"), or
+  the weapon type's name ("Bow"). The rarity goes before it ("Epic Bow"),
+  but not for a signature piece or a keepsake.
+- **Stats** (`Tuning.Of`, `Tuning.Stats`): a piece's attack is a percent
+  more harm, and a weapon gives its numbers only while its type is the one in
+  hand. Every other piece gives all of its armour and health with every
+  weapon: there is no penalty for another family (#604). Only an off-hand
+  piece gives nothing while a lent weapon takes both hands. Each gild level adds
+  `gild.step` (5%) of the piece's numbers.
+- **Perks.** A piece keeps its perk's id. `Kit.HasPerk` is the one question the
+  server and the games ask ([below](#loot-on-the-ground-604), "Perks").
 - **In play.** The server scales a blow's harm, and a shot's burn, by the
   worn weapon's damage (`combat.Stronger`, as the blow
   starts; healing is not scaled). A hit on a keeper takes
@@ -2782,34 +2797,52 @@ pieces, materials, ember essence, fragments and embers
   (`Server.refit`). The starting cloth and the common weapons give
   nothing, so a new keeper fights as before gear and Sparring stays as
   tuned.
-- **The start** (`gear.Start`): the common cloth set worn in Head,
-  Chest, Arms, Hands and Legs, and a common weapon of each of the four
-  families, the one of the family in hand held. No charm.
+- **The start** (`gear.Start`): the common cloth set worn in Helm,
+  Chest, Legs, Boots and Gloves, and a common weapon of each of the four
+  families, the one of the family in hand held. No amulet, and no off-hand piece.
+- **Two hands** (`Kit.Equip`, by `loot.Worn`): the Sword & Shield is the
+  only type for one hand, so it alone leaves the Off-Hand free. Equipping any
+  other weapon takes the off-hand piece off, and equipping an off-hand piece
+  takes such a weapon off, which leaves bare hands. What comes off goes to the
+  pack, a full one too: nothing is ever lost.
+- **Any piece may be worn** (#604, a working assumption to be confirmed):
+  also a weapon whose type no quest has unlocked. `mayWear` in
+  `internal/server/unlock.go` is the one place that says so. Weapons still
+  drop only for the unlocked types.
 - **The weapon in hand.** Equipping a weapon holds it: the family in
   hand changes with it, and the server tells `Wielded` and `Progress`.
   `SetWeapon` (Equip Weapon on Weapons) holds the best weapon of the new family in
-  the pack (`Kit.HoldFamily`: the highest quality, then damage). A worn
+  the pack (`Kit.HoldType`: the most damage, then the rarest). When that
+  leaves the Off-Hand free and empty, it also takes up the best off-hand piece
+  of the pack. With no weapon of the type left, the Main Hand is empty, and
+  the Off-Hand too for a two-handed type. A loan changes nothing worn. A worn
   weapon of another family than the one in hand gives no damage.
 - **The hearth** (`Kit.Craft`, `Upgrade`, `Forge`, `BreakDown`,
   `Gild`), all pure, rolls from an injected `gear.Rand`:
-  - Craft makes a common piece of any slot and a family's line (not
-    cloth) for `craft.common`.
-  - Upgrade makes a common piece (not cloth) uncommon, same slot and
+  - Craft (`CraftTier`) makes a tier's piece of a slot by the catalogue's
+    recipe, for the tier's material. Without a tier (`CraftType`) it makes a
+    common Spring piece of a slot and a family's line (not cloth) for
+    `craft.common`.
+  - Upgrade makes a common Spring piece (not cloth) uncommon, same slot and
     line, rolled again, in its place, for `craft.uncommon`.
-  - Forge makes an ember-forged piece of a chosen slot and line for
+  - Forge makes an Epic Spring piece of a chosen slot and line for
     `forge_fragments` (10).
-  - Break Down takes a piece in the pack (never a worn one). A second
-    ember-forged piece of the same slot and line gives
-    `break_down.fragments` (3); any other piece gives
-    `break_down.essence` by its quality.
-  - Gild adds a level to an ember-forged piece, up to 5, for
+  - Salvage (`break_down` in the file) takes a piece in the pack (never a worn one). A tier's
+    piece gives some of the tier's material (`loot.Catalogue.Salvage`). A
+    second Epic Spring piece of the same slot and line gives
+    `break_down.fragments` (3); any other Spring piece gives
+    `break_down.essence` by its rarity.
+  - Gild adds a level to an Epic Spring piece, up to 5, for
     `gild.costs[n]` × `gild.unit_essence` essence: 10, 30, 90, 270 and
     810 with the starting data. Gilding never fails. The design also
     asks for fragments and materials; the data has essence only for now.
   - Craft and Forge are refused when the pack holds `pack_size` (40)
     pieces.
-  - `gear.Giftable` says ember-forged gear stays with its keeper. Giving
+  - `gear.Giftable` says Epic and Legendary gear stays with its keeper. Giving
     is not built.
+- **Taking off** (`Kit.TakeOff`, the request `TakeOff{Piece}`): a worn piece
+  goes into the pack with nothing in its place. It is refused in a fight, with a
+  full pack (`PackFull`), and for what the hands hold while a weapon is lent.
 - **Where.** The hearth works from anywhere, as the Game Guide that
   opens it does, outside a fight (`Server.mayPick`, as for Twists). Equip
   is refused in a fight too. Dungeons (#324) have their own rule in
@@ -2817,19 +2850,21 @@ pieces, materials, ember essence, fragments and embers
   (`proto.NotDungeon`).
 - **Loot** (`Kit.Loot`, `Server.loot`): one keeper's drop from a source:
   an enemy, a strong enemy, a solo dungeon boss, a chest or the end boss.
-  Every source gives ember essence (more by a worn charm); enemies and
+  Every source gives ember essence (the same for everyone); enemies and
   bosses a material with a chance; a chest now and then a common or
   uncommon piece; the end boss `embers` and either a rare finished
-  ember-forged piece or `fragments`. Loot is for the weapon in hand: a
-  piece is of a random slot and the hand's line, so a weapon is the
-  hand's family. A piece that finds the pack full breaks down at once.
+  Epic piece or `fragments`. Loot is for the weapon in hand: a
+  piece is of a random slot and the hand's line, so a weapon is of the
+  hand's type. These are Spring pieces, as a dungeon is in no zone with a
+  tier. A win of a zone (`Kit.Reward`, `gear.Win.Tier`) gives pieces of the
+  zone's tier, at the same chance. A piece that finds the pack full breaks down at once.
   Loot is personal: a win calls `Server.loot` for each keeper. The
   dungeons call it (#324, see "Dungeon runs"), and the Nature Elemental
   (`FromEndBoss`) for each keeper in the run (#325).
   Sparring drops no loot.
 - **Messages** (protocol 12, unreleased, so no new version):
-  `Equip{Piece}`, `Craft{Slot, Line}`, `UpgradePiece{Piece}`,
-  `Forge{Slot, Line}`, `BreakDown{Piece}`, `Gild{Piece}` and
+  `Equip{Piece}`, `Craft{Slot, Tier, Rarity, Line, Weapon}`, `UpgradePiece{Piece}`,
+  `Forge{Slot, Line, Weapon}`, `BreakDown{Piece}`, `Gild{Piece}` and
   `UpgradeHearth{}` (#325) from the game; the server answers each with a `Gear{Kit, Act, Piece, Refused}`,
   kept or not: `Act` is the request, `Piece` what it made or changed,
   and `Refused` why not (`NotFighting`, `NotDungeon`, `NotEnough`,
@@ -2845,42 +2880,138 @@ pieces, materials, ember essence, fragments and embers
   and `Found{Found}` before the `Gear` of a win, for the game's toasts.
   The server trusts nothing: package gear checks the piece is the
   keeper's, the slot and line can be made, and the cost is theirs.
+- **What the others see** (`Outfit.Gear`, `Kit.Shown`): for each slot, the
+  tier and the signature piece worn, and nothing else of the kit. A weapon
+  shows only while its type is in hand, and an off-hand piece only beside a
+  weapon for one hand. The server tells it on joining and on a change. The game
+  dresses the keeper in it (`cmd/emberkeep/gearlook.go`, `figure.Dress`). A
+  Spring piece has no look of its own, so it shows as the character's own
+  clothes and weapon.
+- **Armour stands** (#604). A stand is a fitting (`fitting.ArmourStand`,
+  [Building in fine detail](fine-building.md)) and nothing more. What it shows
+  stays in the owner's kit, marked as on that stand (`Kit.Stands`,
+  `internal/gear/stand.go`): so a piece is never in two places, and one whose
+  stand goes is in the pack again by losing the mark. The stand is known by its
+  home block and its fitting. No way of removing a stand knows of gear: each
+  Tick `Server.tellStands` drops the marks of stands that are no longer there,
+  for keepers who are away too. `StandAct{Do, At, Piece}` puts a piece on, takes
+  one off or takes all off; the server answers with a `Gear` (`ActStand`). It
+  works on the keeper's own land only (`Server.mayDress`, the one rule of where),
+  and not in a dungeon or a fight. `Stand{Who, At, Gear, Weapon}` tells every game
+  what a stand shows, as `Outfit` does: on joining and on a change. The game draws
+  the wood as any fitting and the gear over it (`cmd/emberkeep/stands.go`,
+  `figure.NewStandGear`): the nearest 24 within 64 blocks (placeholders), each one mesh and one
+  draw. Equal ones share a model, one model is made in a frame, and one not seen for
+  30 s leaves the graphics card, on which there are never more than 32.
 - **The record** (`Kit.Append`, `gear.ReadRecord`) has its own form,
-  now 3 (#461: each weapon's type and each piece's keepsake id; a weapon of
-  an older form is its line's basic type). In order: the next ID, essence, fragments and embers, the materials
-  (sorted by id), the pieces, the ID worn in each slot, then (form 2,
-  #367 part 4) `EndBossDry`, the end-boss defeats in a row without an
-  Ember-Forged piece. Form 1 is still read, with the count at 0. Reading
-  trusts nothing: a number out of range, a material the data does not
-  have, a piece that cannot be (cloth not common armour, a gild on a
-  piece that is not ember-forged, an ID of 0, twice or not below the
-  next), a worn ID it does not hold or in the wrong slot, a short record
-  or bytes after it stop the world from loading. The saved world (form 7
-  and later) stores it after the progress record; a world of form 6 or older gives
-  each keeper the starting kit, holding the family in hand. `Gear`
-  carries the same record on the wire.
+  now 4 (#604). In order: the next ID, essence, fragments and embers, the
+  materials (sorted by id), the pieces, the ID worn in each slot, then
+  `EndBossDry`, the end-boss defeats in a row without an Epic piece, then the
+  armour stands with gear on: each one's home and fitting, and the ID on it in
+  each slot. A piece is its ID, slot, rarity and tier, its line if it has no tier, its three
+  numbers and its gild, its weapon type if it is a main-hand piece, then its
+  perk, signature piece and keepsake ids. Reading trusts nothing: a number out
+  of range, a material or a perk the data does not have, a piece that cannot
+  be, an ID of 0, twice or not below the next, a worn ID it does not hold or
+  in the wrong slot, an off-hand piece worn beside a two-handed weapon, a
+  piece on a stand that is worn, on another stand or in the wrong slot, a
+  short record or bytes after it stop the world from loading. The saved
+  world (form 7 and later) stores it after the progress record; a world of
+  form 6 or older gives each keeper the starting kit, holding the family in
+  hand. `Gear` carries the same record on the wire.
+- **Forms 1 to 3 are still read, and converted** (`internal/gear/older.go`).
+  They had seven slots and three qualities. Every piece keeps its ID, its
+  gild and its keepsake, what was worn is worn, and every count stays:
+
+  | Before | Now |
+  |---|---|
+  | Weapon | Main Hand |
+  | Weapon of the Sword & Shield type | Main Hand, and a second piece: a shield with no numbers, of the same rarity, with the next free ID. It is worn if the weapon was |
+  | Head, Chest, Legs | Helm, Chest, Legs |
+  | Hands | Gloves |
+  | Arms | Boots |
+  | Charm | Amulet: its essence number is its Health |
+  | Ember-Forged | Epic, with its gild |
+
+  The new shields may bring the pack over `pack_size`. All of it is kept, and
+  only new crafts and drops wait for room. No keeper's Power falls:
+  `internal/server/gear_tier_test.go` holds this for each world in
+  `testdata/saves`, against the Power that the game before #604 gave
+  (`testdata/saves/strength.json`).
 
 `data/gear/gear.json` holds the numbers (`gear.Read`; every gameplay
 field is required, `note` is optional, and the reader is strict):
 
 | Field | What it is | Range |
 |---|---|---|
-| `slots` | The seven slots in the order `weapon`, `head`, `chest`, `arms`, `hands`, `legs`, `charm`: an `id`, a `name` on screen and a `noun` for names ("" for the weapon) | |
-| `qualities` | `common`, `uncommon`, `ember_forged`, each with a `name` | |
+| `slots` | The ten slots in the order `helm`, `chest`, `legs`, `boots`, `gloves`, `cape`, `amulet`, `ring`, `main_hand`, `off_hand`: an `id`, a `name` on screen and a `noun` for names ("" for the main hand) | |
+| `qualities` | The rarities a Spring piece may have: `common`, `uncommon`, `epic`, each with a `name` | |
 | `lines` | `melee`, `ranged`, `magic`, `support`, `cloth`, each with a `word` for names | |
-| `stats` | For each slot, the range of each stat by quality: `damage` (weapon), `armour` and `health` (armour), `essence` (charm). No other stat | 0 to 1000, least first, each quality's least not below the one before |
+| `stats` | For each slot, the range of each stat by quality: `damage` (`main_hand`), `armour` and `health` (armour), `health` (`amulet`). No other slot and no other stat | 0 to 1000, least first, each quality's least not below the one before |
 | `cloth` | The starting cloth's `armour` and `health` ranges | 0 to 1000 |
-| `off_family` | The share of armour and health of another family's armour | above 0, at most 1 |
 | `gild` | `step` (share of the stats a level adds), `unit_essence`, and five `costs`, rising | step above 0 to 1; 1 to 1000000 |
 | `materials` | Each an `id` (a to z, 0 to 9, _), a `name`, and its `quality` (common or uncommon) | 1 to 100 of them |
 | `craft` | The `common` and `uncommon` costs: `materials` by id and `essence` | material counts 1 to 1000000; `essence` may be 0, up to 1000000 |
 | `forge_fragments` | Fragments to forge a piece | 1 to 1000 |
-| `break_down` | `fragments` from a second ember-forged piece; `essence` by quality from any other | 1 to below `forge_fragments`; 1 to 1000000 |
+| `break_down` | `fragments` from a second Epic piece; `essence` by quality from any other | 1 to below `forge_fragments`; 1 to 1000000 |
 | `pack_size` | The most pieces in the pack | 1 to 200 |
-| `loot` | `enemy`, `strong_enemy`, `boss`: `essence` range, a `material`, its `chance` and `count`; `chest`: `essence`, `piece_chance`, `uncommon_share`; `end_boss`: `essence`, `fragments`, `ember_forged_chance`, `ember_forged_pity` (#367 part 4: the most defeats in a row without an Ember-Forged piece; the next always gives one, `Kit.Loot`, `Tuning.PityLeft`), `embers` | essence at least 1: every run gives some; chances 0 to 1; `ember_forged_pity` 1 to 100 |
+| `loot` | `enemy`, `strong_enemy`, `boss`: `essence` range, a `material`, its `chance` and `count`; `chest`: `essence`, `piece_chance`, `uncommon_share`; `end_boss`: `essence`, `fragments`, `ember_forged_chance`, `ember_forged_pity` (#367 part 4: the most defeats in a row without an Epic piece; the next always gives one, `Kit.Loot`, `Tuning.PityLeft`), `embers` | essence at least 1: every run gives some; chances 0 to 1; `ember_forged_pity` 1 to 100 |
 
 The numbers are a draft to tune by playtest. The item names other than
 the weapons' are drafts for the Player Experience lead.
+
+## Loot on the ground (#604)
+
+What a zone's leaders and bosses and a dungeon's bosses drop of
+`data/gear/catalogue.json` lies on the ground for one keeper alone
+(`internal/server/grounddrops.go`, `internal/proto/loot.go`).
+
+- **Who rolls.** Each keeper who earned the win has a roll of their own
+  (`loot.Catalogue.Roll`), in the zone's tier: a leader or an elite is
+  `pack_leader` at its `loot_chance`, and a zone's boss is `boss`. An ordinary
+  weapon is of a type the keeper has learned. The tier's material and the
+  essence go to the kit at once. Small creatures drop nothing, so `enemy` is not
+  rolled, and `raid_boss` waits for the raid. The Keep's wards, chests and
+  bounties are as before, with no loot on the ground.
+- **Dungeons.** A mini-boss and an end boss give all that `gear.json` says, to the
+  kit at once: essence, materials, fragments, embers, the ember-forged piece and
+  its count of dry wins. Beside it each keeper has one `boss` roll on the
+  ground. A dungeon is in no zone, so its tier is that of the first zone whose
+  levels reach the boss's (`tierOfLevel`, a placeholder).
+- **Where.** `lootPlaces` walks out from the keeper's feet, one block up or
+  down at a step, and gives the dry ground it reaches: never in a wall, in
+  water or over a chasm. In a zone only what is outside the Heart and the plots
+  and within the site's `leash` counts, and in a dungeon only the boss's room.
+  Each piece takes the place nearest to where the fountain throws it
+  (`lootdrop.Fountain`), a gap from the others. With no such place the pieces go
+  to the kit.
+- **The messages.** `LootDropped` goes to its keeper only: what popped up from
+  where, and for each piece its number, its `loot.Item`, its place, its moment and
+  its seed. `TakeLoot{ID}` asks for one. The server checks that it is theirs,
+  that it still lies there, that they are not down and that they are within 4
+  blocks. `LootNote` answers: taken, the pack is full (it stays;
+  what is worn or on an armour stand does not count), too far (it
+  stays), or no such piece, as for a request that comes twice. After a piece is
+  taken come `Found` and `Gear`.
+- **Nothing is lost.** A piece is on the ground or in the kit, and moves in one
+  step. What still lies goes to the kit, over the pack's size if need be
+  (`sweepLoot`), when the keeper leaves the site, the dungeon or the world they
+  are in, goes down, or leaves the game, and after 180 seconds. A saved world has
+  what lies in the kit already (`wholeKit`), so a server that stops loses none.
+  Once the kit holds 2000 pieces, further ground loot is broken down
+  (`gear.Kit.Take`). The record holds up to 2048 pieces to allow for quest gifts.
+- **After the last boss** the clear screen waits up to 8 seconds more while
+  pieces lie, and then has them all in the haul.
+- **Perks** ([what each does](loot_and_gear.md#perks)) are `internal/server/perks.go`.
+  `hurtBy` asks for Big Shove and Warm Spark after a hit (`perksHit`), and `harm`
+  for Thorn Bounce and Good Friend. A spark and a thorn wait in `Server.perkHits`
+  and land in `tickPerks`, through `hurtBy`, so that they earn what a blow earns.
+  Their `proto.Hurt` has the cause `CauseSpark` or `CauseThorns`, which sets off no
+  perk. `proto.PerkSpark` tells the games of a spark on its way.
+  Two are the games' own: Muck Walker makes shallow water no slower
+  (`physics.Input.Sure`), and Lantern Light is a lamp of `charmLamps`, for a friend
+  by `proto.Outfit.Lantern`. The lamps share the four lights of a frame
+  (`glow.Most`) with the hits, the nearest keeper first.
 
 ## Dungeon runs (protocol 12, #324)
 
@@ -3366,7 +3497,7 @@ and reward is each keeper's own.
   `gear.Win`: essence, a material at its chance, and a piece at its
   chance, uncommon at its share, of the weapon slot or any.
   `gear.Kit.Reward` rolls a win as `Loot` rolls a source: for the weapon
-  in hand's line, essence more by the worn charm, a piece that finds the
+  in hand's line, or of the zone's tier for a win in one (`Win.Tier`, #604), a piece that finds the
   pack full broken down. `playground -validate` checks both files.
 - **The day.** `Server.keepDay` is the days since 1970 in the server's
   zone, each starting at `day_starts_hour` (04:00, `keepDayOf`); tests set

@@ -155,7 +155,7 @@ func (g *game) toggleGuide() {
 		return
 	}
 	g.at.menu = true
-	g.rpg.open = rpgNone // one menu at a time (#337)
+	g.rpg.open, g.lootPane = rpgNone, lootPane{} // one menu at a time (#337)
 	// The game menu gives play back before its fade has finished. If the
 	// Guide opens during that interval, the old menu must not be drawn over
 	// the new one.

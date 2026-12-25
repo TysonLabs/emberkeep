@@ -58,6 +58,7 @@ type thing struct {
 	// pinUntil is when a Snare Arrow's pin lets it walk again (#371 S3).
 	pinUntil float64
 	parts    thingParts // the shared skill parts' (#480, parts.go)
+	shovedAt float64    // when the perk Big Shove may push it again (#604)
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -323,6 +324,7 @@ func (s *Server) Tick(dt float64) {
 	s.dungeonTick()
 	s.wardTick()    // the Keep's wards (#443)
 	s.pocketTick()  // the encounter pockets of the open land (#567)
+	s.lootTick()    // what lies on the ground too long (#604)
 	s.keepDayTick() // the Keep's day: new bounties, chests full again (#451)
 	s.questTick()   // the quests (#462)
 	for _, p := range s.players {
@@ -368,12 +370,14 @@ func (s *Server) Tick(dt float64) {
 	s.tickCharms()   // what keepsakes do (#466)
 	s.tickEchoes()   // #486
 	s.tickLanterns() // the party's lantern and the Old Keeper (#485)
+	s.tickPerks()    // sparks and thorns on their way (#604)
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
 	s.tickWards() // Keep Warm (#482)
 	s.tellParties()
 	s.tellOutfits()
+	s.tellStands() // #604
 	s.tellBuilt()
 	s.tellCarving(s.carving.Tick(s.now))
 	s.waterTick(math.Min(dt, MaxTick))

@@ -72,7 +72,10 @@ bytes).
   the light needs no table. `World.LightAt` and `World.Glowing` count it.
 - **A fitting stops nobody** and holds no water back. A door leaf stands
   open or shut as it is placed. It holds nothing: a chest among the fittings
-  is a picture of a chest.
+  is a picture of a chest. The gear on an Armour Stand (#604) is no exception:
+  it is marked in its owner's gear, not in the fitting, so a copy or a
+  blueprint of a stand is an empty one ([Architecture](architecture.md),
+  "Armour stands").
 - **It stays when what it hangs on goes**, as a torch does. It goes when a
   player takes it, or breaks its home with a brush of whole blocks. Water
   comes and goes round it.
@@ -369,7 +372,7 @@ Emberkeep that saved it still opens it.
 
 From form 18 on, worlds carry forward again
 ([Architecture](architecture.md), "Saved worlds carry forward"). The save is
-form 23 now (#549), and a world of form 18 to 22 is upgraded as it loads.
+form 24 now (#604), and a world of form 18 to 23 is upgraded as it loads.
 
 ## Who owns what
 

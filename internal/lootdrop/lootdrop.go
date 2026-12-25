@@ -18,6 +18,7 @@ import (
 // Drop is one piece thrown up. Places are in blocks, and the time is in
 // seconds on the clock of the game that shows it.
 type Drop struct {
+	ID   int // the server's number for it; 0 for one it did not send
 	Item loot.Item
 	From [3]float64 // where it pops up: the middle of what dropped it
 	To   [3]float64 // where it lies in the end, on the ground

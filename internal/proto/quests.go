@@ -1,6 +1,8 @@
 package proto
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -256,6 +258,10 @@ type Outfit struct {
 	// Look is the made look over the weapon in hand, by its ID on Who's
 	// shelf, 0 for none. Its MadeLook came before.
 	Look uint32
+	// Gear is what each slot shows (#604, gear.Kit.Shown).
+	Gear [loot.Slots]gear.Shown
+	// Lantern says that they have the perk Lantern Light now.
+	Lantern bool
 }
 
 // UseCharm asks to use the keepsake worn as a charm, At a place it needs.
