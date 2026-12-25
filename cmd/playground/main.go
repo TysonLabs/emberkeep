@@ -703,7 +703,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		if c.alone >= 0 {
 			st.draw(shot, showItem(&figure.Display{Item: items[c.alone], Sun: sun}), from, at)
 		} else {
-			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun, CapeLift: flying(r.motion, c.clock)}
+			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun, CapeLift: r.fx.flying(r.motion, c.clock)}
 			if b := c.beast; b != nil {
 				who.Stance, who.Lift, who.X, who.Squash = b.stance, b.lift, float32(b.shift), float32(b.squash)
 			} else {

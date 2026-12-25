@@ -24,7 +24,38 @@ func gripHaft(placed []rig.Mat, it *Item) {
 	}
 	a, b := haftAt(placed, it)
 	fist := placed[pose.BoneGripL].Origin()
-	reachWith(placed, nearestOn(a, b, fist))
+	to := nearestOn(a, b, fist)
+	shoulder, elbow := placed[pose.BoneUpperArmL].Origin(), placed[pose.BoneForearmL].Origin()
+	upper, lower := away(shoulder, elbow), away(elbow, fist)
+	inner, outer := math.Abs(upper-lower), upper+lower
+	if d := away(shoulder, to); d > outer || d < inner {
+		// Intersect the haft line with the sphere at the arm's limit.
+		// A folded arm has a minimum reach as well as a maximum.
+		dir := minus(b, a)
+		if n := length3(dir); n > 0 {
+			dir = scaled3(dir, 1/n)
+			mid := dotted(minus(shoulder, a), dir)
+			point := func(t float64) [3]float64 {
+				return minus(a, scaled3(dir, -t))
+			}
+			radius := outer
+			if d < inner {
+				radius = inner
+			}
+			offset := minus(point(mid), shoulder)
+			half := math.Sqrt(max(0, radius*radius-dotted(offset, offset)))
+			t := dotted(minus(to, a), dir)
+			if d > outer {
+				t = max(mid-half, min(mid+half, t))
+			} else if mid+half > n || t < mid && mid-half >= 0 {
+				t = mid - half
+			} else {
+				t = mid + half
+			}
+			to = point(max(0, min(n, t)))
+		}
+	}
+	reachWith(placed, to)
 }
 
 // haftAt gives the two ends of the part of a held weapon the left hand takes.

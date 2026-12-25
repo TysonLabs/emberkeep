@@ -10,6 +10,7 @@ package figure
 
 import (
 	"errors"
+	"maps"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -113,6 +114,15 @@ func (m *Model) WearHands(from *Model) error {
 	c := *m.sculpt
 	c.forearm, _ = m.sculpt.armAndHand()
 	c.hand = hand
+	// Keep the glove sleeve, but let the borrowed hand replace its fist.
+	// Rejoin them at the wrist when parts builds both arms.
+	if sleeve := c.swap[pose.BoneForearmR]; sleeve != nil {
+		c.forearm = sleeve
+		c.swap = maps.Clone(c.swap)
+		for _, b := range []int{pose.BoneForearmR, pose.BoneHandR, pose.BoneForearmL, pose.BoneHandL} {
+			delete(c.swap, b)
+		}
+	}
 	m.sculpt = &c
 	parts := c.parts()
 	m.fistLo, m.fistHi = boxOf(parts[pose.BoneHandL])

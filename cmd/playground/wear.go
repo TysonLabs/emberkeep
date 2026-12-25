@@ -84,7 +84,7 @@ func wearLook(models []figure.Model) error {
 
 // flying gives how far a cape's cloth is off the back in a movement, some
 // seconds into it, as the game has it.
-func flying(motion string, t float64) float64 {
+func (fx preview) flying(motion string, t float64) float64 {
 	in := pose.Motions[motion].Then
-	return figure.CapeLift(math.Hypot(in.Forward, in.Right), t, false)
+	return figure.CapeLift(math.Hypot(in.Forward, in.Right), t, fx.reduced)
 }

@@ -11,6 +11,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -256,7 +257,7 @@ func TestTheRecolouredPiecesHaveTheTiersColours(t *testing.T) {
 func absInt(a int) int { return max(a, -a) }
 
 // through calls see with a keeper at moments through every movement there is.
-func through(t *testing.T, m *Model, see func(motion string, f *Figure)) {
+func through(t *testing.T, m *Model, see func(motion string, f *Figure, anim *pose.Animator)) {
 	t.Helper()
 	for name, motion := range pose.Motions {
 		var a pose.Animator
@@ -266,7 +267,7 @@ func through(t *testing.T, m *Model, see func(motion string, f *Figure)) {
 		}
 		const dt = 1.0 / 15
 		for clock := 0.0; clock < min(4, motion.Period()); clock += dt {
-			see(name, &Figure{Model: m, Main: m.Weapon, Off: m.Shield, Pose: a.Pose()})
+			see(name, &Figure{Model: m, Main: m.Weapon, Off: m.Shield, Pose: a.Pose()}, &a)
 			a.Play(motion, clock, dt)
 		}
 	}
@@ -286,7 +287,7 @@ func TestBothHandsAreOnAHaftInEveryMovement(t *testing.T) {
 			t.Errorf("%s: no body rests as %q", id, m.Weapon.Rest)
 		}
 		on := map[string]bool{}
-		through(t, m, func(motion string, f *Figure) {
+		through(t, m, func(motion string, f *Figure, _ *pose.Animator) {
 			placed := slices.Clone(f.place())
 			haft := m.Weapon.haft
 			m.Weapon.haft = nil
@@ -335,7 +336,7 @@ func TestBothHandsAreOnAHaftInEveryMovement(t *testing.T) {
 func TestAWeaponForOneHandLeavesTheOtherArmAlone(t *testing.T) {
 	m := wear(t, LookOf(loot.AshenObsidian))
 	bare := wayfarer()
-	through(t, m, func(motion string, f *Figure) {
+	through(t, m, func(motion string, f *Figure, _ *pose.Animator) {
 		got := slices.Clone(f.place())
 		if want := (&Figure{Model: bare, Pose: f.Pose}).place(); !slices.Equal(got, want) {
 			t.Fatalf("%s: a bone moved", motion)
@@ -428,4 +429,61 @@ func TestTheGearFolderIsNotACharacter(t *testing.T) {
 	if got := loadModelFiles(dir, true, &said); len(got) != 0 || strings.Contains(said.String(), gearDir) {
 		t.Errorf("%d characters, and it said %q", len(got), said.String())
 	}
+}
+
+func TestHandsOverrideLootGloves(t *testing.T) {
+	m := wear(t, Look{Gloves: "bog_hide"})
+	donor := Shapes()[2]
+	before := m.sculpt.parts()
+	if err := m.WearHands(&donor); err != nil {
+		t.Fatal(err)
+	}
+	got := m.sculpt.parts()
+	for _, b := range []int{pose.BoneHandR, pose.BoneHandL} {
+		sameGrid(t, "borrowed hand", got[b], donor.sculpt.parts()[b])
+	}
+	for _, b := range []int{pose.BoneForearmR, pose.BoneForearmL} {
+		sameGrid(t, "sleeve", got[b], before[b])
+	}
+}
+
+func TestStandRestsItemsOnGround(t *testing.T) {
+	s, err := NewStand(Look{MainHand: "bog_hide", OffHand: "meadow_copper"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, part := range s.parts[1:] {
+		pos, _, _ := part.g.faces()
+		low := math.Inf(1)
+		for j := 0; j < len(pos); j += 3 {
+			low = min(low, part.at.Apply([3]float64{float64(pos[j]), float64(pos[j+1]), float64(pos[j+2])})[1])
+		}
+		if math.Abs(low) > 1e-6 {
+			t.Errorf("item %d is %v above ground", i, low)
+		}
+	}
+}
+
+func TestReachableHaft(t *testing.T) {
+	m := hold(t, "crystal_troll_maul")
+	through(t, m, func(name string, f *Figure, anim *pose.Animator) {
+		if f.Pose.EmptyHanded() {
+			return
+		}
+		check := func(view string, p []rig.Mat) {
+			a, b := haftAt(p, m.Weapon)
+			sh, el, fi := p[pose.BoneUpperArmL].Origin(), p[pose.BoneForearmL].Origin(), p[pose.BoneGripL].Origin()
+			upper, lower := away(sh, el), away(el, fi)
+			if away(sh, nearestOn(a, b, sh)) > upper+lower || max(away(sh, a), away(sh, b)) < math.Abs(upper-lower) {
+				return
+			}
+			if gap := away(fi, nearestOn(a, b, fi)); !(gap < 1e-4) {
+				t.Fatalf("%s %s: fist %v from reachable haft", name, view, gap)
+			}
+		}
+		check("third", f.place())
+		p, off := anim.FirstPerson()
+		fp := FirstPerson{Model: m, Main: m.Weapon, Pose: p, View: viewmodel.Tuned().Placed(off, anim.Gait(), false)}
+		check("first", fp.place())
+	})
 }

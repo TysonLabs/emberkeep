@@ -726,7 +726,7 @@ of.
 `-hold` and `-hands` still work, and go over what `-wear` gives. A weapon for both hands
 leaves the off hand empty. Look at the maul and the greatsword in the `great-axe-` movements, and at
 the staff in the `staff-` ones: in a movement made for another weapon the left hand lets go
-when it cannot reach.
+when it cannot reach. Reduced motion stops cape sway while keeping the lift from movement.
 
 ## The three kinds of sheet
 

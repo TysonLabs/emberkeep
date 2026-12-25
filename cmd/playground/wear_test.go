@@ -47,3 +47,12 @@ func TestTheGuideNamesWhatCanBeWorn(t *testing.T) {
 		}
 	}
 }
+
+func TestReducedMotionStopsCapeSway(t *testing.T) {
+	fx := preview{reduced: true}
+	for _, clock := range []float64{0, 1, 2} {
+		if got, want := fx.flying("walk", clock), figure.CapeLift(3, clock, true); got != want {
+			t.Fatalf("at %v seconds the cape lifts %v, want %v", clock, got, want)
+		}
+	}
+}

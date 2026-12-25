@@ -1254,7 +1254,7 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 			who.Pose, who.Yaw = v.posed.pose, 0
 		}
 		who.Main, who.Off = handsIn(&who.Pose, m, v.items, v.hold)
-		who.CapeLift = flying(v.motions[v.motion], v.clock)
+		who.CapeLift = v.fx.flying(v.motions[v.motion], v.clock)
 		act, _, _, since = v.anim.Acting()
 	}
 	if err != nil {

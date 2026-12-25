@@ -107,15 +107,32 @@ func NewStand(look Look, upload bool) (*Stand, error) {
 	// A weapon stands at the right of the foot: a blade on its point, a long
 	// haft on its end. A shield leans on the front of it.
 	if main != nil {
-		at := rig.Shift(0.1, main.Hi[1], 1.15).Then(rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: math.Pi}))
+		lo, hi := boxOf(main.shape)
+		at := rig.Shift(0.1, hi[1], 1.15).Then(rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: math.Pi}))
 		if main.haft != nil && main.haft[1] > 0 {
-			at = rig.Shift(0.1, -main.Lo[1], 1.15)
+			at = rig.Shift(0.1, -lo[1], 1.15)
 		}
 		add(main.shape, at.Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: math.Pi / 2})))
 	}
 	if off != nil {
-		add(off.shape, rig.Shift(0.75, -off.Lo[1], -0.45).
-			Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: 0.2})).
+		// After the quarter turn, the bottom and back corner of each
+		// filled cell is lowest in the lean. Ignore empty border rows.
+		const lean = 0.2
+		sin, cos := math.Sincos(lean)
+		g := off.shape
+		low := math.Inf(1)
+		for y := range g.ny {
+			for z := range g.nz {
+				for x := range g.nx {
+					if g.filled(x, y, z) {
+						low = min(low, (float64(y)-float64(g.py))*cos-(float64(z+1)-float64(g.pz))*sin)
+						break
+					}
+				}
+			}
+		}
+		add(g, rig.Shift(0.75, -low*float64(g.voxel()), -0.45).
+			Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: lean})).
 			Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: math.Pi / 2})))
 	}
 	if upload {
