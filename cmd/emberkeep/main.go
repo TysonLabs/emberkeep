@@ -2712,12 +2712,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.rpgDraws() {
 					sc.drawRPG(g) // #337: Character, Inventory or Talents & Abilities
 				}
-				sc.drawMapGoing(g) // #546: the Map fades out
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 				if !showDebug {
 					sc.drawDebugHint()
 				}
 			}
+			sc.drawMapGoing(g) // #546: another menu ends the fade
 			if g.menu.closing && !drewMenu {
 				// The menu fades out over play. The kit only shows, so
 				// nothing in it takes a key or a click.

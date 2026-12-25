@@ -1547,7 +1547,8 @@ out in `cmd/internal/smallmap` (`whole.go`).
 - **Three levels.** The whole land has the zones, the Keep and whose land is
   whose. Nearer, the hexagons' borders are stronger; nearest, the Keep's name gives
   way to what is in it. Words are drawn only where they are whole and cover no
-  mark and no other word.
+  mark and no other word: a zone's or a plot's name goes to another place of its
+  land when the first is taken.
 - **Marks.** Rest the pointer on one for its name and a line; click it, and a card
   keeps them until you click elsewhere. The list beside the picture says what those
   shown mean. The keeper, their hearth, friends and the next step of the quest are
@@ -1570,17 +1571,18 @@ out in `cmd/internal/smallmap` (`whole.go`).
 - **Quests' marks** stand over their place like a pin. Those that would cover each
   other are one, with a count, and it lists them. A **?** is drawn only where the
   game knows the place: the quest's last step is a talk in the land, with someone
-  at a fixed place, or with someone who is there now for the quest followed. A
-  quest that ends in a set piece, beside something built, or without a talk has
-  none.
+  at a fixed place, or with someone who is there now for the quest followed. Someone
+  who waits beside something built has one only then. A quest that ends in a set
+  piece or without a talk has none.
 - **Filters** are at the top, all on when the Map opens. One with no mark to hide
   is not there.
 - **Zones** come from `data/world/zones.json` alone
   ([Tooling](tooling.md#worldzonesjson)): a tint, a border, the name and the level
   band. A zone with no hexagons is not drawn, and none has any yet.
 - **It is no pause.** The world goes on behind it, and it stays open through news,
-  hits and a fall. A talk waits until it closes. The way to another world closes
-  it. A drag ends when the window loses the pointer.
+  hits and a fall. A talk waits until it closes. Another menu ends its
+  fade at once. The way to another world closes it. A drag ends when the window
+  loses the pointer, and one let go over a button does not press it.
 - **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
   `map-card`, `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
   with that filter off. `-menu map-zones -map-zones <folder>` draws the zones of

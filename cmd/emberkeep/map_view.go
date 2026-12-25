@@ -57,7 +57,8 @@ type mapView struct {
 
 	// free says the button was up since the Map opened, or since it lost the
 	// pointer: a press that began elsewhere drags nothing.
-	free bool
+	free   bool
+	button bool // this press began outside the picture, after the pointer was free
 	// keyed says the same of the keys: one who walks as they press M still
 	// has the Map open on them.
 	keyed        bool
@@ -175,13 +176,9 @@ func (v *mapView) stay() {
 // button was let go where it went down: something was chosen, not dragged.
 func (v *mapView) pointer(px, py float64, down, on bool, dt float64, still bool) (click bool) {
 	switch {
-	case !down:
-		click = v.down && !v.moved
-		if v.down && (still || !v.moved || math.Hypot(v.vx, v.vz) < mapSlowest) {
-			v.vx, v.vz = 0, 0
-		}
-		v.free, v.down, v.moved = true, false, false
-	case !v.down && v.free && on:
+	case down && v.free && !on:
+		v.button = true
+	case down && v.free && on:
 		v.stay()
 		v.down, v.fromX, v.fromY = true, px, py
 	case v.down:
@@ -195,25 +192,35 @@ func (v *mapView) pointer(px, py float64, down, on bool, dt float64, still bool)
 		v.x, v.z = v.x-dx/v.per, v.z-dy/v.per
 		v.atX, v.atZ = v.atX-dx/v.per, v.atZ-dy/v.per // a zoom still on goes with it
 		v.clamp()
-		if dt > 0 {
+		// The release may come only partway through a frame.
+		if down && dt > 0 {
 			// The pace of the last moment, not of the last frame alone.
 			k := 1 - math.Exp(-dt/0.05)
 			v.vx += (-dx/dt - v.vx) * k
 			v.vz += (-dy/dt - v.vz) * k
 		}
 	}
-	if down {
+	if !down {
+		click = on && v.down && !v.moved
+		if v.down && (still || !v.moved || math.Hypot(v.vx, v.vz) < mapSlowest) {
+			v.vx, v.vz = 0, 0
+		}
+		v.free, v.down, v.moved, v.button = true, false, false, false
+	} else {
 		v.free = false
 	}
 	v.px, v.py = px, py
 	return click
 }
 
+// controls says whether a button may use this release or key.
+func (v *mapView) controls() bool { return v.free || v.button }
+
 // drop lets go of a drag without a slide or a click: the window lost the
 // pointer, or something else took it. The button must come up before it
 // drags again.
 func (v *mapView) drop() {
-	v.free, v.down, v.moved, v.vx, v.vz = false, false, false, 0, 0
+	v.free, v.down, v.moved, v.button, v.vx, v.vz = false, false, false, false, 0, 0
 }
 
 // pass is the time of a frame: zooms, glides and slides go on.

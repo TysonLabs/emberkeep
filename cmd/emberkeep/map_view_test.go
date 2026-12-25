@@ -215,3 +215,31 @@ func TestTheKeysThatWalkedDoNotMoveTheMap(t *testing.T) {
 		t.Error("the keys do not move it")
 	}
 }
+
+func TestADragReleasedBetweenFrames(t *testing.T) {
+	v := aMap(900, 900)
+	v.pointer(0, 0, false, true, 0.016, true)
+	v.pointer(0, 0, true, true, 0.016, true)
+	if v.pointer(60, 0, false, true, 0.016, true) || !mapWithin(v.x, 900-60/v.per, 1e-6) {
+		t.Error("a quick drag clicked instead of moving the map")
+	}
+}
+
+func TestADragCannotUseAButton(t *testing.T) {
+	v := aMap(900, 900)
+	v.pointer(0, 0, false, true, 0.016, false)
+	v.pointer(0, 0, true, true, 0.016, false)
+	v.pointer(500, 0, true, false, 0.016, false)
+	if v.controls() {
+		t.Error("letting go over a button would use it")
+	}
+	v.drop()
+	if v.controls() {
+		t.Error("a lost drag can use a button")
+	}
+	v.pointer(500, 0, false, false, 0.016, false)
+	v.pointer(500, 0, true, false, 0.016, false)
+	if !v.controls() {
+		t.Error("a press on the button cannot use it")
+	}
+}

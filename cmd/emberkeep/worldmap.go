@@ -301,6 +301,9 @@ func seeMarks(marks []mapMark, v *mapView, pic ui.Rect, off [mapGroups]bool) (ou
 			})
 			if i >= 0 {
 				o := &out[i]
+				if m.kind > o.marks[0].kind {
+					o.x, o.y, o.foot = x, y, lift
+				}
 				o.marks = append(o.marks, m)
 				// It looks like the one that matters most: a quest to finish,
 				// then a new one.
@@ -392,7 +395,10 @@ func mapPill(x, y, words float32) ui.Rect { return ui.Rect{X: x, Y: y, W: words 
 func (g *game) mapShown() float32 {
 	m := &g.rpg.world
 	if g.rpg.open != rpgMap {
-		return float32(m.going / menuFade)
+		if g.inMenu() || g.menu.closing || g.busy() || g.at.realm != proto.Land {
+			m.going = 0
+		}
+		return float32(max(0, m.going/menuFade))
 	}
 	if g.settings.ReducedMotion || m.shot.on {
 		return 1
@@ -421,11 +427,11 @@ func (s *scene) drawMapGoing(g *game) {
 	if g.rpg.open != rpgNone || m.going <= 0 {
 		return
 	}
-	if g.busy() || g.menu.open || g.at.realm != proto.Land {
-		m.going = 0
+	shown := g.mapShown()
+	if shown == 0 {
 		return
 	}
-	s.mapLayer.faded(g.mapShown(), func() { s.drawMap(g, 0, false) })
+	s.mapLayer.faded(shown, func() { s.drawMap(g, 0, false) })
 	m.going -= float64(rl.GetFrameTime())
 }
 
@@ -445,7 +451,9 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 	k.Fill(ui.Scrim)
 	k.SolidFrame(plan.frame)
 	k.Label(plan.frame.X+rpgPad, plan.frame.Y+(mapHead-float32(ui.Title))/2+2, "MAP", ui.Title, ui.Display, ui.Gold)
-	if s.closeButton(plan.shut) && live {
+	// The kit uses buttons on release. A drag may end over any of them.
+	controls := live && v.controls() && rl.IsWindowFocused()
+	if s.closeButton(plan.shut) && controls {
 		g.closeRPG()
 	}
 	foot := "M / ESC Close  ·  Drag to move  ·  Roll the wheel to look closer"
@@ -457,15 +465,15 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 	for _, one := range marks {
 		there[one.kind], some[mapKindOf[one.kind].group] = true, true
 	}
-	s.drawMapFilters(m, plan.pills, some)
+	s.drawMapFilters(m, plan.pills, some, controls)
 	s.drawMapList(plan, there, m.off)
-	if k.Button(plan.far, "–", ui.Quiet, v.to > v.near(0)) {
+	if k.Button(plan.far, "–", ui.Quiet, v.to > v.near(0)) && controls {
 		v.zoom(1/mapPress, 0, 0, still)
 	}
-	if k.Button(plan.near, "+", ui.Quiet, v.to < v.near(math.Inf(1))) {
+	if k.Button(plan.near, "+", ui.Quiet, v.to < v.near(math.Inf(1))) && controls {
 		v.zoom(mapPress, 0, 0, still)
 	}
-	if k.Button(plan.me, "Center on Me", ui.Primary, true) {
+	if k.Button(plan.me, "Center on Me", ui.Primary, true) && controls {
 		v.look(g.player.Pos[0], g.player.Pos[2], still)
 	}
 
@@ -570,7 +578,7 @@ func (m *mapPane) card(k *ui.Kit, seen []mapSeen, pic ui.Rect) mapCard {
 
 // drawMapFilters draws the pills that show and hide the marks' groups. A
 // group with no mark has none: it would hide nothing.
-func (s *scene) drawMapFilters(m *mapPane, room ui.Rect, some [mapGroups]bool) {
+func (s *scene) drawMapFilters(m *mapPane, room ui.Rect, some [mapGroups]bool, controls bool) {
 	k, x := s.hud, room.X
 	for group := mapQuests; group < mapGroups; group++ {
 		if !some[group] {
@@ -579,7 +587,7 @@ func (s *scene) drawMapFilters(m *mapPane, room ui.Rect, some [mapGroups]bool) {
 		r := mapPill(x, room.Y, k.Measure(mapGroupWords[group], ui.Body, ui.Strong))
 		x += r.W + 8
 		used, over, ringed := k.Part(r, true)
-		if used {
+		if used && controls {
 			m.off[group] = !m.off[group]
 		}
 		body, edge, ink := ui.PanelActive, ui.Gold, ui.Text
@@ -627,12 +635,14 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 	for _, l := range g.landLabels(v.level()) {
 		out := mapLabel{text: l.text, more: l.more, ink: l.ink}
 		out.w = max(k.Measure(l.text, ui.Body, ui.Strong), k.Measure(l.more, ui.Small, ui.Strong))
-		for _, p := range l.at {
+		for i, p := range l.at {
 			px, py := v.at(p[0], p[1])
 			if side := g.land.Grid().Side; l.plot && out.w+8 > float32(side*1.5*v.per) {
-				// Right under its hexagon, which is too small for them.
-				_, py = v.at(p[0], p[1]+side*(0.87-0.45))
-				py += float64(mapLabelH/2 + 2)
+				// Right under its hexagon, which is too small for them, or
+				// right over it.
+				way := float64(1 - 2*i)
+				_, py = v.at(p[0], p[1]+way*side*(0.87-mapAside))
+				py += way * float64(mapLabelH/2+2)
 			}
 			out.at = append(out.at, [2]float32{pic.X + pic.W/2 + float32(px), pic.Y + pic.H/2 + float32(py)})
 		}

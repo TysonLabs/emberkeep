@@ -119,6 +119,10 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 		slices.SortStableFunc(at, func(a, b [2]float64) int {
 			return cmp.Compare(math.Hypot(a[0]-mx, a[1]-mz), math.Hypot(b[0]-mx, b[1]-mz))
 		})
+		// Else lower or higher in one of them.
+		for _, c := range slices.Clone(at) {
+			at = append(at, [2]float64{c[0], c[1] + grid.Side*mapAside}, [2]float64{c[0], c[1] - grid.Side*mapAside})
+		}
 		out = append(out, landLabel{at: at, text: z.Name, more: z.Band(), ink: ui.Cream})
 	}
 	if x, z, _, whole, ok := g.land.KeepFar(); ok && level != mapLocal {
@@ -131,7 +135,7 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 			continue
 		}
 		x, z := grid.Centre(h)
-		l := landLabel{at: [][2]float64{{x, z + grid.Side*0.45}}, text: g.plotName(n), ink: ui.Text, plot: true}
+		l := landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}, {x, z - grid.Side*mapAside}}, text: g.plotName(n), ink: ui.Text, plot: true}
 		if n == me {
 			l.ink = ui.Gold
 		}
@@ -145,8 +149,12 @@ type landLabel struct {
 	at         [][2]float64 // where its middle may be, the best first
 	text, more string
 	ink        color.RGBA
-	plot       bool // it keeps inside its hexagon, or goes right under it
+	plot       bool // it keeps inside its hexagon, or goes right under or over it
 }
+
+// mapAside is how far under or over a hexagon's middle its words may be, in
+// sides of it.
+const mapAside = 0.45
 
 // plotName says whose a plot is, by its keeper's number.
 func (g *game) plotName(n int) string {

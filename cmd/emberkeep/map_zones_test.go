@@ -31,6 +31,9 @@ func TestZonesAreNamedOnTheirLand(t *testing.T) {
 	for _, l := range g.landLabels(mapWorld) {
 		labels[l.text] = l
 	}
+	if own := labels["Your land"]; len(own.at) != 2 {
+		t.Errorf("your land's name has the places %v", own.at)
+	}
 	placed := 0
 	for _, z := range set.All() {
 		l, ok := labels[z.Name]
@@ -41,6 +44,9 @@ func TestZonesAreNamedOnTheirLand(t *testing.T) {
 			continue
 		}
 		placed++
+		if len(l.at) < 3 {
+			t.Errorf("%s has only %d places for its name", z.Name, len(l.at))
+		}
 		for _, at := range l.at {
 			if on, _ := set.At(g.land.Grid().At(at[0], at[1])); on.ID != z.ID || l.more != z.Band() {
 				t.Errorf("%s is named on %q with %q", z.Name, on.ID, l.more)

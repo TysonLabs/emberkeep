@@ -292,3 +292,35 @@ func TestTheMapForgetsChangedChunks(t *testing.T) {
 		t.Error("a changed chunk queued for meshing is not made again")
 	}
 }
+
+func TestTheMapFadeYieldsToMenus(t *testing.T) {
+	for _, open := range []func(*game){
+		func(g *game) { g.toggleGuide() },
+		func(g *game) { g.escape() },
+		func(g *game) { g.quests.talk = &questTalk{} },
+	} {
+		g := fighter()
+		g.openRPG(rpgMap)
+		g.rpg.world.age = 1
+		g.closeRPG()
+		open(g)
+		if !g.inMenu() || g.mapShown() != 0 {
+			t.Error("the map still shows over another menu")
+		}
+	}
+}
+
+func TestMarksStackAtTheQuestToFinish(t *testing.T) {
+	pic := ui.Rect{W: 900, H: 480}
+	v := opened(900, 480, 896, 896)
+	v.zoom(0.01, 0, 0, true)
+	marks := []mapMark{
+		{kind: mapNew, x: 1022, z: 1002},
+		{kind: mapDone, x: 1021, z: 973},
+	}
+	seen := seeMarks(marks, v, pic, [mapGroups]bool{})
+	x, y, _ := mapPlace(pic, v, marks[1].x, marks[1].z, 0)
+	if len(seen) != 1 || seen[0].x != x || seen[0].y+seen[0].foot != y {
+		t.Errorf("the gold pin points away from the Bell-Ringer: %+v", seen)
+	}
+}

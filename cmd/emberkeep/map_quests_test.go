@@ -105,3 +105,18 @@ func TestNewQuestsAreAtTheirGivers(t *testing.T) {
 		t.Errorf("from one who sleeps: %+v", got)
 	}
 }
+
+// Who waits beside something the keeper built is marked where the server has
+// them, and not at all while it has them nowhere.
+func TestAMarkBesideABuildIsTheServers(t *testing.T) {
+	g := fighter()
+	q := takes(g, "large_chair", "stand", true)
+	g.folk = nil
+	if _, ok := g.turnIn(q); ok {
+		t.Error("the Captain is nowhere and has a mark")
+	}
+	g.folk = []castSpot{{Key: "captain", At: [3]float64{700, 200, 710}}}
+	if in, ok := g.turnIn(q); !ok || !in.ready || in.at != g.folk[0].At {
+		t.Errorf("the Captain beside the seat: %+v, %v", in, ok)
+	}
+}
