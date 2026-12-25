@@ -284,7 +284,9 @@ strength than today's end boss when they are built.
 
 **What an hour gives one keeper.** A pack is 7 ordinary enemies and 1.5 leaders, back 60 to 90 seconds after it falls. A keeper who
 waits by one pack beats 34 an hour (75 seconds to come back and 30 to fight), and one who always has the next pack ready
-beats 60. Both also beat 4 bosses. The packs of `encounters.json` still take 3 to 5 minutes to come back.
+beats 60. Both also beat 4 bosses. This count is rougher than the one of the zones' pace above, which walks from site to site and
+uses `loot_chance`: there a keeper finds about 6 to 26 pieces an hour. So the piece chances here are too high. They come down, by
+that count (`internal/server/zonepace_test.go`), when the server gives this loot.
 
 | In an hour | 34 packs | 60 packs |
 |---|---|---|
