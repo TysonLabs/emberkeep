@@ -7,7 +7,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
-	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -29,11 +28,10 @@ import (
 // point, when no keeper stands on it. With nobody in it for a while its
 // creatures are whole again; with nobody near it for longer it sleeps.
 //
-// A keeper whose health is gone in a ward is downed, as in a dungeon: a
-// friend who stands by long enough helps them up where they knelt.
-// Alone, or when no friend comes in time, they wake in the Hearthyard
-// with their health whole. Nothing is lost. A keeper out of every ward
-// for a while is whole again.
+// A keeper whose health is gone in a ward stays where they fell in a
+// Hearth-Bubble: a friend who stands by helps them up, or it opens by
+// itself after a while (bubble.go, #609). Nothing is lost. A keeper out of
+// every ward for a while is whole again.
 
 // keepWard is one of the Keep's wards on the land, in the world's blocks.
 type keepWard struct {
@@ -170,8 +168,8 @@ func (s *Server) awake() int {
 }
 
 // wardTick moves the wards on to now: each wakes, sleeps, takes in and
-// lets out keepers, tells those near it of its creatures, helps up or
-// sends home its downed keepers and heals its creatures; then creatures
+// lets out keepers, tells those near it of its creatures, gets its downed
+// keepers up and heals its creatures; then creatures
 // come out where they may, and keepers out of every ward rest.
 func (s *Server) wardTick() {
 	s.makeWards()
@@ -226,7 +224,7 @@ func (s *Server) wardMoveOn(kw *keepWard, rules *keepplan.Wards) {
 	r := kw.run
 	s.rise(r)
 	s.revives(r)
-	s.sendHome(kw, rules)
+	s.openBubbles(kw, rules)
 	if len(r.players) > 0 {
 		kw.lastIn, kw.whole = s.now, false
 	} else if !kw.whole && s.now >= kw.lastIn+rules.HealAfter {
@@ -319,7 +317,7 @@ func (s *Server) watchAt(p *player, rules *keepplan.Wards) {
 }
 
 // setKeepers makes a ward's keepers those who stand in it now. A keeper
-// who is down stays until they are up or sent home: they cannot walk out.
+// who is down stays until they are up: they cannot walk out.
 func (s *Server) setKeepers(kw *keepWard, in []*player) {
 	r := kw.run
 	for _, p := range slices.Clone(r.players) {
@@ -347,8 +345,8 @@ func (s *Server) setKeepers(kw *keepWard, in []*player) {
 	}
 }
 
-// leaveWard takes a keeper out of their ward's run: they walked out, were
-// sent home, left the land or the server, or the ward slept. A keeper
+// leaveWard takes a keeper out of their ward's run: they walked out, got
+// up elsewhere, left the land or the server, or the ward slept. A keeper
 // who was down (who left the land or the server) is whole again.
 func (s *Server) leaveWard(p *player) { s.outOfWard(p, false) }
 
@@ -484,16 +482,14 @@ func (s *Server) healWard(kw *keepWard) {
 	}
 }
 
-// wardDown downs a keeper in a ward: they kneel where they are and wait
-// for a friend to help them up (revives). With nobody else up in the ward
-// they wake in the Hearthyard soon (sendHome); with a friend there, a
-// little later if the friend does not come.
+// wardDown knocks a keeper out in a ward: they stay where they are, in a
+// Hearth-Bubble (bubble.go), until a friend helps them up or it opens.
 func (s *Server) wardDown(r *run, p *player, at float64) {
 	p.down, p.downAt, p.upAt = true, at, 0
 	p.revive, p.helped, p.wind = 0, false, false
 	s.dropBlows(p)
-	p.homeAt = r.wakesAt(p, s.wardRules())
-	s.tellOf(r, proto.Downed{Who: p.number, At: at, UpAt: 0})
+	p.bubbleUntil, p.bubbleHeld = r.opensAt(p, s.wardRules()), 0
+	s.tellOf(r, proto.Downed{Who: p.number, At: at, UpAt: p.bubbleUntil})
 	if r.kw.packs != nil {
 		// What they earned so far is theirs. After p.down: a level gained
 		// gives a keeper who is down no health.
@@ -501,74 +497,30 @@ func (s *Server) wardDown(r *run, p *player, at float64) {
 	}
 }
 
-// wakesAt gives when a downed keeper of a ward wakes in the Hearthyard if no
-// friend helps them: sooner with nobody there who could. In the Keep that is
-// anybody who is up in the ward; the packs are one run over the whole land,
-// so there it is only one at the same site.
-func (r *run) wakesAt(p *player, rules *keepplan.Wards) float64 {
-	if slices.ContainsFunc(r.players, func(o *player) bool {
-		return o != p && !o.down && (r.kw.packs == nil || r.kw.packs.together(p.pos, o.pos))
-	}) {
-		return p.downAt + rules.HomeWait
-	}
-	return p.downAt + rules.HomeAlone
-}
-
 // tellFallen tells a keeper who came into a ward's run who is down in it, and
 // how far each is helped up. It goes after the WardState with the name, as
 // the game starts its list of the fallen anew with that.
 func (s *Server) tellFallen(r *run, p *player) {
 	for _, o := range r.players {
-		if o == p || !o.down {
-			continue
-		}
-		p.out = append(p.out, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})
-		if o.helped || o.revive > 0 {
-			rate := 0.0
-			if o.helped {
-				rate = 1 / s.revive().Seconds
-			}
-			p.out = append(p.out, proto.Revive{Who: o.number, Share: o.revive, Rate: rate, At: r.ticked})
+		if o != p && o.down {
+			p.out = append(p.out, s.fallNews(r, o)...)
 		}
 	}
 }
 
-// sendHome wakes each downed keeper of a ward whose wait is over in the
-// Hearthyard, whole, unless a friend is helping them up now. The keepers
-// near the ward see them get up there; they are out of the ward.
-func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
-	r := kw.run
-	for _, p := range slices.Clone(r.players) {
-		if !p.down || p.upAt > 0 {
-			continue
+// fallNews gives what the games are told of a keeper who is down in a ward:
+// since when, when their bubble opens, and how far they are helped up. The
+// second goes after the first, which starts what a game shows of it anew.
+func (s *Server) fallNews(r *run, p *player) []proto.Event {
+	news := []proto.Event{proto.Downed{Who: p.number, At: p.downAt, UpAt: p.bubbleUntil}}
+	if p.helped || p.revive > 0 {
+		rate := 0.0
+		if p.helped {
+			rate = 1 / s.reviveTime(r)
 		}
-		// Which fall timeout applies follows the ward now. A friend who
-		// walks out or falls cannot leave this keeper waiting as though an
-		// upright friend were still able to come; one who arrives gives
-		// them the longer wait in which to help.
-		p.homeAt = r.wakesAt(p, rules)
-		if p.helped || s.now < p.homeAt {
-			continue
-		}
-		x, z, ok := s.land.KeepLanding()
-		if !ok {
-			x, z = s.home(p.number)
-		}
-		pos := physics.Spawn(s.world, x, z).Pos
-		p.resetVitals()
-		p.pos, p.prev, p.yaw = pos, pos, -math.Pi/2 // facing north, to the hearth
-		s.dirty = true                              // where they stand is saved
-		p.settling, p.safeUntil = true, s.now+s.revive().Safe
-		up := proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil}
-		s.tellOf(r, up)
-		if !slices.Contains(kw.watch, p) {
-			p.out = append(p.out, up)
-		}
-		s.watchAt(p, rules)
-		s.outOfWard(p, true)
-		s.tell(p, p.shown())
-		p.out = append(p.out, p.vitals())
+		news = append(news, proto.Revive{Who: p.number, Share: p.revive, Rate: rate, At: r.ticked})
 	}
+	return news
 }
 
 // wardKeep gives where a ward's creature that wants to go to a place may

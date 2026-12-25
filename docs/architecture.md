@@ -2279,7 +2279,7 @@ shell.
 | 31 | `Closed{ID, At}` | the open time is over |
 | 40 | `Cancelled{ID, At}` | the creature was defeated during its wind-up. A hit that does not defeat it never cancels |
 | 41 | `PlayerHurt{Who, By, Harm, Health, At}` | a creature's hit took health from a player |
-| 42 | `Downed{Who, At, UpAt}` | a player's health is gone |
+| 42 | `Downed{Who, At, UpAt}` | a player's health is gone; `UpAt` is when they get up by themselves, 0 for not known. Sent again when that changes |
 | 43 | `Up{Who, Pos, Yaw, Health, SafeUntil}` | a downed player is up, at `Pos`. The server moved them: the game of `Who` moves its own body there |
 | 44 | `Vitals{Who, Health, Most}` | a player's health |
 | 45 | `Dodged{Who, ID, Count, At}` | a clean dodge: the player was inside the ground during the wind-up and out of it at the hit |
@@ -3325,16 +3325,27 @@ open world" in [The Keep](keep.md).
   keepers in the ward (or near it as it wakes); its hits' harm is its
   kind's times the band's. Its level is its own, so a keeper below it
   does less harm (`Server.against`, #367 part 2).
-- **Downed in a ward** (`wardDown`, `sendHome`): `Downed` with `UpAt` 0,
-  as in a dungeon; a friend who stands within the revive reach helps them
-  up (`revives`, `delveUp`). With nobody else up in the ward the keeper
-  wakes in the Hearthyard after `home_alone_s` (3 s), otherwise after
-  `home_wait_s` (8 s) if no friend is helping: `Up` at
-  `Land.KeepLanding` with full health, and they settle there (`heed`
-  takes no `Moved` from far away until the game has moved them). Where they
-  wake is saved. A keeper who comes in is told who is down (`tellFallen`):
+- **Downed in a ward: the Hearth-Bubble** (`wardDown`, and
+  `internal/server/bubble.go`, #609). The keeper stays where they fell.
+  `Downed` has in `UpAt` when the bubble opens by itself: `bubble_s` (12 s)
+  after the fall, or with nobody up in the ward when the first bubble there
+  does (`opensAt`), so all who are down get up together. The time only ever
+  becomes earlier; then `Downed` is sent again (`fallNews`). A friend who
+  stands within the revive reach for `revive_s` (2 s; `reviveTime`) helps
+  them up in place with part of their health (`revives`, `delveUp`), and the
+  bubble does not open while they help, nor while the Old Keeper is on his
+  way (`bubbleHeld`). Opened by itself (`openBubble`), it is `Up` with full
+  health at the first of these that will do: where they fell; `safeSpot`,
+  the last safe ground they stood on (`noteSafeGround`, each tick; not
+  saved); `Land.KeepLanding`, or their own plot in a world with no Keep.
+  Ground is safe (`safeGround`) when a body stands still on it, out of the
+  water, and it is neither in a ward with a creature out nor within the
+  leash of a site that is not cleared. They settle there (`heed` takes no
+  `Moved` from far away until the game has moved them), and where they get
+  up is saved. A keeper who comes in is told who is down (`tellFallen`):
   `Downed`, and `Revive` if a friend has begun to help, after the `WardState`
-  with the name. Out of every ward for `rest_after_s` (10 s), a keeper's
+  with the name. In a dungeon and in Sparring none of this holds: `UpAt` is
+  0 in the one, and the revive takes `party.revive.seconds`. Out of every ward for `rest_after_s` (10 s), a keeper's
   health is whole again (`Vitals`), also in a world with no Keep, where it is
   the packs they leave.
 - **XP and drops.** A creature beaten gives every keeper in its ward the
@@ -3342,11 +3353,13 @@ open world" in [The Keep](keep.md).
   below).
 - **The game** (protocol 25). `WardState{Name, Levels, Home}` tells a
   keeper the ward they came into (`setKeepers`) and that they left it (an
-  empty `Name`; `Home` after waking in the Hearthyard, sent after its
+  empty `Name`; `Home` after getting up in the Hearthyard, sent after its
   `Up`). The game keeps it in `game.ward` (`cmd/emberkeep/wards.go`):
   `fightRun` gives its body, so `Downed`, `Up` and `Revive` work there as
   in a dungeon run, and `drawWardOver` draws its banners, the marks over
-  friends who are down and "Hang on!". Travel forgets it.
+  friends who are down and "Hang on!". `bubblesNow` and `drawBubbles`
+  (`hearthbubble.go`) draw the Hearth-Bubbles in the 3D view. Travel
+  forgets it.
 
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
@@ -3387,9 +3400,9 @@ zone with hexagons and a creature the game does not have.
   circles may meet, so every site of every zone is part of one `keepWard` with
   `packs` set, held in `Server.packs` and not among `keepWards`. Its creatures think, wind
   up, harm, are beaten and are told of as the Keep's wards' are, and a keeper
-  who falls there is helped up or wakes in the Hearthyard as in a ward. As
-  the run is the whole land's, only a keeper who is up at the same site counts
-  as one who may help (`together`): with none, the wait is `home_alone_s`.
+  who falls there has a Hearth-Bubble as in a ward. As the run is the whole
+  land's, only the keepers at the same site count (`together`): those who are
+  down there get up together when nobody there is up.
   `wardsOnLand` gives it with the Keep's.
 - **Several zones.** Each site goes by its own zone's numbers (`packZone`).
   `most_awake` is each zone's own, so a full zone never holds up another. All

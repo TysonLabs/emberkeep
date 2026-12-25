@@ -501,10 +501,9 @@ func TestWardCreaturesNeverLeaveTheirWard(t *testing.T) {
 	}
 }
 
-// The fall rule: a keeper downed alone in a ward wakes in the Hearthyard
-// soon, whole; a friend who stands by helps them up where they knelt;
-// with a friend there who does not come, they wake in the Hearthyard
-// later.
+// The fall rule (#609): a keeper down alone in a ward gets up whole on the
+// last safe ground they stood on, as the ward's creatures are out; a friend
+// who stands by helps them up where they knelt. More in bubble_test.go.
 func TestTheFallRuleInAWard(t *testing.T) {
 	t.Parallel()
 	setup := func() (*Server, *keepWard, *client, *client) {
@@ -529,37 +528,41 @@ func TestTheFallRuleInAWard(t *testing.T) {
 	t.Run("alone", func(t *testing.T) {
 		s, kw, ann, _ := setup()
 		p := s.at(ann.who)
+		out := wardSpot(t, s, kw, false, 1, 20, 0)
+		if !s.safeGround(out) {
+			t.Fatalf("%v by the ward is no safe ground", out)
+		}
+		stepTo(s, ann, out)
+		pass(s, 0.1)
+		stepTo(s, ann, wardSpot(t, s, kw, true, 3, 40, 15))
+		pass(s, 0.1)
+		if len(kw.run.foes) == 0 {
+			t.Fatal("the ward has no creature out")
+		}
+		p.safeUntil = math.Inf(1)
 		s.knockDown(p, s.now)
 		knelt := p.pos
-		pass(s, rules.HomeAlone-0.2)
+		pass(s, rules.Bubble-0.2)
 		if !p.down || p.pos != knelt {
-			t.Fatal("Ann was sent home before her time")
+			t.Fatal("Ann's bubble opened before her time")
 		}
 		s.Events(ann.who)
 		pass(s, 0.4)
-		x, z, _ := s.land.KeepLanding()
-		if p.down || p.health != p.most() || p.pos[0] != x || p.pos[2] != z || p.inWard != nil || s.inRun(p) {
-			t.Fatalf("Ann alone: down %v, health %d of %d, at %v (the Hearthyard %v, %v), in the ward %v", p.down, p.health, p.most(), p.pos, x, z, p.inWard != nil)
+		if p.down || p.health != p.most() || p.pos != out || p.inWard != nil || s.inRun(p) {
+			t.Fatalf("Ann alone: down %v, health %d of %d, at %v (want %v), in the ward %v", p.down, p.health, p.most(), p.pos, out, p.inWard != nil)
 		}
-		up, home := false, false
+		up, left := false, false
 		for _, e := range s.Events(ann.who) {
-			if u, ok := e.(proto.Up); ok && u.Who == ann.who && u.Pos == p.pos {
-				up = true
+			switch e := e.(type) {
+			case proto.Up:
+				up = up || e.Who == ann.who && e.Pos == p.pos
+			case proto.WardState:
+				left = left || up && e == proto.WardState{}
 			}
-			if w, ok := e.(proto.WardState); ok && w == (proto.WardState{Home: true}) {
-				home = up // after Up, so the game shows "You woke by the hearth"
-			}
 		}
-		if !up || !home {
-			t.Errorf("Ann was told she is up in the Hearthyard %v, out of the ward by a fall %v", up, home)
+		if !up || !left {
+			t.Errorf("Ann was told she is up %v, then out of the ward %v", up, left)
 		}
-		// A Moved from where she knelt, sent before her game heard Up,
-		// does not put her back.
-		s.Handle(ann.who, proto.Moved{Pos: knelt})
-		if p.pos == knelt {
-			t.Error("a late Moved put Ann back where she knelt")
-		}
-		_ = kw
 	})
 	t.Run("helped", func(t *testing.T) {
 		s, kw, ann, bob := setup()
@@ -570,61 +573,16 @@ func TestTheFallRuleInAWard(t *testing.T) {
 		s.knockDown(p, s.now)
 		q.safeUntil = math.Inf(1) // Bob is never hurt here
 		stepTo(s, bob, [3]float64{knelt[0] + 1, knelt[1], knelt[2]})
-		pass(s, s.revive().Seconds+0.3)
+		pass(s, rules.Revive+0.3)
 		if p.down || p.pos != knelt || p.inWard != kw {
 			t.Errorf("Ann helped by Bob: down %v, at %v (knelt at %v), in the ward %v", p.down, p.pos, knelt, p.inWard == kw)
 		}
 	})
-	t.Run("not helped", func(t *testing.T) {
-		s, kw, ann, bob := setup()
-		p, q := s.at(ann.who), s.at(bob.who)
-		stepTo(s, bob, wardSpot(t, s, kw, true, 3, 40, 15))
-		pass(s, 0.05)
-		q.safeUntil = math.Inf(1)
-		if flat(q.pos, p.pos) <= s.revive().Reach {
-			t.Skip("Bob's spot is by Ann's")
-		}
-		s.knockDown(p, s.now)
-		pass(s, rules.HomeAlone+0.5)
-		if !p.down {
-			t.Fatal("with Bob in the ward Ann went home at the time for one alone")
-		}
-		pass(s, rules.HomeWait-rules.HomeAlone)
-		x, z, _ := s.land.KeepLanding()
-		if p.down || p.pos[0] != x || p.pos[2] != z {
-			t.Errorf("Bob never came: Ann is down %v at %v", p.down, p.pos)
-		}
-	})
 }
 
-// A downed keeper becomes alone when their last upright friend walks out
-// of the ward, so the shorter alone wait applies from the fall.
-func TestTheFallRuleUsesTheAloneWaitAfterTheLastFriendLeaves(t *testing.T) {
-	t.Parallel()
-	s := wardServer(t, 2)
-	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	kw := wardNamed(t, s, "Garden Ward")
-	stepTo(s, ann, wardSpot(t, s, kw, true, 3, 40, 15))
-	stepTo(s, bob, wardSpot(t, s, kw, true, 3, 40, 15))
-	pass(s, 0.1)
-
-	p := s.at(ann.who)
-	s.knockDown(p, s.now)
-	if p.homeAt != s.now+s.wardRules().HomeWait {
-		t.Fatal("Ann did not start with the wait for a friend in the ward")
-	}
-	stepTo(s, bob, wardSpot(t, s, kw, false, 3, s.wardRules().WakeReach-2, 0))
-	pass(s, s.wardRules().HomeAlone+0.1)
-
-	x, z, _ := s.land.KeepLanding()
-	if p.down || p.pos[0] != x || p.pos[2] != z || p.inWard != nil {
-		t.Errorf("after Bob left, Ann is down %v at %v, in the ward %v; want her up at the Hearthyard", p.down, p.pos, p.inWard != nil)
-	}
-}
-
-// Sending a keeper home changes their watch reach during a ward tick;
+// Getting up in the Hearthyard changes their watch reach during a ward tick;
 // creature events later in that same tick must not use the old watch.
-func TestAKeeperSentHomeStopsWatchingTheWardAtOnce(t *testing.T) {
+func TestAKeeperUpByTheHearthStopsWatchingTheWardAtOnce(t *testing.T) {
 	t.Parallel()
 	s := wardServer(t, 1)
 	ann := join(t, s, "Ann")
@@ -634,8 +592,8 @@ func TestAKeeperSentHomeStopsWatchingTheWardAtOnce(t *testing.T) {
 
 	p := s.at(ann.who)
 	s.knockDown(p, s.now)
-	s.now = p.homeAt
-	s.sendHome(kw, s.wardRules())
+	s.now, p.safeSpot = p.bubbleUntil, nil
+	s.openBubbles(kw, s.wardRules())
 	ann.hear() // Up and the creatures vanishing from Ann's view.
 	s.tellOf(kw.run, proto.ThingMoved{ID: kw.run.foes[0].id, Pos: kw.run.foes[0].pos})
 	for _, e := range s.Events(ann.who) {

@@ -342,11 +342,15 @@ when their parts are.
   dungeon's `party_health` does (`party_health` in `wards.json`). A
   creature that comes back is as strong as the keepers in the ward then
   make it. It does not change while they live.
-- **When a keeper falls.** As in a dungeon: they are downed, and a friend
-  who stands close for 3 s helps them up (`internal/server/downed.go`).
-  Alone, they wake in the Hearthyard by the hearth with full health after
-  3 s; with a friend in the ward who does not come, after 8 s. Nothing is
-  lost. A ward with no keeper in it for 10 s heals its creatures to full,
+- **When a keeper falls** (#609). They stay where they fell in a
+  Hearth-Bubble, and cannot act or be hurt. A friend who stands close for
+  2 s helps them up there. With no help the bubble opens by itself 12 s
+  after the fall, and they are up with full health: where they fell if no
+  creature could reach them there, or else on the last safe ground they
+  stood on, or else in the Hearthyard by the hearth. When everyone in the
+  ward is down, all their bubbles open together, with the first. Nothing
+  is lost. The encounter sites of the open land have the same rule;
+  dungeons and Sparring keep their own. A ward with no keeper in it for 10 s heals its creatures to full,
   and a keeper out of every ward for 10 s is whole again.
 - **XP and loot.** Every keeper in the ward gets a dungeon enemy's XP for
   each creature beaten, and rolls their own drop for its level (built,
@@ -1137,8 +1141,8 @@ few hundred more. The join is unchanged (+0 bytes).
   strength and XP**: as "Monsters in the open world" above, and "The
   Keep's wards" in [Architecture](architecture.md).
 - **In the game** (protocol 25): coming into a ward shows its name and
-  enemy levels; downed there, "Hang on!" and a friend's revive ring as in
-  a dungeon; woken in the Hearthyard, "You woke by the hearth"
+  enemy levels; down there, the Hearth-Bubble with its rings, and "Hang
+  on!"; up in the Hearthyard after a fall, "You woke by the hearth"
   ([UI](ui.md), "Parties").
 - **Not built:** fighting mode is not kept out of the Hearthyard
   (decision log); towers, the wall-walk, the Underlake and the Ember
@@ -1448,6 +1452,7 @@ Each part updates this file (its section says "Built"), design.md, and
     Height means difficulty.
   - The fall rule: alone, a downed keeper wakes in the Hearthyard after
     3 s; with another keeper up in the ward, after 8 s if nobody helps.
+    Replaced on 25 December 2026 by the Hearth-Bubble (#609, above).
   - Fighting mode stays allowed in the Hearthyard (above).
   - A creature's strength is its level's Spring dungeon band, not new
     numbers: one place to tune.
