@@ -147,8 +147,7 @@ change here, in one place.
 | `hoverScale` | up to 1.04 |
 | `fade` | 120 ms for a panel opening or closing |
 
-"Reduced motion" in Settings reduces the first-person arms' bob and action
-travel, removes their sway, and turns off the camera shake, the hit-stop,
+"Reduced motion" in Settings turns off the camera shake, the hit-stop,
 the game menu's 120 ms fade and the dodge's sweep (issues #88 and #124).
 "Screen shake" in Settings turns off the camera shake alone, and keeps
 the hit-stop (#205).
@@ -502,8 +501,7 @@ centred on the screen.
   a sit, tipped 10° back with the arms down; while down it sways ±3° on a
   1.6 s loop; getting up is the reverse over 300 ms (then the server's
   1.5 s of safety). It is laid over the animator's pose, for the player's
-  own body and for other players the server says are down. In first
-  person the view lowers 0.4 blocks with the body. Reduced motion keeps
+  own body and for other players the server says are down. Reduced motion keeps
   the sit and drops the sway.
 - **A friend who is down:** over their head, a 32 px `cream` heart with a
   `ground` edge and their name below it (18 px `cream`, 2 px `ground`
@@ -578,9 +576,8 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     on the way the character faces: 6 blocks long and 3 wide. That is
     12 × 6 squares, with straight edges. It reads clearly apart from the
     swing.
-- In first person the near part of a shape is below the view or behind
-  the action bar. A low wall of light on the edge is the next step if
-  that proves too hard to read.
+- Shapes are read from the third-person camera, the game's only view
+  (design.md, open question 5, 25 December 2026).
 - `cmd/playground` still shows the reach of an action in red: it is a
   tool for checking animations, not part of the game.
 
@@ -965,8 +962,7 @@ from `data/effects/marks.json` (`marks.go`).
   tip, is `#D9A441` at 50%; its inner edge, 0.18 blocks along the blade
   towards the hand, is `#FFF4DC` at 85%. Low draws half the pieces, Off
   none. It writes no depth and shows from both sides. The player's own
-  trail is drawn with the arms in first person, and with the body in
-  third person; other players' trails with their bodies. The slam lays
+  trail is drawn with the body, as other players' trails are. The slam lays
   no trail.
 - **The slam's crack ring.** A ring of crack pictures grows from the
   middle of the slam to 1.75 blocks over the 60 ms from its hit. Cracks
@@ -1234,30 +1230,27 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 ### Settings
 
 **Built (issues #88, #124, #205 and #204):** the Settings pane of the game
-menu, with four settings. Code: `cmd/emberkeep/settings.go`.
+menu, with three settings (the Camera view setting is removed; see below). Code: `cmd/emberkeep/settings.go`.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
   a group that would not fit above the pane's foot starts the next
-  column. MOTION and CAMERA are in the first, GRAPHICS in the second.
+  column. MOTION is in the first, GRAPHICS in the second.
 
 - The same frame as the other panes, titled SETTINGS. Under the heading
   MOTION are two rows. The first is **Reduced motion**, with two buttons,
   Off and On. The chosen one is gold. It is off by default.
-- A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
+- A dim line under the row says what it does: "Turns off screen shake, hit pauses, menu fades and dodge sweeps."
 - The second is **Screen shake**, Off and On, on by default. Its dim
   line: "Shakes the view a little when big hits land." Off takes away
   every shake at once and keeps the hit-stop. While Reduced motion is
   on, Screen shake shows Off, greyed: its name and buttons are dim, the
   pointer cannot use them, and the keys pass over the row. Its own
   choice comes back when Reduced motion goes off.
-- Under the heading CAMERA is one row: **Camera view**, with two buttons,
-  First person and Third person (150 wide). First person is the default.
-  Its dim line: "The view you play in. V switches it too, and the next
-  game starts in the view you used last." Picking it switches the view
-  now, keeping an attack under way at the same moment; while flying the
-  view does not change. **V changes the setting too** (design, #131), so
-  the pane always shows the view the player is in. `-third` starts in
-  third person whatever the setting says, and does not change it.
+- Decided, 25 December 2026 (Tyson): the game is third-person only, so
+  the CAMERA heading and its **Camera view** row (First person / Third
+  person) are removed, and the V key no longer switches views. No
+  controls or help text mentions a camera view. A `third_person` value
+  left in an old `settings.json` is ignored.
 - Under the heading GRAPHICS is one row: **Effects**, with three
   buttons, High, Low and Off. High is the default. Its dim line: "How
   much dust, debris and sparks the hits throw up. Low or Off can help a
@@ -1265,8 +1258,8 @@ menu, with four settings. Code: `cmd/emberkeep/settings.go`.
   "Debris and dust" under "Combat impact" for what each one keeps).
 - Below the rows: "More settings are coming."
 - **Keys:** Up, Down and Tab move between settings. Left and Right step
-  to the button before or after the chosen one (Off and On, First person
-  and Third person, High, Low and Off), and Enter or Space changes the
+  to the button before or after the chosen one (Off and On, High, Low
+  and Off), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
   Esc or Back goes back to the hub, on the Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,

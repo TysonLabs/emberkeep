@@ -956,10 +956,15 @@ make there, are in [User interface standards](ui.md#open-decisions).
 3. Who lived in the valley before, and what happened to them?
 4. Are there friendly characters in the keep? Decided: none of them sells
    or makes gear; the hearth does that.
-5. Decided: the game is first person, with a key to switch to third person.
-   Combat is designed for third person, where the shapes on the ground are
-   easy to see. Still open: how skills are aimed in first person,
-   and what the character looks like. Decided: the character has human proportions in a
+5. Decided, 25 December 2026 (Tyson): Emberkeep is **third-person only**.
+   Third person is the sole camera mode. First-person view, first-person
+   viewmodels, and every camera-mode toggle (the V key and the Settings
+   **Camera view** row) are removed. All combat (melee, bow and staff
+   aiming, Perfect Parry and the dodge roll), building and block placement,
+   and the camera in tight indoor and dungeon spaces (it pulls in smoothly
+   at walls, without snapping or hiding the player) are designed 100% for
+   third person, where the shapes on the ground are easy to see and players
+   see their character, gear and capes. Decided: the character has human proportions in a
    heroic style (about six heads high, long legs, defined shoulders, a
    neck, and a face with sculpted brows, nose and mouth), and is
    sculpted from voxels large enough to read at a distance, with armour and weapons as the main thing to
@@ -971,8 +976,8 @@ make there, are in [User interface standards](ui.md#open-decisions).
    shapes. It keeps its use of freeing the mouse.
 8. Decided, 15 December 2026: every skill is aimed toward the cursor. A
    placed shape lands at the cursor. A cone or a line starts at the player
-   and points toward the cursor. In first person the middle of the screen
-   stands in for the cursor. This is the simple rule for now, and may
+   and points toward the cursor. Aiming is always from the third-person
+   view (see 5). This is the simple rule for now, and may
    change when combat grows. Not built: today the shield slam goes the way
    the character faces. It needs a new protocol version.
 9. Decided: the world stays blocky. Blocks are 0.5 m cubes. A sun, shadows
