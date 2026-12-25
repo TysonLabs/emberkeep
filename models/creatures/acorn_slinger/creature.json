@@ -1,0 +1,225 @@
+{
+  "$schema_version": 1,
+  "name": "Acorn Slinger",
+  "note": "cheeky squirrel-sprite meadow raider: leafy hood and tunic, acorn satchel, Y-slingshot, big curled tail",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [],
+  "size": {
+    "long": 1.61,
+    "tall": 1.55,
+    "wide": 1.49,
+    "stand": 0.375
+  },
+  "stars": {
+    "forward": 0.59,
+    "up": 1.65
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        5,
+        3,
+        3
+      ],
+      "turns": {
+        "pitch": [
+          -25,
+          25
+        ],
+        "yaw": "spin",
+        "roll": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        0.5,
+        5,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        5,
+        4.5,
+        3
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "tail",
+      "parent": "body",
+      "at": [
+        -3,
+        0.5,
+        0
+      ],
+      "part": "tail.vox",
+      "joint": [
+        3,
+        2,
+        3.5
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        0,
+        4,
+        -3.8
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        0.8,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        0,
+        4,
+        3.8
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        8.2,
+        9,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "sling_tip",
+      "parent": "arm_r",
+      "at": [
+        2.5,
+        4.0,
+        0.2
+      ],
+      "turns": {
+        "pitch": [
+          -180,
+          180
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        -2
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        2
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}
