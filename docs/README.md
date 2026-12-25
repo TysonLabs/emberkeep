@@ -47,6 +47,7 @@
 | [The playground](playground.md) | A tool that shows a character on its own: a window that follows a voxel editor as you save, and sheets of pictures of every side or of a movement moment by moment |
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |
 | [Hosting a server](server.md) | How to run a world for your family or friends, how players join it, where it is saved, how an update upgrades it, and how to back it up |
+| [Playtest scenes](playtest-scenes.md) | Starting the game at an exact point, a boss at a level with a weapon (#624): the flags, a scene's file field by field, what applying one does, and why it can never touch a kept world |
 | [Playtesting](playtest.md) | How playtesters report what they see (the Playtest report form), and what to try in the current build |
 | [A playtest for a family](playtest-family.md) | One page for an evening: what to try, what to watch and what to ask |
 | [Logs](logs.md) | The log each program keeps, where the files are, what is and is not written in them, and what to send when something goes wrong |

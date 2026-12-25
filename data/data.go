@@ -166,3 +166,9 @@ var Jokes embed.FS
 //
 //go:embed world/*.json
 var World embed.FS
+
+// Playtest holds the playtest scenes (#624), one file for each: read by
+// internal/playtest. See docs/playtest-scenes.md.
+//
+//go:embed playtest/*.json
+var Playtest embed.FS

@@ -310,6 +310,9 @@ func (f *Fighter) Advance(dt float64) {
 	}
 }
 
+// Ready ends the wait of every skill, for a playtest scene without cooldowns.
+func (f *Fighter) Ready() { clear(f.waits) }
+
 // Aim aims a skill, by its place from 1, and reports whether it is now
 // aimed. A skill that waits is not aimed, nor a self skill, which is used
 // at once (#371). Aiming the skill that is aimed already puts it away, and

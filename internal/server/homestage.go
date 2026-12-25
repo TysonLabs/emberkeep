@@ -27,9 +27,14 @@ func (s *Server) raiseHome() {
 		deeds[i] = p.deeds
 	}
 	stage := uint8(homekeep.Built().Reached(int(s.land.KeepStage), deeds))
-	if stage == s.land.KeepStage {
-		return
+	if stage != s.land.KeepStage {
+		s.setHome(stage)
 	}
+}
+
+// setHome makes the Home Hex again as it is at a stage, and tells the keepers.
+// Only a playtest scene (scene.go) sets one that is lower.
+func (s *Server) setHome(stage uint8) {
 	s.land.KeepStage, s.dirty = stage, true
 	var changed [][3]int
 	glow := false

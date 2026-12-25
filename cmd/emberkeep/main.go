@@ -41,6 +41,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -189,6 +190,7 @@ func main() {
 	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium, high or ultra, for a picture or with -bench")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	questFlags()
+	sceneFlags()
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -202,6 +204,7 @@ func main() {
 		}
 	}
 	mustQuestFlags(joinAddr)
+	mustSceneFlags(joinAddr)
 	// With no -x or -z the player stands where the server says.
 	startAtWelcome = true
 	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
@@ -453,6 +456,9 @@ func main() {
 		fmt.Fprintf(os.Stderr, "emberkeep: -aim needs -fight, and is from 1 to %d\n", len(combat.SwordAndShield.Skills))
 		os.Exit(2)
 	}
+	if f, ok := sceneWeapon(); ok {
+		*fight, held = true, f
+	}
 	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1, *fight, *aim, held)
 	if err != nil {
 		glog.Printf("stopped with an error: %v", err)
@@ -609,12 +615,17 @@ type game struct {
 	// stamped event; warnings the ground telegraphs of creatures' attacks;
 	// and wall this game's clock in seconds: nil for wallClock, set by a
 	// test or held still by -spar-screen.
-	sclock   serverClock
-	day      daytime.Clock // the time of day on the land, as the server said (daylight.go, #400)
-	warnings []warning
-	wall     func() float64
-	at       travel  // which world the player is in, and the way to another
-	coming   arrival // the fade from black on coming into a world
+	sclock serverClock
+	// ownServer says the server runs in this program, and heardAt when the
+	// game last took what it said. It counts at most server.MaxTick of a
+	// wait between the two (hear).
+	ownServer bool
+	heardAt   float64
+	day       daytime.Clock // the time of day on the land, as the server said (daylight.go, #400)
+	warnings  []warning
+	wall      func() float64
+	at        travel  // which world the player is in, and the way to another
+	coming    arrival // the fade from black on coming into a world
 	// entered counts the worlds the player has come into, so the small
 	// map starts again in each.
 	entered int
@@ -1294,6 +1305,9 @@ const turnRate = 20.0
 // body is doing now.
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
+	if playtestScene.NoCooldown {
+		g.fight.Ready()
+	}
 	g.ageThings(dt)
 	g.vitals.pass(dt)
 	g.levels.wait = len(g.quests.rewards) > 0 // the end of a quest first
@@ -2123,7 +2137,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return closed
 	}
 	g := newGame(land, valley, x, z)
-	g.link = link
+	g.link, g.ownServer = link, joinAddr == ""
 	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
 	useEffectFlags(g)                 // -effects, -calm: a picture's or a measurement's
 	g.hear(early)
@@ -2413,6 +2427,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if rl.IsKeyPressed(rl.KeyF3) {
 				showDebug = !showDebug
+			}
+			if free && loading.done() && rl.IsKeyPressed(sceneKey) {
+				g.sceneAgain() // #624
 			}
 			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
 			if resizable {
@@ -2780,6 +2797,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawOffer(g.offer)
 			} else if line != "" {
 				sc.drawSaid(line, g.promptTop(sc.hud.H()))
+			} else if line := sceneLine(); line != "" && !g.inMenu() {
+				sc.drawSaid(line, g.promptTop(sc.hud.H())) // #624
 			}
 			if !g.menu.open {
 				sc.drawBurstEdge(g)                                        // #367 part 4
@@ -2821,6 +2840,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			drawDevData()
 		}
 
+		if sceneWaits && loading.done() {
+			sceneWaits = false
+			if err := g.applyScene(playtestScene); err != nil {
+				return err
+			}
+			wantGrounds = playtestScene.Place.Spot == playtest.TrainingGrounds
+			wantDungeon = !wantGrounds
+		}
 		if startInGrounds && loading.done() && g.at.realm == proto.Land && !g.busy() {
 			startInGrounds = false
 			g.travel(proto.Grounds)
