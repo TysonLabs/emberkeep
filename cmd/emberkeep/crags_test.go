@@ -40,7 +40,7 @@ func TestCragsPreviewIsForPictures(t *testing.T) {
 		t.Fatal(err)
 	}
 	l := worldgen.Fresh(1, 1)
-	for h, want := range map[hexgrid.Hex]worldgen.Kind{{Q: 4, R: -2}: worldgen.Crags, {Q: 4, R: -3}: worldgen.Crags, {Q: 5, R: -3}: worldgen.Crags, {Q: 5, R: -2}: worldgen.Meadow, {Q: 4, R: -1}: worldgen.Bog} {
+	for h, want := range map[hexgrid.Hex]worldgen.Kind{{Q: 4, R: -2}: worldgen.Crags, {Q: 4, R: -3}: worldgen.Crags, {Q: 5, R: -3}: worldgen.Crags, {Q: 5, R: -4}: worldgen.Meadow, {Q: 4, R: -1}: worldgen.Bog} {
 		if got := l.Kind(h); got != want {
 			t.Errorf("%v is %v, want %v", h, got, want)
 		}
@@ -49,7 +49,7 @@ func TestCragsPreviewIsForPictures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, hexes := range []string{"[-2, 1], [-2, 0], [-3, 1]", "[4, -2], [1, 3]", "[4, -1]", "[5, -2]"} {
+	for _, hexes := range []string{"[-2, 1], [-2, 0], [-3, 1]", "[4, -2], [1, 3]", "[4, -1]", "[5, -4]"} {
 		dir := t.TempDir()
 		if err := os.Mkdir(dir+"/world", 0755); err != nil {
 			t.Fatal(err)

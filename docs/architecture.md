@@ -2092,7 +2092,9 @@ These are *estimates*, and the health and harm are those of the level
 shown: what brings one out puts no level band (`Tier.Band`) on them. The
 bear, the hound and the two trolls are `big`: they and any other creature
 keep both their girths between their middles, where the rest keep 1.2
-blocks. Nothing brings the nine out yet.
+blocks. The bog's four come out of its pockets ([The Bubbling Bog](bog.md)), and
+the Crags' five out of theirs, in a world that has them
+([The Goblin Crags](crags.md)); no world of the game does yet.
 
 Each also has a special with its own clip, `special.json`. The attacks are
 `creature.BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`, `SpinLeap`, `BigBomb`,

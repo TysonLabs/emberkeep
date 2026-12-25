@@ -6,10 +6,13 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // previewCragsAt is the preview's crags: three hexagons that all touch, free
@@ -52,6 +55,9 @@ func TestNoCragsYet(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("no zone is called %s", crags.ZoneID)
+	}
+	if l := Fresh(1, 4); l.Crags() != nil || l.CragsHexes() != nil {
+		t.Error("a world made now has crags")
 	}
 	l := New(1, 4)
 	if l.Crags() != nil || len(l.cragsLand()) != 0 {
@@ -370,6 +376,40 @@ func cragsEntrySteps(t *testing.T, seed uint32) {
 					t.Errorf("seed %d: a way in steps from %d at %.1f,%.1f to %d at %.1f,%.1f", seed, c.Ground, x, z, n.Ground, a, b)
 				}
 			}
+		}
+	}
+}
+
+// A land's record of its zones gives the same crags again, with their parts in
+// the same order, and crags where no world can have them are refused.
+func TestZonesOfTheCrags(t *testing.T) {
+	t.Parallel()
+	plain := New(testSeed, 1)
+	turned := []hexgrid.Hex{previewCragsAt[2], previewCragsAt[0], previewCragsAt[1]}
+	all := plain.WithBog(bogNextDoor...).WithMeadow(hexgrid.Hex{Q: 5, R: -4}).WithCrags(previewCragsAt...)
+	for _, l := range []Land{plain, plain.WithCrags(previewCragsAt...), plain.WithCrags(turned...), all, Fresh(testSeed, 1)} {
+		if got, err := cragsLands[1].WithZones(l.Zones()); err != nil || got.bog != l.bog || got.meadow != l.meadow || got.crags != l.crags {
+			t.Errorf("%v: %+v, %v", l.Zones(), got, err)
+		}
+	}
+	at := func(h ...[2]int) zonefile.Placing { return zonefile.Placing{ID: crags.ZoneID, Hexes: h} }
+	bogs := zonefile.Placing{ID: bog.ZoneID, Hexes: [][2]int{{4, -1}}}
+	meadows := zonefile.Placing{ID: meadow.ZoneID, Hexes: [][2]int{{5, -4}}}
+	for what, all := range map[string][]zonefile.Placing{
+		"none":                 {at()},
+		"twice":                {at([2]int{4, -2}), at([2]int{4, -3})},
+		"one twice":            {at([2]int{4, -2}, [2]int{4, -2})},
+		"the Heart's":          {at([2]int{-2, 1}, [2]int{-2, 0}, [2]int{-3, 1})},
+		"on the bog":           {bogs, at([2]int{4, -1})},
+		"on the bog, first":    {at([2]int{4, -1}), bogs},
+		"on the meadow":        {meadows, at([2]int{4, -3}, [2]int{5, -4})},
+		"on the meadow, first": {at([2]int{4, -3}, [2]int{5, -4}), meadows},
+		"apart":                {at([2]int{4, -2}, [2]int{1, 3})},
+		"four":                 {at([2]int{1, 3}, [2]int{2, 2}, [2]int{3, 1}, [2]int{4, 0})},
+		"where no land is":     {at([2]int{20, 0})},
+	} {
+		if l, err := plain.WithZones(all); err == nil || l != plain {
+			t.Errorf("%s: accepted", what)
 		}
 	}
 }

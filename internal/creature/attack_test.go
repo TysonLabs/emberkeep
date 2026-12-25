@@ -11,14 +11,12 @@ import (
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 
 func TestTheAttacksAreWhole(t *testing.T) {
-	// The numbers go up one by one. 23 to 35 are kept for #570, and may be
-	// missing.
 	last := 0
 	for _, a := range Attacks {
 		if err := a.Check(); err != nil {
 			t.Error(err)
 		}
-		if a.ID != last+1 && !(last == 22 && a.ID == 36) || AttackNumbered(a.ID) != a {
+		if a.ID != last+1 || AttackNumbered(a.ID) != a {
 			t.Errorf("%s has number %d", a.Name, a.ID)
 		}
 		last = a.ID

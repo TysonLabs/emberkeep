@@ -19,10 +19,13 @@ The crags are made only for a picture or a measurement, with `-crags`.
 
 `-crags DIR` makes the land with the crags on the hexagons `goblin_crags` has in
 `world/zones.json` in that folder. `cmd/emberkeep/testdata/crags` has three made-up
-ones that all touch: `[4, -2]`, `[4, -3]` and `[5, -3]`. The second is the last
+ones that all touch: `[4, -2]`, `[4, -3]` and `[5, -3]`. The first is beside the
+[Bubbling Bog](bog.md)'s `[4, -1]`, so the picture has both. The second is the last
 player's place, so `-players` must be under 18. It works only with `-screenshot` or
 `-bench`, and not with `-join`: such a world is made in memory and never saved. Add
-`-meadow` with the same folder for the Mossy Meadowlands beside the crags. Other places
+`-meadow` with the same folder for the Mossy Meadowlands beside the crags, on `[5, -4]`.
+The hexagons must form one group along shared sides, and none may be the Heart's, a
+player's, the bog's or the meadow's (`worldgen.CheckCrags`). Other places
 to stand in seed 1:
 
 | View | `-x -z -face` |
@@ -152,10 +155,14 @@ Filling the list is a change of its own. It needs:
    and the tests of `internal/worldgen` made again on them.
 2. **A new protocol version.** The chunks a server sends then hold blocks an older game
    does not know ([server.md](server.md#update-it)).
-3. **A decision for saved worlds.** A saved world keeps the land it was made with, so
-   its hexagons would be the crags by name and still the old land.
-4. **The meadow's own way in.** The crags bring a path to their side of the meadow. The
+3. **The meadow's own way in.** The crags bring a path to their side of the meadow. The
    meadow's plan has none that leads to the crags.
+
+**Saved worlds are ready for it.** A world says itself which zones it has and where, in
+its save and to each game that joins, as it does for the bog
+([Which worlds have it](bog.md#which-worlds-have-it)). `worldgen.Fresh` gives the crags
+to a world made after the zone has its hexagons. A world from before keeps its land and
+has none (`TestAWorldKeepsItsCrags`, `TestAWorldWithNoCragsHasNoGoblins`).
 
 ## Numbers to tune
 

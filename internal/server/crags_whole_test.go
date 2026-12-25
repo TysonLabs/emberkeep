@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
@@ -17,17 +18,21 @@ import (
 
 // The packs of the Goblin Crags (#575) on the land the generator makes.
 
-// wholeCrags is a server whose land has the crags on the preview's three
-// hexagons, with the game's own tuning and creatures, by day.
+// cragsLand is the game's land for one player with the crags beside its bog,
+// where cmd/emberkeep/testdata/crags has them.
+func cragsLand() worldgen.Land {
+	return worldgen.Fresh(7, 1).WithCrags(hexgrid.Hex{Q: 4, R: -2}, hexgrid.Hex{Q: 4, R: -3}, hexgrid.Hex{Q: 5, R: -3})
+}
+
+// wholeCrags is a server whose land has the crags and the bog, with the
+// game's own tuning and creatures, by day.
 func wholeCrags(t *testing.T) *Server {
 	t.Helper()
-	s := newServer(t, 1)
+	s := serverOn(t, cragsLand())
 	s.day = daytime.Built().Phase(12)
-	s.land = s.land.WithCrags(hexgrid.Hex{Q: 4, R: -2}, hexgrid.Hex{Q: 4, R: -3}, hexgrid.Hex{Q: 5, R: -3})
-	s.world = s.land.Generate()
 	s.makePockets()
-	if s.packs == nil || len(s.packs.pockets) != len(s.land.Crags().Sites) {
-		t.Fatal("not every site of the crags was placed")
+	if s.packs == nil || len(sitesOf(s, crags.ZoneID)) != len(s.land.Crags().Sites) || len(sitesOf(s, bog.ZoneID)) != len(s.land.Bog().Sites) {
+		t.Fatal("not every site was placed")
 	}
 	return s
 }
@@ -40,7 +45,7 @@ func TestEverySiteOfTheCragsIsFilled(t *testing.T) {
 	s := wholeCrags(t)
 	ann := join(t, s, "Ann")
 	n := map[string]int{}
-	for _, pk := range s.packs.pockets {
+	for _, pk := range sitesOf(s, crags.ZoneID) {
 		n[pk.Role]++
 		tune := pk.zone.tune
 		stepTo(s, ann, offEdge(s, pk, 500))
@@ -91,8 +96,8 @@ func TestTheBossFitsHisArena(t *testing.T) {
 	t.Parallel()
 	const half, tall = 4.3 / 2, 5
 	s := wholeCrags(t)
-	i := slices.IndexFunc(s.packs.pockets, func(pk *pocket) bool { return pk.Role == encounter.Arena })
-	pk := s.packs.pockets[i]
+	all := sitesOf(s, crags.ZoneID)
+	pk := all[slices.IndexFunc(all, func(pk *pocket) bool { return pk.Role == encounter.Arena })]
 	approach(t, s, join(t, s, "Ann"), pk)
 	boss := first(pk)
 	if boss.kind != proto.CrystalTrollBoss || flat(boss.pos, [3]float64{pk.X, 0, pk.Z}) > 1e-9 {
@@ -118,10 +123,11 @@ func TestTheBossFitsHisArena(t *testing.T) {
 	}
 }
 
-// besidePack gives a goblin pack of the crags and the site nearest to it.
+// besidePack gives a goblin pack of the crags and the site nearest to it, of
+// any zone.
 func besidePack(s *Server) (pk, next *pocket, gap float64) {
 	gap = math.Inf(1)
-	for _, a := range s.packs.pockets {
+	for _, a := range sitesOf(s, crags.ZoneID) {
 		for _, b := range s.packs.pockets {
 			if d := a.away([3]float64{b.X, 0, b.Z}) - b.Radius; a != b && a.Role == encounter.Pocket && d < gap {
 				pk, next, gap = a, b, d
@@ -200,7 +206,7 @@ func TestTheCragsPacksKeepTheRuleForSpecials(t *testing.T) {
 	p.safeUntil = math.Inf(1)
 	specials := map[int]int{} // by kind
 	seen := map[string]bool{}
-	for _, pk := range s.packs.pockets {
+	for _, pk := range sitesOf(s, crags.ZoneID) {
 		if seen[pk.Role] {
 			continue
 		}
@@ -291,9 +297,9 @@ func TestTheCragsSitesOnTheirOwnHexagonsAreFarEnoughApart(t *testing.T) {
 		least, tune.ClearReach, under, pairs, tune.WakeReach)
 }
 
-// In the game as it is nothing of the crags is there: the zone has no
-// hexagons, so its land has no site and no creature, whoever stands where
-// they are to be or where the preview has them.
+// In the game as it is no world has the crags: not one made now, nor one saved
+// before the bog was there, nor what a game that joins is told. No goblin
+// comes out, wherever a keeper stands.
 func TestAWorldWithNoCragsHasNoGoblins(t *testing.T) {
 	t.Parallel()
 	for _, z := range zones.Built().All() {
@@ -301,15 +307,43 @@ func TestAWorldWithNoCragsHasNoGoblins(t *testing.T) {
 			t.Fatal("the crags have hexagons: that is a change of its own (docs/crags.md)")
 		}
 	}
-	s := newServer(t, 1)
-	ann := join(t, s, "Ann")
-	things := len(s.things)
-	for _, h := range []hexgrid.Hex{{Q: -2, R: 1}, {Q: -2, R: 0}, {Q: -3, R: 1}, {Q: 4, R: -2}, {Q: 4, R: -3}, {Q: 5, R: -3}} {
-		x, z := s.land.Grid().Centre(h)
-		stepTo(s, ann, onGround(s, x, z))
-		pass(s, 0.2)
+	for what, s := range map[string]*Server{"new": newServer(t, 1), "old": oldWorld(t, 21, 0)} {
+		ann := join(t, s, "Ann")
+		for _, z := range ann.welcome.Zones {
+			if z.ID == crags.ZoneID {
+				t.Errorf("%s: the Welcome has the crags on %v", what, z.Hexes)
+			}
+		}
+		for _, h := range []hexgrid.Hex{{Q: -2, R: 1}, {Q: -2, R: 0}, {Q: -3, R: 1}, {Q: 4, R: -2}, {Q: 4, R: -3}, {Q: 5, R: -3}} {
+			x, z := s.land.Grid().Centre(h)
+			stepTo(s, ann, onGround(s, x, z))
+			pass(s, 0.2)
+			for _, c := range s.things {
+				if slices.Contains(cragKinds, c.kind) {
+					t.Errorf("%s: a creature of kind %d is out with a keeper on %v", what, c.kind, h)
+				}
+			}
+		}
+		if s.land.Crags() != nil || len(s.encounterSites(crags.ZoneID)) != 0 || s.packs != nil && len(sitesOf(s, crags.ZoneID)) != 0 {
+			t.Errorf("%s: the crags' sites are %v", what, s.encounterSites(crags.ZoneID))
+		}
 	}
-	if s.land.Crags() != nil || len(s.encounterSites(crags.ZoneID)) != 0 || s.packs != nil || len(s.things) != things {
-		t.Errorf("sites %v, %d things of %d", s.encounterSites(crags.ZoneID), len(s.things), things)
+}
+
+// A world that has the crags says so to a game that joins, and has the same
+// ones after it is saved and loaded, though the zones file has none.
+func TestAWorldKeepsItsCrags(t *testing.T) {
+	t.Parallel()
+	s := serverOn(t, cragsLand())
+	want := s.land.Zones()
+	if len(want) != 2 || want[1].ID != crags.ZoneID {
+		t.Fatalf("the land's zones are %v", want)
+	}
+	got, err := worldgen.New(7, 1).WithZones(join(t, s, "Ann").welcome.Zones)
+	if err != nil || got != s.land {
+		t.Errorf("a game that joins makes %+v, %v", got, err)
+	}
+	if again := savedAndGrown(t, s, 0); again.land != s.land || !again.world.Same(s.world) {
+		t.Error("saved and loaded, the world is not the same")
 	}
 }
