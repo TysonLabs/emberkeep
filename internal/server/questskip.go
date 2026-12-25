@@ -194,3 +194,12 @@ func (s *Server) unlockUntold(p *player, id string) {
 		p.char.Hand, p.kit = t, p.kit.HoldType(s.gearTuning(), t)
 	}
 }
+
+// WaitForStages waits until the set pieces of a land without a Keep are made
+// (quest_scene_plan.go). Only the robots need it: their minutes pass in less
+// time than that takes, and a keeper's do not.
+func (s *Server) WaitForStages() {
+	if s.planReady != nil {
+		<-s.planReady
+	}
+}

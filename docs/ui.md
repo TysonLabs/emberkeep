@@ -1558,7 +1558,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   the wild. Where the whole world shows, the names of your land and of the Home Keep
   may go beside their hexagons, never over a friend's land, and the Home Keep's gives way
   to a zone's that has no other place. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
-- **Marks.** Rest the pointer on one for its name and a line; click it, and a card
+- **Marks.** Rest the pointer on one for its name and a line (the nearest wins); click it, and a card
   keeps them until you click elsewhere. The list beside the picture says what those
   shown mean. The keeper, their hearth, friends and the next step of the quest are
   pinned to the rim when they are beyond it.
@@ -2793,7 +2793,7 @@ never "wipe".
   woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
   `-x` and `-z` in a ward.
 - **The Home Keep's new stage** (#549): the same banner with the stage's name, and
-  "The Home Keep" under it, once, when the player is on the land. Picture:
+  "The Home Keep" under it, once, when the player is on the land with no menu open. Picture:
   `-home-stage 2 -demo -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands

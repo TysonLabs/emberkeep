@@ -242,7 +242,7 @@ make build
 
 ## What's New
 
-![What's New: "New in Emberkeep!" and four cards, each with a picture of the game, a title and one line](images/launcher-news.png)
+![What's New: "New in Emberkeep!" and five cards, each with a picture of the game, a title and one line](images/launcher-news.png)
 
 **What's New** in the sidebar has two tabs. A gold dot marks it until the
 newest version's news was opened.
@@ -259,14 +259,14 @@ newest version's news was opened.
 in `cmd/launcher/art/highlights`:
 
 ```json
-{"version": "2.7.0", "short": "Find family games & a map",
- "cards": [{"picture": "highlights/map", "title": "A map of the land", "line": "…"}]}
+{"version": "2.8.0", "short": "A new land & a Keep to rebuild",
+ "cards": [{"picture": "highlights/map", "title": "A map of the new land", "line": "…"}]}
 ```
 
 - `version` is the `version` of the newest entry of `notes.json`. If it is
   another one, the tab shows that entry's first new things with no
   pictures. An item that starts with "Grown-ups" is left out of them.
-- `short` is on Home's button after "New in 2.7". It has at most 30
+- `short` is on Home's button after "New in 2.8". It has at most 30
   letters, a title 24 and a line 50.
 
 **Where the notes come from.** They are in `cmd/launcher/notes.json`,

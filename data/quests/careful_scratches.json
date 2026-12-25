@@ -9,7 +9,7 @@
   "icon": "claw_card",
   "needs": {"quests": ["who_took_blankets"]},
   "props": [
-    {"id": "mark_gate", "name": "three thin lines on the arch", "home": "three lines by the doormat", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 0, 204], "within": 6}}]},
+    {"id": "mark_gate", "name": "three thin lines on the arch", "home": "three lines by the doormat", "model": "claw_mark_mat", "spots": [{"place": {"in": "keep", "at": [0, 0, 204], "within": 6}}]},
     {"id": "doormat", "name": "the giants' doormat", "model": "doormat", "spots": [{"place": {"in": "keep", "at": [0, 0, 204]}}]},
     {"id": "mark_stair", "name": "three thin lines by the banner", "home": "three thin lines by the pole", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 32, 66], "within": 6}}]},
     {"id": "mark_wall", "name": "three thin lines going up", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 72, 76], "within": 6}}]},

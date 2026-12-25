@@ -278,6 +278,21 @@ func TestANewStageOfTheHomeKeepIsToldOnce(t *testing.T) {
 	if b := told(); len(b) != 1 || b[0].say != "The Trophy & Keepsake Hall" {
 		t.Errorf("back on the land it is told as %+v", b)
 	}
+	// The Map, Character and the game's menu lie over the banner.
+	g.land = guidesHome(t, 1, 1)
+	g.hear([]proto.Event{proto.KeepStage{Stage: 2}})
+	for _, over := range []func(bool){
+		func(on bool) { g.rpg.open = map[bool]rpgPane{true: rpgMap, false: rpgNone}[on] },
+		func(on bool) { g.menu.open = on },
+	} {
+		if over(true); len(told()) != 0 {
+			t.Error("it is told under a menu")
+		}
+		over(false)
+	}
+	if b := told(); len(b) != 1 || b[0].say != "The Workshop Plaza" {
+		t.Errorf("after the menu it is told as %+v", b)
+	}
 	g.land = worldgen.New(7, 1)
 	g.hear([]proto.Event{proto.KeepStage{Stage: 4}})
 	if b := told(); len(b) != 0 {

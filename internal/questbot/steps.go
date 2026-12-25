@@ -16,6 +16,9 @@ func (k *keeper) serverNow() float64 { return k.p.now + k.clock }
 // goes goes to the mark, and jumps there if that is asked. Standing still it
 // is good at.
 func (k *keeper) goes(g *quest.Go) {
+	if at, ok := k.at(g.To); ok && len(k.marks()) > 0 && (g.To.In != quest.InScene || k.realm == proto.Scene) {
+		k.reached("", 0, true, at)
+	}
 	if !k.toMark(near) || g.Jumps == 0 {
 		return
 	}
@@ -118,6 +121,7 @@ func (k *keeper) inTime(u *quest.Use) bool {
 	if !k.walk(p.Pos, near) {
 		return true
 	}
+	k.reached(u.Prop, p.Spot, false, p.Pos)
 	if u.Hold > 0 {
 		if k.p.now-k.acted >= 0.2 {
 			k.acted = k.p.now
@@ -144,6 +148,7 @@ func (k *keeper) turnMirrors(u *quest.Use) {
 			continue
 		}
 		if k.walk(m.Pos, near) {
+			k.reached(u.Aim, n, false, m.Pos)
 			k.handle(proto.PropAct{Act: proto.PropTurn, Quest: k.p.q.ID, Prop: u.Aim, Spot: n, At: m.Pos, Turn: m.Yaw + 0.1})
 		}
 		return
@@ -154,6 +159,9 @@ func (k *keeper) turnMirrors(u *quest.Use) {
 func (k *keeper) leads(c *quest.Carry) bool {
 	for _, sp := range k.prop(c.Prop).Spots {
 		if sp.Does == quest.DoesCreeps {
+			if p, ok := k.thing(c.Prop); ok && len(k.marks()) > 0 {
+				k.reached(c.Prop, p.Spot, false, p.Pos) // before it creeps
+			}
 			k.toMark(near)
 			return true
 		}
@@ -223,5 +231,6 @@ func (k *keeper) runsAfter(c *quest.Chase) bool {
 }
 
 func (k *keeper) take(p proto.QuestProp) {
+	k.reached(p.Prop, p.Spot, false, p.Pos)
 	k.ask(proto.PropAct{Act: proto.PropTake, Quest: p.Quest, Prop: p.Prop, Spot: p.Spot, At: p.Pos})
 }

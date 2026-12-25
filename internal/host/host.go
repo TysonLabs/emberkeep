@@ -259,6 +259,7 @@ func Serve(ctx context.Context, ln net.Listener, s *server.Server, o Options) er
 			}
 		}
 		began := time.Now()
+		h.s.Settle() // those still connected did not leave the game
 		if serr := h.s.Snapshot().SaveFile(h.o.SavePath); serr != nil {
 			h.log("the world could not be saved: %v", serr)
 			err = errors.Join(err, serr)

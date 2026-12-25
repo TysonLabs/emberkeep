@@ -674,6 +674,32 @@ func TestAKeeperOutOfTheWardsIsWholeAgain(t *testing.T) {
 	}
 }
 
+// A world with no Keep has no wards, and its packs' keepers rest all the same.
+func TestAKeeperOutOfAPackOfAHomeWorldIsWholeAgain(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 2)
+	ann := join(t, s, "Ann")
+	p := s.at(ann.who)
+	p.safeUntil = math.Inf(1)
+	pk := homeZones(s)[meadowID][0]
+	comeTo(t, s, ann, pk)
+	stepTo(s, ann, offEdge(s, pk, -1))
+	pass(s, 0.1)
+	if p.inWard != s.packs.ward {
+		t.Fatal("Ann is not at the pack")
+	}
+	p.health = 10
+	stepTo(s, ann, homeStand(s))
+	pass(s, s.wardRules().RestAfter-0.5)
+	if p.health != 10 {
+		t.Fatal("Ann was whole before her time")
+	}
+	pass(s, 1)
+	if p.health != p.most() {
+		t.Errorf("away from the pack Ann's health is %d of %d", p.health, p.most())
+	}
+}
+
 // Wards are not saved: a loaded world has them asleep, and a keeper in a
 // ward wakes it again on the first tick.
 func TestWardsSleepThroughASaveAndLoad(t *testing.T) {

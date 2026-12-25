@@ -1,6 +1,7 @@
 package quest
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -17,13 +18,19 @@ type HomeWords struct {
 	Objective string `json:"objective,omitempty"`
 	Nudge     string `json:"nudge,omitempty"`
 	Show      string `json:"show,omitempty"`
+	// Marker is where the step's gold mark is there, when it is elsewhere: a
+	// mark before a wall of the Keep leads to nothing where no wall is.
+	Marker *Place `json:"marker,omitempty"`
 }
+
+// IsHome says whether this is the quest as a Home world tells it.
+func (q *Quest) IsHome() bool { return q.home }
 
 // homes are the books Home made, by the book each is of.
 var homes sync.Map
 
 // Home gives the book as a Home world tells it: the same quests, with their
-// words for such a world, and with the ids of the recordings of those
+// words and marks for such a world, and with the ids of the recordings of those
 // (HomeID). It is made once, and neither book is to be changed after it.
 func (b *Book) Home() *Book {
 	if h, ok := homes.Load(b); ok {
@@ -37,7 +44,7 @@ func (b *Book) Home() *Book {
 	return was.(*Book)
 }
 
-// InHome gives a copy of a quest with its words for a Home world.
+// InHome gives a copy of a quest with its words and marks for a Home world.
 func (q *Quest) InHome() *Quest {
 	h := *q
 	h.home = true
@@ -61,6 +68,9 @@ func (q *Quest) InHome() *Quest {
 			s.Objective = orElse(s.Home.Objective, s.Objective)
 			s.Hints.Nudge = orElse(s.Home.Nudge, s.Hints.Nudge)
 			s.Hints.Show = orElse(s.Home.Show, s.Hints.Show)
+			if s.Home.Marker != nil {
+				s.Marker = s.Home.Marker
+			}
 		}
 	}
 	return &h
@@ -96,10 +106,13 @@ func (s *Step) checkHome(f *faults, at string) {
 		return
 	}
 	if *h == (HomeWords{}) {
-		f.bad(at, "it has no words")
+		f.bad(at, "it has no words and no marker")
 	}
 	f.objective(at+".objective", h.Objective)
 	f.home(at+".objective", h.Objective, s.Objective, maxObjectiveText)
 	f.home(at+".nudge", h.Nudge, s.Hints.Nudge, MaxText)
 	f.home(at+".show", h.Show, s.Hints.Show, MaxText)
+	if h.Marker != nil && reflect.DeepEqual(h.Marker, s.Marker) {
+		f.bad(at+".marker", "the same mark as in the other worlds: leave it out")
+	}
 }

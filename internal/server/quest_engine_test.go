@@ -17,7 +17,7 @@ import (
 // file says, once.
 func TestAQuestAlone(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 2)
+	s := oldQuestServer(t, 2)
 	ann := newRobot(t, s, "Ann")
 	p := ann.p()
 	essence := p.kit.Essence
@@ -67,7 +67,7 @@ func TestAQuestAlone(t *testing.T) {
 // of each step, and each thing done stays done.
 func TestAQuestOverRestarts(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 2)
+	s := oldQuestServer(t, 2)
 	ann := newRobot(t, s, "Ann")
 	for _, id := range []string{"late_book", "grand_tour"} {
 		ann.ask(proto.QuestAct{Act: proto.QuestTake, Quest: id})
@@ -112,7 +112,7 @@ func TestAQuestOverRestarts(t *testing.T) {
 // their own reward. One who comes later is at once where the others are.
 func TestAQuestInAParty(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 3)
+	s := oldQuestServer(t, 3)
 	ann, bob := newRobot(t, s, "Ann"), newRobot(t, s, "Bob")
 	befriend(ann, bob)
 	ann.ask(proto.QuestAct{Act: proto.QuestTake, Quest: "grand_tour"})

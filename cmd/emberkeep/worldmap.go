@@ -365,14 +365,16 @@ func mapPlace(pic ui.Rect, v *mapView, x, z float64, lift float32) (px, py float
 	return pic.X + pic.W/2 + float32(dx), pic.Y + pic.H/2 + float32(dy), out
 }
 
-// markAt gives the mark under a point of the screen, the topmost first, or -1.
+// markAt gives the mark nearest to a point of the screen, or -1 when none is
+// under it. Of two as near it is the one on top.
 func markAt(seen []mapSeen, x, y float32) int {
-	for i := len(seen) - 1; i >= 0; i-- {
-		if math.Hypot(float64(seen[i].x-x), float64(seen[i].y-y)) <= mapHit {
-			return i
+	at, best := -1, float64(mapHit)
+	for i, one := range seen {
+		if d := math.Hypot(float64(one.x-x), float64(one.y-y)); d <= best {
+			at, best = i, d
 		}
 	}
-	return -1
+	return at
 }
 
 // mapPane is the Map's state while it is open.

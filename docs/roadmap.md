@@ -4,7 +4,7 @@ Milestones in build order. Each one ends with something you can run.
 
 ## Where we are
 
-As of 24 December 2026:
+As of 25 December 2026:
 
 - **Released:** 1.0.0, on 21 December. It is Season 1: three Spring
   dungeons, the Nature Elemental, four weapons, levels and gear, and the
@@ -13,6 +13,8 @@ As of 24 December 2026:
   never published by themselves. A world of 1.0.0 does not open in it. Players
   get it with the launcher. See [The launcher and releases](launcher.md).
 - **Released:** 2.7.0, on 25 December. Worlds of 2.6.0 open in it.
+- **Released:** 2.8.0. Worlds of 2.6.0 and 2.7.0 open in it, but only a new world
+  has the new land.
 
 | Release | What is in it |
 |---|---|
@@ -24,6 +26,7 @@ As of 24 December 2026:
 | 2.5 | Quests 18 to 25, which end the story ([notes](quests/needs-2.5.md)), and the balance of weapons and XP |
 | 2.6 | What the first playtest of 2.5 asked for (#499 to #507): spoken lines and Pip's jokes, one place for a quest's information, a trail that stays, F as the action key, aiming up and down, shapes that lie on the ground, a hedgehog and a fox |
 | 2.7 | The launcher's new look, updates while it is open and games found on the home network (#540), a small HUD and one look for the menus with a basic Map on M (#542), and a loading screen (#545) |
+| 2.8 | New worlds have a new land (#549): the Home Hex with a Home Keep to rebuild ([home-keep.md](home-keep.md)), and five zones with their creatures: the [meadow](meadow.md), the [crags](crags.md), the [bog](bog.md), the [Amberwood](amberwood.md) and the [mountain](mountain.md). Also the full Map (#546), My Blocks on a turntable (#537) and answers read aloud (#560) |
 
 - **Balanced by robots:** the weapons, the parties and the quests' XP
   ([Balance](balance.md)).
@@ -46,7 +49,7 @@ As of 24 December 2026:
 | 3 | Walking with collision; placing and breaking blocks | Done |
 | 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads and the fogged ring | Done |
 | 5 | Saving the world to disk | Done on a server: see step 4 of the server split. A world of your own, played alone, is not saved |
-| 6 | Entities: a simple monster that chases and can be hit | Done: creatures in Sparring, in the dungeons and in the Keep's wards ([keep.md](keep.md), part K9). None on the players' own land, on purpose |
+| 6 | Entities: a simple monster that chases and can be hit | Done: creatures in Sparring, in the dungeons, in the Keep's wards ([keep.md](keep.md), part K9) and in the five zones of a new world. None on the players' own land, on purpose |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Done for Season 1, but for the database: gear, backpack, materials, ember essence and fragments are saved with the world (#323). Chests give gear, the mini-bosses and the Nature Elemental give boss loot, and the Nature Elemental gives each keeper the Spring Ember (#325). Armour does not show on the body yet (#195) |
 | 8 | A generated dungeon instance with a boss and a loot chest | Done for Season 1: three Spring dungeons laid out from data, with other rooms and props each run (#324), the Elemental's Garden with its three-phase boss (#325), and parties of up to four with downed and revive (#326) |
 | 9 | Seasons and weather | Not started |
