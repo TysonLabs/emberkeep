@@ -1,7 +1,12 @@
-.PHONY: run build test vet fmt-check speech-check gate release-check
+.PHONY: run playtest build test vet fmt-check speech-check gate release-check
 
 run:
 	go run ./cmd/emberkeep
+
+# Start in a playtest scene: make playtest SCENE="troll level=4 weapon=bow". With no SCENE,
+# or SCENE="list bog", it lists them. See docs/playtesting.md.
+playtest:
+	@go run ./cmd/playtest "$(SCENE)"
 
 build:
 	go build -o bin/emberkeep ./cmd/emberkeep

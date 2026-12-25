@@ -12,6 +12,7 @@ game design, the architecture decisions, and the roadmap.
 - `make test`: tests only. Packages under `internal/` need no window.
   Every test in `internal/server` starts with `t.Parallel()` and changes only its own server (docs/tooling.md, "The server's tests").
 - `make run`: start the client.
+- `make playtest SCENE="troll level=4 weapon=bow"`: start in a playtest scene (#624); with no SCENE it lists them all (`docs/playtesting.md`).
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
   and exit. Use it to check a rendering change. The window stays hidden, for `-bench` too; set `EMBERKEEP_SHOW_WINDOW=1` to see it.
   The sky follows the real clock, so give `-hour 12` when you compare two pictures or two benches.

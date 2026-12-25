@@ -233,6 +233,32 @@ func TestMarksAreOffUntilTurnedOn(t *testing.T) {
 	}
 }
 
+// In a playtest scene everything is kept without the setting.
+func TestASceneKeepsMarksWithoutTheSetting(t *testing.T) {
+	g, _ := marker(t)
+	g.settings.Playtest = false
+	g.slow.path = filepath.Join(t.TempDir(), journal.MomentsFile)
+	was := startSceneID
+	t.Cleanup(func() { startSceneID = was })
+	startSceneID = "crystal_troll"
+	if g.pressMark(); !g.marks.due {
+		t.Errorf("F9 marks nothing in a scene, and says %q", g.said)
+	}
+	for range 210 {
+		g.passSlow(0.05, true)
+	}
+	if g.endSlow(); g.slow.out == nil {
+		t.Error("no slow moment is written in a scene")
+	}
+	if !(settings{}).playtestKept() {
+		t.Error("the journal of a scene's world is not kept")
+	}
+	startSceneID = ""
+	if (settings{}).playtestKept() {
+		t.Error("kept with no scene and the setting off")
+	}
+}
+
 func TestPlaytestMarksAreTurnedOnAndKept(t *testing.T) {
 	g := fighter()
 	g.keepAt = filepath.Join(t.TempDir(), settingsFile)

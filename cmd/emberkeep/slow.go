@@ -59,7 +59,7 @@ func (w *slowWatch) pass(dt float64, fair bool) (journal.Slow, bool) {
 // passSlow writes the last seconds down if the game was slow in them.
 func (g *game) passSlow(dt float64, fair bool) {
 	w := &g.slow
-	e, slow := w.pass(dt, fair && g.settings.Playtest)
+	e, slow := w.pass(dt, fair && g.settings.playtestKept())
 	if !slow || w.path == "" {
 		return
 	}

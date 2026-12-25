@@ -2094,7 +2094,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
 		kept = loadSettings(settingsPath())
-		if kept.Playtest {
+		if kept.playtestKept() {
 			ownJournal = playtestFile(journal.WorldFile) // #622
 		}
 		win.Restore(winkeep.GamePath(), !kept.Windowed)

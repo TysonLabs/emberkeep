@@ -1,7 +1,9 @@
 # The playtest journal
 
 For tuning a fight or a quest we need to know what happened, and where. The game can keep
-that, on your own computers (#622). It is off until you turn it on. Nothing is sent
+that, on your own computers (#622). It is off until you turn it on. Only a
+[playtest scene](playtest-scenes.md) always has it on: marks, slow moments and journal need no
+setting there. Nothing is sent
 anywhere. There is no chat, no voice, no password and no key in it.
 
 There are three parts: the marks, which a player makes; the slow moments, which their game
@@ -47,7 +49,7 @@ the disk refuses, the game says so and goes on.
 
 ## Slow moments
 
-With Playtest marks on, the game also looks at every 5 seconds of play. It writes one line
+With Playtest marks on, or in a playtest scene, the game also looks at every 5 seconds of play. It writes one line
 to `moments.jsonl`, beside the marks, when they had a frame of 100 ms or more, or fewer than
 30 frames a second: the place, the frames a second and the longest frame. The first 5 seconds
 in a world, or after the window was behind another, do not count.
@@ -61,7 +63,7 @@ The server of a world writes it, in the folder `playtest` of the world's folder,
   server at the world's next start.
 - **A server started by hand:** `emberkeep-server -playtest`, or `EMBERKEEP_PLAYTEST=1`.
 - **The game alone, with no server** (`go run ./cmd/emberkeep`): with Playtest marks on when
-  it starts. Such a world has no folder, so the journal is beside the marks.
+  it starts, and always in a playtest scene. Such a world has no folder, so the journal is beside the marks.
 
 A friend's server keeps one only if its host turned it on. To delete it, delete the folder
 while the server is stopped.

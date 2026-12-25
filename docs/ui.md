@@ -2922,7 +2922,7 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
 ### The box for a note
 
-**Built (#622):** `cmd/emberkeep/marks.go`. With Playtest marks on, F9 marks the
+**Built (#622):** `cmd/emberkeep/marks.go`. With Playtest marks on, and always in a playtest scene, F9 marks the
 moment ([The playtest journal](playtest-journal.md)). The picture is of the frame
 in which the key is pressed, with the HUD, before anything opens.
 
@@ -2937,7 +2937,7 @@ in which the key is pressed, with the HUD, before anything opens.
   first. A talk waits for the box. The box stays when a fight starts.
 - It takes no letter until the keys that were down when it opened are let go: a held W is
   not a word.
-- With Playtest marks off, F9 says "F9 marks a moment. Turn on Playtest marks in Settings."
+- With Playtest marks off, and in no playtest scene, F9 says "F9 marks a moment. Turn on Playtest marks in Settings."
   When the disk refuses: "This could not be saved. Is the disk full?"
 - **Pictures:** `-menu mark`, `mark-many`, `marksign`, `marksign-later`, `playtest`.
 

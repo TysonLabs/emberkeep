@@ -118,7 +118,7 @@ func (g *game) openPanel() {
 
 // playtestKeys reads the panel's keys. down says whether a key went down.
 func (g *game) playtestKeys(down func(int32) bool) {
-	if !playtesting() || g.menu.open || g.typing() || g.busy() {
+	if !playtesting() || g.menu.open || g.typing() || g.noteOpen() || g.busy() {
 		return
 	}
 	switch {

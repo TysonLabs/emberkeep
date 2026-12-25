@@ -83,11 +83,15 @@ func (g *game) setPlaytestOn(on bool) {
 	g.keepSettings()
 }
 
+// playtestKept says whether marks, slow moments and the own server's journal
+// are kept: with the setting on, and always in a playtest scene.
+func (s settings) playtestKept() bool { return s.Playtest || sceneAsked() }
+
 // pressMark is F9: the mark is taken when this frame has been drawn. While a
 // note is typed it does nothing.
 func (g *game) pressMark() {
 	switch {
-	case !g.settings.Playtest:
+	case !g.settings.playtestKept():
 		g.say(markOffWords)
 	case !g.noteOpen():
 		g.marks.due = true
