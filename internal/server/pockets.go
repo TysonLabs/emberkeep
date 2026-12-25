@@ -297,10 +297,10 @@ func (t *thing) minds(p *player) bool {
 // waiting says whether a creature waits still in its place (#578): one with a
 // notice of its own that nobody has hurt, and after nobody, while no keeper it
 // could go for is that near.
-func (t *thing) waiting(r *run) bool {
+func (t *thing) waiting(r *run, canSee func(*player) bool) bool {
 	d := t.den()
 	return d != nil && d.kind.Notice > 0 && t.brain.target == nil && t.health == t.most &&
-		!slices.ContainsFunc(r.players, func(p *player) bool { return flat(p.pos, t.pos) <= d.kind.Notice })
+		!slices.ContainsFunc(r.players, func(p *player) bool { return flat(p.pos, t.pos) <= d.kind.Notice && canSee(p) })
 }
 
 // wardsOnLand gives every ward of the land: the Keep's and the packs'.

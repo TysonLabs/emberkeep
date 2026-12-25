@@ -3273,9 +3273,9 @@ zone with hexagons and a creature the game does not have.
   up or two down at a step. With nobody to fight it walks to its place; an
   elite walks from place to place in its round (`stroll`).
 - **An ambush.** A creature with a `notice` waits in its place until a keeper
-  comes that near to it, or hurts it (`thing.waiting`). From then on the leash
-  alone counts, as for the others, until it has nobody left to fight and is
-  whole. Only the mountain's gargoyle has one.
+  it can see comes that near to it, or one hurts it (`thing.waiting`). From
+  then on the leash alone counts, as for the others, until it has nobody left
+  to fight and is whole. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
   pack, not changed in the fight.

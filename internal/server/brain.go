@@ -228,7 +228,7 @@ func (s *Server) look(t *thing) {
 		b.target = p // Shield Bang (#371 S3)
 		return
 	}
-	if t.waiting(r) {
+	if t.waiting(r, canSee) {
 		return
 	}
 	if b.target != nil && canSee(b.target) && s.now < b.looked+recheck {

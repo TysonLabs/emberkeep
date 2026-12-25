@@ -406,3 +406,28 @@ func TestAWorldKeepsItsMountain(t *testing.T) {
 		t.Error("saved and loaded, the world is not the same")
 	}
 }
+
+// Smoke hides a nearby keeper. A visible friend outside notice cannot
+// start the ambush through them.
+func TestGargoyleNoticeRequiresAVisibleKeeper(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	s.land = s.land.WithMountain(mountainHex)
+	s.world = madeLand(s.land)
+	s.makePockets()
+	pk := mountainSite(s, encounter.Wall)
+	ann, p := mountainGuest(t, s, pk)
+	bob := join(t, s, "Bob")
+	foe := first(pk)
+	p.parts.hiddenUntil = s.now + 4
+	stepTo(s, ann, onGround(s, pk.X+5, pk.Z))
+	stepTo(s, bob, onGround(s, pk.X-9, pk.Z))
+	pass(s, 2)
+	if foe.brain.target != nil || foe.pos != pk.slots[0].at {
+		t.Fatal("a hidden keeper woke the gargoyle for a distant friend")
+	}
+	pass(s, 2.1)
+	if foe.brain.target != p {
+		t.Fatal("the gargoyle did not notice Ann when the smoke cleared")
+	}
+}
