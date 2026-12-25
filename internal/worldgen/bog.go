@@ -140,6 +140,33 @@ func (l Land) arenaRing(fx, fz float64) bool {
 	return false
 }
 
+// replaceBog makes the bog's hexagons that want lists of the ordinary land
+// that fill laid there. It comes after the trees, so that a neighbour keeps
+// the leaves that hang over it.
+func (l Land) replaceBog(w *world.World, want map[hexgrid.Hex]bool) {
+	g := l.Grid()
+	for _, h := range l.bogLand() {
+		if !want[h] {
+			continue
+		}
+		x0, z0, x1, z1 := bounds(g, []hexgrid.Hex{h})
+		for x := x0; x < x1; x++ {
+			for z := z0; z < z1; z++ {
+				if g.At(float64(x)+0.5, float64(z)+0.5) != h {
+					continue
+				}
+				for y := w.Ceiling(x, z) - 1; y >= Lift; y-- {
+					w.Set(x, y, z, world.Air)
+				}
+				l.fillBog(w, x, z)
+			}
+		}
+		const n = world.ChunkSize
+		w.Settle(x0/n, z0/n, (x1+n-1)/n, (z1+n-1)/n)
+	}
+	l.growBog(w, want)
+}
+
 // fillBog lays the ground, the pool and the boardwalk of one column.
 func (l Land) fillBog(w *world.World, x, z int) {
 	fx, fz := float64(x)+0.5, float64(z)+0.5
@@ -196,20 +223,25 @@ func (b *grower) mine(x, z int) bool {
 	return b.want[h] && b.l.inBog(h)
 }
 
+func onSite(p *bog.Plan, x, z int) bool {
+	for _, s := range p.Sites {
+		if math.Hypot(float64(x)+0.5-s.X, float64(z)+0.5-s.Z) <= s.Radius {
+			return true
+		}
+	}
+	return false
+}
+
 func (b *grower) put(x, y, z int, id world.BlockID) {
 	if !b.mine(x, z) || w0(b.w.At(x, y, z)) {
 		return
 	}
 	fx, fz := float64(x)+0.5, float64(z)+0.5
-	if id.Solid() && y < b.p.Base+bog.Deck+walkRoom {
-		if d, _, _, _ := b.p.WalkDist(fx, fz); d < bog.WalkHalf+0.8 {
-			return
-		}
-		for _, s := range b.p.Sites {
-			if math.Hypot(fx-s.X, fz-s.Z) < s.Radius {
-				return
-			}
-		}
+	if onSite(b.p, x, z) {
+		return
+	}
+	if d, _, _, _ := b.p.WalkDist(fx, fz); d < bog.WalkHalf+0.8 && y < b.l.Ground(x, z)+walkRoom {
+		return
 	}
 	b.w.Set(x, y, z, id)
 }
@@ -318,10 +350,10 @@ func (l Land) bogLamps() (out []lamp) {
 				lz -= int(math.Copysign(1, oz))
 			}
 			post, walk := p.At(float64(px)+0.5, float64(pz)+0.5), p.At(x, z)
-			if post.Deck > 0 || walk.Deck == 0 || !bogs(px, pz) || !bogs(lx, lz) {
+			if onSite(p, px, pz) || onSite(p, lx, lz) || post.Deck > 0 || walk.Deck == 0 || !bogs(px, pz) || !bogs(lx, lz) {
 				continue // another walk passes here, or this one is over an island
 			}
-			out = append(out, lamp{px, pz, post.Ground, lx, lz, walk.Deck + 5})
+			out = append(out, lamp{px, pz, post.Ground, lx, lz, max(walk.Deck, l.Ground(lx, lz)) + walkRoom + 1})
 		}
 	}
 	// The arena is lit all round.
@@ -332,7 +364,7 @@ func (l Land) bogLamps() (out []lamp) {
 		for k := range arenaLamps {
 			t := 2 * math.Pi * (float64(k) + 0.5) / arenaLamps
 			dx, dz := math.Cos(t), math.Sin(t)
-			px, pz := int(math.Floor(a.X+(a.Radius+0.5)*dx)), int(math.Floor(a.Z+(a.Radius+0.5)*dz))
+			px, pz := int(math.Floor(a.X+(a.Radius+3)*dx)), int(math.Floor(a.Z+(a.Radius+3)*dz))
 			lx, lz := px, pz
 			if math.Abs(dx) > math.Abs(dz) {
 				lx -= int(math.Copysign(1, dx))
@@ -421,7 +453,7 @@ func (b *grower) vine(x, y, z, long int) {
 		if !b.mine(x, z) || b.w.At(x, y-i, z) != world.Air {
 			return
 		}
-		b.w.Set(x, y-i, z, world.HangingVine)
+		b.put(x, y-i, z, world.HangingVine)
 	}
 }
 

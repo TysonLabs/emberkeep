@@ -2,6 +2,7 @@ package worldgen
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -63,17 +64,20 @@ func TestBogLeavesItsNeighbours(t *testing.T) {
 		plain := l.WithBog()
 		with, without := bogWorld(i), plain.Generate()
 		g := l.Grid()
-		x0, z0, x1, z1 := bounds(g, plain.Hexes())
+		x0, z0, x1, z1 := bounds(g, l.Hexes())
 		bad := 0
 		for x := x0; x < x1; x++ {
 			for z := z0; z < z1; z++ {
 				h := g.At(float64(x)+0.5, float64(z)+0.5)
-				if l.inBog(h) || plain.Kind(h) == Beyond {
-					continue
+				kind := plain.Kind(h)
+				if l.inBog(h) || kind == Beyond {
+					continue // the bog, or the fogged land that is made behind it
 				}
-				for y := Lift - 40; y < world.WorldSizeY; y++ {
-					// A tree of the bog's old fogged land hung its leaves over.
-					if a, b := with.At(x, y, z), without.At(x, y, z); a != b && a != world.Leaves && b != world.Leaves {
+				for y := 0; y < world.WorldSizeY; y++ {
+					if a, b := with.At(x, y, z), without.At(x, y, z); a != b {
+						if kind == Fog && a == world.Leaves && b == world.Air {
+							continue // a tree of the land behind the bog reaches into the fog
+						}
 						if bad++; bad < 4 {
 							t.Errorf("land %d: (%d, %d, %d) is %v with the bog and %v without", i, x, y, z, a, b)
 						}
@@ -188,12 +192,18 @@ func TestBogSites(t *testing.T) {
 			r := int(s.Radius)
 			for dx := -r; dx <= r; dx++ {
 				for dz := -r; dz <= r; dz++ {
-					if math.Hypot(float64(dx), float64(dz)) > s.Radius-1 {
+					x, z := int(s.X)+dx, int(s.Z)+dz
+					if math.Hypot(float64(x)+0.5-s.X, float64(z)+0.5-s.Z) > s.Radius {
 						continue
 					}
-					x, z := int(s.X)+dx, int(s.Z)+dz
-					if got := bogFloor(w, l, x, z); got < p.Base+bog.Island || got > p.Base+bog.Deck {
-						t.Fatalf("land %d: %s at (%d, %d) has its floor at %d, want %d", i, s.ID, x, z, got, p.Base+bog.Island)
+					floor := p.Base + bog.Island
+					if !w.At(x, floor-1, z).Solid() {
+						t.Fatalf("land %d: %s missing floor at %d,%d", i, s.ID, x, z)
+					}
+					for y := floor; y < world.WorldSizeY; y++ {
+						if id := w.At(x, y, z); id != world.Air {
+							t.Fatalf("land %d: %s has %v at %d,%d,%d", i, s.ID, id, x, y, z)
+						}
 					}
 				}
 			}
@@ -238,5 +248,44 @@ func TestBogIsMade(t *testing.T) {
 			t.Errorf("the bog has no %v", b)
 		}
 		t.Logf("%v: %d", b, n[b])
+	}
+}
+
+func TestBogBoardwalkClearance(t *testing.T) {
+	t.Parallel()
+	for i, l := range bogLands {
+		w, p := bogWorld(i), l.Bog()
+		x0, z0, x1, z1 := bounds(l.Grid(), p.Hexes)
+		for x := x0; x < x1; x++ {
+			for z := z0; z < z1; z++ {
+				if !l.inBog(l.HexAt(x, z)) {
+					continue
+				}
+				deck := p.At(float64(x)+0.5, float64(z)+0.5).Deck
+				if deck == 0 {
+					continue
+				}
+				for y := deck; y < deck+walkRoom; y++ {
+					if id := w.At(x, y, z); id != world.Air {
+						t.Fatalf("land %d: %v at %d,%d,%d over deck %d", i, id, x, y, z, deck)
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestBogHasLandBehindIt: a keeper on the bog's far side looks at fogged
+// land and not over the edge of the world, however few players there are.
+func TestBogHasLandBehindIt(t *testing.T) {
+	t.Parallel()
+	for i, l := range bogLands {
+		for _, h := range l.Bog().Hexes {
+			for _, n := range h.Neighbours() {
+				if l.Kind(n) == Beyond || !slices.Contains(l.Hexes(), n) {
+					t.Errorf("land %d: nothing lies at %v, beside the bog's %v", i, n, h)
+				}
+			}
+		}
 	}
 }

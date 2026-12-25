@@ -11,6 +11,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
@@ -33,7 +34,7 @@ const (
 // previewBog takes the -bog flag: the land of a picture or a measurement is
 // made with a bog. It is refused for anything else, so that no world that is
 // kept, and no other player's, can hold one.
-func previewBog(dir string, picture bool, join string) error {
+func previewBog(dir string, picture bool, join string, players int) error {
 	if !picture || join != "" {
 		return errors.New("it needs -screenshot or -bench, and no -join")
 	}
@@ -43,6 +44,20 @@ func previewBog(dir string, picture bool, join string) error {
 	}
 	for _, z := range set.All() {
 		if z.ID == bog.ZoneID && len(z.Hexes) > 0 && len(z.Hexes) <= bog.MaxHexes {
+			land := worldgen.New(0, players).WithBog(z.Hexes...)
+			for _, h := range z.Hexes {
+				if land.Kind(h) != worldgen.Bog {
+					return fmt.Errorf("hexagon %v belongs to the Heart or a player", h)
+				}
+				// With at most three hexagons, any disconnected group
+				// leaves at least one hexagon without a neighbour.
+				neighbours := h.Neighbours()
+				if len(z.Hexes) > 1 && !slices.ContainsFunc(z.Hexes, func(other hexgrid.Hex) bool {
+					return slices.Contains(neighbours[:], other)
+				}) {
+					return errors.New("the bog's hexagons must share sides in one connected group")
+				}
+			}
 			worldgen.PreviewBog(z.Hexes)
 			pictureZones = set
 			return nil

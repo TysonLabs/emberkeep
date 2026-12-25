@@ -391,6 +391,9 @@ func (p *Plan) trail(w Walk, s float64) float64 {
 // bog.
 func (p *Plan) At(x, z float64) Column {
 	site := p.SiteDist(x, z)
+	if site <= 0 {
+		return Column{Ground: p.Base + Island, Blend: 1, Isle: shore - site}
+	}
 	// An island is whole bog, however near the border it lies.
 	t := max(p.blend(x, z), 1-smooth(shore+2, shore+16, site))
 	wobble := 3 * (noise(x/9, z/9, p.seed+5) - 0.5)

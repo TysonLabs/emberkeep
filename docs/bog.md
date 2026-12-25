@@ -19,7 +19,9 @@ with `-bog`.
 `-bog DIR` makes the land with the bog on the hexagons `bubbling_bog` has in
 `world/zones.json` in that folder. `cmd/emberkeep/testdata/bog` has two made-up ones,
 `[1, 3]` and `[2, 2]`. It works only with `-screenshot` or `-bench`, and not with
-`-join`: such a world is made in memory and never saved. Other places to stand in
+`-join`: such a world is made in memory and never saved. The hexagons
+must form one connected group along shared sides and exclude the Heart and
+the plots already placed with `-players`. Other places to stand in
 seed 1:
 
 | View | `-x -z -face` |
@@ -58,7 +60,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
   the walks' top 3.
 - **The edge.** Over the last 34 blocks the bog's height and surface pass into those
   of the land beside it. All of it is inside the bog's own hexagons: no block of a
-  neighbour changes (`TestBogLeavesItsNeighbours`).
+  neighbour changes (`TestBogLeavesItsNeighbours`), but
+  for leaves that reach into fogged land from the fogged land that is made behind the bog.
 - **Whose it is.** A bog hexagon has the kind `worldgen.Bog`: anyone may walk there,
   and nobody may build or dig. The Heart and a plot come before it. So the game's own
   bog may only have hexagons that can never be a plot (`TestNoBogYet`). In ring 4

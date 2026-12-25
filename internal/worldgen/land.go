@@ -490,6 +490,7 @@ const RockChunks = Lift / world.ChunkSize
 // carved in the rock of the listed hexagons (caverns.go).
 func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	g := l.Grid()
+	plain := l.WithBog() // the bog replaces the ordinary land at the end
 	caves, kinds, buf := l.caverns(), map[hexgrid.Hex]Kind{}, make([]uint8, world.WorldSizeY)
 	want := map[hexgrid.Hex]bool{}
 	for _, h := range hexes {
@@ -503,11 +504,7 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 				continue
 			}
 			reached[z/world.ChunkSize] = true
-			if l.inBog(g.At(float64(x)+0.5, float64(z)+0.5)) {
-				l.fillBog(w, x, z)
-				continue
-			}
-			c := l.columnAt(g, x, z)
+			c := plain.columnAt(g, x, z)
 			for y := Lift; y < max(c.height, WaterLevel); y++ {
 				b := blockAt(c.top, c.height, y)
 				if c.bridge && y < c.height-1 {
@@ -551,12 +548,12 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	}
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
-			if h := g.At(float64(x)+0.5, float64(z)+0.5); want[h] && !l.inBog(h) && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z) {
-				l.plantTree(w, x, z)
+			if h := g.At(float64(x)+0.5, float64(z)+0.5); want[h] && hash(x-landShift, z-landShift, l.Seed+saltTree) < plain.treeChanceAt(g, x, z) {
+				plain.plantTree(w, x, z)
 			}
 		}
 	}
-	l.growBog(w, want)
+	l.replaceBog(w, want)
 	for _, h := range hexes {
 		// The heart's own hearth stands in the Keep's Hearthyard
 		// (docs/keep.md), on the Crag.

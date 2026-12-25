@@ -262,7 +262,7 @@ func main() {
 		}
 	}
 	if *bogFlag != "" {
-		if err := previewBog(*bogFlag, *screenshot != "" || *bench > 0, *join); err != nil {
+		if err := previewBog(*bogFlag, *screenshot != "" || *bench > 0, *join, *players); err != nil {
 			fmt.Fprintln(os.Stderr, "emberkeep: -bog:", err)
 			os.Exit(2)
 		}
