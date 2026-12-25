@@ -162,12 +162,30 @@ func (g *game) applyScene(scene playtest.Scene) error {
 		return err
 	}
 	playtestScene = scene.Clone()
-	g.dropBlow()
-	g.lowerGuard()
-	g.fight.PutAway()
-	g.fight.Ready()
+	g.forgetScene()
+	if len(scene.Weapons) > 0 {
+		g.mode = fighting // as a scene starts
+	}
+	g.tell(proto.Stance{Fighting: g.mode == fighting}) // the server put the weapon away
 	logScene(scene)
 	return nil
+}
+
+// forgetScene lets go of what the game itself keeps of the scene before: the
+// server says the rest anew, and does not name what it forgot.
+func (g *game) forgetScene() {
+	g.dropBlow()
+	g.lowerGuard()
+	g.fight.Hold(g.fight.Weapon()) // its waits, combo and second press
+	g.chain.Clear()
+	g.stepping.Stop()
+	g.hold, g.skillKey, g.target = [2]holdRepeat{}, skillKey{}, target{}
+	g.endBuildSwing()
+	delete(g.charms.used, me)
+	q := &g.quests
+	q.enterWorld(q.entered)
+	q.lasts, q.talk, q.bubbles, q.rewards = nil, nil, nil, nil
+	q.done, q.doneLeft = objective{}, 0
 }
 
 // sceneAgain sets the scene back to its start.
