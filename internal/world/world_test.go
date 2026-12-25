@@ -58,11 +58,17 @@ func TestBlockRegistry(t *testing.T) {
 		if b.Liquid() && (b.Solid() || b.Opaque()) {
 			t.Errorf("%v %d deep is solid or opaque", b, b.Depth())
 		}
-		if !b.Liquid() && !shaped && (!b.Solid() || !b.Opaque()) {
+		// The bog's pools hide their bed but are waded through (#567).
+		if b == BogPool && (b.Solid() || !b.Opaque() || !b.Glows()) {
+			t.Errorf("%v: want it opaque, lit and not solid", b)
+		}
+		if b != BogPool && !b.Liquid() && !shaped && (!b.Solid() || !b.Opaque()) {
 			t.Errorf("%v is not solid and opaque", b)
 		}
 		bars := b == IronBars || b == IronBarsZ
-		if shaped && !bars && (b.Solid() || b.Opaque() || !b.Glows()) {
+		if hangs := b == HangingVine || b == LilyPad; hangs && (!shaped || b.Solid() || b.Opaque() || b.Glows()) {
+			t.Errorf("%v: want a shape, not solid, not opaque and unlit", b)
+		} else if shaped && !bars && !hangs && (b.Solid() || b.Opaque() || !b.Glows()) {
 			t.Errorf("%v has a shape: want it neither solid nor opaque, and lit (#400)", b)
 		}
 		// Iron bars are seen through but not walked through (#429).

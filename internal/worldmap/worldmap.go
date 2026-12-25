@@ -48,6 +48,11 @@ var (
 	dirtColour = rgb{0.52, 0.38, 0.24}
 	planks     = rgb{0.62, 0.45, 0.26}
 	flags      = rgb{0.50, 0.48, 0.48}
+	peat       = rgb{0.22, 0.17, 0.14} // the Bubbling Bog's (#567)
+	moss       = rgb{0.29, 0.36, 0.17}
+	slate      = rgb{0.25, 0.30, 0.28}
+	slime      = rgb{0.52, 0.86, 0.16}
+	boardwalk  = rgb{0.58, 0.52, 0.42}
 	shallow    = rgb{0.24, 0.52, 0.64}
 	deep       = rgb{0.07, 0.22, 0.38}
 	leaves     = rgb{0.13, 0.36, 0.11}
@@ -140,6 +145,16 @@ func Draw(l worldgen.Land) *image.RGBA {
 				col = planks
 			case c.top == world.Flagstone:
 				col = flags
+			case c.top == world.Peat:
+				col = peat
+			case c.top == world.PeatMoss:
+				col = moss
+			case c.top == world.SwampSlate:
+				col = slate
+			case c.top == world.BogPool:
+				col = slime
+			case c.top == world.BogPlanks:
+				col = boardwalk
 			default:
 				col = mix(grassLow, grassHigh, float64(c.height-worldgen.WaterLevel-4)/36)
 			}
