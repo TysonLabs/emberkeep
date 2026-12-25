@@ -358,6 +358,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
 	}
+	if err := parseStandDemo(*standDemoFlag, joinAddr); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
+	}
 	if err := checkWildMode(wildMode); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
@@ -705,6 +709,7 @@ type game struct {
 	// lootPane is the keeper's ten slots, making and salvage (lootpane.go,
 	// #604).
 	lootPane lootPane
+	stands   gameStands // the gear on armour stands (stands.go, #604)
 	gearNew  bool
 	// hearthNext: Visit Hearth on Dungeon Clear opens the Hearth once the
 	// keeper is home (#338).
@@ -2314,7 +2319,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
 			// The painter's keys are its own (painter.go).
-			free := !hidden && !g.menu.open && !g.lootPane.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			free := !hidden && !g.menu.open && !g.lootPane.open && !g.stands.pane.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
 			if free && loading.done() {
 				g.echoKeys() // #486: before the other keys, which its wheel keeps
 			}
@@ -2620,6 +2625,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.lootDemo(now, loading.done(), screenshot != "", benchSeconds > 0) // loot_demo.go
 		g.snd.frame(g, sc, sc.volley, loading.done(), float64(rl.GetFrameTime()))
 		sc.loot = g.lootNow(now) // #604
+		sc.showStands(g, now, loading.done(), screenshot != "")
 		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
 		if sc.arms != nil {
 			sc.armsTrail = &g.trail
@@ -2648,6 +2654,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...), pictures)
 		sc.prepareHints(g, pictures) // #483: before the daylight is set
 		sc.prepareLoot(g)            // #604: before it too
+		sc.prepareStand(g)
 		sc.setDaylight(g.hour(), g.daySeconds())
 		sc.loaded = loading.done()
 		mark := g.preview()
@@ -2770,6 +2777,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 				if g.lootPane.open {
 					sc.drawLootPane(g) // #604
+				}
+				if g.stands.pane.open {
+					sc.drawStandPane(g) // #604
 				}
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 				if !showDebug {
@@ -2949,7 +2959,7 @@ func drawsGameUI(screenshot string, demo bool, g *game) bool {
 	if screenshot == "" && g.coming.cover() == 1 {
 		return false
 	}
-	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.lootPane.open || g.questModal()
+	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.lootPane.open || g.stands.pane.open || g.questModal()
 }
 
 // drawsBuildHUD says whether the build bar belongs behind the picture. Menus

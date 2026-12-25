@@ -283,6 +283,9 @@ func (g *game) promptWord() string {
 	if h, ok := g.questHere(); ok {
 		return h.word // F there talks, takes or uses for a quest (#464)
 	}
+	if _, ok := g.standHere(); ok && !g.inMenu() {
+		return "Armour stand" // F there opens it (#604)
+	}
 	switch {
 	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
 		return ""

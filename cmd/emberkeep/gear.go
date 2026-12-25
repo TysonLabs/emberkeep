@@ -117,6 +117,8 @@ func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
 		return "Not inside a dungeon!"
 	case proto.PackFull:
 		return "Your backpack is full!"
+	case proto.StandsFull:
+		return fmt.Sprintf("Only %d stands can hold gear.", gear.MaxStands)
 	case proto.NotAgain:
 		return "Your hearth already burns bright!"
 	case proto.NotEnough:
@@ -141,6 +143,8 @@ func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
 			return fmt.Sprintf("Fully gilded! +%d", p.Gild)
 		}
 		return fmt.Sprintf("Gilded! +%d", p.Gild)
+	case proto.ActStand:
+		return standSaid(old, e.Kit)
 	case proto.ActHearth:
 		return "Your hearth burns brighter!"
 	case proto.ActBreakDown:

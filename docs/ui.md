@@ -2200,6 +2200,31 @@ See them with `-menu paperdoll` (and `paperdoll-pack`, `paperdoll-hands`,
 `paperdoll-empty`, `paperdoll-busy`) and `-menu lootcraft` (and
 `lootcraft-weapon`, `lootcraft-salvage`, `lootcraft-sure`).
 
+### Armour stands
+
+Built for #604. Code: `cmd/emberkeep/standpane.go` (the screen) and `stands.go`
+(the gear in the world).
+
+- Beside the keeper's own stand the prompt says [F] "Armour stand". F opens its
+  screen, in the frame and with the parts of [the ten slots](#the-keepers-ten-slots-making-and-salvage):
+  the stand as it is, its ten slots, what the pack has for the slot chosen (the
+  best first, each with "Show"), and the card of a piece with "Show it" or "Take
+  it off" and "Take all off".
+- Nothing here has an arrow or "Better": gear on a stand gives nothing, and the
+  screen says so.
+- A piece that can not be seen on a stand (an amulet, a ring, gear from before
+  the tiers but for its weapons) may be put there, and its card says that it is safe.
+- What is worn is not in the list. In a dungeon or a fight the screen says why nothing
+  can change. It closes when the stand is taken away.
+- `game.toStand(piece)` is the one call to show a piece from another screen: the
+  nearest stand on the keeper's land that has room for it, or words that say what
+  to do first.
+- A weapon leans on the stand as in the loot pictures. Nothing moves, so reduced motion changes
+  nothing.
+
+See it with `-stand-demo screen`; `-stand-demo row` and `hall` show dressed
+stands in the world.
+
 ### Loot toasts
 
 Built from issue #323. Code: `cmd/emberkeep/gear.go`.
@@ -2502,7 +2527,7 @@ and `travel.go`.
   studio to use too.
 - **Creature Workshop:** the entry's words and "Coming later."
 - **Prompt:** an "F" key cap with what can be used here: "Hearth" beside the
-  player's hearth (the Hearth station, #337), "Spar" in the Sparring ring,
+  player's hearth (the Hearth station, #337), "Armour stand" beside their own stand (#604), "Spar" in the Sparring ring,
   "Talk to Pip", "Open chest" and the others. The "Tab" key cap goes only with
   "Guide", in the training grounds and in the workshop, where nothing is near
   (`promptWord`, `promptKey`). A new thing to use goes in `promptWord` and

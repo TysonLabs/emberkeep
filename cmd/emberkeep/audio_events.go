@@ -251,6 +251,12 @@ func (d *director) geared(g *game, e proto.Gear) {
 		} else {
 			d.here("menus.unequip")
 		}
+	case proto.ActStand:
+		if e.Kit.OnStand(e.Piece) {
+			d.here("menus.equip")
+		} else {
+			d.here("menus.unequip")
+		}
 	case proto.ActCraft:
 		d.here("menus.craft")
 	case proto.ActUpgrade:
