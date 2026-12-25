@@ -66,6 +66,7 @@ Families of recipes and events, one owner each:
 | `places.json` | Beds, birds, fires, water |
 | `keep.json`, `wildlife.json` | The Keep's things; the animals |
 | `menus.json`, `progress.json`, `quests.json` | Menus; XP, levels, loot, party; quests |
+| `loot.json` | One chime for each rarity of a piece that lands (#604), from one tap to a bell and a choir |
 | `mixes.json` | One sound for each mix that says "it worked", by the mix's id |
 | `old_keeper.json` | The party's lantern, the call, and the Old Keeper's visit |
 | `echoes.json` | Each Echo's funny moment, by its id; the three leaves; an Echo learned |
@@ -328,6 +329,7 @@ and the end. **The game's code does not call it for each sound.** It watches wha
 | `audio_twists.go` | Twists, masteries and the shared skill parts (below) | The spots as drawn; the blows; the server's events of the parts |
 | `audio_together.go` | Mixes, the lantern, the Old Keeper, Echoes and the Codex (below) | The server's events; the Echoes as they are drawn |
 | `audio_quests.go` | Quests, talks and charms (below) | The server's notes, things and cast; the talk on the screen |
+| `loot_drops.go` | The chimes of loot: of a fountain the best one in full, at most two others softly ([Loot on the ground](ui.md#loot-on-the-ground)) | What was dropped in this frame |
 | `audio_menus.go` | Menus and settings, and building | What is open and what changed; `ui.Kit.Heard`; `tell`; the blocks that friends change |
 | `audio_voices.go` | The spoken lines (below) | The bubble on the screen |
 | `audio_answers.go` | The answers of a talk, read aloud (below) | The answer that is pointed at |

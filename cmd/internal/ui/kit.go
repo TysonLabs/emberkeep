@@ -82,7 +82,7 @@ func glyphs() []rune {
 	for r := rune(160); r < 256; r++ {
 		out = append(out, r)
 	}
-	return append(out, '–', '—', '‘', '’', '“', '”', '•', '…', '›', '‹')
+	return append(out, '–', '—', '‘', '’', '“', '”', '•', '…', '›', '‹', '−')
 }
 
 // Load makes a kit at a UI scale. The window must be open.

@@ -38,13 +38,18 @@ var (
 	DangerPanel = color.RGBA{0x3A, 0x1B, 0x17, 0xFF} // the body of a destructive button
 	DangerText  = color.RGBA{0xF2, 0xB8, 0xAE, 0xFF}
 	Good        = color.RGBA{0x6C, 0xC4, 0x6C, 0xFF}
-	Ground      = Slate.Ground                       // behind everything, where there is no world
-	Scrim       = color.RGBA{0x00, 0x00, 0x00, 0x73} // over the world behind a full-screen menu
-	Well        = Slate.Well                         // the empty part of a bar
-	Trail       = color.RGBA{0xF5, 0xE8, 0xC1, 0xFF} // the part of a bar just lost, before it eases out
-	CoolShade   = color.RGBA{0x00, 0x00, 0x00, 0xAB} // over what is left of a wait, 67%
-	Unknown     = color.RGBA{0x55, 0x59, 0x66, 0xFF} // the ? of what the player has not found
-	Cream       = color.RGBA{0xFF, 0xF4, 0xDC, 0xFF} // result words ("Wave clear!", "Up you get!") and a friend's mark over the world
+	// A number of a piece of loot that goes up or down against what is worn
+	// (#604), always beside an arrow and a sign. Down is a soft rose, never
+	// the danger colours.
+	Better    = color.RGBA{0x3C, 0xD0, 0x70, 0xFF}
+	Worse     = color.RGBA{0xF0, 0x71, 0x7A, 0xFF}
+	Ground    = Slate.Ground                       // behind everything, where there is no world
+	Scrim     = color.RGBA{0x00, 0x00, 0x00, 0x73} // over the world behind a full-screen menu
+	Well      = Slate.Well                         // the empty part of a bar
+	Trail     = color.RGBA{0xF5, 0xE8, 0xC1, 0xFF} // the part of a bar just lost, before it eases out
+	CoolShade = color.RGBA{0x00, 0x00, 0x00, 0xAB} // over what is left of a wait, 67%
+	Unknown   = color.RGBA{0x55, 0x59, 0x66, 0xFF} // the ? of what the player has not found
+	Cream     = color.RGBA{0xFF, 0xF4, 0xDC, 0xFF} // result words ("Wave clear!", "Up you get!") and a friend's mark over the world
 	// Uncommon is the colour of uncommon gear (#323), always beside the
 	// word "Uncommon": a stand-in until the quality colours are chosen
 	// (docs/ui.md, "Open decisions"). Common gear is Text and ember-forged

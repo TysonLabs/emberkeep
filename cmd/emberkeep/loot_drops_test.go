@@ -1,0 +1,181 @@
+package main
+
+import (
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/audio"
+	"github.com/TysonLabs/emberkeep/internal/loot"
+	"github.com/TysonLabs/emberkeep/internal/lootdrop"
+)
+
+func TestTheLootDemoFlag(t *testing.T) {
+	defer parseLootDemo("", "")
+	for _, c := range []struct {
+		flag, join string
+		ok         bool
+		seconds    float64
+	}{
+		{"", "", true, 0.7}, {"fountain", "", true, 0.7}, {"fountain,1.5", "", true, 1.5}, {"beams", "", true, 0.7}, {"card", "", true, 0.7},
+		{"cards", "", false, 0}, {"beams,2", "", false, 0}, {"fountain,NaN", "", false, 0}, {"fountain,", "", false, 0}, {"card", "a.example", false, 0},
+	} {
+		err := parseLootDemo(c.flag, c.join)
+		if (err == nil) != c.ok || c.ok && lootAsked.seconds != c.seconds {
+			t.Errorf("-loot-demo %q: %v, %+v", c.flag, err, lootAsked)
+		}
+		if !c.ok && lootAsked.what != "" {
+			t.Errorf("-loot-demo %q is refused, and shows %q", c.flag, lootAsked.what)
+		}
+	}
+}
+
+func TestTheLootCardSaysWhatChanges(t *testing.T) {
+	sword, shield := demoWorn()
+	l := lootSeen{worn: map[loot.Slot]*loot.Item{loot.MainHand: sword, loot.OffHand: shield}, perks: demoPerks}
+	c := l.cardOf(demoGreat)
+	want := [3]lootRow{{"Attack", 34, 12}, {"Defense", 0, -9}, {"Health", 10, 0}}
+	if c.rows != want {
+		t.Errorf("the rows are %v, not %v", c.rows, want)
+	}
+	for _, part := range []string{lootName(*sword), lootName(*shield)} {
+		if !strings.Contains(c.instead, part) {
+			t.Errorf("%q does not say that the %s comes off", c.instead, part)
+		}
+	}
+	if c.does == "" || c.perk == "" {
+		t.Error("its perk is not told")
+	}
+	plain := demoGreat
+	plain.Rarity = loot.Uncommon
+	if c := l.cardOf(plain); c.perk != "" {
+		t.Error("an Uncommon piece has a perk")
+	}
+	if c := (&lootSeen{}).cardOf(loot.Item{Slot: loot.Ring, Numbers: loot.Numbers{Health: 3}}); c.rows[2].by != 3 || strings.Contains(c.instead, "Swaps") {
+		t.Errorf("against an empty slot: %+v", c)
+	}
+	if ui.Signed(3) != "+3" || ui.Signed(-9) != "−9" {
+		t.Error("a change has no sign")
+	}
+}
+
+func TestEveryPieceOfLootHasANameAndAShape(t *testing.T) {
+	seen := map[string]bool{}
+	for s := range loot.Slots {
+		for tier := range loot.Tiers {
+			n := lootName(loot.Item{Slot: s, Tier: tier, Weapon: -1})
+			if n == "" || seen[n] || strings.TrimSpace(n) != n {
+				t.Errorf("slot %s, tier %q: the name %q", s.ID(), tier.ID(), n)
+			}
+			seen[n] = true
+		}
+		if len(lootBoxes[s]) == 0 {
+			t.Errorf("a %s has no shape", s.ID())
+		}
+		for _, b := range lootBoxes[s] { // two of them, side by side, fit in lootdrop.Gap
+			if r := math.Hypot(math.Abs(float64(b.x))+float64(b.w)/2, math.Abs(float64(b.z))+float64(b.d)/2); r > lootdrop.Gap/2 {
+				t.Errorf("a %s reaches %.2f blocks out: over its neighbour", s.ID(), r)
+			}
+		}
+	}
+}
+
+// The card stays clear of the middle of the screen, where the fight and its
+// marks are, and of the health bar, on the smallest screens too.
+func TestTheLootCardFitsAndLeavesTheFightFree(t *testing.T) {
+	const tall = 290 // with a perk of two lines
+	for _, win := range [][2]int{{1024, 600}, {1280, 720}, {1920, 1080}, {3840, 2160}} {
+		for name, off := range uiSizeOffsets {
+			sc := ui.AutoScale(win[0], win[1], off)
+			w, h := float32(win[0])/sc, float32(win[1])/sc
+			v := planVitals(fighting, w, h, true, true, false)
+			r := lootCardAt(h, v.top, tall)
+			if r.X < 0 || r.Y < 0 || r.Y+r.H > v.top || r.X+r.W > w*0.3 {
+				t.Errorf("%v at UI size %v: the card is at %+v, with the health's part from %.0f, on %.0f by %.0f", win, name, r, v.top, w, h)
+			}
+		}
+	}
+}
+
+func TestThereIsNoLootCardOverADangerMark(t *testing.T) {
+	g := fighter()
+	if !g.showsLootCard(0) {
+		t.Fatal("no card with nothing in its way")
+	}
+	if g.showsLootCard(1) {
+		t.Error("a card while a danger mark shows")
+	}
+	g.menu.open = true
+	if g.showsLootCard(0) {
+		t.Error("a card over a menu")
+	}
+}
+
+func demoFountainOf(n int, at float64) []lootdrop.Drop {
+	return lootdrop.Fountain(demoItems(n), [3]float64{0, 5, 0}, at, 1, func(x, z float64) float64 { return 4 })
+}
+
+func TestAFountainIsHeardAsItsBestPiece(t *testing.T) {
+	g := fighter()
+	h, frame := listening(t, g)
+	g.dropLoot(demoFountainOf(20, g.now()))
+	frame(1.0 / 60)
+	full, all := 0, 0
+	for _, c := range h.cues {
+		h.known(c.Event)
+		if !strings.HasPrefix(c.Event, "loot.") {
+			continue
+		}
+		all++
+		if c.Gain == 1 {
+			full++
+			if c.Event != "loot.legendary" || c.Delay <= 0 || c.Delay > 3 {
+				t.Errorf("in full: %+v", c)
+			}
+		}
+	}
+	if full != 1 || all > 3 {
+		t.Errorf("%d sounds, %d in full", all, full)
+	}
+	h.take()
+	g.lootNow(g.now())
+	frame(1.0 / 60)
+	for _, e := range h.take() {
+		if strings.HasPrefix(e, "loot.") {
+			t.Errorf("%s is heard again", e)
+		}
+	}
+}
+
+func TestTheChimesOfLootAreALadder(t *testing.T) {
+	was := 0.0
+	for r := loot.Common; r < loot.Rarities; r++ {
+		e := audio.Built().Events["loot."+r.ID()]
+		if e == nil {
+			t.Fatalf("no sound for %s", r.Name())
+		}
+		if e.Gain <= was {
+			t.Errorf("%s is no louder than the rarity before it", r.Name())
+		}
+		was = e.Gain
+	}
+}
+
+func TestLootShowsOnceItHasPoppedUp(t *testing.T) {
+	g := fighter()
+	setNow(g, 100)
+	g.dropLoot(demoFountainOf(3, 101))
+	if n := len(g.lootNow(100)); n != 0 {
+		t.Errorf("%d pieces before the pop", n)
+	}
+	for _, l := range g.lootNow(110) {
+		if !l.light.Lies || l.pose.At != l.light.At {
+			t.Errorf("long after, a piece is at %v with its light at %v", l.pose.At, l.light.At)
+		}
+	}
+	g.settings.ReducedMotion = true
+	if ls := g.lootNow(101.2); len(ls) != 3 || !ls[0].light.Lies {
+		t.Errorf("with Reduced motion the pieces fly: %d", len(ls))
+	}
+}

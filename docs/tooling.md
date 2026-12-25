@@ -49,6 +49,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `effects/carve.json` | 1 | `internal/carve` (`rules.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/abilities.json` | 1 | `cmd/internal/impact` (`abilities.go`) | "Ability effects" in [Clip files](animation.md) |
 | `effects/beats.json` | 1 | `cmd/internal/impact` (`beats.go`) | "The four beats" in [Clip files](animation.md) |
+| `effects/loot.json` | 1 | `cmd/internal/impact` (`loot.go`) | "Loot on the ground" in [ui.md](ui.md#loot-on-the-ground) |
 | `viewmodel/viewmodel.json` | 1 | `cmd/internal/viewmodel` | "The first-person view" in [Clip files](animation.md) |
 | `checks/checks.json` (the playground only) | 1 | `cmd/internal/animcheck` | "Checks as JSON" in [the playground](playground.md), and "Trying changes without building the game" in [Clip files](animation.md) |
 | `codex/*.json`, and `codex/weapons/<id>.json` and `codex/mixes/<id>.json` with only `entries` | 1 | `internal/codex` | [The Codex](codex.md) |

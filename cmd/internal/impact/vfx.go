@@ -189,6 +189,10 @@ var Files = []File{
 		f, err := ReadAbilities(path, b)
 		return func() { UseAbilities(f) }, err
 	}},
+	{"loot.json", func(path string, b []byte) (func(), error) {
+		f, err := ReadLoot(path, b)
+		return func() { UseLoot(f) }, err
+	}},
 }
 
 // BuiltIn reads a file of data/effects built into the program.

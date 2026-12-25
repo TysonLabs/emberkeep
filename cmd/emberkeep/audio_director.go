@@ -27,6 +27,7 @@ import (
 //	audio_together.go  mixes, the lantern, the Old Keeper, Echoes, the Codex
 //	audio_events.go    what the server says, and what the player asks of it
 //	audio_places.go    zones, walls, fires and water, the Keep, animals
+//	loot_drops.go      the chimes of loot (#604)
 //	audio_menus.go     the menus and the settings
 //	audio_voices.go    the spoken lines of the talks
 //	audio_answers.go   the answers of a talk, read aloud
@@ -168,6 +169,7 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 	d.togetherSounds(g, now)
 	d.bossSounds(g, now)
 	d.buildSounds(g)
+	d.lootSounds(g)
 	where := d.placeSounds(g, sc, dt)
 	d.out.Frame(dt, soundstage.Scene{
 		Ears: d.ears, Yaw: float64(g.cam.Yaw), Under: underAt(g, d.ears),
