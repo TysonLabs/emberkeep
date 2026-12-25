@@ -472,6 +472,9 @@ func (v *viewer) keys() {
 	if !mod && rl.IsKeyPressed(rl.KeyS) {
 		v.slow = !v.slow
 	}
+	if !mod && rl.IsKeyPressed(rl.KeyK) { // painted voxels: off, light, strong
+		figure.Paint(map[float32]float32{0: 0.6, 0.6: 1, 1: 0}[figure.PaintOn])
+	}
 	if rl.IsKeyPressed(rl.KeyL) {
 		v.sun = 1 - v.sun
 	}

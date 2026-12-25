@@ -49,6 +49,7 @@ type creatureFile struct {
 	VoxelsPerBlock *int                `json:"voxels_per_block,omitempty"`
 	VaryShades     *bool               `json:"vary_shades,omitempty"`
 	Smooth         []string            `json:"smooth,omitempty"`
+	Materials      map[string][]string `json:"materials,omitempty"`
 	Size           *sizeFile           `json:"size,omitempty"`
 	Stars          *starsFile          `json:"stars,omitempty"`
 	Bones          []boneFile          `json:"bones,omitempty"`
@@ -217,6 +218,7 @@ func readKind(folder fs.FS, b []byte) (*Kind, error) {
 		}
 		k.Smooth = append(k.Smooth, h)
 	}
+	k.Materials = f.Materials
 	if err := k.readSize(f.Size, f.Stars); err != nil {
 		return nil, err
 	}

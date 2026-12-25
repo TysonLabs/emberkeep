@@ -54,6 +54,7 @@ type Kind struct {
 	VoxelsPerBlock int
 	VaryShades     bool
 	Smooth         []string
+	Materials      map[string][]string // the colours that are painted with a fine pattern, by material
 	// Layers are sets of bones a clip can move alone, by name; Looks are
 	// the parts it swaps, hides and shows, by the name of the look.
 	Layers map[string][]bool

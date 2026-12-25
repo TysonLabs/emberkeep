@@ -33,6 +33,7 @@ func creatureParts(k *creature.Kind) (map[int]*grid, error) {
 		if err != nil {
 			return nil, fmt.Errorf("creature %s: %s: %w", k.Name, b.Part, err)
 		}
+		g.paintWith(k.Materials)
 		if b.Mirror {
 			g = g.mirror()
 		}

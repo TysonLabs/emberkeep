@@ -102,6 +102,10 @@ func main() {
 	seed := flag.Uint64("seed", 0, "with -effects or -vfx: the seed that scatters the debris; the same seed throws the same pieces")
 	qualityName := flag.String("quality", "high", qualityUsage)
 	noShake := flag.Bool("noshake", false, "with -effects or -vfx: the view does not shake; the body still holds at the hit")
+	flag.Func("paint", "how strong the painted detail of a creature is, from 0 to 1 (an experiment; K changes it)", func(v string) error {
+		_, err := fmt.Sscan(v, &figure.PaintOn)
+		return err
+	})
 	camName := flag.String("cam", "", "the camera: "+camNames()+", or yaw,pitch,dist in degrees, degrees and blocks")
 	carvedHits := flag.Int("carved", 0, "show the floor as blocks of the ground, carved by this many hits of the movement before it starts (0 to 20), and by the hit itself when it lands: the swing, the slam, or a Sproutling's or Cinderhound's attack")
 	carveDepth := flag.Bool("carve-depth", false, "with -carved: colour each carved column by its depth: yellow one layer, red two")

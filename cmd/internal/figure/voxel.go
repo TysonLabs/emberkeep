@@ -308,7 +308,7 @@ func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 							continue
 						}
 						l := k * g.crease(x, y, z, f.dir, q[i])
-						col = append(col, shadeByte(c.R, l), shadeByte(c.G, l), shadeByte(c.B, l), 255)
+						col = append(col, shadeByte(c.R, l), shadeByte(c.G, l), shadeByte(c.B, l), paintAlpha(c.A))
 					}
 				}
 			}
@@ -1208,7 +1208,11 @@ uniform mat4 matModel;
 out vec4 fragColor;
 out vec3 fragNormal;
 out vec3 fragWorld;
+out vec3 fragPart;
+flat out vec3 partNormal;
 void main() {
+    fragPart = vertexPosition;
+    partNormal = vertexNormal;
     fragWorld = (matModel * vec4(vertexPosition, 1.0)).xyz;
     fragColor = vertexColor;
     fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
@@ -1226,6 +1230,7 @@ uniform float fade;
 in vec3 fragWorld;
 // SHADOW
 // GLOW
+// PAINT
 out vec4 finalColor;
 // A creature fading out leaves out more of its pixels as it goes, in a
 // fixed pattern on the screen: nothing see-through to sort.
@@ -1242,6 +1247,7 @@ void main() {
         return;
     }
     vec3 n = normalize(fragNormal);
+    float tint = painted(fragColor.a, n);
     float toSun = max(dot(n, sunDir), 0.0);
     if (shadowTint.a > 0.0 && toSun > 0.0) {
         // The character shades itself. The point looked up is moved off
@@ -1250,7 +1256,7 @@ void main() {
     }
     vec3 light = skyLight * (0.86 + 0.14 * n.y) + sunLight * toSun * sunShare;
     light = glowLit(fragWorld, light); // a hit's flash (cmd/internal/glow)
-    finalColor = vec4(fragColor.rgb * light, 1.0);
+    finalColor = vec4(fragColor.rgb * tint * light, 1.0);
 }`
 
 // lightFigure tells the shader how much of the sun reaches the character,
@@ -1348,7 +1354,7 @@ var ready bool
 func setUp() {
 	// The character has a material of its own: it carries the shadow's
 	// picture.
-	shader := rl.LoadShaderFromMemory(voxVertexShader, hitglow.With(WithShadow(voxFragmentShader)))
+	shader := rl.LoadShaderFromMemory(voxVertexShader, hitglow.With(WithShadow(withPaint(voxFragmentShader))))
 	voxMaterial = rl.LoadMaterialDefault()
 	voxMaterial.Shader = shader
 	loadShadow()
@@ -1364,6 +1370,8 @@ func setUp() {
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
 	voxFade = rl.GetShaderLocation(shader, "fade")
 	hitglow.Use(shader)
+	voxPaint = rl.GetShaderLocation(shader, "paint")
+	Paint(PaintOn)
 	lightFigure(1)
 	fadeFigure(0)
 }
