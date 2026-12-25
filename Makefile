@@ -1,4 +1,4 @@
-.PHONY: run playtest build test vet fmt-check speech-check gate release-check
+.PHONY: run playtest build test vet fmt-check speech-check quick gate release-check
 
 run:
 	go run ./cmd/emberkeep
@@ -30,7 +30,11 @@ speech-check:
 	python3 tools/speech/speech.py check
 	python3 tools/speech/test_speech.py
 
-# The full check to run before a pull request: GitHub runs no checks.
+# The check before a merge, five minutes at most: format, vet, build, and the tests of what changed.
+quick:
+	bash scripts/quick.sh
+
+# The full check, once per release: GitHub runs no checks.
 gate: fmt-check speech-check vet test build
 
 # The check before a release, on main: every program of a release builds, for the Mac,
