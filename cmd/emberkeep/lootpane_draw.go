@@ -462,8 +462,7 @@ func (s *scene) lootPackLine(p *lootPane, v *keeperLoot, it *lootPiece, row ui.R
 	wearOver, wearRing := k.Marked()
 	shown = lootPreview(k.Keys(), on || wearOver, ringed || wearRing)
 	if pressed {
-		p.piece = ""
-		v.Equip(it.ID)
+		p.wear(v, it)
 	}
 	return used, shown
 }
@@ -544,8 +543,7 @@ func (s *scene) drawLootPicked(p *lootPane, v *keeperLoot, it *lootPiece, l loot
 		v.TakeOff(it.ID)
 	}
 	if !worn && k.ButtonArt(l.acts[0], "Wear", ui.Body, ui.Primary, v.Why == "" && v.Equip != nil, 0, nil) {
-		p.piece = ""
-		v.Equip(it.ID)
+		p.wear(v, it)
 	}
 	if v.Stand != nil && k.ButtonArt(l.acts[1], "Show it", ui.Body, ui.Quiet, v.Why == "", 24, func(box ui.Rect, ink color.RGBA) {
 		s.pictureIn(s.lootArt.icon("stand", ui.StandIcon), box, ui.White)

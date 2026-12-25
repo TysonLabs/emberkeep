@@ -709,8 +709,8 @@ type game struct {
 	// hearthNext: Visit Hearth on Dungeon Clear opens the Hearth once the
 	// keeper is home (#338).
 	hearthNext bool
-	// hudPress says a click on the HUD opened a menu and its button is
-	// not let go yet: the menu only shows until it is.
+	// hudPress keeps a menu show-only until the release of a click
+	// that started before it opened has passed.
 	hudPress bool
 	target   target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
@@ -2349,7 +2349,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if (free || pane) && loading.done() {
 				for _, rk := range rpgKeys {
 					if rl.IsKeyPressed(rk.key) {
-						g.pressRPG(rk.pane)
+						g.pressRPGKey(rk.pane, rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft))
 					}
 				}
 			}

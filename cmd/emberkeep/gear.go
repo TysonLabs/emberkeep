@@ -93,6 +93,9 @@ func (g *game) kit() gear.Kit { return g.gear.last.Kit }
 func (g *game) learnGear(e proto.Gear) {
 	old := g.gear.last.Kit
 	g.gear.last = e
+	if e.Act == proto.ActEquip && e.Refused == proto.Kept && g.lootPane.piece == fmt.Sprint(e.Piece) {
+		g.lootPane.piece = ""
+	}
 	if e.Act == proto.ActNone {
 		return
 	}

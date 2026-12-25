@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
@@ -201,5 +202,48 @@ func TestAPieceInThePackGoesToItsSlot(t *testing.T) {
 	g.followPane()
 	if g.rpg.open != rpgCharacter || p.tab != lootWear || p.slot != v.Pack[0].Item.Slot || p.piece != v.Pack[0].ID || p.page != 0 {
 		t.Errorf("menu %d, pane %+v", g.rpg.open, p)
+	}
+}
+
+func TestPaneIgnoresReleaseOfClickStartedBeforeOpening(t *testing.T) {
+	for _, menu := range []rpgPane{rpgCharacter, rpgInventory} {
+		g, _ := gearGame(t, sampleKit())
+		g.pressRPGKey(menu, true)
+		if g.lootPane.view == nil || !g.hudPress {
+			t.Errorf("menu %d can use the opening release", menu)
+		}
+		g, _ = gearGame(t, sampleKit())
+		g.pressRPGKey(menu, false)
+		if g.hudPress {
+			t.Error("ordinary key press blocked the next click")
+		}
+	}
+}
+
+func TestPaneWearKeepsChoiceUntilAnswer(t *testing.T) {
+	kit := sampleKit()
+	g, _ := gearGame(t, kit)
+	g.openRPG(rpgCharacter)
+	p := &g.lootPane
+	v := p.view()
+	it := v.packIn(loot.Chest)[0]
+	p.show(it)
+	p.wear(&v, it)
+	if p.piece != it.ID {
+		t.Fatal("Wear switched the card to the old chest before the answer")
+	}
+	g.learnGear(proto.Gear{Kit: kit, Act: proto.ActEquip, Refused: proto.NotFighting})
+	if p.piece != it.ID {
+		t.Fatal("a refusal lost the choice")
+	}
+	p.wear(&v, it)
+	id, _ := strconv.Atoi(it.ID)
+	on, err := kit.Equip(uint32(id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.learnGear(proto.Gear{Kit: on, Act: proto.ActEquip, Piece: uint32(id)})
+	if p.piece != "" {
+		t.Fatal("the newly worn piece is still selected in the pack")
 	}
 }

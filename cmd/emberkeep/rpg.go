@@ -108,6 +108,17 @@ func (g *game) rpgKeysWork() bool {
 	return g.rpg.open != rpgNone || !g.sparUI.open() && !g.dungeonModal()
 }
 
+// pressRPGKey is pressRPG from the keyboard. A mouse press that began
+// before the key must not press a button of the pane that the key opened
+// when the player lets go.
+func (g *game) pressRPGKey(p rpgPane, mouseActive bool) {
+	before := g.rpg.open
+	g.pressRPG(p)
+	if mouseActive && before != g.rpg.open && g.lootPane.view != nil {
+		g.hudPress = true
+	}
+}
+
 // pressRPG is a menu's key pressed: it opens that menu, or closes it when
 // it is open, when the keys work.
 func (g *game) pressRPG(p rpgPane) {

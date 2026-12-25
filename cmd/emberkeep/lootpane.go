@@ -124,6 +124,14 @@ func (p *lootPane) show(it *lootPiece) {
 	p.piece = it.ID
 }
 
+func (p *lootPane) wear(v *keeperLoot, it *lootPiece) {
+	// Keep the card on the requested piece until the server equips it.
+	if p.tab == lootWear {
+		p.piece = it.ID
+	}
+	v.Equip(it.ID)
+}
+
 // name is a piece's name on screen.
 func (p *lootPiece) name() string {
 	if p.Name != "" {

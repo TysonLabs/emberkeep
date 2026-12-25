@@ -1816,7 +1816,8 @@ were placeholders. The game shows the ten slots and five rarities of
   key. C still
   chips in build mode: P, U, I and K were read by nothing before
   (`rpgKeys`, `rpg_test.go`). Opening one closes the Game Guide and the
-  Build Library; Tab closes it and opens the Guide. A Sparring run
+  Build Library. In Character and Inventory, Tab moves focus and Enter chooses.
+  In Weapons and Talents & Abilities, Tab opens the Guide. A Sparring run
   starting, a Sparring screen, Dungeon Clear, the fallen-party screen and
   "Keep going?" close it.
 - **The frame** (`rpgFrame`): the Codex's panel (up to 1100 by 640,
@@ -1998,8 +1999,7 @@ were placeholders. The game shows the ten slots and five rarities of
   (`seen_weapons_cue` in settings.json, as the Sparring card is kept).
 - `-screenshot … -menu character`, `keeper-stats`, `weapons`, `inventory`,
   `salvage` or `talents` takes a picture with a sample keeper and kit.
-- **Not built:** armour on the body (#195), giving gear to a friend,
-  and traits on pieces.
+- **Not built:** giving gear to a friend and applying perk effects.
 
 ### Hearth
 
@@ -2145,7 +2145,7 @@ stands under the list in plain words ("Your backpack is full!").
 It uses the menus' frame, with the pages at the top right. **Stats** and
 **Pack** are described above; here are **Gear**, **Make** and **Salvage**. Every part takes the pointer, and Tab and Enter; the corner's
 cross is for the pointer, and Esc closes the pane. Everything that is pressed is
-44 high or more but that cross.
+44 high or more except that cross and the weapon buttons on Stats.
 
 - **Gear.** At the left the keeper stands in what is worn, with five slots on
   each side: Helm, Chest, Legs, Boots and Main Hand; Amulet, Cape, Gloves, Ring
@@ -2155,8 +2155,8 @@ cross is for the pointer, and Esc closes the pane. Everything that is pressed is
   stand Attack, Defense and Health of the whole set, 24 high.
 - **The pack** shows the pieces of the slot chosen, the better ones first. Better
   means that a number goes up and none goes down: then the row says "Better"
-  with the arrow, and its Wear button is the copper one. One press on Wear puts
-  a piece on.
+  with the arrow, and its Wear button is the copper one. One press on Wear asks the server to equip the piece.
+  Gear keeps its card selected until the server equips it. A refusal leaves it selected.
 - **The card** is the ground's (`lootCard.draw`): one look for both. It shows the
   piece under keyboard focus while using Tab, or under the pointer while using
   the mouse, else the one chosen, else the one

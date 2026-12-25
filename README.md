@@ -141,13 +141,13 @@ and your hexagon, and cross ponds on plank bridges.
 | Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays |
 | Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop |
 | B | Change between build mode and fighting mode |
-| Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Not during a Sparring run |
+| Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. In Character and Inventory, Tab moves focus and Enter chooses. The Guide stays closed during a Sparring run |
 | P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists |
 | U | Open or close **Weapons**: every weapon you have found, its level, its basic attack and what is on keys 1 to 4 with your Twists, its mastery, and the shapes of those that quests will give you; **Equip Weapon** changes the weapon in your hand |
 | O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle |
 | Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in |
 | . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer |
-| I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth |
+| I | Open or close **Inventory**: the gear you found, with **Wear** on each piece, your crafting materials, and Visit Hearth |
 | K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I, K and M change from one to another; Esc closes them. The buttons at the bottom right open them too, and the Guide |
 | M | Open or close the **Map**: the whole land from above, with everything built on it, you, your friends, quests, secrets and danger. Drag to move, roll the wheel or press + and - to look closer, point at a mark for its name. Only on the land |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
