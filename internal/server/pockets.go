@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -74,7 +75,8 @@ type packZone struct {
 type pocket struct {
 	encounter.Site
 	zone *packZone
-	y    float64 // the ground's height in its middle
+	y    float64                   // the ground's height in its middle
+	home func(pos [3]float64) bool // whether a place is a home, where no pack fights; nil in the Old layout
 	kind []pocketKind
 	hash uint64
 
@@ -148,6 +150,11 @@ func (s *Server) makePockets() {
 				continue
 			}
 			pk := &pocket{Site: site, zone: z, kind: kinds, dawns: s.dawns}
+			if s.land.Layout == hexgrid.Home {
+				pk.home = func(pos [3]float64) bool {
+					return !s.wild(int(math.Floor(pos[0])), int(math.Floor(pos[2])))
+				}
+			}
 			h := fnv.New64a()
 			h.Write([]byte(site.ID))
 			pk.hash = h.Sum64()
@@ -291,7 +298,14 @@ func (t *thing) den() *den {
 // only with those where it can go.
 func (t *thing) minds(p *player) bool {
 	d := t.den()
-	return d == nil || d.pocket.holds(p.pos, d.pocket.zone.tune.Leash)
+	return d == nil || d.pocket.fights(p.pos)
+}
+
+// fights says whether a site's creatures fight a keeper at a place: within
+// their leash and, in the Home layout, not on a plot or the Home Hex. Neither
+// harms the other there.
+func (pk *pocket) fights(pos [3]float64) bool {
+	return pk.holds(pos, pk.zone.tune.Leash) && (pk.home == nil || !pk.home(pos))
 }
 
 // waiting says whether a creature waits still in its place (#578): one with a
@@ -693,7 +707,7 @@ func (s *Server) pocketFight(pk *pocket) {
 	r, tune := s.packs.ward.run, pk.zone.tune
 	at, there := false, 0
 	for _, p := range r.players {
-		at = at || pk.holds(p.pos, tune.Leash)
+		at = at || pk.fights(p.pos)
 		if pk.holds(p.pos, tune.Leash+tune.JoinReach) {
 			there++
 		}
@@ -741,7 +755,7 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 	d.pocket.touched = true
 	there := &run{}
 	for _, p := range r.players {
-		if t.minds(p) {
+		if d.pocket.holds(p.pos, d.pocket.zone.tune.Leash) { // also one who has just stepped home
 			there.players = append(there.players, p)
 		}
 	}
