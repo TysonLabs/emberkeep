@@ -2,51 +2,49 @@ package ui
 
 import (
 	"image/color"
-	"strings"
 	"testing"
-
-	rl "github.com/gen2brain/raylib-go/raylib"
-
-	"github.com/TysonLabs/emberkeep/internal/combat"
-	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 func TestTheFightingBarIsCentredAtTheBottom(t *testing.T) {
-	row := FightRow(3, 1280, 720)
-	for i, x := range []float32{536, 608, 680} {
-		if row[i] != (Rect{X: x, Y: 616, W: SlotSize, H: SlotSize}) {
-			t.Errorf("slot %d is %+v, want 64 by 64 at %v, 616", i, row[i], x)
+	// Five tiles, and the dodge after them, on the smallest screen and up.
+	for _, size := range [][2]float32{{1024, 600}, {1280, 720}, {1097, 617}} {
+		w, h := size[0], size[1]
+		row := FightRow(6, w, h)
+		if a, b := row[0].X, w-row[4].X-row[4].W; a != b {
+			t.Errorf("on %v the tiles are %v from the left and %v from the right", size, a, b)
+		}
+		for i, r := range row {
+			if r.Y+r.H != h-BarMargin || i > 0 && r.X != row[i-1].X+row[i-1].W+BarGap {
+				t.Errorf("on %v slot %d is at %+v", size, i, r)
+			}
+		}
+		if d := row[5]; d.W != DodgeWide || d.H != DodgeTall {
+			t.Errorf("the dodge is %+v", d)
 		}
 	}
-	// Six slots, as the bar may grow to: from 428 to 852.
-	six := FightRow(6, 1280, 720)
-	if six[0].X != 428 || six[5].X+six[5].W != 852 {
-		t.Errorf("six slots run from %v to %v", six[0].X, six[5].X+six[5].W)
-	}
-	// The key caps and the names fit above the bottom: names end 9 up.
-	if row[0].Y+FightCapDrop+FightCapTall != row[0].Y+row[0].H+10 {
-		t.Error("the key cap does not overlap the slot's foot by 10")
-	}
-	if row[0].Y+FightNameFoot != 720-9 || FightNameDrop != 694-616 {
-		t.Errorf("the names end at %v", row[0].Y+FightNameFoot)
+	// The dodge alone, with bare hands, is in the middle.
+	if d := FightRow(1, 1280, 720)[0]; d.X+d.W/2 != 640 {
+		t.Errorf("the dodge alone is at %+v", d)
 	}
 	band := FightBand(3, 1280, 720)
-	if band != (Rect{X: 536, Y: 580, W: 208, H: 131}) {
-		t.Errorf("the bar's band is %+v, want from the pill at 580 to the names' foot", band)
+	if band.Y != 610 || band.Y+band.H != 704 {
+		t.Errorf("the bar's band is %+v, want from the mode pill to the tiles' foot", band)
 	}
-	// The travel prompt sits 20 above the pill, where it was above the
-	// old panel.
-	if p := PromptAbove(band.Y, 120, 1280); p.Y != 524 || p.X != 580 || p.Y+p.H != band.Y-PromptGap {
+	if p := PromptAbove(band.Y, 120, 1280); p.X != 580 || p.Y+p.H != band.Y-PromptGap {
 		t.Errorf("the prompt is %+v", p)
 	}
 	if len(FightRow(0, 1280, 720)) != 0 {
 		t.Error("a bar of no slots has slots")
 	}
+	// The icon and the key have each their own place in the tile.
+	if IconDrop+IconSize > FightCapDrop || FightCapDrop+FightCapTall > SlotSize || float32(TileKey) > FightCapTall {
+		t.Error("a tile's icon and key do not fit in it")
+	}
 }
 
 func TestHowAFightingSlotLooks(t *testing.T) {
 	ready := lookOf(Action{}, false)
-	if ready.body != PanelRaised || ready.edge != Border || ready.width != 1 || ready.tint != White || ready.drop != 0 || ready.name != TextDim {
+	if ready.body != PanelRaised || ready.edge != Border || ready.width != 1 || ready.tint != White || ready.drop != 0 {
 		t.Errorf("ready: %+v", ready)
 	}
 	hover := lookOf(Action{}, true)
@@ -58,7 +56,7 @@ func TestHowAFightingSlotLooks(t *testing.T) {
 		t.Errorf("pressed: %+v", pressed)
 	}
 	aimed := lookOf(Action{Aimed: true}, false)
-	if aimed.edge != Gold || aimed.width != 2 || !aimed.pointer || aimed.name != Gold || aimed.glow {
+	if aimed.edge != Gold || aimed.width != 2 || !aimed.pointer || aimed.glow {
 		t.Errorf("aimed: %+v", aimed)
 	}
 	for _, a := range []Action{{Ready: true}, {New: true}} {
@@ -105,10 +103,7 @@ func TestTheFightingBarTypeMatchesTheMockUps(t *testing.T) {
 		name      string
 		got, want Size
 	}{
-		{"mode pill", PillText, 15},
-		{"slot name", SlotName, 16},
-		{"key cap", SlotKey, 19},
-		{"health", HealthText, 21},
+		{"key in a tile", TileKey, Small},
 		{"clean-dodge count", TallyCount, 28},
 		{"clean-dodge count, popping", TallyPop, 33},
 		{"wait seconds", WaitTime, 33},
@@ -117,16 +112,10 @@ func TestTheFightingBarTypeMatchesTheMockUps(t *testing.T) {
 			t.Errorf("the %s is %v px, want %v", c.name, c.got, c.want)
 		}
 	}
-	// The boxes stay as they were, and the type fits in them: the key in
-	// its cap, the words in the pill, the names above the bottom.
-	if FightCapTall != 20 || FightPillTall != 24 || SlotSize != 64 {
-		t.Error("a box of the fighting bar changed size")
-	}
-	if SlotKey > FightCapTall || PillText > FightPillTall {
-		t.Error("the type is taller than its box")
-	}
-	if FightNameDrop+float32(SlotName) > FightNameFoot {
-		t.Errorf("the names end %v below the slots, past %v", FightNameDrop+float32(SlotName), FightNameFoot)
+	// The type fits in its boxes: the key in its cap and in the dodge's
+	// pill, the words in the mode pill.
+	if SlotSize != 64 || float32(TileKey) > FightCapTall || float32(Small) > FightPillTall || float32(TileKey) > DodgeTall {
+		t.Error("the type is taller than its box, or a tile changed size")
 	}
 	// The shared key hints elsewhere keep the small size.
 	if Small != 13 {
@@ -134,73 +123,10 @@ func TestTheFightingBarTypeMatchesTheMockUps(t *testing.T) {
 	}
 }
 
-// barMeasure measures the strong face as Kit.Measure does, with no window.
-func barMeasure(t *testing.T) func(string, Size) float32 {
-	t.Helper()
-	const px = 64
-	g := glyphs()
-	info := rl.LoadFontData(strongFace, px, g, int32(len(g)), 0)
-	if len(info) != len(g) {
-		t.Fatalf("%d letters of %d", len(info), len(g))
-	}
-	wide := map[rune]float32{}
-	for _, l := range info {
-		wide[rune(l.Value)] = float32(l.AdvanceX)
-	}
-	return func(text string, size Size) (w float32) {
-		for _, r := range text {
-			w += wide[r]
-		}
-		return w * float32(size) / px
-	}
-}
-
-// No name on the bar reaches its neighbour's, whichever skills are beside each
-// other: each stays in its own slot's pitch, whole and no smaller than need be.
-func TestSlotNamesKeepClearOfEachOther(t *testing.T) {
-	measure := barMeasure(t)
-	pitch := FightRow(2, 1280, 720)
-	apart := pitch[1].X - pitch[0].X
-	long := 0
-	for _, f := range progress.AllBuilt() {
-		w := combat.Of(f)
-		names := []string{w.Basic.Name, "Dodge"}
-		for _, s := range w.Skills {
-			names = append(names, s.Name)
-		}
-		for _, n := range names {
-			lines, size := NameLines(n, measure)
-			if strings.Join(lines, " ") != n {
-				t.Errorf("%q is set as %q", n, lines)
-			}
-			if size < Small { // docs/ui.md: nothing is smaller
-				t.Errorf("%q is only %v px", n, size)
-			}
-			for _, l := range lines {
-				if got := measure(l, size) + 2*nameOutline; got > apart {
-					t.Errorf("%q of %q is %.1f wide, and the slots are %v apart", l, n, got, apart)
-				}
-			}
-			if len(lines) > 2 {
-				t.Errorf("%q takes %d lines", n, len(lines))
-			}
-			if len(lines) == 2 {
-				long++
-			}
-		}
-	}
-	if long == 0 {
-		t.Error("no name is long: is this test measuring anything?")
-	}
-	if FightNameTwo < FightCapDrop+FightCapTall || FightNameTwo+FightNameStep+float32(Small)+nameOutline > FightFoot {
-		t.Error("two lines run under the key cap or off the screen")
-	}
-}
-
 // A slot whose second press is open does not look like one that is ready.
 func TestAnOpenSecondPressShows(t *testing.T) {
 	l := lookOf(Action{Again: true}, false)
-	if l.edge != Gold || l.width != SelectWidth || !l.glow || l.name != Gold || l.pointer {
+	if l.edge != Gold || l.width != SelectWidth || !l.glow || l.pointer {
 		t.Errorf("%+v", l)
 	}
 }

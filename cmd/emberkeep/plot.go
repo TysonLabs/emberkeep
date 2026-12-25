@@ -27,7 +27,7 @@ type plot struct {
 func newPlot() *plot { return &plot{} }
 
 // groundAt returns the height of the top of the ground or water in a column:
-// the highest block that is not air, leaves or a trunk. The small map
+// the highest block that is not air, leaves or a trunk. The Map
 // skips the same blocks (smallmap.Skipped).
 func groundAt(w *world.World, x, z int) float32 {
 	for y := w.Ceiling(x, z) - 1; y >= 0; y-- {

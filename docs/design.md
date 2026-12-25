@@ -465,7 +465,7 @@ Delver, Wright).
   gained in a run adds its health at once.
 - **Grinding is seen and felt** (#367 part 4, built). Each win's XP
   rises from what gave it: a small "+10 XP" from an enemy or a chest,
-  and a bigger one from a dungeon's clear. The XP bar on the HUD strip
+  and a bigger one from a dungeon's clear. The XP line at the bottom left
   fills while the keeper watches, and shines when it fills a level. A
   level gained bursts gold light round the keeper, with the banner and a
   sound. Character's first stat

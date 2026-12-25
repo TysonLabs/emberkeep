@@ -48,6 +48,9 @@ func planBar(n int, w, h float32) barPlan {
 	return p
 }
 
+// buildBandTop gives the top of the build bar for what stands over it.
+func buildBandTop(h float32) float32 { return ui.BarPanel(barCells, 0, h).Y }
+
 // modeKey is the key that changes the mode. docs/ui.md asks that it is
 // shown beside the bar.
 const modeKey = "B"

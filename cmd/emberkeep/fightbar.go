@@ -13,9 +13,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// The fighting bar is the action bar of fighting mode (action bar v2,
-// 16 December 2026): a row of slots centred at the bottom, with no panel
-// behind it. The basic attack comes first, then the four skill slots of
+// The fighting bar is the action bar of fighting mode (#542): a row of tiles
+// centred at the bottom, with no panel behind it, and their names in tooltips. The basic attack comes first, then the four skill slots of
 // the keeper's loadout (keys 1 to 4, #371), then the dodge. Empty slots
 // are not drawn. See "Action bar" and "HUD" in docs/ui.md.
 
@@ -108,7 +107,7 @@ func (g *game) skillAction(sl fightSlot, still bool) ui.Action {
 	_, aimed := g.fight.Aimed()
 	flash := g.refused.flashing(sl.skill)
 	return ui.Action{
-		Key: sl.key, Name: sl.name,
+		Key:     sl.key,
 		Aimed:   aimed == sl.skill,
 		Again:   again,
 		Wait:    float32(share),
@@ -126,16 +125,15 @@ func (g *game) skillAction(sl fightSlot, still bool) ui.Action {
 // answer on #88).
 func dodgeAction(sl fightSlot, wait float64, still bool) (ui.Action, color.RGBA) {
 	sweep, ink := dodgeLook(wait, still)
-	a := ui.Action{Key: sl.key, Name: sl.name, Ready: wait <= 0, Still: still}
+	a := ui.Action{Key: sl.key, Ready: wait <= 0, Still: still}
 	if sweep {
 		a.Wait = float32(wait)
 	}
 	return a, ink
 }
 
-// drawFightBar draws the fighting bar and the mode pill above it, and
-// gives the boxes of the slots, so that the HUD round it can be placed.
-func (s *scene) drawFightBar(g *game) []ui.Rect {
+// drawFightBar draws the fighting bar and the mode pill above it.
+func (s *scene) drawFightBar(g *game) {
 	k := s.hud
 	row := g.row()
 	boxes := ui.FightRow(len(row), k.W(), k.H())
@@ -143,7 +141,7 @@ func (s *scene) drawFightBar(g *game) []ui.Rect {
 	if g.spar == nil && g.at.realm != proto.Dungeon {
 		// The mode pill is hidden in Sparring (decided 16 December 2026),
 		// and in a dungeon, where there is no building (#324).
-		s.drawModePill(g, boxes[0].Y-ui.FightPillRise)
+		s.drawModePill(g, fightBandTop(k.H()))
 	}
 	left := rl.IsMouseButtonDown(rl.MouseButtonLeft)
 	for i, sl := range row {
@@ -151,7 +149,7 @@ func (s *scene) drawFightBar(g *game) []ui.Rect {
 		var a ui.Action
 		switch sl.kind {
 		case basicSlot:
-			a = ui.Action{Key: sl.key, Name: sl.name, Draw: s.icons.skill(sl.name)}
+			a = ui.Action{Key: sl.key, Draw: s.icons.skill(sl.name)}
 		case skillSlot:
 			a = g.skillAction(sl, still)
 			a.Draw = s.icons.skill(sl.name)
@@ -164,25 +162,17 @@ func (s *scene) drawFightBar(g *game) []ui.Rect {
 			a.Draw = func(r rl.Rectangle, tint color.RGBA) { rollGlyph(r, ui.Tinted(ink, tint)) }
 		}
 		a.Pressed = sl.held(i, g.onSlot, left, rl.IsKeyDown)
-		k.ActionSlot(box, a)
-		if tip := sl.tip(g.fight.Weapon()); tip != "" {
-			k.Tooltip(box, sl.name, tip)
+		if sl.kind == dodgeSlot {
+			k.DodgePill(box, a)
+		} else {
+			k.ActionSlot(box, a)
 		}
+		k.Tooltip(box, sl.name, sl.tip(g.fight.Weapon()))
 	}
-	return boxes
 }
 
 // pillPart is a key and what it does, in the mode pill.
 type pillPart struct{ key, text string }
-
-// pillClear gives how far to the right the mode pill starts: in the middle,
-// or past the keeper strip where a short row has them meet.
-func pillClear(r, strip ui.Rect) float32 {
-	if r.Y < strip.Y+strip.H && strip.Y < r.Y+r.H && r.X < strip.X+strip.W+ui.Grid {
-		return strip.X + strip.W + ui.Grid
-	}
-	return r.X
-}
 
 // drawModePill draws the pill above the fighting bar, with its top at y:
 // the mode, and the key that changes it to build mode, drawn dim where
@@ -197,16 +187,15 @@ func (s *scene) drawModePill(g *game, y float32) {
 		parts = []pillPart{{"LMB", "Use"}, {"RMB", "Cancel"}}
 	}
 	const pad, dotSize = 2 * ui.Grid, 2 * ui.Grid
-	wide := pad + dotSize + ui.Grid + k.Measure(title, ui.PillText, ui.Strong) + 3*ui.Grid
+	wide := pad + dotSize + ui.Grid + k.Measure(title, ui.Small, ui.Strong) + 3*ui.Grid
 	for _, p := range parts {
-		wide += 2*ui.Grid + k.KeyCapWidthIn(p.key, ui.PillText) + 6 + k.Measure(p.text, ui.PillText, ui.Strong)
+		wide += 2*ui.Grid + k.KeyCapWidthIn(p.key, ui.Small) + 6 + k.Measure(p.text, ui.Small, ui.Strong)
 	}
 	r := ui.Rect{X: (k.W() - wide) / 2, Y: y, W: wide, H: ui.FightPillTall}
-	r.X = pillClear(r, g.stripAt(k, k.W(), k.H()))
 	k.Pill(r, ui.Border, 0)
 	text := func(x float32, t string, c color.RGBA) float32 {
-		k.Label(x, y+(r.H-float32(ui.PillText))/2, t, ui.PillText, ui.Strong, c)
-		return k.Measure(t, ui.PillText, ui.Strong)
+		k.Label(x, y+(r.H-float32(ui.Small))/2, t, ui.Small, ui.Strong, c)
+		return k.Measure(t, ui.Small, ui.Strong)
 	}
 	x := r.X + pad
 	k.Dot(x+dotSize/2, y+r.H/2, dotSize, dot, dot, 0)
@@ -217,31 +206,40 @@ func (s *scene) drawModePill(g *game, y float32) {
 		x += 2 * ui.Grid
 		word := ui.Text
 		if p.key == modeKey && !can {
-			x += k.KeyCapIn(x, y, p.key, ui.PillText, true)
+			x += k.KeyCapIn(x, y, p.key, ui.Small, true)
 			word = ui.TextDim
 		} else {
-			x += k.KeyCapIn(x, y, p.key, ui.PillText, false)
+			x += k.KeyCapIn(x, y, p.key, ui.Small, false)
 		}
 		x += 6
 		x += text(x, p.text, word)
 	}
 }
 
-// drawSaid draws the line last said to the player, above the action bar.
-func (s *scene) drawSaid(line string) {
+// drawSaid draws the line last said to the player, above the prompt over the
+// bar, whose top is top.
+func (s *scene) drawSaid(line string, top float32) {
 	k := s.hud
 	const h = 9 * ui.Grid
 	wide := k.Measure(line, ui.Body, ui.Strong) + 2*barPad
-	prompt := ui.PromptAbove(fightBandTop(k.H()), 0, k.W())
+	prompt := ui.PromptAbove(top, 0, k.W())
 	r := ui.Rect{X: (k.W() - wide) / 2, Y: prompt.Y - barGap - h, W: wide, H: h}
 	k.PlainPanel(r)
 	k.LabelIn(r, line, ui.Body, ui.Strong, ui.Text)
 }
 
 // fightBandTop gives the top of the fighting bar's mode pill on a screen
-// h design units high. The prompts above the bar keep clear of it in both
-// modes.
+// h design units high.
 func fightBandTop(h float32) float32 { return ui.FightBand(1, 0, h).Y }
+
+// promptTop gives the top of the bar of the mode the game is in: the prompts
+// and the lines said stand over it.
+func (g *game) promptTop(h float32) float32 {
+	if g.mode == fighting {
+		return fightBandTop(h)
+	}
+	return buildBandTop(h)
+}
 
 // tip gives a slot's tooltip: one line from the copy (#321), or for a skill
 // with a Twist or its mastery the line of that. The skill's own line may not

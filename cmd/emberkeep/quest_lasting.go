@@ -231,23 +231,6 @@ func (g *game) mapDoors() (out []mapDoor) {
 	return out
 }
 
-// mapDoorFar is how far from it a door is pinned to the small map's rim, in
-// blocks: about the Keep.
-const mapDoorFar = 420.0
-
-// drawMapDoors draws the doors on the small map: a gold keyhole.
-func (s *scene) drawMapDoors(g *game, pic ui.Rect) {
-	sc := s.hud.Scale()
-	for _, d := range g.mapDoors() {
-		dx, dz := d.x-g.player.Pos[0], d.z-g.player.Pos[2]
-		x, y, out := smallPlace(pic, dx, dz)
-		if out && math.Hypot(dx, dz) > mapDoorFar {
-			continue
-		}
-		drawKeyhole(sc, x, y)
-	}
-}
-
 // drawKeyhole draws a gold keyhole at (x, y) with a dark edge.
 func drawKeyhole(sc, x, y float32) {
 	at := func(u, w float32) rl.Vector2 { return rl.NewVector2((x+u)*sc, (y+w)*sc) }

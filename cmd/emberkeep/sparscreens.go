@@ -1042,7 +1042,7 @@ func (s *scene) drawPlus(sp *sparring, pill ui.Rect, now float64, still bool) {
 		if alpha := holdLook(now-sp.niceAt, niceIn, niceHold, niceOut); alpha > 0 {
 			const words = "Nice moves!"
 			w := k.Measure(words, niceSize, ui.Strong) + 40
-			r := ui.Rect{X: pill.X + 40 - w/2, Y: pill.Y - 112 - 20, W: w, H: 40}
+			r := ui.Rect{X: min(pill.X+40-w/2, k.W()-hudMargin-w), Y: pill.Y - 112 - 20, W: w, H: 40}
 			k.Box(r, fadedBy(ui.Panel, alpha), fadedBy(ui.Gold, alpha), ui.BorderWidth)
 			k.LabelIn(r, words, niceSize, ui.Strong, fadedBy(ui.Gold, alpha))
 		}

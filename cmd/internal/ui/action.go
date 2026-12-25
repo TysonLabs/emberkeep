@@ -2,7 +2,6 @@ package ui
 
 import (
 	"image/color"
-	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -10,26 +9,26 @@ import (
 // Action is a slot of the fighting bar: a basic attack, a skill or the
 // dodge. See "Action bar" in docs/ui.md (action bar v2).
 type Action struct {
-	Key, Name string
-	Pressed   bool    // its key, or the pointer's button, is held on it
-	Aimed     bool    // picked and waiting for the attack button
-	Ready     bool    // the dodge's gold ring
-	New       bool    // newly unlocked: a gold edge and a soft glow
-	Again     bool    // its second press is open: gold, with a small 2 in the corner
-	Wait      float32 // the share of a wait left, from 0 to 1
-	Seconds   int     // the seconds of a wait shown over it; 0 for none
-	Flash     bool    // the seconds are white: a press was refused
-	Warn      bool    // the edge is danger: a press was refused, with reduced motion
-	Still     bool    // reduced motion: a wait is not swept, the icon is dimmed
+	Key     string
+	Pressed bool    // its key, or the pointer's button, is held on it
+	Aimed   bool    // picked and waiting for the attack button
+	Ready   bool    // the dodge's gold ring
+	New     bool    // newly unlocked: a gold edge and a soft glow
+	Again   bool    // its second press is open: gold, with a small 2 in the corner
+	Wait    float32 // the share of a wait left, from 0 to 1
+	Seconds int     // the seconds of a wait shown over it; 0 for none
+	Flash   bool    // the seconds are white: a press was refused
+	Warn    bool    // the edge is danger: a press was refused, with reduced motion
+	Still   bool    // reduced motion: a wait is not swept, the icon is dimmed
 	// Draw draws the icon in the box given, in real pixels, tinted.
 	Draw func(box rl.Rectangle, tint color.RGBA)
 }
 
-// The icon of a slot is IconSize across, IconRise above the middle so the
-// key cap does not cover it.
+// The icon of a tile is IconSize across, IconDrop under its top, so that the
+// key has its own place at the foot.
 const (
-	IconSize = 48
-	IconRise = 4
+	IconSize = 38
+	IconDrop = 4
 )
 
 // actionLook is how a slot of the fighting bar is drawn.
@@ -40,8 +39,7 @@ type actionLook struct {
 	drop       float32    // how far the icon is moved down
 	sweep      bool       // the wait is a dark sector that clears
 	glow       bool
-	pointer    bool // the small gold triangle above the slot
-	name       color.RGBA
+	pointer    bool       // the small gold triangle above the slot
 	number     color.RGBA // the seconds
 }
 
@@ -55,7 +53,7 @@ var (
 // lookOf works out how a slot looks from what it holds and whether the
 // pointer is over it.
 func lookOf(a Action, over bool) actionLook {
-	l := actionLook{body: PanelRaised, edge: Border, width: BorderWidth, tint: White, name: TextDim, number: Text}
+	l := actionLook{body: PanelRaised, edge: Border, width: BorderWidth, tint: White, number: Text}
 	switch {
 	case a.Pressed:
 		l.body, l.edge, l.drop = SlotPressed, Gold, 1
@@ -66,12 +64,7 @@ func lookOf(a Action, over bool) actionLook {
 		l.edge, l.width = Gold, SelectWidth
 	}
 	l.glow = a.Ready || a.New || a.Again
-	if a.Again {
-		l.name = Gold
-	}
-	if a.Aimed {
-		l.pointer, l.name = true, Gold
-	}
+	l.pointer = a.Aimed
 	if a.Wait > 0 || a.Seconds > 0 {
 		l.sweep = !a.Still && a.Wait > 0
 		l.tint = coolingTint
@@ -90,11 +83,14 @@ func lookOf(a Action, over bool) actionLook {
 
 // CapWidth gives the width of a slot's key cap.
 func (k *Kit) CapWidth(key string) float32 {
-	return max(6*Grid, k.Measure(key, SlotKey, Strong)+3*Grid)
+	return max(5*Grid, k.Measure(key, TileKey, Strong)+2*Grid)
 }
 
-// ActionSlot draws a slot of the fighting bar, with its key cap and its
-// name, and reports whether the pointer is over it. Nothing is used by
+// TileKey is the size of the key in a tile, and in the dodge's pill.
+const TileKey = Small
+
+// ActionSlot draws a tile of the fighting bar, with its key inside at its
+// foot, and reports whether the pointer is over it. Nothing is used by
 // it: the game does what a click on the bar does.
 func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 	st, _, _ := k.part(r, true)
@@ -110,7 +106,7 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 	k.line(Rect{r.X - 1, r.Y - 1, r.W + 2, r.H + 2}, 1, Ground)
 	k.fill(r, l.body)
 	if a.Draw != nil {
-		icon := Rect{r.X + (r.W-IconSize)/2, r.Y + (r.H-IconSize)/2 - IconRise + l.drop, IconSize, IconSize}
+		icon := Rect{r.X + (r.W-IconSize)/2, r.Y + IconDrop + l.drop, IconSize, IconSize}
 		a.Draw(k.rec(icon), l.tint)
 	}
 	if l.sweep {
@@ -120,25 +116,14 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 	if a.Seconds > 0 {
 		text := itoa(a.Seconds)
 		w := k.Measure(text, WaitTime, Strong)
-		k.outlined(r.X+(r.W-w)/2, r.Y+(r.H-float32(WaitTime))/2-2, text, WaitTime, Strong, l.number, OutlineWidth, 0)
+		k.outlined(r.X+(r.W-w)/2, r.Y+(FightCapDrop-float32(WaitTime))/2+2, text, WaitTime, Strong, l.number, OutlineWidth, 0)
 	}
 	if a.Key != "" {
 		w := k.CapWidth(a.Key)
 		cap := Rect{r.X + (r.W-w)/2, r.Y + FightCapDrop, w, FightCapTall}
 		rl.DrawRectangleRounded(k.rec(cap), 4.0*2/FightCapTall, 6, CapFill)
 		rl.DrawRectangleRoundedLinesEx(k.rec(cap.Inset(0.5)), 4.0*2/FightCapTall, 6, k.px(1), Border)
-		k.LabelIn(cap, a.Key, SlotKey, Strong, Gold)
-	}
-	if a.Name != "" {
-		lines, size := NameLines(a.Name, func(t string, size Size) float32 { return k.Measure(t, size, Strong) })
-		y := r.Y + FightNameDrop
-		if len(lines) > 1 {
-			y = r.Y + FightNameTwo
-		}
-		for i, t := range lines {
-			w := k.Measure(t, size, Strong)
-			k.outlined(r.X+(r.W-w)/2, y+float32(i)*FightNameStep, t, size, Strong, l.name, nameOutline, 0)
-		}
+		k.LabelIn(cap, a.Key, TileKey, Strong, Text)
 	}
 	if a.Again {
 		const d = 20
@@ -155,39 +140,25 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 	return over
 }
 
-// nameOutline is how wide the dark outline of a slot's name is.
-const nameOutline = 2
-
-// NameWide is the most a slot's name takes, so that it and its outline stay
-// clear of its neighbours'.
-const NameWide = SlotSize + BarGap - 2*nameOutline
-
-// NameLines gives the lines of a slot's name, whole, and their size: one line
-// where it fits, else two smaller ones, split where they are most alike. A
-// word too long for that makes them smaller still.
-func NameLines(name string, measure func(string, Size) float32) ([]string, Size) {
-	if measure(name, SlotName) <= NameWide {
-		return []string{name}, SlotName
+// DodgePill draws the dodge: a small pill with its glyph and its key. Its
+// wait is a shade that draws back to the left, and its edge is gold when a
+// roll is ready. It reports whether the pointer is over it.
+func (k *Kit) DodgePill(r Rect, a Action) (over bool) {
+	st, _, _ := k.part(r, true)
+	over = st == hovered || st == pressed
+	l := lookOf(a, over)
+	k.line(Rect{r.X - 1, r.Y - 1, r.W + 2, r.H + 2}, 1, Ground)
+	k.fill(r, l.body)
+	if l.sweep {
+		k.fill(Rect{r.X, r.Y, max(r.H, r.W*a.Wait), r.H}, CoolShade)
 	}
-	lines, size := []string{name}, Small
-	widest := func() (w float32) {
-		for _, t := range lines {
-			w = max(w, measure(t, size))
-		}
-		return w
+	k.line(r, BorderWidth, l.edge)
+	const glyph = 22
+	if a.Draw != nil {
+		a.Draw(k.rec(Rect{r.X + 6, r.Y + (r.H-glyph)/2 + l.drop, glyph, glyph}), l.tint)
 	}
-	words := strings.Fields(name)
-	for i := 1; i < len(words); i++ {
-		was, before := lines, widest()
-		lines = []string{strings.Join(words[:i], " "), strings.Join(words[i:], " ")}
-		if widest() >= before {
-			lines = was
-		}
-	}
-	for size > 8 && widest() > NameWide {
-		size--
-	}
-	return lines, size
+	k.LabelIn(Rect{r.X + 6 + glyph, r.Y, r.W - glyph - 12, r.H}, a.Key, TileKey, Strong, Text)
+	return over
 }
 
 // slotShadow is the soft shadow under a slot of the fighting bar: 8 wide,

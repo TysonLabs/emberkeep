@@ -385,7 +385,7 @@ const (
 // their weapon, name and health, and a friend's invitation; and, for a
 // keeper alone in a dungeon, the hearth embers left, over their own
 // health when it shows.
-func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
+func (s *scene) drawPartyHUD(g *game, embers bool) {
 	k := s.hud
 	x, y := float32(hudMargin), float32(hudMargin)
 	y += s.drawPartyBanner(g, x, y) // quest_banner.go
@@ -401,7 +401,7 @@ func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 		if f.down {
 			ink = ui.TextDim
 		}
-		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, fadedBy(ui.Panel, 0.8), fadedBy(ui.Border, 0.8), 1)
+		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, ui.Panel, ui.Border, ui.BorderWidth)
 		if m.Weapon.Built() {
 			drawWeaponIcon(k, x+8, y+6, 20, m.Weapon, ui.Gold)
 		}
@@ -422,13 +422,13 @@ func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 	}
 	if len(g.party.Invites) > 0 && g.dungeon == nil {
 		inv := g.party.Invites[0]
-		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, fadedBy(ui.Panel, 0.8), ui.Gold, 1)
+		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, ui.Panel, ui.Gold, ui.BorderWidth)
 		k.Icon(x+8, y+8, 20, ui.IconFriends, ui.Gold)
 		k.Label(x+36, y+(friendRowTall-6-float32(ui.Body))/2, inv.Name+" · Join", ui.Body, ui.Strong, ui.Gold)
 	}
 	if d := g.dungeon; embers && d != nil && d.windsMost > 0 {
 		// The hearth embers left: an ember and its count, over the health.
-		ex, ey := health.X, health.Y-40
+		ex, ey := float32(hudMargin), g.vitalsAt(k.W(), k.H()).embers
 		drawHearthEmber(k.Scale(), ex, ey, 30, 1)
 		k.Outline(ex+34, ey+(30-float32(ui.Heading))/2, fmt.Sprintf("×%d", d.winds), ui.Heading, ui.Strong, ui.Cream, 2)
 	}

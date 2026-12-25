@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // M opens the Map on the land and closes it, and no other place has one.
@@ -104,5 +105,20 @@ func TestTheMapHasItsMarks(t *testing.T) {
 	}
 	if d, ok := count[mapDoorMark]; !ok || d.name == "" {
 		t.Errorf("no door on the map: %+v", marks)
+	}
+}
+
+// A block that changes is on the Map again.
+func TestTheMapForgetsChangedChunks(t *testing.T) {
+	w := new(world.World)
+	w.Set(500, 9, 500, world.Grass)
+	var s scene
+	s.whole.m.Begin(500, 500)
+	for s.whole.m.Step(w, nil) {
+	}
+	w.Set(500, 10, 500, world.Brick)
+	s.queue([][3]int{{500 / world.ChunkSize, 0, 500 / world.ChunkSize}})
+	if !s.whole.m.Step(w, nil) {
+		t.Error("a changed chunk queued for meshing is not made again")
 	}
 }

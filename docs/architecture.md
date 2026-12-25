@@ -26,7 +26,7 @@ Technical decisions made so far, with the reason for each. Sections marked
   divided by 32, rounded down.
 - The world is 1792 × 512 × 1792 blocks. X and Z are level; Y is up. The
   middle of the Heart is at the middle of the world, (896, 896). +Z is
-  south: the small map and the Map have north up.
+  south: the Map has north up.
 - The land stands on rock `worldgen.Lift` (160) blocks deep, so its
   surface is about 194 blocks up and the water at 186
   (`worldgen.WaterLevel`). Under Lift is stone, with the caverns carved
@@ -65,7 +65,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/gpumesh` | Puts meshes on the graphics card and takes them off, for every program with a window (#229). After an upload the card holds the only copy; a free gives back only what the card holds, once per upload, so a mesh copied by value is not freed twice and no Go memory reaches C's `free()`. Its test fails when other code calls `rl.UploadMesh`, `rl.UnloadMesh` or `rl.GenMesh*` |
 | `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
-| `cmd/internal/smallmap` | The picture of the HUD's small map: one pixel for each column round the player, coloured by its top block, with the top of each column kept a chunk column at a time and forgotten when a chunk changes; where a mark beyond the map's edge is pinned; and the picture of the whole land for the Map (M). No graphics library calls, so it is unit tested. See "HUD" in [ui.md](ui.md) |
+| `cmd/internal/smallmap` | The picture of the whole land for the Map (M): one pixel for each column, coloured by its top block, with relief; which blocks are looked through; and where a mark beyond the picture's edge is pinned. No graphics library calls, so it is unit tested. See "Map" in [ui.md](ui.md) |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |

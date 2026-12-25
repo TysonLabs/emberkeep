@@ -168,19 +168,30 @@ func (d dodgeTally) look(still bool) (grown float32, gold bool) {
 	return float32(easeOut(up)), true
 }
 
-// drawSparring draws the wave dots and the clean-dodge counter to the
-// right of the fighting bar, whose last slot is last.
-func (s *scene) drawSparring(sp *sparring, last ui.Rect, now float64, still bool) {
+// sparringAt gives where the wave dots and the counter are.
+func sparringAt(w, h float32) ui.Rect {
+	p, _ := microPanel(fighting, w, h)
+	const tall = tallyDrop + tallyTall
+	const wide = 4*(waveDot+waveGap) - waveGap // the dots, with the bonus wave
+	return ui.Rect{X: p.X + p.W - wide, Y: p.Y - 3*ui.Grid - tall, W: wide, H: tall}
+}
+
+// drawSparring draws the wave dots and the clean-dodge counter over
+// the menus' bar at the bottom right.
+func (s *scene) drawSparring(sp *sparring, now float64, still bool) {
 	if sp == nil {
 		return
 	}
 	k := s.hud
-	x := last.X + last.W + ui.FightSide
-	for i, d := range sp.waves.dots(still) {
-		cx := x + waveDot/2 + float32(i*(waveDot+waveGap))
+	last := sparringAt(k.W(), k.H())
+	dots := sp.waves.dots(still)
+	end := last.X + last.W
+	for i, d := range dots {
+		cx := end - float32(len(dots)*(waveDot+waveGap)-waveGap) + waveDot/2 + float32(i*(waveDot+waveGap))
 		size := waveDot * d.scale
 		k.Dot(cx, last.Y+waveDrop+waveDot/2, size, d.fill, d.edge, 2)
 	}
+	x := end - tallyWide - tallyGrow/2
 	grown, gold := sp.dodges.look(still)
 	w, h := tallyWide+tallyGrow*grown, tallyTall+4*grown
 	r := ui.Rect{X: x - (w-tallyWide)/2, Y: last.Y + tallyDrop - (h-tallyTall)/2, W: w, H: h}

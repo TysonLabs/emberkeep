@@ -468,7 +468,19 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 					k.Dot(dot.X+7, dot.Y+7, 14, ui.Well, ui.Border, 1)
 				}
 			}
+			if g.quests.journal.Following == q.ID { // the key that shows the way
+				trail := "Trail on"
+				if g.settings.NoTrail {
+					trail = "Trail off"
+				}
+				tx := r.X + r.W - k.Measure(trail, ui.Small, ui.Strong)
+				k.Label(tx, y, trail, ui.Small, ui.Strong, ui.TextDim)
+				tx -= k.KeyCapWidthIn("  ", ui.Small) + 8
+				drawTrailCap(k, tx, y-4)
+				drawTrailSign(k, tx-42, y, !g.settings.NoTrail)
+			}
 			y += 28
+			y = s.drawAlsoOpen(g, g.openSteps(o)[1:], ui.Rect{X: x, Y: y, W: r.X + r.W - x, H: r.Y + r.H - ui.ButtonHeight - 12 - 62 - y})
 		}
 	case questDone:
 		for _, m := range q.Memories {
@@ -606,4 +618,25 @@ func (s *scene) drawStory(g *game, r ui.Rect) {
 		}
 	}
 	drawScroll(k, ui.Rect{X: r.X + r.W - 6, Y: top, W: 4, H: r.Y + r.H - top}, *first, shown, rows)
+}
+
+// questAlsoTall is a line of the other steps that are open.
+const questAlsoTall = 28
+
+// drawAlsoOpen lists the other steps that are open now, as many as fit in r,
+// and gives where what is under them begins.
+func (s *scene) drawAlsoOpen(g *game, others []*quest.Step, r ui.Rect) float32 {
+	k := s.hud
+	n := min(len(others), int((r.H-22-6)/questAlsoTall))
+	if n <= 0 {
+		return r.Y
+	}
+	k.Label(r.X, r.Y, "Also open now", ui.Small, ui.Strong, ui.TextDim)
+	y := r.Y + 22
+	for _, st := range others[:n] {
+		s.drawQuestArt(g, st.Icon, st.Kind, r.X+2, y, 24, 1)
+		k.Label(r.X+34, y+4, fitIn(k, st.Objective, ui.Body, ui.Strong, r.W-34), ui.Body, ui.Strong, ui.Text)
+		y += questAlsoTall
+	}
+	return y + 6
 }

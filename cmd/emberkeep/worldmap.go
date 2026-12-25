@@ -214,8 +214,7 @@ func mapInk(kind mapKind) color.RGBA {
 	return ui.Gold
 }
 
-// drawMapMark draws a mark at (x, y), as the small map draws it. turned is
-// the way the keeper faces.
+// drawMapMark draws a mark at (x, y). turned is the way the keeper faces.
 func drawMapMark(sc float32, kind mapKind, x, y float32, turned float64) {
 	ink := mapInk(kind)
 	switch kind {

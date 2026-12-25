@@ -20,7 +20,7 @@ func (m *Whole) at(x, z int) color.RGBA { return m.Pixels[z/WholePer*WholeSide+x
 func TestTheWholeMapShowsLandAndBuilds(t *testing.T) {
 	w := new(world.World)
 	flat(w, 500, 500, 40)
-	w.Set(500, 10, 500, world.Log) // a cabin's wall shows, unlike on the small map
+	w.Set(500, 10, 500, world.Log) // a cabin's wall shows
 	var m Whole
 	if m.Step(w, nil) {
 		t.Fatal("made something before Begin")

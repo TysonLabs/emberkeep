@@ -12,27 +12,17 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
-// The HUD round the action bar: the player's health at the bottom left
-// of the fighting bar, and the hint for the debug text. See "HUD" in
-// docs/ui.md, issue #79 and action bar v2 (#162). In build mode only what
-// is about building shows.
+// The player's health at the bottom left of the screen, and the hint for the
+// debug text. See "HUD" in docs/ui.md (#542). In build mode only what is
+// about building shows.
 
 const (
-	hudMargin   = 4 * ui.Grid // between the HUD and the edge of the screen
-	healthWide  = 200         // the player's health bar
-	healthTall  = 20
-	healthPad   = ui.Grid // between the bar and its frame
-	heartSize   = 24
-	heartIn     = 322 // from the heart to the first slot of the fighting bar
-	heartToBar  = 32  // from the heart to the bar
-	healthDrop  = 22  // from the top of the slots to the top of the bar
-	wordsGap    = 12  // between the bar and the words
-	healthWords = ui.HealthText
-	healthLow   = 0.25                // below this share of health the bar turns red and pulses
-	pulseTime   = 1.0                 // seconds of one pulse
-	pulseDim    = 0.7                 // the opacity at the faint end of a pulse
-	playerMost  = progress.BaseHealth // the player's health when whole, at keeper level 1 with no gear
-	debugTop    = 12                  // the first line of the old debug text
+	hudMargin  = 4 * ui.Grid         // between the HUD and the edge of the screen
+	healthLow  = 0.25                // below this share of health the bar turns red and pulses
+	pulseTime  = 1.0                 // seconds of one pulse
+	pulseDim   = 0.7                 // the opacity at the faint end of a pulse
+	playerMost = progress.BaseHealth // the player's health when whole, at keeper level 1 with no gear
+	debugTop   = 12                  // the first line of the old debug text
 )
 
 // vitals is what the HUD shows of the player's own health. Outside
@@ -74,25 +64,64 @@ func (v *vitals) pass(dt float64) {
 	v.marks = keep
 }
 
-// healthPlan is where the player's health goes: the heart, the frame,
-// the bar in it, and the words beside it.
-type healthPlan struct {
-	heart, frame, bar ui.Rect
-	wordsX            float32
+// The sizes of the bottom left, in design units.
+const (
+	healthMost = 280 // the widest the health bar is
+	healthTall = 22
+	levelWide  = 52 // the "Lv 6" pill
+	levelTall  = 24
+	quietTall  = 24  // the weapon in hand, and the charm
+	xpWide     = 140 // the XP line in build mode, where no health shows
+	healthFoot = 70  // from the top of the health bar to the bottom of the screen
+)
+
+// vitalsPlan is where the parts at the bottom left are: the health bar, the
+// level's pill and the XP line, and over them, one above the other, the
+// weapon in hand, the charm, the states and the hearth embers. room is how
+// wide the last ones may be, and top where all of it begins.
+type vitalsPlan struct {
+	bar, level, xp ui.Rect
+	weapon, charm  ui.Rect // their widths come from their words
+	states, embers float32
+	room, top      float32
 }
 
-// planHealth places the player's health to the left of the fighting bar,
-// whose first slot is first. It moves out with the bar as slots are
-// added.
-func planHealth(first ui.Rect) healthPlan {
-	heart := ui.Rect{X: first.X - heartIn, Y: first.Y + healthDrop, W: heartSize, H: heartSize}
-	bar := ui.Rect{X: heart.X + heartToBar, Y: heart.Y, W: healthWide, H: healthTall}
-	return healthPlan{
-		heart:  heart,
-		frame:  bar.Inset(-healthPad),
-		bar:    bar,
-		wordsX: bar.X + bar.W + wordsGap,
+// planVitals places them on a screen of w by h design units.
+func planVitals(m mode, w, h float32, charm, states, embers bool) (p vitalsPlan) {
+	const x = float32(hudMargin)
+	y := h - healthFoot
+	if m == fighting {
+		p.room = ui.FightRow(6, w, h)[0].X - 2*x
+		p.bar = ui.Rect{X: x, Y: y, W: min(healthMost, p.room-levelWide-2*ui.Grid), H: healthTall}
+		p.level = ui.Rect{X: x + p.bar.W + 2*ui.Grid, Y: y - 1, W: levelWide, H: levelTall}
+		p.xp = ui.Rect{X: x, Y: y + healthTall + 5, W: p.bar.W, H: 2}
+	} else {
+		p.room = min(healthMost, ui.BarPanel(barCells, w, h).X-2*x)
+		p.level = ui.Rect{X: x, Y: y - 1, W: levelWide, H: levelTall}
+		p.xp = ui.Rect{X: x, Y: y + healthTall + 5, W: min(xpWide, p.room), H: 2}
 	}
+	y -= 12 + quietTall
+	p.weapon = ui.Rect{X: x, Y: y, H: quietTall}
+	if charm {
+		y -= 6 + quietTall
+		p.charm = ui.Rect{X: x, Y: y, H: quietTall}
+	}
+	if states {
+		y -= 20
+		p.states = y
+	}
+	if embers {
+		y -= 36
+		p.embers = y
+	}
+	p.top = y
+	return p
+}
+
+// vitalsAt gives the bottom left as the game is now.
+func (g *game) vitalsAt(w, h float32) vitalsPlan {
+	d := g.dungeon
+	return planVitals(g.mode, w, h, g.charmUse() != nil, len(g.shownVitals().states) > 0, d != nil && d.windsMost > 0)
 }
 
 // healthColour gives the fill of the player's health bar at a share of
@@ -108,28 +137,25 @@ func healthColour(share float32, now float64) color.RGBA {
 	return c
 }
 
-// drawPlayerHealth draws the player's health to the left of the fighting
-// bar, whose first slot is first: a heart, the bar in a flat frame, and
-// "n / most".
-func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
+// drawPlayerHealth draws the player's health: a slim bar with "100/100" in
+// it at its right, what a ward still takes at its left, and over it the
+// words for what a friend's skill gave.
+func (s *scene) drawPlayerHealth(v vitals, now float64, p vitalsPlan) {
 	k := s.hud
-	p := planHealth(first)
 	most := max(1, v.most)
 	share := float32(v.health) / float32(most)
-	drawHeart(k.Scale(), p.heart)
-	k.Box(p.frame, ui.Panel, ui.Border, ui.BorderWidth)
+	k.Box(p.bar.Inset(-1), ui.Well, ui.Border, ui.BorderWidth)
 	k.BarTrail(p.bar, share, float32(v.loss.reach(v.health))/float32(most), healthColour(share, now))
-	words := fmt.Sprintf("%d / %d", v.health, v.most)
-	wordsY := p.bar.Y + (p.bar.H-float32(healthWords))/2
-	k.Outline(p.wordsX, wordsY, words, healthWords, ui.Strong, ui.Text, 2)
+	words := fmt.Sprintf("%d/%d", v.health, v.most)
+	y := p.bar.Y + (p.bar.H-float32(ui.Body))/2 - 1
+	k.Outline(p.bar.X+p.bar.W-8-k.Measure(words, ui.Body, ui.Strong), y, words, ui.Body, ui.Strong, ui.Text, 2)
 	if v.ward > 0 {
 		// A ward (#371 S3): the harm it still takes, in the sky blue of
-		// heals and wards, after the health.
-		x := p.wordsX + k.Measure(words, healthWords, ui.Strong) + float32(ui.Grid)
-		k.Outline(x, wordsY, fmt.Sprintf("+%d", v.ward), healthWords, ui.Strong, reviveSky, 2)
+		// heals and wards.
+		k.Outline(p.bar.X+8, y, fmt.Sprintf("+%d", v.ward), ui.Body, ui.Strong, reviveSky, 2)
 	}
 	if len(v.states) > 0 {
-		k.Outline(p.bar.X, p.frame.Y+p.frame.H+4, strings.Join(v.states, "   "), healthWords, ui.Strong, ui.Gold, 2)
+		k.Outline(p.bar.X, p.states, strings.Join(v.states, "   "), ui.Body, ui.Strong, ui.Gold, 2)
 	}
 	// The harm of each hit taken rises from over the bar's middle, as a
 	// blow's harm does over a thing, in danger red and at the size of
@@ -143,12 +169,15 @@ func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
 			colour, words = ui.Good, fmt.Sprintf("+%d", m.harm) // healing (#168 item 2)
 		}
 		colour.A = uint8(255 * alpha)
-		k.Outlined(middle+m.side-k.Measure(words, size, ui.Strong)/2, markTop(p.frame.Y+ui.Grid, harmTaken, size, rise), words, size, ui.Strong, colour)
+		k.Outlined(middle+m.side-k.Measure(words, size, ui.Strong)/2, markTop(p.bar.Y, harmTaken, size, rise), words, size, ui.Strong, colour)
 	}
 }
 
 // harmTaken is the size of the harm of a hit the player took.
 const harmTaken = ui.Heading + 8
+
+// heartSize is the box heartShape is drawn in.
+const heartSize = 24
 
 // heartShape is the outline of the heart in a box 24 across, and the
 // heart inside it: the dark edge, then the red.
@@ -156,10 +185,6 @@ var heartShape = [2][][2]float32{
 	{{12, 22}, {1, 11}, {1, 6}, {5, 2}, {9, 2}, {12, 6}, {15, 2}, {19, 2}, {23, 6}, {23, 11}},
 	{{12, 19}, {3, 10}, {3, 7}, {6, 4}, {9, 4}, {12, 8}, {15, 4}, {18, 4}, {21, 7}, {21, 10}},
 }
-
-// drawHeart draws the heart before the health bar: danger red with a dark
-// edge. Both shapes are fans round a point inside them.
-func drawHeart(scale float32, box ui.Rect) { drawHeartIn(scale, box, ui.Ground, ui.Danger) }
 
 // drawHeartIn draws the heart in a box with an edge and a body of the
 // colours given.
