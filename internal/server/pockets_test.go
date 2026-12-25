@@ -740,6 +740,36 @@ func TestSunriseDoesNotRefillAFightStartedAfterDawn(t *testing.T) {
 	}
 }
 
+// The same for a pack that was fought before that sunrise and healed whole:
+// the new fight is after it. One with a creature beaten before is still due.
+func TestANewFightWithAHealedPackIsAfterTheSunrise(t *testing.T) {
+	t.Parallel()
+	for _, beaten := range []bool{false, true} {
+		s := bogServer(t, 1, encounter.Pocket)
+		pk := s.bog.pockets[0]
+		ann := join(t, s, "Ann")
+		s.at(ann.who).safeUntil = math.Inf(1)
+		approach(t, s, ann, pk)
+		stepTo(s, ann, offEdge(s, pk, 0))
+		pass(s, 0.1)
+		if beaten {
+			s.defeat(first(pk), s.now)
+		}
+		stepTo(s, ann, offEdge(s, pk, 40))
+		pass(s, s.encounters.HealAfter+1)
+		s.dawns++
+		s.Tick(0.05)
+		stepTo(s, ann, offEdge(s, pk, 0))
+		pass(s, 0.1)
+		clearOut(s, pk)
+		stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach+1))
+		s.Tick(0.05)
+		if filled := pk.fills == 1; filled != beaten {
+			t.Errorf("with one beaten before sunrise %v, filled at once %v", beaten, filled)
+		}
+	}
+}
+
 // A creature does not wake on one of another site's that came out first.
 func TestPocketWakeChecksSleepingPlacesAgain(t *testing.T) {
 	t.Parallel()

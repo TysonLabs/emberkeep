@@ -494,6 +494,9 @@ func (s *Server) pocketFight(pk *pocket) {
 		pk.lastIn = s.now
 		if !pk.fought {
 			pk.fought, pk.touched = true, true
+			if !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
+				pk.dawn = false // a whole pack's fight starts after that sunrise
+			}
 			s.pocketWhole(pk, tune.Party(there))
 		}
 	case pk.fought && s.now >= pk.lastIn+tune.HealAfter:
