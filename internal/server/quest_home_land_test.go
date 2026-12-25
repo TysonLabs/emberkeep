@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/homehex"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
@@ -201,6 +202,44 @@ func TestThePlacesOfAStepStayApartInTheHomeHex(t *testing.T) {
 				if r := min(a.p.Reach(), b.p.Reach()); !strings.HasPrefix(a.path, "props") && !isNear(*a.p.At, *b.p.At, r) && now <= r {
 					t.Errorf("%s: %s %v and %s %v are %.1f apart, within the reach of %.1f", step, a.path, *a.p.At, b.path, *b.p.At, now, r)
 				}
+			}
+		}
+	}
+}
+
+// Nothing of the Home Keep stands within a block of a quest's place at any
+// stage, however the ground of a land slopes there: a tree on lower ground has
+// its boughs at a keeper's height.
+func TestTheHomeKeepStandsClearOfTheQuestsPlaces(t *testing.T) {
+	t.Parallel()
+	const floor = 100
+	l := worldgen.FreshHome(3, 1)
+	x, _, z := l.KeepOrigin()
+	stands := map[[2]int]int{}
+	g := homehex.NewGround(l.Grid(), func(x, z int) float64 { return floor })
+	for stage := range worldgen.MaxKeepStage + 1 {
+		g.Stamp(stage, func(cx, cz, y0, y1 int, b world.BlockID) {
+			if b.Solid() && y1 > floor+1 && y0 <= floor+10 {
+				stands[[2]int{cx, cz}] = stage
+			}
+		})
+	}
+	if len(stands) < 1000 {
+		t.Fatalf("only %d columns have something on them", len(stands))
+	}
+	for _, pl := range planPlaces(quest.Built()) {
+		at, ok := l.KeepRoomPlace(pl.p.ID)
+		if pl.p.At != nil {
+			at, ok = l.KeepPlace(*pl.p.At)
+		}
+		if !ok || strings.Contains(pl.path, ".Look[") {
+			continue // TestEveryPlaceOfTheQuestsIsInTheHomeHex says so
+		}
+		dx, dz := int(math.Floor(at[0]))-x, int(math.Floor(at[2]))-z
+		for i := range 9 {
+			if stage, is := stands[[2]int{dx + i%3 - 1, dz + i/3 - 1}]; is {
+				t.Errorf("%s %s %s %v%s: something stands beside it at stage %d, at %d, %d", pl.quest, pl.step, pl.path, pl.p.At, pl.p.ID, stage, dx, dz)
+				break
 			}
 		}
 	}
