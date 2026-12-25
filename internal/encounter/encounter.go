@@ -101,6 +101,12 @@ type Tuning struct {
 	// OnReturn what a player who comes back does to the count.
 	Respawn  [2]float64 `json:"respawn_s"`
 	OnReturn string     `json:"on_return"`
+	// BossRespawn is Respawn for the zone's boss, in its arena or its
+	// court. Nil, or left out, is as Respawn.
+	BossRespawn *[2]float64 `json:"boss_respawn_s,omitempty"`
+	// AboveBand makes the XP of the zone less for a keeper well above its
+	// levels, or is nil.
+	AboveBand *AboveBand `json:"above_band,omitempty"`
 	// MostAwake is the most creatures awake at once in every site of the
 	// zone. The zones may ask for more than MaxAwake together: the server
 	// holds them all to it as they come out.
@@ -125,6 +131,14 @@ type Tuning struct {
 	Court        []Creature `json:"court,omitempty"`
 	// FirstPockets makes the first of the zone's pockets gentler, or nil.
 	FirstPockets *FirstPockets `json:"first_pockets,omitempty"`
+}
+
+// AboveBand is what share of a creature's XP a keeper above the zone's levels
+// has. It is each keeper's own: a friend within the levels has all of theirs.
+type AboveBand struct {
+	Free  int     `json:"free"`  // so many levels above the zone's highest cost nothing
+	Each  float64 `json:"each"`  // the share each level more takes off
+	Least float64 `json:"least"` // the share that is always left
 }
 
 // FirstPockets is what the first pockets of a zone have in place of the
@@ -152,6 +166,9 @@ type Creature struct {
 	Harm       float64 `json:"harm"`        // times the kind's own
 	XPShare    float64 `json:"xp_share"`    // of an ordinary enemy's XP
 	Loot       string  `json:"loot"`
+	// LootChance is how often it drops its loot at all. Nil, or left out,
+	// is always.
+	LootChance *float64 `json:"loot_chance,omitempty"`
 	// Notice is how near, in blocks, a keeper must come before it stops
 	// waiting in its place (#578). 0, or left out, is as far as the leash.
 	Notice float64 `json:"notice,omitempty"`
@@ -192,6 +209,25 @@ func (t *Tuning) OfPocket(n int) []Creature {
 		return f.Pocket
 	}
 	return t.Pocket
+}
+
+// RespawnOf gives the least and the most time a cleared site of a role is
+// empty.
+func (t *Tuning) RespawnOf(role string) [2]float64 {
+	if t.BossRespawn != nil && (role == Arena || role == Court) {
+		return *t.BossRespawn
+	}
+	return t.Respawn
+}
+
+// XPFor gives the share of the zone's XP a keeper of a level has, in a zone
+// whose highest level is top.
+func (t *Tuning) XPFor(level, top int) float64 {
+	a := t.AboveBand
+	if a == nil {
+		return 1
+	}
+	return max(a.Least, 1-a.Each*float64(max(0, level-top-a.Free)))
 }
 
 // Party gives how many times healthier creatures are for so many players.
@@ -269,6 +305,14 @@ func (t *Tuning) check(name string) (errs []error) {
 	within("sleep_after_s", t.SleepAfter, 0, 600)
 	within("heal_after_s", t.HealAfter, 0, 600)
 	span("respawn_s", t.Respawn, 1, 3600)
+	if t.BossRespawn != nil {
+		span("boss_respawn_s", *t.BossRespawn, 1, 3600)
+	}
+	if a := t.AboveBand; a != nil {
+		within("above_band: free", float64(a.Free), 0, float64(progress.MaxLevel))
+		within("above_band: each", a.Each, 0, 1)
+		within("above_band: least", a.Least, 0, 1)
+	}
 	if t.OnReturn != Pause && t.OnReturn != Reset {
 		bad("on_return %q: want %q or %q", t.OnReturn, Pause, Reset)
 	}
@@ -328,6 +372,12 @@ func (t *Tuning) check(name string) (errs []error) {
 			}
 			if c.Loot != LootNone && c.Loot != LootCommon && c.Loot != LootStrong {
 				bad("%s: loot %q: want %q, %q or %q", at, c.Loot, LootNone, LootCommon, LootStrong)
+			}
+			if c.LootChance != nil {
+				within(at+": loot_chance", *c.LootChance, 0.01, 1)
+				if c.Loot == LootNone {
+					bad("%s: loot_chance %g: it has no loot", at, *c.LootChance)
+				}
 			}
 			if c.Share != "" {
 				if !idForm.MatchString(c.Share) {

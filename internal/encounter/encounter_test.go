@@ -25,7 +25,7 @@ func built(t *testing.T, zone string) *Tuning {
 }
 
 // The bog's pockets are the epic's (#567): 5 to 10 Barf Blobs and 1 or 2
-// Bog Goblin Mages, back in 3 to 5 minutes, in a zone of zones.json.
+// Bog Goblin Mages, back in 60 to 90 seconds, in a zone of zones.json.
 func TestTheShippedPocketsAreTheEpics(t *testing.T) {
 	b := built(t, "bubbling_bog")
 	for i, want := range []struct {
@@ -40,8 +40,8 @@ func TestTheShippedPocketsAreTheEpics(t *testing.T) {
 		b.Conservatory != nil || b.Stream != nil || b.FirstPockets != nil {
 		t.Errorf("roam %v, arena %v", b.Roam, b.Arena)
 	}
-	if b.Respawn != [2]float64{180, 300} {
-		t.Errorf("respawn %v, want 3 to 5 minutes", b.Respawn)
+	if b.Respawn != [2]float64{60, 90} {
+		t.Errorf("respawn %v, want 60 to 90 seconds", b.Respawn)
 	}
 	if b.Party(0) != 1 || b.Party(1) != 1 || b.Party(9) != b.PartyHealth[3] {
 		t.Error("Party is not the file's for 1 to 4")
@@ -101,7 +101,7 @@ func TestTheShippedMeadowIsTheEpics(t *testing.T) {
 
 // The crags' are their epic's (#575): packs of 5 to 10 goblins, most of them
 // Scavengers, with exactly one Shaman; a roaming Crag Troll; the Crystal Troll
-// Boss; back in 3 to 5 minutes, each creature at its own level of 4 to 6.
+// Boss; back in 60 to 90 seconds, each creature at its own level of 4 to 6.
 func TestTheShippedCragsAreTheEpics(t *testing.T) {
 	c := built(t, "goblin_crags")
 	type row struct {
@@ -129,7 +129,7 @@ func TestTheShippedCragsAreTheEpics(t *testing.T) {
 	if least != 5 || most != 10 {
 		t.Errorf("a pack is %d to %d goblins", least, most)
 	}
-	if c.Respawn != [2]float64{180, 300} || c.Conservatory != nil || c.Stream != nil || c.FirstPockets != nil {
+	if c.Respawn != [2]float64{60, 90} || c.Conservatory != nil || c.Stream != nil || c.FirstPockets != nil {
 		t.Errorf("respawn %v, conservatory %v, stream %v, first pockets %v", c.Respawn, c.Conservatory, c.Stream, c.FirstPockets)
 	}
 }
@@ -137,7 +137,7 @@ func TestTheShippedCragsAreTheEpics(t *testing.T) {
 // The Amberwood's are its epic's (#576): 5 to 8 myconids of level 7, up to two
 // more by night, with 1 or 2 of scarecrows of level 8 and wisps of level 7 or 8
 // together, and so 6 to 10 in all, by night too; a roaming treant of level 8 or 9; the owlbear
-// of level 9; back in 3 to 5 minutes.
+// of level 9; back in 60 to 90 seconds.
 func TestTheShippedAmberwoodIsTheEpics(t *testing.T) {
 	a := built(t, "whispering_amberwood")
 	for role, want := range map[string]string{
@@ -154,20 +154,22 @@ func TestTheShippedAmberwoodIsTheEpics(t *testing.T) {
 			t.Errorf("%s: %q, want %q", role, got, want)
 		}
 	}
-	if a.Respawn != [2]float64{180, 300} || a.OnReturn != "pause" || a.Conservatory != nil || a.Stream != nil || a.FirstPockets != nil {
+	if a.Respawn != [2]float64{60, 90} || a.OnReturn != "pause" || a.Conservatory != nil || a.Stream != nil || a.FirstPockets != nil {
 		t.Errorf("respawn %v, on return %q, conservatory %v, stream %v, first pockets %v", a.Respawn, a.OnReturn, a.Conservatory, a.Stream, a.FirstPockets)
 	}
 }
 
 // The mountain's are its epic's (#578): a guard of 2 to 4 warriors, 1 or 2 mages
 // and a phantom on the bridge; 4 to 7 hatchlings at a vent; one gargoyle under
-// the wall, the only creature with a notice; the knight in the courtyard; back
-// in 3 to 5 minutes, and never more than 40 out.
+// the wall, the only creature with a notice; the knight in the courtyard; 3 or
+// 4 warriors with 1 or 2 mages in a pack of the chasm; back in 60 to 90
+// seconds, and never more than 50 out.
 func TestTheShippedMountainIsTheEpics(t *testing.T) {
 	m := built(t, "dragons_mountain_keep")
 	for role, want := range map[string]string{
-		Bridge: "skeleton_warrior 2-4 +1 at 9-9 for 0.4 skeleton_mage 1-2 +0 at 9-9 for 0.5 keep_phantom 1-1 +0 at 9-9 for 0.5",
-		Vent:   "cinder_hatchling 4-7 +1 at 9-9 for 0.2", Wall: "obsidian_gargoyle 1-1 +0 at 10-10 for 1", Court: "ashen_dread_knight 1-1 +0 at 10-10 for 2",
+		Bridge: "skeleton_warrior 2-4 +1 at 9-9 for 0.06 skeleton_mage 1-2 +0 at 9-9 for 0.12 keep_phantom 1-1 +0 at 9-9 for 0.12",
+		Pocket: "skeleton_warrior 3-4 +1 at 9-9 for 0.06 skeleton_mage 1-2 +0 at 9-9 for 0.12",
+		Vent:   "cinder_hatchling 4-7 +1 at 9-9 for 0.05", Wall: "obsidian_gargoyle 1-1 +0 at 10-10 for 0.3", Court: "ashen_dread_knight 1-1 +0 at 10-10 for 1.5",
 	} {
 		got := ""
 		for _, c := range m.Of(role) {
@@ -177,8 +179,8 @@ func TestTheShippedMountainIsTheEpics(t *testing.T) {
 			t.Errorf("%s: %q, want %q", role, got, want)
 		}
 	}
-	if m.Respawn != [2]float64{180, 300} || m.OnReturn != "pause" || m.MostAwake != 40 || m.Pocket != nil || m.Roam != nil || m.Arena != nil {
-		t.Errorf("respawn %v, on return %q, most awake %d, pocket %v, roam %v, arena %v", m.Respawn, m.OnReturn, m.MostAwake, m.Pocket, m.Roam, m.Arena)
+	if m.Respawn != [2]float64{60, 90} || m.OnReturn != "pause" || m.MostAwake != 50 || m.Roam != nil || m.Arena != nil {
+		t.Errorf("respawn %v, on return %q, most awake %d, roam %v, arena %v", m.Respawn, m.OnReturn, m.MostAwake, m.Roam, m.Arena)
 	}
 	for _, z := range Built() {
 		for _, l := range z.lists() {
@@ -214,7 +216,14 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`"wake_reach": 40`, `"wake_reach": 400`, "wake_reach 400"},
 		{`"sleep_after_s": 10`, `"sleep_after_s": -1`, "sleep_after_s"},
 		{`"heal_after_s": 10`, `"heal_after_s": -1`, "heal_after_s"},
-		{`[180, 300]`, `[300, 180]`, "respawn_s"},
+		{`"respawn_s": [60, 90]`, `"respawn_s": [90, 60]`, "respawn_s [90, 60]"},
+		{`"boss_respawn_s": [180, 300]`, `"boss_respawn_s": [300, 180]`, "boss_respawn_s [300, 180]"},
+		{`"free": 1`, `"free": -1`, "above_band: free"},
+		{`"each": 0.25`, `"each": 1.5`, "above_band: each"},
+		{`"least": 0.25`, `"least": -0.5`, "above_band: least"},
+		{`"loot_chance": 0.9`, `"loot_chance": 1.5`, "loot_chance"},
+		{`"loot_chance": 0.9`, `"loot_chance": 0`, "loot_chance"},
+		{`"loot": "common", "loot_chance"`, `"loot": "none", "loot_chance"`, "it has no loot"},
 		{`"pause"`, `"wait"`, "on_return"},
 		{`"most_awake": 60`, `"most_awake": 121`, "most_awake"},
 		{`"most_awake": 60`, `"most_awake": 11`, "could never come out"},
@@ -231,7 +240,7 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`"notice": 7`, `"notice": 0.5`, "notice 0.5"},
 		{`"notice": 7`, `"notice": 65`, "notice 65"},
 		{`"harm": 1`, `"harm": 0`, "harm"},
-		{`"xp_share": 0.2`, `"xp_share": -1`, "xp_share"},
+		{`"xp_share": 0.05`, `"xp_share": -1`, "xp_share"},
 		{`"loot": "strong"`, `"loot": "key"`, "loot"},
 	} {
 		b := strings.Replace(string(good), c[0], c[1], 1)

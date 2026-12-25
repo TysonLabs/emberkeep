@@ -97,7 +97,7 @@ With no hexagons there are no sites, so no goblin is in the game
 | `roam` | 1 Crag Troll, who walks from place to place in his round | 5 or 6 |
 | `arena` | 1 Crystal Troll Boss, in the quarry | 6 |
 
-- **Coming back.** A cleared site is full again after 3 to 5 minutes, counted only while
+- **Coming back.** A cleared site is full again after 60 to 90 seconds, and the boss after 3 to 5 minutes, counted only while
   every keeper is more than 28 blocks from its edge. A keeper in the next site does not
   hold it up. Sunrise fills every site that was fought in, once nobody is that near.
 - **A party.** Two keepers at a site as the fight starts make its creatures 1.5 times as

@@ -186,49 +186,78 @@ time a new reader takes for the words, and 12 minutes for a dungeon.
 - Memories: 24 after quest 17, and 37 after quest 25.
 - From quest 11 on no quest asks for a dungeon again. The last 14 are 70 minutes of story, by the guess.
 
-## The bog's pockets (#567)
+## The zones' pace (#549)
 
-They are in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). Pockets come back in 3 to 5 minutes, so each gives little: a Barf Blob 2 XP, a Bog Goblin Mage 5, a
-Mossback Swamp Bear 10 and the Three-Headed Barf Hound 20 (`xp_share` in `data/world/encounters.json`). A pocket is 15
-to 30 XP; a dungeon run is about 350. By that count a keeper who beats a pocket every two minutes, and never waits,
-gets about 700 XP an hour, less than half of what dungeons give. Blobs drop nothing. No robot has fought there, so
-all of this is counted, not measured.
+Tyson wants the zones fast and full of fights, and nobody at the end of the game in an evening. So a cleared pack or
+elite is back in 60 to 90 seconds with nobody near, and gives little. The target: the zones alone take a casual keeper
+alone about 7 hours from level 1 to 10, and a fast party of four no less than 3.5. `TestTheZonesKeepTheirPace`
+(`internal/server/zonepace_test.go`) counts it from the data files, so an edit that breaks it fails there. Before → now:
 
-## The meadow's pockets (#570)
+| Zone | Who | Fighting | Nothing to fight | XP an hour | Hours, level 1 to 10 | Gear an hour (of it from bosses) | Materials an hour | Essence an hour |
+|---|---|---|---|---|---|---|---|---|
+| Mossy Meadowlands | one, casual | 49% → 66% | 17% → 0% | 1590 → 644 | 2.6 → 6.3 | 6.0 (1.9) → 5.7 (1.7) | 64 → 61 | 269 → 255 |
+| Mossy Meadowlands | one, fast | 26% → 50% | 36% → 0% | 1703 → 930 | 2.4 → 4.4 | 6.4 (2.0) → 8.1 (1.8) | 69 → 93 | 289 → 376 |
+| Mossy Meadowlands | four, casual | 32% → 56% | 29% → 0% | 1687 → 835 | 2.4 → 4.9 | 6.3 (1.9) → 7.4 (1.7) | 68 → 85 | 284 → 341 |
+| Mossy Meadowlands | four, fast | 17% → 34% | 43% → 2% | 1740 → 1019 | 2.3 → 4.0 | 6.4 (2.0) → 9.0 (1.9) | 68 → 105 | 289 → 418 |
+| Goblin Crags | one, casual | 81% → 82% | 0% → 0% | 2022 → 490 | 2.0 → 8.3 | 13.0 (1.5) → 11.3 (0.1) | 167 → 155 | 611 → 561 |
+| Goblin Crags | one, fast | 60% → 69% | 0% → 0% | 3025 → 834 | 1.3 → 4.9 | 19.9 (3.2) → 18.8 (0.5) | 252 → 257 | 915 → 928 |
+| Goblin Crags | four, casual | 70% → 73% | 0% → 0% | 2818 → 724 | 1.4 → 5.6 | 18.6 (3.0) → 16.4 (0.8) | 236 → 220 | 857 → 798 |
+| Goblin Crags | four, fast | 41% → 57% | 8% → 0% | 3284 → 1146 | 1.2 → 3.6 | 21.8 (3.6) → 25.7 (2.0) | 275 → 340 | 998 → 1236 |
+| The Bubbling Bog | one, casual | 79% → 84% | 1% → 0% | 1899 → 526 | 2.1 → 7.7 | 10.7 (3.6) → 9.1 (1.3) | 68 → 60 | 445 → 423 |
+| The Bubbling Bog | one, fast | 45% → 67% | 24% → 0% | 2182 → 875 | 1.9 → 4.7 | 12.2 (3.8) → 15.3 (3.1) | 76 → 97 | 517 → 686 |
+| The Bubbling Bog | four, casual | 55% → 75% | 18% → 0% | 2146 → 759 | 1.9 → 5.4 | 12.1 (3.7) → 12.9 (2.2) | 75 → 84 | 513 → 590 |
+| The Bubbling Bog | four, fast | 29% → 54% | 38% → 0% | 2253 → 1116 | 1.8 → 3.6 | 12.8 (4.0) → 19.3 (3.5) | 78 → 123 | 540 → 880 |
+| Whispering Amberwood | one, casual | 84% → 84% | 0% → 0% | 1717 → 495 | 2.4 → 8.2 | 12.0 (3.1) → 11.1 (2.8) | 41 → 38 | 514 → 473 |
+| Whispering Amberwood | one, fast | 68% → 72% | 0% → 0% | 2791 → 818 | 1.5 → 5.0 | 19.6 (5.2) → 17.6 (3.3) | 67 → 58 | 828 → 783 |
+| Whispering Amberwood | four, casual | 74% → 77% | 0% → 0% | 2440 → 717 | 1.7 → 5.7 | 17.3 (4.5) → 15.9 (3.9) | 59 → 54 | 736 → 682 |
+| Whispering Amberwood | four, fast | 49% → 62% | 5% → 0% | 3172 → 1093 | 1.3 → 3.7 | 22.3 (6.1) → 23.0 (3.3) | 77 → 73 | 936 → 1053 |
+| Dragon's Mountain Keep | one, casual | 35% → 84% | 54% → 0% | 922 → 575 | 4.4 → 7.1 | 10.2 (5.9) → 10.3 (5.0) | 42 → 41 | 338 → 369 |
+| Dragon's Mountain Keep | one, fast | 18% → 68% | 70% → 0% | 958 → 890 | 4.2 → 4.6 | 10.8 (6.2) → 13.6 (5.7) | 45 → 52 | 364 → 513 |
+| Dragon's Mountain Keep | four, casual | 23% → 75% | 66% → 0% | 955 → 798 | 4.3 → 5.1 | 10.8 (6.2) → 12.9 (6.0) | 45 → 51 | 359 → 471 |
+| Dragon's Mountain Keep | four, fast | 12% → 53% | 77% → 2% | 973 → 1079 | 4.2 → 3.8 | 11.0 (6.4) → 16.1 (6.5) | 46 → 61 | 365 → 620 |
 
-Not in the game yet, and every number is a proposal for Design. The zone is for levels 1 to 3, so each creature gives
-as little as the bog's: a Sproutling 2 XP, an Acorn Slinger 4, a Meadow Snake 3, a Glasswing Moth or a Vine Lash 4, the
-Brambleback 8 and the Mossy Ruin Golem 20. A pocket is 14 to 24 XP. Level 2 takes 250, so about 13 pockets, or one
-dungeon run of about 350. The two pockets nearest the ways in are gentler: 5 or 6 Sproutlings and 1 Acorn Slinger, all of
-level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's creatures do 0.8 of theirs. Sproutlings,
-snakes and vines drop nothing. No kind comes only by night, and there are no more of any by night. All of it is counted,
-not measured.
+| All zones, each level in its own | Before | Now |
+|---|---|---|
+| One, casual | 2.5 h | 7.6 h |
+| One, fast | 1.9 h | 4.7 h |
+| Four, casual | 2.0 h | 5.4 h |
+| Four, fast | 1.8 h | 3.7 h |
 
-## The crags' pockets (#575)
+**Counted, not measured.** Nobody has played it. In the count keepers walk from the site they are at to the nearest that
+is ready and beat its creatures one after another, in 12 worlds for half an hour each, by day. A fast keeper does the harm of the
+robots' fights (12 a second in the meadow to 23 on the mountain), a casual one half. It leaves out sprinting, blows that hit several creatures,
+resting, and the harm lost against a higher level. A fast party that sprints everywhere is level 10 in 3.3 hours, and one
+that does twice the harm in 3.0: up to 1550 XP an hour in the crags. If a playtest shows that, lower `xp_share`. "From
+bosses" is low for the slow, for they take the nearest site first and seldom reach the boss.
 
-Not in the game yet, and every number is a first value for Design. The zone is for levels 4 to 6: a Goblin Scavenger
-gives 2 XP, a Goblin Sapper 4, a Goblin Shaman 5, a Crag Troll 10 and the Crystal Troll Boss 20. A pack of 5 to 10
-goblins is 15 to 27 XP. Level 5 takes 400 from level 4, so about 19 packs, or a little more than one dungeon run of about
-350. A keeper who beats a pack every two minutes gets about 630 XP an hour, near the bog's 700. Scavengers drop nothing.
-A keeper of level 4 does 15% less harm to a Sapper or a Shaman of level 5, and 30% less to the boss of level 6. All of it
-is counted, not measured: no robot has fought a whole pack, so how hard ten goblins are for one keeper is for a playtest.
+- **What gives how much.** `xp_share` times 10: a common creature 0.4 to 0.6 XP, a leader 0.8 to 1.2, an elite 2.5 to 3,
+  a boss 15. An ordinary pocket gives 3 to 7 XP and a vent 2 to 4, all of it as its last creature falls. A keeper who leaves
+  sooner has the XP of those beaten while they were there.
+- **Above the zone.** In the meadow, the crags and the bog a keeper two levels above the zone's highest has 75% of its XP, three 50%, and
+  four or more 25% (`above_band`). A friend with them has all of theirs.
+- **Bosses** still take 3 to 5 minutes (`boss_respawn_s`), and give 15 XP each, down from 20.
+- **Loot.** The small creatures still drop nothing. Leaders and elites drop at 65% of their falls in the meadow, 90% in
+  the crags, the bog and the wood, and 45% on the mountain (`loot_chance`); bosses always. That holds a casual keeper alone within 20% of
+  what an hour gave before.
+- **To tune it,** change `xp_share` for XP, `loot_chance` for loot and `respawn_s` for how full the zones are, in
+  `data/world/encounters.json`.
 
-## The wood's pockets (#576)
+## The zones' packs (#567, #570, #575, #576, #578)
 
-Not in the game yet, and every number is a first value for Design. The zone is for levels 7 to 9, and gives what the bog
-does: a Lantern-Cap Myconid 2 XP, a Hollow-Gourd Scarecrow and a Shrine-Bound Will-o'-Wisp 5 each, an Amber Treant 10 and
-the Elder Owlbear 20. A pocket is 5 to 8 myconids and 1 or 2 leaders, each a scarecrow or a wisp: 15 to 26 XP. By night it has two more myconids,
-never past 8, so the most it gives is the same. Myconids drop nothing, and the owlbear drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard
-ten creatures are for one keeper is for a playtest.
+Every number is a first value for Design, and no robot has fought a whole pack: how hard one is for one keeper is for a
+playtest.
 
-## The mountain's packs (#578)
-
-Not in the game yet, and every number is a first value for Design. The zone is for levels 9 and 10. A Skeleton Warrior
-gives 4 XP, a Skeleton Mage and a Keep Phantom 5, a Cinder-Scale Hatchling 2, the Obsidian Gargoyle 10 and the Ashen
-Dread-Knight 20. The guard on the bridge is 18 to 31 XP, and a vent 8 to 14. By night a guard has one more warrior and a
-vent one more hatchling, never past the most, so the most they give is the same. Warriors and hatchlings drop nothing,
-and the knight drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard a
-guard of seven is for one keeper is for a playtest.
+- **The bog** (levels 5 to 7) is in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). The other four
+  are not in the game yet.
+- **The meadow** (1 to 3). The two pockets nearest the ways in are gentler: 5 or 6 Sproutlings and 1 Acorn Slinger, all of
+  level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's creatures do 0.8 of theirs. There are no
+  more of any kind by night.
+- **The crags** (4 to 6). A keeper of level 4 does 15% less harm to a Sapper or a Shaman of level 5, and 30% less to the
+  boss of level 6.
+- **The wood** (7 to 9). A pocket is 5 to 8 myconids and 1 or 2 leaders, each a scarecrow or a wisp. By night it has two
+  more myconids, never past 8.
+- **The mountain** (9 and 10). Nine sites: the guard on the bridge, two packs in the chasm, four vents, the gargoyle and
+  the knight. By night a guard or a pack has one more warrior and a vent one more hatchling, never past the most.
 
 ## The new loot (#604)
 

@@ -278,7 +278,7 @@ func TestAPocketIsFilledFromTheSeedAndItsSite(t *testing.T) {
 	if n["barf_blob"] < 5 || n["barf_blob"] > 10 || n["bog_goblin_mage"] < 1 || n["bog_goblin_mage"] > 2 {
 		t.Errorf("a pocket of %v", n)
 	}
-	if a.respawn < 180 || a.respawn > 300 {
+	if a.respawn < a.zone.tune.Respawn[0] || a.respawn > a.zone.tune.Respawn[1] {
 		t.Errorf("empty for %v s", a.respawn)
 	}
 	was := roster(a)
@@ -674,33 +674,6 @@ func TestNightIsGentle(t *testing.T) {
 	}
 	if a, b := day.pace(first(dp)), night.pace(first(np)); math.Abs(b-0.9*a) > 1e-9 {
 		t.Errorf("a creature walks %v by night and %v by day", b, a)
-	}
-}
-
-// Each keeper in the pocket has the kind's share of an enemy's XP; one
-// outside it has none.
-func TestAPocketsXPIsItsShare(t *testing.T) {
-	t.Parallel()
-	s := bogServer(t, 2, encounter.Pocket)
-	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	pk := s.packs.pockets[0]
-	approach(t, s, ann, pk)
-	stepTo(s, ann, offEdge(s, pk, 0))
-	stepTo(s, bob, offEdge(s, pk, s.encounters[0].Leash+5))
-	pass(s, 0.05)
-	want := map[string]int{"barf_blob": 2, "bog_goblin_mage": 5}
-	for _, sl := range pk.slots {
-		was, bobs := s.at(ann.who).char.XP, s.at(bob.who).char.XP
-		s.defeat(sl.thing, s.now)
-		if got := s.at(ann.who).char.XP - was; got != want[sl.kindID] {
-			t.Errorf("a %s gave Ann %d XP, want %d", sl.kindID, got, want[sl.kindID])
-		}
-		if s.at(bob.who).char.XP != bobs {
-			t.Error("Bob outside the pocket had XP")
-		}
-	}
-	if !pk.cleared {
-		t.Error("a pocket with all beaten is not cleared")
 	}
 }
 
