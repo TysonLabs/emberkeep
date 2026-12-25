@@ -18,7 +18,7 @@ never gets one: start a new world to see it. See
     go run ./cmd/emberkeep -bog cmd/emberkeep/testdata/bog -screenshot bog.png -x 1097 -z 1410 -face 1128,1390 -pitch -5 -hour 23
 
 In a new world of your own (seed 1) the game's own bog is there without a flag, for
-example from `-x 1293 -z 1300 -face 1293,1278`, the arena. To look at one elsewhere,
+example from `-x 1338.6 -z 1268.6 -y 192 -face 1293,1278`, the arena with its Barf Hound. To look at one elsewhere,
 `-bog DIR` makes the land with the bog on the hexagons `bubbling_bog` has in
 `world/zones.json` in that folder. `cmd/emberkeep/testdata/bog` has two made-up ones,
 `[1, 3]` and `[2, 2]`. It works only with `-screenshot` or `-bench`, and not with
