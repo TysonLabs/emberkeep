@@ -2539,9 +2539,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		parts.run("crowd", func() { sc.others = g.crowd(float64(rl.GetFrameTime())) })
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
-		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...)                           // quest_march.go
-		sc.beasts = append(sc.beasts, g.wearers(float64(rl.GetFrameTime()))...)                          // quest_newts.go
-		sc.beasts = append(sc.beasts, sc.ducks.update(g, loading.done(), float64(rl.GetFrameTime()))...) // ducks.go
+		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...)  // quest_march.go
+		sc.beasts = append(sc.beasts, g.wearers(float64(rl.GetFrameTime()))...) // quest_newts.go
+		sc.beasts = append(sc.beasts, sc.ducks.update(g, loading.done())...)    // ducks.go
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))

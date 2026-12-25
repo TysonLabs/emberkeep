@@ -32,10 +32,11 @@ const (
 
 // Ducks is a family at a moment.
 type Ducks struct {
-	// At is where they are across the ground, and Water the place in the
-	// water beside it, for ducks whose bank is built on.
-	At, Water [2]float64
-	Yaw       float64
+	// At is where they are across the ground, and Along how far round their
+	// way that is, in blocks (see Place).
+	At    [2]float64
+	Along float64
+	Yaw   float64
 	// Walk is how much of their walk they show, from 0 at rest to 1.
 	Walk float64
 }
@@ -193,14 +194,18 @@ func (f *DuckFamily) At(now float64) Ducks {
 		walk = math.Min(walk, t/duckBlend)
 	}
 	s := gone + t*duckPace
-	at, water := f.place(s)
-	a, _ := f.place(s - duckTurn)
-	b, _ := f.place(s + duckTurn)
-	return Ducks{At: at, Water: water, Yaw: math.Atan2(b[1]-a[1], b[0]-a[0]), Walk: walk}
+	at, _ := f.Place(s)
+	a, _ := f.Place(s - duckTurn)
+	b, _ := f.Place(s + duckTurn)
+	return Ducks{At: at, Along: s, Yaw: math.Atan2(b[1]-a[1], b[0]-a[0]), Walk: walk}
 }
 
-// place gives the place so far round the way.
-func (f *DuckFamily) place(s float64) (at, water [2]float64) {
+// Long gives how long their way is once round, in blocks.
+func (f *DuckFamily) Long() float64 { return f.long }
+
+// Place gives the place so far round their way, and the place in the water
+// beside it, for ducks whose bank is built on.
+func (f *DuckFamily) Place(s float64) (at, water [2]float64) {
 	s = math.Mod(s, f.long)
 	if s < 0 {
 		s += f.long

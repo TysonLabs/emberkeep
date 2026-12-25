@@ -276,3 +276,31 @@ func TestTheMeadowSnakeStrikesFromACorner(t *testing.T) {
 		t.Errorf("it struck %d times in 40 s from a corner", n)
 	}
 }
+
+func TestTheMeadowSnakeCanReturnFromFlight(t *testing.T) {
+	t.Parallel()
+	for _, obstacle := range []string{"drop", "pillar"} {
+		t.Run(obstacle, func(t *testing.T) {
+			t.Parallel()
+			s, ann, _, foe := meadowSnake(t, 0, 0)
+			x, y, z := int(math.Floor(foe.pos[0])), int(foe.pos[1]), int(math.Floor(foe.pos[2]))
+			if obstacle == "pillar" {
+				for up := 0; up < 4; up++ {
+					s.world.Set(x+2, y+up, z, world.Stone)
+				}
+			} else {
+				for dx := 2; dx <= 6; dx++ {
+					for dz := -6; dz <= 6; dz++ {
+						s.world.Set(x+dx, y-1, z+dz, world.Air)
+						s.world.Set(x+dx, y-2, z+dz, world.Air)
+						s.world.Set(x+dx, y-3, z+dz, world.Stone)
+					}
+				}
+			}
+			at, _ := strikes(s, ann.who, foe, 25)
+			if len(at) < 4 {
+				t.Fatalf("strikes %v, stuck at %v relative to start", at, [3]float64{foe.pos[0] - float64(x), foe.pos[1] - float64(y), foe.pos[2] - float64(z)})
+			}
+		})
+	}
+}

@@ -1374,8 +1374,10 @@ butterflies and fireflies in the air, and fish in the ponds.
   side and back down the other, swimming, with a waddle and a rest on the
   bank. `On` gives the place from the land's time of day, so every player
   sees them in the same place. The ducklings are part of the one model and
-  follow in a line. Where the bank is built on they keep to the water, and they
-  swim under a bridge. A stream under 8 blocks long has none. `duckStreams` in `ducks.go` gives the
+  follow in a line. Where the bank is built on they turn off to the water in
+  good time, and they swim under a bridge. `duckStand` works that out from
+  the land alone and keeps nothing between frames, so it is the same for
+  every player too. A stream under 8 blocks long has none. `duckStreams` in `ducks.go` gives the
   streams: none yet, until the meadow's plan does. `-wildlife ducks` with
   `-screenshot` puts one family on the water in front of the camera, and `-life-at`
   picks the seconds of its round.

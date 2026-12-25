@@ -2,8 +2,10 @@ package main
 
 import (
 	"math"
+	"reflect"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -36,12 +38,12 @@ func TestTheDucksSwimAndStand(t *testing.T) {
 	for x := 4.0; x <= 60; x += 2 {
 		s.Points = append(s.Points, [2]float64{x, 32.5})
 	}
-	f := &duckFamily{way: wildlife.NewDucks(s)}
+	f := wildlife.NewDucks(s)
 	const dt = 1.0 / 60
 	wet, dry := 0, 0
 	var was [3]float64
 	for i := range 60 * 180 {
-		pos, ok := f.stand(land, f.way.At(float64(i)*dt), dt)
+		pos, ok := duckStand(land, f, f.At(float64(i)*dt).Along)
 		if !ok {
 			t.Fatalf("after %d frames they are nowhere", i)
 		}
@@ -61,36 +63,94 @@ func TestTheDucksSwimAndStand(t *testing.T) {
 	}
 }
 
+// Where a wall crosses their bank they swim round it, without a jump.
+func TestTheDucksGoRoundAWallWithoutAJump(t *testing.T) {
+	w := brook()
+	for x := 12; x < 52; x += 8 {
+		for z := 35; z < 40; z++ {
+			for y := 20; y < 24; y++ {
+				w.Set(x, y, z, world.Brick)
+				w.Set(x, y, 64-z, world.Brick)
+			}
+		}
+	}
+	land := wildlife.Terrain{W: w}
+	f := wildlife.NewDucks(wildlife.DuckStream{Points: [][2]float64{{4, 32.5}, {60, 32.5}}, Width: 5})
+	var was [3]float64
+	aside := false
+	for i := range 60 * 180 {
+		at := f.At(float64(i) / 60)
+		pos, ok := duckStand(land, f, at.Along)
+		if !ok {
+			t.Fatalf("after %d frames they are nowhere", i)
+		}
+		aside = aside || math.Abs(pos[2]-at.At[1]) > 2
+		if pos[1] > 20 {
+			t.Fatalf("frame %d: they are up on the wall at %v", i, pos)
+		}
+		if i > 0 && math.Hypot(math.Hypot(pos[0]-was[0], pos[1]-was[1]), pos[2]-was[2]) > 0.1 {
+			t.Fatalf("frame %d: they jumped from %v to %v", i, was, pos)
+		}
+		was = pos
+	}
+	if !aside {
+		t.Error("they never met the wall")
+	}
+}
+
+// Two games at one time of the land's day show the ducks in the same step,
+// whatever their own clocks say.
+func TestTheDucksStepByTheLandsTime(t *testing.T) {
+	oldModels, oldStreams := creatureModels, duckStreams
+	t.Cleanup(func() { creatureModels, duckStreams = oldModels, oldStreams })
+	creatureModels = []figure.Model{{Kind: creature.Named("duck_family")}}
+	duckStreams = func(*game) []wildlife.DuckStream {
+		return []wildlife.DuckStream{{Points: [][2]float64{{4, 32.5}, {60, 32.5}}, Width: 5}}
+	}
+	draw := func(now float64) []*figure.Figure {
+		g := &game{valley: brook()}
+		g.wall = func() float64 { return now }
+		g.day.Set(0.1, 1440, now)
+		return new(ducks).update(g, true)
+	}
+	if a, b := draw(1), draw(15.37); len(a) != 1 || !reflect.DeepEqual(a, b) {
+		t.Fatal("two games at the same time of day drew different ducks")
+	}
+}
+
 // Where a player built on the bank they keep to the water, and where the
 // stream is built over too they are not drawn in the blocks.
 func TestTheDucksKeepOutOfWhatIsBuilt(t *testing.T) {
 	w := brook()
-	d := wildlife.Ducks{At: [2]float64{30.5, 36.5}, Water: [2]float64{30.5, 33.5}}
 	land := wildlife.Terrain{W: w}
-	f := &duckFamily{}
-	if pos, ok := f.stand(land, d, 0); !ok || pos[2] != 36.5 {
+	f := wildlife.NewDucks(wildlife.DuckStream{Points: [][2]float64{{4, 32.5}, {60, 32.5}}, Width: 5})
+	along := 0.0 // the first place well up a bank
+	for ; ; along += 0.1 {
+		if at, _ := f.Place(along); math.Abs(at[1]-32.5) > 3.6 {
+			break
+		}
+	}
+	at, water := f.Place(along)
+	near := func(pos [3]float64, p [2]float64) bool { return math.Hypot(pos[0]-p[0], pos[2]-p[1]) < 0.05 }
+	set := func(p [2]float64, top int, b world.BlockID) {
+		for y := 20; y < top; y++ {
+			w.Set(int(math.Floor(p[0])), y, int(math.Floor(p[1])), b)
+		}
+	}
+	if pos, ok := duckStand(land, f, along); !ok || !near(pos, at) || pos[1] != 20 {
 		t.Fatalf("on a free bank they are at %v, %v", pos, ok)
 	}
-	for y := 20; y < 24; y++ {
-		w.Set(30, y, 36, world.Brick)
-	}
-	for range 120 {
-		f.stand(land, d, 1.0/60)
-	}
-	if pos, ok := f.stand(land, d, 1.0/60); !ok || pos[2] != 33.5 {
+	set(at, 24, world.Brick)
+	if pos, ok := duckStand(land, f, along); !ok || !near(pos, water) || pos[1] != 20-ducksSunk {
 		t.Errorf("by a wall they are at %v, %v", pos, ok)
 	}
-	for y := 20; y < 24; y++ {
-		w.Set(30, y, 33, world.Brick)
-	}
-	if pos, ok := f.stand(land, d, 1.0/60); ok {
+	set(water, 24, world.Brick)
+	if pos, ok := duckStand(land, f, along); ok {
 		t.Errorf("in a built-up stream they are at %v", pos)
 	}
 	// Under a bridge they swim on, and do not climb it.
-	for y := 20; y < 23; y++ {
-		w.Set(30, y, 33, world.Air)
-	}
-	if pos, ok := f.stand(land, d, 1.0/60); !ok || pos[1] != 20-ducksSunk {
+	set(water, 23, world.Air)
+	if pos, ok := duckStand(land, f, along); !ok || pos[1] != 20-ducksSunk {
 		t.Errorf("under a bridge they are at %v, %v", pos, ok)
 	}
 }
@@ -132,5 +192,13 @@ func TestTheDucksPoseBlends(t *testing.T) {
 	}
 	if a, _ := at(0); func() bool { b, _ := at(1); return a == b }() {
 		t.Error("they rest as they walk")
+	}
+}
+
+func BenchmarkTheDucksStand(b *testing.B) {
+	land := wildlife.Terrain{W: brook()}
+	f := wildlife.NewDucks(wildlife.DuckStream{Points: [][2]float64{{4, 32.5}, {60, 32.5}}, Width: 5})
+	for i := range b.N {
+		duckStand(land, f, float64(i%100))
 	}
 }

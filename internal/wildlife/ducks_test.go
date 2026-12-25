@@ -45,7 +45,8 @@ func TestTheDucksFollowTheirStream(t *testing.T) {
 		if off > s.Width/2+duckBank+0.05 {
 			t.Fatalf("at %v they are %v from the middle of the stream", now, off)
 		}
-		if o := toLine(s, d.Water); o > duckLane+0.05 {
+		_, water := f.Place(d.Along)
+		if o := toLine(s, water); o > duckLane+0.05 {
 			t.Fatalf("at %v their place in the water is %v from the middle", now, o)
 		}
 		step := math.Hypot(d.At[0]-was.At[0], d.At[1]-was.At[1])

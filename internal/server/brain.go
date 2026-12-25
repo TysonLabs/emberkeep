@@ -546,7 +546,13 @@ func (s *Server) keep(t *thing, to [3]float64) [3]float64 {
 		return r.delve.lay.Rooms[r.delve.room].Keep(to, t.girth+roomGap)
 	}
 	if r := t.run; r != nil && r.kw != nil {
-		return s.wardKeep(t, to) // a ward of the Keep (#443)
+		at := s.wardKeep(t, to) // a ward of the Keep (#443)
+		// A pocket allows a two-block drop but only a one-block climb.
+		// Keep a fleeing snake on ground it can climb back from.
+		if t.den() != nil && manners[t.kind].flee > 0 && s.now < t.brain.ready && at[1] < t.pos[1]-1 {
+			return t.pos
+		}
+		return at
 	}
 	if r := t.run; r != nil && r.quest != nil {
 		return s.questKeep(t, to) // #462
