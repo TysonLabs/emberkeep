@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -526,5 +528,56 @@ func TestPanelArmourEditLeavesPackedHandsAlone(t *testing.T) {
 	p.wearPiece(p.plainPiece(loot.Helm))
 	if p.packed() != 2 || p.worn(loot.MainHand) >= 0 || p.worn(loot.OffHand) >= 0 {
 		t.Fatalf("changing the helm equipped packed gear: %+v", p.draft.Gear)
+	}
+}
+
+// Every choice the page of gear enables is taken and worn, from every piece a
+// slot can have, and one that is on already changes nothing.
+func TestPanelEveryGearChoiceIsWorn(t *testing.T) {
+	for sl := range loot.Slots {
+		start := panelOn(t)
+		if first := start.gearRows(sl)[0].choices[0].words; (first == "Starting") != (gear.StartBare(gear.Built()).Worn[sl] != 0 || sl == loot.MainHand) {
+			t.Errorf("%s: with none of the scene's gear it says %q", sl.ID(), first)
+		}
+		state := func(p *playPanel) string {
+			if at := p.worn(sl); at >= 0 {
+				return fmt.Sprintf("%+v", p.draft.Gear[at])
+			}
+			return "nothing"
+		}
+		seen := map[string]bool{state(start): true}
+		for todo := []playtest.Scene{start.draft}; len(todo) > 0; todo = todo[1:] {
+			from := &playPanel{draft: todo[0]}
+			for i, row := range from.gearRows(sl) {
+				for j, c := range row.choices {
+					if !c.can {
+						continue
+					}
+					p := &playPanel{draft: todo[0].Clone()}
+					p.choose(p.gearRows(sl)[i].choices[j])
+					what := fmt.Sprintf("%s: %s, then %s", sl.ID(), state(from), c.words)
+					if p.bad {
+						t.Fatalf("%s: refused: %s", what, p.said)
+					}
+					if c.on {
+						if !reflect.DeepEqual(p.draft, todo[0]) {
+							t.Fatalf("%s: it was chosen already, and now it is %s", what, state(p))
+						}
+						continue
+					}
+					if !p.gearRows(sl)[i].choices[j].on {
+						t.Fatalf("%s: it is not worn, but %s", what, state(p))
+					}
+					if key := state(p); !seen[key] {
+						seen[key] = true
+						panelGood(t, p, what)
+						todo = append(todo, p.draft)
+					}
+				}
+			}
+		}
+		if len(seen) < 20 {
+			t.Errorf("%s: only %d pieces were tried", sl.ID(), len(seen))
+		}
 	}
 }

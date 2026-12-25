@@ -514,6 +514,120 @@ func uniqueFor(s loot.Slot, tier string) string {
 	return ""
 }
 
+// startCalled gives the words for a slot with none of the scene's gear: a new
+// keeper has a weapon and the cloth of the armour slots, and no more.
+func (p *playPanel) startCalled(s loot.Slot) string {
+	if s == loot.MainHand || gear.Armour(s) {
+		return "Starting piece"
+	}
+	return "Nothing"
+}
+
+// gearChoice is a button for the piece in a slot: on when it is what is worn,
+// can when it may be chosen, and use wears it.
+type gearChoice struct {
+	words   string
+	on, can bool
+	use     func()
+}
+
+// gearRow is choices beside each other, across in a row.
+type gearRow struct {
+	name    string
+	across  int
+	choices []gearChoice
+}
+
+// choose uses a choice. One that is on already changes nothing.
+func (p *playPanel) choose(c gearChoice) {
+	if c.can && !c.on {
+		c.use()
+	}
+}
+
+// gearRows gives every choice for the piece in a slot: its tier, its rarity,
+// what it is for, its perk or its gild, and the slot's keepsakes.
+func (p *playPanel) gearRows(sl loot.Slot) []gearRow {
+	cat, at, now := loot.Built(), p.worn(sl), p.base(sl)
+	plain := at >= 0 && p.draft.Gear[at].Keepsake == "" // now is what is worn, or its unique's tier
+	unique := plain && p.draft.Gear[at].Unique != ""
+	wear := func(change func(q *playtest.Piece)) func() {
+		q := now
+		change(&q)
+		return func() { p.wearPiece(q) }
+	}
+
+	// The tier: none is a Spring piece, and before it the starting one.
+	first, _, _ := strings.Cut(p.startCalled(sl), " ")
+	tiers := gearRow{across: 4, choices: []gearChoice{
+		{first, at < 0, true, func() { p.takeOff(sl) }},
+		{"Spring", plain && now.Tier == "", gear.Spring(sl), func() { p.wearPiece(p.ofTier(sl, now, "")) }},
+	}}
+	for _, one := range cat.TierList {
+		tiers.choices = append(tiers.choices, gearChoice{one.Name, plain && now.Tier == one.ID, true, func() { p.wearPiece(p.ofTier(sl, now, one.ID)) }})
+	}
+
+	// The rarity. The legendary piece of a slot and a tier is its unique.
+	rarities := gearRow{across: int(loot.Rarities)}
+	for r := loot.Common; r < loot.Legendary; r++ {
+		rarities.choices = append(rarities.choices, gearChoice{r.Name(), plain && !unique && now.Rarity == r.ID(), now.Tier != "" || gear.SpringRarity(r), wear(func(q *playtest.Piece) {
+			if q.Rarity = r.ID(); r != loot.Common && q.Line == gear.Cloth.ID() { // cloth is common
+				q.Line = p.lineFor(sl)
+			}
+		})})
+	}
+	legend := uniqueFor(sl, now.Tier)
+	rarities.choices = append(rarities.choices, gearChoice{loot.Legendary.Name(), unique, legend != "", func() { p.wearPiece(playtest.Piece{Unique: legend}) }})
+
+	// What it is for: a weapon's type, or a Spring piece's line.
+	var kinds gearRow
+	switch {
+	case sl == loot.MainHand:
+		kinds.across = 4
+		for _, id := range builtWeapons() {
+			kinds.choices = append(kinds.choices, gearChoice{weaponCalled(id), plain && now.Weapon == id, true, wear(func(q *playtest.Piece) { q.Weapon = id })})
+		}
+	case now.Tier == "":
+		lines := gear.Built().LineList
+		kinds.across = len(lines)
+		for i, l := range lines {
+			line := gear.Line(i)
+			can := line != gear.Cloth || gear.Armour(sl) && now.Rarity == loot.Common.ID()
+			kinds.choices = append(kinds.choices, gearChoice{l.Word, plain && now.Line == line.ID(), can, wear(func(q *playtest.Piece) { q.Line = line.ID() })})
+		}
+	}
+
+	// A Spring piece's level, or the perk of a tier's.
+	var more gearRow
+	if now.Tier == "" {
+		more = gearRow{name: "Gilded", across: gear.MaxGild + 1}
+		best := plain && now.Rarity == loot.Epic.ID()
+		for i := range gear.MaxGild + 1 {
+			more.choices = append(more.choices, gearChoice{fmt.Sprintf("+%d", i), best && now.Gild == i, best, wear(func(q *playtest.Piece) { q.Gild = i })})
+		}
+	} else {
+		more.name = "Perk"
+		rarity, _ := loot.RarityByID(now.Rarity)
+		can := plain && !unique && rarity.HasPerk()
+		for _, id := range append([]string{""}, playtest.PerksOf(sl)...) {
+			words := "None"
+			if one, ok := cat.Perk(id); ok {
+				words = one.Name
+			}
+			more.choices = append(more.choices, gearChoice{words, can && now.Perk == id, can, wear(func(q *playtest.Piece) { q.Perk = id })})
+		}
+		more.across = len(more.choices)
+	}
+
+	keep := gearRow{name: "Keepsakes", across: 4}
+	for _, one := range gear.Keepsakes() {
+		if one.Slot == sl {
+			keep.choices = append(keep.choices, gearChoice{one.Name, at >= 0 && p.draft.Gear[at].Keepsake == one.ID, true, func() { p.wearPiece(playtest.Piece{Keepsake: one.ID}) }})
+		}
+	}
+	return []gearRow{tiers, rarities, kinds, more, keep}
+}
+
 // wearPiece wears a piece in place of the one in its slot, which is gone. A
 // weapon of another type comes into the hand with it, an off-hand piece brings
 // a weapon for one hand, and a keepsake is the only one of its kind.

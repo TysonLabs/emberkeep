@@ -308,19 +308,17 @@ func (s *scene) drawPanelSkills(p *playPanel, r ui.Rect) {
 // drawPanelGear draws the slots at the left, and the piece in one at the
 // right: its tier, its rarity, what it is for, and its perk or its gild.
 func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
-	k, t, cat := s.hud, gear.Built(), loot.Built()
+	k, cat := s.hud, loot.Built()
 	const wide = 268
 	pitch := min(46, r.H/float32(loot.Slots))
 	for sl := loot.Slot(0); sl < loot.Slots; sl++ {
-		words, ink := "Starting piece", ui.TextDim
+		words, ink := p.startCalled(sl), ui.TextDim
 		if at := p.worn(sl); at >= 0 {
 			q := p.draft.Gear[at]
 			words, ink = pieceCalled(q), ui.Text
 			if made, err := q.Made(); err == nil && made.Keepsake == "" {
 				ink = qualityInk(made.Rarity)
 			}
-		} else if !gear.Spring(sl) {
-			words = "Nothing"
 		}
 		b := ui.Rect{X: r.X, Y: r.Y + float32(sl)*pitch, W: wide, H: pitch - 4}
 		used, over := k.Pressed(b, true)
@@ -339,9 +337,6 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 	}
 	in := s.section(ui.Rect{X: r.X + wide + rpgGap, Y: r.Y, W: r.W - wide - rpgGap, H: r.H}, cat.SlotList[p.slot].Name, "", "")
 	at := p.worn(p.slot)
-	now := p.base(p.slot)
-	plain := at >= 0 && p.draft.Gear[at].Keepsake == "" // now is what is worn, or its unique's tier
-	unique := plain && p.draft.Gear[at].Unique != ""
 	// A weapon has the most rows, and between them 4 of the wider gaps.
 	const most, apart = 2 + 1 + 4 + 1 + 1, 4
 	tall := min(panelRow, (in.H-4*apart+panelGap)/most-panelGap)
@@ -352,121 +347,31 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 		return b
 	}
 
-	// The tier: none is a Spring piece, and before it the starting one.
-	first := "Starting"
-	if !gear.Spring(p.slot) {
-		first = "Nothing"
-	}
-	labels, tiers := []string{first, "Spring"}, []string{"-", ""}
-	for _, one := range cat.TierList {
-		labels, tiers = append(labels, one.Name), append(tiers, one.ID)
-	}
-	if i := s.picksLow(row(2), 4, labels, func(i int) bool {
-		return i == 0 && at < 0 || i > 0 && plain && now.Tier == tiers[i]
-	}, func(i int) bool { return i != 1 || gear.Spring(p.slot) }); i == 0 {
-		p.takeOff(p.slot)
-		return
-	} else if i > 0 {
-		p.wearPiece(p.ofTier(p.slot, now, tiers[i]))
-		return
-	}
-
-	// The rarity. The legendary piece of a slot and a tier is its unique.
-	labels = labels[:0]
-	for one := loot.Common; one < loot.Rarities; one++ {
-		labels = append(labels, one.Name())
-	}
-	legend := uniqueFor(p.slot, now.Tier)
-	if i := s.picksLow(row(1), len(labels), labels, func(i int) bool {
-		if r := loot.Rarity(i); r != loot.Legendary {
-			return plain && !unique && now.Rarity == r.ID()
+	rows := p.gearRows(p.slot)
+	for _, one := range rows {
+		if len(one.choices) == 0 {
+			continue
 		}
-		return unique
-	}, func(i int) bool {
-		r := loot.Rarity(i)
-		return r == loot.Legendary && legend != "" || r != loot.Legendary && (now.Tier != "" || gear.SpringRarity(r))
-	}); i >= 0 {
-		if now.Rarity = loot.Rarity(i).ID(); loot.Rarity(i) == loot.Legendary {
-			now = playtest.Piece{Unique: legend}
+		if one.name == "Keepsakes" {
+			k.Label(in.X, y-4, one.name, ui.Small, ui.Strong, ui.TextDim)
+			y += 14
 		}
-		p.wearPiece(now)
-		return
-	}
-
-	// What it is for: a weapon's type, or a Spring piece's line.
-	switch {
-	case p.slot == loot.MainHand:
-		ids := builtWeapons()
-		labels = labels[:0]
-		for _, id := range ids {
-			labels = append(labels, weaponCalled(id))
+		b := row((len(one.choices) + one.across - 1) / one.across)
+		if one.name != "" && one.name != "Keepsakes" {
+			b = s.word(b, one.name, 72)
 		}
-		const across = 4
-		if i := s.picksLow(row((len(ids)+across-1)/across), across, labels, func(i int) bool { return plain && now.Weapon == ids[i] }, nil); i >= 0 {
-			now.Weapon = ids[i]
-			p.wearPiece(now)
-			return
+		labels := make([]string, len(one.choices))
+		for i, c := range one.choices {
+			labels[i] = c.words
 		}
-	case now.Tier == "":
-		labels = labels[:0]
-		for _, l := range t.LineList {
-			labels = append(labels, l.Word)
-		}
-		if i := s.picksLow(row(1), len(labels), labels, func(i int) bool { return plain && now.Line == gear.Line(i).ID() }, nil); i >= 0 {
-			now.Line = gear.Line(i).ID()
-			p.wearPiece(now)
-			return
-		}
-	}
-
-	// A Spring piece's level, or the perk of a tier's.
-	if now.Tier == "" {
-		b := s.word(row(1), "Gilded", 72)
-		labels = labels[:0]
-		for i := range gear.MaxGild + 1 {
-			labels = append(labels, fmt.Sprintf("+%d", i))
-		}
-		best := plain && now.Rarity == loot.Epic.ID()
-		if i := s.picksLow(b, len(labels), labels, func(i int) bool { return best && now.Gild == i }, func(int) bool { return best }); i >= 0 {
-			now.Gild = i
-			p.wearPiece(now)
-			return
-		}
-	} else {
-		b := s.word(row(1), "Perk", 72)
-		labels, perks := []string{"None"}, []string{""}
-		for _, id := range playtest.PerksOf(p.slot) {
-			one, _ := cat.Perk(id)
-			labels, perks = append(labels, one.Name), append(perks, id)
-		}
-		rarity, _ := loot.RarityByID(now.Rarity)
-		can := plain && !unique && rarity.HasPerk()
-		if i := s.picksLow(b, len(labels), labels, func(i int) bool { return can && now.Perk == perks[i] }, func(int) bool { return can }); i >= 0 {
-			now.Perk = perks[i]
-			p.wearPiece(now)
-			return
-		}
-	}
-
-	// The keepsakes of the slot.
-	var keep []gear.Keepsake
-	labels = nil
-	for _, one := range gear.Keepsakes() {
-		if one.Slot == p.slot {
-			keep, labels = append(keep, one), append(labels, one.Name)
-		}
-	}
-	if len(keep) > 0 {
-		k.Label(in.X, y-4, "Keepsakes", ui.Small, ui.Strong, ui.TextDim)
-		y += 14
-		if i := s.picksLow(row(1), 4, labels, func(i int) bool { return at >= 0 && p.draft.Gear[at].Keepsake == keep[i].ID }, nil); i >= 0 {
-			p.wearPiece(playtest.Piece{Keepsake: keep[i].ID})
+		if i := s.picksLow(b, one.across, labels, func(i int) bool { return one.choices[i].on }, func(i int) bool { return one.choices[i].can }); i >= 0 {
+			p.choose(one.choices[i])
 			return
 		}
 	}
 	foot := ui.Rect{X: in.X, Y: in.Y + in.H - tall, W: in.W, H: tall}
 	switch s.picksLow(foot, 2, []string{"Put one like it in the pack", fmt.Sprintf("Empty the pack (%d)", p.packed())}, func(int) bool { return false }, func(i int) bool {
-		return i == 0 && plain || i == 1 && p.packed() > 0
+		return i == 0 && at >= 0 && p.draft.Gear[at].Keepsake == "" || i == 1 && p.packed() > 0
 	}) {
 	case 0:
 		p.packOne(p.slot)

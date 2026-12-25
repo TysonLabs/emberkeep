@@ -1699,7 +1699,8 @@ Built from issue #624, for the grown-ups who test the game. Code:
   Keep.
 - **Gear** has the ten slots at the left. At the right is the piece in one: Starting (Nothing where there is none), Spring or one of
   the six tiers; its rarity, where Legendary is the unique of the slot and the tier; the weapon type, or a Spring piece's line; its perk, or
-  how far a Spring piece is gilded; and the slot's keepsakes. What a piece cannot have is dimmed. A piece's name has its rarity's colour.
+  how far a Spring piece is gilded; and the slot's keepsakes. What a piece cannot have is dimmed. Cloth is for common armour only, so a cloth piece
+  made better takes the line of the weapon in hand. A choice that is gold already changes nothing. A piece's name has its rarity's colour.
   A weapon type comes into the hand with its piece. An off-hand piece brings a weapon for one hand with it, and the line at the
   foot says so. A weapon for both hands puts it in the pack until a hand is free again.
 - **Every list is the game's data:** a new weapon, Twist, piece, creature,
