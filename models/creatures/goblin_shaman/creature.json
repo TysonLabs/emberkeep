@@ -38,7 +38,7 @@
       "part": "body.vox",
       "joint": [
         4,
-        5,
+        4,
         3
       ],
       "turns": {
@@ -54,16 +54,68 @@
       }
     },
     {
-      "name": "head",
+      "name": "chest",
       "parent": "body",
-      "part": "head.vox",
       "at": [
-        1,
-        7,
+        0,
+        2,
         0
       ],
+      "part": "chest.vox",
       "joint": [
-        8,
+        5,
+        5,
+        1
+      ],
+      "turns": {
+        "pitch": [
+          -25,
+          25
+        ],
+        "yaw": [
+          -35,
+          35
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck",
+      "parent": "chest",
+      "at": [
+        0.5,
+        4.5,
+        0
+      ],
+      "turns": {
+        "pitch": [
+          -25,
+          25
+        ],
+        "yaw": [
+          -35,
+          35
+        ],
+        "roll": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "at": [
+        0.5,
+        0.5,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        6,
         5,
         0
       ],
@@ -83,81 +135,193 @@
       }
     },
     {
-      "name": "arm_l",
-      "parent": "body",
-      "part": "arm_l.vox",
+      "name": "jaw",
+      "parent": "head",
       "at": [
         1,
-        6,
-        -4
+        1.5,
+        0
       ],
-      "joint": [
-        1,
-        5,
-        6
-      ],
-      "turns": {
-        "pitch": [
-          -150,
-          150
-        ],
-        "yaw": [
-          -70,
-          70
-        ],
-        "roll": [
-          -80,
-          80
-        ]
-      }
-    },
-    {
-      "name": "arm_r",
-      "parent": "body",
-      "part": "arm_r.vox",
-      "at": [
-        1,
-        6,
-        4
-      ],
-      "joint": [
-        3,
-        3,
-        5
-      ],
-      "turns": {
-        "pitch": [
-          -150,
-          150
-        ],
-        "yaw": [
-          -70,
-          70
-        ],
-        "roll": [
-          -80,
-          80
-        ]
-      }
-    },
-    {
-      "name": "staff",
-      "parent": "arm_r",
-      "part": "staff.vox",
-      "at": [
-        3,
-        -3,
-        3
-      ],
+      "part": "jaw.vox",
       "joint": [
         2,
-        1,
-        9
+        2,
+        1.5
       ],
       "turns": {
         "pitch": [
+          -25,
+          8
+        ]
+      }
+    },
+    {
+      "name": "ear_l",
+      "parent": "head",
+      "at": [
+        -1,
+        3.5,
+        -4
+      ],
+      "part": "ear_l.vox",
+      "joint": [
+        -1,
+        2,
+        0.5
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -25,
+          25
+        ],
+        "roll": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "name": "ear_r",
+      "parent": "head",
+      "at": [
+        -1,
+        3.5,
+        4
+      ],
+      "part": "ear_r.vox",
+      "joint": [
+        4,
+        2,
+        0.5
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -25,
+          25
+        ],
+        "roll": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "name": "beard",
+      "parent": "head",
+      "at": [
+        2.5,
+        4,
+        0
+      ],
+      "part": "beard.vox",
+      "joint": [
+        2,
+        1.5,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -25,
+          25
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "upper_arm_l",
+      "parent": "chest",
+      "at": [
+        1,
+        4,
+        -4
+      ],
+      "part": "upper_arm_l.vox",
+      "joint": [
+        1,
+        1,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_l",
+      "parent": "upper_arm_l",
+      "at": [
+        0,
+        -2.5,
+        -1.5
+      ],
+      "part": "forearm_l.vox",
+      "joint": [
+        0.5,
+        4,
+        3.5
+      ],
+      "turns": {
+        "pitch": [
+          -130,
+          130
+        ],
+        "yaw": [
           -60,
           60
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "hand_l",
+      "parent": "forearm_l",
+      "at": [
+        2.5,
+        -2.0,
+        -0.5
+      ],
+      "part": "hand_l.vox",
+      "joint": [
+        1,
+        2.5,
+        1.5
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ],
+        "yaw": [
+          -30,
+          30
         ],
         "roll": [
           -40,
@@ -166,12 +330,128 @@
       }
     },
     {
+      "name": "upper_arm_r",
+      "parent": "chest",
+      "at": [
+        1,
+        4,
+        4
+      ],
+      "part": "upper_arm_r.vox",
+      "joint": [
+        2,
+        2,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_r",
+      "parent": "upper_arm_r",
+      "at": [
+        0,
+        -2.5,
+        1
+      ],
+      "part": "forearm_r.vox",
+      "joint": [
+        1,
+        3,
+        2.5
+      ],
+      "turns": {
+        "pitch": [
+          -130,
+          130
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "hand_r",
+      "parent": "forearm_r",
+      "at": [
+        2,
+        -1.5,
+        1
+      ],
+      "part": "hand_r.vox",
+      "joint": [
+        1,
+        1,
+        2
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "staff",
+      "parent": "hand_r",
+      "at": [
+        1,
+        1,
+        1
+      ],
+      "part": "staff.vox",
+      "joint": [
+        2,
+        1,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -90,
+          90
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
       "name": "staff_tip",
       "parent": "staff",
       "at": [
         -0.2,
-        11.0,
-        0.0
+        5,
+        0
       ],
       "turns": {
         "pitch": [
@@ -181,18 +461,18 @@
       }
     },
     {
-      "name": "leg_l",
+      "name": "thigh_l",
       "parent": "body",
-      "part": "leg_l.vox",
       "at": [
         0,
         -1,
         -2
       ],
+      "part": "thigh_l.vox",
       "joint": [
         1,
-        3,
-        5
+        2,
+        4
       ],
       "turns": {
         "pitch": [
@@ -206,18 +486,39 @@
       }
     },
     {
-      "name": "leg_r",
+      "name": "shin_l",
+      "parent": "thigh_l",
+      "at": [
+        0,
+        -2.5,
+        0
+      ],
+      "part": "shin_l.vox",
+      "joint": [
+        1,
+        3,
+        2.5
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          10
+        ]
+      }
+    },
+    {
+      "name": "thigh_r",
       "parent": "body",
-      "part": "leg_r.vox",
       "at": [
         0,
         -1,
         2
       ],
+      "part": "thigh_r.vox",
       "joint": [
         1,
-        3,
-        5
+        2,
+        4
       ],
       "turns": {
         "pitch": [
@@ -227,6 +528,27 @@
         "roll": [
           -25,
           25
+        ]
+      }
+    },
+    {
+      "name": "shin_r",
+      "parent": "thigh_r",
+      "at": [
+        0,
+        -2.5,
+        0
+      ],
+      "part": "shin_r.vox",
+      "joint": [
+        1,
+        3,
+        2.5
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          10
         ]
       }
     }
