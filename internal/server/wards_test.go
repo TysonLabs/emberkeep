@@ -13,7 +13,7 @@ import (
 // wardServer is a server with its wards placed.
 func wardServer(t *testing.T, capacity int) *Server {
 	t.Helper()
-	s := newServer(t, capacity)
+	s := oldServer(t, capacity)
 	s.makeWards()
 	return s
 }

@@ -27,7 +27,7 @@ func TestSameLandSamePicture(t *testing.T) {
 
 // An Old land is shown as it always was, so its picture does not change.
 func TestAnOldLandsView(t *testing.T) {
-	for _, l := range []worldgen.Land{worldgen.New(7, 1), worldgen.Fresh(7, 18)} {
+	for _, l := range []worldgen.Land{worldgen.New(7, 1), worldgen.FreshOld(7, 18)} {
 		if got, want := viewOf(l), (view{896, 896, 3.75}); got != want {
 			t.Errorf("the view is %v, want %v", got, want)
 		}

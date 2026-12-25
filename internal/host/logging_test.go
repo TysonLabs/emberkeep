@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/wire"
@@ -25,7 +24,7 @@ func TestReportCountsChangedBlocks(t *testing.T) {
 	}
 	p := &peer{who: who}
 	h := &hosting{s: s, peers: map[int]*peer{who: p}}
-	x, z := s.Land().Grid().Centre(hexgrid.Old.Place(who))
+	x, z := s.Land().Grid().Centre(s.Land().Layout.Place(who))
 	cell := [3]int{int(x) + 40, s.Land().Ground(int(x)+40, int(z)+40), int(z) + 40}
 	low := build.Group(cell, 2)
 	before := make(map[[3]int]world.BlockID)

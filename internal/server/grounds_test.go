@@ -9,7 +9,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/carve"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -17,7 +16,7 @@ import (
 
 // atHearth stands a player beside their own hearth.
 func atHearth(s *Server, who int) [3]float64 {
-	x, z := s.land.Grid().Centre(hexgrid.Old.Place(who))
+	x, z := s.land.Grid().Centre(s.land.Layout.Place(who))
 	at := [3]float64{x + 6, s.players[who-1].pos[1], z}
 	s.Handle(who, proto.Moved{Pos: at, Yaw: 1})
 	return at

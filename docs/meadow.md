@@ -6,11 +6,9 @@ is sunny and gentle, the first wild place beside home. This page is about the la
 and how it is drawn, and about how a player's home is to look different beside it.
 Creatures, encounters and effects have their own pages.
 
-**No world of the game has a meadow yet.** The zone's list of hexagons in
-`data/world/zones.json` is empty. While it is, the generator makes the same land as
-before, block for block (`TestLandAsBeforeTheBog`, `TestNoMeadowYet`). The meadow is
-made only for a picture or a measurement, with `-meadow`. All its parts are joined:
-once a new world has the hexagons, its sites fill with creatures
+**Every new world has the meadow**, on the three hexagons right beside the Home Hex
+([The world hex map](world_hex_map.md)). A world from before #549 Phase 2 has none. For a
+picture elsewhere, `-meadow` puts it on land of the Old layout. Its sites fill with creatures
 ([Encounter pockets](architecture.md#encounter-pockets-567-570-575-576-578)) and a Duck Family
 swims on each stream.
 

@@ -7,8 +7,8 @@ is laid out, what it is built of and how it is drawn. Creatures, encounters and
 effects have their own pages.
 
 **It is in new worlds only.** A world made now has the bog on `[3, 1]`,
-`[4, 0]` and `[4, -1]`, the hexagons of the zone in `data/world/zones.json`: east of
-the Heart, in the ring of players' land. [The world hex map](world_hex_map.md) decides
+`[4, 0]` and `[4, -1]` (`homeZones` in `internal/worldgen/home.go`), east of
+the Home Hex. [The world hex map](world_hex_map.md) decides
 where each zone lies. A world made before the bog was in the game has none, and
 never gets one: start a new world to see it. See
 [Which worlds have it](#which-worlds-have-it).
@@ -141,7 +141,7 @@ may be asked: the zones file says only where a world made now gets the bog.
 
 | Where | What |
 |---|---|
-| `worldgen.Fresh` | The land of a world made now, with the bog, the [meadow](meadow.md) and the other zones that have land where the zones file has them. Only what makes a new world calls it |
+| `worldgen.Fresh` | The land of a world made now, in the Home layout, with all five zones. Only what makes a new world calls it |
 | `worldgen.New` | A land with none of them |
 | `Land.Zones`, `Land.WithZones` | The zones a land has, and a land with those. `WithZones` says no to a zone or a place that no world can have |
 | The save, from form 22 | The record of `Land.Zones` (`zones.AppendPlacings`): each zone's id and hexagons. An older form has none, so its world has no bog |

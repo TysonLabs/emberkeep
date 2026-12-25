@@ -247,7 +247,7 @@ func TestAPictureKeyTellsTheLayout(t *testing.T) {
 func TestAHomeWorldsPictureIsKept(t *testing.T) {
 	dir := t.TempDir()
 	home := worldHome(dir, "w123")
-	s, err := server.New(server.Config{Seed: 1<<32 - 1, Capacity: 1, Layout: hexgrid.Home})
+	s, err := server.New(server.Config{Seed: 1<<32 - 1, Capacity: 1})
 	if err != nil {
 		t.Fatal(err)
 	}

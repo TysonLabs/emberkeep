@@ -22,9 +22,9 @@ var bogLands = []Land{
 	New(7, 4).WithBog(hexgrid.Old.Place(5)),
 	New(99, 3).WithBog(hexgrid.Old.Place(8), hexgrid.Old.Place(9)),
 	New(4000000000, 18).WithBog(hexgrid.Hex{Q: 0, R: 5}, hexgrid.Hex{Q: 1, R: 4}),
-	Fresh(1, 1),
-	Fresh(7, 2),
-	Fresh(4000000000, MaxPlayers),
+	FreshOld(1, 1),
+	FreshOld(7, 2),
+	FreshOld(4000000000, MaxPlayers),
 }
 
 // bogWorld gives the world of bogLands[i], made once. Do not change it.
@@ -51,7 +51,7 @@ func TestOnlyAFreshLandHasTheGamesBog(t *testing.T) {
 		t.Error(err)
 	}
 	for _, players := range []int{1, 4, MaxPlayers} {
-		l, old := Fresh(1, players), New(1, players)
+		l, old := FreshOld(1, players), New(1, players)
 		if !slices.Equal(l.BogHexes(), at) || l.Bog() == nil {
 			t.Errorf("%d players: a world made now has its bog on %v, want %v", players, l.BogHexes(), at)
 		}
@@ -261,7 +261,7 @@ func TestBogSites(t *testing.T) {
 // the bog as it was.
 func TestBogStaysWhenAPlayerJoins(t *testing.T) {
 	t.Parallel()
-	for _, l := range []Land{New(3, 1).WithBog(hexgrid.Old.Place(4), hexgrid.Old.Place(5)), Fresh(3, 1)} {
+	for _, l := range []Land{New(3, 1).WithBog(hexgrid.Old.Place(4), hexgrid.Old.Place(5)), FreshOld(3, 1)} {
 		w := l.Generate()
 		next, ok := l.Join(w)
 		if !ok || next.Bog() != l.Bog() {
@@ -350,7 +350,7 @@ func TestTheBogsWaysInAreWalked(t *testing.T) {
 	t.Parallel()
 	for i := range uint32(200) {
 		seed := i*7919 + 3
-		for _, l := range []Land{Fresh(seed, 1), FreshHome(seed, 1)} {
+		for _, l := range []Land{FreshOld(seed, 1), FreshHome(seed, 1)} {
 			ways, want := bogWays(l.Bog()), 5
 			if l.Layout == hexgrid.Home {
 				want = 7
@@ -377,7 +377,7 @@ func TestTheBogIsLockedButForItsWaysIn(t *testing.T) {
 	const want = "2c9a0fb1b70111f2"
 	h := fnv.New64a()
 	for i := range uint32(40) {
-		for _, l := range []Land{Fresh(i*7919+3, 1), FreshHome(i*7919+3, 1)} {
+		for _, l := range []Land{FreshOld(i*7919+3, 1), FreshHome(i*7919+3, 1)} {
 			p, g := l.Bog(), l.Grid()
 			fmt.Fprint(h, p.Base, " ")
 			for _, s := range slices.Concat(p.Sites, p.Ruin) {
@@ -416,7 +416,7 @@ func TestTheBogIsLockedButForItsWaysIn(t *testing.T) {
 func TestNoPoolUnderLowBoards(t *testing.T) {
 	t.Parallel()
 	for _, seed := range []uint32{3, 3057} {
-		p := Fresh(seed, 1).Bog()
+		p := FreshOld(seed, 1).Bog()
 		for _, w := range bogWays(p) {
 			for s := 0.0; s < w.Length; s += 0.5 {
 				x, z := w.At(s)

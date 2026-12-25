@@ -10,7 +10,7 @@ import (
 // A world with the land of all five zones says so, and the same land is made
 // from what it says. No zone may lie on another's hexagons.
 func TestAWorldKeepsTheLandOfEveryZone(t *testing.T) {
-	want := Fresh(7, 1).
+	want := FreshOld(7, 1).
 		WithMeadow(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2}).
 		WithCrags(hexgrid.Hex{Q: 4, R: -2}, hexgrid.Hex{Q: 4, R: -3}, hexgrid.Hex{Q: 5, R: -3}).
 		WithAmberwood(hexgrid.Hex{Q: -5, R: 0}, hexgrid.Hex{Q: -5, R: 1}).

@@ -48,7 +48,7 @@ func TestRobotsFinishEveryQuest(t *testing.T) {
 // first piece of land, and the four the next ones. It gives childTime of the
 // one alone.
 func playIt(t *testing.T, book *quest.Book, id string, layout hexgrid.Layout) (alone float64) {
-	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 5, Layout: layout})
+	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 5, OldLayout: layout == hexgrid.Old})
 	if err != nil {
 		t.Fatal(err)
 	}

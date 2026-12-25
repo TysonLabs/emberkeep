@@ -135,7 +135,7 @@ func TestEveryPlaceOfTheQuestsIsInTheHomeHex(t *testing.T) {
 		t.Fatalf("only %d places were found", len(places))
 	}
 	for _, seed := range [...]uint32{3, 99999} {
-		s, err := New(Config{Seed: seed, Capacity: 1, Layout: hexgrid.Home})
+		s, err := New(Config{Seed: seed, Capacity: 1})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -284,7 +284,7 @@ func TestTheSetPiecesOfAHomeLandAreTheKeeps(t *testing.T) {
 	t.Parallel()
 	var both [2]*Server
 	for i, l := range [...]hexgrid.Layout{hexgrid.Old, hexgrid.Home} {
-		s, err := New(Config{Seed: 3, Capacity: 1, Layout: l})
+		s, err := New(Config{Seed: 3, Capacity: 1, OldLayout: l == hexgrid.Old})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -316,7 +316,7 @@ func TestTheSetPiecesOfAHomeLandAreTheKeeps(t *testing.T) {
 func TestAKeepsKeyIsAThingInAHomeLand(t *testing.T) {
 	t.Parallel()
 	for _, l := range [...]hexgrid.Layout{hexgrid.Old, hexgrid.Home} {
-		s, err := New(Config{Seed: 3, Capacity: 1, Layout: l})
+		s, err := New(Config{Seed: 3, Capacity: 1, OldLayout: l == hexgrid.Old})
 		if err != nil {
 			t.Fatal(err)
 		}

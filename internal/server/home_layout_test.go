@@ -15,7 +15,7 @@ import (
 // homeServer is newServer with the Home layout of the land (#549).
 func homeServer(t *testing.T, capacity int) *Server {
 	t.Helper()
-	s, err := New(Config{Seed: 7, Capacity: capacity, Armed: true, Layout: hexgrid.Home})
+	s, err := New(Config{Seed: 7, Capacity: capacity, Armed: true})
 	if err != nil {
 		t.Fatal(err)
 	}

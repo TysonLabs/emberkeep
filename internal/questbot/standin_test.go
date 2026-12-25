@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/fitting"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -118,7 +117,7 @@ func (s *standIn) step(p *puppet) (*quest.Step, quest.Entry) {
 func (s *standIn) at(p *puppet, place quest.Place) [3]float64 {
 	place, _ = s.book.Cast.Settle(place)
 	if place.At == nil {
-		x, z := s.Land().Grid().Centre(hexgrid.Old.Place(p.who))
+		x, z := s.Land().Grid().Centre(s.Land().Layout.Place(p.who))
 		return [3]float64{x, float64(s.Land().Ground(int(x), int(z))), z}
 	}
 	if place.In == quest.InGrounds {

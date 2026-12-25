@@ -56,7 +56,7 @@ func TestNoCragsYet(t *testing.T) {
 	if !found {
 		t.Errorf("no zone is called %s", crags.ZoneID)
 	}
-	if l := Fresh(1, 4); l.Crags() != nil || l.CragsHexes() != nil {
+	if l := FreshOld(1, 4); l.Crags() != nil || l.CragsHexes() != nil {
 		t.Error("a world made now has crags")
 	}
 	l := New(1, 4)
@@ -387,7 +387,7 @@ func TestZonesOfTheCrags(t *testing.T) {
 	plain := New(testSeed, 1)
 	turned := []hexgrid.Hex{previewCragsAt[2], previewCragsAt[0], previewCragsAt[1]}
 	all := plain.WithBog(bogNextDoor...).WithMeadow(hexgrid.Hex{Q: 5, R: -4}).WithCrags(previewCragsAt...)
-	for _, l := range []Land{plain, plain.WithCrags(previewCragsAt...), plain.WithCrags(turned...), all, Fresh(testSeed, 1)} {
+	for _, l := range []Land{plain, plain.WithCrags(previewCragsAt...), plain.WithCrags(turned...), all, FreshOld(testSeed, 1)} {
 		if got, err := cragsLands[1].WithZones(l.Zones()); err != nil || got.bog != l.bog || got.meadow != l.meadow || got.crags != l.crags {
 			t.Errorf("%v: %+v, %v", l.Zones(), got, err)
 		}

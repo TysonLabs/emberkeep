@@ -87,7 +87,7 @@ func TestTheKeepsPlacesInTheHomeLayout(t *testing.T) {
 	if got := fmt.Sprintf("%x", h.Sum64()); got != want {
 		t.Errorf("the places are %s, not %s: the same land on every computer", got, want)
 	}
-	if p := l.KeepPlan(); p.Layout != hexgrid.Old || p.Seed != l.Seed || p != freshOld(5, 8) {
+	if p := l.KeepPlan(); p.Layout != hexgrid.Old || p.Seed != l.Seed || p != FreshOld(5, 8) {
 		t.Errorf("the plan of a Home land is %+v", p)
 	}
 }
@@ -96,7 +96,7 @@ func TestTheKeepsPlacesInTheHomeLayout(t *testing.T) {
 func TestTheKeepsCopyIsAnOldWorldsKeep(t *testing.T) {
 	t.Parallel()
 	home := FreshHome(5, 2)
-	got, want := home.KeepCopy(), freshOld(5, 2).Generate()
+	got, want := home.KeepCopy(), FreshOld(5, 2).Generate()
 	x, y, z := home.KeepOrigin()
 	for dx := -205; dx < 210; dx++ {
 		for dz := -205; dz < 335; dz++ {

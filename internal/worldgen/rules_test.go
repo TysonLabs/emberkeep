@@ -250,7 +250,7 @@ func TestMist(t *testing.T) {
 		t.Errorf("Placed = %v", got)
 	}
 	zone := len(zoneBog()) + len(zoneMeadow()) + len(zoneCrags()) + len(zoneAmberwood()) + len(zoneMountain())
-	if got := Fresh(testSeed, MaxPlayers).Placed(); len(got) != hexgrid.Old.HeartHexes()+MaxPlayers+zone || len(got) > MaxPlaced {
+	if got := FreshOld(testSeed, MaxPlayers).Placed(); len(got) != hexgrid.Old.HeartHexes()+MaxPlayers+zone || len(got) > MaxPlaced {
 		t.Errorf("a full land has %d placed hexagons, want the Heart's, every plot and the zones' %d, and %d at most", len(got), zone, MaxPlaced)
 	}
 	// Hearths stand in the Keep's Hearthyard and on each plot, not in the

@@ -36,7 +36,7 @@ var (
 func previewMountain(dir string, picture bool, join string, players int) error {
 	hexes, err := previewZone(dir, picture, join, mountain.ZoneID)
 	if err == nil {
-		at := worldgen.Fresh(0, players)
+		at := worldgen.FreshOld(0, players)
 		err = worldgen.CheckMountain(worldgen.New(0, players), slices.Concat(at.BogHexes(), at.MeadowHexes(), at.CragsHexes(), at.AmberwoodHexes()), hexes)
 	}
 	if err != nil {

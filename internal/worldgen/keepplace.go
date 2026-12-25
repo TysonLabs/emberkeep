@@ -156,7 +156,7 @@ func (l Land) KeepPlan() Land {
 	if l.HasKeep() {
 		return l
 	}
-	return freshOld(l.Seed, l.Players)
+	return FreshOld(l.Seed, l.Players)
 }
 
 // KeepCopy makes the blocks that the quests' set pieces copy from the Keep,

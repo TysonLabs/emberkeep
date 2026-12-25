@@ -45,7 +45,7 @@ func TestARobotPlaysTheWholeStory(t *testing.T) {
 				free.Needs.Level = 0
 				book.Quests[i] = &free
 			}
-			s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 1, Layout: layout, Quests: &book})
+			s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 1, OldLayout: layout == hexgrid.Old, Quests: &book})
 			if err != nil {
 				t.Fatal(err)
 			}

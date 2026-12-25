@@ -17,8 +17,8 @@ import (
 // The Home layout (#549 Phase 2, hexgrid.Home): the Home Hex alone in the
 // middle, the players' plots round it, the five leveling zones on the
 // hexagons of docs/world_hex_map.md, and wild land everywhere else in rings
-// 1 to 4. Ring 5 is fog, but for the mountain. Until the last part of the
-// phase it is a preview: new worlds have the Old layout.
+// 1 to 4. Ring 5 is fog, but for the mountain. Every new world has it
+// (Fresh); a world made before it keeps the Old layout.
 
 // MaxKeepStage is the last stage of the Home Keep's rebuilding.
 const MaxKeepStage = 4
@@ -31,8 +31,8 @@ const (
 // homeZones is where the zones are in the Home layout, by docs/world_hex_map.md.
 // It is in code beside the plots' order (hexgrid.homePlots), since neither
 // may move onto the other and the roads go round it. The hexes in
-// data/world/zones.json are the Old layout's, which new worlds have today: a
-// second list there would be a format to read and check for one release.
+// data/world/zones.json are the Old layout's, which only
+// pictures and tests still make (FreshOld).
 var homeZones = []zonefile.Placing{
 	{ID: bog.ZoneID, Hexes: [][2]int{{3, 1}, {4, 0}, {4, -1}}},
 	{ID: meadow.ZoneID, Hexes: [][2]int{{0, 1}, {-1, 1}, {-1, 2}}},
@@ -51,14 +51,18 @@ func FreshHome(seed uint32, players int) Land {
 }
 
 var (
-	previewHome      bool
+	previewOld       bool
 	previewKeepStage uint8
 )
 
-// PreviewHome has every Land made after it by Fresh have the Home layout,
-// with the Home Keep at a stage, 0 to MaxKeepStage. Only the preview flags
-// -home and -home-stage call it, before any world is made.
-func PreviewHome(on bool, stage uint8) { previewHome, previewKeepStage = on, min(stage, MaxKeepStage) }
+// PreviewOld has every Land made after it by Fresh have the Old layout. Only
+// the flag -old-land calls it, before any world is made.
+func PreviewOld(on bool) { previewOld = on }
+
+// PreviewKeepStage has every Land made after it by Fresh have the Home Keep at
+// a stage, 0 to MaxKeepStage. Only the flag -home-stage calls it, before any
+// world is made.
+func PreviewKeepStage(stage uint8) { previewKeepStage = min(stage, MaxKeepStage) }
 
 // Make returns the land of a world that is there already, from all that its
 // save and the server's Welcome say of it. It says no to a layout, a stage or

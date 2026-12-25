@@ -2750,7 +2750,7 @@ never "wipe".
   `-x` and `-z` in a ward.
 - **The Home Keep's new stage** (#549): the same banner with the stage's name, and
   "The Home Keep" under it, once, when the player is on the land. Picture:
-  `-home -home-stage 2 -demo -menu keeprise`.
+  `-home-stage 2 -demo -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
   by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.

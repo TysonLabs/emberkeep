@@ -173,9 +173,10 @@ when the program starts: a built-in file with a mistake stops it.
   them). `Owner` gives the player's number. There is room for 18 players
   (`MaxPlayers`): the first 18 of the 24 places of ring 4, round the
   Heart. `MaxPlaced` is the most placed hexagons.
-- That is the Old layout (`hexgrid.Old`), which every world has today. A
+- That is the Old layout (`hexgrid.Old`), which every world from before #549 Phase 2
+  keeps. A
   land says which layout it has (`Land.Layout`). The Home layout
-  (`hexgrid.Home`, #549 Phase 2), so far for previews and tests, has one
+  (`hexgrid.Home`), which every new world has, has one
   hexagon in the middle, no Keep, and wild land (`Wild`) that nobody owns:
   [The Home layout](world_hex_map.md#the-home-layout-in-the-code). With
   seed 7 a server makes such a world in 4.7 to 5.3 s, for 1 to 18 players

@@ -247,8 +247,8 @@ bosses" is low for the slow, for they take the nearest site first and seldom rea
 Every number is a first value for Design, and no robot has fought a whole pack: how hard one is for one keeper is for a
 playtest.
 
-- **The bog** (levels 5 to 7) is in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). The other four
-  are not in the game yet.
+- **The bog** (levels 5 to 7) is in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). So are the
+  other four zones.
 - **The meadow** (1 to 3). The two pockets nearest the ways in are gentler: 5 or 6 Sproutlings and 1 Acorn Slinger, all of
   level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's creatures do 0.8 of theirs. There are no
   more of any kind by night.

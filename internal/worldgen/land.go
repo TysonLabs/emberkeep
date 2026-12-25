@@ -134,21 +134,22 @@ func New(seed uint32, players int) Land {
 	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), homes: previewHomes}
 }
 
-// Fresh returns the land of a world that is made now: as New, with the
-// leveling zones where the game's zones have them today. Only what makes a
-// new world calls it. For a world that is there already it would name land a
+// Fresh returns the land of a world that is made now: as FreshHome: the
+// Home layout with its leveling zones. Only what makes a new world calls it. For a world that is there already it would name land a
 // zone that is not.
 func Fresh(seed uint32, players int) Land {
-	if previewHome {
-		l := FreshHome(seed, players)
-		l.KeepStage = previewKeepStage
-		return l
+	if previewOld || previewBog != nil || previewMeadow != nil || previewCrags != nil || previewAmberwood != nil || previewMountain != nil {
+		return FreshOld(seed, players) // the previews of one zone put it on the Old layout's land
 	}
-	return freshOld(seed, players)
+	l := FreshHome(seed, players)
+	l.KeepStage = previewKeepStage
+	return l
 }
 
-// freshOld is Fresh with the Old layout.
-func freshOld(seed uint32, players int) Land {
+// FreshOld is the land that a new world had before the Home layout (#549):
+// the Old layout, with the zones where data/world/zones.json has them. For
+// pictures of it (PreviewOld) and for tests: no world to keep is made with it.
+func FreshOld(seed uint32, players int) Land {
 	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...).WithCrags(zoneCrags()...).WithAmberwood(zoneAmberwood()...).WithMountain(zoneMountain()...)
 }
 

@@ -148,6 +148,17 @@ func newServer(t *testing.T, capacity int) *Server {
 	return s
 }
 
+// oldServer is newServer with a world from before the Home layout (#549): the
+// giant Keep in the middle, with its wards, chests and hidden rooms.
+func oldServer(t *testing.T, capacity int) *Server {
+	t.Helper()
+	s, err := New(Config{Seed: 7, Capacity: capacity, Armed: true, OldLayout: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
 func TestOwnFindsAClearEditableBuildArea(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 2)

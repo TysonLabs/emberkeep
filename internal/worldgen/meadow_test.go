@@ -351,7 +351,7 @@ func TestZonesOfTheMeadow(t *testing.T) {
 			t.Errorf("%v: %+v, %v", l.Zones(), got, err)
 		}
 	}
-	if plain.Meadow() != nil || plain.Zones() != nil || Fresh(testSeed, 1).Meadow() != nil {
+	if plain.Meadow() != nil || plain.Zones() != nil || FreshOld(testSeed, 1).Meadow() != nil {
 		t.Error("the game has a meadow already")
 	}
 	at := func(h ...[2]int) zonefile.Placing { return zonefile.Placing{ID: meadow.ZoneID, Hexes: h} }

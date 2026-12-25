@@ -475,3 +475,16 @@ func walkedAlong(l Land, w bog.Walk, back bool) bool {
 	}
 	return seen[end]
 }
+
+// Every world made now has the Home layout, its five zones and a ruined Keep
+// (#549). The flag -old-land gives the land from before.
+func TestAWorldMadeNowHasTheHomeLayout(t *testing.T) {
+	for _, players := range []int{1, MaxPlayers} {
+		if got := Fresh(7, players); got != FreshHome(7, players) || got.Layout != hexgrid.Home || got.KeepStage != 0 || len(got.Zones()) != len(homeZones) {
+			t.Errorf("a world for %d made now has the land %+v", players, got)
+		}
+	}
+	if got := FreshOld(7, 2); got.Layout != hexgrid.Old || !got.HasKeep() || len(got.Zones()) != 1 {
+		t.Errorf("the land from before is %+v", got)
+	}
+}

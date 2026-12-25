@@ -5,8 +5,8 @@ family rebuilds (#549). This page has its stages (`internal/homekeep` and
 `data/world/home_keep.json`), the Home Hex it stands in (`internal/homehex`), and how
 a stage comes in the game (`internal/server/homestage.go`).
 
-**Only a world with the Home layout has one.** New worlds still have the Old layout, so
-today it is in previews and tests ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)).
+**Only a world with the Home layout has one:** every new world. A world from before keeps
+its own Keep and has none ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)).
 
 ## The stages
 
@@ -84,7 +84,7 @@ up:
 - **To change it**, change `internal/homehex`. `Land.KeepRev` is made from its blocks, so
   a saved world gets the new Home Hex when it is loaded.
 
-**See it:** `go run ./cmd/emberkeep -home -home-stage 4 -players 4 -screenshot home.png -x 896 -z 930 -face 896,860`.
+**See it:** `go run ./cmd/emberkeep -home-stage 4 -players 4 -screenshot home.png -x 896 -z 930 -face 896,860`.
 
 ## In the game
 
@@ -103,7 +103,7 @@ The stage is saved with the world (`Land.KeepStage`, form 23) and is in `Welcome
 
 A stage that comes while a player is there shows the banner of a ward (gold): the stage's
 name, and "The Home Keep" under it. In a dungeon, a workshop or the grounds it waits until they are back on the land.
-Joining a world shows none (`tellKeepRose`). Picture: `-home -home-stage 2 -demo -menu keeprise`.
+Joining a world shows none (`tellKeepRose`). Picture: `-home-stage 2 -demo -menu keeprise`.
 The Map shows the stage's name under "The Home Keep".
 
 **Not there yet:** a spoken word or a celebration as a stage comes, the family's real trophies

@@ -15,7 +15,7 @@ import (
 // day, whatever the number of a zone's sites.
 func homeZonesServer(t *testing.T, seed uint32, capacity int) *Server {
 	t.Helper()
-	s, err := New(Config{Seed: seed, Capacity: capacity, Armed: true, Layout: hexgrid.Home})
+	s, err := New(Config{Seed: seed, Capacity: capacity, Armed: true})
 	if err != nil {
 		t.Fatal(err)
 	}
