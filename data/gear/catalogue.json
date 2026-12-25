@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Loot & Gear catalogue (#604, docs/loot_and_gear.md; the fields are in docs/tooling.md). Not used in play yet. Locked by the design: the ten slots, the five rarities, the six tiers and their zones, and the names of the six uniques. PLACEHOLDER, to tune by playtest: every number, cost, salvage yield, drop rate and perk chance; the rarity a craft gives; the pieces', materials' and perks' names and words; which weapons are two-handed; and each unique weapon's type and perk, but for the muck and the breath, which the design names. A piece's three numbers are attack, defense and health: start is a common piece of the first tier, and each later tier and each higher rarity adds the same again. Attack is a percent more harm, defense takes harm down to 100/(100+defense), and health adds to the keeper's 100, as damage, armour and health do in gear.json. A two-handed weapon has more attack in place of the off-hand piece's numbers, and costs as much as the two.",
+  "note": "The Loot & Gear catalogue (#604, docs/loot_and_gear.md; the fields are in docs/tooling.md). Not used in play yet. Locked by the design: the ten slots, the five rarities, the six tiers and their zones, and the names of the seven uniques. Design gave the second tier's names, the perks' names and words, and the Ashen Blade's two hands. PLACEHOLDER, to tune by playtest: every number, cost, salvage yield, drop rate and perk chance; the rarity a craft gives; the other tiers' pieces' and the materials' names; which weapon types are two-handed; and each unique weapon's type (a maul and a greatsword have the great axe's until their own is built) and each unique's perk, but for the muck, the breath and the thorns, which the design names. A unique whose model is \"\" has no model yet and does not drop: name its file to turn it on. A piece's three numbers are attack, defense and health: start is a common piece of the first tier, and each later tier and each higher rarity adds the same again. Attack is a percent more harm, defense takes harm down to 100/(100+defense), and health adds to the keeper's 100, as damage, armour and health do in gear.json. A two-handed weapon has more attack in place of the off-hand piece's numbers, and costs as much as the two.",
   "slots": [
     {"id": "helm", "name": "Helm", "noun": "Helm"},
     {"id": "chest", "name": "Chest", "noun": "Coat"},
@@ -39,10 +39,10 @@
       "pieces": {"helm": "Copper Cap", "chest": "Copper Vest", "legs": "Copper Leggings", "boots": "Copper Boots", "gloves": "Copper Gloves", "cape": "Meadow Cape", "amulet": "Clover Amulet", "ring": "Copper Ring", "off_hand": "Copper Shield"}
     },
     {
-      "id": "crag_crystal", "name": "Crag Iron", "zone": "goblin_crags", "raid": false,
+      "id": "crag_crystal", "name": "Crag Crystal", "zone": "goblin_crags", "raid": false,
       "material": {"id": "crag_crystal_shard", "name": "Crystal Shard"},
       "weapon_word": "Crystal",
-      "pieces": {"helm": "Crag Iron Helm", "chest": "Crag Iron Breastplate", "legs": "Crag Iron Greaves", "boots": "Crag Iron Boots", "gloves": "Crag Iron Gauntlets", "cape": "Crag Cloak", "amulet": "Crystal Amulet", "ring": "Crystal Ring", "off_hand": "Crystal Shield"}
+      "pieces": {"helm": "Crag Crystal Helm", "chest": "Crag Crystal Breastplate", "legs": "Crag Crystal Greaves", "boots": "Crag Crystal Boots", "gloves": "Crag Crystal Gauntlets", "cape": "Crag Cloak", "amulet": "Crystal Amulet", "ring": "Crystal Ring", "off_hand": "Crystal Shield"}
     },
     {
       "id": "bog_hide", "name": "Bog-Hide", "zone": "bubbling_bog", "raid": false,
@@ -89,16 +89,18 @@
     {"id": "breath_blocker", "name": "Breath Blocker", "words": "Blocks Heartfire breath.", "slots": []},
     {"id": "big_shove", "name": "Big Shove", "words": "Your big hits push enemies back.", "slots": ["main_hand"]},
     {"id": "lantern_light", "name": "Lantern Light", "words": "You light up dark places.", "slots": ["amulet"]},
-    {"id": "second_wind", "name": "Second Wind", "words": "Beat an enemy to get some health back.", "slots": ["chest", "legs"]},
+    {"id": "second_wind", "name": "Second Wind", "words": "Defeat an enemy to get some health back.", "slots": ["chest", "legs"]},
     {"id": "warm_spark", "name": "Warm Spark", "words": "Your hits throw a spark at one more enemy.", "slots": ["ring"]},
     {"id": "lucky_finder", "name": "Lucky Finder", "words": "You find more things to craft with.", "slots": ["helm", "boots", "gloves"]},
-    {"id": "good_friend", "name": "Good Friend", "words": "Friends near you get hurt less.", "slots": ["cape", "off_hand"]}
+    {"id": "good_friend", "name": "Good Friend", "words": "Friends near you take less damage.", "slots": ["cape", "off_hand"]},
+    {"id": "thorn_bounce", "name": "Thorn Bounce", "words": "Enemies that hit you get poked back by thorns.", "slots": []}
   ],
   "uniques": [
+    {"id": "meadowthorn_buckler", "name": "Mossy Ruin Golem's Meadowthorn Buckler", "slot": "off_hand", "tier": "meadow_copper", "model": "", "perk": "thorn_bounce"},
     {"id": "crystal_troll_maul", "name": "Crystal Troll's Heavy Maul", "slot": "main_hand", "tier": "crag_crystal", "weapon": "great_axe", "model": "crystal_troll_maul", "perk": "big_shove"},
     {"id": "bog_walker_boots", "name": "Bog-Walker Boots", "slot": "boots", "tier": "bog_hide", "model": "bog_walker_boots", "perk": "muck_walker"},
     {"id": "amber_lantern_staff", "name": "Amber Lantern Staff", "slot": "main_hand", "tier": "amber_gilt", "weapon": "fire_staff", "model": "amber_lantern_staff", "perk": "lantern_light"},
-    {"id": "dread_knight_ashen_blade", "name": "Dread Knight's Ashen Blade", "slot": "main_hand", "tier": "ashen_obsidian", "weapon": "sword_shield", "model": "dread_knight_ashen_blade", "perk": "second_wind"},
+    {"id": "dread_knight_ashen_blade", "name": "Dread Knight's Ashen Blade", "slot": "main_hand", "tier": "ashen_obsidian", "weapon": "great_axe", "model": "dread_knight_ashen_blade", "perk": "second_wind"},
     {"id": "heartfire_dragon_scale_shield", "name": "Heartfire Dragon Scale Shield", "slot": "off_hand", "tier": "heartfire_dragonscale", "model": "heartfire_dragon_scale_shield", "perk": "breath_blocker"},
     {"id": "heartfire_greatsword", "name": "Heartfire Greatsword", "slot": "main_hand", "tier": "heartfire_dragonscale", "weapon": "great_axe", "model": "heartfire_greatsword", "perk": "warm_spark"}
   ],

@@ -21,11 +21,102 @@ import (
 const StandName = "Armour stand"
 
 // The stand is as tall as a keeper who stands on its foot: its bar is at
-// their shoulders. placeholder: Design has not said how large it is.
+// their shoulders.
 const (
 	standPerBlock = 14
 	standFoot     = 4.0 / standPerBlock // the top of its foot, where boots stand
+
+	// The crossbar's lowest row, how far it reaches from the middle in the
+	// file and on the stand, and how long the cap on each end is, in voxels.
+	// On the stand it ends inside the shoulders of every tier's chest.
+	barRow, barDrawn, barReach, barCap = 30, 12, 8, 3
 )
+
+// trimBar shortens the crossbar of the stand's file: the cap on each end moves
+// in to barReach.
+func trimBar(wood *grid) {
+	mid := int(wood.pz)
+	for y := barRow; y < wood.ny; y++ {
+		for x := range wood.nx {
+			at := func(out int, left bool) *rl.Color { // the out-th voxel from the middle
+				z := mid + out
+				if left {
+					z = mid - 1 - out
+				}
+				return &wood.cells[(y*wood.nz+z)*wood.nx+x]
+			}
+			for _, left := range []bool{true, false} {
+				for i := range barCap {
+					*at(barReach-1-i, left) = *at(barDrawn-1-i, left)
+				}
+				for out := barReach; out < barDrawn; out++ {
+					*at(out, left) = rl.Color{}
+				}
+			}
+		}
+	}
+}
+
+// How a weapon leans on the stand: its angle from upright, and how far in front
+// of the middle it is. A long one passes in front of the shoulders.
+const (
+	swordLean, swordAhead = 25 * math.Pi / 180, 0.12
+	longLean, longAhead   = 25 * math.Pi / 180, 0.2
+)
+
+// corners gives where the corners of a part's filled voxels are, with the part
+// at a place.
+func (g *grid) corners(at rig.Mat) [][3]float64 {
+	v := float64(g.voxel())
+	var out [][3]float64
+	for y := range g.ny {
+		for z := range g.nz {
+			for x := range g.nx {
+				if !g.filled(x, y, z) {
+					continue
+				}
+				for c := range 8 {
+					out = append(out, at.Apply([3]float64{
+						(float64(x+c&1) - float64(g.px)) * v,
+						(float64(y+c>>1&1) - float64(g.py)) * v,
+						(float64(z+c>>2) - float64(g.pz)) * v,
+					}))
+				}
+			}
+		}
+	}
+	return out
+}
+
+// leanOn gives where a weapon is that stands on the ground at the right of the
+// stand and leans in on its wood. up says that its grip end is on the ground.
+func leanOn(wood, g *grid, up bool, lean, ahead float64) rig.Mat {
+	turn := rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: math.Pi / 2})
+	if !up {
+		turn = rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: math.Pi}).Then(turn)
+	}
+	turn = rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: -lean}).Then(turn)
+
+	corners := g.corners(turn)
+	low := math.Inf(1)
+	for _, p := range corners {
+		low = min(low, p[1])
+	}
+	// How far out the wood reaches in each row and column, and so how far out
+	// the weapon has to be to touch it and not go in.
+	w := float64(wood.voxel())
+	side := math.Inf(-1)
+	for _, p := range corners {
+		x, y := int(math.Floor((p[0]+ahead)/w+float64(wood.px))), int(math.Floor((p[1]-low)/w+float64(wood.py)))
+		for z := wood.nz - 1; z >= 0; z-- {
+			if wood.filled(x, y, z) {
+				side = max(side, (float64(z+1)-float64(wood.pz))*w-p[2])
+				break
+			}
+		}
+	}
+	return rig.Shift(ahead, -low, side).Then(turn)
+}
 
 // Stand is an armour stand with a look on, at a place: X, Y and Z are the
 // middle of its foot, on the ground.
@@ -64,6 +155,7 @@ func NewStand(look Look, upload bool) (*Stand, error) {
 	if err != nil {
 		return nil, err
 	}
+	trimBar(wood)
 	s := &Stand{parts: []standPart{{g: wood, at: rig.Shift(0, 0, 0)}}}
 	add := func(g *grid, at rig.Mat) {
 		if g != nil {
@@ -104,15 +196,14 @@ func NewStand(look Look, upload bool) (*Stand, error) {
 	if err != nil {
 		return nil, err
 	}
-	// A weapon stands at the right of the foot: a blade on its point, a long
+	// A weapon leans on the right of the stand: a blade on its point, a long
 	// haft on its end. A shield leans on the front of it.
 	if main != nil {
-		lo, hi := boxOf(main.shape)
-		at := rig.Shift(0.1, hi[1], 1.15).Then(rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: math.Pi}))
-		if main.haft != nil && main.haft[1] > 0 {
-			at = rig.Shift(0.1, -lo[1], 1.15)
+		lean, ahead := swordLean, swordAhead
+		if main.Alone {
+			lean, ahead = longLean, longAhead
 		}
-		add(main.shape, at.Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: math.Pi / 2})))
+		add(main.shape, leanOn(wood, main.shape, main.haft != nil && main.haft[1] > 0, lean, ahead))
 	}
 	if off != nil {
 		// After the quarter turn, the bottom and back corner of each
@@ -181,15 +272,7 @@ func (s *Stand) Box() (lo, hi [3]float64) {
 		lo[k], hi[k] = math.Inf(1), math.Inf(-1)
 	}
 	for i := range s.parts {
-		a, b := boxOf(s.parts[i].g)
-		for c := range 8 {
-			p := a
-			for k := range p {
-				if c>>k&1 == 1 {
-					p[k] = b[k]
-				}
-			}
-			p = s.parts[i].at.Apply(p)
+		for _, p := range s.parts[i].g.corners(s.parts[i].at) {
 			for k := range p {
 				lo[k], hi[k] = min(lo[k], p[k]), max(hi[k], p[k])
 			}

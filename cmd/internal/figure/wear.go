@@ -183,7 +183,8 @@ var uniques = []unique{
 		rest: "great-axe", haft: &[2]float64{0.2, 0.75}},
 	{id: "amber_lantern_staff", name: "Amber Lantern Staff", slot: loot.MainHand, fit: fit{24, [3]float64{10, 7, 17}},
 		rest: pose.RestStaff, haft: &[2]float64{0.2, 0.6}},
-	{id: "dread_knight_ashen_blade", name: "Dread Knight's Ashen Blade", slot: loot.MainHand, fit: fit{24, [3]float64{10, 4, 9}}},
+	{id: "dread_knight_ashen_blade", name: "Dread Knight's Ashen Blade", slot: loot.MainHand, fit: fit{24, [3]float64{10, 4, 9}},
+		rest: "great-axe", haft: &[2]float64{-0.21, -0.15}},
 	{id: "heartfire_greatsword", name: "Heartfire Greatsword", slot: loot.MainHand, fit: fit{24, [3]float64{12, 4, 11}},
 		rest: "great-axe", haft: &[2]float64{-0.25, -0.18}},
 	{id: "heartfire_dragon_scale_shield", name: "Heartfire Dragon Scale Shield", slot: loot.OffHand, fit: fit{24, [3]float64{13, 5, 17}}},
@@ -200,7 +201,7 @@ func uniqueOf(id string) *unique {
 
 // tierNames are the tiers' names of data/gear/catalogue.json, for an item's name.
 var tierNames = map[string]string{
-	"meadow_copper": "Meadow Copper", "crag_crystal": "Crag Iron", "bog_hide": "Bog-Hide",
+	"meadow_copper": "Meadow Copper", "crag_crystal": "Crag Crystal", "bog_hide": "Bog-Hide",
 	"amber_gilt": "Amber-Gilt", "ashen_obsidian": "Ashen Obsidian", "heartfire_dragonscale": "Heartfire Dragonscale",
 }
 
@@ -331,6 +332,7 @@ func (c *sculpt) dressed(look Look) (*sculpt, error) {
 
 // wield changes what the character came with for what a look holds.
 func (m *Model) wield(main, off *Item) {
+	m.wornMain, m.wornOff = main, off
 	if main != nil {
 		m.Weapon.unload()
 		m.Weapon = main
@@ -339,6 +341,23 @@ func (m *Model) wield(main, off *Item) {
 		m.Shield.unload()
 		m.Shield = off
 	}
+}
+
+// Hands gives what a character's hands hold when the game gives them main and
+// off, the things of their weapon type: a worn piece of loot goes in the place
+// of its hand's, so a worn shield replaces a sword's own and a keeper never has
+// two (#604). A weapon for both hands leaves no room for a shield.
+func (m *Model) Hands(main, off *Item) (_, _ *Item) {
+	if m.wornMain != nil {
+		main = m.wornMain
+		if main.Alone {
+			return main, nil
+		}
+	}
+	if m.wornOff != nil && (main == nil || !main.Alone) && (off == nil || !off.Alone) {
+		off = m.wornOff
+	}
+	return main, off
 }
 
 func take(c *sculpt, from *sculpt, bones ...int) {

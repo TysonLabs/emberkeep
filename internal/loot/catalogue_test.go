@@ -33,9 +33,10 @@ func TestAMistakeInTheCatalogueIsRefused(t *testing.T) {
 		{`[1, 2, 3, 5, 8]`, `[1, 2, 1, 5, 8]`, "salvage[3]"},
 		{`{"id": "big_shove"`, `{"id": "huge_shove"`, "perks[3]"},
 		{`"slots": ["ring"]`, `"slots": ["nose"]`, "perks[6].slots"},
-		{`"perk": "muck_walker"`, `"perk": "muck"`, "uniques[2].perk"},
-		{`"weapon": "great_axe"`, `"weapon": "maul"`, "uniques[1].weapon"},
-		{`"tier": "bog_hide", "model"`, `"tier": "bog_hide", "weapon": "bow", "model"`, "uniques[2].weapon"},
+		{`"perk": "muck_walker"`, `"perk": "muck"`, "uniques[3].perk"},
+		{`"weapon": "great_axe"`, `"weapon": "maul"`, "uniques[2].weapon"},
+		{`"tier": "bog_hide", "model"`, `"tier": "bog_hide", "weapon": "bow", "model"`, "uniques[3].weapon"},
+		{`"model": ""`, `"model": "No File"`, "uniques[1]"},
 		{`"id": "bog_walker_boots"`, `"id": "crystal_troll_maul"`, "twice"},
 		{`"perk_chance": {"rare": 0.5`, `"perk_chance": {"rare": 1.5`, "perk_chance.rare"},
 		{`[70, 25, 5, 0, 0]`, `[70, 25, 6, 0, 0]`, "drops.enemy.rarities"},
@@ -120,7 +121,7 @@ func TestEveryPiece(t *testing.T) {
 	}
 }
 
-// The six uniques of the design, each in its zone.
+// The seven uniques of the design, each in its zone.
 func TestTheUniques(t *testing.T) {
 	c := Built()
 	for id, want := range map[string]struct {
@@ -128,10 +129,11 @@ func TestTheUniques(t *testing.T) {
 		slot       Slot
 		two        bool
 	}{
+		"meadowthorn_buckler":           {"mossy_meadowlands", "Mossy Ruin Golem's Meadowthorn Buckler", OffHand, false},
 		"crystal_troll_maul":            {"goblin_crags", "Crystal Troll's Heavy Maul", MainHand, true},
 		"bog_walker_boots":              {"bubbling_bog", "Bog-Walker Boots", Boots, false},
 		"amber_lantern_staff":           {"whispering_amberwood", "Amber Lantern Staff", MainHand, true},
-		"dread_knight_ashen_blade":      {"dragons_mountain_keep", "Dread Knight's Ashen Blade", MainHand, false},
+		"dread_knight_ashen_blade":      {"dragons_mountain_keep", "Dread Knight's Ashen Blade", MainHand, true},
 		"heartfire_dragon_scale_shield": {"heartfire_dragon", "Heartfire Dragon Scale Shield", OffHand, false},
 		"heartfire_greatsword":          {"heartfire_dragon", "Heartfire Greatsword", MainHand, true},
 	} {
@@ -144,14 +146,59 @@ func TestTheUniques(t *testing.T) {
 			t.Errorf("%s has no perk", id)
 		}
 	}
-	if len(c.Uniques) != 6 {
-		t.Errorf("%d uniques, want 6", len(c.Uniques))
+	if len(c.Uniques) != 7 {
+		t.Errorf("%d uniques, want 7", len(c.Uniques))
+	}
+	if buckler, _ := c.Unique("meadowthorn_buckler"); buckler.Perk != ThornBounce {
+		t.Errorf("the Meadowthorn Buckler has %q", buckler.Perk)
 	}
 	if boots, _ := c.Unique("bog_walker_boots"); boots.Perk != MuckWalker {
 		t.Errorf("the Bog-Walker Boots have %q", boots.Perk)
 	}
 	if shield, _ := c.Unique("heartfire_dragon_scale_shield"); shield.Perk != BreathBlocker {
 		t.Errorf("the dragon's shield has %q", shield.Perk)
+	}
+}
+
+// A unique with no model yet does not drop, an Epic piece does in its place,
+// and naming its model in the file is all it takes to turn it on.
+func TestAUniqueWithNoModelDoesNotDrop(t *testing.T) {
+	b, err := data.Gear.ReadFile(File)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const id = "meadowthorn_buckler"
+	for _, model := range []string{"", id} {
+		now := strings.Replace(string(b), `"model": ""`, `"model": "`+model+`"`, 1)
+		c, err := Read("x.json", []byte(now))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, dropped, epics := rand.New(rand.NewPCG(1, 2)), 0, 0
+		for range 2000 {
+			for _, it := range c.Roll(FromRaidBoss, MeadowCopper, nil, r).Items[c.Drops.RaidBoss.Pieces:] {
+				switch {
+				case it.Unique == id:
+					dropped++
+				case it.Rarity == Epic:
+					epics++
+				default:
+					t.Fatalf("in a unique's place: %+v", it)
+				}
+			}
+		}
+		if on := model != ""; on != (dropped == 2000) || on == (epics == 2000) {
+			t.Errorf("with the model %q it dropped %d times, and an Epic piece %d times", model, dropped, epics)
+		}
+	}
+	for tier := MeadowCopper; tier < Tiers; tier++ {
+		for _, it := range Built().UniquesOf(tier) {
+			for _, u := range Built().Uniques {
+				if u.ID == it.Unique && u.Model == "" {
+					t.Errorf("%s has no model and can drop", u.ID)
+				}
+			}
+		}
 	}
 }
 
