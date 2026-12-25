@@ -127,7 +127,7 @@ var (
 )
 
 // versionLine gives the version status: its words, the colour of its dot,
-// and whether a press tries again.
+// and whether a press tries again, or updates.
 func versionLine(s status, nothingRuns bool) (words string, dot color.RGBA, retry bool) {
 	switch {
 	case s.stage == checking || s.stage == restarting:
@@ -137,6 +137,11 @@ func versionLine(s status, nothingRuns bool) (words string, dot color.RGBA, retr
 			return fmt.Sprintf("Getting version %s · %d%%", s.version, s.done*100/s.of), kit.Gold, false
 		}
 		return "Getting version " + s.version, kit.Gold, false
+	case s.newer != "":
+		if nothingRuns {
+			return "Version " + s.newer + " is out · Update", kit.Gold, true
+		}
+		return "Version " + s.newer + " is out", kit.Gold, false
 	case s.stage == failed:
 		return "Update failed · Try again", kit.Danger, nothingRuns
 	case s.rejected != "":
@@ -257,6 +262,7 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 	words, dot, retry := versionLine(s, nothingRuns)
 	line := kit.Rect{X: 16, Y: k.H() - 52, W: w - 32, H: 44}
 	vused, vover := k.Pressed(line, true)
+	look := vused && !retry && s.stage == ready && s.newer == "" && s.rejected == ""
 	vused = vused && retry
 	cx := float32(28)
 	if rail {
@@ -277,12 +283,16 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 			k.Bar(kit.Rect{X: cx + 12, Y: line.Y + 26, W: min(184, w-cx-28), H: 6}, float32(s.done)/float32(s.of), kit.Gold)
 		}
 	}
-	if vused {
-		if s.stage == failed {
-			u.f.again()
-		} else {
-			u.tryAgain()
-		}
+	switch {
+	case look:
+		u.checkNow()
+	case !vused:
+	case s.newer != "":
+		u.update()
+	case s.stage == failed:
+		u.f.again()
+	default:
+		u.tryAgain()
 	}
 }
 

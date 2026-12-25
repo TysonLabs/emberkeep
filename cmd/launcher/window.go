@@ -82,6 +82,7 @@ type ui struct {
 	// game starts when that server has opened the world.
 	solo, waiting bool
 	waitFrom      time.Time
+	wasBusy       bool // something ran when keepUp last looked
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
@@ -338,6 +339,7 @@ func (u *ui) selectRecent(addr string) {
 func (u *ui) frame() {
 	u.pics.take()
 	u.watch()
+	u.keepUp(time.Now())
 	u.chosen()
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		u.escape()
@@ -471,6 +473,11 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.startMove()
 			case "backups":
 				u.showBackups(u.world)
+			case "update":
+				// Home as it looks when a newer version is out.
+				u.f.mu.Lock()
+				u.f.st.newer = "99.0.0"
+				u.f.mu.Unlock()
 			case "worlds":
 				u.show(atWorlds)
 			case "news":

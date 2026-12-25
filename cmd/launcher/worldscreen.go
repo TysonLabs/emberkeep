@@ -159,7 +159,7 @@ func (u *ui) drawWorlds(s status, enter bool) {
 		return
 	}
 	label, can := u.playLabel(s)
-	if label != "PLAY" {
+	if label != "PLAY" && label != "UPDATE" { // the longer words do not fit
 		label = "PLAY"
 	}
 	play := kit.Rect{X: bx - 92 - 12 - 116 - 12 - 128, Y: dy + 24, W: 128, H: 56}

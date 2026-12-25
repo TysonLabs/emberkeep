@@ -2955,8 +2955,10 @@ Code: `cmd/launcher/shell.go`.
 - **Version status** at the bottom, with a dot: green "Version 0.1.1 ·
   Up to date"; gold "Getting version 0.1.2 · 62%" with a bar; grey
   "Offline · Playing 0.1.1" (or "Damaged files · …") when the newest
-  could not be had; grey "Looking for updates…"; red "Update failed ·
-  Try again", which a press tries again when no game or server runs.
+  could not be had; grey "Looking for updates…"; gold "Version 0.1.2 is
+  out · Update", which a press gets when nothing runs; red "Update failed ·
+  Try again", which a press tries again when no game or server runs. A
+  press on the green or the "Offline" line looks for a newer version now.
 - **Key hints** at the bottom right: Enter Play, Tab Move, Esc Quit on
   Home; the arrows Choose, Esc Home on Worlds and What's new; Tab Move,
   Esc Home elsewhere.
@@ -2995,7 +2997,9 @@ Code: `cmd/launcher/home.go`.
   put the ring on another button, which Enter then presses. While an
   update downloads it reads "GETTING THE UPDATE…" with a gold bar under
   it; while the world opens "OPENING YOUR WORLD…"; while the game runs
-  "PLAYING…"; while the check runs "LOOKING FOR UPDATES…". It is dim when
+  "PLAYING…"; while the check runs "LOOKING FOR UPDATES…". When a newer
+  version is out and nothing runs it reads "UPDATE", and gets it (PLAY on
+  Worlds does too). It is dim when
   there is no game to play.
 - **Play with friends** card on the right (408 wide; 360 when the content
   is narrower than 940): HOST A GAME starts hosting at once, with no
@@ -3104,8 +3108,9 @@ Code: `cmd/launcher/settings_screen.go`.
     folder's field (the keyboard in it), CHOOSE…, MOVE (Enter) and
     CANCEL. Esc closes the row first; going to another place closes it
     too. A message (a move done, or why not) shows under the row.
-  - CHECK THE FILES, with CHECK FILES: it goes Home, where the version
-    line shows the check.
+  - UPDATES AND REPAIR, with CHECK FOR UPDATES, which says what it found
+    on this screen, and CHECK FILES: it goes Home, where the version line
+    shows the check.
   - LOGS, with OPEN LOGS.
 - **Backups of a world:** the copies in a panel, newest first, each row
   with its date and what made it, and PUT BACK; the question "Put back

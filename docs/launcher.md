@@ -68,6 +68,30 @@ If any step fails, the launcher plays the version that is already installed,
 and says why in one line. With no network a player can still play. If no
 version is installed, the buttons stay grey.
 
+### Updates while the launcher is open
+
+The launcher does not have to be closed to find a new version.
+
+- **By itself:** it looks every 15 minutes, and when a game ends. A look
+  reads only the release's signed list. It downloads nothing and changes
+  nothing, so it does not disturb a game or a server. A look that fails says
+  nothing, and the next one tries again.
+- **When a version is out,** PLAY becomes **UPDATE**, and the bottom of the
+  sidebar says "Version 2.7.0 is out · Update". Press either one. The
+  launcher takes the steps above: it starts again as the new launcher, gets
+  the game, and shows PLAY.
+- **While a game or your server runs,** the sidebar says that the version is
+  out, and nothing else changes. Close the game and stop the server to
+  update.
+- **To look now,** press **CHECK FOR UPDATES** in **Settings**, **Files and
+  logs**, or press the version at the bottom of the sidebar. The launcher
+  says what it found.
+- **An update that fails** does not lock you out: PLAY comes back and plays
+  the version that is installed. UPDATE is offered again at the next look.
+- A version that did not start on this computer is not offered again.
+
+The code is in `cmd/launcher/live.go`.
+
 ## Three ways to play
 
 On the first start the launcher asks for your name: 1 to 24 letters,
@@ -165,7 +189,7 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join` (Friends), `files`, `backups`, `worlds`, `news` (What's new), `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join` (Friends), `files`, `backups`, `worlds`, `news` (What's new), `update` (Home when a newer version is out), `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
 | `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
 
 ## What's new
@@ -282,6 +306,8 @@ Emberkeep/
 ![Settings, Files and logs: the game's folder with OPEN FOLDER and CHANGE FOLDER…, the row for a new folder with CHOOSE…, MOVE and CANCEL, CHECK FILES and OPEN LOGS](images/launcher-settings.png)
 
 - **OPEN FOLDER** shows the folder in the system's file browser.
+- **CHECK FOR UPDATES** looks for a newer version now. See "Updates while the
+  launcher is open".
 - **CHECK FILES** compares the files with the release now and fetches
   again what is damaged. The version at the bottom of the sidebar shows how it goes. See
   "Downloads and damaged files".
@@ -326,8 +352,9 @@ When a release holds a launcher newer than the one running, the launcher:
 3. Starts the new launcher and ends. The new launcher removes the `.old`
    file.
 
-A launcher that was started this way does not replace itself again in the
-same run, so two launchers can never start each other for ever. A launcher
+A launcher that was started this way does not replace itself in its first
+check, so two launchers can never start each other for ever. It can later,
+when you press UPDATE. A launcher
 built by hand (version `0.0.0`) and `-check` never replace anything.
 
 ## What a release is

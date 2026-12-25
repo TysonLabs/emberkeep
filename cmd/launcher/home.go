@@ -94,6 +94,8 @@ func (u *ui) playLabel(s status) (string, bool) {
 		return "GETTING THE UPDATE…", false
 	case s.stage == checking:
 		return "LOOKING FOR UPDATES…", false
+	case s.stage == ready && s.newer != "" && !u.busy():
+		return "UPDATE", named
 	}
 	return "PLAY", s.stage == ready && named
 }
@@ -149,6 +151,9 @@ func (u *ui) drawHome(s status, enter bool) {
 		}
 	case s.stage == failed || s.rejected != "" || s.behind != "":
 		line = s.note
+	}
+	if u.msg == "" && s.newer != "" {
+		line = u.outNow(s.newer)
 	}
 	if !compact || u.msg != "" || line != "Your world is waiting by the hearth." {
 		k.Lines(x, 88, w, line, kit.Body, kit.Plain, ink)
@@ -407,5 +412,9 @@ func (u *ui) homeHints() [][2]string {
 	case u.at == atName:
 		return [][2]string{{"Enter", "Save"}, {"Esc", "Home"}}
 	}
-	return [][2]string{{"Enter", "Play"}, {"Tab", "Move"}, {"Esc", "Quit"}}
+	enter := "Play"
+	if label, _ := u.playLabel(u.f.status()); label == "UPDATE" {
+		enter = "Update"
+	}
+	return [][2]string{{"Enter", enter}, {"Tab", "Move"}, {"Esc", "Quit"}}
 }
