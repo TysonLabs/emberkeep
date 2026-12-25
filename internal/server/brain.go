@@ -73,6 +73,13 @@ var manners = map[int]manner{
 	proto.BogGoblinMage: {attack: creature.StaffBolt, special: creature.BogHex, speed: 2.5, stand: 4.5},
 	proto.SwampBear:     {attack: creature.ClawSwipe, special: creature.BogSlam, speed: 3, stand: 2.85, big: true},
 	proto.BarfHound:     {attack: creature.TripleBite, special: creature.SlimeLob, speed: 3.5, stand: 4.1, big: true},
+	// The mountain's (#578).
+	proto.SkeletonWarrior:  {attack: creature.SwordChop, special: creature.ShieldBash, speed: 3.2},
+	proto.SkeletonMage:     {attack: creature.EmberBolt, special: creature.LavaRing, speed: 2.5, stand: 4.5},
+	proto.KeepPhantom:      {attack: creature.PhantomReach, special: creature.ChillPulse, speed: 3},
+	proto.AshenDreadKnight: {attack: creature.DreadCleave, special: creature.DreadSlam, speed: 2.5, stand: 2.85, big: true},
+	proto.CinderHatchling:  {attack: creature.CinderBite, special: creature.SparkBreath, speed: 4.2, stand: 2.85},
+	proto.ObsidianGargoyle: {attack: creature.ObsidianRake, special: creature.StoneSlam, speed: 3, stand: 2.85, big: true},
 }
 
 // splashGap is how far apart the middles of the Drowned Gardener's three
@@ -373,7 +380,7 @@ func (s *Server) roam(t *thing) {
 	d := flat(p.pos, t.pos)
 	if s.now >= b.ready {
 		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pick(m, d)} {
-			if a != nil && !(a.Lob > 0 && s.hushed(t)) {
+			if a != nil && !(a.Lob > 0 && s.hushed(t)) && !(a == m.special && a.Leap && !s.canLeap(t, p.pos)) {
 				s.windUp(t, a, p)
 				return
 			}
@@ -515,6 +522,23 @@ func (s *Server) moveTo(t *thing, to [3]float64, yaw float64) {
 	}
 	t.pos, t.yaw = to, yaw
 	s.tellThing(t, proto.ThingMoved{ID: t.id, Pos: t.pos, Yaw: t.yaw})
+}
+
+// canLeap says whether a creature gets all the way to a place across the
+// ground, with no wall, plot or edge in between (#578). A special that is a
+// leap waits for that: a game draws the whole leap, through what would stop
+// it here.
+func (s *Server) canLeap(t *thing, to [3]float64) bool {
+	o := *t // it goes there in thought only
+	n := int(math.Ceil(flat(t.pos, to) / solidStep))
+	for i := 1; i <= n; i++ {
+		f := float64(i) / float64(n)
+		at := [3]float64{t.pos[0] + (to[0]-t.pos[0])*f, o.pos[1], t.pos[2] + (to[2]-t.pos[2])*f}
+		if o.pos = s.barred(&o, s.keep(&o, at)); flat(o.pos, at) > 1e-9 {
+			return false
+		}
+	}
+	return true
 }
 
 // pick gives the attack a creature starts on a target this far away, or

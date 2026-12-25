@@ -2034,7 +2034,15 @@ and the game cannot disagree:
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
 
-The last four are the Bubbling Bog's (#567). Their health and girth are in
+| Sword Chop | Skeleton Warrior | strip 2.1 × 1.5 | 0.64–0.98 s, to 1.6 blocks from its target at the nearest, at most 0.95 blocks | 0.76 s | to 1.1 s | 1.5 s | 2.3 s |
+| Ember Bolt | Skeleton Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
+| Phantom Reach | Keep Phantom | strip 2.1 × 1.5 | from 0.24 s 0.25 blocks back, then 0.64–0.98 s, to 1.36 blocks from its target at the nearest, at most 1.15 blocks | 0.76 s | to 1.1 s | 1.6 s | 2.5 s |
+| Dread Cleave | Ashen Dread-Knight | strip 2.5 × 3.5 | 0.75–1.1 s, to 1.85 blocks from its target at the nearest, at most 1.05 blocks | 0.9 s | to 1.45 s | 2.1 s | 2.8 s |
+| Cinder Bite | Cinder-Scale Hatchling | strip 2.5 × 1.5 | 0.62–0.79 s, to 2.15 blocks from its target at the nearest, at most 0.7 blocks | 0.65 s | to 1.0 s | 1.45 s | 2.0 s |
+| Obsidian Rake | Obsidian Gargoyle | strip 2.5 × 2.5 | 0.63–0.93 s, to 1.78 blocks from its target at the nearest, at most 1.05 blocks | 0.75 s | to 1.2 s | 1.75 s | 2.6 s |
+
+The four from the Barf Blob on are the Bubbling Bog's (#567), and the last
+six the mountain's (#578). Their health and girth are in
 `foes` (`internal/server/spar.go`), and their speed and how near they come
 in `manners` (`internal/server/brain.go`):
 
@@ -2044,16 +2052,23 @@ in `manners` (`internal/server/brain.go`):
 | Bog Goblin Mage | caster | 6 | 50 | 0.5 | 2.5 | 4.5 | 6, 14 |
 | Mossback Swamp Bear | elite | 6 | 140 | 1.1 | 3 | 2.85 | 2.95, 20 |
 | Three-Headed Barf Hound | mini-boss | 7 | 300 | 1.8 | 3.5 | 4.1 | 5, 22 |
+| Skeleton Warrior | pack | 9 | 70 | 0.5 | 3.2 | 2.5 | 2.55, 16 |
+| Skeleton Mage | pack caster | 9 | 58 | 0.5 | 2.5 | 4.5 | 6, 18 |
+| Keep Phantom | pack | 9 | 62 | 0.5 | 3 | 2.5 | 2.55, 16 |
+| Ashen Dread-Knight | elite | 10 | 260 | 1.1 | 2.5 | 2.85 | 2.95, 27 |
+| Cinder-Scale Hatchling | swarm | 9 | 36 | 0.6 | 4.2 | 2.85 | 2.9, 11 |
+| Obsidian Gargoyle | elite | 10 | 190 | 1.2 | 3 | 2.85 | 2.95, 25 |
 
 These are *estimates*, and the health and harm are those of the level
 shown: what brings one out puts no level band (`Tier.Band`) on them. The
-bear and the hound are `big`: they and any other creature keep both their
+bear, the hound, the dread-knight and the gargoyle are `big`: they and any other creature keep both their
 girths between their middles, where the rest keep 1.2 blocks. Nothing
-brings the four out yet.
+brings the ten out yet.
 
 Each also has a special with its own clip, `special.json`. The attacks are
-`creature.BlobSpit`, `BogHex`, `BogSlam` and `SlimeLob`, and `pickSpecial`
-starts them ("A creature's special" in [animation.md](animation.md)):
+`creature.BlobSpit`, `BogHex`, `BogSlam` and `SlimeLob`, and the mountain's
+`ShieldBash`, `LavaRing`, `ChillPulse`, `DreadSlam`, `SparkBreath` and
+`StoneSlam`, and `pickSpecial` starts them ("A creature's special" in [animation.md](animation.md)):
 
 | Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
 |---|---|---|---|---|---|---|---|
@@ -2061,6 +2076,12 @@ starts them ("A creature's special" in [animation.md](animation.md)):
 | Bubbling Hex | Bog Goblin Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 6, 16 |
 | Bog Slam | Mossback Swamp Bear | circle round the bear, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
 | Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.5 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
+| Shield Bash | Skeleton Warrior | strip 2.1 × 2 | 1.0 s | to 1.4 s | 1.9 s | 7 s | 2.55, 19 |
+| Lava Ring | Skeleton Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 6, 21 |
+| Chill Pulse | Keep Phantom | circle round the phantom, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 3.3, 19 |
+| Dread Slam | Ashen Dread-Knight | circle round the knight, radius 3.5 | 1.3 s | to 1.95 s | 2.8 s | 8 s | 3.7, 32 |
+| Spark Breath | Cinder-Scale Hatchling | strip 4 × 2.5 | 1.0 s | to 1.6 s | 2.2 s | 6 s | 4, 14 |
+| Stone Slam | Obsidian Gargoyle | circle, radius 3.5, and a leap onto its middle from 1.12 s | 1.9 s | to 2.3 s | 2.7 s | 8 s | 5, 30 |
 
 The four attacks as Design answered (#567):
 
@@ -2077,6 +2098,23 @@ The four attacks as Design answered (#567):
 - The slime leaves the hound's jaws at 0.95 s and lands 0.55 s later, so the
   hit is at 1.5 s.
 
+The mountain's attacks (#578) follow the same rules:
+
+- A sword, claw or jaw hits as far as it gets in its pose with a small step
+  in. The strips of the Sword Chop, Shield Bash, Phantom Reach, Dread
+  Cleave and Obsidian Rake are shorter than in Design's files for this, and
+  the steps longer. All but the ranged ones have an `Attack.Short` that
+  leaves 0.8 to 1.0 blocks between the weapon, claw or snout and where the
+  target stood.
+- The Stone Slam is a leap of at most 5 blocks, its range. The gargoyle
+  leaps only if it can get there ("A creature's special" in
+  [animation.md](animation.md#a-creatures-special)).
+- The Chill Pulse has harm only: nothing slows a player. A game foretells
+  its own keeper's walk, and `physics.Input.Haste` counts only from 1 up.
+- The Keep Phantom floats 0.65 blocks over the ground: its bones do, and
+  `Thing.Pos` is on the ground as for any creature. Its telegraph lies on
+  the ground, and a shot under its hem hits it too.
+
 Hits on the Brambleback do no harm from the start of its wind-up to its
 hit: it is in its shell (`Attack.Shell`).
 
@@ -2090,11 +2128,11 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #578 adds `SkeletonWarrior` 33, `SkeletonMage` 34, `KeepPhantom` 35, `AshenDreadKnight` 36, `CinderHatchling` 37, `ObsidianGargoyle` 38 (16 to 32 are kept for the zones between) |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`). A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`). #578 adds 56 to 67, each creature's attack and then its special: `SwordChop`, `ShieldBash`, `EmberBolt`, `LavaRing`, `PhantomReach`, `ChillPulse`, `DreadCleave`, `DreadSlam`, `CinderBite`, `SparkBreath`, `ObsidianRake`, `StoneSlam` (23 to 55 are kept for the zones between). A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |

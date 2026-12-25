@@ -10,7 +10,7 @@
   "hit_ms": 1000,
   "hit": {
     "shape": "strip",
-    "length": 2.5,
+    "length": 2.1,
     "width": 2
   },
   "events": [

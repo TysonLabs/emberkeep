@@ -450,3 +450,29 @@ func TestWrongCreatureEventsAreLeftOut(t *testing.T) {
 		t.Error("entering a world kept the old one's creatures, telegraphs or clock")
 	}
 }
+
+// A creature that goes up a step in its attack is drawn on the step, where
+// the server has it, and not in it (#578).
+func TestALeapUpAStepIsDrawnOnTheStep(t *testing.T) {
+	creatureModelsForTest(t)
+	g := fighter()
+	var clock float64
+	g.wall = func() float64 { return clock }
+	feet := [3]float64{90, 11, 90}
+	up := [3]float64{94, 12, 90}
+	s := script{
+		{1.01, []proto.Event{proto.Thing{ID: 8, Kind: proto.ObsidianGargoyle, Pos: feet, Health: 50, Most: 50}}},
+		{2.01, []proto.Event{proto.WindUp{ID: 8, Attack: proto.StoneSlam, Form: proto.Circle, At: up, Radius: creature.StoneSlam.Radius, Start: 2, WindUp: creature.StoneSlam.WindUp}}},
+		{3.4, []proto.Event{proto.ThingMoved{ID: 8, Pos: up}}},
+	}
+	s.play(g, &clock, 3)
+	if y := g.things[8].beast.shown[1]; y != feet[1] {
+		t.Errorf("before the step it is drawn at %v", y)
+	}
+	for at := 3.4; at < 2+creature.StoneSlam.WindUp+0.1; at += 1.0 / 60 {
+		s.play(g, &clock, at)
+	}
+	if b := g.things[8].beast; b.wind == nil || math.Abs(b.shown[1]-up[1]) > 0.02 || math.Abs(b.shown[0]-up[0]) > 0.02 {
+		t.Errorf("landed, it is drawn at %v, want %v", b.shown, up)
+	}
+}

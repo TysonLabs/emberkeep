@@ -4,8 +4,8 @@
   "layer": "full",
   "phases": {
     "windup_ms": 1200,
-    "strike_ms": 700,
-    "recover_ms": 800
+    "strike_ms": 1100,
+    "recover_ms": 400
   },
   "hit_ms": 1900,
   "hit": {
@@ -28,6 +28,11 @@
       "ms": 1900,
       "cue": "flare",
       "bone": "arm_r"
+    },
+    {
+      "ms": 1900,
+      "vfx": "stone_slam",
+      "at": "ground"
     }
   ],
   "keys": [

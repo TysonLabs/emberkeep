@@ -186,7 +186,10 @@ and for the Spring dungeons (#325) the Brambleback, the Mire Newt, the
 Bloom Spitter, the three mini-bosses (the Drowned Gardener, the
 Bloomwarden and the Old Rootmother), the Nature Elemental and its
 Seedling, and for the Bubbling Bog (#567) the Barf Blob, the Bog Goblin
-Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound. The
+Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound, and for
+the mountain (#578) the Skeleton Warrior, the Skeleton Mage, the Keep
+Phantom, the Ashen Dread-Knight, the Cinder-Scale Hatchling and the
+Obsidian Gargoyle. There is room for 64 (`creature.MaxKinds`). The
 Sproutling and the Cinderhound hold the creatures exactly
 as the code drew them before (#131); a test
 (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
@@ -215,6 +218,14 @@ change its files in the source and build again.
   `design/ui-pass-1`. Each has the clips `attack` and `special`. Their
   clips keep the order of fields Design wrote them in, which the
   playground would change when it saves them.
+- The mountain's six (#578) are Design's own too, from the commit
+  `3e506dd7`: their models and 24 of their clips are byte for byte. The
+  `attack` and `special` clips have the game's changes: each creature's
+  effects, a shorter hit and a longer step where the weapon or claw does not
+  reach as far as the strip did (Skeleton Warrior, Keep Phantom, Ashen
+  Dread-Knight, Obsidian Gargoyle), the knight's special with no step, the
+  hatchling's bite 50 ms later, and the gargoyle's special with a strike
+  that holds its hit. Keep these when Design sends new files.
 - A `creatures` folder in the folder of characters is not read as a
   character. The game reads only the built-in creatures for now.
 

@@ -20,6 +20,11 @@
       "bone": "head"
     },
     {
+      "ms": 988,
+      "vfx": "spark_breath",
+      "bone": "jaw"
+    },
+    {
       "ms": 1000,
       "cue": "flare",
       "bone": "jaw"

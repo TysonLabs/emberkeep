@@ -22,6 +22,11 @@
       "ms": 1250,
       "cue": "flare",
       "bone": "body"
+    },
+    {
+      "ms": 1250,
+      "vfx": "chill_pulse",
+      "bone": "body"
     }
   ],
   "keys": [

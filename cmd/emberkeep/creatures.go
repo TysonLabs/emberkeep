@@ -50,6 +50,10 @@ var creatureFolders = map[int]string{
 	// The Bubbling Bog's (#567).
 	proto.BarfBlob: "barf_blob", proto.BogGoblinMage: "bog_goblin_mage",
 	proto.SwampBear: "swamp_bear", proto.BarfHound: "barf_hound",
+	// The mountain's (#578).
+	proto.SkeletonWarrior: "skeleton_warrior", proto.SkeletonMage: "skeleton_mage", proto.KeepPhantom: "keep_phantom",
+	proto.AshenDreadKnight: "ashen_dread_knight", proto.CinderHatchling: "cinder_hatchling",
+	proto.ObsidianGargoyle: "obsidian_gargoyle",
 }
 
 // kindOf gives the creature of a kind of thing, or nil for one that is not
@@ -595,7 +599,9 @@ func (b *beast) move(t *seen, now, dt float64) {
 			// lands where the server says it hits.
 			f := w.attack.Forward(since, w.toArea)
 			sin, cos := math.Sincos(w.facing)
-			b.shown = [3]float64{w.from[0] + cos*f, w.from[1], w.from[2] + sin*f}
+			// Its height is the server's: the way may go up a step (#578).
+			y := b.shown[1] + (t.pos[1]-b.shown[1])*math.Min(1, follow*dt)
+			b.shown = [3]float64{w.from[0] + cos*f, y, w.from[2] + sin*f}
 			b.turned = pose.Turn(b.turned, w.facing, attackTurn, dt)
 			b.anim.Advance(creature.Input{}, dt)
 			if b.kind != nil {

@@ -797,6 +797,15 @@ const (
 	BogGoblinMage = 13 // a goblin with a crooked staff: Staff Bolt and Bubbling Hex
 	SwampBear     = 14 // the Mossback Swamp Bear: Heavy Claw Swipe and Bog Slam
 	BarfHound     = 15 // the Three-Headed Barf Hound: Triple-Bite and Slime-Lob
+	// 16 to 32 are kept for the zones between: 16 to 22 the Mossy
+	// Meadowlands' (#570), 23 to 27 the Goblin Crags' (#575).
+	// The mountain's (#578).
+	SkeletonWarrior  = 33 // a skeleton with a sword and a round shield: Sword Chop and Shield Bash
+	SkeletonMage     = 34 // a skeleton with an ember staff: Ember Bolt and Lava Ring
+	KeepPhantom      = 35 // a ghost that floats: Phantom Reach and Chill Pulse
+	AshenDreadKnight = 36 // a great knight with a greatsword: Dread Cleave and Dread Slam
+	CinderHatchling  = 37 // a small drake: Cinder Bite and Spark Breath
+	ObsidianGargoyle = 38 // a winged stone beast: Obsidian Rake and Stone Slam
 )
 
 // Thing says that something that is not a player is in the world, where
@@ -951,6 +960,21 @@ const (
 	BogHex      = 20 // the Bog Goblin Mage's Bubbling Hex: a circle
 	BogSlam     = 21 // the Swamp Bear's Bog Slam: a circle
 	SlimeLob    = 22 // the Barf Hound's Slime-Lob: a circle
+	// 23 to 55 are kept for the zones between: 23 to 35 the Mossy
+	// Meadowlands' (#570), 36 to 45 the Goblin Crags' (#575).
+	// The mountain's (#578): each creature's attack, then its special.
+	SwordChop    = 56 // the Skeleton Warrior's sword down a strip
+	ShieldBash   = 57 // the Skeleton Warrior's shield down a strip
+	EmberBolt    = 58 // the Skeleton Mage's bolt down a strip
+	LavaRing     = 59 // the Skeleton Mage's ring of embers: a circle
+	PhantomReach = 60 // the Keep Phantom's reach down a strip
+	ChillPulse   = 61 // the Keep Phantom's pulse: a circle round it
+	DreadCleave  = 62 // the Ashen Dread-Knight's greatsword: a strip
+	DreadSlam    = 63 // the Ashen Dread-Knight's slam: a circle round it
+	CinderBite   = 64 // the Cinder Hatchling's bite: a strip
+	SparkBreath  = 65 // the Cinder Hatchling's breath down a strip
+	ObsidianRake = 66 // the Obsidian Gargoyle's claws: a strip
+	StoneSlam    = 67 // the Obsidian Gargoyle leaps onto a circle
 )
 
 // The forms of the ground an attack covers, in WindUp. They are the same

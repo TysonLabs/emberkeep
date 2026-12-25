@@ -20,6 +20,11 @@
       "bone": "staff_tip"
     },
     {
+      "ms": 730,
+      "vfx": "ember_bolt",
+      "bone": "staff_tip"
+    },
+    {
       "ms": 760,
       "cue": "flare",
       "bone": "staff_tip"

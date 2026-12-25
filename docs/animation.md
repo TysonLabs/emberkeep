@@ -1018,8 +1018,8 @@ A creature's clip may start an effect or a cue at one of its bones
   when started at the centre. `ember_bolt` stays in a strip
   of 6 x 1.5 blocks and `spark_breath` in one of 4 x 2.5. Both fly the way
   the bone points as they start, and at the hit itself both bones point at
-  the ground. Start `ember_bolt` at 730 ms and `spark_breath` at 988 ms of
-  the design's clips, just before the hit. Low quality draws fewer motes.
+  the ground. So `ember_bolt` starts at 730 ms and `spark_breath` at 988 ms
+  of their clips, just before the hit: do not round them. Low quality draws fewer motes.
   Reduced motion halves their launch speed, so the rings and shots travel
   less far and the bolt bursts closer to the staff.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
@@ -1063,7 +1063,8 @@ in the folder, or the built-in ones, and lists the names there are.
 ### A creature's special
 
 A creature may have a second attack with a clip of its own, by habit
-`special.json` (#567). The four of the Bubbling Bog have one. It takes three
+`special.json` (#567). The four of the Bubbling Bog have one, and so have the
+mountain's six (#578). It takes three
 lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
@@ -1085,6 +1086,10 @@ started anyway:
    special's recovery, and a special that was broken off is used up too.
 3. The target is within the special's `Range`, in a dungeon too.
 4. It is not a lob while the creature is held from throwing.
+5. If it is a leap, nothing is in its way (`canLeap`): no wall, no raised
+   thing, and no edge the creature may not cross (#578). The Obsidian
+   Gargoyle's Stone Slam is the only one. A wall that comes up after it has
+   started stops the creature there; the hit stays on its circle.
 
 Nothing is random. The wait before the next attack is the same after a
 special as after the creature's attack: a special's `Cooldown` is only its

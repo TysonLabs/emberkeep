@@ -53,7 +53,8 @@ func TestTheClipFilesAreWrittenAsTheyAre(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := k.WriteClip(c)
-			designs := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound"}, k.Folder)
+			designs := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound",
+				"skeleton_warrior", "skeleton_mage", "keep_phantom", "ashen_dread_knight", "cinder_hatchling", "obsidian_gargoyle"}, k.Folder)
 			if *update && !designs {
 				if err := os.WriteFile(file, got, 0o644); err != nil {
 					t.Fatal(err)
@@ -150,21 +151,25 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 	if bolt := c.Marks[len(c.Marks)-1]; bolt.At != StaffBolt.WindUp {
 		t.Errorf("the bolt leaves the staff at %v, and the hit is at %v", bolt.At, StaffBolt.WindUp)
 	}
-	// Every other attack's clip hits as its wind-up ends, as before.
+	// Three of the mountain's hit late too (#578). Every other attack's clip
+	// hits as its wind-up ends, as before.
+	late := []*Attack{StaffBolt, SwordChop, EmberBolt, PhantomReach}
 	for _, ac := range attackClips {
-		if c := named(ac.folder).Clips[ac.clip]; ac.attack != StaffBolt && (c.Hit != c.WindUp || ac.attack.WindUp != c.WindUp) {
+		if c := named(ac.folder).Clips[ac.clip]; !slices.Contains(late, ac.attack) && (c.Hit != c.WindUp || ac.attack.WindUp != c.WindUp) {
 			t.Errorf("%s hits at %v, its clip winds up for %v", ac.attack.Name, ac.attack.WindUp, c.WindUp)
 		}
 	}
 }
 
-// The Bubbling Bog's specials are written in code, for a kind has one
-// attack clip: their ground, times and travel are those of their clips.
-func TestTheBogSpecialsAreTheirClips(t *testing.T) {
+// The specials are written in code, for a kind has one attack clip: their
+// ground, times and travel are those of their clips (#567, #578).
+func TestTheSpecialsAreTheirClips(t *testing.T) {
 	for _, c := range []struct {
 		a      *Attack
 		folder string
-	}{{BlobSpit, "barf_blob"}, {BogHex, "bog_goblin_mage"}, {BogSlam, "swamp_bear"}, {SlimeLob, "barf_hound"}} {
+	}{{BlobSpit, "barf_blob"}, {BogHex, "bog_goblin_mage"}, {BogSlam, "swamp_bear"}, {SlimeLob, "barf_hound"},
+		{ShieldBash, "skeleton_warrior"}, {LavaRing, "skeleton_mage"}, {ChillPulse, "keep_phantom"},
+		{DreadSlam, "ashen_dread_knight"}, {SparkBreath, "cinder_hatchling"}, {StoneSlam, "obsidian_gargoyle"}} {
 		k := Named(c.folder)
 		got := *c.a
 		if err := got.fromClip(k, k.Clips["special"]); err != nil {
@@ -273,7 +278,9 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 		// its 4.5, the Brambleback's 8), a leap lands on the middle of its
 		// circle, and the rest stand where they are.
 		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8,
-			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6}[k.Name]
+			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6,
+			"Skeleton Warrior": 0.85, "Skeleton Mage": 0.25, "Keep Phantom": 1.05,
+			"Ashen Dread-Knight": 0.8, "Cinder-Scale Hatchling": 0.6, "Obsidian Gargoyle": 0.85}[k.Name]
 		if f := a.Forward(a.WindUp, 5+a.Short); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)
 		}

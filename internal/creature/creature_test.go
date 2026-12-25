@@ -214,10 +214,10 @@ func TestAnAttack(t *testing.T) {
 			t.Errorf("%s: the attack landed %d times", k.Name, landed)
 		}
 		last := 0.0
-		if p := k.Attack.Path; len(p) > 0 {
-			last = p[len(p)-1].Forward
+		for _, p := range k.Attack.Path {
+			last = max(last, p.Forward) // some step back again (#578), between two frames
 		}
-		if math.Abs(forward-last) > 1e-9 {
+		if forward > last+1e-9 || forward < last-0.02 {
 			t.Errorf("%s: it went %.2f blocks forwards, and its path goes %.2f", k.Name, forward, last)
 		}
 		if act, _, _ := a.Attacking(); act != nil || a.Shift() != 0 || a.Squash() != 1 {

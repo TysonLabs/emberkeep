@@ -22,6 +22,11 @@
       "ms": 1300,
       "cue": "flare",
       "bone": "greatsword"
+    },
+    {
+      "ms": 1300,
+      "vfx": "dread_slam",
+      "at": "ground"
     }
   ],
   "keys": [
@@ -193,7 +198,7 @@
         "root.pitch": 0,
         "root.roll": 0,
         "root.up": -0.16,
-        "root.forward": 0.5,
+        "root.forward": 0,
         "root.squash": 0.9,
         "body.pitch": -24,
         "body.yaw": 0,
@@ -233,7 +238,7 @@
         "root.pitch": 0,
         "root.roll": 0,
         "root.up": -0.2,
-        "root.forward": 0.6,
+        "root.forward": 0,
         "root.squash": 0.88,
         "body.pitch": -28,
         "body.yaw": 0,
@@ -273,7 +278,7 @@
         "root.pitch": 0,
         "root.roll": 0,
         "root.up": -0.16,
-        "root.forward": 0.6,
+        "root.forward": 0,
         "root.squash": 0.91,
         "body.pitch": -24,
         "body.yaw": 0,
@@ -313,7 +318,7 @@
         "root.pitch": 0,
         "root.roll": 0,
         "root.up": -0.04,
-        "root.forward": 0.6,
+        "root.forward": 0,
         "root.squash": 0.98,
         "body.pitch": -6,
         "body.yaw": 0,
@@ -352,7 +357,7 @@
         "root.pitch": 0,
         "root.roll": 0,
         "root.up": 0,
-        "root.forward": 0.6,
+        "root.forward": 0,
         "root.squash": 1,
         "body.pitch": 0,
         "body.yaw": 0,
