@@ -2323,27 +2323,61 @@ and `travel.go`.
   the small radius (`SmallBox`).
   The chosen slot has a gold ring; a second click on it opens the
   painter. At the right: "Block N", its name, then Paint it (Primary;
-  "Paint a block" for an empty slot), Make a copy and Forget (Quiet;
+  "Paint a block" for an empty slot, "Keep painting" while an unsaved
+  painting waits there), Make a copy and Forget (Quiet;
   Destructive "Forget it" to confirm, with "Forget [Name]? Blocks already
   placed in the world will turn blank." under it), each 180 wide.
   `-workshop -demo -menu myblockspage` takes its picture.
-- **The painter** (`cmd/emberkeep/painter.go`) fills the Guide's panel:
-  "PAINT A BLOCK" with Cancel (Quiet; Destructive "Leave without saving?" when
-  there are changes) and Save (Primary) in the header. A 384 canvas at
-  the left, its pixels edge to edge (Mirror shows a gold line down its
-  middle), with "Ctrl+Z undo Ctrl+Y redo Esc goes back" under it. The
-  middle column (208 wide): Tools (Pencil, Eraser, Fill, Line,
-  Rectangle, Mirror, Undo, Redo as Choice buttons, 2 a row, 30 tall),
-  Stamps (chip buttons), Start from (the 8 building blocks' side tiles, not the lights, 24 a
-  side), Look (Plain, Speckled, Outlined) and Size (chip buttons; "Click
-  16 × 16 again. Some detail will go away." while it asks). The right
-  column: Colours (the 32 colours of `myblock.Palette` in full rows, 16
-  by 2 or 8 by 4 as the column fits (#310, `paletteGrid`), 24 a swatch,
-  smaller when 8 do not fit, the chosen one ringed
-  gold), the turning block (112 a side, drawn to a texture before the
-  frame; still with reduced motion), Faces (All the same, Different
-  faces, then Top, Side and Bottom to choose the face painted), and the
-  Name field. `-workshop -demo -menu painter` takes its picture.
+- **The painter** (`cmd/emberkeep/painter.go`, #537) fills the Guide's
+  panel: "PAINT A BLOCK" with Cancel (Quiet; Destructive "Leave without
+  saving?" when there are changes) and Save (Primary) in the header, and
+  under it three columns (`studioLayout`, painterdraw.go). A larger panel
+  gives what it has more to the stage.
+  - **The stage** (painterstage.go), in the middle: the block on a lit
+    round pedestal, drawn to a texture before the frame at twice the
+    screen's pixels. The left button uses the tool on the pixel under the
+    pointer, which has a gold outline (Mirror adds a gold line down the
+    middle of that side); it never turns the view. A drag of the right
+    button turns the block, and the wheel or a trackpad's scroll zooms,
+    with the pointer on the stage. The view stops level with the block and
+    straight above it, and has a nearest and a farthest place. Clicking a
+    side chooses its picture. A line of words at the top says how the
+    mouse works, or asks "Click 16 × 16 again. Some detail will go away."
+  - **A stroke** goes over every side it crosses, with no gap, stops where
+    the pointer is off the block and goes on when it comes back: one step
+    of undo through the release pixel. Brush and Eraser stop at the stage
+    edge even when zoom hides part of the block. A press that begins off
+    the block does nothing. A line and a
+    rectangle stay on the side they began on and show before they are let
+    go. The view stands still during a stroke. Esc and Cancel are disabled
+    until release. Another action clears a pending confirmation.
+  - **Under the stage**, 50 tall, a picture over a Small word: Spin left
+    and Spin right (an eighth of a turn), Flip (the block turned over, to
+    paint its bottom), Front, Side, Top, and Reset (three quarters from
+    above, as the painter opens). The view glides there; with reduced
+    motion it jumps. The block never turns by itself.
+  - **The left rail** (144 wide), 2 a row, 68 by 54, a picture over a
+    word: Brush, Fill, Eyedropper (takes the colour of a pixel, then the
+    Brush is back), Eraser, Line, Rectangle, Undo, Redo, Mirror and Flat.
+    Flat shows the chosen picture flat and large in place of the block;
+    any button under the stage brings the block back. Under them the six
+    Stamps, 40 a side, each showing its pattern, for the chosen picture.
+  - **The right panel** (216 wide): Colours (the 32 of `myblock.Palette` in
+    full rows, 8 by 4 (#310, `paletteGrid`), 24 a swatch, the chosen one
+    ringed gold); Paint on: Paint all 6 sides (one picture), or Top, Sides
+    (one picture for the four) and Bottom, each of which turns the block to
+    show it; Start from (the 8 building blocks' tiles, not the lights, for
+    the chosen picture); Look (Plain, Speckled, Outlined); Size (16 × 16,
+    32 × 32); and the Name field.
+  - **Cut short:** when the window loses the mouse, a stroke ends as it is
+    and a line that was not let go is not drawn. When something else closes
+    the Guide (a Sparring run or a dungeon that starts, another world), an
+    unsaved painting is kept until the game closes: a line says so, and
+    painting that slot goes on with it. It is not on the server until Save.
+
+  `-workshop -demo -menu painter` takes its picture. The turntable's maths
+  (`internal/turntable`) and `stageView` are for the other parts of the
+  studio to use too.
 - **Creature Workshop:** the entry's words and "Coming later."
 - **Prompt:** an "F" key cap with what can be used here: "Hearth" beside the
   player's hearth (the Hearth station, #337), "Spar" in the Sparring ring,

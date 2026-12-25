@@ -556,17 +556,23 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   it** (or click it again) to open the painter; **Make a copy** paints a
   copy in your first empty slot; **Forget** (it asks first) empties the
   slot. Blocks you placed stay, and turn blank.
-- In the painter, paint on the big canvas with the **Pencil**, the
-  **Eraser**, **Fill**, **Line** and **Rectangle**. **Mirror** paints the
-  right side as you paint the left. **Stamps** lay stripes, checks,
-  bricks, dots, stars or hearts in the chosen colour, over the whole
-  face. **Start from** copies a block you know. There are 32 colours.
-  Choose a **Look** (plain, speckled or outlined), a 16 by 16 or 32 by
-  32 **Size** (going back to 16 asks first: some detail goes away), and
-  **All the same** or **Different faces** (top, side and bottom). The block beside the colours turns as you paint (it
-  stays still with reduced motion). Name it and click **Save**. Ctrl+Z
-  undoes and Ctrl+Y redoes; Cancel and Esc ask first when there are
-  changes.
+- In the painter your block stands on a turntable. Paint right on it with
+  the left button. Drag with the right button to turn it, and use the
+  wheel to zoom. **Spin left**, **Spin right**, **Flip**, **Front**,
+  **Side**, **Top** and **Reset** turn it with one click.
+- Tools: **Brush**, **Fill**, **Eyedropper** (takes a colour from the
+  block), **Eraser**, **Line** and **Rectangle**. **Mirror** paints the
+  right side as you paint the left. **Flat** shows one picture flat and
+  large. **Stamps** lay stripes, checks, bricks, dots, stars or hearts in
+  the chosen colour. There are 32 colours.
+- **Paint all 6 sides** uses one picture for the whole block. **Top**,
+  **Sides** and **Bottom** give it three. **Start from** copies a block
+  you know. Choose a **Look** (plain, speckled or outlined) and a 16 by 16
+  or 32 by 32 **Size** (going back to 16 asks first: some detail goes
+  away). Name it and click **Save**. Ctrl+Z undoes and Ctrl+Y redoes;
+  Cancel and Esc ask first when there are changes. If a Sparring run or a
+  friend's dungeon closes the painter, your painting waits in its slot
+  until you close the game.
 - **Dungeons** has the three Spring dungeons, each with **Go**. See
   "Dungeons" below.
 - The Creature Workshop is not built yet: its row says "Soon".

@@ -90,7 +90,7 @@ func (g *game) closeMenu() {
 	g.at.menu = false
 	g.shop.name.Stop()
 	g.myPage.asking = false
-	g.closePainter()
+	g.shelvePainter()
 	g.closeHearth()
 	g.guide.board, g.guide.used = false, false // #451, #507
 	g.settle()
@@ -159,6 +159,8 @@ func (g *game) enters(e proto.Entered) bool {
 	if g.rpg.open == rpgMap {
 		g.closeRPG() // it was of the old world: a friend started a dungeon
 	}
+	g.myPage.asking = false
+	g.shelvePainter() // the menu goes with the old world
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
 	landChanges.Add(1)
