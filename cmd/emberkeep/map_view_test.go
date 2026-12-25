@@ -134,6 +134,7 @@ func TestTheMapNeverLeavesTheLand(t *testing.T) {
 	if left, _ := v.block(-450, 0); !mapWithin(left, 0, 1e-6) || v.vx != 0 {
 		t.Errorf("the left edge shows block %v", left)
 	}
+	v.keys(0, 0, 0.016)
 	v.keys(1, 1, 60)
 	if x, z := v.block(450, 240); !mapWithin(x, mapWorldSide, 1e-6) || !mapWithin(z, mapWorldSide, 1e-6) {
 		t.Errorf("by the keys the far corner shows %v %v", x, z)
@@ -196,5 +197,21 @@ func TestANewWindowKeepsThePlace(t *testing.T) {
 	v.size(600, 300, 0, 0)
 	if v.x != 700 || v.z != 1100 || !mapWithin(300/v.per, blocks, 1e-6) {
 		t.Errorf("at %v %v showing %v blocks, was %v", v.x, v.z, 300/v.per, blocks)
+	}
+}
+
+// A keeper who walks as they press M has the Map open on them: the keys move
+// it only once they were let go.
+func TestTheKeysThatWalkedDoNotMoveTheMap(t *testing.T) {
+	v := new(mapView)
+	v.size(900, 500, 896, 896)
+	v.keys(0, -1, 0.1)
+	if v.z != 896 {
+		t.Errorf("a key held since before moved it to %v", v.z)
+	}
+	v.keys(0, 0, 0.1)
+	v.keys(0, -1, 0.1)
+	if v.z >= 896 {
+		t.Error("the keys do not move it")
 	}
 }

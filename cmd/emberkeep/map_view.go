@@ -57,7 +57,10 @@ type mapView struct {
 
 	// free says the button was up since the Map opened, or since it lost the
 	// pointer: a press that began elsewhere drags nothing.
-	free         bool
+	free bool
+	// keyed says the same of the keys: one who walks as they press M still
+	// has the Map open on them.
+	keyed        bool
 	down, moved  bool // the button is down on the picture, and it is a drag
 	px, py       float64
 	fromX, fromY float64
@@ -150,6 +153,10 @@ func (v *mapView) look(x, z float64, still bool) {
 // keys moves the Map by the keys held, -1 to 1 each way.
 func (v *mapView) keys(dx, dz, dt float64) {
 	if dx == 0 && dz == 0 {
+		v.keyed = true
+		return
+	}
+	if !v.keyed {
 		return
 	}
 	v.stay()
@@ -186,6 +193,7 @@ func (v *mapView) pointer(px, py float64, down, on bool, dt float64, still bool)
 		}
 		dx, dy := px-v.px, py-v.py
 		v.x, v.z = v.x-dx/v.per, v.z-dy/v.per
+		v.atX, v.atZ = v.atX-dx/v.per, v.atZ-dy/v.per // a zoom still on goes with it
 		v.clamp()
 		if dt > 0 {
 			// The pace of the last moment, not of the last frame alone.
