@@ -50,6 +50,9 @@ func TestAGamePlayedAloneIsPlayedOnAServerOfItsOwn(t *testing.T) {
 	if err != nil || !strings.Contains(string(ended), "-stop-with-stdin -addr 127.0.0.1:27400\n") || !strings.HasSuffix(string(ended), "\n") {
 		t.Errorf("the server was started with %q, %v", ended, err)
 	}
+	if _, err := os.Stat(filepath.Join(worldDir(u.dir), "journal")); err == nil {
+		t.Error("a playtest journal is kept with the setting off") // #622
+	}
 	if u.solo || u.waiting || u.msgBad || u.msg != "Your world is saved." || u.at != atHome {
 		t.Errorf("afterwards: solo %v, %q", u.solo, u.msg)
 	}

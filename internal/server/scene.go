@@ -79,6 +79,7 @@ func (s *Server) ApplyScene(who int, scene playtest.Scene) error {
 	}
 
 	// Nothing below fails.
+	defer s.diaryRestart(p)() // #622
 	s.scene = scene
 	s.sceneLeaves(p)
 	if int(s.land.KeepStage) != scene.HomeStage {

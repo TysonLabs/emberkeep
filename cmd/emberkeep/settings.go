@@ -68,6 +68,9 @@ type settings struct {
 	// Sound is the Sound page (settings_sound.go). What the player has
 	// not changed is left out of the file, and has its default.
 	Sound soundSettings `json:"sound,omitzero"`
+	// Playtest turns on the playtest marks (#622, marks.go). It is off
+	// until it is turned on.
+	Playtest bool `json:"playtest,omitempty"`
 }
 
 // A UI size, in the order of its buttons: smallest first, so Left makes
@@ -200,6 +203,8 @@ const (
 	setReader
 	// The Pip page.
 	setPipJokes
+	// The Playtest page.
+	setPlaytest
 )
 
 // onPages is where the keys are when they are on the buttons that pick
@@ -210,15 +215,16 @@ const onPages = -1
 const (
 	pageGame = iota
 	pageSound
-	pageReading // settings_sound.go
-	pagePip     // pip_jokes.go
+	pageReading  // settings_sound.go
+	pagePip      // pip_jokes.go
+	pagePlaytest // marks.go
 )
 
 // settingPages are the pages: their names and their rows.
 var settingPages = []struct {
 	name string
 	rows []settingRow
-}{pageGame: {"Game", settingList}, pageSound: {"Sound", soundList}, pageReading: {"Reading", readingList}, pagePip: {"Pip", pipList}}
+}{pageGame: {"Game", settingList}, pageSound: {"Sound", soundList}, pageReading: {"Reading", readingList}, pagePip: {"Pip", pipList}, pagePlaytest: {"Playtest", playtestList}}
 
 // settingsView is the state of the Settings pane.
 type settingsView struct {
@@ -392,6 +398,8 @@ func (g *game) pickChoice(row, i int) {
 		g.setUISize(uiSize(i))
 	case setPipJokes:
 		g.setJokes(i)
+	case setPlaytest:
+		g.setPlaytestOn(i == 1)
 	case setSound:
 		g.setSoundOn(i == 1)
 	case setAway:
@@ -423,6 +431,8 @@ func (g *game) chosen(row int) int {
 		return int(g.settings.uiSize())
 	case setPipJokes:
 		return g.settings.jokes()
+	case setPlaytest:
+		on = g.settings.Playtest
 	case setReader:
 		return g.settings.Sound.reader()
 	case setSound:

@@ -12,6 +12,7 @@ game design, the architecture decisions, and the roadmap.
 - `make test`: tests only. Packages under `internal/` need no window.
   Every test in `internal/server` starts with `t.Parallel()` and changes only its own server (docs/tooling.md, "The server's tests").
 - `make run`: start the client.
+- `make playtest SCENE="troll level=4 weapon=bow"`: start in a playtest scene (#624); with no SCENE it lists them all (`docs/playtesting.md`).
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
   and exit. Use it to check a rendering change. The window stays hidden, for `-bench` too; set `EMBERKEEP_SHOW_WINDOW=1` to see it.
   The sky follows the real clock, so give `-hour 12` when you compare two pictures or two benches.
@@ -63,6 +64,7 @@ game design, the architecture decisions, and the roadmap.
   menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the
   burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
+  `-scene crystal_troll -menu panel-keeper` (and more, see docs/ui.md) draws the playtest panel (`cmd/emberkeep/playpanel.go`);
   `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, in place of the game's own.
   `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).
   `-meadow cmd/emberkeep/testdata/meadow` makes the land with the Mossy Meadowlands and a dressed home; add `-bog` with the same folder for the bog beside them (docs/meadow.md).

@@ -38,6 +38,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -147,7 +148,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), Reading page (reading) or Pip page (pip), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), with -home-stage and -demo the banner of the Home Keep's new stage (keeprise), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory; inventory-keepsakes with every keepsake) or Talents & Abilities (talents), the Map (map; map-world, map-local, map-tip, map-card, map-friends, map-zones, and map-no-quests, -family, -secrets or -danger), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), Reading page (reading), Pip page (pip) or Playtest page (playtest), the box for the note of a marked moment (mark; mark-many with a long note and more to come) or the sign that one is kept (marksign, marksign-later), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), with -home-stage and -demo the banner of the Home Keep's new stage (keeprise), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, with -scene a page of the playtest panel (panel-keeper, panel-skills, panel-gear, panel-weapon, panel-bag, panel-place, panel-creatures, panel-nowhere or panel-quest), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory; inventory-keepsakes with every keepsake) or Talents & Abilities (talents), the Map (map; map-world, map-local, map-tip, map-card, map-friends, map-zones, and map-no-quests, -family, -secrets or -danger), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -503,6 +504,7 @@ type game struct {
 	kept   codexKept      // what the server keeps of the Codex (#483)
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
+	panel  playPanel      // the playtest panel (playpanel.go, #624)
 	folk   []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
 	// crossFolk are those of them who are a creature now (quest_foe.go).
 	crossFolk []castSpot
@@ -598,6 +600,8 @@ type game struct {
 	keepLoot keepLootTold
 	quests   questTold // the quests and their screens (#464, quest_*.go)
 	jokes    pipJokes  // Pip's jokes (pip_jokes.go)
+	marks    marks     // the moments the player marked (marks.go, #622)
+	slow     slowWatch // the moments the game was slow (slow.go)
 	// wardWaitFrom is when a -ward-wait picture started waiting for a
 	// ward (wardWaitOver).
 	wardWaitFrom float64
@@ -1088,15 +1092,15 @@ func (g *game) controlHelp() string {
 		return "Space go on   M tell me more   1-6 answer   Esc skip"
 	}
 	if g.flying {
-		return "WASD fly   Space/Shift up/down   Ctrl fast   Z walk   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "WASD fly   Space/Shift up/down   Ctrl fast   Z walk   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 	}
 	if g.third {
 		if g.mode == building {
-			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
+			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 		}
-		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   Esc menu"
+		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 	}
-	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F use   Z fly   Hold Alt free the mouse   Tab guide   M map   Esc menu"
+	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F use   Z fly   Hold Alt free the mouse   Tab guide   M map   F9 mark   Esc menu"
 }
 
 // controls reads the third-person steering for this frame. captured says
@@ -2090,6 +2094,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
 		kept = loadSettings(settingsPath())
+		if kept.playtestKept() {
+			ownJournal = playtestFile(journal.WorldFile) // #622
+		}
 		win.Restore(winkeep.GamePath(), !kept.Windowed)
 		defer func() {
 			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
@@ -2124,6 +2131,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		return err
 	}
+	defer func() { ownJournalEnd() }() // after the link is closed
 	defer link.Close()
 	me = welcome.You
 	land, err := worldgen.Make(welcome.Seed, welcome.Players, hexgrid.Layout(welcome.Layout), welcome.KeepStage, welcome.Zones)
@@ -2145,6 +2153,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if resizable {
 		g.keepAt = settingsPath()
 		g.settings = kept
+		g.marks.path, g.slow.path = playtestFile(journal.MarksFile), playtestFile(journal.MomentsFile)
+		defer g.endMarks()
+		defer g.endSlow()
 		g.snd = startSound() // before the land is ready, for the theme
 		defer g.snd.stop()
 		impact.SetQuality(g.settings.quality())
@@ -2303,7 +2314,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// land is meshed again, as for the look: the faces of dressed
 		// blocks move between the chunks' Opaque and Dressed meshes.
 		sc.detail.setQuality(g.detailQuality())
-		lookKey := screenshot == "" && loading.changeLook(g.coming, rl.IsKeyPressed(rl.KeyL))
+		lookKey := screenshot == "" && loading.changeLook(g.coming, g.lookPressed(rl.IsKeyPressed(rl.KeyL) && !g.noteOpen()))
 		if again := loading.done() && sc.detail.takeAgain(); lookKey || again {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
@@ -2370,7 +2381,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
 			// The painter's keys are its own (painter.go).
-			free := !hidden && !g.menu.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			if !hidden && rl.IsKeyPressed(markKey) {
+				g.pressMark() // #622: in a menu and in a talk too
+			}
+			free := !hidden && !g.menu.open && !g.noteOpen() && !g.questModal() && !g.typing()
 			if free && loading.done() {
 				g.echoKeys() // #486: before the other keys, which its wheel keeps
 			}
@@ -2405,6 +2419,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 						g.pressRPG(rk.pane)
 					}
 				}
+			}
+			if !hidden && loading.done() {
+				g.playtestKeys(rl.IsKeyPressed) // #624
 			}
 			if free && rl.IsKeyPressed(charmKey) && !g.inMenu() {
 				g.useCharm() // #466
@@ -2472,6 +2489,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.sparPass(float64(rl.GetFrameTime()))
 			}
 			g.passLines(float64(rl.GetFrameTime()))
+			g.passMarks(float64(rl.GetFrameTime()), letterDown())
 		}
 		g.wait(float64(rl.GetFrameTime()))
 		g.passQuests(float64(rl.GetFrameTime()))
@@ -2480,6 +2498,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.pipWakes() // #467
 			g.passJokes(sc.wild.seen)
 			g.stats.played += float64(rl.GetFrameTime())
+		}
+		if screenshot == "" {
+			g.passSlow(float64(rl.GetFrameTime()), loading.done() && !g.coming.covered() && !g.busy() && rl.IsWindowFocused())
 		}
 		g.aim()
 		// A click on the bar of buttons, or on the level or the weapon,
@@ -2836,9 +2857,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// nothing in it takes a key or a click.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			}
+			sc.drawMarks(g) // over everything: a mark waits for no menu (#622)
 			sc.hud.End()
 			drawDevData()
 		}
+		g.snapMark()
 
 		if sceneWaits && loading.done() {
 			sceneWaits = false
@@ -3011,7 +3034,7 @@ func drawsGameUI(screenshot string, demo bool, g *game) bool {
 	if screenshot == "" && g.coming.cover() == 1 {
 		return false
 	}
-	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.questModal()
+	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.questModal() || g.marks.asking || g.marks.sign > 0
 }
 
 // drawsBuildHUD says whether the build bar belongs behind the picture. Menus

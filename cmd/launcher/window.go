@@ -277,7 +277,7 @@ func (u *ui) serve(password, addr string) bool {
 	if copied != "" {
 		llog.Printf("copied the world to %s before version %s opens it", filepath.Join(backupsDir(home), copied), s.version)
 	}
-	p, info, err := startServer(s.server, u.dir, home, password, addr)
+	p, info, err := startServer(s.server, u.dir, home, password, addr, prefs.Load(u.prefsPath).Playtest)
 	if err != nil {
 		llog.Printf("the server %s could not be started: %v", s.server, err)
 		u.say("The server could not be started: "+err.Error(), true)

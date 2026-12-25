@@ -12,6 +12,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/playtest"
+	"github.com/TysonLabs/emberkeep/internal/playtest/catalogue"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -41,7 +42,7 @@ var (
 
 // sceneFlags adds the flags.
 func sceneFlags() {
-	flag.StringVar(&startSceneID, "scene", "", "start in this playtest scene (data/playtest/<id>.json, or a path that ends in .json), in a world that is not kept (#624)")
+	flag.StringVar(&startSceneID, "scene", "", "start in this playtest scene (an id from make playtest, or a path that ends in .json), in a world that is not kept (#624)")
 	flag.IntVar(&startSceneLevel, "scene-level", 0, "with -scene: the keeper's level, and their weapons'")
 	flag.StringVar(&startSceneWeapon, "scene-weapon", "", "with -scene: the weapon in hand, by its id (bow)")
 }
@@ -81,7 +82,7 @@ func readSceneFlags(join string) error {
 	return nil
 }
 
-// sceneNamed gives a scene of the game by its id, or the one in a file.
+// sceneNamed gives a scene of the game's catalogue by its id, or the one in a file.
 func sceneNamed(id string) (playtest.Scene, error) {
 	if strings.HasSuffix(id, ".json") {
 		b, err := os.ReadFile(id)
@@ -94,11 +95,11 @@ func sceneNamed(id string) (playtest.Scene, error) {
 		}
 		return *scene, nil
 	}
-	scene, err := playtest.Find(id)
+	e, err := catalogue.Find(id)
 	if err != nil {
 		return playtest.Scene{}, err
 	}
-	return scene.Clone(), nil
+	return e.Scene.Clone(), nil
 }
 
 // mustSceneFlags stops the game when the flags are wrong.

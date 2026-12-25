@@ -1639,6 +1639,8 @@ in `cmd/internal/ui/menu.go`.
   (P), Inventory (I) and Talents & Abilities (K). During a Sparring
   run a fourth row, **Leave sparring**, shows above Save and Exit: it
   takes the player out of the run, with no end screen (see "Sparring").
+  In a playtest world only, a row **Playtest** under Settings opens the
+  [playtest panel](#playtest-panel).
   In a dungeon the fourth row is **Leave the dungeon** (home icon): it
   asks "Leave the dungeon?" ("You go home to where you left your land.")
   with Stay (Primary, the keys start on it) and Leave (Quiet: nothing is
@@ -1663,6 +1665,51 @@ in `cmd/internal/ui/menu.go`.
 - `-screenshot … -menu hub` or `-menu ask` takes a picture of either.
   `-menu settings` shows the Settings pane (see "Settings").
 - **Not built:** gamepad keys.
+
+### Playtest panel
+
+Built from issue #624, for the grown-ups who test the game. Code:
+`cmd/emberkeep/playpanel.go` (what it does to the scene) and
+`playpaneldraw.go` (how it looks). A scene is described in
+[Playtest scenes](playtest-scenes.md).
+
+- **Only in a playtest world:** a world the game was started in with
+  `-scene`, which runs inside this program and is never kept. Anywhere else,
+  and always with `-join`, F4, F7 and F8 do nothing and the game menu has no
+  Playtest row.
+- **F4** opens and closes it, and so does the game menu's row **Playtest**,
+  under Settings. Esc and the cross close it. It is an overlay like
+  Character: the body stays, and the server goes on.
+  Close the Echo wheel or a Sparring or dungeon prompt before using F4.
+- **It changes a copy.** Nothing in the world changes until **Apply** (Primary),
+  which hands the scene to the server in this program and closes the panel. A
+  scene the server refuses says why at the foot, and changes nothing. While
+  the copy is not the scene being played, the words by the title say so.
+- **Start again** (also F5) plays the scene applied last from its start. **Undo
+  all** puts the panel back to the scene the game was started with. **F7** and
+  **F8** start the scene again with the keeper and every weapon a level down
+  or up.
+- **Save as** writes the panel's scene to `data/playtest/<name>.json` when the
+  game runs from its source, and else to a `playtest` folder where it was
+  started. The name is made into the id: small letters, digits and "_". A file
+  that is there is written over at a second press only.
+- **Pages,** at the left: Level & weapons (with no harm and no wait between
+  skills), Skills & Twists (of the weapon in hand, and its bar), Gear (each
+  slot's rarity, line or weapon type, gilding and keepsakes, and the pack),
+  Essence & more, Place & time (with the party's size), Creatures, and Quest &
+  Keep.
+- **Every list is the game's data:** a new weapon, Twist, piece, creature,
+  place or quest is in the panel with no change to it. A pick that the
+  weapon's level does not open is dimmed, and a level set lower takes it out.
+- **Creatures** go to an encounter site, so they need a zone as the place: with
+  another place the page says so. Scroll either list with the wheel.
+  A creature with no level set shows its lowest level in the land.
+  "Clear them" leaves nobody at the sites.
+- **Choices** are 32 tall, less than the 44 of the game's own screens: it is a
+  tool, used with a mouse. The one chosen has a gold edge.
+- **Pictures:** `-scene crystal_troll -screenshot … -menu panel-keeper`,
+  `panel-skills`, `panel-gear`, `panel-weapon`, `panel-bag`, `panel-place`,
+  `panel-creatures`, `panel-nowhere` (no site chosen) or `panel-quest`.
 
 ### Statistics
 
@@ -2873,14 +2920,35 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 - **Not built:** entry art (the icon stands in), skills not unlocked yet
   (no weapon has levels), "Read it to me" on a riddle, and gamepad keys.
 
+### The box for a note
+
+**Built (#622):** `cmd/emberkeep/marks.go`. With Playtest marks on, and always in a playtest scene, F9 marks the
+moment ([The playtest journal](playtest-journal.md)). The picture is of the frame
+in which the key is pressed, with the HUD, before anything opens.
+
+- The sign: a small panel over the menu buttons at the bottom right, with "Mark kept!" in gold
+  `small` for 2 s. While a mark waits for its note it stays: "Mark kept. The note comes later."
+- The box: 560 wide, in the middle, on the panel of a menu, with no shade: the world goes
+  on round it. The title MOMENT MARKED, the picture at 200 by 113, "Your picture is saved.
+  Type a note about it, if you like.", and a field with the label "What happened?" for 200
+  letters. Enter saves the note, Esc keeps the mark with no note.
+- It opens when the fight is over (5 s after the last blow near you) and no menu, talk or
+  journey has the screen. Several marks are asked about one after the other, the oldest
+  first. A talk waits for the box. The box stays when a fight starts.
+- It takes no letter until the keys that were down when it opened are let go: a held W is
+  not a word.
+- With Playtest marks off, and in no playtest scene, F9 says "F9 marks a moment. Turn on Playtest marks in Settings."
+  When the disk refuses: "This could not be saved. Is the disk full?"
+- **Pictures:** `-menu mark`, `mark-many`, `marksign`, `marksign-later`, `playtest`.
+
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with four pages: **Game**, with six settings (Detail is
-#459), **Sound** (below, "The Sound page"), **Reading** (below, "The Reading page") and **Pip**. Code:
+of the game menu, with five pages: **Game**, with six settings (Detail is
+#459), **Sound** (below, "The Sound page"), **Reading** (below, "The Reading page"), **Pip** and **Playtest**. Code:
 `cmd/emberkeep/settings.go` and `settings_sound.go`.
 
-- Four buttons at the right of the pane's head, 112 by 44, pick the page.
+- Five buttons at the right of the pane's head, 112 by 44, pick the page.
   The open one is gold. Settings opens on Game.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
@@ -2949,6 +3017,9 @@ of the game menu, with four pages: **Game**, with six settings (Detail is
   It works at once: Off takes away a joke that shows. It is kept as
   `pip_jokes`: `some` or `off`, and left out for Lots. [Pip's jokes](pip.md)
   has the times. Game has no room for one more row in a window of 1024 by 600.
+- **Playtest** has one row, under the heading PLAYTEST: **Playtest marks**, Off and
+  On, off by default (#622). Its dim line: "Press F9 to mark a moment, with a picture and a note. A world you open also writes down its fights and quests, from its next start. It all stays on this computer."
+  It is kept as `playtest`; the launcher reads it when it starts a world. See "The box for a note".
 - Below the rows of Game: "More settings are coming.", when there is room for it
   above the pane's foot.
 - **Keys:** Up, Down and Tab move between settings, and to the buttons
