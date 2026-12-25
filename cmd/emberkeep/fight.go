@@ -701,7 +701,8 @@ func (g *game) hurts(e proto.Hurt) {
 	t.loss.lose(t.health)
 	t.health, t.struck = e.Health, 0
 	if t.beast != nil {
-		t.beast.struck(e.Harm, g.now(), g.settings.ReducedMotion)
+		local := g.now()
+		t.beast.struck(e.Harm, local, g.settings.ReducedMotion || t.beast.inWindUp(g.sclock.server(local)))
 	}
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]

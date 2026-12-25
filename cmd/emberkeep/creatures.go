@@ -442,6 +442,7 @@ func (g *game) windUp(e proto.WindUp) {
 		return
 	}
 	b.wind, b.open = w, false
+	b.flinchAt = 0 // even if the next frame is already in recovery
 	if a.ID == proto.EmberLunge {
 		// The scorch burns along the strip behind it as it travels (#204).
 		now := g.sclock.server(g.now())
@@ -541,6 +542,9 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		if b == nil {
 			continue
 		}
+		if g.settings.ReducedMotion { // the setting may change during a reaction
+			b.flinchAt, b.death = 0, nil
+		}
 		shrink := 1.0
 		if b.fading {
 			s, gone := g.shrinks(b, now)
@@ -580,7 +584,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		if c.stars > 0 || c.ring > 0 {
 			cues = append(cues, c)
 		}
-		if g.drawFoeCast(id, t, size) {
+		if g.drawFoeCast(id, t, size, local) {
 			continue // one of a quest's cast (#468)
 		}
 		if b.kind != nil {

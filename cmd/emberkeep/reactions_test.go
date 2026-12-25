@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // ring is a game with one creature in it, 100 of 100, on a clock the test
@@ -327,5 +328,53 @@ func TestAFlinchAndAFallAreHeard(t *testing.T) {
 	frame(101.13 + death.Length() - 0.01)
 	if got := frame(101.13 + death.Length() + 0.21); r.things[5] != nil || times(got, "movement.roll") != 1 {
 		t.Errorf("at the end of its fall: %v", got)
+	}
+}
+
+func TestBlowHeardBeforeWindUpEndsCannotFlinchInRecovery(t *testing.T) {
+	r := ringWith(t, proto.CrystalTrollBoss)
+	b := r.things[5].beast
+	a := b.kind.Attack
+	r.game.hear([]proto.Event{proto.WindUp{ID: 5, Attack: a.ID, Form: a.Form, At: b.shown, Radius: 3, Length: 4, Width: 2, Arc: 1, Start: 100, WindUp: a.WindUp}})
+	r.at(100 + a.WindUp - 0.01)
+	if !b.inWindUp(r.clock) {
+		t.Fatal("expected wind-up")
+	}
+	r.blow(me+1, 5)
+	if f := r.at(100 + a.WindUp + 0.01); b.flinchAt != 0 || f.Flash == 0 {
+		t.Fatal("a blow just before the hit should only flash")
+	}
+}
+
+func TestReducedMotionStopsFlinchAndFallInProgress(t *testing.T) {
+	r := ringWith(t, proto.GoblinScavenger)
+	r.blow(me+1, 5)
+	r.at(100.02)
+	r.settings.ReducedMotion = true
+	if f := r.at(100.04); r.things[5].beast.flinchAt != 0 || f.Flash == 0 {
+		t.Error("turning on reduced motion should leave only the flash")
+	}
+	r.settings.ReducedMotion = false
+	r.game.hear([]proto.Event{proto.Vanished{ID: 5, At: 100.04, Fade: true}})
+	r.at(100.5)
+	r.settings.ReducedMotion = true
+	if r.at(100.52) != nil {
+		t.Error("the fall continued with reduced motion")
+	}
+}
+
+func TestBlowFlashesQuestCast(t *testing.T) {
+	r := ringWith(t, proto.BloomSpitter)
+	r.game.at.realm = proto.Scene
+	r.quests.journal = quest.Journal{}.With(quest.Entry{ID: "polite_weeds", Step: "rude"})
+	r.game.hear([]proto.Event{proto.Hurt{ID: 5, By: me, Health: 75, Cause: proto.CauseSpot}})
+	r.at(100.01)
+	if len(r.crossFolk) != 1 {
+		t.Fatal("expected the Very Rude Weed")
+	}
+	hit := r.crossFolk[0]
+	r.at(100.1)
+	if hit.Flash != float32(impact.HitWhite(0)) || r.crossFolk[0].Flash != 0 {
+		t.Error("the quest foe never flashed")
 	}
 }
