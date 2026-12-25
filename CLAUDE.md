@@ -51,6 +51,7 @@ game design, the architecture decisions, and the roadmap.
   with `-bench N -bench-still` it measures the step's set piece and how long that takes to load;
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
+  `-stand-demo row|hall|screen` puts up dressed armour stands, 20 for `hall` with `-bench`, or opens the screen of one (#604; `docs/ui.md`, "Armour stands").
   `-loot-demo fountain|beams|card` puts loot on the ground before the start (#604; `fountain,1.2` is 1.2 s after the pop; also in play, with the chimes, and 20 pieces for fountain and beams with `-bench`; `docs/ui.md`, "Loot on the ground").
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)

@@ -157,6 +157,8 @@ type player struct {
 	// outfitTold is what the others were last told they wear (outfit.go),
 	// and built what they built since the last Tick (heard.go).
 	outfitTold proto.Outfit
+	// standsTold is what everyone was last told of their stands (stands.go).
+	standsTold []proto.Stand
 	built      proto.Built
 	// extra is what their worn gear and keeper level add to their most
 	// health (gear.go).
@@ -504,6 +506,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, proto.Secrets{Finds: p.finds})
 	s.tellKeep(p)
 	s.toldRecords(p)
+	s.toldStands(p) // #604
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
@@ -803,6 +806,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Equip, proto.TakeOff, proto.Craft, proto.UpgradePiece, proto.Forge, proto.BreakDown, proto.Gild:
 		s.gearRequest(p, r)
+		return 0
+	case proto.StandAct:
+		s.standRequest(p, r) // #604
 		return 0
 	case proto.RenameBlueprint:
 		s.renameBlueprint(p, r.Slot, r.Name)

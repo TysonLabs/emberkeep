@@ -184,7 +184,7 @@ func (p *player) mayWear(f progress.Type) bool { return f.Built() }
 func (p *player) mayHold(f progress.Type) bool {
 	return p.char.Has(f) || p.mayWear(f) && slices.ContainsFunc(p.kit.Pieces, func(g gear.Piece) bool {
 		w, ok := g.WeaponType()
-		return ok && w == f
+		return ok && w == f && !p.kit.OnStand(g.ID)
 	})
 }
 

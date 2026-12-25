@@ -1,7 +1,7 @@
 # The pieces
 
-Every 3 cm model in `data/pieces` (#459): 878 pieces, 95,958 faces at every
-voxel and 69,107 at half fineness. [Fine detail](detail.md) has the file
+Every 3 cm model in `data/pieces` (#459): 879 pieces, 96,287 faces at every
+voxel and 69,354 at half fineness. [Fine detail](detail.md) has the file
 format and how a piece is placed. Look here before you draw a new piece: a
 thing that several places need is one file, whichever place's prefix it has.
 
@@ -34,8 +34,8 @@ A change of a piece updates its row here in the same pull request.
 | [Dungeons and grounds](#dungeons-and-grounds) | `halls_` | 35 | 4,437 | 3,305 |
 | [Life and light](#life-and-light) | `life_` | 60 | 4,322 | 2,639 |
 | [Players' builds](#players-builds) | `builds_` | 9 | 545 | 334 |
-| [Small things for players](#small-things-for-players) | `home_` | 23 | 3,797 | 2,422 |
-| All | | 878 | 95,958 | 69,107 |
+| [Small things for players](#small-things-for-players) | `home_` | 24 | 4,126 | 2,669 |
+| All | | 879 | 96,287 | 69,354 |
 
 [Old names](#old-names) lists the pieces that were taken out, and what to use instead.
 
@@ -999,6 +999,7 @@ piece was right. A player may also place pieces from the tables above:
 
 | Piece | Size | Anchor | Faces | Half | Notes |
 |---|---|---|---|---|---|
+| `home_armour_stand` | 25 x 50 x 19 | 12, 0, 9 | 329 | 247 |  |
 | `home_bed_blue` | 24 x 24 x 46 | 12, 0, 0 | 163 | 144 |  |
 | `home_bed_red` | 24 x 24 x 46 | 12, 0, 0 | 163 | 144 |  |
 | `home_bookshelf` | 34 x 46 x 11 | 17, 0, 0 | 219 | 150 |  |
