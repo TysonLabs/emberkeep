@@ -89,11 +89,12 @@ Direction from Tyson, 24 December 2026: the **Three-Headed Barf Hound**, invente
 
 | Zone | Hexes | Level band | Theme & mood | Enemies (1:5–1:10 ARPG packs) | Zone mini-boss |
 |---|---|---|---|---|---|
-| **The Bubbling Bog** | 2 hexes | **Lv 5–7** (mid-tier) | Bright, goofy cartoon swamp: glowing green lily pads, bubbling mud geysers and bouncy stepping logs. Colorful and hilarious for ages 6+, never gloomy or gross. | Bouncy **Barf Blobs** (Slime Blobs) that burp glowing green puddles players hop over; **Meadow Snake** critter. | **Three-Headed Barf Hound**: a goofy three-headed dog monster, each head with its own silly expression, that lobs bouncy glowing slime puddles. |
+| **The Bubbling Bog** | 2 hexes | **Lv 5–7** (mid-tier) | Bright, goofy cartoon swamp: glowing green lily pads, bubbling mud geysers and bouncy stepping logs. Colorful and hilarious for ages 6+, never gloomy or gross. | Bouncy **Barf Blobs** (Slime Blobs) that burp glowing green puddles players hop over; **Bog Goblin Mage** (Swamp Shaman) caster enemies; **Meadow Snake** critter. | **Three-Headed Barf Hound**: a goofy three-headed dog monster, each head with its own silly expression, that lobs bouncy glowing slime puddles. |
 
 - **Placement.** The Bubbling Bog is a **side zone alongside the four Spring leveling zones**, not a step in the main 1 → 4 progression. It sits at mid-tier **Lv 5–7**, between Sunlit Glassgardens (Lv 4–6) and Whispering Hollows (Lv 7–9), and is marked on `[M]` like any other zone with its name, a `Lv 5–7` pill and its own colour/icon cue.
 - **No change to the main loop.** It does not replace, reorder or retune Zones 1–4, their dungeons or the Home Keep rebuild stages. Its hexes, quest hook and any dungeon entrance are still to be decided; its hex list follows the same layout decision as the other zones.
 - **Spawning.** Barf Blob packs follow §2.1: 5–10 per encounter pocket, the rolling respawn once players move out of range, and the dawn refresh.
+- **Bog Goblin Mage (Swamp Shaman).** Tyson suggested adding a goblin mage to the Bog (24 December 2026). The **Bog Goblin Mage**, or **Swamp Shaman**, is a caster enemy alongside the Barf Blobs and the Three-Headed Barf Hound: a small green goblin in a tall, patched orange pointed hood and cloak, with a wrapped scarf over its face, glowing yellow eyes, and a twisted wooden staff topped with a glowing amber crystal and a little hanging bell. Its spells should be clearly telegraphed and kid-friendly for ages 6+. Shape reference: [Goblin Mage LowPoly](https://www.meshy.ai/posts/01a1d7df-2969-76f2-9c59-7959b2f9ab15) (§2.2). How many appear per pack is a tuning value.
 
 ### Critter: Meadow Snake (Mossy Meadowlands & The Bubbling Bog)
 
@@ -146,6 +147,10 @@ Meshy.ai community references Tyson approved on 24 December 2026 for the zone cr
 **The Bubbling Bog (Barf Blobs & mini-boss)**
 - [Bubbling Toxic Chibi Slime](https://www.meshy.ai/posts/bubbling-toxic-chibi-slime-01a259fd-cbcd-73c5-93dd-53cf2e664544): glossy round blob with bubbles, drips and vapor puffs, for the bouncy Barf Blobs.
 - [Cerber-Ash](https://www.meshy.ai/3d-models/cerber-ash-01a01c4f-40eb-715c-befd-a40edb1bc2b9): three fluffy dog heads, each with a different silly expression (grinning, tongue out, sleepy), plus green slime drool, for the **Three-Headed Barf Hound** mini-boss.
+- [Goblin Mage LowPoly](https://www.meshy.ai/posts/01a1d7df-2969-76f2-9c59-7959b2f9ab15): a small green goblin in a tall, patched orange pointed hood and cloak, a wrapped scarf over its face, glowing yellow eyes, and a twisted wooden staff topped with a glowing amber crystal and a little hanging bell, for the **Bog Goblin Mage** (Swamp Shaman) caster enemy.
+
+**NPC quest giver: Adventurer Cat with Lantern**
+- [Adventurer Cat with Lantern](https://www.meshy.ai/posts/adventurer-cat-with-lantern-figurine-01a1f108-ab14-7174-bf16-b13a8c3d9a1b): a little gray tabby kitten scout with a brown leather vest, a backpack, a brass lantern and a flowing scarf. The scarf is recolored from red to warm gold or teal, so red stays for danger cues. Used for an **NPC quest giver**: a traveling or zone scout who hands out quests, for example at the edge of Whispering Hollows or The Bubbling Bog. The exact spot is still to be decided.
 
 ---
 
@@ -182,6 +187,13 @@ Silhouette inspiration Tyson approved on 24 December 2026, found while browsing 
 - **Translation:** chunky, kid-friendly Emberkeep voxel proportions for ages 6+, adventurous rather than grimdark.
 - **Use 1: Unlockable Keeper armor / outfit set.** A hooded Hearthguard/Ranger cloak in dark slate cloth with burnished gold/copper pauldron trim.
 - **Use 2: Dragon's Mountain Keep guardian enemy.** An **Ashen Sentinel** guarding the climb ledges of the Dragon's Mountain Keep. As a hostile, its danger cues may use danger orange `#FF8A24` or red; its body stays slate, ash and warm metal.
+
+### Feathered Crystal Staff (Weapon Reference)
+
+- **Reference:** [Feathered crystal staff](https://www.meshy.ai/posts/refforge-gjob-01m68h0sxmqt7d42qjs44vz8p8-01a193b8-6972-75c3-a5a1-18d2ab5c3f0d) (Meshy.ai), approved by Tyson on 24 December 2026 as a reference for one of our weapons.
+- **Silhouette to keep:** double-ended cool white/silver feathered wing crests, glowing sky-blue crystal gems, and warm bronze wraps.
+- **Fit:** a natural fit for a Healer, Wind or Frost staff.
+- **Voxel translation:** thicken the shaft and chunk up the feather crests so the staff reads cleanly in both first- and third-person.
 
 ---
 
