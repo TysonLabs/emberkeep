@@ -1,10 +1,11 @@
 {
-  "version": "2.7.0",
-  "short": "Find family games & a map",
+  "version": "2.8.0",
+  "short": "A new land & a Keep to rebuild",
   "cards": [
-    {"picture": "highlights/friends", "title": "Find family games!", "line": "See a game at home? Press JOIN and hop in."},
-    {"picture": "highlights/map", "title": "A map of the land", "line": "Press M to find your hearth and your friends."},
-    {"picture": "highlights/hud", "title": "See more of the world", "line": "Small, tidy buttons. More room for adventure!"},
-    {"picture": "highlights/loading", "title": "Ready, set, go!", "line": "The bar fills up, and in you go."}
+    {"picture": "highlights/home", "title": "Rebuild the Home Keep!", "line": "It is a ruin now. Your family can make it whole."},
+    {"picture": "highlights/meadow", "title": "Five places to explore", "line": "Follow the lanterns. Start in the meadow!"},
+    {"picture": "highlights/pack", "title": "Beat the whole pack", "line": "Stay together! XP comes when the last one falls."},
+    {"picture": "highlights/owlbear", "title": "Meet the big ones", "line": "The Elder Owlbear waits in the golden wood."},
+    {"picture": "highlights/map", "title": "A map of the new land", "line": "Press M to see each place and its levels."}
   ]
 }

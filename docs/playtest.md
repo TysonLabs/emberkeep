@@ -14,14 +14,54 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in the next build
+## What to try in 2.8.0
 
-The next build is protocol 34: it does not play with 2.7.0. Every game and server must
-update. Worlds of 2.6.0 and 2.7.0 open in it.
+2.8.0 is protocol 34: it does not play with 2.7.0. Every game and server must
+update. Worlds of 2.6.0 and 2.7.0 open in it, but a world that was opened in 2.8.0
+does not open in 2.7.0 again. The new land is only in a **new** world.
 
-- **The Bubbling Bog (#567).** Make a **new** world: a world from before has no bog. Press
-  M and find it to the east. Walk the boardwalks. Do its creatures come when you come near,
-  by day and by night? Then open an old world: it must look as you left it.
+### Try this before the release
+
+Ten minutes for one person on a Windows PC, with a second computer for the last
+step. Nobody has done this yet. Stop and report the first step that fails.
+
+1. **Install.** Start the launcher and press UPDATE, or download it on a PC that never
+   had it. Does the game start, with a sky that is not black (#539)?
+2. **Open an old world**, one of 2.7.0. Are your builds, your keeper, your level and
+   your gear as you left them? Is the giant Keep still there?
+3. **Make a new world** in Worlds. Do you come in on your own land, near the ruined Home
+   Keep? Press M: can you see five places with names and levels?
+4. **Walk to the meadow**, south of the Home Keep, along the lanterns. Does the
+   picture stay smooth, and can you walk all the way with no jump you cannot make?
+5. **Beat a pack** in the meadow. Do the creatures come when you come near? Does the
+   XP come when the last one falls? Go away for two minutes: is the pack back?
+6. **Do one quest step with sound on.** Do you hear the voice, and do its words
+   fit the place you are sent to?
+7. **Join from a second computer** that has 2.8.0. Host the new world. Does the game
+   show up in Friends, does JOIN work, and do both see the same pack?
+
+### Then, with the family
+
+- **The Home Keep (#549).** Beat the Flooded Root Cellar. Does the Home Keep change for
+  everyone, and does the gold banner say so? Does the family want to build the rest?
+- **The five zones (#549).** Go from the meadow to the crags, the bog, the Amberwood and
+  the mountain. Is each one right for the levels on the Map? Where is a pack too hard
+  for a child alone, or too easy for four?
+- **Packs (#567).** Is it clear that the XP waits for the last creature? Do packs come
+  back too soon, or too late?
+- **The bosses.** Fight the Crystal Troll, the Three-Headed Barf Hound and the Elder
+  Owlbear. Can you see each attack before it lands?
+- **How long a level takes.** Write down your level after each hour. Does it feel like an
+  adventure, or like work?
+- **The Map (#546).** Drag it, zoom, and press Center on Me. Can a child find the way
+  to the next quest with it?
+- **The quests' words (#549).** Listen to the lines in a new world. Is there one that
+  speaks of a place that is not there, or that sounds wrong?
+- **Daily bounties (#549).** Take one from the board in the Home Keep. Can you find its
+  creatures?
+- **My Blocks on a turntable (#537).** Can a child paint all the sides of a block?
+- **Read answers to me (#560).** Turn it on in Settings, Reading. Can a child who does
+  not read choose an answer alone?
 
 ## What to try in 2.7.0
 
