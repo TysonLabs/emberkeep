@@ -156,12 +156,25 @@ but for a `leash` of 10.
 | `heal_after_s` | With no keeper within the leash this long, its creatures are whole again (10) |
 | `respawn_s` | A cleared site is empty for a time between these two (`[180, 300]`) |
 | `on_return` | What a keeper who comes back within `clear_reach` does to that time: `pause` it, or `reset` it to the start (`pause`) |
-| `most_awake` | The most creatures out in the whole zone (60). A site that would pass it waits. The zones together ask for 120 at most: with 60 and 60 there is no room left, so to raise one you lower the other |
+| `most_awake` | The most creatures out in the whole zone (60). 1 to 120. A site that would pass it waits. The zones may ask for more than 120 together, but no more than 120 creatures are ever out in all of them: see below |
 | `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`) |
 | `night_speed` | Their speed by night, times that by day (0.9) |
 | `stroll` | With nobody to fight: `speed`, a share of their own, and `rest_s`, how long one that roams stands between two walks |
 | `pocket`, `roam`, `arena`, `conservatory`, `stream` | The creatures of a site of that role. Leave out a role the zone's land has no site of; an empty list is a mistake. The bog has the first three |
 | `first_pockets` | Optional, the meadow's: the first `sites` pockets of the zone, the nearest to a way in, have the creatures of its own `pocket` in place of the others' |
+
+**Never more than 120 in all.** `encounter.MaxAwake` (120) is the most creatures out in
+every zone together. When there is no room, a site waits whole; the waiting site nearest
+to a player comes out first. The limit is there for the data sent, not for the server's
+time: a player near any site that is awake is told of every creature that is out, in all
+the zones. As an indication only, from one run on a busy Mac with 18 players at ten sites:
+
+| Creatures out | Mean tick | Sent to each player |
+|---|---|---|
+| 120 | 0.29 ms | 84 KB/s |
+| 280 | 0.78 ms | 185 KB/s |
+
+To raise it, first send each player only the creatures near them.
 
 Each creature has `creature` (its id), `count` (`[least, most]`, at most 20),
 `night_extra` (so many more by night, never past the most), `levels`

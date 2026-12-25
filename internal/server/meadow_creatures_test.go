@@ -59,6 +59,42 @@ func TestEveryMeadowCreatureUsesItsAttacks(t *testing.T) {
 	}
 }
 
+// Every special of the meadow bursts round its creature, as its effect does
+// (#577): its circle is there, it hits a keeper behind it, and none past its
+// edge.
+func TestTheMeadowsSpecialsAreRoundTheirCreature(t *testing.T) {
+	t.Parallel()
+	for _, c := range meadowFoes {
+		if c.special == 0 {
+			continue
+		}
+		a := creature.AttackNumbered(c.special)
+		for _, at := range []struct {
+			stands float64
+			hit    bool
+		}{{a.Range, true}, {-a.Range, true}, {a.Radius + 1, false}} {
+			s, who, foe, w := bogStart(t, c.kind, a, a.Range-0.01)
+			if w.At != foe.pos {
+				t.Errorf("%s: the circle is at %v, the creature at %v", a.Name, w.At, foe.pos)
+			}
+			s.players[who-1].pos[0] = foe.pos[0] + at.stands
+			if got := bogHit(s, who, w); got != at.hit {
+				t.Errorf("%s: a keeper %v from it: hit %v, want %v", a.Name, at.stands, got, at.hit)
+			}
+		}
+	}
+}
+
+// The Acorn Slinger shoots from afar, and walks up for its scatter.
+func TestTheAcornSlingerWalksUpToScatter(t *testing.T) {
+	t.Parallel()
+	s, who, foe := bogFoe(t, proto.AcornSlinger, 5)
+	foe.since = s.now - sparCue
+	if got := numbers(starts(s, who, foe, 25)); !slices.Contains(got, proto.AcornScatter) || got[0] != proto.AcornLob {
+		t.Errorf("on a keeper who stands still 5 blocks off it made %v", got)
+	}
+}
+
 // Every attack hits a keeper who stands still where it was started from,
 // for its harm.
 func TestEveryMeadowAttackHitsWhoStandsStill(t *testing.T) {

@@ -62,7 +62,7 @@ const (
 
 // The most the file may ask for: they bound the server's work.
 const (
-	MaxAwake = 120 // creatures awake at once, in all the zones together
+	MaxAwake = 120 // creatures awake at once, in one zone and in all of them together
 	MaxCount = 20  // of one creature in a site
 	MaxReach = 256 // blocks
 )
@@ -98,8 +98,8 @@ type Tuning struct {
 	Respawn  [2]float64 `json:"respawn_s"`
 	OnReturn string     `json:"on_return"`
 	// MostAwake is the most creatures awake at once in every site of the
-	// zone. Together the zones ask for no more than MaxAwake, so none
-	// takes another's room.
+	// zone. The zones may ask for more than MaxAwake together: the server
+	// holds them all to it as they come out.
 	MostAwake int `json:"most_awake"`
 	// PartyHealth is how many times healthier the creatures are for 1 to
 	// 4 players at the site as its fight starts.
@@ -195,7 +195,7 @@ func Read(name string, b []byte) ([]*Tuning, []error) {
 	if len(f.Zones) == 0 {
 		bad("zones: want a zone or more")
 	}
-	seen, awake := map[string]bool{}, 0
+	seen := map[string]bool{}
 	for i, t := range f.Zones {
 		if t == nil {
 			bad("zones[%d] is null", i+1)
@@ -205,11 +205,7 @@ func Read(name string, b []byte) ([]*Tuning, []error) {
 			bad("zones[%d]: the zone %q is there twice", i+1, t.Zone)
 		}
 		seen[t.Zone] = true
-		awake += t.MostAwake
 		errs = append(errs, t.check(fmt.Sprintf("%s: %s", name, t.Zone))...)
-	}
-	if len(errs) == 0 && awake > MaxAwake {
-		bad("most_awake: the zones ask for %d together, want %d or less", awake, MaxAwake)
 	}
 	if len(errs) > 0 {
 		return nil, errs

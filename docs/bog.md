@@ -60,7 +60,7 @@ hexagons alone, so it is the same for every player and stays the same when one j
   `most_awake` (60) lets out, wherever they stand
   (`TestAKeeperAloneNeverMeetsTheMostAwake`). All ten pockets full are up to 124
   creatures: with keepers spread over the whole bog, a site that would go over 60 stays
-  asleep until others sleep.
+  asleep until others sleep, and the one nearest to a keeper comes out first.
 - **Boardwalks** (`Plan.Walks`) join every site, with some loops, and one goes
   to each side where open land lies. They are 4 blocks wide, never step more than one
   block, and have 7 blocks of air over them. Off them a keeper can wade: a pool is one
