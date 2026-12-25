@@ -111,10 +111,35 @@ func TestAPlotsNameHasPlacesOutsideIt(t *testing.T) {
 		t.Fatalf("the first words are %q", own.text)
 	}
 	v, side := aMap(own.at[0][0], own.at[0][1]), g.land.Grid().Side
-	if got := own.places(side, 1, v); len(got) != 3 || got[0][1] >= got[1][1] || got[2][1] >= got[0][1] {
+	if got := own.places(side, 1, v); len(got) != 4 || got[0][1] >= got[2][1] || got[1][1] >= got[0][1] || got[3][1] >= got[1][1] {
 		t.Errorf("narrow words may be at %v", got)
 	}
 	if got := own.places(side, 5000, v); len(got) != 2 {
 		t.Errorf("words too wide for it may be at %v", got)
+	}
+}
+
+// A plot's name goes in the upper half of its hexagon when only that is free.
+func TestAPlotsNameGoesInItsUpperHalf(t *testing.T) {
+	g := fighter()
+	own, side := g.landLabels(mapWorld)[0], g.land.Grid().Side
+	pic := ui.Rect{W: 900, H: 480}
+	// The lower places are under the foot of the picture, the one over the
+	// hexagon is covered by a mark.
+	v := opened(900, 480, own.at[0][0], own.at[0][1]-side*0.8)
+	v.per, v.to = 0.6, 0.6
+	x, y := v.at(own.at[0][0], own.at[0][1])
+	below := pic.H/2 + float32(y) // the lower half's place
+	pic.H = below + 2
+	_, over := v.at(own.at[0][0], own.at[0][1]-side*(0.87+mapAside))
+	mark := ui.Rect{X: pic.W/2 + float32(x) - mapReach, Y: 240 + float32(over) - 2*mapReach, W: 2 * mapReach, H: 2 * mapReach}
+	l := mapLabel{text: own.text, w: 50}
+	for _, p := range own.places(side, l.w, v) {
+		l.at = append(l.at, [2]float32{pic.W/2 + p[0], 240 + p[1]})
+	}
+	got := fitLabels([]mapLabel{l}, []ui.Rect{mark}, pic)
+	_, middle := v.at(own.at[0][0], own.at[0][1]-side*mapAside)
+	if len(got) != 1 || got[0].at[0][1] >= 240+float32(middle) {
+		t.Errorf("your land's name is at %+v", got)
 	}
 }

@@ -159,8 +159,13 @@ type landLabel struct {
 func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32) {
 	for _, p := range l.at {
 		x, y := v.at(p[0], p[1])
-		if !l.plot || w+8 <= float32(side*1.5*v.per) {
+		inside := w+8 <= float32(side*1.5*v.per)
+		if !l.plot || inside {
 			out = append(out, [2]float32{float32(x), float32(y)})
+		}
+		if l.plot && inside { // as far over its middle
+			_, up := v.at(p[0], p[1]-side*2*mapAside)
+			out = append(out, [2]float32{float32(x), float32(up)})
 		}
 		if l.plot {
 			_, under := v.at(p[0], p[1]+side*(0.87-mapAside))

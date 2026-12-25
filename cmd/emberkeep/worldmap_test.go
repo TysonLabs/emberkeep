@@ -324,3 +324,37 @@ func TestMarksStackAtTheQuestToFinish(t *testing.T) {
 		t.Errorf("the gold pin points away from the Bell-Ringer: %+v", seen)
 	}
 }
+
+// A stack's count is whole in the picture at its top and right edges, and no
+// word lies on it.
+func TestAStacksCountIsWhole(t *testing.T) {
+	pic := ui.Rect{X: 20, Y: 30, W: 900, H: 480}
+	marks := []mapMark{
+		{kind: mapNew, x: 1022, z: 1002},
+		{kind: mapDone, x: 1021, z: 973},
+	}
+	for _, edge := range []struct{ right, top float64 }{{100, 13}, {13, 100}, {13, 13}, {100, 100}} {
+		v := opened(900, 480, 896, 896)
+		v.per, v.to = 0.5, 0.5
+		// The quest to finish is this far from the two edges.
+		v.x = 1021 - (450-edge.right)/v.per
+		v.z = 973 + (240-edge.top-mapLift)/v.per
+		seen := seeMarks(marks, v, pic, [mapGroups]bool{})
+		if len(seen) != 1 || !mapWithin(float64(seen[0].y-pic.Y), edge.top, 0.01) || !mapWithin(float64(pic.X+pic.W-seen[0].x), edge.right, 0.01) {
+			t.Fatalf("%v: %+v", edge, seen)
+		}
+		r, ok := seen[0].count(pic)
+		if !ok || r.X < pic.X || r.Y < pic.Y || r.X+r.W > pic.X+pic.W || r.Y+r.H > pic.Y+pic.H {
+			t.Errorf("%v: the count is at %+v", edge, r)
+		}
+		// Words that would touch only the count's outer side.
+		x := r.X + r.W + 2
+		if r.X < seen[0].x-mapReach {
+			x = r.X - 2
+		}
+		word := mapLabel{text: "a", w: 0, at: [][2]float32{{x, r.Y + r.H/2}}}
+		if got := fitLabels([]mapLabel{word}, marksRoom(seen, pic), pic); len(got) != 0 {
+			t.Errorf("%v: words lie on the count: %+v", edge, got)
+		}
+	}
+}

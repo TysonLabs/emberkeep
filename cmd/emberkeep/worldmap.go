@@ -245,6 +245,29 @@ type mapSeen struct {
 	marks []mapMark
 }
 
+// count gives the room of a stack's number, beside its mark and whole in the
+// picture. ok is false for a mark alone.
+func (m mapSeen) count(pic ui.Rect) (r ui.Rect, ok bool) {
+	const wide, rim = 17, ui.BorderWidth
+	r = ui.Rect{X: m.x + 12 - wide/2.0, Y: m.y - 9 - wide/2.0, W: wide, H: wide}
+	if r.X+wide > pic.X+pic.W-rim {
+		r.X = m.x - 12 - wide/2.0 // on its other side: it does not hide the mark
+	}
+	r.Y = max(r.Y, pic.Y+rim)
+	return r, len(m.marks) > 1
+}
+
+// marksRoom gives what the marks cover, which no word may.
+func marksRoom(seen []mapSeen, pic ui.Rect) (out []ui.Rect) {
+	for _, one := range seen {
+		out = append(out, ui.Rect{X: one.x - mapReach, Y: one.y - mapReach, W: 2 * mapReach, H: 2 * mapReach})
+		if r, ok := one.count(pic); ok {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
 // words gives the title and the lines of a mark's tooltip and card.
 func (m mapSeen) words() (title, body string) {
 	if len(m.marks) == 1 {
@@ -513,7 +536,7 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 	s.drawMapLand(g, v.level(), at)
 	s.drawMapLabels(g, seen, card.r, pic)
 	for _, one := range seen {
-		s.drawSeen(one, g.turned, v, one.has(m.chosen))
+		s.drawSeen(one, g.turned, v, pic, one.has(m.chosen))
 	}
 	rl.EndScissorMode()
 	rl.DrawRectangleLinesEx(in, ui.BorderWidth*sc, ui.Border)
@@ -627,10 +650,7 @@ func (s *scene) drawMapList(plan mapPlan, there [mapKinds]bool, off [mapGroups]b
 // drawMapLabels draws the land's words and friends' names where they fit.
 func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 	k, v := s.hud, &g.rpg.world.view
-	taken := []ui.Rect{card}
-	for _, one := range seen {
-		taken = append(taken, ui.Rect{X: one.x - mapReach, Y: one.y - mapReach, W: 2 * mapReach, H: 2 * mapReach})
-	}
+	taken := append(marksRoom(seen, pic), card)
 	var want []mapLabel
 	for _, l := range g.landLabels(v.level()) {
 		out := mapLabel{text: l.text, more: l.more, ink: l.ink}
@@ -659,7 +679,7 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 
 // drawSeen draws a mark at its place: pinned to the rim it points the way,
 // and a stack has its count.
-func (s *scene) drawSeen(one mapSeen, turned float64, v *mapView, chosen bool) {
+func (s *scene) drawSeen(one mapSeen, turned float64, v *mapView, pic ui.Rect, chosen bool) {
 	k, m := s.hud, one.marks[0]
 	if chosen {
 		k.Dot(one.x, one.y, 2*mapHit+4, fadedBy(ui.Gold, 0.25), ui.Gold, ui.SelectWidth)
@@ -675,11 +695,11 @@ func (s *scene) drawSeen(one mapSeen, turned float64, v *mapView, chosen bool) {
 		rl.DrawLineEx(rl.NewVector2(one.x*sc, one.y*sc), foot, 2*sc, mapInk(m.kind))
 	}
 	s.drawMapMark(m.kind, one.x, one.y, turned)
-	if n := len(one.marks); n > 1 {
-		words := fmt.Sprint(n)
+	if r, ok := one.count(pic); ok {
+		words, x, y := fmt.Sprint(len(one.marks)), r.X+r.W/2, r.Y+r.H/2
 		w := k.Measure(words, ui.Small, ui.Strong)
-		k.Dot(one.x+12, one.y-9, 17, ui.Ground, ui.Cream, ui.BorderWidth)
-		k.Label(one.x+12-w/2, one.y-9-float32(ui.Small)/2, words, ui.Small, ui.Strong, ui.Cream)
+		k.Dot(x, y, r.W, ui.Ground, ui.Cream, ui.BorderWidth)
+		k.Label(x-w/2, y-float32(ui.Small)/2, words, ui.Small, ui.Strong, ui.Cream)
 	}
 }
 
