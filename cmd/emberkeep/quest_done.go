@@ -147,7 +147,7 @@ func (g *game) rewardsOf(e proto.QuestReward, q *quest.Quest) (out []rewardShown
 		out = append(out, r)
 	}
 	for _, id := range q.Rewards.Opens {
-		name, does := rewardOpens(id) // quest_lasting.go
+		name, does := rewardOpens(id, !g.land.HasKeep()) // quest_lasting.go
 		out = append(out, rewardShown{name: name, does: does, art: questPicture(opensArt(id), q.Picture(true)), weapon: progress.NoWeapon})
 	}
 	if len(out) == 0 {

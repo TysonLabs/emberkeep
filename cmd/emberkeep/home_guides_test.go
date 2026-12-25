@@ -12,6 +12,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -427,6 +428,56 @@ func TestTheGeneralWordsNameNoKeepPlace(t *testing.T) {
 	for w, want := range map[string]bool{"The Keep": true, "The warm middle of the Keep.": true, "Forge Ward": true, "The warm middle of the Home Keep.": false, "The Home Keep's hearth": false, "Dragon's Mountain Keep": false} {
 		if namesTheOldKeep(w) != want {
 			t.Errorf("%q names the old Keep: %v", w, !want)
+		}
+	}
+}
+
+// A keeper of a Home world reads and hears the words that are true there, and
+// one of an older world the old ones (quest.Book.Home).
+func TestAQuestSpeaksOfTheWorldItIsIn(t *testing.T) {
+	home, old := guidesKeeper(guidesHome(t, 1, 0)), guidesKeeper(worldgen.Land{})
+	in := func(g *game) (string, string, string) {
+		q := g.questBook().Quest("who_took_blankets")
+		s := q.Steps[q.Step("thread")]
+		return s.Objective, s.Hints.Nudge, q.HintID("thread", false)
+	}
+	if o, n, id := in(old); o != "Find the red thread by the well." || n != "The big square well on the east side." || id != "who_took_blankets-thread-nudge" {
+		t.Errorf("an old world says %q and %q, and plays %s", o, n, id)
+	}
+	if o, n, id := in(home); o != "Find the red thread in the grass." || n != "South and east, past the old wall." || id != "who_took_blankets-thread-nudge-home" {
+		t.Errorf("a Home world says %q and %q, and plays %s", o, n, id)
+	}
+	q := home.questBook().Quest("polite_weeds")
+	stairs, _ := q.Talk("stairs")
+	if id := q.LineID("stairs", stairs.Lines[0]); id != "polite_weeds-stairs-1-home" {
+		t.Errorf("Pip's words of the stairs play %s", id)
+	}
+}
+
+// goneRewards is what a reward's card may not name in a Home world.
+var goneRewards = regexp.MustCompile(`(?i)\b(great stair|wall|vault|strongroom|causeway|window|map|great hall)\b`)
+
+func TestTheRewardsOfAHomeWorldNameNoGonePlace(t *testing.T) {
+	may := map[string]string{
+		ownSeat:          "the Hall at supper is a set piece in every world",
+		supperAny:        "the old wall stands round the yard",
+		"childs_drawing": "a wall of the keeper's own house",
+		starMap:          "a map of the stars, over the hearth",
+	}
+	for _, q := range quest.Built().Quests {
+		for _, id := range q.Rewards.Opens {
+			name, does := rewardOpens(id, true)
+			if w := goneRewards.FindString(name + " " + does); w != "" && may[id] == "" || namesTheOldKeep(does) {
+				t.Errorf("%s: %q, %q names %q", id, name, does, w)
+			}
+			if name, does := rewardOpens(id, false); opensWords[id] != [2]string{name, does} {
+				t.Errorf("an old world says %q, %q of %s", name, does, id)
+			}
+		}
+	}
+	for id := range opensInHome {
+		if _, ok := opensWords[id]; !ok {
+			t.Errorf("%s is no lasting thing", id)
 		}
 	}
 }

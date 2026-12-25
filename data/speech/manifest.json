@@ -63,6 +63,14 @@
     "seed": 7,
     "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!"
   },
+  "better_together-food-2-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "48e467d703b37aaf487a5a2c82320ad1d06a9431587fc408a82e7aa173112639",
+    "raw_sha256": "bc2c4892f448251c89df192e0cd1552a0fdd84ffc18df5326f843dc3d2a1f3d2",
+    "recipe": "48000083916cc3c6ef11d085c9b6286d45df34498657624e8da04141d4586824",
+    "seed": 7,
+    "text": "He lives in the Great Hall, and a lantern goes there. Go and look, it has been on for weeks!"
+  },
   "better_together-four_people-1": {
     "likeness": 0.88,
     "mp3_sha256": "52b15962149be04162762fa55a0415089cc22cbfbfdae6bf9510d568745d9006",
@@ -215,6 +223,14 @@
     "seed": 7,
     "text": "The great stair is in the yard, at the Keep."
   },
+  "better_together-stair-nudge-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "fdc16164ce8d733d71e09b1d10d9cf2732991d86416f4ad627cca9ae9e6b98b8",
+    "raw_sha256": "95e6903184de9a42d549d27648009392b457dc001f84c1f9596babfe6969316b",
+    "recipe": "c143d28a6c2f91715db9fbf2677a50a2aaa954bc2b75e7edd236dbf48d3f111c",
+    "seed": 7,
+    "text": "South of the hearth, past the old wall."
+  },
   "better_together-stair-show": {
     "likeness": 0.88,
     "mp3_sha256": "b92a13f82ac063c8a4a9fb97a898687bf0cce69f5349c9e8d87f386a687beab6",
@@ -222,6 +238,14 @@
     "recipe": "c8314ffee4501a373a46d939b1aa99b80aeec1bb6a33b3807e88de57dccee4c7",
     "seed": 7,
     "text": "Follow the gold mark up to the Keep."
+  },
+  "better_together-stair-show-home": {
+    "likeness": 0.85,
+    "mp3_sha256": "da4a4e0013801a37c591fe923b462970452d1e4112ae1550cb452f744cfda51b",
+    "raw_sha256": "fc4a4002a411cfa8dd4f5bf50e5e071fb0d751053454c9ea957ed6b0dc3ba51c",
+    "recipe": "edbf91c62825d6b6bfe641476c47cf8ec8cb3ff1c45d01cece3fd94c53659390",
+    "seed": 7,
+    "text": "Follow my embers to the gold mark."
   },
   "better_together-table-1": {
     "likeness": 0.87,
@@ -262,6 +286,14 @@
     "recipe": "0397119fbe5909d7aec835177008ee7d20756f9400cfe968294cef7884deb8ce",
     "seed": 7,
     "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!"
+  },
+  "better_together-who-3-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "48e467d703b37aaf487a5a2c82320ad1d06a9431587fc408a82e7aa173112639",
+    "raw_sha256": "bc2c4892f448251c89df192e0cd1552a0fdd84ffc18df5326f843dc3d2a1f3d2",
+    "recipe": "48000083916cc3c6ef11d085c9b6286d45df34498657624e8da04141d4586824",
+    "seed": 7,
+    "text": "He lives in the Great Hall, and a lantern goes there. Go and look, it has been on for weeks!"
   },
   "better_together-whole_lesson-1": {
     "likeness": 0.89,
@@ -519,6 +551,14 @@
     "seed": 7,
     "text": "Up the great stair. It went the same way as us."
   },
+  "careful_scratches-banner-nudge-home": {
+    "likeness": 0.85,
+    "mp3_sha256": "3e7a90836e65a7f5e7b2ceb2d877601c941d562f0bf33027a6db5b8a4113831f",
+    "raw_sha256": "7fce9936267d9bc13a627809f5af455d378525935becbbf132ea2eba0ad55a30",
+    "recipe": "a5d6b0167b9f5e75ac0772ddc2cdd892ceb7f8fc611c81ed65cb431bc0c11a9d",
+    "seed": 7,
+    "text": "North, past the arches. It went our way too."
+  },
   "careful_scratches-banner-show": {
     "likeness": 0.88,
     "mp3_sha256": "bc3f5355f6e2bbaed6f17b946f50d0bfb7f4ad8a98df01bb1c0bc317a7b3b48d",
@@ -526,6 +566,14 @@
     "recipe": "f30120dd25975e597a72d2f3f2c95cff0854c728f80d07dc63394551535f302c",
     "seed": 7,
     "text": "Look at the top of the arch, next to the flag."
+  },
+  "careful_scratches-banner-show-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "13ad8de22d81cb6651b9191a42681d92dd41c30bec6c625cc4590a0d537b374e",
+    "raw_sha256": "1081d48430aec13040b7063452917fe90650448529483fdef21e380b7cd7992c",
+    "recipe": "85ad6b9487976f1fa5e6a9a7f14999bd2866789b1786c884c3a7abcff15ed342",
+    "seed": 7,
+    "text": "Look by the pole with the bow. Press the key."
   },
   "careful_scratches-card-1": {
     "likeness": 0.8,
@@ -599,6 +647,14 @@
     "seed": 7,
     "text": "Go to the gate we came in by, and look up."
   },
+  "careful_scratches-doormat-nudge-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "279f03e7b142c0defd80c03bf2bb8e6aa07e6847de64d431ece7c77fed5c6226",
+    "raw_sha256": "01ac2807d337c0ac261b8c02eefcdd9e1bfd5d5ae173188dd4a9cec128e3fe92",
+    "recipe": "77ad44c28e3dad47445e792c0afa9f23e7233655e948db8bade2575cc4ce16da",
+    "seed": 7,
+    "text": "Go south, past the old wall. Look down."
+  },
   "careful_scratches-doormat-show": {
     "likeness": 0.86,
     "mp3_sha256": "ee70c427e3d2c52b160fa425ef23702eec1f718b30b7aa49f5abc317d33c43c9",
@@ -606,6 +662,14 @@
     "recipe": "55c55eb0b6a1d41b7a212f5498ffebe4740fc9e4b1d94101e09ae7c92f8395a6",
     "seed": 7,
     "text": "Stand under the arch and press the key."
+  },
+  "careful_scratches-doormat-show-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "7a76d9e72ec212619524dc611bb5875a7ea9beb1683d71cb286dd73c9ddcbaf8",
+    "raw_sha256": "596dd6e8de884636559bf9758440aa31befe72712c001fc2755f10d48955657b",
+    "recipe": "83beaf89f23e31261fd14f62c22e0ac0687ae5d2849e162467f24b4d75c0a25c",
+    "seed": 7,
+    "text": "Stand on the doormat and press the key."
   },
   "careful_scratches-doormat_a_tidy_one-1": {
     "likeness": 0.85,
@@ -630,6 +694,14 @@
     "recipe": "e7d15d4680ff5126013205e9d8036e9b5f841b361b6fbf7dc9fbd0fe5514e42d",
     "seed": 7,
     "text": "A gate, a flag, a chimney, and thirty doors. Broken things, none."
+  },
+  "careful_scratches-filed-1-home": {
+    "likeness": 0.9,
+    "mp3_sha256": "a2442710e1b7ebe4f8269734a178895a619397c91940271b66a48559532c0a3f",
+    "raw_sha256": "75d49cbc003fc3f9ba4951ec3561b9bec539d69a8bc0b2bb5ce1cf35a8ab99b8",
+    "recipe": "6e9f124d61e2849e8f1fd9fb44919857426fef9bfaab77cc9f1e6690eb1224d0",
+    "seed": 7,
+    "text": "A mat, a bow, a chimney, and thirty doors. Broken things, none."
   },
   "careful_scratches-filed-nudge": {
     "likeness": 0.84,
@@ -734,6 +806,14 @@
     "recipe": "b9ba3a2b0996e65314469544d599f7490be634567a58f96d5b73445d38b57a4d",
     "seed": 7,
     "text": "Behind the door. It is the twin of the one downstairs."
+  },
+  "careful_scratches-high_lantern-nudge-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "9474ce1c0d2d1551b27fde6c20dbacaee9292247e4c8653e6b3fd7132f9018db",
+    "raw_sha256": "12d7c6aa8cf43327c48c4c679ee012416809dcaefc8448feec31f09e34b1af67",
+    "recipe": "b8bd8fbf75cdf2a2ad75a665c7ff315b1dfe7614c6daefa5e094b0517566a158",
+    "seed": 7,
+    "text": "Behind the door. It is the twin of the supper lantern."
   },
   "careful_scratches-high_lantern-show": {
     "likeness": 0.83,
@@ -847,6 +927,14 @@
     "seed": 7,
     "text": "Into the tower on the left, and up two floors."
   },
+  "careful_scratches-wall-nudge-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "be188e62691e68d419858c8a1c4e2c249b6a78e4f42380fb177dd76f16f885cc",
+    "raw_sha256": "61fe0d193ba9701eba419a303f30811ab20c958ae12094c05bbfdaad0e7ff3ae",
+    "recipe": "a512842998d387769ebe9db080baf22e2d2f521806c287ce0907eeb215b0c96e",
+    "seed": 7,
+    "text": "Now go a little way west. Look for a chimney."
+  },
   "careful_scratches-wall-show": {
     "likeness": 0.81,
     "mp3_sha256": "2e91e93e3f7b434fe6fd28354ba4f9822923b3cf6b8829200c25bdbe89cc6040",
@@ -854,6 +942,14 @@
     "recipe": "78e32ea00c4cdc2ae582d23f922af0ec9f55875284b718596dfbb140d90c88a8",
     "seed": 7,
     "text": "Out of the small door, then along the wall."
+  },
+  "careful_scratches-wall-show-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "5e8da34dda3b178290404fed4a17ad1929b7966ecb1cd3d7ff371dd91a1bb286",
+    "raw_sha256": "8e59c4437284891cbe077905ded3368c2615cf068f68c24e66990fe924e73ea7",
+    "recipe": "41b958a5509e323df9d765321cbbd21905f6b0fbb83eae6dad921fecb1b9c328",
+    "seed": 7,
+    "text": "Stand by the chimney and press the key."
   },
   "forgotten_song-bell_rings-nudge": {
     "likeness": 0.76,
@@ -887,6 +983,14 @@
     "seed": 7,
     "text": "Go past the library and keep to the outside wall."
   },
+  "forgotten_song-brazier-nudge-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "4e71dde98ef4ab3827cf1868cafb801d79f9343f3273d86546b5914f6486696e",
+    "raw_sha256": "6610147a9c90203c99d9077ba8975f8c27da866f099332c479a8891561b14eac",
+    "recipe": "33bea38eef7fd37f9c2b78b99bae29fce62638b820f22138b524b92c09faf0d6",
+    "seed": 7,
+    "text": "Go north, past the arches. It is not far."
+  },
   "forgotten_song-brazier-show": {
     "likeness": 0.88,
     "mp3_sha256": "2c40fc75e086779fd4561d3bba63b47a726b219262e5c7f6be088b7894cecdba",
@@ -902,6 +1006,14 @@
     "recipe": "bccf74b6ec9ac4cdea15ac45b7222e0e10e151c414b027ebfaecd13b5363392a",
     "seed": 8,
     "text": "Up the great stair, to the toy room."
+  },
+  "forgotten_song-high_note-nudge-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "408789109ceef7030ff19c05b12da1fb2f38c00a413e811469e3c369f0fabe1d",
+    "raw_sha256": "12c78c21c00b2d1d49e61de58bdcb5c4b5d4f89c9bc5dbd99060c5dea38041f3",
+    "recipe": "7528ed00305a3e0fccbfe2ad1413eca357db6a78fc4599fd5ef5b2752a64eb07",
+    "seed": 7,
+    "text": "Go north again, past the arches."
   },
   "forgotten_song-high_note-show": {
     "likeness": 0.88,
@@ -935,6 +1047,14 @@
     "seed": 7,
     "text": "Look in the round tower with the bell on its badge."
   },
+  "forgotten_song-lost_toy-nudge-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "b9cb6db63d0c6b119d1f2eb929285ebbba4d665adea3258038b3d9a02945757e",
+    "raw_sha256": "c2ee5e715b2ac02f04454cc110a2f0fb685bac08c2990d139abd7dacc603e66c",
+    "recipe": "793f9effdb4340420e804862234b3a2cced10ee207eb7b2d8b05ae3c4395344b",
+    "seed": 7,
+    "text": "Go south, past the old wall. Look for a hammock."
+  },
   "forgotten_song-lost_toy-show": {
     "likeness": 0.79,
     "mp3_sha256": "1ced1c5ed0fb9534b4227afbdf9e92e2a83bc6cab62f02f4b948142dc1f6bca5",
@@ -942,6 +1062,14 @@
     "recipe": "f99ae7adb00b8fe5c96988e3b0fe8910061215cddc1c43c074f2580506275628",
     "seed": 7,
     "text": "Climb to the hammocks. Mister Cheese is in the middle one."
+  },
+  "forgotten_song-lost_toy-show-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "5e179ea3374139a4ff23ea0f42611c9b33615b5e66570f7781ba73720f664794",
+    "raw_sha256": "95d3d06c12171b319b5b2be88396eac63b36d77a3a9327248a490956a4d25522",
+    "recipe": "1daaa266305e8bdfe1e8840bf25e3dc9be2480d7091eef7bdaca50979e1a6363",
+    "seed": 7,
+    "text": "Go to the hammock. Mister Cheese is fast asleep in it."
   },
   "forgotten_song-lost_toy_after-1": {
     "likeness": 0.93,
@@ -1118,6 +1246,14 @@
     "recipe": "a9a20d12589dc4de7ef2361a9807f8ae5b7e741ce1fbc377b972ef11428c5992",
     "seed": 7,
     "text": "Look up. That is the bell, at the top, not ringing as loudly as it can."
+  },
+  "forgotten_song-slightly_deaf_talk-1-home": {
+    "likeness": 0.76,
+    "mp3_sha256": "8ab7b63b8f9b7ed2e9e76689edff61982041b80d5273fee2801bb832c05db195",
+    "raw_sha256": "c3c5e4727507694ec6039a22e92ffd0f5c27d7681b6dab1cd39f77166b94e406",
+    "recipe": "4b060f58a31378629f7a1aa422d0cccce591c20fd79814a67e3ccda366746b01",
+    "seed": 7,
+    "text": "Hear that? That is the bell, not ringing as loudly as it can."
   },
   "forgotten_song-slightly_deaf_what_happened-1": {
     "likeness": 0.83,
@@ -3023,6 +3159,14 @@
     "seed": 7,
     "text": "Up the great stair, then follow the wall round to the left."
   },
+  "hide_and_seek-brazier-nudge-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "b614fef53263088171918f768efa34eb25c62a545121742df51016775b7a1d6a",
+    "raw_sha256": "cef47056c448c490a8b71740eb83c74e9b85cb26b2a76d61d36016283e384a03",
+    "recipe": "92e63363bfc5598e3852a501f2a8ef9fe494527231f442a817b9b917870610bc",
+    "seed": 7,
+    "text": "Go north past the arches, then out past the old wall."
+  },
   "hide_and_seek-brazier-show": {
     "likeness": 0.84,
     "mp3_sha256": "39fd4092937afd2b5f5dd911e032a929d8f9a0025e55229bc240433db0c9b2c9",
@@ -3030,6 +3174,14 @@
     "recipe": "42f65b1214542a6bf154f961c08cbe0b6eae57ca02cc1676b83b3745c4758eb2",
     "seed": 8,
     "text": "Put the ember in the bowl by the cracked wall."
+  },
+  "hide_and_seek-brazier-show-home": {
+    "likeness": 0.85,
+    "mp3_sha256": "9c2dcf0bc8c0c11254dabfe480099648ff39ec935b405d2f39647501b704b9b2",
+    "raw_sha256": "8bf01070680490ac1832499f5b89f83129fdbb416d89e6130ed26c87af0c300f",
+    "recipe": "bdb745b40e9a661cc1cc3493463ba203b06dd1d4668e790a2a579c4644780dd9",
+    "seed": 7,
+    "text": "Put the ember in the bowl. Then listen hard."
   },
   "hide_and_seek-brazier_after-1": {
     "likeness": 0.94,
@@ -3647,6 +3799,14 @@
     "seed": 7,
     "text": "Near the big gate, on the west side. Listen for the bump."
   },
+  "house_went_boo-noisy_house-nudge-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "ddbb60c85f3d556f467cf21d7e9d39ace3cf0cdd5417932697ead839b6b13665",
+    "raw_sha256": "d8d6c79e18bdb9bd5a035e5cfde16b5493fd6b90ad6bbdf9224b27fbe9acbea8",
+    "recipe": "b37574e46985649c567324a8600bd5c16afeabb32686eeff27e957d70923bc05",
+    "seed": 7,
+    "text": "South and west, past the old wall. Listen for the bump."
+  },
   "house_went_boo-noisy_house-show": {
     "likeness": 0.86,
     "mp3_sha256": "f61f98ac62bc44b25d2c8886fe226a4a0e4dc725f2252eed5df9e3684801a2c7",
@@ -3654,6 +3814,14 @@
     "recipe": "750f592af3410ff489ce126ffb70f8feea565bf7020b9f03f36c835dfc7c6244",
     "seed": 7,
     "text": "That one! The house that is wobbling."
+  },
+  "house_went_boo-noisy_house-show-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "65285141d2b7e40508164f5ac6479093c2affca067db402da5c26d074e7158ed",
+    "raw_sha256": "0e2570ae83a81b869dce1e529275aed5c8265b914f23225e0f3bd484fe1d5d9c",
+    "recipe": "0f5b3d2c5d96ab65d154e59bb50758afa99a39ccd165027842afc29c60e556e0",
+    "seed": 7,
+    "text": "That one! The door without a house."
   },
   "house_went_boo-not_a_door-1": {
     "likeness": 0.88,
@@ -7159,6 +7327,14 @@
     "seed": 7,
     "text": "Up the great stair, then into the tower on the left."
   },
+  "last_brick-up_the_wall-nudge-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "2aa16315f3755f48e76e496674296f2628d11ef4020bc43a11a27cd2fa7ccbef",
+    "raw_sha256": "b608352dfbedae14ca4ccf2be99bdbfdf8a991a8fd09ebf6a5e982c2f48a78ec",
+    "recipe": "751c2e40f8753e7556a6a21040bf31a41936b9b98043bb8b1987cd4a8a69439e",
+    "seed": 7,
+    "text": "Go north past the arches, then a little west."
+  },
   "last_brick-up_the_wall-show": {
     "likeness": 0.83,
     "mp3_sha256": "f612247af44ff661b74f7a7bc9f99496046e3e94d5c45a9c4e1ee3c6f7d42d2a",
@@ -7166,6 +7342,14 @@
     "recipe": "6235f06f1dea49aa45f486ee92f2db9c4f0f18d7f361c5c84ae0a3d89e69f701",
     "seed": 7,
     "text": "Climb two floors, and go out of the small door."
+  },
+  "last_brick-up_the_wall-show-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "7b629999d88d3a933407085cb4c85c542fd520975f8080b18d4fa9f7c30e7255",
+    "raw_sha256": "327a45580d412f2246950886a4d6bc0d298836eca34e724b9f9b3fcbc9019686",
+    "recipe": "2911446ab75a01b198f5c4a2168b5f9284221558186a1ee4d90cc93128f63613",
+    "seed": 7,
+    "text": "By the small wall with a hole in it."
   },
   "last_brick-view-1": {
     "likeness": 0.88,
@@ -7439,6 +7623,14 @@
     "seed": 9,
     "text": "More stairs. I am beginning to think that giants had no friends with short legs."
   },
+  "moved_the_moon-more_stairs-1-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "40c680fe717a7d2f5266f0639943e7c9083b96417116e71a8284e7af61617b2a",
+    "raw_sha256": "a0a4d3baca7865a651e057ff36712742fe02d96a5e63a05346ae33e2c9eed1a5",
+    "recipe": "63a8260d625f618e73872bea06f213660e213abcc58c8100056781fd24fd24dd",
+    "seed": 7,
+    "text": "More walking. I am beginning to think giants had no friends with short legs."
+  },
   "moved_the_moon-star_dragon-nudge": {
     "likeness": 0.89,
     "mp3_sha256": "83c5eeeeee06c04624e570c05ac5c742bd7a2843dac98831153a30a1655fadec",
@@ -7631,6 +7823,14 @@
     "seed": 7,
     "text": "The tower with the soup in it. All the way up."
   },
+  "moved_the_moon-up_to_stars-nudge-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "1ffec51e74d73296921f7ada1f6307217449c71be3bf6cd77aa38b165bec9776",
+    "raw_sha256": "613347c8698ec1784a287b0f7d61a81a92ec394db195463f2582e56f7ddbd122",
+    "recipe": "53cbd0e7686a9f87c7ae433d73192c7641964658ab64c47b4540148cdb8ff3b6",
+    "seed": 7,
+    "text": "South and west, past the wall. Keep going."
+  },
   "moved_the_moon-up_to_stars-show": {
     "likeness": 0.82,
     "mp3_sha256": "de101e596b50b531febb2b4becdc2b4b21cd5c2b9cf702f2bff7d2ce6013203c",
@@ -7639,6 +7839,14 @@
     "seed": 7,
     "text": "Past the soup, past the socks, up to the paper stars."
   },
+  "moved_the_moon-up_to_stars-show-home": {
+    "likeness": 0.84,
+    "mp3_sha256": "5b30c279b93d935f2da7755026c411d6ffeb0337f18a150792bd22291bc3c675",
+    "raw_sha256": "ea0e5576bdb0d43146cf9dec7d476f9afe3dc1f14246ef80f3a383cb4ae68833",
+    "recipe": "dd6f4aba690d2ff16a0dd0c5c38b15299b29e74bd15c0f82b0f92bd768e306dc",
+    "seed": 7,
+    "text": "Past the wall, past the lamps, up to the gold mark."
+  },
   "nobody_said_stop-brazier-nudge": {
     "likeness": 0.88,
     "mp3_sha256": "ca84be7e5993ddbdacfe9c6b43bcefdbc24d7f38240f7bc540d15d9bf76d6803",
@@ -7646,6 +7854,14 @@
     "recipe": "08781611ae5177d2a0d4c1ce007b4d2ccea4c4cf7a7769140b4add6706f1fcd3",
     "seed": 7,
     "text": "Go east from the fountain, right to the end of the path."
+  },
+  "nobody_said_stop-brazier-nudge-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "c36c1c8b519c615f4586b4052e246472bffcf906c0481b50e747805b51ebdc2b",
+    "raw_sha256": "84b4239e6b549c6d95b765f4e4802fd6017f52eb3638e60117b08021e075998c",
+    "recipe": "e8074ef1f3717175526d544390aec96e26c2e1c9ef682f214d85f3e7a8f1282e",
+    "seed": 7,
+    "text": "Go east from the hearth, right out past the old wall."
   },
   "nobody_said_stop-brazier-show": {
     "likeness": 0.84,
@@ -7983,6 +8199,14 @@
     "seed": 7,
     "text": "Go east to the end of the path and press the key."
   },
+  "nobody_said_stop-relieved-show-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "b5f6766597747ddb33fd59807520bd8345aa68342bc7f06b18b98949770c6da9",
+    "raw_sha256": "ec94e0c67ae6ae87c1aed2b12902b5a532a7d322b8730725da5eb3edf2923fab",
+    "recipe": "6810929ee6e51359790357f67c64ad5d345bd2e6315766b2d9b6a178f9fa3bfe",
+    "seed": 7,
+    "text": "Go east, past the old wall, and press the key."
+  },
   "nobody_said_stop-relieved_as_you_like-1": {
     "likeness": 0.88,
     "mp3_sha256": "b87dd814a5fc64ed7f4ff0ef4e96aaf878f1356952814e393dbd0396c7dd764e",
@@ -8135,6 +8359,14 @@
     "seed": 7,
     "text": "The lantern by the great stair takes us up."
   },
+  "nobody_said_stop-to_the_hall-nudge-home": {
+    "likeness": 0.8,
+    "mp3_sha256": "31000ac29ef232a3731d0e71b75bf709f560b6259f5fdf492458ba79e4a3e2db",
+    "raw_sha256": "4ac2a2d27376557c3276ed974852035c9b832691845389fb9c263ee99a56f8ef",
+    "recipe": "64631cb0d6a8340319664725ca11af0a81b1a503c7d02d7a9ec4a67db85a8b2f",
+    "seed": 7,
+    "text": "The tall lantern in the south takes us up."
+  },
   "nobody_said_stop-to_the_hall-show": {
     "likeness": 0.85,
     "mp3_sha256": "30091c3d4be5d1ea3106ac616ec561f542da4d7df33c72d2080480260eb6df5f",
@@ -8174,6 +8406,14 @@
     "recipe": "f62918ea0d4d0c875c138323f8942b0c72345852ba6d1a1b53afc4da1cf15f99",
     "seed": 7,
     "text": "East side of the yard, by the wall. Look for boxes, in rows."
+  },
+  "one_boot-counter-nudge-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "8eee7ff56c7da1bfa6710c0dc3ba34effacb5dd7a7b6d16f6166ca0eaa4b418e",
+    "raw_sha256": "134274c277ac815e2560d079a10081f93579d8588ed36767a6acd17d9f470aa2",
+    "recipe": "d810a8d239571fed551c7a74a7c59474a132c7dc51283444053bdb1677935f49",
+    "seed": 7,
+    "text": "East of the hearth, out past the old wall."
   },
   "one_boot-counter-show": {
     "likeness": 0.8,
@@ -8438,6 +8678,14 @@
     "recipe": "0df540be4cb0c80d4576229fec7e0052ec9d10a295ebdeb2eb35bb4b1f6b70a0",
     "seed": 7,
     "text": "Keep to the wall and go north. Hop if you like."
+  },
+  "one_boot-trail-show-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "aab98a5c22f1e4208ec2843ad7c0aa88ef9abb751ad41a8ea9f7e8330edfdd77",
+    "raw_sha256": "03577b1aa2dfb3092bde24cfa7f2eb9ca3215575eacd2f03c90bbf4a3c494cbb",
+    "recipe": "ce23516363e2ef89f890df940ff5472e2d043c5b28fe29c2b46fb6613ecd519f",
+    "seed": 7,
+    "text": "Go from foot to foot. Hop if you like."
   },
   "one_boot-two-1": {
     "likeness": 0.91,
@@ -8807,6 +9055,14 @@
     "seed": 7,
     "text": "It is hiding behind a wall. I also hide behind walls, so I respect it."
   },
+  "polite_weeds-behind_a_wall-1-home": {
+    "likeness": 0.92,
+    "mp3_sha256": "b31a7c2cfd1d248007f5b616290ece874ee4cb6a915dc2275a90730fc77590f2",
+    "raw_sha256": "b9813272e125198b1f3b9137cb7b98c0705186bf76db7d82191d6f0ba65e3c88",
+    "recipe": "af2c175fbeb33b7b67ef71a4b8e52cea78fad188abc5d7eaad46771114bc5b47",
+    "seed": 7,
+    "text": "It is hiding in the grass. I also hide in the grass, so I respect it."
+  },
   "polite_weeds-blanket-1": {
     "likeness": 0.9,
     "mp3_sha256": "cabd750706226b2faa2d8cc6282a8af7b13dc5183923d77ff20dd87bf4bdd467",
@@ -8862,6 +9118,14 @@
     "recipe": "27566cb080a1d183a30dfa1b4ab00d49f2907d2dc7e00e6da1e6733bbaf0c7fb",
     "seed": 7,
     "text": "Go west from the fountain. The path ends at the garden."
+  },
+  "polite_weeds-brazier-nudge-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "9f04cff33f3c26a466695325200ad1f448e1f75b1ada72e57d9ca50b58c79577",
+    "raw_sha256": "1f59bce238a487ccc5bc33e2d7c45e94989f0b0cb298a0f9f2d4bdd9be770afb",
+    "recipe": "eb7a1530955a139c3fef6d8756a8c269eba3b637b667e22265bcd711a1a9eeff",
+    "seed": 7,
+    "text": "Go west from the hearth, and out past the old wall."
   },
   "polite_weeds-brazier-show": {
     "likeness": 0.81,
@@ -8975,6 +9239,14 @@
     "seed": 7,
     "text": "Go in at the Keep's big gate. Straight on, past the fountain."
   },
+  "polite_weeds-lantern-nudge-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "5b54145071976daacd4ec61230718941af8828e50aa989dcac93b44ed453d166",
+    "raw_sha256": "42bd5a8b015e08562d2daa636411c3d58fd08a66ba62758679f12ea4457317e6",
+    "recipe": "6b5b1c624c4c595876a23fe81325f7a6df6b3f9ed347063a0a9be02cf7008ed7",
+    "seed": 7,
+    "text": "Go south from the hearth. Straight on, past the old wall."
+  },
   "polite_weeds-lantern-show": {
     "likeness": 0.87,
     "mp3_sha256": "fe650e462d8828166f45a5f18fdeaf0580103897e50e660b2ac21e8e02dff838",
@@ -8999,6 +9271,14 @@
     "seed": 7,
     "text": "Look for a wall with cracks, near the big lime tree."
   },
+  "polite_weeds-moon-nudge-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "c041c4608367c9c5ae4799f209e821509428ae18528ec8d5c75107a32043f2c7",
+    "raw_sha256": "737b547c6f2511d4da028b68d1c279e99f8be818f26e358056d0eb7bc9176185",
+    "recipe": "4cc78038ac413c0291fc77265dc220df89321c77f85f7c1d27c8feb3ca6b7ecb",
+    "seed": 7,
+    "text": "Look in the grass, not far from the Gardener."
+  },
   "polite_weeds-moon-show": {
     "likeness": 0.84,
     "mp3_sha256": "ff400b79fd35db9147e6303866fd67742ab6bd7999f57729b96a9d1e88f6c20b",
@@ -9006,6 +9286,14 @@
     "recipe": "4f6302518edaa0b551e6c9b8534878c7a9d6f90525ae6c831cb8135c01e51941",
     "seed": 7,
     "text": "Push the cracked stones! Press the key."
+  },
+  "polite_weeds-moon-show-home": {
+    "likeness": 0.9,
+    "mp3_sha256": "936727728a1bd584b638d32bbc724be5336cdbad901411ce51a40333fbe6caa8",
+    "raw_sha256": "32e64d91a3d38af2a27a6a869f9d71106d7b53585a6c40b1ce0cb99db657bfc4",
+    "recipe": "35b0fdb7c8523b30d61d46087ff6667f4ae727de534db3f9f46a94f91323cdcc",
+    "seed": 8,
+    "text": "The moon flower, hiding in the grass! Press the key."
   },
   "polite_weeds-my_face-1": {
     "likeness": 0.87,
@@ -9207,6 +9495,14 @@
     "seed": 7,
     "text": "It climbed all this way for the sun. I came for the sit-down."
   },
+  "polite_weeds-sit_down-1-home": {
+    "likeness": 0.91,
+    "mp3_sha256": "938e9f4764a952b8abadb6bc02ac240bfb84174eaf74b66cdfac848fbd54eaca",
+    "raw_sha256": "1f7e97f8faf38ea6d19a06b5840efd254fde287cc3cb7fb8bcfede951fc4acc1",
+    "recipe": "8fab5894e7a3eb17a6206c739d3af97dcc8b7febf698ae1d4f2588d69620b4d0",
+    "seed": 7,
+    "text": "It came all this way for the sun. I came for the sit-down."
+  },
   "polite_weeds-stairs-1": {
     "likeness": 0.85,
     "mp3_sha256": "734d29bf737aefbefbcbe0c6530b9b22fae5df208b291a97c8140cae73b9ec9a",
@@ -9214,6 +9510,14 @@
     "recipe": "359799444f4d23bd38fb4ff8cfda08b0c97a078b608d35446cc72a8796f0c679",
     "seed": 7,
     "text": "Those are the great stairs, and each one is a small cliff. We are taking the lantern, like clever people."
+  },
+  "polite_weeds-stairs-1-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "11c37b2b57ff49923c293d92d6401e4eb5e8ffea43f26f8ff99807526e5ccb81",
+    "raw_sha256": "24f5c0e045f9cc1ef0bb95c8f942212f19ab9ff9cd5535b58b06b32cc094ceaa",
+    "recipe": "fe914b64f871bdac8770d86518aa6862b9b4049e2f4523eb8772e0fcbce9105f",
+    "seed": 7,
+    "text": "With giants, each stair is a small cliff. We are taking the lantern, like clever people."
   },
   "polite_weeds-sun-nudge": {
     "likeness": 0.86,
@@ -9223,6 +9527,14 @@
     "seed": 7,
     "text": "Go into the round tower with the pots and pans. Climb the stairs."
   },
+  "polite_weeds-sun-nudge-home": {
+    "likeness": 0.9,
+    "mp3_sha256": "9d7e9f99d824d8706f435beb85d433320ca6cce6548c3b8c7e66f3970465e863",
+    "raw_sha256": "6c0f40b0b6a88c2bcbe0a162af9ce5a8dd8097ee018e28895f60c0be33761954",
+    "recipe": "d46d68f5607964e5b19c344ecf0079cbf901b7fe2a3419ed7be46f029416ccfc",
+    "seed": 7,
+    "text": "Go a little way south. Look for a very small sun."
+  },
   "polite_weeds-sun-show": {
     "likeness": 0.91,
     "mp3_sha256": "34a859f75da955789c0d29c9b95827fbba52ade087bbcc1ecda36371a8bc62cd",
@@ -9230,6 +9542,14 @@
     "recipe": "7534270176c6163e40ab6ae247db48e342747d786d07a846081bdf68fd57b414",
     "seed": 7,
     "text": "Keep going up. Go out of the high door, onto the wall."
+  },
+  "polite_weeds-sun-show-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "bd968c860774ea5bab89339cbb86a784320d4850d23a514560bc7b5623d565c0",
+    "raw_sha256": "9e2ac23f61323886192fd886f5cd8804851f4f454dbba9380122e82b3c03bfab",
+    "recipe": "3d7c733315288c6e2e1f062929bbb543fe68a1fb5f519a2825c13d709fa7a859",
+    "seed": 7,
+    "text": "That one, sunning itself in the grass! Press the key."
   },
   "polite_weeds-ta-1": {
     "likeness": 0.84,
@@ -9543,6 +9863,14 @@
     "seed": 8,
     "text": "The round tower on the west side, one floor up."
   },
+  "seat_at_the_table-brazier-nudge-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "cc4eccc95edfc95043a2bb11ca83081782c605d2dc5be1210f3b84eb9c05a0f5",
+    "raw_sha256": "a845e44c8594008d64a4086c20add5b99fc058afde97af3ceae9e8f0b4a56f2f",
+    "recipe": "12594dc08dbd565c8f922f0f935f89cb5df13b1580b6590a62bf7a9b5e936b9b",
+    "seed": 7,
+    "text": "South and west, out past the old wall."
+  },
   "seat_at_the_table-brazier-show": {
     "likeness": 0.86,
     "mp3_sha256": "016156d6a412ef8e9349053156e38472ef0c8fe0177759a8ebd3a22bb069e5b4",
@@ -9550,6 +9878,14 @@
     "recipe": "8b3336ba3bd9bf9b476ffb4380ce2d03ee7b838a147de8ddf4cb9a01909417c7",
     "seed": 7,
     "text": "By the big black pot. Embers show the way."
+  },
+  "seat_at_the_table-brazier-show-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "c9b46d0a453c7c24eabeca7246300833038635d6aeb3afa730f93c6607785e24",
+    "raw_sha256": "abd8227a077d180894eab9dbf16408174ed34e020d6765a38e3b29e9fa94a207",
+    "recipe": "cadf5ed6fca851a4173a08b3910255f4832207b0be98b55ab829d1c71694bd74",
+    "seed": 7,
+    "text": "At the gold mark. Embers show the way."
   },
   "seat_at_the_table-everyone-1": {
     "likeness": 0.86,
@@ -9703,6 +10039,14 @@
     "seed": 8,
     "text": "The lantern is that way. Just keep pulling."
   },
+  "seat_at_the_table-mind_soup-show-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "e6eba3abdfbc4ef5099da213c8c12a731a118d059c8c10a76c864fc1d648b2ee",
+    "raw_sha256": "788be284cc7d6a1104e32c094be8fdb68354eaebd0f572fd2f78974b68101c97",
+    "recipe": "2c73839aaf78b66740e0893f179a0acdcad4f6b92614c29fe51a194ca2d6bff2",
+    "seed": 7,
+    "text": "The mark is that way. Just keep pulling."
+  },
   "seat_at_the_table-ready-1": {
     "likeness": 0.91,
     "mp3_sha256": "0a0b859640cd09d53d434f11a49bb8850ef88ed347bb83f63d6d7698797b66c8",
@@ -9727,6 +10071,14 @@
     "seed": 7,
     "text": "Up one floor in the round tower. Press the key at the Cook."
   },
+  "seat_at_the_table-ready-show-home": {
+    "likeness": 0.91,
+    "mp3_sha256": "f46f4b77b5d42249a9c298f56c70a2d7272ae8bee0783515413e285dbfaab7ea",
+    "raw_sha256": "77bfe2bc3db5b274b6ead0889f2ebada62817eec4d17bd45a906f9a5223211b7",
+    "recipe": "30c71db0b05bcdf30aa88637ab1f3e40d3f0cc9c528354863089c06b60baf1ef",
+    "seed": 7,
+    "text": "Go back to the brazier. Press the key at the Cook."
+  },
   "seat_at_the_table-ready_are_you_sure-1": {
     "likeness": 0.94,
     "mp3_sha256": "3fe885a7ecf39e50a5a04c8353e8c3c5c05ad4e57f342d10dd1b5d71853254d5",
@@ -9742,6 +10094,14 @@
     "recipe": "fef8090d6170b39c50301a3f63bfd14f1885b7b16294a677c0ba09fd91500aeb",
     "seed": 7,
     "text": "Everybody is coming. Help me get it upstairs, and do not let it look out of windows."
+  },
+  "seat_at_the_table-ready_end-1-home": {
+    "likeness": 0.92,
+    "mp3_sha256": "57cd7450a53b04174650010d108fc45437a4680721017f0e01ae2b04e8c75c09",
+    "raw_sha256": "93002bd42a430b53fd92c80b56967f12218887f19ee4b0d3e1e7bbb0606d9a6c",
+    "recipe": "3afb7243500e961c93215dc1d5f01f773a633dc2a54590cf251eb8cf8650f10b",
+    "seed": 7,
+    "text": "Everybody is coming. Help me get it there, and do not let it talk to strangers."
   },
   "seat_at_the_table-ready_end-2": {
     "likeness": 0.91,
@@ -10063,6 +10423,14 @@
     "seed": 7,
     "text": "Go through the garden and keep going north."
   },
+  "slightly_overdue-brazier-nudge-home": {
+    "likeness": 0.85,
+    "mp3_sha256": "591f73abdf4b272b7251e8a8bbf17930c8f064cde528dc5812b9c8ea18328ab2",
+    "raw_sha256": "2c8d0c09fcc4a8f855fc46c17e91bde1e1a3bedd8e18906f5cbcfdce2c1a766a",
+    "recipe": "ad473464e460de734a6d12bfc4bf4020835ff8c41d1a6c04b562fb293ad20a84",
+    "seed": 7,
+    "text": "Go north past the arches, and a bit west."
+  },
   "slightly_overdue-brazier-show": {
     "likeness": 0.82,
     "mp3_sha256": "ec6d3e4706050d7ec912a8b56f34af552239c06f3b271faa26d60a964648a7fd",
@@ -10190,6 +10558,14 @@
     "recipe": "06d6856c1d91f93b0fba78e3c85ccc411c0ebae7ef40bbab4b110a98eb5dea59",
     "seed": 7,
     "text": "It is on the pale stone. Press the key to take the key!"
+  },
+  "slightly_overdue-key-show-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "31fd112a97a6961ddcd56c985bf99e304431c5c346663f3e84b9f39f7962d746",
+    "raw_sha256": "9e7a8aa5418f90162ac619c083f4da84210161ec2959d89ab26bd9d300e287cd",
+    "recipe": "b4a4a8d1357707157f09ba6b26115d853957e899632f86abc2aa324c3d219bbd",
+    "seed": 7,
+    "text": "It is in the grass. Press the key to take the key!"
   },
   "slightly_overdue-key_before-1": {
     "likeness": 0.86,
@@ -10383,6 +10759,14 @@
     "seed": 7,
     "text": "I can hear snoring. It is coming out of that wall."
   },
+  "slightly_overdue-sleeper-nudge-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "3f6972bf2d09acec24969c908b8c2f0bbf48fe1a03d60b7af7b8210d0bca7b19",
+    "raw_sha256": "22ea2eb52fc9f24ddbd80a2a7529032d66a763028cc64cbdfaebec4560d66822",
+    "recipe": "39e5f03c9a3e1632f7155657b8fcf416ff0fd89823b40f321a7c8c947d3eb1b1",
+    "seed": 7,
+    "text": "I can hear snoring. It is coming out of the grass."
+  },
   "slightly_overdue-sleeper-show": {
     "likeness": 0.8,
     "mp3_sha256": "ae8f07555473f14bc9ed818bb3516d7cf5688e33192128462f46cd15dafff732",
@@ -10390,6 +10774,14 @@
     "recipe": "f75c5d5b8da5cddf95f158fb34f078b776138d2046bace8ac640151903e573f6",
     "seed": 7,
     "text": "Push the cracked stones, then pick up the book."
+  },
+  "slightly_overdue-sleeper-show-home": {
+    "likeness": 0.91,
+    "mp3_sha256": "e91a88ff3df319a660d0cf1a2c3fb2bd3239ddd250e611a3eac9b1f1b2f479d8",
+    "raw_sha256": "1dfb9f68ad1a541a872eb936689c1dbd7c80ce60f7828c54ef65650632c0f93e",
+    "recipe": "42ac4ca5f763817f19a9723429ef78719620d9e51f0dd1f353a7b7f08fea3209",
+    "seed": 7,
+    "text": "That big sleepy one, snoring in the grass! Pick up the book."
   },
   "slightly_overdue-sleeper_after-1": {
     "likeness": 0.91,
@@ -10407,6 +10799,14 @@
     "seed": 8,
     "text": "The iron bars in the big round tower. That is our lock!"
   },
+  "slightly_overdue-stacks-nudge-home": {
+    "likeness": 0.79,
+    "mp3_sha256": "767c0370d2a98e84490fb471efd3fe2b2d40f7d375842491025fde72603ff2b6",
+    "raw_sha256": "f58e3ad31f61cb84194bdbd5a39bbcac69d98c5cfe82a0a6462e3b2e3585fc98",
+    "recipe": "6d09555d8cfcc3b7012d75437b42dac78e1bd7973e0cf243fa9d1d4cbc45c8ce",
+    "seed": 7,
+    "text": "A lock with no door, in the grass. That is our lock!"
+  },
   "slightly_overdue-stacks-show": {
     "likeness": 0.82,
     "mp3_sha256": "c099815a48596112187361fbe06ca2cabd5848131262b827d31404410601137f",
@@ -10414,6 +10814,14 @@
     "recipe": "ed43e2be0691aeebe1efd80e4c146f8a1f7898cca962987b196997e46bae32f8",
     "seed": 7,
     "text": "Stand at the bars and press the key."
+  },
+  "slightly_overdue-stacks-show-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "809fb8ece39ed6481c7670a93d161a763c925b42f4a9dfcb0f748debb516019b",
+    "raw_sha256": "24ddd49505928504db4888dd365dc1120dabb9135ba349fd98adee80d3085714",
+    "recipe": "6d442b01692cc64f9ca8c383302f3f7b716ed62dd282968601e2108e2d2fe976",
+    "seed": 7,
+    "text": "Stand at the lock and press the key."
   },
   "slightly_overdue-stacks_before-1": {
     "likeness": 0.88,
@@ -10783,6 +11191,14 @@
     "seed": 7,
     "text": "Walk down to the pot. It is right behind you."
   },
+  "soup_of_the_century-carrot-show-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "05e87bb26d3678dbce1cfd4aae79dedc1c88192c1a67709fed645034bf2473b5",
+    "raw_sha256": "a6663b035248d3812a4d43b5b8f7d4ba569b554fdc071ac86083f14071408ba5",
+    "recipe": "c1c20698dbf303bbcd8a4b4e3ce81527726be480b1719ebe450799e32c268947",
+    "seed": 7,
+    "text": "Walk to the ladder. It is right behind you."
+  },
   "soup_of_the_century-empty_hook-1": {
     "likeness": 0.92,
     "mp3_sha256": "a11e7f2fc012271fcdeca9b9539fd0dac5e7df7e162daaa5aa6e6df3680e508e",
@@ -10895,6 +11311,14 @@
     "seed": 7,
     "text": "Go to the ladder by the pot."
   },
+  "soup_of_the_century-in_they_go-nudge-home": {
+    "likeness": 0.82,
+    "mp3_sha256": "1f69770f485a7a693ee408022f75b2da576769b1ba88d4e88032bfb8126d9cb4",
+    "raw_sha256": "413eaa8fd2eb025a82c432c19baf99720efef7c89ef5c734fe403248f3f33c8c",
+    "recipe": "dea4764a42f10c1d324c28ce6b95ddd76661426ab0f615cb2e22ff4b39e2aa56",
+    "seed": 7,
+    "text": "Go to the small ladder."
+  },
   "soup_of_the_century-in_they_go-show": {
     "likeness": 0.84,
     "mp3_sha256": "1187a9dd414843c615ebc352957450041356abc21da84c324ec3a0f062dce755",
@@ -10919,6 +11343,14 @@
     "seed": 9,
     "text": "The round tower on the west side. Go in and up one floor."
   },
+  "soup_of_the_century-kitchen-nudge-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "941e7fea78b9cff0ed571d95b392430e61adb6a68c9ca77b18d6ed27e641703b",
+    "raw_sha256": "233be724f92e1ea43c9ede0812b38111f7cf2039273d4da517e7fc5959a427b1",
+    "recipe": "cf95fc56b4bd7b8f81c2f069733d84fe40244399c41abfb64693451a1a8d8546",
+    "seed": 7,
+    "text": "South and west from the hearth, past the old wall."
+  },
   "soup_of_the_century-kitchen-show": {
     "likeness": 0.89,
     "mp3_sha256": "a44392504c474e589f25e12d2f063499679c9b0457fe8ba94dfab749f5d4b7a7",
@@ -10926,6 +11358,14 @@
     "recipe": "707ef2c9f412da86010fccc70d2dfd082c7bed02aab710ee4e6a369ba3a08840",
     "seed": 7,
     "text": "Up the stairs, by the big black pot."
+  },
+  "soup_of_the_century-kitchen-show-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "07712c4145bc11aaeef8da4b528585d0eab68a981abc48db9e9ce5886a51071c",
+    "raw_sha256": "25c29dd7e288397fe04c4ec24d40beb53d6b30ade93b600be21a8c4cb2c0de14",
+    "recipe": "2dc5bf3b5a4196f0ff73c3784bafd1dd2110cc75a3bf4c7748d3e3bf5e3aa8a3",
+    "seed": 8,
+    "text": "There, at the gold mark. Light it."
   },
   "soup_of_the_century-onion-1": {
     "likeness": 0.86,
@@ -11167,6 +11607,14 @@
     "seed": 7,
     "text": "The one in the tall hat, guarding a pot."
   },
+  "soup_of_the_century-three_things-nudge-home": {
+    "likeness": 0.88,
+    "mp3_sha256": "d90eee8b4fb784aaa1ee0a8333fc6f551e4a6dec7fd3c66d109304a118d81922",
+    "raw_sha256": "a2ac7c446f878c0d2df71d7930b9abdcf83ffaee3e22e4b8bad29eacbc90980b",
+    "recipe": "e337add6719dd8496578ec5c99132298251eb6a09ed86ec9ac7f8467c30ce1f6",
+    "seed": 7,
+    "text": "The tall hat, and the smell of soup."
+  },
   "soup_of_the_century-three_things-show": {
     "likeness": 0.76,
     "mp3_sha256": "f594fbef51c2c266fb5c42067ef6a8e1f3f59dd994cd2f56f199aeb07e92b72f",
@@ -11207,6 +11655,14 @@
     "seed": 7,
     "text": "That one! It is barking at a wall."
   },
+  "statue_blinked-barking-show-home": {
+    "likeness": 0.84,
+    "mp3_sha256": "ee14f19e63756e9dd39f2b818109a155e65364db470f4d41ce75a33833472d23",
+    "raw_sha256": "4d6cc4fe286381189dd4d3e1fe816403a99f6316710c49ea2e525313fe52b3e8",
+    "recipe": "672c5039f523337df59d4b3fc8c705fc9c07e1acbd59a32959cd5adce1645e8b",
+    "seed": 7,
+    "text": "That one! It barks at nothing."
+  },
   "statue_blinked-better_knees-1": {
     "likeness": 0.88,
     "mp3_sha256": "0f2770fe0738def858dbb44d3f8f356d19574740146e420b831404d557561c2c",
@@ -11222,6 +11678,14 @@
     "recipe": "1926bab3843e824beeebb0c9e5c3f6f5f2ecf2d9e47e5eee8d094c1e65be8497",
     "seed": 7,
     "text": "The bread is in the bag, on the wall of the bridge."
+  },
+  "statue_blinked-birds-nudge-home": {
+    "likeness": 0.92,
+    "mp3_sha256": "abaf616f2a4feac2196c927ba0258dfed670cec7486bb99a968cd82edc70a93d",
+    "raw_sha256": "9f15c63a947903b2b64d08ceca7750ff8ed632c1b178e09e605ff48a2f3bf58d",
+    "recipe": "5b0764c4d588eeacf509b49cdafc3e0a28a6fbb15e831ac0ff86bb868f64372b",
+    "seed": 8,
+    "text": "The bread is in the bag, by the bearded statue."
   },
   "statue_blinked-birds-show": {
     "likeness": 0.83,
@@ -11343,6 +11807,14 @@
     "seed": 7,
     "text": "Out of the great gate and down the long road. All the way down."
   },
+  "statue_blinked-lamp-nudge-home": {
+    "likeness": 0.85,
+    "mp3_sha256": "6e48c7125c63b88612a223f2eaf8fea8f8ff72108b2c1a9e58bb10762272ac48",
+    "raw_sha256": "acf90693b966a331f29cb9808ecad20403efc5f15cb031c50165bcb37e8ef99a",
+    "recipe": "b781180efa2f4538d63bfaf028e356c34845e3f449f9b2f2d25040e79696d034",
+    "seed": 7,
+    "text": "South from the hearth, and straight on past the old wall."
+  },
   "statue_blinked-lamp-show": {
     "likeness": 0.79,
     "mp3_sha256": "ff048fc9293990622b2297dc2a9cfa44f46390ac440d89b215a3d9cf9d2e0fce",
@@ -11350,6 +11822,14 @@
     "recipe": "e78c3c46e6b3e015b892aea836b9797453c5aae2262e87788e8b01a08e72b2c5",
     "seed": 7,
     "text": "The stone lamp, where the bridge starts. Use the ember."
+  },
+  "statue_blinked-lamp-show-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "d570f56d387f49bb5999b9812920558a28277884bd6d0cdef255b88a34f1128c",
+    "raw_sha256": "3c2e8695f8511620a17ddd35b593f3b70b4af88f5718b46442905d9b602880c1",
+    "recipe": "643bd6d8573080f5fe20c9d2884631cd3e7d069fcdfdde03a4dedade18b48c3a",
+    "seed": 9,
+    "text": "The stone lamp, at the gold mark. Use the ember."
   },
   "statue_blinked-not_to_see-1": {
     "likeness": 0.85,
@@ -11446,6 +11926,14 @@
     "recipe": "baf0ee17861b43d2598216452575bdade742bf5e7af2c30969bd781bc67d88fa",
     "seed": 7,
     "text": "Stand on the star on the bridge. Look up."
+  },
+  "statue_blinked-psst-nudge-home": {
+    "likeness": 0.8,
+    "mp3_sha256": "d8cd6b68fa23a1d3fdeb56d1b23b28873099b68b8102e240044a505edd3e81f1",
+    "raw_sha256": "fe40ae166cab951f6ad7e347210cbfc67618723d7dace064f41eaee2b2ee8f63",
+    "recipe": "e02b0990cbdd0becf7cafc765f6017602af995206ec4c670daaa34a8f7fc7c31",
+    "seed": 7,
+    "text": "Stand on the star by the statues. Look up."
   },
   "statue_blinked-psst-show": {
     "likeness": 0.87,
@@ -11695,6 +12183,14 @@
     "seed": 7,
     "text": "Behind the Keep, under the big bell."
   },
+  "the_lullaby-hole_in_song-nudge-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "8df9bd030de478d3e6df27439108139eb747a6a87a7715893bd8c5275cacb868",
+    "raw_sha256": "dd9a942ac364d8840cafa42fa4f6ae8d98a807e3ecec8d11e47f492a92519ea4",
+    "recipe": "d920c7e5b2ef64046490cb92e1eade76536da5a402cc77acb04b2879b50b078c",
+    "seed": 7,
+    "text": "Go north, just behind the arches."
+  },
   "the_lullaby-hole_in_song-show": {
     "likeness": 0.88,
     "mp3_sha256": "76f98360b3f0a9d7f038067d7270712adfe54e6e3251f23412e75a03ea0f5e4b",
@@ -11702,6 +12198,14 @@
     "recipe": "7c88345c38c09f94fb9c2f1ba51ef00a35d422ecfb8f92d7346a149c93143f0c",
     "seed": 7,
     "text": "Use the lantern, or go past the library. Then press the key."
+  },
+  "the_lullaby-hole_in_song-show-home": {
+    "likeness": 0.9,
+    "mp3_sha256": "555290b64dcca1a4e6bbd272b1fc58280c3a61297c8c2d876d973f5557cd4d63",
+    "raw_sha256": "6c958c2e9af74a3991bdbf2e01684f97840c1aa297a04ae75aac62adeac862f6",
+    "recipe": "cea0f025e0d832b1e95d879a76518333c4555ac353dce2c3377995e40c6d7fda",
+    "seed": 7,
+    "text": "Go north, past the old wall. Then press the key."
   },
   "the_lullaby-hole_in_song_end-1": {
     "likeness": 0.84,
@@ -12119,6 +12623,14 @@
     "seed": 7,
     "text": "Touch the lantern by the great stair."
   },
+  "the_warm_thing-going_down-nudge-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "45e6666f529ef7f3d31a938164454ac06dfc7cd77b809465fdbf629fafb52ed2",
+    "raw_sha256": "de50de64f8a557083f7ba54495d319450d65eb20d9b3ef11149040e08dec0181",
+    "recipe": "e58d8388ea82aeee7cfc4d0243203788addb71bc975b882b4ca4a8eddbd75631",
+    "seed": 7,
+    "text": "Go south, past the old wall, to the supper spot."
+  },
   "the_warm_thing-going_down-show": {
     "likeness": 0.86,
     "mp3_sha256": "fdffcea47d8bf276154711ec5fc689741a8739998c5375a2b8afccb077ae2dd8",
@@ -12254,6 +12766,14 @@
     "recipe": "0efb06f454177321bbdb535c4b62b86f8950ddf47c6ab035ed47f29e3e3b643b",
     "seed": 7,
     "text": "Down the east well, then follow the bridge with the lanterns."
+  },
+  "the_warm_thing-root-nudge-home": {
+    "likeness": 0.91,
+    "mp3_sha256": "7d2e6ff1869fe2ca24fb94677c13cbbe8e24191649b71044322b6de1764477df",
+    "raw_sha256": "5572cfd3a8d8a2f8b8cb2f7941623f3466abe194577b25d616ae617abd346ad4",
+    "recipe": "9c885f954c478bf17cbccafb8ab6208b93dff64fba205d3d189a67693f13542f",
+    "seed": 7,
+    "text": "Go past the arches, and keep going. Look for glowing bark."
   },
   "the_warm_thing-root-show": {
     "likeness": 0.92,
@@ -12511,6 +13031,14 @@
     "seed": 7,
     "text": "Gold key, gold lock. In the big round tower."
   },
+  "until_a_spoon-big_iron-nudge-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "c8c3d9d6a575d6aa014195a5a83a849dca91804e3ce19eb06254cddc7d77a522",
+    "raw_sha256": "78262b7c27878ea1d2548c764b075f8490d699934e839a2dc0d604dd54c656c9",
+    "recipe": "78e95ab22a8088a08c72b086dded14b4c6436739ef55edd0042e9f903f4f413e",
+    "seed": 7,
+    "text": "Go west from the anvil. Look for a rope."
+  },
   "until_a_spoon-big_iron-show": {
     "likeness": 0.91,
     "mp3_sha256": "7d2d09d954458e430b4c13c55e448241f383c5821cff9d28e6a085114c483c1e",
@@ -12518,6 +13046,14 @@
     "recipe": "94778ed36d4b2c7fc312256b2b327e783072fe5f1ee958b1228594b6938eb186",
     "seed": 7,
     "text": "Open the bars, take the rope, and walk back to the anvil."
+  },
+  "until_a_spoon-big_iron-show-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "e1747d8c7bd586efd8d00de0c0336eaa07fd36ffe272a5b3304a52233fe86bfd",
+    "raw_sha256": "31fd2aa0aad0b3c1d060a230ae6759ce066d7e971c1586b512358e1e805f6c3c",
+    "recipe": "ae843d3b2e624313c07e19c2c49ecaab142b1aab26250b04e765edc57a5243e1",
+    "seed": 7,
+    "text": "Take the rope, and walk back to the anvil."
   },
   "until_a_spoon-big_iron_before-1": {
     "likeness": 0.88,
@@ -12534,6 +13070,14 @@
     "recipe": "5b26e5d071ca6ce079bf6834be348332e5fe3b62987f783c59c7eda71ce76a29",
     "seed": 7,
     "text": "The forge is on the other side of the Keep. Follow my embers."
+  },
+  "until_a_spoon-brazier-nudge-home": {
+    "likeness": 0.85,
+    "mp3_sha256": "ead5e9c9a2e693886db1363b87de08fabe5970746799ab350fe4428f144f0788",
+    "raw_sha256": "fe2f6eb0080dc9117755611155716798037ee9c60e3dd3072bd4383b8c26cd98",
+    "recipe": "60c34599c8172073fe6b0bf5001651e76a808db9a7b79a56085246e958477f43",
+    "seed": 7,
+    "text": "It is on the other side of the arches. Follow my embers."
   },
   "until_a_spoon-brazier-show": {
     "likeness": 0.83,
@@ -12631,6 +13175,14 @@
     "seed": 7,
     "text": "It is on the pale stone. Take it!"
   },
+  "until_a_spoon-key-show-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "60179c75c0c56a70b00328c1acfe26bc6197af16077f52eb31b5e267fa514b8e",
+    "raw_sha256": "114cadebef9e8427b18b830aab548e80c3dda0402330e4bd86c2a3e11975c3d4",
+    "recipe": "01aaf64c8642c86f9670055c334a05982e42ae9eef10f0f6441ea4adfb27f2ad",
+    "seed": 10,
+    "text": "There, shining in the grass! Take it!"
+  },
   "until_a_spoon-key_before-1": {
     "likeness": 0.86,
     "mp3_sha256": "2257701e24eea0de5fc655588b566e90943deec8995a270f1684dbfa462aea53",
@@ -12638,6 +13190,14 @@
     "recipe": "7d4598d20dbe2b70614ad3846d83a0483999d28fcbd7dd731c7bafa02f72c6c7",
     "seed": 7,
     "text": "My key opens the Smith's Vault. I locked it because of the noise."
+  },
+  "until_a_spoon-key_before-1-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "a6509acbf25d5069fd474c61fef584baeed9cdf28f2f5852c7fafdd94d5cd2ef",
+    "raw_sha256": "85011ad008c974660c20b1fb5eb5c668e4848495b3772385260fe3d33f6c3c42",
+    "recipe": "6661747fed84c66bf3ec4248f86ac80c06bdfc08d75c7617252e1126f24f7a24",
+    "seed": 7,
+    "text": "My key is for the Smith. I kept it because of the noise."
   },
   "until_a_spoon-more_spoons-nudge": {
     "likeness": 0.85,
@@ -12838,6 +13398,14 @@
     "recipe": "1e220afef574ddef39a94a113259c039b82ab5d3b6431203d972e05487cbfe7b",
     "seed": 7,
     "text": "Pull the lever by the misty wall. The last one is inside."
+  },
+  "until_a_spoon-three_fires-show-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "6e695330243bae36131ae9625057a2b4bfaa80e56bcdd657a4a128978a5f1f99",
+    "raw_sha256": "1e92560a78cc497175458061dc2a510234241addc3a790eff3b01000946ab25b",
+    "recipe": "5fdc3624059fa81be7be7c69edc280e8884555ee73261011aaddc29bf5f9de60",
+    "seed": 7,
+    "text": "Walk along the pipe to the last one. Press the key."
   },
   "until_a_spoon-three_fires_after-1": {
     "likeness": 0.9,
@@ -13159,6 +13727,14 @@
     "seed": 7,
     "text": "East side of the yard, by the boxes in rows."
   },
+  "who_took_blankets-brazier-nudge-home": {
+    "likeness": 0.87,
+    "mp3_sha256": "8eee7ff56c7da1bfa6710c0dc3ba34effacb5dd7a7b6d16f6166ca0eaa4b418e",
+    "raw_sha256": "134274c277ac815e2560d079a10081f93579d8588ed36767a6acd17d9f470aa2",
+    "recipe": "d810a8d239571fed551c7a74a7c59474a132c7dc51283444053bdb1677935f49",
+    "seed": 7,
+    "text": "East of the hearth, out past the old wall."
+  },
   "who_took_blankets-brazier-show": {
     "likeness": 0.75,
     "mp3_sha256": "f0a6d23c8f0b2166b00373d083ee905e3d1ee3530018bb72306631dd6a59ad20",
@@ -13246,6 +13822,14 @@
     "recipe": "ea22474d5d6001dd10301b586b10ecc93cd6f5f81cbad48740657c4c43c65f7a",
     "seed": 7,
     "text": "The big round hole in the wall. Press the key."
+  },
+  "who_took_blankets-hole-show-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "4074a514c73021d0fc64c4d2393a7d4e24d3a3b719b7a3e287672c29d5e45594",
+    "raw_sha256": "9737641adaa9ff7e1b8d5e6a984ce6573952613d5531dcbb122f8bb6190a1197",
+    "recipe": "05ed58e2c5dcf7feb5a369ba9186f88e882ba10fe0df8cdaf091dd8611950b7e",
+    "seed": 7,
+    "text": "The big round hole, all wool. Press the key."
   },
   "who_took_blankets-letter_five-1": {
     "likeness": 0.86,
@@ -13359,6 +13943,14 @@
     "seed": 7,
     "text": "He is by his boxes, sharpening a green pencil."
   },
+  "who_took_blankets-report-nudge-home": {
+    "likeness": 0.8,
+    "mp3_sha256": "20e096ce5c0cf73fa906c5484d429287c41ce500a73b22ba9719b6a3e56ce826",
+    "raw_sha256": "456fe2840fb5cd4e9f733bdffe54e35e30b0836d65a6d24e6f0f713a41016e95",
+    "recipe": "de5f6955af8cc8c96ab967a2f9f71f079fb35864b1f7ba47d93bac9c81601b21",
+    "seed": 7,
+    "text": "He is in the east, sharpening a green pencil."
+  },
   "who_took_blankets-report-show": {
     "likeness": 0.8,
     "mp3_sha256": "40274804df3912a5d6ebaf47acd6ba88b87e6984ffeaf50bc60c2c7e794a21a9",
@@ -13366,6 +13958,14 @@
     "recipe": "b5c6a7b55376059519d1b1468f3cbf25426ced7180811e315ee4ed5e6c298211",
     "seed": 7,
     "text": "Up the steps to the yard, then press the key."
+  },
+  "who_took_blankets-report-show-home": {
+    "likeness": 0.79,
+    "mp3_sha256": "1f3c20d307f112b1fd718b3e8bc06bb2da323b3b5fea673dbeb633890e13e833",
+    "raw_sha256": "295a82f2a44f20b3b259c980a58a985eab8a2745780405a1e434cc0dc233f443",
+    "recipe": "ac1c0b592adee2ae4d68fc62ff724ac28b2fb1c1bfd61869e725ea4fa4de113b",
+    "seed": 7,
+    "text": "Go north, back to him, then press the key."
   },
   "who_took_blankets-report_cross-1": {
     "likeness": 0.94,
@@ -13479,6 +14079,14 @@
     "seed": 7,
     "text": "It goes down. Clues always go down, never to a cake shop."
   },
+  "who_took_blankets-thread-1-home": {
+    "likeness": 0.86,
+    "mp3_sha256": "9c5f7b15e48c03832f57c753ae97e2ae8caa7877a5d9ee4d32fa4f451628827a",
+    "raw_sha256": "84f400c54d06831a2369bd98a794da42ba4cc228df49258a8124ff2d013ed8de",
+    "recipe": "10f640a64b4d24ebdaabea6f02a6a9f12cff91b2339eb98d6cbc70958e1b6bc2",
+    "seed": 7,
+    "text": "Follow it! Clues never go to a cake shop."
+  },
   "who_took_blankets-thread-nudge": {
     "likeness": 0.85,
     "mp3_sha256": "dc63504d6d2f6fe2f1bfb38b051b68e8aa182dccde139ad276059cc7676cf576",
@@ -13487,6 +14095,14 @@
     "seed": 7,
     "text": "The big square well on the east side."
   },
+  "who_took_blankets-thread-nudge-home": {
+    "likeness": 0.89,
+    "mp3_sha256": "38d90280d3df05e5c8af1f02e38b79caecb079b87dc3545c89d966c54bda0847",
+    "raw_sha256": "a7dd97a2f96f36a8f3b263eb92887092db7625907a213acce218db624fed8a37",
+    "recipe": "e72e068464fadd3cf3a243f4a31f8eecf6c31d03bc0c4a2b2bcd213ea7b654b7",
+    "seed": 7,
+    "text": "South and east, past the old wall."
+  },
   "who_took_blankets-thread-show": {
     "likeness": 0.9,
     "mp3_sha256": "35420f845d46d94896f925daf7e1698478e7b13096f9524713f7da7a5387b07b",
@@ -13494,6 +14110,14 @@
     "recipe": "5541f615f3d271e10e7fda5a22611c365cf206b48412682940de79db42b55b35",
     "seed": 7,
     "text": "On top of the wall, something red. Press the key!"
+  },
+  "who_took_blankets-thread-show-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "b5e568927c93a5e446658090df120bd07c412f79d12cbfc2d98c3eb88cf3eccd",
+    "raw_sha256": "7090a94822f3d26cfedda7e628885d2ccfe2f3916003ec96cd7938e2fe3249cc",
+    "recipe": "9ad1d274945451b3b73635526d1cf65c9a0fae67c806b82036c8a2b29864fdc4",
+    "seed": 7,
+    "text": "There in the grass, something red. Press the key!"
   },
   "who_took_blankets-warm_enough-1": {
     "likeness": 0.82,
@@ -13543,6 +14167,14 @@
     "seed": 7,
     "text": "Walk down the steps. The ball knows the way."
   },
+  "who_took_blankets-wind_up-nudge-home": {
+    "likeness": 0.82,
+    "mp3_sha256": "0b3359c281b2d30a3bae039e67682970598c0f984c9d005568f929ca91bbb2be",
+    "raw_sha256": "01742e8f4963a2bed48ba32bba6369720d86138cc3553542d467faac3a4b1f72",
+    "recipe": "8612a8cc7e76e17fbaf8372917a9b66049d5b2feea08ff4fc3199d26b38a7e1c",
+    "seed": 8,
+    "text": "Follow the wool. The ball knows the way."
+  },
   "who_took_blankets-wind_up-show": {
     "likeness": 0.89,
     "mp3_sha256": "8c8f8a35a545e4ae42ec10100acad1855b173e950528a47a330d2eca05eedbfa",
@@ -13550,6 +14182,14 @@
     "recipe": "31b7f09956516cad5315fc5c43a66e13b350202bfb8a1011d78d7250c7c73efb",
     "seed": 7,
     "text": "Keep going down, next to the wall."
+  },
+  "who_took_blankets-wind_up-show-home": {
+    "likeness": 0.83,
+    "mp3_sha256": "94f21d600872411a6d3e93f20f159543e2afd06c577811397255aadd35cfcddc",
+    "raw_sha256": "10bbf8618d95389554e2274fd6a39b4ef9f6d5ddd6621e9d39396005a933eb08",
+    "recipe": "060479932d3444a86f4e38da255a3e3aa35ca3c517754f26a4eb42e62ae18a93",
+    "seed": 7,
+    "text": "Keep going, next to the thread."
   },
   "who_took_blankets-wind_up_no-1": {
     "likeness": 0.9,

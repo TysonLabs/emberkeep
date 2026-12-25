@@ -112,6 +112,7 @@ and My Blocks on the pedestals, chairs to sit on, and people of the Keep.
 ## For the code that uses it
 
 The quests' places stand round the yard, on ground that is free at every stage (`planSites` in `internal/worldgen/keepplace.go`). Whoever builds more in the Home Hex keeps clear of them, or moves them: `TestEveryPlaceOfTheQuestsIsInTheHomeHex` says which.
+The quests say where to go in [words of their own](quests/home-words.md) in such a world.
 
 - `Built().Reached(before, keepers)` gives the stage from the stage before and the
   deeds of **all** the world's keepers, those who are away too.

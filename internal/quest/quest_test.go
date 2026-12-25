@@ -39,7 +39,7 @@ func TestTheFilesRead(t *testing.T) {
 	if p, ok := q.Prop("lantern"); !ok || p.Mark(2) != "lantern_2" || p.Spots[1].Place.Reach() != 3 || p.Spots[0].Place.Reach() != DefaultWithin {
 		t.Errorf("the lantern is %+v", p)
 	}
-	if n := reflect.TypeFor[Step]().NumField(); n != 20+len(Kinds) {
+	if n := reflect.TypeFor[Step]().NumField(); n != 21+len(Kinds) {
 		t.Errorf("a step has %d fields: a kind has no field of its own, or no kind", n)
 	}
 }

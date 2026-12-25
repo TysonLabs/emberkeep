@@ -311,8 +311,23 @@ func opensArt(id string) string {
 	return id
 }
 
-// rewardOpens gives the words of a lasting thing.
-func rewardOpens(id string) (name, does string) {
+// opensInHome are the same for a Home world (#549), where the thing has
+// another place, or nothing to show: no lantern on a wall, no window of the
+// lamplighter's and no locked room on the map.
+var opensInHome = map[string][2]string{
+	twoShadows:           {"Two small shadows", "The ghost and the burglar share the house now."},
+	quest.HighLantern:    {"The high lantern", "You lit it, and it goes on shining."},
+	psstWind:             {"A small wind", "It says something when you walk between the statues."},
+	"map_librarians_key": {"The Librarian's Key", "It is yours to keep."},
+	"map_smiths_key":     {"The Smith's Key", "It is yours to keep."},
+	supperAny:            {"Supper, any time", "Go south, past the old wall, to the supper spot."},
+}
+
+// rewardOpens gives the words of a lasting thing, in a Home world or another.
+func rewardOpens(id string, home bool) (name, does string) {
+	if w, ok := opensInHome[id]; home && ok {
+		return w[0], w[1]
+	}
 	if w, ok := opensWords[id]; ok {
 		return w[0], w[1]
 	}
