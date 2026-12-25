@@ -36,6 +36,7 @@ type column [tall]world.BlockID
 // yardLand is the Home Hex and the land beside it, in blocks.
 type yardLand struct {
 	base int
+	jump bool // players jump too: up two blocks
 	cols [2 * size][2 * size]column
 }
 
@@ -95,8 +96,8 @@ func (l *yardLand) free(s step) bool {
 
 func (l *yardLand) stands(s step) bool { return l.free(s) && l.at(s.x, s.y-1, s.z).Solid() }
 
-// next lists where a player walks to from s without a jump: up one block at
-// most, or down as far as it falls.
+// next lists where a player walks to from s: up one block at most, or down as
+// far as it falls.
 func (l *yardLand) next(s step, visit func(step)) {
 	for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 		n := step{s.x + d[0], s.y, s.z + d[1]}
@@ -106,6 +107,9 @@ func (l *yardLand) next(s step, visit func(step)) {
 		if up := (step{n.x, s.y + 1, n.z}); l.stands(up) && !l.at(s.x, s.y+body, s.z).Solid() {
 			visit(up)
 			continue
+		}
+		if up := (step{n.x, s.y + 2, n.z}); l.jump && l.stands(up) && l.free(step{s.x, s.y + 2, s.z}) {
+			visit(up)
 		}
 		if !l.free(n) {
 			continue
@@ -210,33 +214,36 @@ func TestEverythingIsAWalkFromTheLanding(t *testing.T) {
 // and the server moves them, or walks home from there.
 func TestARebuildTrapsNobody(t *testing.T) {
 	t.Parallel()
-	for before := range Stages {
-		g, old := raise(t, 3, before)
-		start := step{0, g.Level(), Landing}
-		seen := old.flood(start)
-		for after := before + 1; after < Stages; after++ {
-			_, l := raise(t, 3, after)
-			if !l.stands(start) {
-				t.Fatalf("stage %d: the landing is not free", after)
-			}
-			all := map[step]bool{}
-			for s := range seen {
-				if !inside(s.x, s.z) || !l.free(s) {
-					continue
+	for _, jump := range []bool{false, true} { // who came on foot goes home on foot
+		for before := range Stages {
+			g, old := raise(t, 3, before)
+			start := step{0, g.Level(), Landing}
+			old.jump = jump
+			seen := old.flood(start)
+			for after := before; after < Stages; after++ {
+				_, l := raise(t, 3, after)
+				if l.jump = jump; !l.stands(start) {
+					t.Fatalf("stage %d: the landing is not free", after)
 				}
-				for !l.at(s.x, s.y-1, s.z).Solid() {
-					s.y--
-				}
-				if !all[s] {
-					for n := range l.flood(s) {
-						all[n] = true
+				all := map[step]bool{}
+				for s := range seen {
+					if !inside(s.x, s.z) || !l.free(s) {
+						continue
+					}
+					for !l.at(s.x, s.y-1, s.z).Solid() {
+						s.y--
+					}
+					if !all[s] {
+						for n := range l.flood(s) {
+							all[n] = true
+						}
 					}
 				}
-			}
-			back := l.home(all, start)
-			for s := range all {
-				if inside(s.x, s.z) && !back[s] {
-					t.Fatalf("stage %d to %d: nobody walks home from %d, %d, %d", before, after, s.x, s.y-g.Level(), s.z)
+				back := l.home(all, start)
+				for s := range all {
+					if inside(s.x, s.z) && !back[s] {
+						t.Fatalf("stage %d to %d, with jumps %v: nobody comes home from %d, %d, %d", before, after, jump, s.x, s.y-g.Level(), s.z)
+					}
 				}
 			}
 		}

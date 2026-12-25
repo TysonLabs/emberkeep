@@ -140,7 +140,9 @@ func New(seed uint32, players int) Land {
 // zone that is not.
 func Fresh(seed uint32, players int) Land {
 	if previewHome {
-		return FreshHome(seed, players)
+		l := FreshHome(seed, players)
+		l.KeepStage = previewKeepStage
+		return l
 	}
 	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...).WithCrags(zoneCrags()...).WithAmberwood(zoneAmberwood()...).WithMountain(zoneMountain()...)
 }

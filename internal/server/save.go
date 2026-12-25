@@ -687,6 +687,7 @@ func (l *loaded) finish(capacity int) *Server {
 	if l.keepRev != s.land.KeepRev() {
 		s.restampKeep()
 	}
+	s.raiseHome() // its deeds may bring more than when it was saved (#549)
 	// The doors open again by their rooms' ids, whether the Keep was made
 	// again or not; ids the Keep no longer has are forgotten.
 	for _, id := range l.open {

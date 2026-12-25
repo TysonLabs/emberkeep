@@ -562,6 +562,7 @@ func (s *Server) dungeonWon(r *run, at float64) {
 			p.out = append(p.out, proto.DungeonNote{Note: proto.NoteChallenge, Challenge: c, At: at})
 		}
 	}
+	s.raiseHome() // #549
 	s.clearSeedlings(r)
 	s.enterPhase(r, proto.DungeonWon, dv.room, at, at+dungeonWon)
 	s.giantFeast(r) // #485

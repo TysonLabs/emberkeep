@@ -170,8 +170,10 @@ func (g *game) mapMarks() []mapMark {
 			}
 			add(mapMark{kind: mapArch, x: float64(a.X0+a.X1) / 2, z: float64(a.Z0+a.Z1) / 2, id: a.Name, name: name, line: "A door to a dungeon."})
 		}
-		for _, m := range g.wardMarks() {
-			add(m)
+		if g.land.HasKeep() {
+			for _, m := range g.wardMarks() {
+				add(m)
+			}
 		}
 		for _, r := range g.keepSecrets().Rooms {
 			if g.secrets.finds.HasFound(r.ID) {

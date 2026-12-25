@@ -49,11 +49,15 @@ func FreshHome(seed uint32, players int) Land {
 	return l
 }
 
-var previewHome bool
+var (
+	previewHome      bool
+	previewKeepStage uint8
+)
 
-// PreviewHome has every Land made after it by Fresh have the Home layout.
-// Only the preview flag -home calls it, before any world is made.
-func PreviewHome(on bool) { previewHome = on }
+// PreviewHome has every Land made after it by Fresh have the Home layout,
+// with the Home Keep at a stage, 0 to MaxKeepStage. Only the preview flags
+// -home and -home-stage call it, before any world is made.
+func PreviewHome(on bool, stage uint8) { previewHome, previewKeepStage = on, min(stage, MaxKeepStage) }
 
 // Make returns the land of a world that is there already, from all that its
 // save and the server's Welcome say of it. It says no to a layout, a stage or

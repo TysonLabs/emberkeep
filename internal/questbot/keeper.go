@@ -112,6 +112,8 @@ func (k *keeper) hear() {
 				panic(err) // the bot's own server, of the same build
 			}
 			k.land, k.pos = land, e.At
+		case proto.KeepStage:
+			k.land.KeepStage = e.Stage
 		case proto.Entered:
 			k.forget()
 			k.realm, k.pos, k.yaw, k.fights = e.World, e.At, e.Yaw, false

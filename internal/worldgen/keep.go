@@ -165,6 +165,12 @@ func (l Land) KeepRev() string {
 // change the heart, so nothing anyone built is lost. Columns outside the
 // heart are left alone.
 func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
+	return l.RestampTelling(w, func(x, y, z int, was, is world.BlockID) {})
+}
+
+// RestampTelling is Restamp, and tells changed of every cell it changes, with
+// the block that was there and the one that is there now.
+func (l Land) RestampTelling(w *world.World, changed func(x, y, z int, was, is world.BlockID)) (x0, z0, x1, z1 int) {
 	// The heart and the hexagons round it are made again: trees on land
 	// next to the heart can reach over its edge.
 	near := map[hexgrid.Hex]bool{}
@@ -190,8 +196,9 @@ func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
 				continue
 			}
 			for y := range max(w.Ceiling(x, z), fresh.Ceiling(x, z)) {
-				if b := fresh.At(x, y, z); w.At(x, y, z) != b || w.PartAt(x, y, z) != nil {
+				if was, b := w.At(x, y, z), fresh.At(x, y, z); was != b || w.PartAt(x, y, z) != nil {
 					w.Set(x, y, z, b)
+					changed(x, y, z, was, b)
 				}
 			}
 		}

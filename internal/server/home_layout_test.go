@@ -37,6 +37,7 @@ func TestAHomeWorldKeepsItsLayout(t *testing.T) {
 	t.Parallel()
 	s := homeServer(t, 2)
 	s.land.KeepStage = 3
+	s.restampKeep()
 	ann := join(t, s, "Ann")
 	if got := homeGame(t, ann.welcome); got != s.land {
 		t.Fatalf("a game makes the land %+v, not %+v", got, s.land)
@@ -103,8 +104,8 @@ func TestAnUnknownLayoutIsRefused(t *testing.T) {
 	}
 }
 
-// Where the Keep would stand there is nothing of it: no wards, no chests, no
-// arches, no rooms and no board, and a day goes by without them.
+// Where the Keep would stand is the Home Hex, with nothing to fight in it: no
+// wards, no chests and no rooms, and a day goes by without them.
 func TestAHomeWorldHasNoKeep(t *testing.T) {
 	t.Parallel()
 	s := homeServer(t, 1)
@@ -114,10 +115,7 @@ func TestAHomeWorldHasNoKeep(t *testing.T) {
 		s.Tick(0.05)
 	}
 	s.makeWards()
-	if len(s.keepWards) != 0 || len(s.keepChests) != 0 || len(s.land.KeepArches()) != 0 || len(s.land.KeepSecrets().Rooms) != 0 {
-		t.Errorf("there are %d wards, %d chests and %d arches", len(s.keepWards), len(s.keepChests), len(s.land.KeepArches()))
-	}
-	if _, _, _, _, ok := s.land.KeepBoard(); ok {
-		t.Error("there is a quest board")
+	if len(s.keepWards) != 0 || len(s.keepChests) != 0 || len(s.land.KeepSecrets().Rooms) != 0 {
+		t.Errorf("there are %d wards, %d chests and %d rooms", len(s.keepWards), len(s.keepChests), len(s.land.KeepSecrets().Rooms))
 	}
 }
