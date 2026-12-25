@@ -264,18 +264,29 @@ func endOf(end string) string {
 func (s *session) part() sessionPart {
 	out := sessionPart{
 		When: s.began.Local().Format("Monday 2 January 2006, 15:04"), Long: clock(s.length()),
-		Version: s.version, Seed: s.seed, Lost: s.seed == 0,
+		Version: s.version, Seed: s.seed, Lost: s.missingStart,
 	}
 	out.Story = s.story()
+	preceding := slices.DeleteFunc(slices.Clone(out.Story), func(l storyLine) bool { return l.Kind == "mark" })
 	for _, m := range s.marks {
 		at := s.clock(m.At, m.Server)
 		part := m.part(clock(at))
-		for _, l := range out.Story {
-			if l.t <= at && at-l.t <= beforeMark {
-				part.Before = append(part.Before, l)
+		// Only journal events precede the mark. Bound the search even
+		// when thousands of events have the same timestamp.
+		end, _ := slices.BinarySearchFunc(preceding, at, func(l storyLine, t float64) int {
+			if l.t <= t {
+				return -1
 			}
+			return 1
+		})
+		for i := end - 1; i >= 0 && len(part.Before) < beforeLines; i-- {
+			l := preceding[i]
+			if at-l.t > beforeMark {
+				break
+			}
+			part.Before = append(part.Before, l)
 		}
-		part.Before = part.Before[max(0, len(part.Before)-beforeLines):]
+		slices.Reverse(part.Before)
 		out.Marks = append(out.Marks, part)
 	}
 	if n := len(out.Story) - storyMost; n > 0 {
@@ -588,9 +599,10 @@ func (s *session) keepers() (parts []keeperPart, quiet []quietPart, steps []step
 			}
 		case journal.Fight:
 			from := e.T - l.Secs
+			what := "fought " + foesOf(l)
 			for _, f := range l.Keepers {
 				k := of(f.Who, from)
-				did(k, from, e.T, "fought "+foesOf(l))
+				did(k, from, e.T, what)
 				k.fights++
 				k.weapons[f.Weapon]++
 				if l.End == journal.EndWon {

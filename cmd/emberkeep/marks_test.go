@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unsafe"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -300,5 +301,26 @@ func TestTheNoteBoxAndThePageButtonsFit(t *testing.T) {
 				t.Errorf("%v %s: the first page button is at %v of the pane, over the title", win, uiSizeWords[z], at-p.X)
 			}
 		}
+	}
+}
+
+func TestMarkPixelsOnA4KScreen(t *testing.T) {
+	pixels := make([]byte, 3840*2160*4)
+	last := len(pixels) - 1
+	pixels[last] = 255
+	shot := markPixels(&rl.Image{Width: 3840, Height: 2160, Data: unsafe.Pointer(&pixels[0]), Format: rl.UncompressedR8g8b8a8})
+	pixels[last] = 0
+	if shot.Pix[last] != 255 {
+		t.Fatal("mark did not retain its own pixels")
+	}
+}
+
+func TestLocalMarkUsesServerName(t *testing.T) {
+	old := playerName
+	defer func() { playerName = old }()
+	playerName = ""
+	g, _ := marker(t)
+	if got := g.markNow(time.Now(), 60).Keeper; got != "Player" {
+		t.Fatalf("keeper %q", got)
 	}
 }

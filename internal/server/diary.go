@@ -65,7 +65,7 @@ type meleeKeeper struct {
 type meleeFoe struct {
 	name            string
 	level, most     int
-	left            int // its health after the last hit
+	left            int // its health after the last hit, or mending
 	beaten          bool
 	attacks, landed int
 }
@@ -89,7 +89,7 @@ func (s *Server) EndJournal() {
 	if d == nil {
 		return
 	}
-	for _, m := range d.fights {
+	for _, m := range slices.Clone(d.fights) {
 		s.diaryOver(m)
 	}
 	for _, p := range s.players {
@@ -163,6 +163,9 @@ func (s *Server) diaryHere(p *player, event string) {
 		return
 	}
 	s.diary.out.Line(journal.Presence{Head: s.diaryHead(event), Who: s.diaryWho(p)})
+	if event == journal.EventLeave {
+		delete(s.diary.last, p)
+	}
 	if event == journal.EventJoin {
 		s.diaryScene(p)
 	}
@@ -182,6 +185,7 @@ func (s *Server) diaryRestart(p *player) func() {
 			s.diaryOver(m)
 		}
 	}
+	delete(d.last, p)
 	s.diary = nil
 	return func() {
 		s.diary = d
@@ -298,11 +302,10 @@ func (s *Server) diaryStruck(p *player, by *thing, harm int, blocked bool) {
 	if s.diary == nil {
 		return
 	}
-	f, c := s.diary.melee(s, p, by)
+	f, _ := s.diary.melee(s, p, by)
 	f.Took += harm
 	f.Lowest = min(f.Lowest, p.health)
 	f.Struck++
-	c.landed++
 	if blocked {
 		f.Blocks++
 	}
@@ -323,15 +326,32 @@ func (s *Server) diaryDodge(p *player, t *thing) {
 	f.Dodges++
 }
 
+// diaryMended notes that a boss mended itself. A creature that is whole again
+// because nobody is there to fight it is not told: what counts is how far the
+// keepers came.
+func (s *Server) diaryMended(t *thing) {
+	if s.diary == nil {
+		return
+	}
+	for _, m := range s.diary.fights {
+		if c := m.foes[t]; c != nil {
+			c.left = t.health
+		}
+	}
+}
+
 // diaryAttack counts a creature's attack as it lands, on somebody or on
 // nobody, in a fight it is in.
-func (s *Server) diaryAttack(t *thing) {
+func (s *Server) diaryAttack(t *thing, hit bool) {
 	if s.diary == nil {
 		return
 	}
 	for _, m := range s.diary.fights {
 		if c := m.foes[t]; c != nil {
 			c.attacks++
+			if hit {
+				c.landed++
+			}
 			m.last = s.now
 			return
 		}

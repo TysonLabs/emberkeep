@@ -15,7 +15,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -254,26 +253,55 @@ func (w *Writer) keep(name string, m image.Image) error {
 		return err
 	}
 	if err := os.Rename(path+".new", path); err != nil {
+		os.Remove(path + ".new")
 		return err
 	}
 	return prune(dir, MostPictures)
 }
 
+// Pictures lists only regular screenshots with the timestamp format of MarkID.
+func Pictures(dir string) ([]string, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	var paths []string
+	for _, entry := range entries {
+		name := entry.Name()
+		at, err := time.Parse("mark-20060102-150405.000.jpg", name)
+		if err == nil && name == PictureName(MarkID(at)) && entry.Type().IsRegular() {
+			paths = append(paths, filepath.Join(dir, name))
+		}
+	}
+	return paths, nil
+}
+
 // prune takes away the oldest pictures of dir over most. Their names start
 // with when they were made.
 func prune(dir string, most int) error {
-	files, err := filepath.Glob(filepath.Join(dir, "mark-*.jpg"))
+	files, err := Pictures(dir)
 	if err != nil {
 		return err
 	}
-	slices.Sort(files)
-	for len(files) > most {
-		if err := os.Remove(files[0]); err != nil {
-			return err
+	return prunePictures(files, most, os.Remove)
+}
+
+func prunePictures(files []string, most int, remove func(string) error) error {
+	var firstErr error
+	excess := len(files) - most
+	for _, path := range files { // ReadDir gave the oldest first
+		if excess <= 0 {
+			break
 		}
-		files = files[1:]
+		if err := remove(path); err != nil && !os.IsNotExist(err) {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		excess--
 	}
-	return nil
+	return firstErr
 }
 
 // Smaller gives m at most wide pixels wide, with the nearest pixel's colour.

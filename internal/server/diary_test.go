@@ -14,6 +14,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/journal"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -79,7 +80,7 @@ func TestTheJournalTellsOfAFightThatWasWon(t *testing.T) {
 	lost := a.most() - a.health
 	pass(s, 2)
 	s.diaryDodge(b, one) // a friend comes to help: one fight
-	s.diaryAttack(one)
+	s.diaryAttack(one, false)
 	for x := first(pk); x != nil; x = first(pk) {
 		s.hurt(b, x, x.health*50, s.now)
 		s.defeat(x, s.now)
@@ -297,5 +298,103 @@ func TestTheJournalChangesNothing(t *testing.T) {
 	defer out.Close(time.Second)
 	if got := play(func(s *Server) { s.KeepJournal(out) }); !reflect.DeepEqual(got, want) {
 		t.Errorf("%d events with a journal, %d without, or not the same", len(got), len(want))
+	}
+}
+
+func TestTheJournalClosesTwoSeparateFights(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.SwordShield)
+	r.KeepJournal(nil)
+	r.hurt(r.ann, r.foe, 1, r.now)
+	r.hurt(r.bob, r.other(0, 4, 0), 1, r.now)
+	if len(r.diary.fights) != 2 {
+		t.Fatal("expected independent fights")
+	}
+	r.EndJournal()
+}
+
+func TestTheJournalCountsAnOpeningAttackOnce(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.SwordShield)
+	r.KeepJournal(nil)
+	r.stand(r.bob, 0, 0)
+	r.foe.pos = r.by(1, 0)
+	r.landAttackOn(r.foe, r.ann)
+	if len(r.diary.fights) != 1 || len(r.diary.fights[0].keepers) != 2 {
+		t.Fatal("expected a hit on both keepers")
+	}
+	c := r.diary.fights[0].foes[r.foe]
+	if c.attacks != 1 || c.landed != 1 {
+		t.Fatalf("one attack counted as %+v", c)
+	}
+	r.ann.safeUntil, r.bob.safeUntil = r.now+1, r.now+1
+	r.landAttackOn(r.foe, r.ann)
+	if c.attacks != 2 || c.landed != 1 {
+		t.Fatalf("attack against safe keepers: %+v", c)
+	}
+}
+
+func TestTheJournalForgetsPendingBlows(t *testing.T) {
+	t.Parallel()
+	s, ann, bob, _, lines := diaryServer(t)
+	a, b := s.at(ann.who), s.at(bob.who)
+	for _, p := range []*player{a, b} {
+		s.diaryBlow(p, s.held(p).Blow(0, 0, nil))
+	}
+	s.Leave(ann.who)
+	s.diaryRestart(b)()
+	if len(s.diary.last) != 0 {
+		t.Fatal("discarded blows carry into the next fight")
+	}
+	var fs []journal.Fight
+	lines(journal.EventFight, &fs)
+}
+
+func TestTheJournalCountsMendingBeforeTheFightEnds(t *testing.T) {
+	t.Parallel()
+	s, ann, r := arenaServer(t)
+	path := filepath.Join(t.TempDir(), journal.WorldFile)
+	w := journal.Open(path, t.Logf)
+	s.KeepJournal(w)
+	bf := r.delve.boss
+	s.hurt(s.at(ann.who), bf.t, 50, s.now)
+	after := bf.t.health
+	s.blossomMending(bf.t)
+	s.now = bf.mend[1]
+	s.mendOn(bf)
+	if bf.t.health <= after {
+		t.Fatal("boss did not mend")
+	}
+	s.EndJournal()
+	w.Close(5 * time.Second)
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for line := range bytes.Lines(b) {
+		var fight journal.Fight
+		if json.Unmarshal(line, &fight) == nil && fight.Event == journal.EventFight {
+			if fight.Foes[0].Left != bf.t.health {
+				t.Fatal(fight.Foes)
+			}
+			return
+		}
+	}
+	t.Fatal("missing fight")
+}
+
+// A creature that is whole again once the keepers are gone does not hide how
+// far they came.
+func TestTheJournalKeepsHowFarAFightCame(t *testing.T) {
+	t.Parallel()
+	s, ann, _, pk, lines := diaryServer(t)
+	foe := first(pk)
+	s.hurt(s.at(ann.who), foe, 5, s.now)
+	after := foe.health
+	foe.health = foe.most // as healWard does
+	var fs []journal.Fight
+	lines(journal.EventFight, &fs)
+	if len(fs) != 1 || fs[0].Foes[0].Left != after || after == foe.most {
+		t.Errorf("the fights are %+v, want %d health left", fs, after)
 	}
 }

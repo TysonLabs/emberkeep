@@ -303,6 +303,7 @@ func (s *Server) mendOn(bf *bossFight) {
 	if gain := want - bf.mended; gain > 0 {
 		bf.mended = want
 		t.health = min(t.most, t.health+gain)
+		s.diaryMended(t) // #622
 		s.tellBoss(bf)
 	}
 	if s.now >= bf.mend[1] {

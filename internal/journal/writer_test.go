@@ -86,7 +86,7 @@ func TestNobodyWaitsForTheDisk(t *testing.T) {
 	for i := range 10 {
 		w.Line(numbered{N: i})
 	}
-	w.Picture("mark-1.jpg", small)
+	w.Picture("mark-20261225-120000.001.jpg", small)
 	w.Close(50 * time.Millisecond)
 	if took := time.Since(from); took > 3*time.Second {
 		t.Errorf("it took %v", took)
@@ -117,7 +117,7 @@ func TestADiskThatRefusesIsToldOnce(t *testing.T) {
 
 func TestPicturesAreSmallAndTheOldestGo(t *testing.T) {
 	dir := t.TempDir()
-	for _, n := range []string{"mark-1.jpg", "mark-2.jpg", "mark-3.jpg", "other.jpg"} {
+	for _, n := range []string{"mark-20261225-120000.001.jpg", "mark-20261225-120000.002.jpg", "mark-20261225-120000.003.jpg", "mark-0-family.jpg"} {
 		if err := os.WriteFile(filepath.Join(dir, n), nil, 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -125,7 +125,7 @@ func TestPicturesAreSmallAndTheOldestGo(t *testing.T) {
 	if err := prune(dir, 2); err != nil {
 		t.Fatal(err)
 	}
-	if left, _ := filepath.Glob(filepath.Join(dir, "*.jpg")); len(left) != 3 || filepath.Base(left[0]) != "mark-2.jpg" {
+	if left, _ := filepath.Glob(filepath.Join(dir, "*.jpg")); len(left) != 3 || filepath.Base(left[0]) != "mark-0-family.jpg" || filepath.Base(left[1]) != "mark-20261225-120000.002.jpg" {
 		t.Errorf("left: %v", left)
 	}
 	w := Open(filepath.Join(dir, "x.jsonl"), t.Logf)
@@ -152,5 +152,34 @@ func TestANilWriterKeepsNothing(t *testing.T) {
 	w.Close(time.Second)
 	if w.Lost() != 0 {
 		t.Error("nil lost something")
+	}
+}
+
+func TestPictureRenameFailureLeavesNoTemporaryFile(t *testing.T) {
+	dir := t.TempDir()
+	name := PictureName(MarkID(time.Now()))
+	if err := os.Mkdir(filepath.Join(dir, name), 0700); err != nil {
+		t.Fatal(err)
+	}
+	w := Writer{path: filepath.Join(dir, MarksFile)}
+	if err := w.keep(name, image.NewRGBA(image.Rect(0, 0, 2, 2))); err == nil {
+		t.Fatal("rename succeeded")
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 1 {
+		t.Fatal(entries)
+	}
+}
+
+func TestPruningContinuesPastALockedPicture(t *testing.T) {
+	var removed []string
+	err := prunePictures([]string{"locked", "older", "newer"}, 2, func(path string) error {
+		if path == "locked" {
+			return os.ErrPermission
+		}
+		removed = append(removed, path)
+		return nil
+	})
+	if err == nil || len(removed) != 1 || removed[0] != "older" {
+		t.Fatalf("removed %v, error %v", removed, err)
 	}
 }

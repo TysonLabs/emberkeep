@@ -207,3 +207,106 @@ func TestThisComputersFolders(t *testing.T) {
 		t.Errorf("the folders are %v", got)
 	}
 }
+
+func TestDeletePreservesForeignPicturesAndDirectories(t *testing.T) {
+	_, player := sample(t)
+	dir := filepath.Join(player, journal.Folder)
+	foreign := filepath.Join(dir, "mark-family.jpg")
+	if err := os.WriteFile(foreign, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, journal.WorldFile), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := deleteAll([]string{dir}, strings.NewReader("yes\n"), &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 2 {
+		t.Fatal(left)
+	}
+}
+
+type replaceOnYes struct{ path string }
+
+func (r replaceOnYes) Read(b []byte) (int, error) {
+	if err := os.Rename(r.path, r.path+".previous"); err != nil {
+		return 0, err
+	}
+	if err := os.WriteFile(r.path, []byte("new session"), 0600); err != nil {
+		return 0, err
+	}
+	return copy(b, "yes\n"), nil
+}
+
+func TestDeleteChecksAfterConfirmation(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, journal.WorldFile)
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := deleteAll([]string{dir}, replaceOnYes{path}, &bytes.Buffer{}); err == nil {
+		t.Fatal("deleted the replacement")
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPageSkipsOversizedLinesAndRepeatedPictures(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, journal.MarksFile)
+	line := "{\"event\":\"mark\",\"id\":\"one\",\"picture\":\"mark-one.jpg\"}\n"
+	if err := os.WriteFile(path, []byte("{\"event\":\"mark\",\"id\":\""+strings.Repeat("x", mostLine)+"\"}\n"+line+line), 0600); err != nil {
+		t.Fatal(err)
+	}
+	k, err := readFolders([]string{dir})
+	if err != nil || k.bad != 2 || len(k.marks) != 1 {
+		t.Fatalf("read %+v, %v", k, err)
+	}
+	k.pictureBytes = mostImages
+	if err := os.WriteFile(filepath.Join(dir, "mark-one.jpg"), []byte{255, 216, 255}, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := k.lines(path, func(event string, line []byte) error { return k.player(dir, map[string]*mark{}, event, line) }); err == nil {
+		t.Fatal("no total picture limit")
+	}
+}
+
+func TestPageDoesNotFollowLinkedJournals(t *testing.T) {
+	world, player := sample(t)
+	dir := t.TempDir()
+	if err := os.Symlink(filepath.Join(world, journal.Folder), filepath.Join(dir, journal.Folder)); err != nil {
+		t.Skip(err)
+	}
+	if _, ok := playtestFolder(dir); ok {
+		t.Fatal("followed linked folder")
+	}
+	if err := os.Symlink(filepath.Join(world, journal.Folder, journal.WorldFile), filepath.Join(player, journal.Folder, journal.WorldFile)); err != nil {
+		t.Fatal(err)
+	}
+	if p := pageOf(t, player); strings.Contains(p, "got 600 XP") {
+		t.Fatal("included another world's journal")
+	}
+}
+
+func TestPageKeepsOnlySixPriorJournalLines(t *testing.T) {
+	s := &session{marks: []*mark{{Mark: journal.Mark{Server: 10}}}}
+	for i := range 8 {
+		s.events = append(s.events, event{Head: journal.Head{T: float64(i)}, line: journal.XP{XP: i}})
+	}
+	before := s.part().Marks[0].Before
+	if len(before) != 6 || before[0].t != 2 || before[5].t != 7 {
+		t.Fatal(before)
+	}
+}
+
+func TestPageRecognizesZeroSeedStart(t *testing.T) {
+	k := new(kept)
+	var s *session
+	if err := k.world(&s, journal.EventStart, []byte(`{"event":"start"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if s.part().Lost {
+		t.Fatal("seed 0 reported as a missing start")
+	}
+}

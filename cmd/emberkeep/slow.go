@@ -66,7 +66,7 @@ func (g *game) passSlow(dt float64, fair bool) {
 	if w.out == nil {
 		w.out = journal.Open(w.path, glog.Printf)
 	}
-	e.At, e.Seed, e.Keeper = time.Now(), g.land.Seed, playerName
+	e.At, e.Seed, e.Keeper = time.Now(), g.land.Seed, journalKeeper()
 	e.Realm, e.Place, e.Pos = realmWord(g.at.realm), g.placeNow(), g.player.Pos
 	if g.sclock.known {
 		e.Server = g.sclock.server(g.now())

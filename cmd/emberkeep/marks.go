@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unsafe"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -111,13 +112,21 @@ func (g *game) takeMark(shot image.Image, fps int) {
 	}
 }
 
+func journalKeeper() string {
+	name, ok := server.CleanName(playerName)
+	if !ok {
+		return "Player"
+	} // enter uses this for a local world
+	return name
+}
+
 // markNow gives a mark of how things stand.
 func (g *game) markNow(at time.Time, fps int) journal.Mark {
 	v := g.shownVitals()
 	id := journal.MarkID(at)
 	e := journal.Mark{
 		Event: journal.EventMark, ID: id, At: at, Seed: g.land.Seed,
-		Keeper: playerName, Realm: realmWord(g.at.realm), Place: g.placeNow(), Pos: g.player.Pos, Facing: g.turned,
+		Keeper: journalKeeper(), Realm: realmWord(g.at.realm), Place: g.placeNow(), Pos: g.player.Pos, Facing: g.turned,
 		Level: g.progress.Character.Level, Weapon: g.inHand().ID(), Health: v.health, Most: v.most, Fight: g.inFight(),
 		Near: g.creaturesNear(), FPS: fps, Version: version.Version, Picture: journal.PictureName(id),
 	}
@@ -257,6 +266,14 @@ func letterDown() bool {
 	return rl.IsKeyDown(rl.KeyEnter) || rl.IsKeyDown(rl.KeyKpEnter)
 }
 
+// LoadImageFromScreen always supplies RGBA8. Copy before UnloadImage.
+// Raylib's ToImage caps the slice at 16 MiB and leaves native colours allocated.
+func markPixels(grab *rl.Image) *image.RGBA {
+	shot := image.NewRGBA(image.Rect(0, 0, int(grab.Width), int(grab.Height)))
+	copy(shot.Pix, unsafe.Slice((*byte)(grab.Data), len(shot.Pix)))
+	return shot
+}
+
 // snapMark takes the picture of a mark that is due from the frame as drawn,
 // before it is shown.
 func (g *game) snapMark() {
@@ -265,7 +282,7 @@ func (g *game) snapMark() {
 	}
 	rl.DrawRenderBatchActive()
 	grab := rl.LoadImageFromScreen()
-	shot := grab.ToImage()
+	shot := markPixels(grab)
 	rl.UnloadImage(grab)
 	g.slow.pass(0, false) // the frame is long because of the picture
 	before := len(g.marks.waiting)

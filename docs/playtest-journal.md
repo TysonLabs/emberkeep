@@ -39,7 +39,7 @@ In the folder `playtest` of the game's own folder, beside `settings.json`:
 (`"event":"note"`, with the `id` of its mark). The pictures are beside it, at most 1600
 pixels wide. To delete all of it, delete the folder, or see [The page](#the-page). The game makes a new one.
 
-**The limits:** 300 pictures, the oldest go first, and their words stay. `marks.jsonl` grows
+**The limits:** 300 pictures, the oldest removable ones go first, and their words stay. `marks.jsonl` grows
 to 8 MB, then becomes `marks.older.jsonl`, and a new one starts.
 
 A goroutine of its own writes (`internal/journal`): the game never waits for the disk. When
@@ -111,13 +111,20 @@ players' names, their notes and the pictures.
 | `-delete` | Deletes what is kept, after a list of the folders and a question. It writes no page |
 | folders | Read these instead: a world's folder, or a `playtest` folder a friend sent |
 
+The page skips linked journal files, duplicate mark IDs and lines longer than 64 KiB.
+It checks limits before filtering by date. One page accepts up to 250,000 records,
+128 MiB of JSON and 192 MiB of encoded pictures. For larger collections, read fewer
+folders at a time. Stop the game and server before using `-delete`. The command
+checks for changed files after confirmation and removes only regular journal files
+and pictures with the game's timestamp names.
+
 For each time the server ran, the page has:
 
 - the playtest scenes played: the tries, how they ended, and the questions for the tester,
 - each win over a creature 3 levels or more above the keepers, and how it was done: how far
   away and how high they stood, their dodges and blocks, the attacks made and how many hit,
 - each fight of 10 seconds or more in which no creature attacked,
-- the marks, with the picture, the note, and what the journal wrote in the minute before,
+- the marks, with the picture, the note, and up to six journal entries from the minute before,
 - the fights by the keepers' levels and weapons against the creature, and each fight,
 - falls, and for each keeper the XP an hour and the time between fights,
 - quest steps that were open for 5 minutes or more, or needed the answer,

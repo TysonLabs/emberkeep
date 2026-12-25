@@ -1,6 +1,7 @@
 package playtestpage
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
@@ -20,21 +21,23 @@ import (
 
 // kept is everything the folders keep.
 type kept struct {
-	folders  []string
-	sessions []*session
-	marks    []*mark
-	slow     []journal.Slow
-	bad      int // lines that could not be read
+	folders                          []string
+	sessions                         []*session
+	marks                            []*mark
+	slow                             []journal.Slow
+	records, bytesRead, pictureBytes int
+	bad                              int // lines that could not be read
 }
 
 // session is one time a server ran: from its start to its stop.
 type session struct {
-	seed    uint32 // 0 when its first lines are gone
-	version string
-	began   time.Time // when its clock was 0, by its computer's clock
-	events  []event
-	marks   []*mark
-	slow    []journal.Slow
+	seed         uint32
+	missingStart bool
+	version      string
+	began        time.Time // when its clock was 0, by its computer's clock
+	events       []event
+	marks        []*mark
+	slow         []journal.Slow
 }
 
 // event is a line of a world's journal: Head, and one of the others.
@@ -59,7 +62,11 @@ type mark struct {
 
 const (
 	// mostFile is the largest file read: a journal's own limit and more.
-	mostFile = 4 * journal.MostBytes
+	mostFile    = 4 * journal.MostBytes
+	mostLine    = 64 << 10
+	mostRecords = 250000
+	mostInput   = 128 << 20
+	mostImages  = 192 << 20
 	// clocksDiffer is how far apart the clocks of two computers may be for a
 	// mark to be of a session.
 	clocksDiffer = 10 * time.Minute
@@ -91,27 +98,57 @@ func readFolders(folders []string) (*kept, error) {
 // take refuses, is counted: a crash may have cut one short. No file is no
 // error.
 func (k *kept) lines(path string, take func(event string, line []byte) error) error {
-	f, err := os.Open(path)
+	info, err := os.Lstat(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	b, err := io.ReadAll(io.LimitReader(f, mostFile))
+	if !info.Mode().IsRegular() {
+		k.bad++
+		return nil
+	}
+	f, err := os.Open(path)
 	if err != nil {
 		return err
 	}
-	for line := range bytes.Lines(b) {
+	defer f.Close()
+	r := bufio.NewReaderSize(io.LimitReader(f, mostFile), mostLine)
+	for {
+		line, err := r.ReadSlice('\n')
+		if err == bufio.ErrBufferFull {
+			k.bad++
+			for err == bufio.ErrBufferFull {
+				_, err = r.ReadSlice('\n')
+			}
+			if err == nil {
+				continue
+			}
+			line = nil
+		}
+		if err != nil && err != io.EOF {
+			return err
+		}
+		if err == io.EOF && len(line) == 0 {
+			break
+		}
 		if line = bytes.TrimSpace(line); len(line) == 0 {
 			continue
+		}
+		k.records++
+		k.bytesRead += len(line)
+		if k.records > mostRecords || k.bytesRead > mostInput {
+			return errors.New("too much journal data for one page")
 		}
 		var h struct {
 			Event string `json:"event"`
 		}
 		if json.Unmarshal(line, &h) != nil || take(h.Event, line) != nil {
 			k.bad++
+		}
+		if k.pictureBytes > mostImages {
+			return errors.New("too many pictures for one page")
 		}
 	}
 	return nil
@@ -133,7 +170,12 @@ func (k *kept) world(now **session, name string, line []byte) error {
 	case journal.EventJoin, journal.EventLeave:
 		e.line, err = read[journal.Presence](line)
 	case journal.EventFight:
-		e.line, err = read[journal.Fight](line)
+		var fight journal.Fight
+		fight, err = read[journal.Fight](line)
+		if len(fight.Keepers) > 64 || len(fight.Foes) > 256 {
+			return errors.New("oversized fight")
+		}
+		e.line = fight
 	case journal.EventFall:
 		e.line, err = read[journal.Fall](line)
 	case journal.EventScene:
@@ -154,7 +196,7 @@ func (k *kept) world(now **session, name string, line []byte) error {
 		return err
 	}
 	if *now == nil || name == journal.EventStart {
-		*now = &session{began: e.At.Add(-seconds(e.T))}
+		*now = &session{missingStart: name != journal.EventStart, began: e.At.Add(-seconds(e.T))}
 		if s, ok := e.line.(journal.Session); ok {
 			(*now).seed, (*now).version = s.Seed, s.Version
 		}
@@ -177,7 +219,15 @@ func (k *kept) player(dir string, own map[string]*mark, name string, line []byte
 		if err != nil {
 			return err
 		}
-		own[m.ID] = &mark{Mark: m, picture: picture(dir, m.Picture)}
+		if len(m.Near) > 12 || own[m.ID] != nil {
+			return errors.New("invalid or duplicate mark")
+		}
+		item := &mark{Mark: m}
+		if m.Picture == journal.PictureName(m.ID) {
+			item.picture = picture(dir, m.Picture)
+			k.pictureBytes += len(item.picture)
+		}
+		own[m.ID] = item
 		k.marks = append(k.marks, own[m.ID])
 	case journal.EventNote:
 		n, err := read[journal.Note](line)
@@ -208,7 +258,12 @@ func picture(dir, name string) template.URL {
 	if at, err := os.Lstat(path); err != nil || !at.Mode().IsRegular() || at.Size() > mostFile {
 		return ""
 	}
-	b, err := os.ReadFile(path)
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, mostFile))
 	if err != nil || !bytes.HasPrefix(b, []byte{0xff, 0xd8, 0xff}) {
 		return ""
 	}
@@ -241,7 +296,7 @@ func (k *kept) sessionOf(seed uint32, at time.Time, server float64) *session {
 	var best *session
 	least := clocksDiffer
 	for _, s := range k.sessions {
-		if s.seed != seed {
+		if s.missingStart || s.seed != seed {
 			continue
 		}
 		off := at.Add(-seconds(server)).Sub(s.began).Abs()

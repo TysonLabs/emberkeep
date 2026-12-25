@@ -96,8 +96,17 @@ func ownFolders(home string) []string {
 		return nil
 	}
 	out := []string{home, filepath.Join(home, "world")}
-	more, _ := filepath.Glob(filepath.Join(home, "worlds", "*", "world"))
-	return append(out, more...)
+	worlds := filepath.Join(home, "worlds")
+	entries, _ := os.ReadDir(worlds)
+	for _, entry := range entries {
+		if entry.IsDir() {
+			path := filepath.Join(worlds, entry.Name(), "world")
+			if info, err := os.Lstat(path); err == nil && info.IsDir() {
+				out = append(out, path)
+			}
+		}
+	}
+	return out
 }
 
 // files are the names a playtest folder has, besides the pictures.
@@ -113,8 +122,11 @@ func files() []string {
 // named playtest in it.
 func playtestFolder(dir string) (string, bool) {
 	for _, at := range []string{filepath.Join(dir, journal.Folder), dir} {
+		if info, err := os.Lstat(at); err != nil || !info.IsDir() {
+			continue
+		}
 		for _, name := range files() {
-			if _, err := os.Stat(filepath.Join(at, name)); err == nil {
+			if info, err := os.Lstat(filepath.Join(at, name)); err == nil && info.Mode().IsRegular() {
 				return at, true
 			}
 		}
@@ -125,15 +137,21 @@ func playtestFolder(dir string) (string, bool) {
 // deleteAll deletes the files of the journal in the folders, and nothing else
 // that is there, when the answer is yes.
 func deleteAll(folders []string, in io.Reader, say io.Writer) error {
-	var gone []string
+	gone := map[string]os.FileInfo{}
 	for _, dir := range folders {
-		pictures, _ := filepath.Glob(filepath.Join(dir, "mark-*.jpg"))
+		pictures, err := journal.Pictures(dir)
+		if err != nil {
+			return err
+		}
+		paths := pictures
 		for _, name := range files() {
-			if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
-				gone = append(gone, filepath.Join(dir, name))
+			paths = append(paths, filepath.Join(dir, name))
+		}
+		for _, path := range paths {
+			if info, err := os.Lstat(path); err == nil && info.Mode().IsRegular() {
+				gone[path] = info
 			}
 		}
-		gone = append(gone, pictures...)
 		fmt.Fprintf(say, "%s, with %d pictures\n", dir, len(pictures))
 	}
 	fmt.Fprintf(say, "Delete these %d files? Stop the game and the server first. Type yes: ", len(gone))
@@ -142,13 +160,21 @@ func deleteAll(folders []string, in io.Reader, say io.Writer) error {
 		fmt.Fprintln(say, "Nothing is deleted.")
 		return nil
 	}
-	for _, path := range gone {
+	for path, before := range gone {
+		current, err := os.Lstat(path)
+		if err != nil || !os.SameFile(before, current) || current.Size() != before.Size() || !current.ModTime().Equal(before.ModTime()) {
+			return fmt.Errorf("%s changed during confirmation", path)
+		}
+	}
+	for path := range gone {
 		if err := os.Remove(path); err != nil {
 			return err
 		}
 	}
 	for _, dir := range folders {
-		os.Remove(dir) // only if it is empty
+		if filepath.Base(dir) == journal.Folder {
+			os.Remove(dir)
+		} // only if it is empty
 	}
 	fmt.Fprintln(say, "Deleted.")
 	return nil
