@@ -161,11 +161,11 @@ func (z Zone) RGBA() (color.RGBA, bool) {
 }
 
 // danger says whether a colour looks like the reds and oranges that are kept
-// for danger: a strong colour within 35 degrees of red towards yellow, or
+// for danger: a strong colour within 40 degrees of red towards yellow, or
 // 15 towards pink.
 func danger(c color.RGBA) bool {
 	r, g, b := int(c.R), int(c.G), int(c.B)
 	least := min(g, b)
 	strong := r > max(g, b) && 2*(r-least) >= r
-	return strong && 60*(g-b) <= 35*(r-least) && 60*(b-g) <= 15*(r-least)
+	return strong && 60*(g-b) <= 40*(r-least) && 60*(b-g) <= 15*(r-least)
 }
