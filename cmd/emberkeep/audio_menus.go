@@ -37,6 +37,7 @@ type menuPage struct {
 	board     bool
 	party     string
 	rpg       rpgPane
+	loot      lootTab
 	library   libTab
 	spar      sparModal
 	quest     talkSeen
@@ -48,7 +49,7 @@ func menusNow(g *game, sc *scene) menusSeen {
 		row: [2]int{g.menu.row, g.menu.set.row},
 		page: menuPage{
 			pane: g.menu.pane, set: g.menu.set.page, guide: g.guide.entry, board: g.guide.board, party: g.guide.party,
-			rpg: g.rpg.open, library: g.library.tab, spar: g.sparUI.modal, quest: talkNow(g),
+			rpg: g.rpg.open, loot: g.lootPane.tab, library: g.library.tab, spar: g.sparUI.modal, quest: talkNow(g),
 		},
 	}
 	n.bubble, n.leads, n.lines = bubbleNow(g), leadsTo(g), g.quests.people.sounds

@@ -2148,6 +2148,61 @@ with `-screenshot` is that long after the pop. With `-bench`, `fountain` and
 `beams` show 20 pieces: `-bench 20 -bench-still -loot-demo beams -bench-parts`, and again with
 `-bench-skip loot`.
 
+### The keeper's ten slots, making and salvage
+
+Built from issue #604, from the same picture of Design's. **Not in play yet:**
+no key opens it, and only the `-menu` pictures do. Character and Inventory
+still show the seven slots of #323; this pane takes their place when the saved
+gear has the ten slots. Code: `cmd/emberkeep/lootpane.go` (what it may do),
+`lootpane_layout.go`, `lootpane_draw.go` and `lootpane_demo.go`.
+
+The pane holds no gear. Whoever opens it (`openLoot`) gives a function that
+fills a `keeperLoot` each frame: the worn set, the pack, the materials, the
+weapon types that can be made, why nothing can be changed now, the last answer,
+and what to call for Wear, the armour stand, salvage and making.
+
+It uses the menus' frame, with three pages at the top right: **Gear**, **Make**
+and **Salvage**. Every part takes the pointer, and Tab and Enter; the corner's
+cross is for the pointer, and Esc closes the pane. Everything that is pressed is
+44 high or more but that cross.
+
+- **Gear.** At the left the keeper stands in what is worn, with five slots on
+  each side: Helm, Chest, Legs, Boots and Main Hand; Amulet, Cape, Gloves, Ring
+  and Off-Hand. A tile has its piece's picture, its rarity's edge and, in the
+  corner, the rarity's shape. An empty tile is dashed with a faint picture.
+  A `better` arrow on a tile says the pack has a better piece. Under the keeper
+  stand Attack, Defense and Health of the whole set, 24 high.
+- **The pack** shows the pieces of the slot chosen, the better ones first. Better
+  means that a number goes up and none goes down: then the row says "Better"
+  with the arrow, and its Wear button is the copper one. One press on Wear puts
+  a piece on.
+- **The card** is the ground's (`lootCard.draw`): one look for both. It shows the
+  piece under keyboard focus while using Tab, or under the pointer while using
+  the mouse, else the one chosen, else the one
+  worn, which says "You wear this". A keepsake says "Keepsake" for its rarity.
+- **An empty slot** says what goes there. With a weapon for both hands the
+  off-hand's tile says "Both hands", and its card names the weapon and says that
+  a shield puts it back in the pack.
+- **Make.** First the tier, each with its material, where that is found and how
+  much the keeper has; then the slot, and for the main hand the weapon type. The
+  card shows the piece against what is worn. Under it stand what it takes, what
+  the keeper has and, when that is too little, how much more to find and where.
+- **Salvage** lists the pack's pieces, the weakest first in each slot. It says
+  what a piece gives before it is pressed. A Rare piece or above asks once more,
+  and says it can not come back. Paging through the list clears the choice
+  and cancels the question. What is worn and keepsakes are not listed, and
+  neither is a piece from before the tiers, which gives nothing.
+- Nothing speaks of a level: a keeper may wear and make anything.
+- The Salvage button and the question's Yes have the danger look, as every
+  button that ends something. A number that goes down is `worse`.
+- Only a sword has a model for each tier: another weapon type is drawn as the
+  keeper holds it in play, and a signature piece without a model as its tier's.
+- Nothing moves, so reduced motion changes nothing.
+
+See them with `-menu paperdoll` (and `paperdoll-pack`, `paperdoll-hands`,
+`paperdoll-empty`, `paperdoll-busy`) and `-menu lootcraft` (and
+`lootcraft-weapon`, `lootcraft-salvage`, `lootcraft-sure`).
+
 ### Loot toasts
 
 Built from issue #323. Code: `cmd/emberkeep/gear.go`.
