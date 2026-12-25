@@ -2,8 +2,8 @@
 // coloured cubes, drawn in a voxel editor.
 //
 // Only what a model needs is kept: the size of each model in the file, its
-// filled cells, the palette, and which palette entries glow. Everything
-// else in a file (the scene, layers, cameras, the look of materials) is
+// filled cells, the palette, which palette entries glow, and how strongly.
+// Everything else in a file (the scene, layers, cameras, the look of materials) is
 // passed over.
 //
 // A file comes from outside the program, so Decode trusts nothing in it:
@@ -18,6 +18,9 @@ import (
 	"fmt"
 	"image/color"
 	"io"
+	"math"
+	"strconv"
+	"strings"
 )
 
 const (
@@ -49,6 +52,29 @@ type File struct {
 	Palette [256]color.RGBA
 	// Emit marks the colour indexes whose material gives off light.
 	Emit [256]bool
+	// Emission and Flux are how strongly it does, as the editor writes them
+	// for its Emit material: the Emission slider as a share from 0 to 1
+	// (_emit), and the step of its Power (_flux). Both are 0 for a colour
+	// that does not emit, and for a file that does not say.
+	Emission, Flux [256]float32
+}
+
+// Power's steps past mostFlux count as mostFlux, and leastPower is what the
+// Emission slider counts for at the lowest step.
+const (
+	mostFlux   = 4
+	leastPower = 0.4
+)
+
+// Glow gives how strong the light of a colour is, from 0 to 1: its Emission,
+// all of it at the highest Power and less at a lower one. It is 0 for an
+// emitting colour whose file gives no Emission.
+func (f *File) Glow(colour uint8) float32 {
+	if !f.Emit[colour] {
+		return 0
+	}
+	power := min(f.Flux[colour], mostFlux) / mostFlux
+	return min(f.Emission[colour], 1) * (leastPower + (1-leastPower)*power)
 }
 
 // ErrFormat is wrapped by every error Decode returns for a file that is not
@@ -142,12 +168,13 @@ func Decode(r io.Reader) (*File, error) {
 			}
 			havePalette = true
 		case "MATL":
-			index, emits, err := material(content)
+			m, err := material(content)
 			if err != nil {
 				return nil, err
 			}
-			if emits && index >= 1 && index <= 255 {
-				f.Emit[index] = true
+			if m.emits && m.index >= 1 && m.index <= 255 {
+				f.Emit[m.index] = true
+				f.Emission[m.index], f.Flux[m.index] = m.emission, m.flux
 			}
 		}
 	}
@@ -175,13 +202,20 @@ func chunk(data []byte) (id string, content, children, rest []byte, err error) {
 	return id, body[:n], body[n : n+m], body[n+m:], nil
 }
 
-// material reads a MATL chunk: which colour index it is for, and whether
-// its type is one that gives off light.
-func material(content []byte) (index int, emits bool, err error) {
+// matl is what a MATL chunk says: which colour index it is for, whether its
+// type is one that gives off light, and how strongly.
+type matl struct {
+	index          int
+	emits          bool
+	emission, flux float32
+}
+
+// material reads a MATL chunk.
+func material(content []byte) (m matl, err error) {
 	if len(content) < 8 {
-		return 0, false, bad("a MATL chunk is too short")
+		return m, bad("a MATL chunk is too short")
 	}
-	index = int(int32(binary.LittleEndian.Uint32(content)))
+	m.index = int(int32(binary.LittleEndian.Uint32(content)))
 	pairs := binary.LittleEndian.Uint32(content[4:])
 	rest := content[8:]
 	text := func() (string, error) {
@@ -199,17 +233,33 @@ func material(content []byte) (index int, emits bool, err error) {
 	for i := uint32(0); i < pairs; i++ {
 		key, err := text()
 		if err != nil {
-			return 0, false, err
+			return m, err
 		}
 		value, err := text()
 		if err != nil {
-			return 0, false, err
+			return m, err
 		}
-		if key == "_type" && value == "_emit" {
-			emits = true
+		switch key {
+		case "_type":
+			m.emits = m.emits || value == "_emit"
+		case "_emit":
+			m.emission = min(strength(value), 1)
+		case "_flux":
+			m.flux = strength(value)
 		}
 	}
-	return index, emits, nil
+	return m, nil
+}
+
+// strength reads a number of a material. One that is not a number, or is
+// below 0, is taken as not given: the look of a material never stops a file
+// from being read.
+func strength(value string) float32 {
+	v, err := strconv.ParseFloat(strings.TrimSpace(value), 32)
+	if err != nil || !(v > 0) || math.IsInf(v, 0) {
+		return 0
+	}
+	return float32(v)
 }
 
 // Encode writes a .vox file that MagicaVoxel opens. Every model must fit
@@ -254,8 +304,17 @@ func Encode(w io.Writer, f *File) error {
 		if !f.Emit[i] {
 			continue
 		}
-		content := u32(u32(nil, i), 1)
-		for _, s := range []string{"_type", "_emit"} {
+		texts := []string{"_type", "_emit"}
+		for _, n := range []struct {
+			key   string
+			value float32
+		}{{"_emit", f.Emission[i]}, {"_flux", f.Flux[i]}} {
+			if n.value > 0 {
+				texts = append(texts, n.key, strconv.FormatFloat(float64(n.value), 'g', -1, 32))
+			}
+		}
+		content := u32(u32(nil, i), len(texts)/2)
+		for _, s := range texts {
 			content = append(u32(content, len(s)), s...)
 		}
 		put("MATL", content)

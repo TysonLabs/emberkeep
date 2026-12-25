@@ -45,7 +45,7 @@ func creatureParts(k *creature.Kind) (map[int]*grid, error) {
 // upload set the parts are put on the graphics card, which needs the
 // window open.
 func newCreature(k *creature.Kind, parts map[int]*grid, upload bool) Model {
-	m := Model{Name: k.Name, Note: k.Note, Rig: k.Rig, Kind: k}
+	m := Model{Name: k.Name, Note: k.Note, Rig: k.Rig, Kind: k, halos: creatureHalos(len(k.Rig.Bones), parts)}
 	if upload {
 		v := &voxParts{bones: make([]rl.Mesh, len(k.Rig.Bones))}
 		for bone := range k.Rig.Bones {
