@@ -1,0 +1,393 @@
+{
+  "$schema_version": 1,
+  "action": "special",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 900,
+    "strike_ms": 400,
+    "recover_ms": 700
+  },
+  "hit_ms": 1000,
+  "hit": {
+    "shape": "circle",
+    "radius": 2.5
+  },
+  "events": [
+    {
+      "ms": 520,
+      "cue": "flare",
+      "bone": "wing_l"
+    },
+    {
+      "ms": 520,
+      "cue": "flare",
+      "bone": "wing_r"
+    },
+    {
+      "ms": 760,
+      "cue": "flare",
+      "bone": "wing_l"
+    },
+    {
+      "ms": 760,
+      "cue": "flare",
+      "bone": "wing_r"
+    },
+    {
+      "ms": 1000,
+      "vfx": "prism_dust",
+      "bone": "body"
+    }
+  ],
+  "keys": [
+    {
+      "ms": 0,
+      "name": "upright hover",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 0,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 0,
+        "wing_r.roll": 0
+      },
+      "ease": "out"
+    },
+    {
+      "ms": 200,
+      "name": "tell: begins to rise, big flap forward",
+      "joints": {
+        "root.up": 0.12,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 40,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 40,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 320,
+      "name": "rising, big flap back",
+      "joints": {
+        "root.up": 0.22,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -38,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -38,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 440,
+      "name": "rising, big flap forward",
+      "joints": {
+        "root.up": 0.32,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 44,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 44,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 520,
+      "name": "hovering high, big flap back (flare cues on wing_l and wing_r)",
+      "joints": {
+        "root.up": 0.4,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 3,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -42,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -42,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 640,
+      "name": "big flap forward",
+      "joints": {
+        "root.up": 0.44,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 3,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 46,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 46,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 760,
+      "name": "big flap back (flare cues on wing_l and wing_r), dust gathering",
+      "joints": {
+        "root.up": 0.46,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 4,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": -6,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -44,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -44,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 900,
+      "name": "peak: wings swept wide open and back, shimmering",
+      "joints": {
+        "root.up": 0.48,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 6,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": -8,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -50,
+        "wing_l.roll": 6,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -50,
+        "wing_r.roll": -6
+      },
+      "ease": "in"
+    },
+    {
+      "ms": 1000,
+      "name": "wing-clap: wings swing wide forward and clap together in front, ring of prism dust bursts out",
+      "joints": {
+        "root.up": 0.42,
+        "root.forward": 0,
+        "root.squash": 1.04,
+        "body.pitch": -4,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 4,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 72,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 72,
+        "wing_r.roll": 0
+      },
+      "ease": "out"
+    },
+    {
+      "ms": 1120,
+      "name": "clap held, dust drifting",
+      "joints": {
+        "root.up": 0.4,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 66,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 66,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 1300,
+      "name": "wings open back out",
+      "joints": {
+        "root.up": 0.32,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -20,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -20,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 1550,
+      "name": "settling down, gentle flap forward",
+      "joints": {
+        "root.up": 0.16,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 18,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 18,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 1780,
+      "name": "lowering, wings spread",
+      "joints": {
+        "root.up": 0.05,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -6,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -6,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 2000,
+      "name": "upright hover",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 0,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 0,
+        "wing_r.roll": 0
+      }
+    }
+  ]
+}
