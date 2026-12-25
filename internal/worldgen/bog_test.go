@@ -16,9 +16,9 @@ import (
 // and its road, and out in the last ring. The last ones are the game's own.
 var bogLands = []Land{
 	New(testSeed, 1).WithBog(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2}),
-	New(1, 2).WithBog(hexgrid.Place(4), hexgrid.Place(5)),
-	New(7, 4).WithBog(hexgrid.Place(5)),
-	New(99, 3).WithBog(hexgrid.Place(8), hexgrid.Place(9)),
+	New(1, 2).WithBog(hexgrid.Old.Place(4), hexgrid.Old.Place(5)),
+	New(7, 4).WithBog(hexgrid.Old.Place(5)),
+	New(99, 3).WithBog(hexgrid.Old.Place(8), hexgrid.Old.Place(9)),
 	New(4000000000, 18).WithBog(hexgrid.Hex{Q: 0, R: 5}, hexgrid.Hex{Q: 1, R: 4}),
 	Fresh(1, 1),
 	Fresh(7, 2),
@@ -45,7 +45,7 @@ func TestOnlyAFreshLandHasTheGamesBog(t *testing.T) {
 	if len(at) == 0 {
 		t.Fatal("the zones have no place for the bog")
 	}
-	if err := CheckBog(MaxPlayers, at); err != nil {
+	if err := CheckBog(New(0, MaxPlayers), at); err != nil {
 		t.Error(err)
 	}
 	for _, players := range []int{1, 4, MaxPlayers} {
@@ -83,12 +83,12 @@ func TestCheckBog(t *testing.T) {
 		{"one twice", 18, []hexgrid.Hex{h(2, 2), h(3, 1), h(2, 2)}, false},
 		{"in two parts", 18, []hexgrid.Hex{h(1, 3), h(4, -2)}, false},
 		{"the Heart", 18, []hexgrid.Hex{h(0, 0)}, false},
-		{"a player's", 1, []hexgrid.Hex{hexgrid.Place(1)}, false},
-		{"a later player's", 18, []hexgrid.Hex{hexgrid.Place(5)}, false},
-		{"a place nobody has yet", 1, []hexgrid.Hex{hexgrid.Place(5)}, true},
+		{"a player's", 1, []hexgrid.Hex{hexgrid.Old.Place(1)}, false},
+		{"a later player's", 18, []hexgrid.Hex{hexgrid.Old.Place(5)}, false},
+		{"a place nobody has yet", 1, []hexgrid.Hex{hexgrid.Old.Place(5)}, true},
 		{"off the land", 18, []hexgrid.Hex{h(1<<30, 1<<30)}, false},
 	} {
-		if err := CheckBog(c.players, c.at); (err == nil) != c.ok {
+		if err := CheckBog(New(0, c.players), c.at); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.what, err)
 		}
 	}
@@ -259,7 +259,7 @@ func TestBogSites(t *testing.T) {
 // the bog as it was.
 func TestBogStaysWhenAPlayerJoins(t *testing.T) {
 	t.Parallel()
-	for _, l := range []Land{New(3, 1).WithBog(hexgrid.Place(4), hexgrid.Place(5)), Fresh(3, 1)} {
+	for _, l := range []Land{New(3, 1).WithBog(hexgrid.Old.Place(4), hexgrid.Old.Place(5)), Fresh(3, 1)} {
 		w := l.Generate()
 		next, ok := l.Join(w)
 		if !ok || next.Bog() != l.Bog() {

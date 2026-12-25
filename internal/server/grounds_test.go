@@ -2,10 +2,11 @@ package server
 
 import (
 	"bytes"
-	"github.com/TysonLabs/emberkeep/internal/carve"
 	"math"
 	"slices"
 	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/carve"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -16,7 +17,7 @@ import (
 
 // atHearth stands a player beside their own hearth.
 func atHearth(s *Server, who int) [3]float64 {
-	x, z := s.land.Grid().Centre(hexgrid.Place(who))
+	x, z := s.land.Grid().Centre(hexgrid.Old.Place(who))
 	at := [3]float64{x + 6, s.players[who-1].pos[1], z}
 	s.Handle(who, proto.Moved{Pos: at, Yaw: 1})
 	return at

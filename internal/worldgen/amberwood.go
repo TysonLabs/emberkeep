@@ -37,11 +37,10 @@ func (l Land) AmberwoodHexes() []hexgrid.Hex {
 	return append([]hexgrid.Hex(nil), l.amber.at[:l.amber.n]...)
 }
 
-// CheckAmberwood says what is wrong with hexagons for the wood of a land for a
-// number of players that has the bog, the meadow or the crags on the hexagons taken,
+// CheckAmberwood says what is wrong with hexagons for the wood of a land that has the bog, the meadow or the crags on the hexagons taken,
 // as checkZone does.
-func CheckAmberwood(players int, taken, hexes []hexgrid.Hex) error {
-	return checkZone("Amberwood", amberwood.MaxHexes, players, taken, hexes)
+func CheckAmberwood(l Land, taken, hexes []hexgrid.Hex) error {
+	return l.checkZone("Amberwood", amberwood.MaxHexes, taken, hexes)
 }
 
 var previewAmberwood []hexgrid.Hex
@@ -74,7 +73,7 @@ func (l Land) amberLand() (out []hexgrid.Hex) {
 // bog and from the crags, and which hexagons are theirs turns on the
 // meadow's too.
 type amberKey struct {
-	seed   uint32
+	zoneKey
 	at     amberHexes
 	bog    bogHexes
 	meadow meadowHexes
@@ -90,7 +89,7 @@ func (l Land) Amberwood() *amberwood.Plan {
 	if len(l.amberLand()) == 0 {
 		return nil
 	}
-	k := amberKey{l.Seed, l.amber, l.bog, l.meadow, l.crags}
+	k := amberKey{l.zoneKey(), l.amber, l.bog, l.meadow, l.crags}
 	if p, ok := amberPlans.Load(k); ok {
 		return p.(*amberwood.Plan)
 	}
@@ -98,7 +97,7 @@ func (l Land) Amberwood() *amberwood.Plan {
 	// A path comes in from the zones just before this one, the bog and the
 	// crags, and none from the meadow, which is for beginners.
 	open := func(h hexgrid.Hex) bool {
-		return !l.inMeadow(h) && (h.InHeart() || l.inBog(h) || l.inCrags(h) || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers)
+		return !l.inMeadow(h) && (l.common(h) || l.inBog(h) || l.inCrags(h))
 	}
 	p, _ := amberPlans.LoadOrStore(k, amberwood.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

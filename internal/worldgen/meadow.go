@@ -41,8 +41,8 @@ func (l Land) MeadowHexes() []hexgrid.Hex {
 // CheckMeadow says what is wrong with hexagons for the meadow of a land for
 // a number of players that has its bog on the hexagons bogs, as checkZone
 // does.
-func CheckMeadow(players int, bogs, hexes []hexgrid.Hex) error {
-	return checkZone("meadow", meadow.MaxHexes, players, bogs, hexes)
+func CheckMeadow(l Land, bogs, hexes []hexgrid.Hex) error {
+	return l.checkZone("meadow", meadow.MaxHexes, bogs, hexes)
 }
 
 var previewMeadow []hexgrid.Hex
@@ -83,9 +83,9 @@ func (l Land) zoneLand() []hexgrid.Hex {
 }
 
 type meadowKey struct {
-	seed uint32
-	at   meadowHexes
-	bog  bogHexes
+	zoneKey
+	at  meadowHexes
+	bog bogHexes
 }
 
 var meadowPlans sync.Map // meadowKey to *meadow.Plan
@@ -97,14 +97,14 @@ func (l Land) Meadow() *meadow.Plan {
 	if len(l.meadowLand()) == 0 {
 		return nil
 	}
-	k := meadowKey{l.Seed, l.meadow, l.bog}
+	k := meadowKey{l.zoneKey(), l.meadow, l.bog}
 	if p, ok := meadowPlans.Load(k); ok {
 		return p.(*meadow.Plan)
 	}
 	hexes := slices.Clone(l.meadow.at[:l.meadow.n])
 	// No trail leads to the bog beside it, which is for higher levels.
 	open := func(h hexgrid.Hex) bool {
-		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers && !slices.Contains(l.bog.at[:l.bog.n], h)
+		return l.common(h) && !slices.Contains(l.bog.at[:l.bog.n], h)
 	}
 	p, _ := meadowPlans.LoadOrStore(k, meadow.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

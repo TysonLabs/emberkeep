@@ -7,7 +7,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -38,7 +37,7 @@ func (g *game) bannerPieces() []setPiece {
 	if !g.hasBanner() || g.at.realm != proto.Land || g.valley == nil {
 		return nil
 	}
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(g.land.Layout.Place(me))
 	at := [3]float64{x + bannerAt[0], 0, z + bannerAt[1]}
 	if dx, dz := at[0]-float64(g.cam.X), at[2]-float64(g.cam.Z); dx*dx+dz*dz > questThingSeen*questThingSeen {
 		return nil

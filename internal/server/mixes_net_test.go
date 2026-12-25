@@ -67,7 +67,7 @@ func TestTwoClientsMix(t *testing.T) {
 		}
 		s.LevelWeapons(who, 6)
 		s.Leave(who)
-		x, z := s.Land().Grid().Centre(hexgrid.Place(who))
+		x, z := s.Land().Grid().Centre(hexgrid.Old.Place(who))
 		hearth[i] = [3]float64{x + 6, 0, z}
 	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")

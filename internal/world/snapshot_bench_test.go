@@ -29,7 +29,7 @@ func BenchmarkSnapshotOfAFullServer(b *testing.B) {
 			b.Fatal(err)
 		}
 		s.Events(who)
-		cx, cz := s.Land().Grid().Centre(hexgrid.Place(who))
+		cx, cz := s.Land().Grid().Centre(hexgrid.Old.Place(who))
 		at = [3]int{int(cx), w.Ceiling(int(cx), int(cz)) - 1, int(cz)}
 		for w.At(at[0], at[1]-1, at[2]) == world.Air {
 			at[1]--

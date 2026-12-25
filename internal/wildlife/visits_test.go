@@ -187,7 +187,7 @@ func firstTen(land Terrain, hearth [2]float64, seed uint32, hour float64) map[st
 // hearth, in nearly every world (#504).
 func TestAFamilyMeetsOneInItsFirstTenMinutes(t *testing.T) {
 	l, w := valley()
-	hearths := l.Placed()[hexgrid.HeartHexes:]
+	hearths := l.Placed()[hexgrid.Old.HeartHexes():]
 	land := Terrain{W: w, Hearths: hearths, Allowed: func(x, z int) bool { return l.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }}
 	tally(t, land, hearths, 40, 8, 0.9) // a new world starts at 8:00
 }
@@ -228,7 +228,7 @@ func TestFamiliesOfManyLands(t *testing.T) {
 	}
 	for seed := range *manyLands {
 		l := worldgen.New(uint32(seed+1), 1)
-		hearths := l.Placed()[hexgrid.HeartHexes:]
+		hearths := l.Placed()[hexgrid.Old.HeartHexes():]
 		land := Terrain{W: l.Generate(), Hearths: hearths, Allowed: func(x, z int) bool { return l.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }}
 		tally(t, land, hearths, 20, 8, 0)
 	}

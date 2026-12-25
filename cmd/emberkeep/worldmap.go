@@ -13,7 +13,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/smallmap"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -183,7 +182,7 @@ func (g *game) mapMarks() []mapMark {
 	for _, d := range g.mapDoors() {
 		add(mapMark{kind: mapDoorMark, x: d.x, z: d.z, id: d.name, name: capital(d.name), line: "You know the key of this door."})
 	}
-	hx, hz := g.land.Grid().Centre(hexgrid.Place(me))
+	hx, hz := g.land.Grid().Centre(g.land.Layout.Place(me))
 	add(mapMark{kind: mapHome, x: hx, z: hz, line: "Home. This land is yours."})
 	quests := g.questMarks()
 	t := &g.quests.trail

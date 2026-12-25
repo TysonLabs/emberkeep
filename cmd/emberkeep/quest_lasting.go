@@ -7,7 +7,6 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -74,7 +73,7 @@ func (g *game) hearthSpot(by [2]float64) (at [3]float64, ok bool) {
 	if g.at.realm != proto.Land || g.valley == nil {
 		return at, false
 	}
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(g.land.Layout.Place(me))
 	at = [3]float64{x + by[0], 0, z + by[1]}
 	if math.Hypot(at[0]-float64(g.cam.X), at[2]-float64(g.cam.Z)) > questThingSeen {
 		return at, false

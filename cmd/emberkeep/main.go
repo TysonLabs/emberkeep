@@ -7,7 +7,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/TysonLabs/emberkeep/internal/progress"
 	"math"
 	"os"
 	"runtime"
@@ -15,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/progress"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -175,6 +176,7 @@ func main() {
 	meadowFlag := flag.String("meadow", "", "with -screenshot or -bench, and no -join: make the land with the Mossy Meadowlands on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/meadow, and the players' hexagons with the paths and hedges proposed for them; never in play, and never in a world that is kept (#570, docs/meadow.md)")
 	cragsFlag := flag.String("crags", "", "with -screenshot or -bench, and no -join: make the land with the Goblin Crags on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/crags; never in play, and never in a world that is kept (#575, docs/crags.md)")
 	amberwoodFlag := flag.String("amberwood", "", "with -screenshot or -bench, and no -join: make the land with the Whispering Amberwood on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/amberwood with -bog and the same folder; never in play, and never in a world that is kept (#576, docs/amberwood.md)")
+	homeFlag := flag.Bool("home", false, "with -screenshot or -bench, and no -join, -bog, -meadow, -crags, -amberwood or -mountain: make the land in the Home layout, with the Home Hex, all five zones and the wild; never in play, and never in a world that is kept (#549, docs/world_hex_map.md)")
 	mountainFlag := flag.String("mountain", "", "with -screenshot or -bench, and no -join: make the land with Dragon's Mountain Keep on the hexagon it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/mountain; never in play, and never in a world that is kept (#578, docs/mountain.md)")
 	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
@@ -294,6 +296,13 @@ func main() {
 			fmt.Fprintln(os.Stderr, "emberkeep: -mountain:", err)
 			os.Exit(2)
 		}
+	}
+	if *homeFlag {
+		if (*screenshot == "" && *bench <= 0) || *join != "" || *bogFlag+*meadowFlag+*cragsFlag+*amberwoodFlag+*mountainFlag != "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -home needs -screenshot or -bench, and no -join or flag of one zone: the layout has them all")
+			os.Exit(2)
+		}
+		worldgen.PreviewHome(true)
 	}
 	chipDemo = *chips
 	if b, ok := build.ParseBrush(*brushFlag); ok {
@@ -769,8 +778,9 @@ func (t target) aimed() bool { return t.ok || t.far }
 // home returns where the first player starts: on the road at their own
 // hearth, on the side towards the heart.
 func home() (x, z float64) {
-	g := worldgen.New(0, 1).Grid()
-	x, z = g.Centre(hexgrid.Place(1))
+	l := worldgen.Fresh(0, 1)
+	g := l.Grid()
+	x, z = g.Centre(l.Layout.Place(1))
 	hx, hz := g.Centre(hexgrid.Hex{})
 	d := math.Hypot(hx-x, hz-z)
 	return x + (hx-x)/d*9, z + (hz-z)/d*9
@@ -2185,7 +2195,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	sc.plot = newPlot()
 	if showPlot {
-		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
+		sc.plot.show(valley, g.land.Grid(), g.land.Layout.Place(me))
 	}
 	defer sc.props.unload()
 	defer func() { sc.dpieces.unload(); sc.hpieces.unload() }()
@@ -2352,7 +2362,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.pressV()
 			}
 			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
-				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
+				sc.plot.toggle(valley, g.land.Grid(), g.land.Layout.Place(me))
 			}
 			if free && rl.IsKeyPressed(gearSetKey) {
 				g.wear(g.model + 1)

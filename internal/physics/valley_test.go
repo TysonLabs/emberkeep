@@ -51,7 +51,7 @@ func TestAPlayerCanCrossTheLandOnFoot(t *testing.T) {
 	w := land.Generate()
 	g := land.Grid()
 	heartX, heartZ := g.Centre(hexgrid.Hex{})
-	homeX, homeZ := g.Centre(hexgrid.Place(1))
+	homeX, homeZ := g.Centre(hexgrid.Old.Place(1))
 
 	// The middle of the nearest deep pond to the heart: the average of the
 	// deep columns within 40 blocks of the nearest one.
@@ -111,7 +111,7 @@ func TestAPlayerCanCrossTheLandOnFoot(t *testing.T) {
 func TestAPlayerCanWalkDownAWayIn(t *testing.T) {
 	land := worldgen.New(1, 1)
 	w := land.Generate()
-	ways := land.WaysIn(hexgrid.Place(1))
+	ways := land.WaysIn(hexgrid.Old.Place(1))
 	if len(ways) == 0 {
 		t.Fatal("plot 1 has no way in")
 	}

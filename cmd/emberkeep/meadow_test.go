@@ -89,7 +89,7 @@ func TestMeadowPreviewBesideTheBog(t *testing.T) {
 // nearest hearths, and none where there are none.
 func TestTendedGrass(t *testing.T) {
 	l := worldgen.New(1, 2)
-	x, z := l.Grid().Centre(hexgrid.Place(1))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(1))
 	if !mown(l.Hearths(), int(x), int(z)+12) || mown(l.Hearths(), int(x), int(z)+tendedMown+1) {
 		t.Error("the mown grass does not end where it should")
 	}

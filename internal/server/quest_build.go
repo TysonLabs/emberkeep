@@ -5,7 +5,6 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/fitting"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -88,7 +87,7 @@ func (s *Server) lookRound(p *player, mid [3]int) surroundings {
 	}
 	lo[1] = max(lo[1], 0)
 	mine := func(x, z int) bool { return s.land.Owner(s.land.HexAt(x, z)) == p.number }
-	hx, hz := s.land.Grid().Centre(hexgrid.Place(p.number))
+	hx, hz := s.land.Grid().Centre(s.land.Layout.Place(p.number))
 	home := func(x, z int) bool { return math.Hypot(float64(x)+0.5-hx, float64(z)+0.5-hz) < hearthGlow }
 	names := map[string]string{} // a block's own name and as the files write it
 	for x := lo[0]; x <= hi[0]; x++ {

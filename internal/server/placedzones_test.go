@@ -154,7 +154,7 @@ func TestAWorldKeepsItsBogWhereItWasMade(t *testing.T) {
 // A file with zones that no world can have is refused, and not repaired.
 func TestZonesNoWorldHasAreRefused(t *testing.T) {
 	t.Parallel()
-	later := hexgrid.Place(9)
+	later := hexgrid.Old.Place(9)
 	small := serverOn(t, worldgen.New(7, 1))
 	for what, all := range map[string][]zonefile.Placing{
 		"a zone the game has not": {{ID: "dry_bog", Hexes: [][2]int{{2, 2}}}},

@@ -134,7 +134,7 @@ func TestRestampingMovesAKeeperWhoOverlapsTheHeart(t *testing.T) {
 	ann.hear()
 	g := s.land.Grid()
 	hx, hz := g.Centre(hexgrid.Hex{})
-	px, pz := g.Centre(hexgrid.Place(1))
+	px, pz := g.Centre(hexgrid.Old.Place(1))
 	// Just on the plot side of the border, on the line from player 1's
 	// middle to the Heart's: the keeper's middle and its block column are
 	// in the plot, but its body reaches into the Heart.

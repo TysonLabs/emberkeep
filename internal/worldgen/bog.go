@@ -43,10 +43,9 @@ func (l Land) BogHexes() []hexgrid.Hex {
 	return append([]hexgrid.Hex(nil), l.bog.at[:l.bog.n]...)
 }
 
-// CheckBog says what is wrong with hexagons for the bog of a land for a
-// number of players, as checkZone does.
-func CheckBog(players int, hexes []hexgrid.Hex) error {
-	return checkZone("bog", bog.MaxHexes, players, nil, hexes)
+// CheckBog says what is wrong with hexagons for the bog of a land, as checkZone does.
+func CheckBog(l Land, hexes []hexgrid.Hex) error {
+	return l.checkZone("bog", bog.MaxHexes, nil, hexes)
 }
 
 // checkZone says what is wrong with hexagons for a zone's land in a land for
@@ -54,11 +53,11 @@ func CheckBog(players int, hexes []hexgrid.Hex) error {
 // Heart's, a player's or another zone's (taken), or is where no land can be,
 // or they are not one group along shared sides. No hexagons are right: a
 // land without that zone.
-func checkZone(zone string, most, players int, taken, hexes []hexgrid.Hex) error {
+func (l Land) checkZone(zone string, most int, taken, hexes []hexgrid.Hex) error {
 	if len(hexes) > most {
 		return fmt.Errorf("the %s has %d hexagons, more than %d", zone, len(hexes), most)
 	}
-	now, full := New(0, players), New(0, MaxPlayers)
+	now, full := l, l.full()
 	for i, h := range hexes {
 		// With at most three hexagons, any group in parts leaves at least
 		// one hexagon without a neighbour.
@@ -120,20 +119,20 @@ func (l Land) WithZones(all []zonefile.Placing) (Land, error) {
 		}
 	}
 	bogs, meadows, crag, amber := at[bog.ZoneID], at[meadow.ZoneID], at[crags.ZoneID], at[amberwood.ZoneID]
-	if err := CheckBog(l.Players, bogs); err != nil {
+	if err := CheckBog(l, bogs); err != nil {
 		return l, err
 	}
-	if err := CheckMeadow(l.Players, bogs, meadows); err != nil {
+	if err := CheckMeadow(l, bogs, meadows); err != nil {
 		return l, err
 	}
-	if err := CheckCrags(l.Players, slices.Concat(bogs, meadows), crag); err != nil {
+	if err := CheckCrags(l, slices.Concat(bogs, meadows), crag); err != nil {
 		return l, err
 	}
-	if err := CheckAmberwood(l.Players, slices.Concat(bogs, meadows, crag), amber); err != nil {
+	if err := CheckAmberwood(l, slices.Concat(bogs, meadows, crag), amber); err != nil {
 		return l, err
 	}
 	top := at[mountain.ZoneID]
-	if err := CheckMountain(l.Players, slices.Concat(bogs, meadows, crag, amber), top); err != nil {
+	if err := CheckMountain(l, slices.Concat(bogs, meadows, crag, amber), top); err != nil {
 		return l, err
 	}
 	return l.WithBog(bogs...).WithMeadow(meadows...).WithCrags(crag...).WithAmberwood(amber...).WithMountain(top...), nil
@@ -179,8 +178,8 @@ func (l Land) bogLand() (out []hexgrid.Hex) {
 }
 
 type bogKey struct {
-	seed uint32
-	at   bogHexes
+	zoneKey
+	at bogHexes
 }
 
 var bogPlans sync.Map // bogKey to *bog.Plan
@@ -192,13 +191,13 @@ func (l Land) Bog() *bog.Plan {
 	if len(l.bogLand()) == 0 {
 		return nil
 	}
-	k := bogKey{l.Seed, l.bog}
+	k := bogKey{l.zoneKey(), l.bog}
 	if p, ok := bogPlans.Load(k); ok {
 		return p.(*bog.Plan)
 	}
 	hexes := slices.Clone(l.bog.at[:l.bog.n])
 	open := func(h hexgrid.Hex) bool {
-		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers
+		return l.common(h)
 	}
 	g := l.Grid()
 	p, _ := bogPlans.LoadOrStore(k, bog.New(l.Seed, g, hexes, open, func(x, z float64) float64 {

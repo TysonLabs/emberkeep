@@ -135,7 +135,7 @@ func TestEveryLastingThingShows(t *testing.T) {
 		return out
 	}
 	g := fighter()
-	hx, hz := g.land.Grid().Centre(hexgrid.Place(me))
+	hx, hz := g.land.Grid().Centre(hexgrid.Old.Place(me))
 	x, y, z := g.land.KeepOrigin()
 	home, yard := [3]float64{hx, 11, hz}, [3]float64{float64(x) + 90, float64(y), float64(z) + 120}
 	window := [3]float64{float64(x) - 83, float64(y), float64(z) + 160}
@@ -186,7 +186,7 @@ func TestTheLastingThingsAreHeard(t *testing.T) {
 	g := inWritten(quest.Entry{ID: "small_fire", Done: true})
 	g.quests.journal.Opens = []string{houseBell, psstWind}
 	h, frame := listening(t, g)
-	hx, hz := g.land.Grid().Centre(hexgrid.Place(me))
+	hx, hz := g.land.Grid().Centre(hexgrid.Old.Place(me))
 	g.cam.X, g.cam.Z = float32(hx), float32(hz)
 	notes := func() (n int) {
 		h.cues = nil
