@@ -374,7 +374,7 @@ func TestHomeLevelIncludesRoadShoulders(t *testing.T) {
 // height, its sites and all its boardwalks, the five ways in with them, are
 // those of an Old world of the same seed. Two more hexagons beside it are open,
 // [2,2] and [4,-2], so two more ways in come after those. Its land differs from
-// the Old world's only beside these two, and each is walked up without a jump.
+// the Old world's only beside these two, and each is walked in and out without a jump.
 func TestTheBogOfAHomeWorldIsLaidOutAsBefore(t *testing.T) {
 	t.Parallel()
 	hexes := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
@@ -412,19 +412,22 @@ func TestTheBogOfAHomeWorldIsLaidOutAsBefore(t *testing.T) {
 			}
 		}
 		for _, w := range ways {
-			if !walkedAlong(homeLand, w) {
-				t.Errorf("seed %d: nobody walks up the way in at %.0f,%.0f", seed, w.AX, w.AZ)
+			if in, out := walkedAlong(homeLand, w, false), walkedAlong(homeLand, w, true); !in || !out {
+				t.Errorf("seed %d: nobody walks both in and out by the way at %.0f,%.0f", seed, w.AX, w.AZ)
 			}
 		}
 	}
 }
 
 // walkedAlong says whether a keeper gets from a walk's start outside the bog to
-// its end without a jump, and without leaving its boards.
-func walkedAlong(l Land, w bog.Walk) bool {
+// its end, or back, without a jump and without leaving its boards.
+func walkedAlong(l Land, w bog.Walk, back bool) bool {
 	g := l.Grid()
 	at := func(x, z float64) [2]int { return [2]int{int(math.Floor(x)), int(math.Floor(z))} }
 	start, end := at(w.AX, w.AZ), at(w.BX, w.BZ)
+	if back {
+		start, end = end, start
+	}
 	seen, queue := map[[2]int]bool{start: true}, [][2]int{start}
 	for len(queue) > 0 && !seen[end] {
 		c := queue[0]
