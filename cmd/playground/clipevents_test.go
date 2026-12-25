@@ -152,3 +152,26 @@ func TestLongCueSurvivesIntoNextPlaying(t *testing.T) {
 		t.Errorf("want both playings' glints at %v, got %v", now, got)
 	}
 }
+
+// An effect on the ground starts in the middle of the circle that the
+// preview draws (#567).
+func TestAMarkOnTheGroundStartsInItsCircle(t *testing.T) {
+	k := creature.Named("bog_goblin_mage")
+	p := eventPlay{kind: k, clip: k.SpecialClip}
+	got := p.fired(k.Special.WindUp, 7)
+	if len(got) != 2 || got[0].mark.Bone != "staff_tip" {
+		t.Fatalf("the marks are %+v", got)
+	}
+	if want := [3]float64{circleOf(k, k.Special), creature.GroundRise, 0}; got[1].where != want || want[0] < k.Special.Radius {
+		t.Errorf("the burst is at %v, want %v", got[1].where, want)
+	}
+	// A leap's circle is where it lands, and one Around the creature is on it.
+	blob := creature.Named("barf_blob")
+	bear := creature.Named("swamp_bear")
+	if a, b := circleOf(blob, blob.Attack), circleOf(bear, bear.Special); a != 2 || b != 0 {
+		t.Errorf("the splat's circle is at %v and the slam's at %v", a, b)
+	}
+	if lines, _ := eventWords(k.SpecialClip, 0); lines[1] != "1250 ms  vfx bog_hex at ground" {
+		t.Errorf("listed as %q", lines[1])
+	}
+}

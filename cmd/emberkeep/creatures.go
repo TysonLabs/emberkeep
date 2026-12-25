@@ -183,8 +183,9 @@ type attacking struct {
 	start  float64    // when the wind-up started, in server seconds
 	from   [3]float64 // where its feet were then
 	facing float64
-	toArea float64 // how far the middle of the ground was from its feet: how far a leap goes
-	ended  bool    // cancelled: the creature was defeated in its wind-up
+	toArea float64    // how far the middle of the ground was from its feet: how far a leap goes; for a strip that stops short, how far its target was
+	ground [3]float64 // the middle of its circle, for the clip's events on the ground
+	ended  bool       // cancelled: the creature was defeated in its wind-up
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
 	shift float64
@@ -388,7 +389,7 @@ func (g *game) windUp(e proto.WindUp) {
 			return
 		}
 		shape.Form, shape.Radius = telegraph.Circle, float32(e.Radius)
-		w.toArea = math.Hypot(e.At[0]-t.pos[0], e.At[2]-t.pos[2])
+		w.toArea, w.ground = math.Hypot(e.At[0]-t.pos[0], e.At[2]-t.pos[2]), e.At
 	case proto.Strip:
 		if !(e.Length > 0 && e.Width > 0) {
 			return
@@ -396,6 +397,9 @@ func (g *game) windUp(e proto.WindUp) {
 		shape.Form, shape.Length, shape.Width = telegraph.Rect, float32(e.Length), float32(e.Width)
 		if math.Hypot(e.At[0]-t.pos[0], e.At[2]-t.pos[2]) < 2 {
 			w.from = e.At // a strip starts at the creature's feet; a thorn wall does not
+		}
+		if e.Radius > 0 && !math.IsInf(e.Radius, 0) {
+			w.toArea = e.Radius // it stops short of a target so far away
 		}
 	case proto.Sector:
 		if !(e.Radius > 0 && e.Arc > 0 && e.Arc <= math.Pi) {

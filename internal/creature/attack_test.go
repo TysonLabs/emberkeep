@@ -56,14 +56,14 @@ func TestTheAttacksTimes(t *testing.T) {
 		{ElementalSlam, combat.Circle, 2.2, 0, 0, 40, 14, 1.2, 0, 2.0, 2.6, 0, 0},
 		// The Bubbling Bog's (#567). The Staff Bolt hits 110 ms after its
 		// clip's wind-up.
-		{BounceSplat, combat.Circle, 1.5, 0, 0, 3, 8, 0.7, 0.5, 1.25, 1.75, 2.0, 2},
+		{BounceSplat, combat.Circle, 1.5, 0, 0, 3, 8, 0.7, 0.5, 1.25, 1.75, 2.0, 3},
 		{StaffBolt, combat.Strip, 0, 6, 1.5, 6, 14, 0.76, 0.65, 1.15, 1.65, 2.5, 0.25},
-		{ClawSwipe, combat.Strip, 0, 4.5, 2.5, 4.5, 20, 0.75, 0.68, 1.3, 1.9, 2.5, 0.6},
-		{TripleBite, combat.Strip, 0, 5, 2.5, 5, 22, 0.7, 0.52, 1.3, 1.8, 2.5, 3},
+		{ClawSwipe, combat.Strip, 0, 2.5, 2.5, 2.95, 20, 0.75, 0.68, 1.3, 1.9, 2.5, 0.4},
+		{TripleBite, combat.Strip, 0, 5, 2.5, 5, 22, 0.7, 0.52, 1.3, 1.8, 2.5, 0}, // its target is nearer than its Short
 		{BlobSpit, combat.Strip, 0, 5, 1.5, 5, 10, 1, 0.92, 1.65, 2.35, 6, 0.2},
-		{BogHex, combat.Circle, 3, 0, 0, 3, 16, 1.25, 1.1, 1.75, 2.3, 8, 0.15},
+		{BogHex, combat.Circle, 3, 0, 0, 6, 16, 1.25, 1.1, 1.75, 2.3, 8, 0.15},
 		{BogSlam, combat.Circle, 3, 0, 0, 3.5, 24, 1.15, 0, 1.8, 2.55, 8, 0},
-		{SlimeLob, combat.Circle, 2, 0, 0, 6, 20, 1, 0.95, 1.7, 2.3, 7, 0.3},
+		{SlimeLob, combat.Circle, 2, 0, 0, 6, 20, 1.5, 0.95, 1.7, 2.3, 7, 0.3},
 	} {
 		a := c.a
 		if a.Form != c.form || a.Radius != c.radius || a.Length != c.length || a.Width != c.width {
@@ -183,5 +183,27 @@ func TestAnAttackThatIsWrongIsFound(t *testing.T) {
 	circle.Radius = 0
 	if circle.Check() == nil {
 		t.Error("a circle with no radius passes")
+	}
+}
+
+// An attack that stops short travels no nearer to its target than Short,
+// no farther than its clip, and never backwards (#567).
+func TestAnAttackThatStopsShort(t *testing.T) {
+	a := TripleBite
+	for _, c := range []struct{ away, want float64 }{
+		{1, 0}, {a.Short, 0}, {a.Short + 0.5, 0.5}, {a.Short + 3, 3}, {a.Short + 9, 3},
+		{0, 3}, {math.NaN(), 3}, {math.Inf(1), 3}, // not known: the whole way
+	} {
+		if f := a.Forward(a.RecoverEnd, c.away); !near(f, c.want) {
+			t.Errorf("a target %v away: it goes %v, want %v", c.away, f, c.want)
+		}
+	}
+	if area, _ := a.Area([3]float64{1, 0, 1}, [3]float64{4, 7, 5}); area.Radius != 5 || area.Length != a.Length {
+		t.Errorf("its ground is %+v", area)
+	}
+	circle := *BounceSplat
+	circle.Short = 1
+	if circle.Check() == nil {
+		t.Error("a circle stops short")
 	}
 }

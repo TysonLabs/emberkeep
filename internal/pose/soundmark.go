@@ -29,6 +29,7 @@ type SoundMarkFile struct {
 	VFX   string  `json:"vfx,omitempty"`
 	Cue   string  `json:"cue,omitempty"`
 	Bone  string  `json:"bone,omitempty"`
+	Where string  `json:"at,omitempty"` // "ground", in place of a bone
 }
 
 // ReadSoundMarks checks a clip's "events": times in order, inside the
@@ -42,8 +43,8 @@ func ReadSoundMarks(fs []SoundMarkFile, length float64, loop bool) ([]SoundMark,
 	}
 	var out []SoundMark
 	for i, f := range fs {
-		if f.VFX != "" || f.Cue != "" || f.Bone != "" {
-			return nil, fmt.Errorf("event %d: a person's clip has only sounds: vfx, cue and bone are for a creature's clip", i+1)
+		if f.VFX != "" || f.Cue != "" || f.Bone != "" || f.Where != "" {
+			return nil, fmt.Errorf("event %d: a person's clip has only sounds: vfx, cue, bone and at are for a creature's clip", i+1)
 		}
 		if f.Sound == "" {
 			return nil, fmt.Errorf("event %d: no \"sound\"", i+1)

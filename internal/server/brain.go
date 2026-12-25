@@ -71,8 +71,8 @@ var manners = map[int]manner{
 	// The Bubbling Bog's (#567).
 	proto.BarfBlob:      {attack: creature.BounceSplat, special: creature.BlobSpit, speed: 4},
 	proto.BogGoblinMage: {attack: creature.StaffBolt, special: creature.BogHex, speed: 2.5, stand: 4.5},
-	proto.SwampBear:     {attack: creature.ClawSwipe, special: creature.BogSlam, speed: 3, stand: 3, big: true},
-	proto.BarfHound:     {attack: creature.TripleBite, special: creature.SlimeLob, speed: 3.5, stand: 3.5, big: true},
+	proto.SwampBear:     {attack: creature.ClawSwipe, special: creature.BogSlam, speed: 3, stand: 2.85, big: true},
+	proto.BarfHound:     {attack: creature.TripleBite, special: creature.SlimeLob, speed: 3.5, stand: 4.1, big: true},
 }
 
 // splashGap is how far apart the middles of the Drowned Gardener's three
@@ -103,7 +103,7 @@ type brain struct {
 	start  float64     // when its wind-up started
 	from   [3]float64  // where the creature stood then
 	way    [2]float64  // the way it travels, across the ground: a unit
-	toArea float64     // from its middle to the middle of the ground, for a leap
+	toArea float64     // from its middle to the middle of the ground, for a leap, or to its target, for an attack that stops short
 	area   combat.Area // the ground, fixed at the start
 	in     []*player   // who was in the ground at the start
 	landed bool
@@ -544,8 +544,8 @@ func (b *brain) pick(m manner, d float64) *creature.Attack {
 // far away, or nil. It does whenever its next attack may start, the special's
 // own cooldown is over, the target is within the special's range, and it has
 // made another attack since its last special: so it never opens a fight with
-// a special and never makes two in a row. Nothing here is random. The rule
-// is a default for Design to confirm (#567).
+// a special and never makes two in a row. Nothing here is random. Design
+// confirmed the rule (#567).
 func (b *brain) pickSpecial(m manner, d, now float64) *creature.Attack {
 	if m.special == nil || !b.attacked || now < b.specialAt || d > m.special.Range {
 		return nil
@@ -594,6 +594,9 @@ func (s *Server) startAttack(t *thing, a *creature.Attack, facing float64, areas
 	b.landed, b.closed, b.carves, b.in = false, false, 0, nil
 	b.way = [2]float64{math.Cos(facing), math.Sin(facing)}
 	b.toArea = flat(areas[0].At, t.pos)
+	if a.Short > 0 {
+		b.toArea = areas[0].Radius // its target's distance: see Attack.Area
+	}
 	for _, o := range t.run.players {
 		if t.run.up(o) && b.inside(o.pos, physics.HalfWidth) {
 			b.in = append(b.in, o)

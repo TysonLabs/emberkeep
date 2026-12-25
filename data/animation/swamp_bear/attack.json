@@ -10,7 +10,7 @@
   "hit_ms": 750,
   "hit": {
     "shape": "strip",
-    "length": 4.5,
+    "length": 2.5,
     "width": 2.5
   },
   "keys": [
@@ -156,7 +156,7 @@
         "leg_r.roll": 0,
         "root.squash": 0.97,
         "root.up": -0.06,
-        "root.forward": 0.45
+        "root.forward": 0.3
       }
     },
     {
@@ -185,7 +185,7 @@
         "leg_r.roll": 0,
         "root.squash": 0.96,
         "root.up": -0.06,
-        "root.forward": 0.6
+        "root.forward": 0.4
       }
     },
     {
@@ -214,7 +214,7 @@
         "leg_r.roll": 0,
         "root.squash": 0.99,
         "root.up": -0.03,
-        "root.forward": 0.6
+        "root.forward": 0.4
       }
     },
     {
@@ -243,7 +243,7 @@
         "leg_r.roll": 0,
         "root.squash": 1,
         "root.up": 0,
-        "root.forward": 0.6
+        "root.forward": 0.4
       }
     },
     {
@@ -271,7 +271,7 @@
         "leg_r.roll": 0,
         "root.squash": 1,
         "root.up": 0,
-        "root.forward": 0.6
+        "root.forward": 0.4
       }
     }
   ]

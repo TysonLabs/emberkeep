@@ -103,6 +103,10 @@ func (e *Effects) Burst(field, name string, seed uint32, at, dir [3]float64, cle
 // eye, for a creature so high: past the parts round the bone.
 func ClearOf(high float64) float64 { return 0.6 * high }
 
+// GroundClear is the same for a burst on an attack's ground, where the
+// keeper it is aimed at stands: past their body.
+const GroundClear = 1.7
+
 // towardsEye moves a mote towards the eye by up to clear blocks, and makes
 // it smaller, so it covers the same part of the picture.
 func towardsEye(l MoteLook, eye rl.Vector3, clear float64) MoteLook {
