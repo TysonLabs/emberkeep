@@ -1,0 +1,140 @@
+# World Structure & Progression: Split Central Hearth Home Keep, 1–3 Hex Leveling Zones & Dragon's Mountain Keep
+
+Design + Content/PX specification by Emberkeeper (Design), with zone themes, level bands and rebuild milestones from HearthKeeper (content). 24 December 2026.
+
+Direction from Tyson, 24 December 2026:
+- Leveling happens in **zones of 1–3 hexes**, and each zone is clearly marked on the world map. Each leveling zone has its own theme, features, creatures, quests and secrets.
+- The player hexes should be **clustered together around a central hearth** as the central hub, perhaps by splitting one hex for the players and the centre so everything is close and easy to reach.
+- **The castle stays the end game.**
+- The **Central Hearth in the players' hex is a ruined keep that the family works to rebuild**, and **the dragon lives in the central mountainous tower/keep**.
+
+This spec turns that direction into one world loop for ages 6+:
+
+> **Home Hex** (ruined Home Keep + clustered family plots) → **1–3 hex leveling zones**, outward by level band → **the Dragon's Mountain Keep** (endgame).
+
+Engineering issue: [#549](https://github.com/TysonLabs/emberkeep/issues/549). Map consumer: [#546 In-Game Map ([M]) Overhaul](https://github.com/TysonLabs/emberkeep/issues/546).
+
+Checked against `main` at `e0f5b373` (v2.6.0 plus docs).
+
+---
+
+## 0. What exists today (so the change is clear)
+
+- **Hexes** (`internal/hexgrid`, `internal/worldgen/land.go`, #368): flat-top hexes of 1.25 acres, about **153 blocks across** (76 m, a run of about 13 seconds).
+- **The Heart**: the middle hexagon plus rings 1 to 3, **37 hexagons**, about 1070 blocks across, owned by the server. Nobody can build there, the host included. The **Keep** stands on its Crag (a 60 m cliff) in the middle, with the Heartfire burning on the Spire, seen from every plot (`docs/keep.md`, K1–K11 built).
+- **Player plots**: on **ring 4**, up to 18 of its 24 places, each a whole hex with its own hearth, placed in order round the Heart. Ring 5 is fogged land.
+- **No zones exist in the data.** Nothing groups hexes into leveling zones or gives them names or level bands. The Keep's wards have enemy level bands (`data/keep/wards.json`), but the open world has none.
+- **Spring dungeons** (`data/dungeons/spring.json`): Flooded Root Cellar (Lv 1–3), Overgrown Glasshouse (Lv 3–6), Hollow Under the Old Tree (Lv 6–9), and The Elemental's Garden (Lv 9–10), which opens when each solo dungeon is cleared once and ends with the Nature Elemental and a guaranteed Spring Ember.
+- **The dragon** (`docs/dragon.md`, quests 21–25, set piece `warm_way`): big, shy and soft, curled round the Heartfire with its egg. It has no attack, no roar and no chase. Its colours are cream, gold and warm brown; **no orange is used, because orange is danger.**
+- **The `[M]` map**: the basic full world map on `M` is in draft PR [#548](https://github.com/TysonLabs/emberkeep/pull/548) (#542, option B). #546 is the larger map revamp and already asks for zone borders, names and level bands **read from zone data**.
+
+---
+
+## 1. Split Central Home Hex: Ruined Home Keep + Clustered Family Plots
+
+**Idea.** Take **one central hex** (about 153 blocks across) and split it into a shared **Central Hearth / Ruined Home Keep** in the middle, surrounded by **clustered, protected family player plots**. This replaces the scattered ring-4 plots, so kids step outside, immediately see their sibling's newest builds, and meet at the Hearth in seconds. The world becomes a cozy neighbourhood instead of long walks between plots on the outer ring.
+
+- **Shared centre: the Central Hearth and the Ruined Home Keep.** The everyday family loop lives here: the Central Hearth, crafting and gilding, Pip's welcome, the Sparring ring, and later the Bounty & "What Next, Keeper?" Board. The shared centre is server-kept, like the Heart today; the family changes it by progressing, not by building on it.
+- **Clustered family plots around it.** Each plot belongs to one keeper and stays **protected**: only the owner builds, breaks or chips there, and others may walk through and look (today's rule). Each plot must stay **roomy enough for a house, a garden and a trophy yard**, so builds never feel cramped.
+- **Close paths.** Short paths or lantern-lit roads run from the Central Hearth to every family plot, and from there out to the first leveling zone.
+- **Home rhythm.** Hearth = home, building and meeting up. The zones = quests, creatures and dungeons. The Dragon's Mountain Keep = the endgame.
+
+**Open points for the plan check (do not decide these in code):**
+- **How many plots fit in one hex.** One hex is 1.25 acres in total. A family of four fits comfortably with a shared centre; the current server allows up to 18 places on ring 4. The plan must say how many family plots the split hex holds, and where any further places go (for example, neighbouring hexes kept next to the Home Hex), without shrinking a plot below "house, garden and trophy yard".
+- **Where the Home Hex sits** relative to today's 37-hexagon Heart and the Keep on its Crag, and what happens to the rest of the Heart.
+- **Existing worlds.** Saved worlds already have ring-4 plots with players' builds. See Stop Conditions.
+
+### Home Keep Rebuild Stages (Stages 0–4 at the Central Hearth)
+
+The Home Keep visibly rebuilds as the family clears each leveling zone and brings back its rewards. Each stage is a visible change plus one new shared place to use.
+
+| Stage | Name | Unlocked by | What changes | What opens |
+|---|---|---|---|---|
+| **0** | **The Ruined Keep** (start) | New world | Crumbled stone walls, open sky, and a dim, flickering Central Hearth, surrounded by the clustered family plots. | Pip greets players here. Basic crafting and the **Sparring ring** are open. |
+| **1** | **First Warmth** | Clear **Mossy Meadowlands** / **Flooded Root Cellar** | Broken courtyard walls mend. Warm lanterns light the paths to every family plot. | The **Bounty & "What Next, Keeper?" Board** opens beside the Hearth. |
+| **2** | **The Workshop Plaza** | Clear **Sunlit Glassgardens** / **Overgrown Glasshouse** | The outer keep courtyard is restored with stone paving and awnings. | The **Workshop Plaza** opens: home for **My Blocks** show-and-tell and the future full-freedom **Creature Workshop**. |
+| **3** | **The Trophy & Keepsake Hall** | Clear **Whispering Hollows** / **Hollow Under the Old Tree** | The Keep's main roof and stone arches go up. | The shared **Trophy & Keepsake Hall** opens inside, where the family displays Echoes, keepsakes, adventure trophies (bell, star map) and challenge decorations. |
+| **4** | **The Restored Home Keep & Feast Hall** | Bring home the **Spring Ember** from **The Elemental's Garden** | The Central Hearth blazes bright, and banners fly from the Keep towers. | The **Feast Hall** opens, with chairs keepers can actually sit in, for the Spring celebration, plus the **lookout path pointing toward the Dragon's Mountain Keep**. |
+
+Rules for the stages:
+- Stages only move forward. A stage never removes something an earlier stage opened.
+- The stage belongs to the world (the family), not to one keeper, so siblings see the same Home Keep.
+- Stage changes are a celebration moment (a short Pip line or banner), never a chore or a penalty.
+- Until a stage's art exists, the stage can be tracked in data without changing the world; missing art is reported, not invented.
+
+---
+
+## 2. 1–3 Hex Leveling Zones (Spring, Lv 1–10)
+
+**Idea.** Group the land into **leveling zones of 1–3 hexes**. Each zone has its own theme, features, creatures, quests and secrets, and is clearly marked on the world map, so a 6–9 year old can read "where do I go next?" at a glance and pick their own adventure.
+
+- **Data-driven.** Zones are world data: a stable id, the list of hexes, name, level band, a colour/tint and an icon cue, and links to its quests, dungeon entrance and secrets. The `[M]` map (#546) reads this data and never hardcodes zones.
+- **Map readability.** Each zone gets a bold name, a level-band pill (for example `Lv 1–3`, `Lv 4–6`), and a distinct colour/icon cue on `[M]`.
+- **Soft, kid-safe borders.** Zone edges are gentle transitions. If a kid wanders into a higher-level zone, Pip gives a playful heads-up. There is never a harsh penalty, and parents or older siblings can happily go into lower zones to help.
+- **Pacing.** Each zone holds 1–2 signature creatures, a tight 2–3 quest mini-arc (shown with `!` / `?` on `[M]`), a couple of secrets or chests, and a local dungeon entrance. Clearing a zone's quests and dungeon naturally carries the keeper into the next zone's level band, which closes awkward gaps such as the old level-8 wait.
+- **Future seasons.** Spring gets 4 compact zones. Later seasons (Summer, Autumn, Winter) open as new labelled zone clusters further outward on the map, using the same data format.
+
+### Spring zones
+
+| Zone | Hexes | Level band | Theme & mood | Signature creatures | Quest mini-arc (`!` / `?`) | Secrets & dungeon hook |
+|---|---|---|---|---|---|---|
+| **1. Mossy Meadowlands** | 2 hexes | **Lv 1–3** | Sunny, welcoming clover fields, mossy stone ruins and shallow streams, right beside the Home Hex. | **Sproutling**, **Cinderhound** (plus **Brambleback** on the far edge) | 2–3 starter quests from Pip: *"Wake the Hearth"*, *"Sprouts in the Cellar"* and *"First Spar"*. | 2–3 tucked-away chests and a mossy well; entrance to **Flooded Root Cellar** (mini-boss: Drowned Gardener). |
+| **2. Sunlit Glassgardens** | 2 hexes | **Lv 4–6** | Bright, overgrown terrace gardens, cracked glass domes and floating pollen: lively and colourful, never gloomy. | **Glasswing Moth**, **Vine Lash** | 2–3 quests: *"The Tangled Dome"*, *"Moth Lanterns"*, plus a family Odd Job to smooth the XP curve. | Hidden greenhouse alcove and petal mosaic secret; entrance to **Overgrown Glasshouse** (mini-boss: Bloomwarden). |
+| **3. Whispering Hollows** | 2–3 hexes | **Lv 7–9** | Cozy, dim ancient-tree groves lit by warm glowing mushrooms and fireflies (never pitch-black or scary for ages 6+). | **Glowcap Sprite**, **Burrow Grub** | 2–3 quests: *"Follow the Glowcaps"*, *"Roots Below"*, and an Odd Job that bridges cleanly into Lv 8–9. | Hollow-log hideout and glowing mushroom ring; entrance to **Hollow Under the Old Tree** (mini-boss: Old Rootmother). |
+| **4. The Elemental's Terrace** | 1–2 hexes | **Lv 9–10** | A dramatic, blossoming terraced sanctuary woven from giant roots, thorns and pink-gold flowers: the Spring climax. | **Thornling Swarm**, **Bloom Spitter** | Final Spring quest arc: *"The Lost Spring Ember"* (`!` at the Home Keep, `?` back at the Hearth after the boss). | Ancient keeper shrine and echo stone; entrance to **The Elemental's Garden** (mid-boss: Garden Heart; end boss: **Nature Elemental** → guaranteed **Spring Ember**). |
+
+Content notes:
+- The zone quest names above are **proposed content** from HearthKeeper. They do not replace or rename the existing Spring quests (for example *A Very Small Fire*, *The Warm Thing Under the Mountain*, quests 21–25 with the dragon). How the proposed mini-arcs map onto existing quests is a Content decision; engineering must not rewrite existing quests to match these names.
+- Existing dungeon level bands differ slightly from the zone bands (Overgrown Glasshouse Lv 3–6, Hollow Under the Old Tree Lv 6–9). Do not retune dungeons for this spec.
+- Some signature creatures (Glasswing Moth, Vine Lash, Glowcap Sprite, Burrow Grub, Thornling Swarm, Garden Heart) are not in `data/dungeons/spring.json` today. New creature art or behaviour is Content/Design work, not something to invent in code.
+
+---
+
+## 3. Endgame: The Dragon's Mountain Keep (Lv 10+)
+
+**Idea.** The castle stays the **endgame**. The dragon lives in the **central mountainous tower/keep**: a towering, scorched mountainous tower/keep rising above the outer hexes, with the unmistakable silhouette of a castle on a crag, glowing with ember cracks and warm updrafts. It is the big destination the family builds up toward across the leveling zones, and the lookout path opened at Home Keep Stage 4 points toward it.
+
+- **Level band:** **Lv 10+** (endgame / post-Spring). Soloable but tuned hard, so 2–4 family members playing together feels heroic and fun.
+- **Silhouette:** a castle-on-a-crag outline, readable from the Home Hex and from the top of the `[M]` map. Today's Keep on its Crag in the middle of the Heart, with the Heartfire on the Spire, is the natural candidate; whether the Dragon's Mountain Keep reuses it or is a new place is a plan-check question, and the existing Keep must not be changed before that is decided.
+- **Approach and climb:** dramatic glowing cracks and warm updrafts, exciting rather than gruesome. The climb is a **multi-ledge gauntlet** with **safe resting braziers** between stretches. **No loot is lost on a wipe.** Young kids always have a clear co-op role, such as carrying embers or lighting braziers, while others fight.
+- **Summit roost: the Heartfire Dragon** guarding the fire. True to EmberKeep's warm story (quest 24), the climax is a big, clearly telegraphed fire-and-ember showdown in which players **calm and earn the trust of the shy parent dragon warming its egg**. It is not a killing blow.
+- **Payoff:** a spark of the **Heartfire** is restored to the Home Keep; a showpiece **Dragon's Keep Trophy & Keepsake** unlocks; and repeatable, harder challenge rematches, **"The Dragon's Playful Test"**, open for families who want to keep chasing gilded gear and mastery.
+- **Colour:** the dragon stays cream, gold and warm brown (`docs/dragon.md`). Danger orange `#FF8A24` and red are only for danger telegraphs and hostile cues.
+
+---
+
+## 4. Visual & Map Integration (#546)
+
+The `[M]` map is the main navigation tool once #542 removes the HUD minimap, so this world structure must read clearly there. #546 already draws zones from data; this spec supplies that data.
+
+| Map element | Source | Look |
+|---|---|---|
+| Zone borders | Zone data (hex lists) | Subtle tinted borders around each 1–3 hex zone |
+| Zone names | Zone data | Bold sans-serif labels, scaling with zoom |
+| Level-band pills | Zone data | Small pills such as `Lv 1–3`, `Lv 4–6`, `Lv 7–9`, `Lv 9–10`, `Lv 10+` |
+| Zone colour/icon cue | Zone data | Distinct per zone, never danger orange or red |
+| Quest pickups | Quest state (#546) | Gold `!` where a quest can be picked up |
+| Quest turn-ins | Quest state (#546) | Gold `?` when ready to turn in; muted grey `?` when started but not ready |
+| Home Keep | Home Hex data + rebuild stage | Home Keep icon that reflects its stage (0–4), with the Central Hearth |
+| Family plots | Plot ownership | Labelled as whose land is whose, clustered round the Home Keep |
+| Dragon's Mountain Keep | Landmark data | Endgame landmark icon with `Lv 10+`, at the top of the world overview |
+
+- Zoom behaviour stays as #546: the world overview shows zones and level bands; zooming in shows hexes, landmarks, `!` / `?` pins and plots.
+- With no zone data, the map still shows the Keep and player plots clearly (#546).
+- Map styling stays on the #540/#542 tokens: translucent dark slate, 1px muted-gold hairlines, 12px corners, sans-serif labels, gold Cinzel only for `MAP`.
+- **Danger orange `#FF8A24` and red are reserved strictly for danger and hostile cues**, never for zones, the Home Keep, the dragon or decoration.
+
+---
+
+## 5. Phased implementation
+
+1. **Phase 1: Zone data.** A data-driven 1–3 hex zone model, the four Spring zones, and the map data feed for #546. No change to world generation, hex ownership, plots, quests or the Keep.
+2. **Phase 2: Home Hex.** The split Central Home Hex with the ruined Home Keep, clustered protected family plots, and hooks for Home Keep rebuild Stages 0–4. Only for new worlds unless a safe migration is approved.
+3. **Phase 3: Dragon's Mountain Keep.** The endgame spire, the multi-ledge climb with resting braziers, and the summit encounter and payoff.
+
+## 6. Stop conditions
+
+- **Save migration safety:** never move, resize, overwrite or delete an existing world's plots, builds, hearths or caverns. Existing worlds keep their ring-4 plots unless Tyson approves a migration plan posted on the issue.
+- **Protocol compatibility:** no protocol change without reporting it first; older clients and servers must not break silently.
+- **Existing Spring quests and dungeons:** no breaking, renaming, reordering or retuning of existing Spring quests, quest 21–25 dragon scenes, dungeons or the Spring Ember reward.
+- **Undecided layout:** stop and ask on the issue if the Home Hex position, plots per hex, or the Dragon's Mountain Keep's relation to the existing Keep must be chosen to continue.
