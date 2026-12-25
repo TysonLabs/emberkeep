@@ -28,6 +28,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	gearfile "github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/jokebook"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -299,7 +300,8 @@ func validate(dir string) validation {
 	})
 	v.file(read, zonefile.Name, func(path string, b []byte) error { return v.zones(path, b, tier) }) // the leveling zones (#549)
 	v.file(read, encounter.Name, v.encounters)                                                       // their encounter pockets (#567)
-	v.folder(read, questprop.Dir, v.questProps)                                                      // how their things look (#467)
+	v.file(read, homekeep.File, func(path string, b []byte) error { return v.homeKeep(path, b, tier) })
+	v.folder(read, questprop.Dir, v.questProps) // how their things look (#467)
 	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
 	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
 		for _, sub := range []string{"figures", "clips"} {
