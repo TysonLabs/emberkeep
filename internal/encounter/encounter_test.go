@@ -1,6 +1,7 @@
 package encounter
 
 import (
+	"fmt"
 	"io/fs"
 	"math"
 	"strings"
@@ -10,10 +11,22 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
-// The game's pockets are the epic's (#567): 5 to 10 Barf Blobs and 1 or 2
+// built gives the game's tuning of a zone.
+func built(t *testing.T, zone string) *Tuning {
+	t.Helper()
+	for _, of := range Built() {
+		if of.Zone == zone {
+			return of
+		}
+	}
+	t.Fatalf("no pockets in %s", zone)
+	return nil
+}
+
+// The bog's pockets are the epic's (#567): 5 to 10 Barf Blobs and 1 or 2
 // Bog Goblin Mages, back in 3 to 5 minutes, in a zone of zones.json.
 func TestTheShippedPocketsAreTheEpics(t *testing.T) {
-	b := Built()
+	b := built(t, "bubbling_bog")
 	for i, want := range []struct {
 		id    string
 		count [2]int
@@ -22,7 +35,8 @@ func TestTheShippedPocketsAreTheEpics(t *testing.T) {
 			t.Errorf("a pocket has %s %v, want %s %v", c.ID, c.Count, want.id, want.count)
 		}
 	}
-	if b.Of(Roam)[0].ID != "swamp_bear" || b.Of(Arena)[0].ID != "barf_hound" || b.Of("den") != nil {
+	if b.Of(Roam)[0].ID != "swamp_bear" || b.Of(Arena)[0].ID != "barf_hound" || b.Of("den") != nil ||
+		b.Conservatory != nil || b.Stream != nil || b.FirstPockets != nil {
 		t.Errorf("roam %v, arena %v", b.Roam, b.Arena)
 	}
 	if b.Respawn != [2]float64{180, 300} {
@@ -36,13 +50,51 @@ func TestTheShippedPocketsAreTheEpics(t *testing.T) {
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
-	if errs := b.CheckZone(Name, zones); len(errs) > 0 {
-		t.Error(errs)
+	for _, of := range Built() {
+		if errs := of.CheckZone(Name, zones); len(errs) > 0 {
+			t.Error(errs)
+		}
 	}
 	low := *b
 	low.Arena = []Creature{{ID: "barf_hound", Levels: [2]int{7, 9}}}
 	if errs := low.CheckZone(Name, zones); len(errs) != 1 || !strings.Contains(errs[0].Error(), "outside the zone's") {
 		t.Errorf("levels past the zone's: %v", errs)
+	}
+}
+
+// The meadow's are its epic's (#570): 5 to 8 Sproutlings and 1 or 2 Acorn
+// Slingers, a roaming Brambleback, a Mossy Ruin Golem, moths and vines in the
+// conservatory and snakes by the streams, no more of any by night, and gentle
+// first pockets.
+func TestTheShippedMeadowIsTheEpics(t *testing.T) {
+	m := built(t, "mossy_meadowlands")
+	ids := func(of []Creature) (out string) {
+		for _, c := range of {
+			out += fmt.Sprintf("%s %d-%d ", c.ID, c.Count[0], c.Count[1])
+			if c.NightExtra != 0 {
+				t.Errorf("%s has %d more by night", c.ID, c.NightExtra)
+			}
+		}
+		return strings.TrimSpace(out)
+	}
+	for role, want := range map[string]string{
+		Pocket: "sproutling 5-8 acorn_slinger 1-2", Roam: "brambleback 1-1", Arena: "mossy_ruin_golem 1-1",
+		Conservatory: "glasswing_moth 2-3 vine_lash 1-2", Stream: "meadow_snake 1-2",
+	} {
+		if got := ids(m.Of(role)); got != want {
+			t.Errorf("%s: %q, want %q", role, got, want)
+		}
+	}
+	if m.FirstPockets == nil {
+		t.Fatal("the first pockets are as the others")
+	}
+	if n := m.FirstPockets.Sites; ids(m.OfPocket(n-1)) == ids(m.OfPocket(n)) || ids(m.OfPocket(n)) != ids(m.Pocket) {
+		t.Errorf("of %d first pockets the last has %q and the next %q", n, ids(m.OfPocket(n-1)), ids(m.OfPocket(n)))
+	}
+	for _, c := range m.OfPocket(0) {
+		if c.Levels != [2]int{1, 1} || c.Health >= 1 || c.Harm >= 1 {
+			t.Errorf("the first pockets' %s is not gentle", c.ID)
+		}
 	}
 }
 
@@ -53,7 +105,14 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range [][3]string{
-		{`"$schema_version": 1`, `"$schema_version": 2`, "version"},
+		{`"$schema_version": 2`, `"$schema_version": 1`, "version"},
+		{`"zone": "bubbling_bog"`, `"zone": "mossy_meadowlands"`, `the zone "mossy_meadowlands" is there twice`},
+		{`}, {
+  "note"`, `}, null, {
+  "note"`, "zones[2] is null"},
+		{`"most_awake": 60`, `"most_awake": 61`, "ask for 121 together"},
+		{`"stream": [`, `"strem": [`, "strem"},
+		{`"sites": 2`, `"sites": 0`, "first_pockets: sites 0"},
 		{`"leash": 12,`, ``, "leash"},
 		{`"leash"`, `"leesh"`, "leesh"},
 		{`"leash": 12`, `"leash": 65`, "leash 65"},
@@ -92,12 +151,37 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 	}
 }
 
+// A role with no creatures is left out, not empty, and a zone has one or more.
+func TestARoleMayBeLeftOut(t *testing.T) {
+	const zone = `{"zone": "dry_bog", "clear_reach": 28, "wake_reach": 40, "sleep_after_s": 10, "heal_after_s": 10, "leash": 12,
+		"join_reach": 16, "respawn_s": [180, 300], "on_return": "pause", "most_awake": 60, "party_health": [1, 1.5, 2, 2.5],
+		"night_speed": 0.9, "stroll": {"speed": 0.5, "rest_s": [2, 5]}%s}`
+	const snake = `[{"creature": "snake", "count": [1, 2], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.3, "loot": "none"}]`
+	for what, c := range map[string]struct{ zones, want string }{
+		"only a stream":       {fmt.Sprintf(zone, `, "stream": `+snake), ""},
+		"no role":             {fmt.Sprintf(zone, ""), "one role or more"},
+		"an empty role":       {fmt.Sprintf(zone, `, "roam": [], "stream": `+snake), "roam: want a creature or more"},
+		"first pockets alone": {fmt.Sprintf(zone, `, "first_pockets": {"sites": 1, "pocket": `+snake+`}`), "want pocket too"},
+		"empty first pockets": {fmt.Sprintf(zone, `, "pocket": `+snake+`, "first_pockets": {"sites": 1, "pocket": []}`), "first_pockets: want a creature"},
+		"no zone":             {"", "want a zone or more"},
+	} {
+		all, errs := Read("x.json", []byte(`{"$schema_version": 2, "zones": [`+c.zones+`]}`))
+		switch {
+		case c.want == "" && (len(errs) > 0 || len(all) != 1 || all[0].Of(Stream) == nil || all[0].Of(Pocket) != nil):
+			t.Errorf("%s: %v", what, errs)
+		case c.want != "" && (len(errs) != 1 || !strings.Contains(errs[0].Error(), c.want)):
+			t.Errorf("%s: %v, want %q", what, errs, c.want)
+		}
+	}
+}
+
 func TestASiteIsACircleWithARole(t *testing.T) {
 	for _, c := range []struct {
 		s    Site
 		want bool
 	}{
 		{Site{"a", Pocket, 1, 1, 10}, true}, {Site{"a", Roam, 1, 1, 10}, true}, {Site{"a", Arena, 1, 1, 10}, true},
+		{Site{"a", Conservatory, 1, 1, 10}, true}, {Site{"a", Stream, 1, 1, 10}, true},
 		{Site{"a", "den", 1, 1, 10}, false}, {Site{"a", Pocket, 1, 1, 0}, false},
 		{Site{"a", Pocket, math.NaN(), 1, 10}, false}, {Site{"a", Pocket, 1, math.Inf(1), 10}, false}, {Site{"a", Pocket, 1, 1, 1e6}, false},
 	} {

@@ -18,7 +18,7 @@ func wholeBog(t *testing.T) *Server {
 	s.land = s.land.WithBog(hexgrid.Hex{Q: 2, R: 2}, hexgrid.Hex{Q: 3, R: 1})
 	s.world = s.land.Generate()
 	s.makePockets()
-	if s.bog == nil || len(s.bog.pockets) != len(s.land.Bog().Sites) {
+	if s.packs == nil || len(s.packs.pockets) != len(s.land.Bog().Sites) {
 		t.Fatal("not every site of the bog was placed")
 	}
 	return s
@@ -30,10 +30,10 @@ func TestEverySiteOfTheBogIsFilled(t *testing.T) {
 	t.Parallel()
 	s := wholeBog(t)
 	ann := join(t, s, "Ann")
-	for _, pk := range s.bog.pockets {
+	for _, pk := range s.packs.pockets {
 		stepTo(s, ann, offEdge(s, pk, 500))
-		pass(s, s.bog.tune.SleepAfter+0.2)
-		stepTo(s, ann, offEdge(s, pk, s.bog.tune.WakeReach-2))
+		pass(s, s.packs.pockets[0].zone.tune.SleepAfter+0.2)
+		stepTo(s, ann, offEdge(s, pk, s.packs.pockets[0].zone.tune.WakeReach-2))
 		pass(s, 0.2)
 		n := map[string]int{}
 		for _, sl := range pk.slots {
@@ -61,15 +61,15 @@ func TestEverySiteOfTheBogIsFilled(t *testing.T) {
 func TestASiteComesBackWhileAKeeperIsAtTheNextOne(t *testing.T) {
 	t.Parallel()
 	s := wholeBog(t)
-	for _, pk := range s.bog.pockets {
-		for _, other := range s.bog.pockets {
-			if away := pk.away([3]float64{other.X, other.y, other.Z}); other != pk && away <= s.bog.tune.ClearReach {
+	for _, pk := range s.packs.pockets {
+		for _, other := range s.packs.pockets {
+			if away := pk.away([3]float64{other.X, other.y, other.Z}); other != pk && away <= s.packs.pockets[0].zone.tune.ClearReach {
 				t.Errorf("a keeper in the middle of %s is %.0f blocks from %s, in its clear reach", other.ID, away, pk.ID)
 			}
 		}
 	}
 	ann := join(t, s, "Ann")
-	pk, next := s.bog.pockets[1], s.bog.pockets[2]
+	pk, next := s.packs.pockets[1], s.packs.pockets[2]
 	approach(t, s, ann, pk)
 	clearOut(s, pk)
 	pass(s, 0.1)
@@ -77,7 +77,7 @@ func TestASiteComesBackWhileAKeeperIsAtTheNextOne(t *testing.T) {
 		t.Fatal("the site is not cleared")
 	}
 	stepTo(s, ann, [3]float64{next.X, next.y, next.Z})
-	for range int(s.bog.tune.Respawn[1]) + 1 {
+	for range int(s.packs.pockets[0].zone.tune.Respawn[1]) + 1 {
 		s.at(ann.who).health = 1e6
 		pass(s, 1)
 	}
@@ -91,7 +91,7 @@ func TestASiteComesBackWhileAKeeperIsAtTheNextOne(t *testing.T) {
 func TestAHealedPackOpensWithItsAttack(t *testing.T) {
 	t.Parallel()
 	s := wholeBog(t)
-	pk := s.bog.pockets[1]
+	pk := s.packs.pockets[1]
 	ann := join(t, s, "Ann")
 	s.at(ann.who).safeUntil = math.Inf(1)
 	approach(t, s, ann, pk)
@@ -99,8 +99,8 @@ func TestAHealedPackOpensWithItsAttack(t *testing.T) {
 	pass(s, 0.1)
 	foe := first(pk)
 	foe.brain.attacked = true
-	stepTo(s, ann, offEdge(s, pk, s.bog.tune.ClearReach-2))
-	pass(s, s.bog.tune.HealAfter+1)
+	stepTo(s, ann, offEdge(s, pk, s.packs.pockets[0].zone.tune.ClearReach-2))
+	pass(s, s.packs.pockets[0].zone.tune.HealAfter+1)
 	if pk.fought || first(pk) != foe {
 		t.Fatal("the pack did not heal and stay")
 	}

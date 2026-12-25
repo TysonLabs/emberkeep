@@ -16,10 +16,20 @@ import (
 
 // The encounter pockets of the open land (#567).
 
-// bogTune is the game's tuning, for a test to change on its server.
+// tuneOf is the game's tuning of a zone, for a test to change on its server.
+func tuneOf(zone string) *encounter.Tuning {
+	for _, t := range encounter.Built() {
+		if t.Zone == zone {
+			own := *t
+			return &own
+		}
+	}
+	panic("no tuning for " + zone)
+}
+
+// bogTune is the bog's.
 func bogTune() *encounter.Tuning {
-	t := *encounter.Built()
-	return &t
+	return tuneOf("bubbling_bog")
 }
 
 // wildSite finds level, dry, open land for a site, no nearer than between
@@ -77,12 +87,14 @@ func bogServerWith(t *testing.T, capacity int, between float64, level int, roles
 	t.Helper()
 	s := newServer(t, capacity)
 	s.day = daytime.Built().Phase(12)
-	s.encounters = bogTune()
+	s.encounters = []*encounter.Tuning{bogTune()}
+	var sites []encounter.Site
 	for i, role := range roles {
-		s.testSites = append(s.testSites, wildSite(t, s, between, level, "p"+string(rune('1'+i)), role, s.testSites...))
+		sites = append(sites, wildSite(t, s, between, level, "p"+string(rune('1'+i)), role, sites...))
 	}
+	s.testSites = map[string][]encounter.Site{"bubbling_bog": sites}
 	s.makePockets()
-	if s.bog == nil || len(s.bog.pockets) != len(roles) {
+	if s.packs == nil || len(s.packs.pockets) != len(roles) {
 		t.Fatal("the sites were not placed")
 	}
 	return s
@@ -99,10 +111,10 @@ func offEdge(s *Server, pk *pocket, away float64) [3]float64 {
 // and lets the site wake.
 func approach(t *testing.T, s *Server, c *client, pk *pocket) {
 	t.Helper()
-	stepTo(s, c, offEdge(s, pk, s.bog.tune.WakeReach-2))
+	stepTo(s, c, offEdge(s, pk, s.packs.pockets[0].zone.tune.WakeReach-2))
 	pass(s, 0.1)
 	if !pk.awake || out(pk) == 0 {
-		t.Fatalf("a keeper %v from the site's edge did not wake it", s.bog.tune.WakeReach-2)
+		t.Fatalf("a keeper %v from the site's edge did not wake it", s.packs.pockets[0].zone.tune.WakeReach-2)
 	}
 }
 
@@ -154,15 +166,15 @@ func TestAWorldWithNoBogHasNoneOfItsCreatures(t *testing.T) {
 		stepTo(s, ann, [3]float64{at[0], float64(s.land.Ground(int(at[0]), int(at[1]))), at[1]})
 		pass(s, 0.2)
 	}
-	if s.bog != nil || len(s.things) != things || !reflect.DeepEqual(s.wardsOnLand(), s.keepWards) {
-		t.Errorf("a bog %v, %d things of %d", s.bog != nil, len(s.things), things)
+	if s.packs != nil || len(s.things) != things || !reflect.DeepEqual(s.wardsOnLand(), s.keepWards) {
+		t.Errorf("a bog %v, %d things of %d", s.packs != nil, len(s.things), things)
 	}
 
 	other := newServer(t, 1)
 	other.testKinds = map[string]int{}
-	other.testSites = []encounter.Site{{ID: "a", Role: encounter.Pocket, X: 300, Z: 300, Radius: 10}}
+	other.testSites = map[string][]encounter.Site{"bubbling_bog": {{ID: "a", Role: encounter.Pocket, X: 300, Z: 300, Radius: 10}}}
 	pass(other, 0.1)
-	if other.bog != nil {
+	if other.packs != nil {
 		t.Error("a site with no creature the game has was placed")
 	}
 }
@@ -243,8 +255,8 @@ func TestAPocketIsFilledFromTheSeedAndItsSite(t *testing.T) {
 		s := bogServer(t, 1, encounter.Pocket)
 		ann := join(t, s, "Ann")
 		pass(s, wait)
-		approach(t, s, ann, s.bog.pockets[0])
-		return s, s.bog.pockets[0]
+		approach(t, s, ann, s.packs.pockets[0])
+		return s, s.packs.pockets[0]
 	}
 	s, a := fill(0.1)
 	_, b := fill(7.3)
@@ -282,7 +294,7 @@ func TestAPocketIsFilledFromTheSeedAndItsSite(t *testing.T) {
 func TestAPocketsCreaturesComeOutClearOfEveryBody(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Arena)
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	mid, _ := s.pocketGround(pk, pk.X, pk.Z)
 	s.things = append(s.things, &thing{in: proto.Land, id: 1 << 20, kind: proto.Dummy, pos: mid, girth: 2})
 	approach(t, s, join(t, s, "Ann"), pk)
@@ -303,14 +315,14 @@ func TestNoCreatureComesOutNearAKeeper(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 2, encounter.Pocket)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	stepTo(s, ann, offEdge(s, pk, 10)) // as by a server's start: no walk up
-	stepTo(s, bob, offEdge(s, pk, s.bog.tune.WakeReach-2))
+	stepTo(s, bob, offEdge(s, pk, s.packs.pockets[0].zone.tune.WakeReach-2))
 	pass(s, 5)
 	if pk.awake {
 		t.Fatal("creatures came out 10 blocks from Ann")
 	}
-	stepTo(s, ann, offEdge(s, pk, s.bog.tune.ClearReach+1))
+	stepTo(s, ann, offEdge(s, pk, s.packs.pockets[0].zone.tune.ClearReach+1))
 	pass(s, 0.1)
 	if !pk.awake || len(events[proto.Thing](s, bob.who)) != len(pk.slots) {
 		t.Error("with both past the clear reach the site did not wake for them")
@@ -324,12 +336,12 @@ func TestAClearedPocketComesBackOnlyWithNobodyNear(t *testing.T) {
 	t.Parallel()
 	for _, how := range []string{encounter.Pause, encounter.Reset} {
 		s := bogServer(t, 1, encounter.Pocket)
-		s.encounters.Respawn = [2]float64{20, 20}
-		s.encounters.OnReturn = how
+		s.encounters[0].Respawn = [2]float64{20, 20}
+		s.encounters[0].OnReturn = how
 		ann := join(t, s, "Ann")
-		pk := s.bog.pockets[0]
+		pk := s.packs.pockets[0]
 		approach(t, s, ann, pk)
-		near, away := offEdge(s, pk, 0), offEdge(s, pk, s.encounters.ClearReach+3)
+		near, away := offEdge(s, pk, 0), offEdge(s, pk, s.encounters[0].ClearReach+3)
 		stepTo(s, ann, near)
 		pass(s, 0.1)
 		s.defeat(first(pk), s.now)
@@ -369,12 +381,12 @@ func TestAClearedPocketCountsWithNobodyOnline(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Pocket)
 	ann := join(t, s, "Ann")
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	approach(t, s, ann, pk)
 	clearOut(s, pk)
 	s.Leave(ann.who)
 	pass(s, pk.respawn+1)
-	if pk.cleared || pk.awake || s.bog.ward.run != nil {
+	if pk.cleared || pk.awake || s.packs.ward.run != nil {
 		t.Errorf("cleared %v, awake %v", pk.cleared, pk.awake)
 	}
 }
@@ -386,7 +398,7 @@ func TestSunriseFillsAPocketOnceNobodyIsNear(t *testing.T) {
 	for _, days := range []float64{1, 3} {
 		s := bogServer(t, 1, encounter.Pocket)
 		ann := join(t, s, "Ann")
-		pk := s.bog.pockets[0]
+		pk := s.packs.pockets[0]
 		approach(t, s, ann, pk)
 		stepTo(s, ann, offEdge(s, pk, 0))
 		pass(s, 0.1)
@@ -404,7 +416,7 @@ func TestSunriseFillsAPocketOnceNobodyIsNear(t *testing.T) {
 			t.Fatal("sunrise changed the pocket Ann fights in")
 		}
 		s.Events(ann.who)
-		stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach+1))
+		stepTo(s, ann, offEdge(s, pk, s.encounters[0].ClearReach+1))
 		pass(s, 0.1)
 		if gone := len(events[proto.Vanished](s, ann.who)); gone != n-1 {
 			t.Errorf("Ann, still in its wake reach, was told of %d of the %d old creatures gone", gone, n-1)
@@ -421,7 +433,7 @@ func TestSunriseFillsAPocketOnceNobodyIsNear(t *testing.T) {
 	// With nobody online it is ready too, and one nobody touched stays.
 	s := bogServer(t, 1, encounter.Pocket, encounter.Pocket)
 	ann := join(t, s, "Ann")
-	one, two := s.bog.pockets[0], s.bog.pockets[1]
+	one, two := s.packs.pockets[0], s.packs.pockets[1]
 	approach(t, s, ann, two)
 	pass(s, 0.1)
 	approach(t, s, ann, one)
@@ -441,7 +453,7 @@ func TestAPocketSleepsAndKeepsWhoWasBeaten(t *testing.T) {
 	s := bogServer(t, 1, encounter.Pocket)
 	ann := join(t, s, "Ann")
 	things := len(s.things)
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	pass(s, 1)
 	if len(s.things) != things || pk.slots != nil {
 		t.Fatal("a site nobody is near is filled")
@@ -452,13 +464,13 @@ func TestAPocketSleepsAndKeepsWhoWasBeaten(t *testing.T) {
 	hurt := first(pk)
 	hurt.health = 1
 	s.Events(ann.who)
-	stepTo(s, ann, offEdge(s, pk, s.encounters.WakeReach+5))
-	pass(s, s.encounters.SleepAfter-1)
+	stepTo(s, ann, offEdge(s, pk, s.encounters[0].WakeReach+5))
+	pass(s, s.encounters[0].SleepAfter-1)
 	if !pk.awake {
 		t.Fatal("asleep before its time")
 	}
 	pass(s, 1.5)
-	if pk.awake || len(s.things) != things || s.bog.ward.run != nil {
+	if pk.awake || len(s.things) != things || s.packs.ward.run != nil {
 		t.Fatalf("awake %v, %d things of %d", pk.awake, len(s.things), things)
 	}
 	if got := len(events[proto.Vanished](s, ann.who)); got != n-1 {
@@ -480,17 +492,17 @@ func TestAPocketSleepsAndKeepsWhoWasBeaten(t *testing.T) {
 func TestTheBogsCapHolds(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 2, encounter.Pocket, encounter.Pocket)
-	s.encounters.MostAwake = 12
+	s.encounters[0].MostAwake = 12
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	one, two := s.bog.pockets[0], s.bog.pockets[1]
+	one, two := s.packs.pockets[0], s.packs.pockets[1]
 	approach(t, s, ann, one)
-	stepTo(s, bob, offEdge(s, two, s.encounters.WakeReach-2))
+	stepTo(s, bob, offEdge(s, two, s.encounters[0].WakeReach-2))
 	pass(s, 1)
 	if len(one.slots)+len(two.slots) <= 12 {
 		t.Fatalf("pockets of %d and %d do not test the cap", len(one.slots), len(two.slots))
 	}
-	if two.awake || len(s.bog.ward.run.foes) > 12 {
-		t.Fatalf("%d creatures out", len(s.bog.ward.run.foes))
+	if two.awake || len(s.packs.ward.run.foes) > 12 {
+		t.Fatalf("%d creatures out", len(s.packs.ward.run.foes))
 	}
 	clearOut(s, one)
 	pass(s, 0.1)
@@ -505,7 +517,7 @@ func TestAPocketsCreaturesKeepToIt(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Pocket)
 	ann := join(t, s, "Ann")
-	p, pk, leash := s.at(ann.who), s.bog.pockets[0], s.encounters.Leash
+	p, pk, leash := s.at(ann.who), s.packs.pockets[0], s.encounters[0].Leash
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, leash-1))
 	p.safeUntil = math.Inf(1)
@@ -514,7 +526,7 @@ func TestAPocketsCreaturesKeepToIt(t *testing.T) {
 		for range int(secs * 20) {
 			s.Tick(0.05)
 			p.prev = p.pos
-			for _, c := range s.bog.ward.run.foes {
+			for _, c := range s.packs.ward.run.foes {
 				if pk.away(c.pos) > leash+1e-9 {
 					t.Fatalf("a creature is %v out of its pocket", pk.away(c.pos))
 				}
@@ -523,7 +535,7 @@ func TestAPocketsCreaturesKeepToIt(t *testing.T) {
 	}
 	walk(15)
 	near := first(pk)
-	for _, c := range s.bog.ward.run.foes {
+	for _, c := range s.packs.ward.run.foes {
 		if flat(c.pos, p.pos) < flat(near.pos, p.pos) {
 			near = c
 		}
@@ -552,7 +564,7 @@ func TestAPocketsCreaturesKeepToIt(t *testing.T) {
 func TestAPocketsCreaturesStayOffThePlots(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Pocket)
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	approach(t, s, join(t, s, "Ann"), pk)
 	c := first(pk)
 	x, z := s.home(1)
@@ -577,7 +589,7 @@ func TestTheFallRuleInAPocket(t *testing.T) {
 	t.Parallel()
 	setup := func(n int) (*Server, []*client) {
 		s := bogServer(t, 2, encounter.Pocket)
-		pk := s.bog.pockets[0]
+		pk := s.packs.pockets[0]
 		cs := []*client{join(t, s, "Ann"), join(t, s, "Bob")}[:n]
 		approach(t, s, cs[0], pk)
 		clearOut(s, pk) // so nobody is hurt again
@@ -620,7 +632,7 @@ func TestPocketHealthGrowsWithTheKeepersThere(t *testing.T) {
 	t.Parallel()
 	for n, times := range map[int]float64{1: 1, 2: 1.5, 4: 2.5} {
 		s := bogServer(t, 4, encounter.Pocket)
-		pk := s.bog.pockets[0]
+		pk := s.packs.pockets[0]
 		var cs []*client
 		for _, name := range []string{"Ann", "Bob", "Cat", "Dan"}[:n] {
 			cs = append(cs, join(t, s, name))
@@ -643,7 +655,7 @@ func TestNightIsGentle(t *testing.T) {
 	fill := func(hour float64) (*Server, *pocket) {
 		s := bogServer(t, 1, encounter.Pocket)
 		s.day = daytime.Built().Phase(hour)
-		pk := s.bog.pockets[0]
+		pk := s.packs.pockets[0]
 		approach(t, s, join(t, s, "Ann"), pk)
 		return s, pk
 	}
@@ -671,10 +683,10 @@ func TestAPocketsXPIsItsShare(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 2, encounter.Pocket)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, 0))
-	stepTo(s, bob, offEdge(s, pk, s.encounters.Leash+5))
+	stepTo(s, bob, offEdge(s, pk, s.encounters[0].Leash+5))
 	pass(s, 0.05)
 	want := map[string]int{"barf_blob": 2, "bog_goblin_mage": 5}
 	for _, sl := range pk.slots {
@@ -697,7 +709,7 @@ func TestAnEliteWalksItsRound(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 2, encounter.Roam, encounter.Arena)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	bear, hound := s.bog.pockets[0], s.bog.pockets[1]
+	bear, hound := s.packs.pockets[0], s.packs.pockets[1]
 	approach(t, s, ann, bear)
 	approach(t, s, bob, hound)
 	if len(bear.slots) != 1 || len(hound.slots) != 1 {
@@ -724,7 +736,7 @@ func TestAnEliteWalksItsRound(t *testing.T) {
 func TestPocketsAreNotSaved(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Pocket)
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	ann := join(t, s, "Ann")
 	pass(s, 0.1)
 	save := func() []byte {
@@ -740,7 +752,7 @@ func TestPocketsAreNotSaved(t *testing.T) {
 	with := save()
 	things := s.things
 	s.things = slices.DeleteFunc(slices.Clone(things), func(o *thing) bool { return o.den() != nil })
-	s.bog, s.dawns, s.dirty = nil, 0, true
+	s.packs, s.dawns, s.dirty = nil, 0, true
 	if !bytes.Equal(with, save()) {
 		t.Error("the save of a world with a cleared pocket has something of it")
 	}
@@ -750,16 +762,16 @@ func TestPocketsAreNotSaved(t *testing.T) {
 func TestSunriseRemembersAPocketAfterHealingAndSleep(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Pocket)
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	ann := join(t, s, "Ann")
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, 0))
 	pass(s, 0.1)
 	first(pk).health = 1
-	stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach-2))
-	pass(s, s.encounters.HealAfter+1)
+	stepTo(s, ann, offEdge(s, pk, s.encounters[0].ClearReach-2))
+	pass(s, s.encounters[0].HealAfter+1)
 	s.Leave(ann.who)
-	pass(s, s.encounters.SleepAfter+1)
+	pass(s, s.encounters[0].SleepAfter+1)
 	s.dawns++
 	s.Tick(0.05)
 	if pk.fills != 1 || pk.slots != nil {
@@ -771,16 +783,16 @@ func TestSunriseRemembersAPocketAfterHealingAndSleep(t *testing.T) {
 func TestSunriseDoesNotRefillAFightStartedAfterDawn(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Pocket)
-	pk := s.bog.pockets[0]
+	pk := s.packs.pockets[0]
 	ann := join(t, s, "Ann")
 	approach(t, s, ann, pk)
-	stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach-2))
+	stepTo(s, ann, offEdge(s, pk, s.encounters[0].ClearReach-2))
 	s.dawns++
 	s.Tick(0.05)
 	stepTo(s, ann, offEdge(s, pk, 0))
 	pass(s, 0.1)
 	clearOut(s, pk)
-	stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach+1))
+	stepTo(s, ann, offEdge(s, pk, s.encounters[0].ClearReach+1))
 	s.Tick(0.05)
 	if !pk.cleared || pk.fills != 0 {
 		t.Fatal("an earlier sunrise skipped the new fight's respawn timer")
@@ -793,7 +805,7 @@ func TestANewFightWithAHealedPackIsAfterTheSunrise(t *testing.T) {
 	t.Parallel()
 	for _, beaten := range []bool{false, true} {
 		s := bogServer(t, 1, encounter.Pocket)
-		pk := s.bog.pockets[0]
+		pk := s.packs.pockets[0]
 		ann := join(t, s, "Ann")
 		s.at(ann.who).safeUntil = math.Inf(1)
 		approach(t, s, ann, pk)
@@ -802,14 +814,14 @@ func TestANewFightWithAHealedPackIsAfterTheSunrise(t *testing.T) {
 		if beaten {
 			s.defeat(first(pk), s.now)
 		}
-		stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach-2)) // near, and not in the fight
-		pass(s, s.encounters.HealAfter+1)
+		stepTo(s, ann, offEdge(s, pk, s.encounters[0].ClearReach-2)) // near, and not in the fight
+		pass(s, s.encounters[0].HealAfter+1)
 		s.dawns++
 		s.Tick(0.05)
 		stepTo(s, ann, offEdge(s, pk, 0))
 		pass(s, 0.1)
 		clearOut(s, pk)
-		stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach+1))
+		stepTo(s, ann, offEdge(s, pk, s.encounters[0].ClearReach+1))
 		s.Tick(0.05)
 		if filled := pk.fills == 1; filled != beaten {
 			t.Errorf("with one beaten before sunrise %v, filled at once %v", beaten, filled)
@@ -821,19 +833,19 @@ func TestANewFightWithAHealedPackIsAfterTheSunrise(t *testing.T) {
 func TestPocketWakeChecksSleepingPlacesAgain(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Arena, encounter.Arena)
-	one, two := s.bog.pockets[0], s.bog.pockets[1]
+	one, two := s.packs.pockets[0], s.packs.pockets[1]
 	two.X, two.Z, two.y = one.X-0.25, one.Z, one.y
 	ann := join(t, s, "Ann")
 	// Approach from the east, just outside the second site's wake reach.
-	stepTo(s, ann, offEdge(s, one, s.encounters.WakeReach))
+	stepTo(s, ann, offEdge(s, one, s.encounters[0].WakeReach))
 	s.Tick(0.05)
 	if !one.awake || two.awake {
 		t.Fatal("only the eastern site should be awake")
 	}
-	stepTo(s, ann, offEdge(s, one, s.encounters.WakeReach+5))
-	pass(s, s.encounters.SleepAfter+1)
+	stepTo(s, ann, offEdge(s, one, s.encounters[0].WakeReach+5))
+	pass(s, s.encounters[0].SleepAfter+1)
 	// From the west the second wakes first, beside the first's old place.
-	stepTo(s, ann, [3]float64{two.X - two.Radius - s.encounters.WakeReach, two.y, two.Z})
+	stepTo(s, ann, [3]float64{two.X - two.Radius - s.encounters[0].WakeReach, two.y, two.Z})
 	s.Tick(0.05)
 	if one.awake || !two.awake {
 		t.Fatal("only the western site should be awake")

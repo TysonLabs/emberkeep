@@ -194,6 +194,16 @@ to 30 XP; a dungeon run is about 350. By that count a keeper who beats a pocket 
 gets about 700 XP an hour, less than half of what dungeons give. Blobs drop nothing. No robot has fought there, so
 all of this is counted, not measured.
 
+## The meadow's pockets (#570)
+
+Not in the game yet, and every number is a proposal for Design. The zone is for levels 1 to 3, so each creature gives
+as little as the bog's: a Sproutling 2 XP, an Acorn Slinger 4, a Meadow Snake 3, a Glasswing Moth or a Vine Lash 4, the
+Brambleback 8 and the Mossy Ruin Golem 20. A pocket is 14 to 24 XP. Level 2 takes 250, so about 13 pockets, or one
+dungeon run of about 350. The two pockets nearest the ways in are gentler: 5 or 6 Sproutlings and 1 Acorn Slinger, all of
+level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's creatures do 0.8 of theirs. Sproutlings,
+snakes and vines drop nothing. No kind comes only by night, and there are no more of any by night. All of it is counted,
+not measured.
+
 ## Not measured
 
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.
