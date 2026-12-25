@@ -516,6 +516,8 @@ type scene struct {
 	loaded bool
 	// wild is the land's animals (wildlife.go, #387).
 	wild *wild
+	// ducks are the Duck Families of the meadow's streams (ducks.go, #570).
+	ducks ducks
 	// cast is those who talk (cast.go, #463).
 	cast  *castView
 	giant giantLook // the light round the Old Keeper (giantdraw.go, #485)

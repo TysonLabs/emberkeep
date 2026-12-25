@@ -90,6 +90,15 @@ var foes = map[int]struct {
 	proto.Sproutling:  {20, 0.5},
 	proto.Cinderhound: {30, 0.7},
 	proto.Brambleback: {40, 0.8},
+	// The Mossy Meadowlands' (#570), for levels 1 to 3: first values for
+	// Design and the playtest.
+	proto.MeadowSproutling:  {14, 0.5},
+	proto.AcornSlinger:      {18, 0.5},
+	proto.MeadowBrambleback: {60, 0.8},
+	proto.MossyRuinGolem:    {220, 1.3},
+	proto.MeadowSnake:       {12, 0.5},
+	proto.GlasswingMoth:     {20, 0.5},
+	proto.VineLash:          {26, 0.6},
 	// The Spring dungeons' (#325): their health is the dungeon file's.
 	proto.MireNewt:        {18, 0.5},
 	proto.BloomSpitter:    {22, 0.6},

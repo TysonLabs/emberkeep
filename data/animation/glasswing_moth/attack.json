@@ -1,0 +1,249 @@
+{
+  "$schema_version": 1,
+  "action": "attack",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 600,
+    "strike_ms": 350,
+    "recover_ms": 650
+  },
+  "hit_ms": 720,
+  "hit": {
+    "shape": "strip",
+    "length": 5,
+    "width": 1.5
+  },
+  "events": [
+    {
+      "ms": 720,
+      "vfx": "prism_dart",
+      "bone": "head"
+    }
+  ],
+  "keys": [
+    {
+      "ms": 0,
+      "name": "upright hover, wings spread, gentle bob",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 0,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 0,
+        "wing_r.roll": 0
+      },
+      "ease": "out"
+    },
+    {
+      "ms": 150,
+      "name": "flutter: wings swing forward",
+      "joints": {
+        "root.up": 0.03,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 26,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 26,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 300,
+      "name": "tell: drifts back and up, wings sweep back, head tips up",
+      "joints": {
+        "root.up": 0.08,
+        "root.forward": -0.14,
+        "root.squash": 1,
+        "body.pitch": 6,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 6,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": -8,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -28,
+        "wing_l.roll": 6,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -28,
+        "wing_r.roll": -6
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 450,
+      "name": "flutter: wings swing forward again",
+      "joints": {
+        "root.up": 0.11,
+        "root.forward": -0.26,
+        "root.squash": 1,
+        "body.pitch": 8,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 6,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": -10,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 30,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 30,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 600,
+      "name": "peak windup: upright, reared back, wings swept back and raised, poised",
+      "joints": {
+        "root.up": 0.13,
+        "root.forward": -0.35,
+        "root.squash": 1,
+        "body.pitch": 12,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 8,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": -14,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -36,
+        "wing_l.roll": 10,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -36,
+        "wing_r.roll": -10
+      },
+      "ease": "in"
+    },
+    {
+      "ms": 720,
+      "name": "swoop: leans forward and darts ahead, wings swept back, prism dart fired from the head",
+      "joints": {
+        "root.up": -0.02,
+        "root.forward": 0.75,
+        "root.squash": 1,
+        "body.pitch": -22,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": -8,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 16,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 6,
+        "wing_l.yaw": -30,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 6,
+        "wing_r.yaw": -30,
+        "wing_r.roll": 0
+      },
+      "ease": "out"
+    },
+    {
+      "ms": 900,
+      "name": "follow through: glides to the end of the swoop, wings swing forward",
+      "joints": {
+        "root.up": 0.0,
+        "root.forward": 0.85,
+        "root.squash": 1,
+        "body.pitch": -12,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": -4,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 8,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 24,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 24,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 1250,
+      "name": "recover: slows, straightens upright, wings sweep back",
+      "joints": {
+        "root.up": 0.03,
+        "root.forward": 0.85,
+        "root.squash": 1,
+        "body.pitch": -3,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 2,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": -14,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": -14,
+        "wing_r.roll": 0
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 1600,
+      "name": "upright hover at the end of the strip",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0.85,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0,
+        "wing_l.pitch": 0,
+        "wing_l.yaw": 0,
+        "wing_l.roll": 0,
+        "wing_r.pitch": 0,
+        "wing_r.yaw": 0,
+        "wing_r.roll": 0
+      }
+    }
+  ]
+}

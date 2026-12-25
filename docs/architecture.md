@@ -1366,6 +1366,19 @@ butterflies and fireflies in the air, and fish in the ponds.
   `-wildlife gallery` with `-screenshot` draws one of each in a row in
   front of the camera, and `-wildlife gallery:fox` (or `gallery:hedgehog`)
   that one in each of its poses.
+- **Duck Families** (#570) are not of this file: they are the creature model
+  `duck_family` on the Mossy Meadowlands' streams, drawn only by the game
+  (`cmd/emberkeep/ducks.go`). The server knows nothing of them, so nothing
+  can aim at one, hit one or be hit by one, and nothing collides with them.
+  `wildlife.NewDucks` makes a round from a stream's points and width: up one
+  side and back down the other, swimming, with a waddle and a rest on the
+  bank. `On` gives the place from the land's time of day, so every player
+  sees them in the same place. The ducklings are part of the one model and
+  follow in a line. Where the bank is built on they keep to the water, and they
+  swim under a bridge. A stream under 8 blocks long has none. `duckStreams` in `ducks.go` gives the
+  streams: none yet, until the meadow's plan does. `-wildlife ducks` with
+  `-screenshot` puts one family on the water in front of the camera, and `-life-at`
+  picks the seconds of its round.
 
 `data/wildlife/wildlife.json` (version 1) holds every number and figure.
 Top level: `visible_cap`, `reach_blocks`, `draw_blocks`, `cell_blocks`,
@@ -2033,8 +2046,16 @@ and the game cannot disagree:
 | Staff Bolt | Bog Goblin Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 4.5 × 2.5 | 0.68–0.75 s to 0.45 blocks, to 0.6 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.7 s to 2.6 blocks, to 3 by 0.9 s | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
+| Headbutt Hop-Lunge | Sproutling (meadow) | circle, radius 1.5 | 0.66–0.88 s, a leap onto the middle of the circle | 0.8 s | to 1.9 s | 2.3 s | 2.5 s |
+| Acorn Lob | Acorn Slinger | strip 6 × 1.5 | to 0.18 blocks by 0.7 s | 0.7 s | to 1.05 s | 1.6 s | 2.8 s |
+| Horn Charge | Brambleback (meadow) | strip 7 × 2 | 0.9–1.56 s to 6.8 blocks | 1.2 s | to 2.1 s | 2.6 s | 3.0 s |
+| Heavy Stone-Fist Sweep | Mossy Ruin Golem | strip 4 × 2.5 | 0.77–1.05 s to 0.48 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.8 s |
+| Coil Strike | Meadow Snake | strip 3 × 1.2 | draws back, darts 1.25 blocks, and back to its place by 1.8 s | 0.7 s | to 1.15 s | 1.8 s | 3.0 s |
+| Prism Swoop | Glasswing Moth | strip 5 × 1.5 | 0.15–0.9 s to 0.85 blocks | 0.72 s | to 0.95 s | 1.6 s | 2.8 s |
+| Vine Whip | Vine Lash | strip 4.5 × 1.5 | sways 0.08 blocks, and back | 0.76 s | to 1.0 s | 1.6 s | 2.5 s |
 
-The last four are the Bubbling Bog's (#567). Their health and girth are in
+The four from the Barf Blob on are the Bubbling Bog's (#567), and the last
+seven the Mossy Meadowlands' (#570, below). The bog's creatures' health and girth are in
 `foes` (`internal/server/spar.go`), and their speed and how near they come
 in `manners` (`internal/server/brain.go`):
 
@@ -2062,8 +2083,43 @@ creature starts one yet:
 | Bog Slam | Mossback Swamp Bear | circle, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
 | Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.0 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
 
-Hits on the Brambleback do no harm from the start of its wind-up to its
-hit: it is in its shell (`Attack.Shell`).
+**The Mossy Meadowlands' seven** (#570) are for levels 1 to 3. Every number
+is a proposal for tuning, and nothing brings them out yet:
+
+| Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
+|---|---|---|---|---|---|---|
+| Sproutling (meadow) | swarm | 14 | 0.5 | 3.5 | as others do | 4, 5 |
+| Acorn Slinger | ranged | 18 | 0.5 | 2.5 | 4.5 | 5.5, 6 |
+| Brambleback (meadow) | bruiser | 60 | 0.8 | 3 | as others do | 6.5, 12 |
+| Mossy Ruin Golem | elite, `big` | 220 | 1.3 | 2 | 3 | 3.5, 16 |
+| Meadow Snake | hit and run | 12 | 0.5 | 5 | as others do | 2.8, 5 |
+| Glasswing Moth | flyer | 20 | 0.5 | 3 | 3.5 | 4.5, 6 |
+| Vine Lash | rooted | 26 | 0.6 | 0 | does not walk | 4.5, 8 |
+
+| Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
+|---|---|---|---|---|---|---|---|
+| Pollen Pop | Sproutling (meadow) | circle round it, radius 2 | 1.0 s | to 1.8 s | 2.3 s | 8 s | 2.2, 6 |
+| Triple-Acorn Scatter | Acorn Slinger | circle at the target, radius 2.5 | 1.0 s | to 1.4 s | 2.05 s | 8 s | 5.5, 8 |
+| Thorn-Shake | Brambleback (meadow) | circle round it, radius 2.5 | 1.1 s | to 1.9 s | 2.4 s | 8 s | 2.7, 14 |
+| Ruin Ground-Stomp | Mossy Ruin Golem | circle round it, radius 3.5 | 1.3 s | to 1.95 s | 2.8 s | 9 s | 3.7, 18 |
+| Dazzling Dust | Glasswing Moth | circle round it, radius 2.5 | 1.0 s | to 1.3 s | 2.0 s | 8 s | 2.7, 8 |
+| Blossom Spin-Lash | Vine Lash | circle round it, radius 2.5 | 1.22 s | to 1.5 s | 2.15 s | 8 s | 2.7, 10 |
+
+- The Sproutling and the Brambleback of the meadow are kinds of their own.
+  Those of sparring, the dungeons, the wards and the quests keep the
+  Seedling Hop, the Bramble Roll and all their numbers, with the new models
+  (`TestTheOldSproutlingAndBramblebackAreAsTheyWere`).
+- The Meadow Snake hits and runs (`flee` in `manners`): it comes near,
+  coils and strikes, then slithers off to 6 blocks from its target until it
+  may strike again. `slither` picks the way: straight off, or else the
+  nearest turn to it that is free. It goes round corners and along walls,
+  and never leaves its ground.
+- The Vine Lash is rooted (`rooted` in `manners`): it turns to its target,
+  and neither walks nor is pushed.
+
+Hits on the Brambleback of the older places do no harm from the start of its
+wind-up to its hit: it is in its shell (`Attack.Shell`). The meadow's has no
+shell.
 
 **Request** (tag 8):
 
@@ -2075,11 +2131,11 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #570 adds `MeadowSproutling` 16, `AcornSlinger` 17, `MeadowBrambleback` 18, `MossyRuinGolem` 19, `MeadowSnake` 20, `GlasswingMoth` 21, `VineLash` 22 |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`) |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash` |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |

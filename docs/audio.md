@@ -90,6 +90,8 @@ file needs no code: the readers read every file there.
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`. The two that lob a seed also have `splat`, for when it lands.
   The Bubbling Bog's four (#567) have no sounds of their own yet and borrow another's: the Barf Blob the Mire Newt's, the Bog Goblin
   Mage the Bloom Spitter's, the Swamp Bear the Brambleback's, the Barf Hound the Cinderhound's (`borrowedVoices` in `audio_fight.go`).
+  So do five of the Mossy Meadowlands' (#570): the Acorn Slinger the Sproutling's, the Mossy Ruin Golem the Old Rootmother's, the
+  Meadow Snake the Mire Newt's, the Glasswing Moth the Bloomwarden's, the Vine Lash the Bloom Spitter's. The ducks make no sound yet.
 - A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
   `bosses.blossom_mending_<start, loop or end>`, `bosses.fight_start` and `bosses.fight_won`. A boss's attack plays these instead of its
   creature's own `windup` and `attack`.

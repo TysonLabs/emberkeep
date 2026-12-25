@@ -284,7 +284,7 @@ which sits and looks at you. They are harmless and never in the
 way. Start with `-wildlife off` to leave them out, `-wildlife night` to see
 the night's animals (fireflies, owls and hedgehogs), or `-screenshot out.png
 -wildlife gallery` for a picture of one of each (`gallery:fox` for a fox in
-each of its poses).
+each of its poses), or `-wildlife ducks` for a Duck Family.
 
 Press H to show the border of your own land as a low fence of light, and H
 again to hide it. While it shows, a label at the top of the screen says so

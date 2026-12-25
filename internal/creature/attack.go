@@ -160,7 +160,7 @@ func (a *Attack) Check() error {
 	case len(a.Path) == 0 && (a.Travel != 0 || a.Leap):
 		// A creature that stands where it is as it attacks has no path.
 		return fmt.Errorf("attack %q: an attack with no path does not travel or leap", a.Name)
-	case len(a.Path) > 0 && !(0 < a.Travel && a.Travel < a.WindUp):
+	case len(a.Path) > 0 && !(0 <= a.Travel && a.Travel < a.WindUp):
 		return fmt.Errorf("attack %q: its times are out of order", a.Name)
 	case len(a.Path) == 1 || len(a.Path) > 0 && (a.Path[0].At != a.Travel || a.Path[0].Forward != 0):
 		return fmt.Errorf("attack %q: its path must start at its travel, at 0 blocks", a.Name)
@@ -305,6 +305,43 @@ var (
 	}
 )
 
+// The Mossy Meadowlands' (#570), for levels 1 to 3. Harm is the harm at the
+// creature's own level: no level band is to be put on it. Ground, times and
+// travel are the clips'. Range, harm and cooldown are first values for Design
+// and the playtest. A burst starts with its target hardly out of its circle,
+// for a creature's burst is where the creature is.
+var (
+	// HopLunge is the meadow Sproutling's: SeedlingHop's body, a quicker
+	// leap (sproutling/attack.json).
+	HopLunge = &Attack{ID: 23, Name: "Headbutt Hop-Lunge", Range: 4, Harm: 5, Cooldown: 2.5}
+	// PollenPop is its special: a burst round it.
+	PollenPop = &Attack{ID: 24, Name: "Pollen Pop", Range: 2.2, Harm: 6, Cooldown: 8, Around: true}
+	// AcornLob is the Acorn Slinger's.
+	AcornLob = &Attack{ID: 25, Name: "Acorn Lob", Range: 5.5, Harm: 6, Cooldown: 2.8}
+	// AcornScatter is its special: three acorns where its target stood.
+	AcornScatter = &Attack{ID: 26, Name: "Triple-Acorn Scatter", Range: 5.5, Harm: 8, Cooldown: 8}
+	// HornCharge is the meadow Brambleback's. It has no shell up: it can be
+	// hit all the way.
+	HornCharge = &Attack{ID: 27, Name: "Horn Charge", Range: 6.5, Harm: 12, Cooldown: 3}
+	// ThornShake is its special: a burst round it.
+	ThornShake = &Attack{ID: 28, Name: "Thorn-Shake", Range: 2.7, Harm: 14, Cooldown: 8, Around: true}
+	// StoneSweep is the Mossy Ruin Golem's.
+	StoneSweep = &Attack{ID: 29, Name: "Heavy Stone-Fist Sweep", Range: 3.5, Harm: 16, Cooldown: 2.8}
+	// RuinStomp is its special: a burst round it.
+	RuinStomp = &Attack{ID: 30, Name: "Ruin Ground-Stomp", Range: 3.7, Harm: 18, Cooldown: 9, Around: true}
+	// CoilStrike is the Meadow Snake's, and all it has. In its Cooldown the
+	// snake slithers away (the server's manner.flee).
+	CoilStrike = &Attack{ID: 31, Name: "Coil Strike", Range: 2.8, Harm: 5, Cooldown: 3}
+	// PrismSwoop is the Glasswing Moth's.
+	PrismSwoop = &Attack{ID: 32, Name: "Prism Swoop", Range: 4.5, Harm: 6, Cooldown: 2.8}
+	// DazzlingDust is its special: a burst round it.
+	DazzlingDust = &Attack{ID: 33, Name: "Dazzling Dust", Range: 2.7, Harm: 8, Cooldown: 8, Around: true}
+	// VineWhip is the Vine Lash's. It is rooted, so its reach is its strip's.
+	VineWhip = &Attack{ID: 34, Name: "Vine Whip", Range: 4.5, Harm: 8, Cooldown: 2.5}
+	// SpinLash is its special: a burst round it.
+	SpinLash = &Attack{ID: 35, Name: "Blossom Spin-Lash", Range: 2.7, Harm: 10, Cooldown: 8, Around: true}
+)
+
 // attackClip is one attack and the clip it is played from.
 type attackClip struct {
 	attack       *Attack
@@ -317,6 +354,11 @@ var attackClips = []attackClip{
 	{SeedlingHop, "sproutling", "hop"},
 	{EmberLunge, "cinderhound", "lunge"},
 	{BrambleRoll, "brambleback", "roll"},
+	{AcornLob, "acorn_slinger", "attack"},
+	{StoneSweep, "mossy_ruin_golem", "attack"},
+	{CoilStrike, "meadow_snake", "attack"},
+	{PrismSwoop, "glasswing_moth", "attack"},
+	{VineWhip, "vine_lash", "attack"},
 	{MudLob, "mire_newt", "lob"},
 	{ThornLob, "bloom_spitter", "spit"},
 	{Splash, "drowned_gardener", "splash"},
@@ -333,10 +375,23 @@ var attackClips = []attackClip{
 // does for each attack: the second attack of a creature that has a
 // special.json (#567).
 var specialClips = []attackClip{
+	{PollenPop, "sproutling", "special"},
+	{AcornScatter, "acorn_slinger", "special"},
+	{ThornShake, "brambleback", "special"},
+	{RuinStomp, "mossy_ruin_golem", "special"},
+	{DazzlingDust, "glasswing_moth", "special"},
+	{SpinLash, "vine_lash", "special"},
 	{BlobSpit, "barf_blob", "special"},
 	{BogHex, "bog_goblin_mage", "special"},
 	{BogSlam, "swamp_bear", "special"},
 	{SlimeLob, "barf_hound", "special"},
+}
+
+// wildClips names the clip of an attack that a creature makes on the open
+// land in place of its Attack (#570): Kind.Wild.
+var wildClips = []attackClip{
+	{HopLunge, "sproutling", "attack"},
+	{HornCharge, "brambleback", "attack"},
 }
 
 // fromClip gives an attack its ground, its times and its travel from a
@@ -359,7 +414,7 @@ func (a *Attack) fromClip(k *Kind, c *Clip) error {
 		next.Travel = next.Path[0].At
 	}
 	if err := next.Check(); err != nil {
-		return fmt.Errorf("%s: %w (its travel is its root.forward keys: at 0, then moving, after 0 ms and before the hit)", c.Name, err)
+		return fmt.Errorf("%s: %w (its travel is its root.forward keys: at 0, then moving before the hit)", c.Name, err)
 	}
 	*a = next
 	return nil
@@ -372,6 +427,8 @@ var Attacks = []*Attack{
 	ElementalSlam, ElementalSweep, ThornWalls, BloomBlast, FallingPetals,
 	BounceSplat, StaffBolt, ClawSwipe, TripleBite,
 	BlobSpit, BogHex, BogSlam, SlimeLob,
+	HopLunge, PollenPop, AcornLob, AcornScatter, HornCharge, ThornShake, StoneSweep, RuinStomp,
+	CoilStrike, PrismSwoop, DazzlingDust, VineWhip, SpinLash,
 }
 
 // AttackNumbered gives the attack with a protocol number, or nil.

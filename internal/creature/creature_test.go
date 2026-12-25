@@ -53,9 +53,9 @@ func TestEveryKindIsWellMade(t *testing.T) {
 		if k.Name == "" || k.Note == "" {
 			t.Errorf("%q has no name or no note", k.Name)
 		}
-		if k.Folder == "seedling" {
-			if k.Attack != nil {
-				t.Error("a seedling attacks")
+		if k.Folder == "seedling" || k.Folder == "duck_family" {
+			if k.Attack != nil || k.Special != nil || k.Wild != nil {
+				t.Errorf("%s attacks", k.Name)
 			}
 		} else if k.Attack == nil || k.Act.HitTime() != k.Attack.WindUp || k.Act.Length() != k.Attack.RecoverEnd {
 			t.Errorf("%s: it has no attack, or its timeline is not the attack's", k.Name)
@@ -64,7 +64,7 @@ func TestEveryKindIsWellMade(t *testing.T) {
 			t.Errorf("%s: its stars are not over it", k.Name)
 		}
 	}
-	if len(Sproutling.Rig.Bones) != 5 {
+	if len(Sproutling.Rig.Bones) != 7 {
 		t.Errorf("the sproutling has %d bones", len(Sproutling.Rig.Bones))
 	}
 	if len(Cinderhound.Rig.Bones) != 14 || len(Cinderhound.Legs) != 4 || len(Cinderhound.Tail) != 2 || Cinderhound.Head < 0 || Cinderhound.Jaw < 0 {
@@ -188,7 +188,7 @@ func TestARunIsAGallop(t *testing.T) {
 func TestAnAttack(t *testing.T) {
 	for _, k := range Kinds {
 		if k.Attack == nil {
-			continue // the seedling
+			continue // the seedling and the ducks
 		}
 		a := Animator{Kind: k}
 		if !a.StartAttack() || a.StartAttack() {
@@ -215,9 +215,12 @@ func TestAnAttack(t *testing.T) {
 		}
 		last := 0.0
 		if p := k.Attack.Path; len(p) > 0 {
-			last = p[len(p)-1].Forward
+			for _, s := range p { // the snake and the vine draw back again
+				last = math.Max(last, s.Forward)
+			}
 		}
-		if math.Abs(forward-last) > 1e-9 {
+		// A path that goes back may be at its farthest between two frames.
+		if forward > last+1e-9 || forward < last-0.02 {
 			t.Errorf("%s: it went %.2f blocks forwards, and its path goes %.2f", k.Name, forward, last)
 		}
 		if act, _, _ := a.Attacking(); act != nil || a.Shift() != 0 || a.Squash() != 1 {
