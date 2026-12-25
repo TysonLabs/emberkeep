@@ -5,7 +5,7 @@
 # third of the "game (Mac)" jobs waited 15 minutes for a Mac and were
 # cancelled without running. So GitHub runs its Mac job only on main (see
 # .github/workflows/build.yml), and this check runs there before a release.
-# A pull request does not need it: it merges on Windows and Linux.
+# A pull request does not need it: `make gate` runs before it is opened.
 #
 # Usage: make ci-mac, or bash scripts/ci-mac.sh [REF]
 #        REF defaults to HEAD; it must be pushed.
