@@ -252,7 +252,7 @@ func (l Land) caverns() *caves {
 	// A waterfall stands only where the cavern is whole round it, not
 	// where it narrows before the Heart or the land's edge: its source
 	// and pool are worked out for the whole cavern.
-	full, kinds := Land{Seed: l.Seed, Players: MaxPlayers}, map[hexgrid.Hex]Kind{}
+	full, kinds := l.full(), map[hexgrid.Hex]Kind{}
 	for _, ch := range c.chambers {
 		falls := ch.falls[:0]
 		for _, f := range ch.falls {
@@ -285,7 +285,7 @@ func (l Land) greatCavern(g hexgrid.Grid, h hexgrid.Hex) *chamber {
 	// next to it, in towards it in the ring after, where the land ends.
 	hx, hz := g.Centre(hexgrid.Hex{})
 	turn := math.Atan2(cz-hz, cx-hx) + (r(1)-0.5)*math.Pi/3
-	if h.Ring() > hexgrid.HeartRings+1 {
+	if h.Ring() > l.Layout.HeartRings()+1 {
 		turn += math.Pi
 	}
 	off := greatOff * g.Side
@@ -388,7 +388,7 @@ func (l Land) waysIn(g hexgrid.Grid, h hexgrid.Hex) []way {
 	if l.Kind(h) == Heart {
 		return nil
 	}
-	full := Land{Seed: l.Seed, Players: MaxPlayers}
+	full := l.full()
 	gc := full.greatCavern(g, h)
 	cx, cz := g.Centre(h)
 	hx, hz := g.Centre(hexgrid.Hex{})
@@ -423,13 +423,17 @@ func (l Land) waysIn(g hexgrid.Grid, h hexgrid.Hex) []way {
 		}
 		end := wayEnd(w, h)
 		bends := descentBends(end, gc, math.Atan2(w.bz-w.az, w.bx-w.ax))
-		if !descentFits(g, end, gc, bends) {
+		if !l.descentFits(g, end, gc, bends) {
 			continue
 		}
 		out = append(out, w)
 	}
 	return out
 }
+
+// full is the land with every plot placed and no zone: what the ways in go
+// by, so that they do not turn on who has joined.
+func (l Land) full() Land { return Land{Seed: l.Seed, Players: MaxPlayers, Layout: l.Layout} }
 
 // wayEnd is the chamber at the foot of a way in. The way ends just
 // inside its wall, late enough that the chamber cannot open a two-block
@@ -572,14 +576,14 @@ func descentBends(end, gc *chamber, ahead float64) []*chamber {
 // descentFits reports whether every step of a planned descent lies where
 // caverns are whole. The boundary is structural, so the answer depends on
 // the ring and seed geometry, not on which plots have been placed.
-func descentFits(g hexgrid.Grid, end, gc *chamber, bends []*chamber) bool {
+func (l Land) descentFits(g hexgrid.Grid, end, gc *chamber, bends []*chamber) bool {
 	from := end
 	for _, to := range append(bends, gc) {
 		dx, dz := to.x-from.x, to.z-from.z
 		length := math.Hypot(dx, dz)
 		for s := 0.0; s <= length; s++ {
 			x, z := from.x+dx*s/length, from.z+dz*s/length
-			if caveRoom(g, g.At(x, z), x, z) < 1 {
+			if l.caveRoom(g, g.At(x, z), x, z) < 1 {
 				return false
 			}
 		}
@@ -931,19 +935,19 @@ func (l Land) room(g hexgrid.Grid, h hexgrid.Hex, kinds map[hexgrid.Hex]Kind, fx
 	if k := kind(h); k != Plot && k != Fog && k != Bog && k != Meadow && k != Crags && k != Amberwood && k != Mountain {
 		return 0
 	}
-	return caveRoom(g, h, fx, fz)
+	return l.caveRoom(g, h, fx, fz)
 }
 
 // caveRoom is the structural room for a cavern, independent of which
 // plots are placed: rings 4 and 5 hold caverns, narrowed against the
 // Heart and ring 6. Land.room separately checks that land exists there.
-func caveRoom(g hexgrid.Grid, h hexgrid.Hex, fx, fz float64) float64 {
-	if h.InHeart() || h.Ring() > plotRings+1 {
+func (l Land) caveRoom(g hexgrid.Grid, h hexgrid.Hex, fx, fz float64) float64 {
+	if l.Layout.InHeart(h) || h.Ring() > plotRings+1 {
 		return 0
 	}
 	edge := math.Inf(1)
 	for _, n := range h.Neighbours() {
-		if n.InHeart() || n.Ring() > plotRings+1 {
+		if l.Layout.InHeart(n) || n.Ring() > plotRings+1 {
 			edge = math.Min(edge, g.Outside(n, fx, fz))
 		}
 	}

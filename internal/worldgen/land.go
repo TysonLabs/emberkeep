@@ -19,10 +19,10 @@ const MaxPlayers = 18
 
 // MaxPlaced is the most hexagons that are placed: the Heart's, every
 // player's, the bog's, the meadow's, the crags', the Amberwood's and the mountain's.
-const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes + meadow.MaxHexes + crags.MaxHexes + amberwood.MaxHexes + mountain.MaxHexes
+const MaxPlaced = hexgrid.MostHeart + MaxPlayers + bog.MaxHexes + meadow.MaxHexes + crags.MaxHexes + amberwood.MaxHexes + mountain.MaxHexes
 
 // plotRings is the farthest ring that holds players' hexagons.
-var plotRings = hexgrid.Place(MaxPlayers).Ring()
+var plotRings = hexgrid.Old.Place(MaxPlayers).Ring()
 
 // RimRoad is the radius of the Rim Road, in blocks from the middle of the
 // Heart: a paved ring road inside the Heart that every road from a plot
@@ -113,7 +113,9 @@ type Land struct {
 	crags    cragsHexes
 	amber    amberHexes
 	mountain mountainHexes
-	homes    bool // the players' hexagons are dressed, for a picture (homes.go)
+	// Layout says which hexagons are the Heart's and the players'.
+	Layout hexgrid.Layout
+	homes  bool // the players' hexagons are dressed, for a picture (homes.go)
 }
 
 // New returns the land for a seed and a number of players. The number is
@@ -142,22 +144,22 @@ func (l Land) Grid() hexgrid.Grid {
 
 // placed reports whether a hexagon is the Heart's or a player's.
 func (l Land) placed(h hexgrid.Hex) bool {
-	return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= l.Players
+	return l.Layout.InHeart(h) || h.Ring() <= plotRings && l.Layout.Index(h) <= l.Players
 }
 
 // hearth reports whether a hearth stands at the middle of a hexagon: the
 // heart's, in the middle of the Heart, and each player's.
 func (l Land) hearth(h hexgrid.Hex) bool {
-	return h == hexgrid.Hex{} || !h.InHeart() && l.placed(h)
+	return h == hexgrid.Hex{} || !l.Layout.InHeart(h) && l.placed(h)
 }
 
 // placedHexes lists the placed hexagons: the Heart's, the middle first,
 // then each player's in order.
 func (l Land) placedHexes() []hexgrid.Hex {
-	out := make([]hexgrid.Hex, 0, hexgrid.HeartHexes+l.Players)
-	out = append(out, hexgrid.Heart()...)
+	out := make([]hexgrid.Hex, 0, l.Layout.HeartHexes()+l.Players)
+	out = append(out, l.Layout.Heart()...)
 	for n := 1; n <= l.Players; n++ {
-		out = append(out, hexgrid.Place(n))
+		out = append(out, l.Layout.Place(n))
 	}
 	return out
 }
@@ -165,7 +167,7 @@ func (l Land) placedHexes() []hexgrid.Hex {
 // Kind returns what a hexagon is.
 func (l Land) Kind(h hexgrid.Hex) Kind {
 	switch {
-	case h.InHeart():
+	case l.Layout.InHeart(h):
 		return Heart
 	case l.placed(h):
 		return Plot
@@ -191,8 +193,8 @@ func (l Land) Kind(h hexgrid.Hex) Kind {
 // Owner returns the number of the player who owns a hexagon, from 1. It
 // returns 0 for a hexagon that is no player's.
 func (l Land) Owner(h hexgrid.Hex) int {
-	if !h.InHeart() && l.placed(h) {
-		return hexgrid.Index(h)
+	if !l.Layout.InHeart(h) && l.placed(h) {
+		return l.Layout.Index(h)
 	}
 	return 0
 }
@@ -218,8 +220,8 @@ type column struct {
 func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 	h := natural(l.Seed, fx, fz)
 	hex := g.At(fx, fz)
-	if hex.InHeart() {
-		h += rise(g, fx, fz)
+	if l.Layout.InHeart(hex) {
+		h += l.rise(g, fx, fz)
 	}
 	if !l.hearth(hex) {
 		return h
@@ -230,7 +232,7 @@ func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 }
 
 // rise is how high the Rise lifts the land of the Heart at a point.
-func rise(g hexgrid.Grid, fx, fz float64) float64 {
+func (l Land) rise(g hexgrid.Grid, fx, fz float64) float64 {
 	hx, hz := g.Centre(hexgrid.Hex{})
 	d := math.Hypot(fx-hx, fz-hz)
 	if d <= riseFoot || d >= riseEnd {
@@ -244,7 +246,7 @@ func rise(g hexgrid.Grid, fx, fz float64) float64 {
 	// hexagon round the Heart.
 	edge := math.Inf(1)
 	for _, n := range g.At(fx, fz).Neighbours() {
-		if !n.InHeart() {
+		if !l.Layout.InHeart(n) {
 			edge = math.Min(edge, g.Outside(n, fx, fz))
 		}
 	}
@@ -257,7 +259,7 @@ func rise(g hexgrid.Grid, fx, fz float64) float64 {
 // woods past it, and treeChance elsewhere.
 func (l Land) treeChanceAt(g hexgrid.Grid, x, z int) float64 {
 	fx, fz := float64(x)+0.5, float64(z)+0.5
-	if !g.At(fx, fz).InHeart() {
+	if !l.Layout.InHeart(g.At(fx, fz)) {
 		return treeChance
 	}
 	hx, hz := g.Centre(hexgrid.Hex{})
@@ -293,21 +295,21 @@ func (l Land) stretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
 		d := math.Hypot(x-hx, z-hz)
 		return stretch{ax: x, az: z, bx: hx + (x-hx)/d*RimRoad, bz: hz + (z-hz)/d*RimRoad, rimB: true}
 	}
-	if !hex.InHeart() {
+	if !l.Layout.InHeart(hex) {
 		ax, az := g.Centre(hex)
 		for _, n := range hex.Neighbours() {
-			if !n.InHeart() && l.placed(n) {
+			if !l.Layout.InHeart(n) && l.placed(n) {
 				bx, bz := g.Centre(n)
 				out = append(out, stretch{ax: ax, az: az, bx: bx, bz: bz, sways: true})
 			}
 		}
-		if hex.Ring() == hexgrid.HeartRings+1 {
+		if hex.Ring() == l.Layout.HeartRings()+1 {
 			out = append(out, in(hex))
 		}
 		return out
 	}
 	for n := 1; n <= l.Players; n++ {
-		if h := hexgrid.Place(n); h.Ring() == hexgrid.HeartRings+1 {
+		if h := l.Layout.Place(n); h.Ring() == l.Layout.HeartRings()+1 {
 			out = append(out, in(h))
 		}
 	}
@@ -340,7 +342,7 @@ func (l Land) road(g hexgrid.Grid, hex hexgrid.Hex, fx, fz float64) (dist, heigh
 		}
 	}
 	rim := false
-	if hex.InHeart() {
+	if l.Layout.InHeart(hex) {
 		hx, hz := g.Centre(hexgrid.Hex{})
 		if d := math.Abs(math.Hypot(fx-hx, fz-hz) - RimRoad); d < dist {
 			dist, rim = d, true
@@ -397,7 +399,7 @@ func (l Land) rimHeight(g hexgrid.Grid, a float64) float64 {
 
 // onRim reports whether a point of the Heart is on the Rim Road.
 func (l Land) onRim(g hexgrid.Grid, hex hexgrid.Hex, fx, fz float64) bool {
-	if !hex.InHeart() {
+	if !l.Layout.InHeart(hex) {
 		return false
 	}
 	hx, hz := g.Centre(hexgrid.Hex{})
@@ -617,7 +619,7 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 			cx, cz := g.Centre(h)
 			x, z := int(cx), int(cz)
 			buildHearth(w, x, l.Ground(x, z), z)
-			if l.homes && !h.InHeart() {
+			if l.homes && !l.Layout.InHeart(h) {
 				l.dressHome(w, g, h)
 			}
 		}

@@ -35,7 +35,7 @@ func TestMountainPreviewIsForPictures(t *testing.T) {
 		}
 	}
 	h := worldgen.Fresh(1, 1).Mountain().Hexes[0]
-	if hexgrid.Index(h) <= worldgen.MaxPlayers || h.InHeart() {
+	if hexgrid.Old.Index(h) <= worldgen.MaxPlayers || hexgrid.Old.InHeart(h) {
 		t.Errorf("%v is a plot or the Heart's", h)
 	}
 }

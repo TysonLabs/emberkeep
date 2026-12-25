@@ -569,7 +569,7 @@ func TestTheWayUpToTheGreatHall(t *testing.T) {
 	if !q.whole {
 		t.Error("from the Hearthyard there is no way to the fire")
 	}
-	hx, hz := l.Grid().Centre(hexgrid.Place(me))
+	hx, hz := l.Grid().Centre(hexgrid.Old.Place(me))
 	began := time.Now()
 	q = walkLand(w, l, [3]float64{hx + 4, floorUnder(w, hx+4, 300, hz), hz}, at)
 	t.Logf("from the keeper's hearth: whole %v, %d places long, %d looked at in %v, ends at %v", q.whole, len(q.way), q.looked, time.Since(began), q.way[len(q.way)-1])

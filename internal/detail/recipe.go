@@ -1,6 +1,7 @@
 package detail
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -180,6 +181,7 @@ func plainWhenCoarse(r Recipe) bool {
 type Site struct {
 	Plan    *keep.Plan
 	X, Y, Z int
+	Layout  hexgrid.Layout // where the plots are
 }
 
 // Place is the recipe of one place of the world: a house, a road, a tree.

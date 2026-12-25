@@ -104,7 +104,7 @@ func (l Land) Meadow() *meadow.Plan {
 	hexes := slices.Clone(l.meadow.at[:l.meadow.n])
 	// No trail leads to the bog beside it, which is for higher levels.
 	open := func(h hexgrid.Hex) bool {
-		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers && !slices.Contains(l.bog.at[:l.bog.n], h)
+		return l.Layout.InHeart(h) || h.Ring() <= plotRings && l.Layout.Index(h) <= MaxPlayers && !slices.Contains(l.bog.at[:l.bog.n], h)
 	}
 	p, _ := meadowPlans.LoadOrStore(k, meadow.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

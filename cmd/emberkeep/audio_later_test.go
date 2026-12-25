@@ -373,7 +373,7 @@ func TestAudioTravelDoesNotRingALastingBellOnArrival(t *testing.T) {
 	g := inWritten(quest.Entry{ID: "small_fire", Done: true})
 	g.quests.journal.Opens = []string{houseBell}
 	h, frame := listening(t, g)
-	hx, hz := g.land.Grid().Centre(hexgrid.Place(me))
+	hx, hz := g.land.Grid().Centre(hexgrid.Old.Place(me))
 	g.cam.X, g.cam.Z = float32(hx), float32(hz)
 	g.player.Pos = [3]float64{hx - 9, 11, hz + 6}
 	frame(1.0 / 60)

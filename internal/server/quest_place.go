@@ -3,7 +3,6 @@ package server
 import (
 	"math"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -37,7 +36,7 @@ func (s *Server) hearthOf(p *player) [3]float64 {
 	if at, ok := s.hearths[p.number]; ok {
 		return at // asked many times a tick, and the land is made once
 	}
-	x, z := s.land.Grid().Centre(hexgrid.Place(p.number))
+	x, z := s.land.Grid().Centre(s.land.Layout.Place(p.number))
 	at := [3]float64{math.Floor(x) + 0.5, 0, math.Floor(z) + 0.5}
 	at[1] = float64(s.land.Ground(int(math.Floor(at[0])), int(math.Floor(at[2]))) + 1)
 	if s.hearths == nil {

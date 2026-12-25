@@ -198,7 +198,7 @@ func (l Land) Bog() *bog.Plan {
 	}
 	hexes := slices.Clone(l.bog.at[:l.bog.n])
 	open := func(h hexgrid.Hex) bool {
-		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers
+		return l.Layout.InHeart(h) || h.Ring() <= plotRings && l.Layout.Index(h) <= MaxPlayers
 	}
 	g := l.Grid()
 	p, _ := bogPlans.LoadOrStore(k, bog.New(l.Seed, g, hexes, open, func(x, z float64) float64 {

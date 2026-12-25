@@ -28,7 +28,7 @@ func TestTheToolsAndTheServerAgreeOnFineDetail(t *testing.T) {
 	l := worldgen.New(5, 2)
 	g := newGame(l, valley, welcome.At[0], welcome.At[2])
 	g.link = link
-	x, z := l.Grid().Centre(hexgrid.Place(me))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(me))
 	floor := [3]int{int(x) + 41, 0, int(z) + 39}
 	floor[1] = l.Ground(floor[0], floor[2]) + 2
 	g.player.Pos = atf(floor, -4, 0, 0.5)

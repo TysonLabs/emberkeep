@@ -348,7 +348,7 @@ func (r *robot) build() {
 
 // hutPlace is well inside a keeper's land, over the grass and the trees.
 func hutPlace(s *Server, who int) [3]int {
-	x, z := s.land.Grid().Centre(hexgrid.Place(who))
+	x, z := s.land.Grid().Centre(hexgrid.Old.Place(who))
 	return [3]int{int(x) + 10, s.land.Ground(int(x), int(z)) + 20, int(z) + 10}
 }
 

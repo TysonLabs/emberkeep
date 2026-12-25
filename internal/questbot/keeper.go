@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -599,7 +598,7 @@ func (k *keeper) at(p quest.Place) ([3]float64, bool) {
 		x, y, z := k.land.KeepOrigin()
 		return [3]float64{float64(x) + at[0], float64(y) + at[1], float64(z) + at[2]}, true
 	case quest.InHearth, quest.InOwnLand:
-		x, z := k.land.Grid().Centre(hexgrid.Place(k.who))
+		x, z := k.land.Grid().Centre(k.land.Layout.Place(k.who))
 		return [3]float64{x + at[0], float64(k.land.Ground(int(x), int(z))) + at[1], z + at[2]}, true
 	}
 	return at, p.At != nil

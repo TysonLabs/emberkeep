@@ -10,7 +10,7 @@ import (
 
 // byHearth puts the player beside their hearth.
 func byHearth(g *game) {
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(hexgrid.Old.Place(me))
 	g.player.Pos[0], g.player.Pos[2] = x+1, z+1
 }
 

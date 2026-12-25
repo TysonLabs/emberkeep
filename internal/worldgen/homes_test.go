@@ -19,7 +19,7 @@ func TestHomesAreDressedForPicturesOnly(t *testing.T) {
 	dressed.homes = true
 	a, b := plain.Generate(), dressed.Generate()
 	g := plain.Grid()
-	home := hexgrid.Place(1)
+	home := hexgrid.Old.Place(1)
 	seen := map[world.BlockID]int{}
 	x0, z0, x1, z1 := bounds(g, plain.Hexes())
 	for x := x0; x < x1; x++ {

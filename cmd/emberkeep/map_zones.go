@@ -236,16 +236,16 @@ func (s *scene) drawMapLand(g *game, level mapLevel, at func(x, z float64) rl.Ve
 		own := g.land.Owner(h)
 		for _, n := range h.Neighbours() {
 			switch {
-			case h.InHeart() && !n.InHeart():
+			case g.land.Layout.InHeart(h) && !g.land.Layout.InHeart(n):
 				side(h, n, 2, fadedBy(ui.Gold, 0.8))
 			case own != 0 && own != me:
 				side(h, n, 1.5, fadedBy(ui.Cream, 0.6))
 			}
 		}
 	}
-	for _, n := range hexgrid.Place(me).Neighbours() {
-		if g.land.Owner(hexgrid.Place(me)) == me {
-			side(hexgrid.Place(me), n, 2.5, ui.Gold)
+	for _, n := range g.land.Layout.Place(me).Neighbours() {
+		if g.land.Owner(g.land.Layout.Place(me)) == me {
+			side(g.land.Layout.Place(me), n, 2.5, ui.Gold)
 		}
 	}
 	for _, z := range set.All() {

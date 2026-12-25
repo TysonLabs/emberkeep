@@ -24,7 +24,7 @@ var (
 var mountainLands = []Land{
 	New(testSeed, 1).WithMountain(mountainAt), // the plot is fogged land
 	New(1, MaxPlayers).WithMountain(mountainAt),
-	New(7, hexgrid.Index(mountainPlot)).WithMountain(mountainAt), // its player is the last to join
+	New(7, hexgrid.Old.Index(mountainPlot)).WithMountain(mountainAt), // its player is the last to join
 }
 
 var (
@@ -300,7 +300,7 @@ func TestMountainWaysAreClear(t *testing.T) {
 // the mountain as it was, block for block.
 func TestMountainStaysWhenAPlayerJoins(t *testing.T) {
 	t.Parallel()
-	l := New(3, hexgrid.Index(mountainPlot)-1).WithMountain(mountainAt)
+	l := New(3, hexgrid.Old.Index(mountainPlot)-1).WithMountain(mountainAt)
 	w := l.Generate()
 	next, ok := l.Join(w)
 	if !ok || next.Kind(mountainPlot) != Plot || next.Mountain() != l.Mountain() {
@@ -436,7 +436,7 @@ func TestMountainOnEveryMachine(t *testing.T) {
 func TestMountainWalkSteps(t *testing.T) {
 	t.Parallel()
 	for _, seed := range []uint32{1, 9, 11, 27271} {
-		for _, players := range []int{1, hexgrid.Index(mountainPlot)} {
+		for _, players := range []int{1, hexgrid.Old.Index(mountainPlot)} {
 			l := New(seed, players).WithMountain(mountainAt)
 			p := l.Mountain()
 			in := p.Walks[0]

@@ -102,7 +102,7 @@ func (c *client) hear() {
 // the air just above the ground.
 func own(s *Server, who int) [3]int {
 	l := s.Land()
-	x, z := l.Grid().Centre(hexgrid.Place(who))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(who))
 	return awayFromChunkBorders(l, int(x), int(z), func(c [3]int) bool {
 		// The tests build a size-2 group here and use the cell two blocks
 		// east too. Keep the whole area editable and clear of slopes and
@@ -249,7 +249,7 @@ func TestJoining(t *testing.T) {
 	}
 	// She stands on the ground of her own hexagon.
 	l := s.Land()
-	if at := ann.welcome.At; l.HexAt(int(at[0]), int(at[2])) != hexgrid.Place(1) {
+	if at := ann.welcome.At; l.HexAt(int(at[0]), int(at[2])) != hexgrid.Old.Place(1) {
 		t.Errorf("Ann starts at %v, which is not her own land", at)
 	}
 	// Joining makes no land: it was all there.

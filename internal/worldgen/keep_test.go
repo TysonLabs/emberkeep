@@ -134,7 +134,7 @@ func TestRestampMakesTheHeartAgain(t *testing.T) {
 		t.Fatal("the test could not chip the Crag")
 	}
 	// A player's tower on their own land.
-	px, pz := l.Grid().Centre(hexgrid.Place(1))
+	px, pz := l.Grid().Centre(hexgrid.Old.Place(1))
 	tx, tz := int(px)+20, int(pz)
 	ty := l.Ground(tx, tz)
 	for y := ty; y < ty+6; y++ {
@@ -169,7 +169,7 @@ func TestTheSpireIsSeenFromPlayerOnesStart(t *testing.T) {
 	}
 	g := l.Grid()
 	hx, hz := g.Centre(hexgrid.Hex{})
-	x, z := g.Centre(hexgrid.Place(1))
+	x, z := g.Centre(hexgrid.Old.Place(1))
 	d := math.Hypot(hx-x, hz-z)
 	x, z = x+(hx-x)/d*9, z+(hz-z)/d*9 // where the server starts player 1
 	eye := [3]float64{x, float64(l.Ground(int(x), int(z))) + physics.EyeHeight, z}
@@ -353,7 +353,7 @@ func TestTheKeepAppearsFromEveryRoadsCrest(t *testing.T) {
 	hx, hz := g.Centre(hexgrid.Hex{})
 	least := math.MaxInt
 	for n := 1; n <= MaxPlayers; n++ {
-		px, pz := g.Centre(hexgrid.Place(n))
+		px, pz := g.Centre(hexgrid.Old.Place(n))
 		d := math.Hypot(px-hx, pz-hz)
 		x, z := hx+(px-hx)/d*riseCrest, hz+(pz-hz)/d*riseCrest
 		eye := [3]float64{x, float64(l.Ground(int(x), int(z))) + physics.EyeHeight, z}
@@ -493,7 +493,7 @@ func TestTheHeartfireIsSeenFromEveryPlot(t *testing.T) {
 	hx, hz := g.Centre(hexgrid.Hex{})
 	flames := 0
 	for i := 1; i <= MaxPlayers; i++ {
-		x, z := g.Centre(hexgrid.Place(i))
+		x, z := g.Centre(hexgrid.Old.Place(i))
 		d := math.Hypot(hx-x, hz-z)
 		x, z = x+(hx-x)/d*9, z+(hz-z)/d*9 // where the server starts player i
 		seen := -1.0

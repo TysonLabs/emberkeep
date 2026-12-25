@@ -541,8 +541,8 @@ func TestNeverEntersABlockOnTheLand(t *testing.T) {
 	w := land.Generate()
 	g := land.Grid()
 	heartX, heartZ := g.Centre(hexgrid.Hex{})
-	homeX, homeZ := g.Centre(hexgrid.Place(1))
-	fogX, fogZ := g.Centre(hexgrid.Place(4))
+	homeX, homeZ := g.Centre(hexgrid.Old.Place(1))
+	fogX, fogZ := g.Centre(hexgrid.Old.Place(4))
 	starts := [][2]float64{
 		{heartX, heartZ},                             // on the heart's hearth
 		{homeX + 5, homeZ + 5},                       // beside a player's hearth

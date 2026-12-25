@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/fitting"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -201,7 +200,7 @@ func (k *keeper) chair() error {
 // plot finds a square of the keeper's own land that they may build on, and
 // the height a floor there goes at.
 func (k *keeper) plot(side int) (x, y, z int, ok bool) {
-	cx, cz := k.land.Grid().Centre(hexgrid.Place(k.who))
+	cx, cz := k.land.Grid().Centre(k.land.Layout.Place(k.who))
 	for far := 8; far < 70; far += 4 {
 		for turn := range 16 {
 			a := float64(turn) * math.Pi / 8

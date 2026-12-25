@@ -142,7 +142,7 @@ func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
 	// The heart and the hexagons round it are made again: trees on land
 	// next to the heart can reach over its edge.
 	near := map[hexgrid.Hex]bool{}
-	for _, h := range hexgrid.Heart() {
+	for _, h := range l.Layout.Heart() {
 		near[h] = true
 		for _, n := range h.Neighbours() {
 			near[n] = true
@@ -157,7 +157,7 @@ func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
 	fresh := new(world.World)
 	l.fill(fresh, hexes)
 	g := l.Grid()
-	x0, z0, x1, z1 = bounds(g, hexgrid.Heart())
+	x0, z0, x1, z1 = bounds(g, l.Layout.Heart())
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
 			if l.KindAt(x, z) != Heart {

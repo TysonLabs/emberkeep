@@ -98,7 +98,7 @@ func (l Land) Amberwood() *amberwood.Plan {
 	// A path comes in from the zones just before this one, the bog and the
 	// crags, and none from the meadow, which is for beginners.
 	open := func(h hexgrid.Hex) bool {
-		return !l.inMeadow(h) && (h.InHeart() || l.inBog(h) || l.inCrags(h) || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers)
+		return !l.inMeadow(h) && (l.Layout.InHeart(h) || l.inBog(h) || l.inCrags(h) || h.Ring() <= plotRings && l.Layout.Index(h) <= MaxPlayers)
 	}
 	p, _ := amberPlans.LoadOrStore(k, amberwood.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

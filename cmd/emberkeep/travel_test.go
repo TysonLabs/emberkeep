@@ -353,7 +353,7 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	}
 	// Aim at the ground of her own land, away from the hearth, and stand
 	// near it.
-	cx, cz := g.land.Grid().Centre(hexgrid.Place(me))
+	cx, cz := g.land.Grid().Centre(hexgrid.Old.Place(me))
 	at := [3]int{int(cx) + 40, int(welcome.At[1]) + 20, int(cz) + 40}
 	for g.valley.At(at[0], at[1]-1, at[2]) == world.Air {
 		at[1]--

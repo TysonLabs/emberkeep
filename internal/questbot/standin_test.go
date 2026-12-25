@@ -118,7 +118,7 @@ func (s *standIn) step(p *puppet) (*quest.Step, quest.Entry) {
 func (s *standIn) at(p *puppet, place quest.Place) [3]float64 {
 	place, _ = s.book.Cast.Settle(place)
 	if place.At == nil {
-		x, z := s.Land().Grid().Centre(hexgrid.Place(p.who))
+		x, z := s.Land().Grid().Centre(hexgrid.Old.Place(p.who))
 		return [3]float64{x, float64(s.Land().Ground(int(x), int(z))), z}
 	}
 	if place.In == quest.InGrounds {

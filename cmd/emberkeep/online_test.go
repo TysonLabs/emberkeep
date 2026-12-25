@@ -190,7 +190,7 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	}
 	g := newGame(l, valley, welcome.At[0], welcome.At[2])
 	g.link = link
-	x, z := l.Grid().Centre(hexgrid.Place(1))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(1))
 	// A cell on her own land whose block above is inside one chunk, not on
 	// a chunk's border, so that putting it right sends that chunk alone.
 	inside := func(v int) bool { return v%world.ChunkSize != 0 && v%world.ChunkSize != world.ChunkSize-1 }
@@ -249,7 +249,7 @@ func TestTheShowcaseSendsTheSizeOfItsPieces(t *testing.T) {
 func TestWhatTheServerSays(t *testing.T) {
 	l := worldgen.New(1, 2)
 	w := l.Generate()
-	x, z := l.Grid().Centre(hexgrid.Place(1))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(1))
 	g := newGame(l, w, x, z)
 	old := me
 	me = 1
@@ -313,7 +313,7 @@ func TestWhatTheServerSays(t *testing.T) {
 
 func TestTheServerIsToldWhereThePlayerIs(t *testing.T) {
 	l := worldgen.New(1, 1)
-	x, z := l.Grid().Centre(hexgrid.Place(1))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(1))
 	g := newGame(l, l.Generate(), x, z)
 	link := &said{}
 	g.link = link

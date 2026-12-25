@@ -141,6 +141,17 @@ func (l Land) Placed() [][2]float64 {
 	return out
 }
 
+// Homes lists the middle of each player's hexagon, in order.
+func (l Land) Homes() [][2]float64 {
+	g := l.Grid()
+	out := make([][2]float64, 0, l.Players)
+	for n := 1; n <= l.Players; n++ {
+		x, z := g.Centre(l.Layout.Place(n))
+		out = append(out, [2]float64{x, z})
+	}
+	return out
+}
+
 // Hearths lists the hearth in the Keep's Hearthyard, then the middle of
 // each player's hexagon, in order.
 func (l Land) Hearths() [][2]float64 {
@@ -150,7 +161,7 @@ func (l Land) Hearths() [][2]float64 {
 		out = append(out, [2]float64{float64(x) + 0.5, float64(z) + 0.5}) // the embers' middle
 	}
 	for _, h := range l.placedHexes() {
-		if !h.InHeart() && l.hearth(h) {
+		if !l.Layout.InHeart(h) && l.hearth(h) {
 			x, z := g.Centre(h)
 			out = append(out, [2]float64{x, z})
 		}

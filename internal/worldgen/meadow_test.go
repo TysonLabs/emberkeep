@@ -24,7 +24,7 @@ var (
 var meadowLands = []Land{
 	New(testSeed, 1).WithMeadow(previewMeadowAt...),
 	New(1, 2).WithBog(bogNextDoor...).WithMeadow(previewMeadowAt...),
-	New(7, 3).WithMeadow(hexgrid.Place(4), hexgrid.Place(5)), // beside a plot
+	New(7, 3).WithMeadow(hexgrid.Old.Place(4), hexgrid.Old.Place(5)), // beside a plot
 }
 
 var (
@@ -63,7 +63,7 @@ func TestNoMeadowYet(t *testing.T) {
 	if l := l.WithMeadow(final...); l.Meadow() != nil || !slices.Equal(l.Hexes(), New(1, 4).Hexes()) {
 		t.Error("a meadow lies over the Heart")
 	}
-	for _, h := range []hexgrid.Hex{hexgrid.Place(1), bogNextDoor[0]} {
+	for _, h := range []hexgrid.Hex{hexgrid.Old.Place(1), bogNextDoor[0]} {
 		if l := l.WithBog(bogNextDoor...).WithMeadow(h); l.Kind(h) == Meadow {
 			t.Errorf("a meadow lies on %v, a player's or the bog's", h)
 		}
@@ -328,8 +328,8 @@ func TestMeadowIsMade(t *testing.T) {
 // meadow, also where the bog lies on a hexagon a player could have.
 func TestMeadowNoTrailToBog(t *testing.T) {
 	t.Parallel()
-	h := hexgrid.Place(2)
-	l := New(1, 1).WithMeadow(hexgrid.Place(3))
+	h := hexgrid.Old.Place(2)
+	l := New(1, 1).WithMeadow(hexgrid.Old.Place(3))
 	for _, land := range []Land{l, l.WithBog(h)} {
 		found := slices.ContainsFunc(land.Meadow().Walks, func(w meadow.Walk) bool {
 			return land.Grid().At(w.AX, w.AZ) == h

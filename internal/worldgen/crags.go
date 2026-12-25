@@ -94,7 +94,7 @@ func (l Land) Crags() *crags.Plan {
 	// A path comes in from the meadow, the zone before this one, and none
 	// from the bog, which is for higher levels.
 	open := func(h hexgrid.Hex) bool {
-		return !slices.Contains(l.bog.at[:l.bog.n], h) && (h.InHeart() || slices.Contains(l.meadow.at[:l.meadow.n], h) || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers)
+		return !slices.Contains(l.bog.at[:l.bog.n], h) && (l.Layout.InHeart(h) || slices.Contains(l.meadow.at[:l.meadow.n], h) || h.Ring() <= plotRings && l.Layout.Index(h) <= MaxPlayers)
 	}
 	p, _ := cragsPlans.LoadOrStore(k, crags.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

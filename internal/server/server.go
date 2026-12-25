@@ -509,7 +509,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 // hearth, on the side towards the heart.
 func (s *Server) home(number int) (x, z float64) {
 	g := s.land.Grid()
-	x, z = g.Centre(hexgrid.Place(number))
+	x, z = g.Centre(s.land.Layout.Place(number))
 	hx, hz := g.Centre(hexgrid.Hex{})
 	d := math.Hypot(hx-x, hz-z)
 	return x + (hx-x)/d*9, z + (hz-z)/d*9

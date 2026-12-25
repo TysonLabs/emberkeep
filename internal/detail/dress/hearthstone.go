@@ -28,7 +28,7 @@ func hearthstones(s detail.Site) []detail.Place {
 	}
 	g, _ := hexgrid.ForAcres(hexgrid.PlotAcres, 0, 0)
 	for n := 1; n <= worldgen.MaxPlayers; n++ {
-		x, z := g.Centre(hexgrid.Place(n))
+		x, z := g.Centre(s.Layout.Place(n))
 		// As the land rounds it: from the world's corner, not the Keep's.
 		out = append(out, &hearthstone{int(float64(s.X) + x), int(float64(s.Z) + z)})
 	}

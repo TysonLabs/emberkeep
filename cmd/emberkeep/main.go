@@ -7,7 +7,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/TysonLabs/emberkeep/internal/progress"
 	"math"
 	"os"
 	"runtime"
@@ -15,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/progress"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -769,8 +770,9 @@ func (t target) aimed() bool { return t.ok || t.far }
 // home returns where the first player starts: on the road at their own
 // hearth, on the side towards the heart.
 func home() (x, z float64) {
-	g := worldgen.New(0, 1).Grid()
-	x, z = g.Centre(hexgrid.Place(1))
+	l := worldgen.Fresh(0, 1)
+	g := l.Grid()
+	x, z = g.Centre(l.Layout.Place(1))
 	hx, hz := g.Centre(hexgrid.Hex{})
 	d := math.Hypot(hx-x, hz-z)
 	return x + (hx-x)/d*9, z + (hz-z)/d*9
@@ -2185,7 +2187,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	sc.plot = newPlot()
 	if showPlot {
-		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
+		sc.plot.show(valley, g.land.Grid(), g.land.Layout.Place(me))
 	}
 	defer sc.props.unload()
 	defer func() { sc.dpieces.unload(); sc.hpieces.unload() }()
@@ -2352,7 +2354,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.pressV()
 			}
 			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
-				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
+				sc.plot.toggle(valley, g.land.Grid(), g.land.Layout.Place(me))
 			}
 			if free && rl.IsKeyPressed(gearSetKey) {
 				g.wear(g.model + 1)
