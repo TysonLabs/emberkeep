@@ -126,7 +126,12 @@ import (
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 35
+//
+// Version 36 is the shared base of #633, #635, #637, #639 and #609: the messages
+// of feats.go, Crit on Hurt, Keeper on PlayerHurt, StatusStaggered and
+// StatusCounter; and a fitting in a chunk or a Cell may be an open door
+// (world.Fitting.Open), which an older game cannot read.
+const Version = 36
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -184,14 +189,14 @@ type BreakPiece struct {
 
 // PlaceFitting asks to put a fitting, a small thing such as a lantern or a
 // sign, in the block Cell (protocol 28). build.CanPlaceFitting has the
-// rules.
+// rules. A door is placed shut, whatever its Open says, which is not sent.
 type PlaceFitting struct {
 	Cell    [3]int
 	Fitting world.Fitting
 }
 
 // TakeFitting asks to take that very fitting out of the block Cell
-// (protocol 28).
+// (protocol 28), open or shut: its Open is not sent.
 type TakeFitting struct {
 	Cell    [3]int
 	Fitting world.Fitting
@@ -897,6 +902,9 @@ type Hurt struct {
 	// Cause is what the harm came of (protocol 29): CauseBlow and the
 	// others.
 	Cause int
+	// Crit is how it was a critical blow (protocol 36): CritNone and the
+	// others.
+	Crit int
 }
 
 // Blueprint tells a player what their blueprint in Slot is now
@@ -1151,13 +1159,15 @@ type Cancelled struct {
 	At float64 // in server seconds
 }
 
-// PlayerHurt says that a creature's attack took health from a player.
+// PlayerHurt says that a creature's attack took health from a player, or in
+// a duel another keeper's blow.
 type PlayerHurt struct {
 	Who    int     // the player
-	By     int     // the thing whose attack it was
+	By     int     // the thing whose attack it was, 0 for a keeper's
 	Harm   int     // the health it took
 	Health int     // the player's health after it
 	At     float64 // in server seconds
+	Keeper int     // the player whose blow it was, 0 for a thing's (protocol 36)
 }
 
 // Downed says that a player's health is gone. The player kneels where they

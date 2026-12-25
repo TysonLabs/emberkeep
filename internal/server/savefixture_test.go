@@ -17,6 +17,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -116,7 +117,7 @@ func TestEverySavedFormLoads(t *testing.T) {
 	// The form 18 world of a keeper with perks, a mastery, a loadout and
 	// ember-forged gear, for the split of weapon types from families; and the
 	// worlds with the Home layout.
-	worlds := []saved{{18, "-picks"}, {23, "-home"}, {24, "-home"}}
+	worlds := []saved{{18, "-picks"}, {23, "-home"}, {24, "-home"}, {25, "-home"}}
 	for form := uint64(oldestForm); form <= saveForm; form++ {
 		worlds = append(worlds, saved{form, ""})
 	}
@@ -213,6 +214,9 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 	if !slices.Equal(s.firsts, m.Firsts) {
 		t.Errorf("the firsts are %v, not %v", s.firsts, m.Firsts)
 	}
+	if !slices.Equal(s.waystones, m.Waystones) || !reflect.DeepEqual(s.bests, m.Bests) || form < 25 && (s.waystones != nil || s.bests != nil) {
+		t.Errorf("lit are %v with the best times %v, not %v and %v", s.waystones, s.bests, m.Waystones, m.Bests)
+	}
 	if !slices.Equal(s.openRooms(), m.Open) {
 		t.Errorf("the open doors are %v, not %v", s.openRooms(), m.Open)
 	}
@@ -262,6 +266,11 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 			got.form24(p)
 			same = same && maps.Equal(got.Materials, want.Materials) && slices.Equal(got.Stands, want.Stands) && got.Dry == want.Dry
 		}
+		if form < 25 {
+			want.Arrival = feats.ArrivalDone // a keeper from before it sees no intro
+		}
+		got.Arrival = p.arrival
+		same = same && got.Arrival == want.Arrival
 		if !same {
 			t.Errorf("form %d: %s loaded as\n%+v\nnot as saved\n%+v", form, want.Name, got, want)
 		}
@@ -579,7 +588,7 @@ func TestAFormTwentyWorldIsUpgraded(t *testing.T) {
 // FuzzDecode: no file stops the reader of saved worlds. What is packed in
 // it is fuzzed, not the packing.
 func FuzzDecode(f *testing.F) {
-	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20", "form-21", "form-22", "form-23", "form-23-home", "form-24", "form-24-home"} {
+	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20", "form-21", "form-22", "form-23", "form-23-home", "form-24", "form-24-home", "form-25", "form-25-home"} {
 		file, err := os.ReadFile(filepath.Join("testdata", "saves", name+".emberkeep"))
 		if err != nil {
 			f.Fatal(err)

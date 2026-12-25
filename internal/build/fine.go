@@ -119,7 +119,7 @@ func refuse(w *world.World, home [3]int, f world.Fitting, r Rules, here, near in
 	if q := anchorCube(f); w.Covers(x, y, z) || w.HasPiece(x, y, z, q[0], q[1], q[2]) {
 		return InTheWay
 	}
-	if slices.Contains(w.Fittings(x, y, z), f) {
+	if slices.ContainsFunc(w.Fittings(x, y, z), f.Is) {
 		return AlreadyIn
 	}
 	if r.Fittings >= MaxPlotFittings {
