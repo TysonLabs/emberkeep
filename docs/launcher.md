@@ -111,12 +111,16 @@ launcher. Press your name at the bottom of the sidebar to change them.
 Home never shows an address, and no notice for grown-ups leads it. What
 last went wrong is in a strip over the card.
 
-![Play with Family: the games joined before, by name, each with a large JOIN; and a card to host a game](images/launcher-join.png)
+![Play with Family: two games open at home, by name, each with a large JOIN; and a card to host a game](images/launcher-join.png)
 
 **Friends** (in the sidebar) is "Play with Family":
 
 - **Games to join** are at the left, by name, such as "Dad's game", each
-  with one JOIN. The one played last is first, and Enter joins it.
+  with one JOIN. Games open at home now come first, in green, with the name
+  of the world: "Open now · Pine Hollow". Then come the games of before, the
+  one played last first. Enter joins the first card.
+- **A game with a password** says so. JOIN opens the part for grown-ups,
+  where the password is typed.
 - **Grown-ups: type an address** opens the fields for an address, a name
   for the game, and a password. **SAVE** keeps the game for the children
   to join. **JOIN** joins it now. Only this part shows addresses. Press a
@@ -130,9 +134,28 @@ last went wrong is in a strip over the card.
 - If the computer has no address on a home network, the hosting screen says
   that the family cannot join yet, and what to do.
 
-The launcher does not look for games on the home network, and there are no
-join codes: the server does not say on the network that it is there. See
-issue #540.
+**Finding games at home** (`internal/lan`, `cmd/launcher/find.go`). While
+Friends is open, and no game or server runs, the launcher asks the computers
+on the home network every two seconds whether they host. A launcher that
+hosts answers.
+
+- HOST A GAME starts the answers, and STOP HOSTING ends them. A game played
+  alone is never told.
+- The answer has the player's name, the world's name, the version, the port,
+  and whether there is a password. **Everyone on the same network can see
+  these.** It never has the password, a key, a folder or the list of games.
+- The launcher answers questions only, and only from private addresses. It
+  uses UDP port 27400. An answer is never longer than its question.
+- An answer can come from any computer on the network, so it is not trusted:
+  it is at most 512 bytes, names are held to what a name can be, and at most
+  8 games are shown. JOIN goes to the address the answer came from.
+- A game that stops answering leaves the list after 7 seconds.
+- A server that is run by hand is not found, nor is a game on another
+  network. A guest Wi-Fi often keeps computers apart. Type the address then.
+- Windows and a Mac may ask once whether the launcher may use the home
+  network: allow it. If it is refused, games are still joined by address.
+
+There are no join codes. See issue #540.
 
 **The launcher stays open while you play.** If the game stops with an
 error, such as a wrong password or a server that is not there, the launcher
@@ -192,7 +215,7 @@ such as `192.168.1.20`. It leaves out the usual port, `27400`: the game adds
 it. The launcher remembers the last address, and never the
 password.
 
-A server goes in the list of games when it has let you in, or when a
+A server, found or typed, goes in the list of games when it has let you in, or when a
 grown-up presses SAVE. An address that was wrong, or a wrong password, adds
 nothing. The launcher keeps the last eight, each once. A password is never
 kept, and one typed for another server is cleared when a saved game is
@@ -213,7 +236,7 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `failed` (Home after an update that failed), `update` (Home when a newer version is out), `name` (the first start), `player` (the name card), `join` and `host` (Friends), `address` (its part for grown-ups), `worlds`, `worlds-grownups`, `worlds-remove`, `backups`, `news` (What's New), `news-grownups`, `settings`, `settings-game`, `files`, `move`, `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `failed` (Home after an update that failed), `update` (Home when a newer version is out), `name` (the first start), `player` (the name card), `join` and `host` (Friends), `join-found` (Friends with two made-up games), `address` (its part for grown-ups), `worlds`, `worlds-grownups`, `worlds-remove`, `backups`, `news` (What's New), `news-grownups`, `settings`, `settings-game`, `files`, `move`, `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
 | `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
 
 ## What's New

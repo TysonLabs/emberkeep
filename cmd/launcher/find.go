@@ -1,0 +1,199 @@
+package main
+
+import (
+	"fmt"
+	"net/netip"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/lan"
+	"github.com/TysonLabs/emberkeep/internal/server"
+)
+
+// Finding games on the home network (issue #540, internal/lan). While this
+// launcher hosts it answers who asks, and while Friends is open it asks.
+
+// homeNet is the launcher's part on the home network.
+type homeNet struct {
+	answerOn string                  // where questions are answered
+	everyone func() []netip.AddrPort // where a question is sent
+
+	host   *lan.Host // answers, while a game is hosted
+	told   lan.Game  // what it answers
+	deaf   bool      // it could not answer for this hosting
+	seek   *lan.Seeker
+	noSeek bool // looking could not begin, since Friends was opened
+}
+
+func newHomeNet() *homeNet {
+	return &homeNet{answerOn: fmt.Sprintf(":%d", lan.Port), everyone: lan.Everyone}
+}
+
+// close ends all the launcher does on the home network.
+func (n *homeNet) close() {
+	if n == nil {
+		return
+	}
+	n.closeHost()
+	n.closeSeek()
+}
+
+func (n *homeNet) closeHost() {
+	if n.host != nil {
+		n.host.Close()
+		llog.Printf("the game is not told on the home network any more")
+	}
+	n.host, n.deaf = nil, false
+}
+
+func (n *homeNet) closeSeek() {
+	if n.seek != nil {
+		n.seek.Close()
+	}
+	n.seek, n.noSeek = nil, false
+}
+
+// meet keeps the launcher's part on the home network as it should be now.
+// It is called once a frame. With no home network, as for a picture or in
+// a test, it does nothing.
+func (u *ui) meet() {
+	n := u.net
+	if n == nil {
+		return
+	}
+	open := false
+	if u.hosting() && u.info != nil {
+		open, _ = u.info.state()
+	}
+	if name, ok := u.player(); open && ok {
+		g := lan.Game{ID: n.told.ID, Host: name, World: u.named(u.world), Version: u.f.status().version, Port: host.DefaultPort, Password: u.hostPass.text != ""}
+		switch {
+		case n.host == nil && !n.deaf:
+			g.ID = lan.NewID()
+			var err error
+			if n.host, err = lan.Answer(n.answerOn, g); err != nil {
+				n.host, n.deaf = nil, true
+				llog.Printf("the game cannot be found on the home network, only joined by its address: %v", err)
+			} else {
+				llog.Printf("the game can be found on the home network")
+			}
+			n.told = g
+		case n.host != nil && g != n.told:
+			n.host.Set(g)
+			n.told = g
+		}
+	} else if !open {
+		n.closeHost()
+	}
+
+	if (u.at != atJoin && u.at != atHost) || u.game != nil || u.srv != nil {
+		n.closeSeek()
+		u.found = nil
+		return
+	}
+	if n.seek == nil && !n.noSeek {
+		var err error
+		if n.seek, err = lan.Seek(n.everyone); err != nil {
+			n.seek, n.noSeek = nil, true
+			llog.Printf("games on the home network cannot be looked for: %v", err)
+		}
+	}
+	if n.seek == nil {
+		return
+	}
+	found := n.seek.Games()
+	if !u.ff.grown && !slices.EqualFunc(u.found, found, func(a, b lan.Found) bool { return a.Addr == b.Addr }) {
+		u.dropFocus() // the cards move: Enter must not join another game than the one it was on
+	}
+	u.found = found
+}
+
+// looking says whether games on the home network are being looked for. A
+// launcher with no home network, as for a picture, shows it as one does.
+func (u *ui) looking() bool { return u.net == nil || !u.net.noSeek }
+
+// findable says whether others see the hosted game under Friends.
+func (u *ui) findable() bool { return u.net == nil || !u.net.deaf }
+
+// gameOf gives what the game of a player is called.
+func gameOf(player string) string { return player + "'s game" }
+
+// foundGames gives the cards of the games found on the home network. What
+// they say comes from another computer: names are held to what a name can
+// be, and one that is none is left out.
+func (u *ui) foundGames() []familyGame {
+	var out []familyGame
+	for _, f := range u.found {
+		player, ok := server.CleanName(clip(f.Host, nameMax))
+		if !ok {
+			continue
+		}
+		line := "Open now"
+		if world, ok := worldName(f.World); ok && !anAddress.MatchString(world) {
+			line += " · " + world
+		}
+		if f.Password {
+			line += " · Has a password"
+		}
+		if v := clip(f.Version, 16); v != u.f.status().version && !anAddress.MatchString(v) {
+			line += " · Version " + v
+		}
+		out = append(out, familyGame{name: gameOf(player), line: line, addr: f.Addr, found: true, password: f.Password})
+	}
+	return out
+}
+
+// sameGame says whether two addresses join the same server.
+func sameGame(a, b string) bool {
+	x, err1 := client.Address(strings.TrimSpace(a))
+	y, err2 := client.Address(strings.TrimSpace(b))
+	return err1 == nil && err2 == nil && strings.EqualFold(x, y)
+}
+
+// atHomeAddress says whether an address is one of a home network.
+func atHomeAddress(addr string) bool {
+	full, err := client.Address(strings.TrimSpace(addr))
+	if err != nil {
+		return false
+	}
+	at, err := netip.ParseAddrPort(full)
+	return err == nil && at.Addr().Unmap().IsPrivate()
+}
+
+// joinCard joins the game of a card. One with a password opens the part
+// where it is typed.
+func (u *ui) joinCard(g familyGame) {
+	if !g.found {
+		u.joinRecent(g.addr)
+		return
+	}
+	addr := shortAddress(g.addr)
+	for _, r := range u.recent {
+		if sameGame(r.Addr, g.addr) {
+			addr = r.Addr // the game keeps its place in the list, and its name
+		}
+	}
+	u.selectRecent(addr)
+	name := u.nameOf(addr)
+	if name == "" || givenName.MatchString(name) {
+		name = clip(g.name, nameMax)
+	}
+	if g.password {
+		u.openGrown()
+		u.ff.name.Text = name
+		u.ff.addr.Stop()
+		u.ff.joinPass.Focus()
+		u.say("This game has a password. Type it, then press JOIN.", false)
+		return
+	}
+	u.join()
+	if u.joining != "" {
+		u.calling = name
+	}
+}
+
+// givenName is the form of the names nameGames gives.
+var givenName = regexp.MustCompile(`^Friend's game \d+$`)

@@ -15,6 +15,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/lan"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/version"
 )
@@ -87,7 +88,10 @@ type ui struct {
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
-	calling string   // the name a grown-up typed for that game, or ""
+	calling string   // the name to keep for that game, or ""
+
+	net   *homeNet    // finding games at home; nil for none
+	found []lan.Found // the games open on the home network now
 
 	kit  *kit.Kit // the UI kit, while there is a window
 	art  gallery  // the launcher's own pictures
@@ -346,6 +350,9 @@ func (u *ui) stopServer() {
 	if u.srv == nil {
 		return
 	}
+	if u.net != nil {
+		u.net.closeHost() // nobody new comes while the world is saved
+	}
 	if err := u.srv.stop(stopTime); err != nil {
 		llog.Printf("%s (%v)", u.srv.why("The server"), err)
 		u.say(u.srv.why("The server"), true)
@@ -391,6 +398,7 @@ func (u *ui) selectRecent(addr string) {
 func (u *ui) frame() {
 	u.pics.take()
 	u.watch()
+	u.meet()
 	u.keepUp(time.Now())
 	u.chosen()
 	if rl.IsKeyPressed(rl.KeyEscape) {
@@ -500,6 +508,10 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetExitKey(0) // Escape does not close a window with fields in it
 	defer u.stopServer()
 	defer u.pics.unload()
+	if kept { // a picture asks nothing of the network
+		u.net = newHomeNet()
+		defer u.net.close()
+	}
 	defer func() { u.picker.close() }() // the window for a folder does not outlive this one
 	settled, asked := 0, false
 	for !rl.WindowShouldClose() && !u.quit {
@@ -523,6 +535,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.show(atJoin)
 			case "host":
 				u.show(atHost)
+			case "join-found":
+				u.preview(snapOf)
 			case "address":
 				u.show(atJoin)
 				u.openGrown()
@@ -599,6 +613,12 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 // A snapshot must not save a world selection or mark the news as seen.
 func (u *ui) preview(screen string) {
 	switch screen {
+	case "join-found":
+		u.show(atJoin)
+		u.found = []lan.Found{
+			{Game: lan.Game{ID: "1", Host: "Dad", World: "Pine Hollow", Version: u.f.status().version}, Addr: "192.168.1.20:27400"},
+			{Game: lan.Game{ID: "2", Host: "Maya", World: "Stonehaven", Version: u.f.status().version, Password: true}, Addr: "192.168.1.21:27400"},
+		}
 	case "worlds-remove":
 		u.show(atWorlds)
 		if len(u.worlds) > 1 {

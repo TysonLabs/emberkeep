@@ -346,7 +346,8 @@ written.
 
 ## Players outside your home
 
-Players on the same network join at the address the server prints. For
+Players on the same network join at the address the server prints. The
+launcher finds only games that a launcher hosts, not a server run by hand. For
 players elsewhere, the home router must send port 27400 (TCP) to the
 computer that runs the server, and those players join at the home's public
 address. Set a password if you do this.

@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -71,18 +72,30 @@ func (u *ui) canPlay(s status) bool {
 	return s.stage == ready && u.game == nil && !u.waiting && named
 }
 
-// familyGame is one card of a game to join. Today they are the games
-// joined or typed before. A game found on the home network would be one
-// more of them (issue #540: finding games is not built).
+// familyGame is one card of a game to join: one found on the home network
+// (find.go), or one joined or typed before.
 type familyGame struct {
 	name, line string
 	addr       string // where it is joined; never shown on the card
+	found      bool   // it is open on the home network now
+	password   bool   // it asks for a password
 }
 
-// familyGames gives the games to join, the newest first.
+// familyGames gives the games to join: those open now, then those of
+// before, the newest first, as many as have room.
 func (u *ui) familyGames(now time.Time) []familyGame {
-	var out []familyGame
+	out := u.foundGames()
+	open := len(out)
 	for _, r := range u.recent {
+		if len(out) >= recentKept {
+			break
+		}
+		if slices.ContainsFunc(out[:open], func(g familyGame) bool {
+			// By its name too: a computer at home can get another address.
+			return sameGame(g.addr, r.Addr) || (atHomeAddress(r.Addr) && strings.EqualFold(clip(g.name, nameMax), r.Name))
+		}) {
+			continue // it is there, as open now
+		}
 		g := familyGame{name: r.Name, line: "Not joined yet", addr: r.Addr}
 		if g.name == "" || strings.EqualFold(g.name, g.addr) || anAddress.MatchString(g.name) {
 			g.name = "A friend's game"
@@ -178,10 +191,14 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 	if len(games) == 0 {
 		box := kit.Rect{X: r.X, Y: r.Y, W: r.W, H: min(r.H-44, 240)}
 		k.Card(box)
+		title, first, second := "Looking for games at home…", "When somebody in your home hosts,", "their game shows up here."
+		if !u.looking() {
+			title, first, second = "No games yet", "Ask a grown-up to add one,", "or host your own game!"
+		}
 		k.Icon(box.X+(box.W-56)/2, box.Y+34, 56, kit.IconFriends, slate.Gold)
-		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 108, W: box.W, H: 28}, "No games yet", kit.Dialog, kit.Strong, slate.Text)
-		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 146, W: box.W, H: 22}, "Ask a grown-up to add one,", kit.Body, kit.Plain, slate.Dim)
-		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 170, W: box.W, H: 22}, "or host your own game!", kit.Body, kit.Plain, slate.Dim)
+		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 108, W: box.W, H: 28}, title, kit.Dialog, kit.Strong, slate.Text)
+		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 146, W: box.W, H: 22}, first, kit.Body, kit.Plain, slate.Dim)
+		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 170, W: box.W, H: 22}, second, kit.Body, kit.Plain, slate.Dim)
 	}
 	rowH, step, joinH := gameRows(r.H, len(games))
 	for i, g := range games {
@@ -198,14 +215,18 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 			k.Label(tx, row.Y+(row.H-float32(kit.Heading))/2, u.clip(g.name, tw, kit.Heading, kit.Strong), kit.Heading, kit.Strong, slate.Text)
 		} else {
 			k.Label(tx, row.Y+row.H/2-24, u.clip(g.name, tw, kit.Item, kit.Strong), kit.Item, kit.Strong, slate.Text)
-			k.Label(tx, row.Y+row.H/2+6, u.clip(g.line, tw, kit.Body, kit.Plain), kit.Body, kit.Plain, slate.Dim)
+			ink := slate.Dim
+			if g.found {
+				ink = kit.Good
+			}
+			k.Label(tx, row.Y+row.H/2+6, u.clip(g.line, tw, kit.Body, kit.Plain), kit.Body, kit.Plain, ink)
 		}
 		kind := kit.Quiet
 		if i == 0 {
 			kind = kit.Primary
 		}
 		if u.bigButton(join, "JOIN", kind, can) || (i == 0 && enter && can && !k.Keys() && !u.ff.hostPass.Typing()) {
-			u.joinRecent(g.addr)
+			u.joinCard(g)
 			return
 		}
 	}
@@ -333,7 +354,7 @@ func (u *ui) drawHost(r kit.Rect, s status) {
 	}
 	// With no game to join, hosting is what this page is for.
 	kind := kit.Quiet
-	if len(u.recent) == 0 && !ff.grown {
+	if len(u.recent) == 0 && len(u.found) == 0 && !ff.grown {
 		kind = kit.Primary
 	}
 	if u.hosting() {
@@ -446,8 +467,11 @@ func (u *ui) drawHosting(s status, enter bool) {
 	y += 18
 	head, steps := "HOW TO JOIN", []string{
 		"On the other computer, press Friends.",
-		"Ask a grown-up to press \"Grown-ups: type an address\".",
-		"Type this, then press JOIN:",
+		"Press JOIN beside \"" + gameOf(name) + "\".",
+		"Not there? A grown-up presses \"Grown-ups: type an address\" and types:",
+	}
+	if !u.findable() {
+		steps[1], steps[2] = "Ask a grown-up to press \"Grown-ups: type an address\".", "Type this, then press JOIN:"
 	}
 	if apart {
 		head, steps = "YOUR FAMILY CANNOT JOIN YET", []string{
