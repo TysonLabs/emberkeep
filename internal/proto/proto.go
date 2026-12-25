@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // Version is the version of these messages. A client and a server must
@@ -105,10 +106,14 @@ import (
 // Version 32 (#505) aims shots in all three dimensions: Target on Strike, the
 // place under the reticle, and Rise on Moved.
 //
+// Version 33 (#567) has the Bubbling Bog: its blocks (world.Peat to
+// world.LilyPad) in chunks and its creatures on the land, which an older game
+// does not know; and Zones on Welcome, which says where this world has it.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 32
+const Version = 33
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -538,10 +543,14 @@ type Event interface{ event() }
 // Welcome is the first event a client gets. It says which player the
 // client is, what the land is, and where the player stands.
 type Welcome struct {
-	You     int        // the player's number, from 1: it owns the hexagon of that number
-	Seed    uint32     // the seed of the land
-	Players int        // how many hexagons of land there are: one for each player the server has room for
-	At      [3]float64 // where the player's feet are
+	You     int    // the player's number, from 1: it owns the hexagon of that number
+	Seed    uint32 // the seed of the land
+	Players int    // how many hexagons of land there are: one for each player the server has room for
+	// Zones is the zones whose land this world was made with, and where
+	// (protocol 33): none in a world from before there were any. A game goes
+	// by it, and never by its own zones file, which is for worlds made now.
+	Zones []zonefile.Placing
+	At    [3]float64 // where the player's feet are
 	// Chunks is how many Chunk events follow at once: the whole world as
 	// it is now. A game has the world when it has taken that many.
 	Chunks int

@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Spring leveling zones (#549). hexes is empty until the layout of the land is decided: the zone is then not on the map. quests and secrets are empty until content says which of the game's quests belong to a zone. The Bubbling Bog is a side zone; its dungeon is not decided.",
+  "note": "The Spring leveling zones (#549). hexes is empty until the layout of the land is decided: the zone is then not on the map. quests and secrets are empty until content says which of the game's quests belong to a zone. The Bubbling Bog is a side zone; its dungeon is not decided. Its hexes are where a new world gets the bog: a saved world keeps the hexagons it was made with (docs/bog.md).",
   "zones": [
     {
       "id": "mossy_meadowlands",
@@ -30,7 +30,7 @@
       "id": "bubbling_bog",
       "season": "spring",
       "name": "The Bubbling Bog",
-      "hexes": [],
+      "hexes": [[3, 1], [4, 0], [4, -1]],
       "levels": [5, 7],
       "tint": "#d4e04a",
       "icon": "bubbles",

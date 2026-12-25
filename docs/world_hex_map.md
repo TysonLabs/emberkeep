@@ -1,0 +1,24 @@
+# Emberkeep World Hex Map & Zone Placement Authority (v1 Lv 1–10)
+
+**Visual reference:** `design/world_hex_map.jpg`
+
+This document is the single source of truth for where all 5 v1 leveling zones and the Home Hex sit on Emberkeep's axial hex grid (`[q, r]`) radiating outward from the **Home Hex** at `[0, 0]`. Every engineering and design worker should reference this file before assigning hexes to a zone.
+
+> **Important (#549 Phase 2 dependency):** In the game today, Rings 0–3 are all part of the Heart, and player plots start in Ring 4. **Zone 1 (Rings 1–2)**, **Zone 2 (Rings 2–3)**, and the Ring 3 hexes of **Zone 4 (Rings 3–4)** sit inside today's Heart and therefore **wait for `#549` Phase 2** (which shrinks the Heart to Ring 0 `[0, 0]`) before their live world hexes are enabled. Until then, build them behind their zone IDs and preview tools without modifying today's Heart land.
+
+## Finalized v1 (Lv 1–10) Ring-by-Ring Layout
+
+| Zone | Level | Ring(s) | Hex Count | Locked Coordinates | Notes |
+|---|---|---|---|---|---|
+| **Home Hex (Central Hearth)** | Safe | Ring 0 | 1 | **`[0, 0]`** | Ruined Home Keep (rebuilds Stages 0–4), surrounded by clustered family player plots. |
+| **Zone 1: Mossy Meadowlands** | Lv 1–3 | Ring 1–2 | **3** | **`[0, 1]`**, **`[-1, 1]`**, **`[-1, 2]`** | South/Southwest triangle off `[0, 0]`. Wild adventure meadow + stained-glass conservatory (Epic `#570`). **Waits for `#549` Phase 2.** |
+| **Zone 2: Goblin Crags** | Lv 4–6 | Ring 2–3 | **3** | **`[-2, 1]`** (Scrap-Crag Foothills), **`[-2, 0]`** (Goblin Timbercamp), **`[-3, 1]`** (Crystal Quarry) | West/Northwest cluster bordering Meadowlands (Epic `#575`). **Waits for `#549` Phase 2.** |
+| **Zone 3: The Bubbling Bog** | Lv 5–7 | Ring 4 | **3** | **`[3, 1]`**, **`[4, 0]`**, **`[4, -1]`** | East/Southeast contiguous non-plot Ring 4 arc (Epic `#567`). Outside today's Heart. |
+| **Zone 4: Whispering Amberwood** | Lv 7–9 | Ring 3–4 | **3** | **`[1, -3]`**, **`[2, -3]`**, **`[1, -4]`** | North/Northeast autumn lantern forest stepping up toward the volcanic peaks. **Waits for `#549` Phase 2** (Ring 3 hexes inside today's Heart). |
+| **Zone 5: Dragon's Mountain Keep** *(Endgame)* | Lv 9–10 | Ring 5 | **1** *(anchor)* | **`[0, -5]`** | Far North volcanic fortress peak; Skeleton Warriors/Mages, Keep Phantoms, Cursed Knights, and the Heartfire Dragon. Outside today's Heart. |
+
+## Rules for Future Workers
+1. **Never collide with family player plots.** Always verify candidate hexes against the non-plot hex list before committing coordinates.
+2. **Contiguous multi-hex zones:** Every multi-hex zone must form a touching cluster (adjacent axial neighbors) so players walk seamlessly across its sub-areas without hitting unrelated biomes.
+3. **Respect the `#549` Phase 2 Heart boundary:** Do not overwrite Rings 0–3 while today's Heart occupies them; wire inner-ring zones behind their zone IDs/previews until `#549` Phase 2 shrinks the Heart to `[0, 0]`.
+4. **Update this doc first** whenever a new zone locks its exact `[q, r]` coordinates.

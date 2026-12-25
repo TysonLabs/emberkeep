@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,8 +16,7 @@ import (
 // The -bog flag makes a bog for a picture or a measurement only, never for
 // play or another's server.
 func TestBogPreviewIsForPictures(t *testing.T) {
-	oldZones := pictureZones
-	defer func() { worldgen.PreviewBog(nil); pictureZones = oldZones }()
+	defer worldgen.PreviewBog(nil)
 	for _, c := range []struct {
 		name, dir string
 		picture   bool
@@ -32,13 +32,13 @@ func TestBogPreviewIsForPictures(t *testing.T) {
 		if err := previewBog(c.dir, c.picture, c.join, 1); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.name, err)
 		}
-		if got := worldgen.New(1, 1).Bog() != nil; got != c.ok {
-			t.Errorf("%s: a new land has a bog: %v", c.name, got)
+		if got := slices.Contains(worldgen.Fresh(1, 1).BogHexes(), hexgrid.Hex{Q: 1, R: 3}); got != c.ok {
+			t.Errorf("%s: a new land has the picture's bog: %v", c.name, got)
 		}
 	}
 	// Its hexagons lie on fogged land that can never be a player's.
-	for _, h := range worldgen.New(1, 1).Bog().Hexes {
-		if k := worldgen.New(1, worldgen.MaxPlayers).WithBog(hexgrid.Hex{Q: 9, R: 9}).Kind(h); k != worldgen.Fog {
+	for _, h := range worldgen.Fresh(1, 1).BogHexes() {
+		if k := worldgen.New(1, worldgen.MaxPlayers).Kind(h); k != worldgen.Fog {
 			t.Errorf("%v is %v", h, k)
 		}
 	}
@@ -56,8 +56,7 @@ func TestBogLanternIsNoTelegraph(t *testing.T) {
 }
 
 func TestBogPreviewRejectsBrokenRoutes(t *testing.T) {
-	oldZones := pictureZones
-	defer func() { worldgen.PreviewBog(nil); pictureZones = oldZones }()
+	defer worldgen.PreviewBog(nil)
 	data, err := os.ReadFile("testdata/bog/world/zones.json")
 	if err != nil {
 		t.Fatal(err)

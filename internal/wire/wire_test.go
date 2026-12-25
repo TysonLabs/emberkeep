@@ -17,6 +17,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 func messages() []any {
@@ -99,6 +100,7 @@ func messages() []any {
 		proto.Chip{From: [3]float64{math.Inf(1), 0, 0}, Reach: math.MaxFloat64},
 		proto.Moved{Pos: [3]float64{1120.5, 33, 823.29}, Yaw: -3.1},
 		proto.Moved{Pos: [3]float64{1, 2, 3}, Yaw: 0.5, Aim: -1.25},
+		proto.Welcome{You: 1, Seed: 7, Players: 2, Zones: []zonefile.Placing{{ID: "bubbling_bog", Hexes: [][2]int{{2, 2}, {4, -1}}}, {ID: "another"}}, Chunks: 9},
 		proto.Welcome{You: 3, Seed: math.MaxUint32, Players: 12, At: [3]float64{1, 2, 3}, Chunks: 19600},
 		proto.Chunk{At: [3]int{69, 3, 0}, Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Chunk{At: [3]int{0, 0, 0}, Data: []byte{}},
