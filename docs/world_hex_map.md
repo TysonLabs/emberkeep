@@ -8,14 +8,14 @@ This document is the single source of truth for where leveling zones, side zones
 
 ## Ring-by-Ring Layout
 
-| Zone | Level | Ring(s) | Hex Count | Direction / Coordinates | Notes |
+| Zone | Level | Ring(s) | Hex Count | Locked Coordinates | Notes |
 |---|---|---|---|---|---|
-| **Home Hex (Central Hearth)** | Safe | Ring 0 | 1 | `[0, 0]` | Ruined Home Keep (rebuilds Stages 0–4), surrounded by clustered family player plots. |
-| **Zone 1: Mossy Meadowlands** | Lv 1–3 | Ring 1–2 | **3** | **`[0, 1]`, `[-1, 1]`, `[-1, 2]`** (South / Southwest) | Wild, overgrown adventure meadow + stained-glass conservatory landmark (Epic `#570`). **Waits for `#549` Phase 2** (inside today's Heart). |
-| **Zone 2: Goblin Crags** | Lv 4–6 | Ring 2–3 | 3 | West / Northwest arc bordering Meadowlands | Timbercamp → Crystal Quarry → Scrap-Crag Foothills (Goblin & Troll 3-hex zone). **Waits for `#549` Phase 2** (Rings 2–3 are inside today's Heart too). |
-| **The Bubbling Bog** *(Side Zone)* | Lv 5–7 | Ring 4 | **3** | **`[3, 1]`, `[4, 0]`, `[4, -1]`** (East / Southeast) | Three contiguous non-plot Ring 4 hexes (Epic `#567`). Expanded from 2 to 3 hexes per Tyson (Dec 25, 2026). Outside today's Heart. |
+| **Home Hex (Central Hearth)** | Safe | Ring 0 | 1 | **`[0, 0]`** | Ruined Home Keep (rebuilds Stages 0–4), surrounded by clustered family player plots. |
+| **Zone 1: Mossy Meadowlands** | Lv 1–3 | Ring 1–2 | **3** | **`[0, 1]`**, **`[-1, 1]`**, **`[-1, 2]`** | South/Southwest triangle off `[0, 0]`. Wild adventure meadow + stained-glass conservatory (Epic `#570`). **Waits for `#549` Phase 2.** |
+| **Zone 2: Goblin Crags** | Lv 4–6 | Ring 2–3 | **3** | **`[-2, 1]`** (Scrap-Crag Foothills), **`[-2, 0]`** (Goblin Timbercamp), **`[-3, 1]`** (Crystal Quarry) | West/Northwest cluster bordering Meadowlands (`[-1, 1]` & `[-1, 2]`). **Waits for `#549` Phase 2.** |
+| **The Bubbling Bog** *(Side Zone)* | Lv 5–7 | Ring 4 | **3** | **`[3, 1]`**, **`[4, 0]`**, **`[4, -1]`** | East/Southeast contiguous non-plot Ring 4 arc (Epic `#567`). Outside today's Heart. |
 | **Future Mid/High Zones** | Lv 7–10 | Ring 3–4 | TBD | North / Northeast & Outer arcs | Reserved frontier hexes between Home and Dragon's Mountain Keep. |
-| **Dragon's Mountain Keep** *(Endgame)* | Endgame | Outer Ring (Ring 5+) | 1–3 | Far North / Northeast peak | Heartfire Dragon home; ambient sky flyovers sweep southward across the valley. |
+| **Dragon's Mountain Keep** *(Endgame)* | Endgame | Ring 5 | **1** *(anchor)* | **`[0, -5]`** | Far North peak anchor; Heartfire Dragon home with ambient sky flyovers sweeping southward across the valley. |
 
 ## Rules for Future Workers
 1. **Never collide with family player plots.** Always verify candidate hexes against the non-plot hex list before committing coordinates.
