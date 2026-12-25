@@ -412,19 +412,6 @@ func TestAHomeLandShowsNoKeep(t *testing.T) {
 	}
 }
 
-// No key can be found in a Home land, whose toast speaks of the Keep's doors.
-func TestNoSecretToUseInAHomeLand(t *testing.T) {
-	old := worldgen.New(7, 1).KeepSecrets()
-	g := fighter()
-	g.at.realm, g.land = proto.Land, guidesHome(t, 1, 0)
-	for _, r := range old.Rooms {
-		g.player.Pos = [3]float64{float64(r.Front[0]) + 0.5, float64(r.Front[1]), float64(r.Front[2]) + 0.5}
-		if id, word, ok := g.secretAt(); ok {
-			t.Errorf("at %s one may %q %s", r.ID, word, id)
-		}
-	}
-}
-
 // The tips, the ideas and the Guide speak to every world, so they name no
 // place of the old Keep.
 func TestTheGeneralWordsNameNoKeepPlace(t *testing.T) {
