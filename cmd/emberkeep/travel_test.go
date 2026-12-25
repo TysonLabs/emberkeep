@@ -56,6 +56,19 @@ func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 	return g, s, welcome
 }
 
+// comeIn lets the frames pass in which a world that has come is drawn and
+// the player comes into it (#545): until then the game says nothing.
+func comeIn(t *testing.T, g *game) {
+	t.Helper()
+	for range wholeFrames {
+		if g.coming.pass(1.0/60, true, true) {
+			g.comesIn()
+			return
+		}
+	}
+	t.Fatal("the player does not come into a world that is ready")
+}
+
 func TestToTheTrainingGroundsAndHome(t *testing.T) {
 	g, s, welcome := joined(t)
 
@@ -125,6 +138,8 @@ func TestToTheTrainingGroundsAndHome(t *testing.T) {
 	if g.mode != fighting {
 		t.Error("she is in build mode in the grounds")
 	}
+
+	comeIn(t, g)
 
 	// She walks up to the target and swings.
 	g.player.Pos = [3]float64{dummy.pos[0], dummy.pos[1], dummy.pos[2] - 2.5}

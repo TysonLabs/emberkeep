@@ -76,7 +76,7 @@ func localServerConfig(seed uint32) server.Config {
 // enter joins the server and takes the whole world from it. It returns
 // the link, the welcome, the world, and whatever else the server said
 // meanwhile.
-func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event, error) {
+func enter(seed uint32, c *coming) (client.Link, proto.Welcome, *world.World, []proto.Event, error) {
 	var link client.Link
 	var none proto.Welcome
 	if joinAddr == "" {
@@ -153,6 +153,7 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 					return nil, none, nil, nil, fmt.Errorf("the server sent a chunk that does not load: %w", err)
 				}
 				got++
+				c.set(got, welcome.Chunks)
 			default:
 				rest = append(rest, e)
 			}
@@ -520,8 +521,8 @@ const reportEvery = 0.05
 
 // report tells the server where the player is, if they have moved.
 func (g *game) report(dt float64) {
-	if g.busy() {
-		return // the server would take it as said in the world being left
+	if g.busy() || g.coming.covered() {
+		return // the server would take it as said in the world being left, or as word that the player has come in
 	}
 	if g.sinceReport += dt; g.sinceReport < reportEvery {
 		return

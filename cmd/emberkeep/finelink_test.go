@@ -19,7 +19,7 @@ func TestTheToolsAndTheServerAgreeOnFineDetail(t *testing.T) {
 	oldPlayers, oldJoin, oldMe := startPlayers, joinAddr, me
 	startPlayers, joinAddr = 2, ""
 	defer func() { startPlayers, joinAddr, me = oldPlayers, oldJoin, oldMe }()
-	link, welcome, valley, _, err := enter(5)
+	link, welcome, valley, _, err := enter(5, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -80,7 +80,7 @@ func TestStartingInASetPiece(t *testing.T) {
 	quests, step, y, welcome, seed := startQuest, startQuestStep, startY, startAtWelcome, localKey
 	defer func() { startQuest, startQuestStep, startY, startAtWelcome, localKey = quests, step, y, welcome, seed }()
 	startQuest, startQuestStep, startY, startAtWelcome = "polite_weeds", 10, math.NaN(), true
-	link, w, valley, early, err := enter(3)
+	link, w, valley, early, err := enter(3, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

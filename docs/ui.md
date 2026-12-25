@@ -617,7 +617,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   this is, and where you stand as a quest file says it) is hidden at the start. F3 shows and hides it. While it is
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
   thin dark outline. The design asked for 40%, which could not be read
-  over sand. A message about the land loading always shows.
+  over sand.
 - **Land border label** (issue #82): while the border of the player's
   land shows, "Your land border", an `H` key cap and "hide" show at the
   top centre, 150 px from the top. A panel (`panel`, 86%) with a 2 px gold
@@ -627,6 +627,33 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   kit's one radius, 6 px. Kit part: `Notice`.
 - Text on the HUD that lies over the world, such as the quest line, has a
   dark outline so it reads over bright ground.
+
+### Loading screen
+
+(#545.) The window opens on it before anything else is done, and it stays
+until the player comes into the world. Code: `cmd/emberkeep/loadscreen.go`
+(the screen) and `arrival.go` (when the player comes in).
+
+- **Look:** a picture that fills the window (`art/loading/keep.jpg`, a
+  stand-in made with the game), and a plain panel 640 by 132, centred, 48 px
+  over the bottom: what is being done (20 px strong), a bar in `ember` 16 px
+  high, and a tip (16 px, `textDim`), one a start.
+- **Steps:** "Making the land" or "Joining the world" (to 40% of the bar),
+  "Building the land" (to 90%, by the chunks drawn) and "Adding the last
+  details" (to 100%). The bar never goes back. Where nobody can say how far
+  a step is, a light goes along its part of the bar; not with Reduced motion.
+- **Coming in:** by itself, with a fade of 300 ms, when all the land is drawn
+  and the plants and the fine detail near the player are there. The wait for
+  what is near ends after 8 s at the start and 3 s after a travel. The land
+  is always waited for.
+- **Travel:** the screen is dark at first, and the loading screen shows when
+  it takes more than 0.6 s.
+- **Input:** nothing is pressed in the world before the player is in.
+- **Loading that stops:** the panel says so, with a "Close the game" button.
+- **Safety:** the server keeps a player who has joined from harm on the land
+  until their game first says where they stand, for 60 s at most.
+- **Pictures:** `-screenshot` with `-menu loading`, `loading-join` or
+  `loading-stopped`.
 
 ### Sparring
 

@@ -145,7 +145,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound) or Pip page (pip), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory; inventory-keepsakes with every keepsake) or Talents & Abilities (talents), the Map (map; mapnear zoomed in; mapmarks with doors, a friend and one who needs help), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound) or Pip page (pip), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory; inventory-keepsakes with every keepsake) or Talents & Abilities (talents), the Map (map; mapnear zoomed in; mapmarks with doors, a friend and one who needs help), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -1930,6 +1930,19 @@ func (p loadProgress) done() bool { return p.loaded == p.total && !p.far }
 func (p *loadProgress) add(n int) { p.loaded += n }
 func (p *loadProgress) restart()  { p.loaded = 0 }
 
+// clearWorld drops the old Keep job too. A remote join can already
+// include Entered but only some scene chunks. We must keep taking events
+// once the initial meshes finish, even if the Keep was still being made.
+func (p *loadProgress) clearWorld(sc *scene) {
+	sc.clear()
+	p.far = false
+}
+
+// changeLook allows L to start another meshing pass during play.
+func (p loadProgress) changeLook(a arrival, pressed bool) bool {
+	return pressed && p.done() && !a.covered()
+}
+
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Type) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
@@ -1937,7 +1950,59 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return closed // known before any land is made
 	}
 	readPiecesEarly() // while the land is made or comes
-	link, welcome, valley, early, err := enter(seed)
+	// The window opens before anything slow, so the player sees the game
+	// from the start (#545, loadscreen.go).
+	rl.SetTraceLogLevel(rl.LogWarning)
+	logGraphics(true)
+	// A picture and a measurement are made in the window as it opens, the
+	// same every time. A player's window can be resized.
+	resizable := screenshot == "" && benchSeconds == 0
+	rl.SetConfigFlags(windowFlags(resizable, benchSeconds > 0, os.Getenv(showWindowEnv) != ""))
+	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
+	defer rl.CloseWindow()
+	if !rl.IsWindowReady() {
+		return errors.New("could not open a window")
+	}
+	ring := batchring.Use() // no flush writes a buffer still being drawn from
+	defer ring.Close()
+	rl.SetExitKey(0) // Esc opens the game menu; the menu or the close button ends the game
+	logGraphics(false)
+	if benchSeconds == 0 {
+		rl.SetTargetFPS(120)
+	}
+	hud := ui.Load(1)
+	hud.ShowOnly(true)
+	defer hud.Unload()
+	var win winkeep.Watch
+	var kept settings
+	var screen *loadScreen // a player's only: a picture and a measurement show none
+	come := func() (client.Link, proto.Welcome, *world.World, []proto.Event, error) { return enter(seed, nil) }
+	if resizable {
+		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
+		kept = loadSettings(settingsPath())
+		win.Restore(winkeep.GamePath(), !kept.Windowed)
+		defer func() {
+			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
+				glog.Printf("could not keep the window: %v", err)
+			}
+		}()
+		screen = newLoadScreen(hud, kept)
+		defer screen.unload()
+		come = func() (client.Link, proto.Welcome, *world.World, []proto.Event, error) {
+			return enterBehind(screen, seed)
+		}
+	}
+	// stillLoading draws the loading screen between two slow parts of the start.
+	stillLoading := func() {
+		if screen != nil {
+			screen.frame(stepDraw, 0)
+		}
+	}
+	link, welcome, valley, early, err := come()
+	if errors.Is(err, errClosed) {
+		return nil
+	}
+	stillLoading()
 	if err != nil {
 		if joinAddr != "" {
 			return outside{err} // the server, the address or the player's key: not this game
@@ -1955,8 +2020,19 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	g := newGame(land, valley, x, z)
 	g.link = link
+	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
+	useEffectFlags(g)                 // -effects, -calm: a picture's or a measurement's
 	g.hear(early)
 	g.third = third
+	if resizable {
+		g.keepAt = settingsPath()
+		g.settings = kept
+		g.snd = startSound() // before the land is ready, for the theme
+		defer g.snd.stop()
+		impact.SetQuality(g.settings.quality())
+		g.third = g.third || g.settings.ThirdPerson // -third starts in third person whatever the setting
+		g.coming.start()
+	}
 	if sparScreen != "" {
 		if _, ok := sparScreens[sparScreen]; !ok {
 			return fmt.Errorf("-spar-screen must be one of %s", sparScreenNames)
@@ -2006,42 +2082,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	watch := newLoadWatch(chunks, time.Now())
 	glog.Printf("drawing the land: %d chunks on %d workers, player %d of %d at %.1f %.1f", len(chunks), max(1, runtime.NumCPU()-1), me, land.Players, x, z)
 
-	rl.SetTraceLogLevel(rl.LogWarning)
-	logGraphics(true)
-	// A picture and a measurement are made in the window as it opens, the
-	// same every time. A player's window can be resized.
-	resizable := screenshot == "" && benchSeconds == 0
-	rl.SetConfigFlags(windowFlags(resizable, benchSeconds > 0, os.Getenv(showWindowEnv) != ""))
-	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
-	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
-	useEffectFlags(g)                 // -effects, -calm: a picture's or a measurement's
-	defer rl.CloseWindow()
-	if !rl.IsWindowReady() {
-		return errors.New("could not open a window")
-	}
-	ring := batchring.Use() // no flush writes a buffer still being drawn from
-	defer ring.Close()
-	rl.SetExitKey(0) // Esc opens the game menu; the menu or the close button ends the game
-	var win winkeep.Watch
-	if resizable {
-		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
-		g.keepAt = settingsPath()
-		g.settings = loadSettings(g.keepAt)
-		win.Restore(winkeep.GamePath(), !g.settings.Windowed)
-		g.snd = startSound() // before the land is ready, for the theme
-		defer g.snd.stop()
-		impact.SetQuality(g.settings.quality())
-		g.third = g.third || g.settings.ThirdPerson // -third starts in third person whatever the setting
-		defer func() {
-			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
-				glog.Printf("could not keep the window: %v", err)
-			}
-		}()
-	}
-	logGraphics(false)
-	if benchSeconds == 0 {
-		rl.SetTargetFPS(120)
-	}
 	var (
 		loadTime     float64   // seconds until the whole world was drawn
 		flightAt     time.Time // when the measuring flight began
@@ -2054,6 +2094,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		worked       workLog
 	)
 
+	stillLoading()
 	sc, err := newScene()
 	if err != nil {
 		return err
@@ -2065,9 +2106,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if sc.frames, err = impact.LoadFrames(); err != nil {
 		return err
 	}
-	sc.hud = ui.Load(1)
-	sc.hud.ShowOnly(true)
-	defer sc.hud.Unload()
+	sc.hud = hud
 	sc.icons = loadIcons()
 	defer sc.icons.unload()
 	sc.sparArt = loadSparArt()
@@ -2077,10 +2116,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if err := fine.attach(sc.material.Shader); err != nil {
 		return err
 	}
+	stillLoading()
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
 	starters, withGPU = figure.StarterItems(true), true
 	creatureModels = figure.LoadCreatures()
 	defer figure.Unload(creatureModels)
+	stillLoading()
 	propMaterial = loadPropMaterial()
 	sc.setLand(g.land)
 	sc.alive = newKeepAlive(g.land, valley)
@@ -2143,7 +2184,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// land is meshed again, as for the look: the faces of dressed
 		// blocks move between the chunks' Opaque and Dressed meshes.
 		sc.detail.setQuality(g.detailQuality())
-		lookKey := screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL)
+		lookKey := screenshot == "" && loading.changeLook(g.coming, rl.IsKeyPressed(rl.KeyL))
 		if again := loading.done() && sc.detail.takeAgain(); lookKey || again {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
@@ -2172,7 +2213,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			wasCaptured := captured
 			g.keepSpace(rl.IsKeyDown(rl.KeySpace)) // #500: before a talk reads it
-			if rl.IsKeyPressed(rl.KeyEscape) {
+			hidden := g.coming.covered()           // #545: nothing is pressed in a world not seen yet
+			if hidden {
+				g.clicks = [2]bool{}
+			} else if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
 			} else if g.dungeonModal() && !g.menu.open && g.rpg.open == rpgNone {
 				if !sc.hud.Keys() && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)) {
@@ -2207,7 +2251,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
 			// The painter's keys are its own (painter.go).
-			free := !g.menu.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			free := !hidden && !g.menu.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
 			if free && loading.done() {
 				g.echoKeys() // #486: before the other keys, which its wheel keeps
 			}
@@ -2215,7 +2259,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if g.at.menu && g.guide.painting != nil && !g.guide.painting.name.Typing() {
 				g.guide.painting.keys(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 			}
-			g.questBookKeys()
+			if !hidden {
+				g.questBookKeys()
+			}
 			// X opens the Build Library in build mode, and closes it
 			// (#311); while it is open, 1 to 8 put an item on the bar.
 			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && !g.dungeonModal() && (g.library.open || !g.at.menu) {
@@ -2267,7 +2313,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if resizable {
 				g.setWindowed(!win.Full())
 			}
-			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
+			if !hidden && rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				was := g.mode
 				if g.changeMode(); g.mode == building || (g.mode != was && g.third) {
 					// Build mode (#280), and fighting mode in third person
@@ -2275,7 +2321,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					toggled = true
 				}
 			}
-			if want := g.wantsMouse(toggled, rl.IsKeyDown(rl.KeyLeftAlt)); want != captured {
+			if want := g.wantsMouse(toggled, rl.IsKeyDown(rl.KeyLeftAlt)) && !hidden; want != captured {
 				captured = want
 				if captured {
 					pointer = rl.GetMousePosition()
@@ -2294,7 +2340,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 			}
 			// Between two worlds, and with a menu open, the body stays.
-			if !g.busy() && !g.inMenu() {
+			if !g.busy() && !g.inMenu() && !hidden {
 				g.update(captured, wasCaptured, rl.GetFrameTime())
 			} else {
 				// The world still moves behind the menu and while travel is
@@ -2308,7 +2354,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.wait(float64(rl.GetFrameTime()))
 		g.passQuests(float64(rl.GetFrameTime()))
 		g.menu.pass(float64(rl.GetFrameTime()), g.at.menu || g.sparUI.open())
-		if loading.done() && screenshot == "" {
+		if loading.done() && screenshot == "" && !g.coming.covered() {
 			g.pipWakes() // #467
 			g.passJokes(sc.wild.seen)
 			g.stats.played += float64(rl.GetFrameTime())
@@ -2316,7 +2362,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.aim()
 		// A click on the bar of buttons, or on the level or the weapon,
 		// opens its menu, and is not also a place, a break or a blow (#337).
-		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() && g.clicks[0] && g.pointerFree(captured) {
+		if loading.done() && screenshot == "" && !g.coming.covered() && !g.busy() && !g.inMenu() && g.clicks[0] && g.pointerFree(captured) {
 			at := rl.GetMousePosition()
 			if g.hudClick(at.X/sc.hud.Scale(), at.Y/sc.hud.Scale(), sc.hud.W(), sc.hud.H()) {
 				g.clicks = [2]bool{}
@@ -2325,11 +2371,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.hudPress = rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft)
 			}
 		}
-		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() {
+		if loading.done() && screenshot == "" && !g.coming.covered() && !g.busy() && !g.inMenu() {
 			g.work(sc, captured, rl.GetFrameTime())
 			g.weaponsCue()
 		}
-		g.visitHearth(loading.done()) // #338
+		g.visitHearth(loading.done() && !g.coming.covered()) // #338
 		if loading.done() {
 			g.releasePops(sc)
 		}
@@ -2360,7 +2406,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.at.cleared {
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
-			sc.clear()
+			loading.clearWorld(sc)
 			sc.detail.leave()  // its recipes with it: the new world's come when it is whole
 			sc.life.enter(nil) // the old Keep's life goes; the new world's comes with its recipes
 			if g.at.realm == proto.Land {
@@ -2386,7 +2432,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
-			loading.far = false // the land's, for who left it before that was made: waiting at a quest's way in (#468)
 			if g.at.realm == proto.Land {
 				sc.alive = newKeepAlive(g.land, valley)
 				loading.far = sc.startKeepFar(valley, g.land)
@@ -2541,9 +2586,37 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		mark := g.preview()
 		sc.placing = mark.placing()
 		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, mark)
-		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
-		if screenshot == "" {
-			g.coming.draw() // a picture is taken before a fade would end
+		near := sc.detail.settled() && (sc.props == nil || sc.props.settled())
+		if g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy(), near) {
+			g.comesIn()
+			if screen != nil {
+				glog.Printf("the player comes in: all the land is drawn, and what is near is there: %v", near)
+			}
+		}
+		if screen != nil {
+			g.coming.draw()
+			if g.coming.cover() == 1 && rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+				g.hudPress = true // its release must not choose a button after loading
+			}
+		}
+		if screen != nil && g.coming.screen() {
+			// The world is drawn under it, because that is what makes the
+			// plants and the detail.
+			step, part := stepDraw, float32(loading.loaded)/float32(max(1, loading.total))
+			if g.busy() {
+				step, part = stepTravel, unknown
+			} else if loading.done() {
+				step, part = stepNear, unknown
+			}
+			if screen.draw(step, part, stalled) {
+				glog.Printf("the player closed the game: the land had stopped loading")
+				g.menu.quit = true
+			}
+			rl.EndDrawing()
+			continue
+		}
+		if screen != nil {
+			screen.again()
 		}
 		if drawsGameUI(screenshot, demo, g) {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
@@ -2727,6 +2800,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// Flat shapes (the reticule, the underwater tint) are queued
 				// until the frame ends. Send them now so they are in the image.
 				rl.DrawRenderBatchActive()
+				drawLoadingDemo(sc.hud, g.settings)
 				shot := rl.LoadImageFromScreen()
 				saved := rl.ExportImage(*shot, screenshot)
 				rl.UnloadImage(shot)
@@ -2798,6 +2872,11 @@ func startInitialMeshing(ctx context.Context, w *world.World, chunks [][3]int, w
 // screenshot leaves the build HUD out, but an explicitly requested Guide
 // is itself part of the picture even without -demo or -fight.
 func drawsGameUI(screenshot string, demo bool, g *game) bool {
+	// A server event can open a talk during travel. Even before the
+	// loading picture shows, its buttons must wait for a visible frame.
+	if screenshot == "" && g.coming.cover() == 1 {
+		return false
+	}
 	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.questModal()
 }
 

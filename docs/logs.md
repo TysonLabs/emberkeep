@@ -74,7 +74,8 @@ server, send its `server.log` too.
   and how long that took: the first of each frame apart from the rest. Much
   time on the first says that the graphics driver waits there. Many
   `finished meshes wait` says that the uploads hold loading up, not the
-  mesher.
+  mesher. "The player comes in" then says that the loading screen went, and
+  whether the plants and the detail near the player were there.
 - **Running:** one line a minute: frames a second, faces on the graphics
   card, faces drawn in the last frame (chunks in view and the ground cover
   in view), other players, and where the player is. The example above is
@@ -91,8 +92,8 @@ If no chunk is counted for 10 seconds while the land loads, the game:
 2. writes how many chunks have not come from the mesher, how that compares
    with the count, and the nearest of them;
 3. writes where every part of the program is (every goroutine);
-4. shows on the screen: "The land has stopped loading. Close the game and
-   start it again; the log says what happened".
+4. shows on the loading screen: "The land has stopped loading", with a
+   button that closes the game.
 
 It is written once for each stop. If loading goes on again, the log says so.
 
