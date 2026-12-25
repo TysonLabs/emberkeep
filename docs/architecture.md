@@ -3285,8 +3285,7 @@ zone with hexagons and a creature the game does not have.
   up or two down at a step. In the Home layout a keeper on a plot or the Home
   Hex is out of its fight even within the leash (`pocket.fights`), but still
   gets their share if it is beaten just then. With nobody to fight it walks to
-  its place; an
-  elite walks from place to place in its round (`stroll`).
+  its place; an elite walks from place to place in its round (`stroll`).
 - **An ambush.** A creature with a `notice` waits in its place until a keeper
   it can see comes that near to it, or one hurts it (`thing.waiting`). From
   then on the leash alone counts, as for the others, until it has nobody left
@@ -3313,6 +3312,18 @@ has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
 | Four, with the pockets empty | 0 | 0.022 ms | 0.044 ms | 3 KB/s |
 
 In the Amberwood's own run the full bog took 0.055 ms and 0.087 ms, and the wood's empty pockets 0.030 ms and 0.057 ms. In the mountain's run the full bog took 0.055 ms and 0.090 ms, and the mountain's empty sites 0.025 ms and 0.050 ms.
+
+A new-layout world with all five zones, keepers standing among their packs
+(25 December 2026, a busy Mac; `EMBERKEEP_POCKET_MEASURE=1 go test
+./internal/server -run TestMeasureHomeZones -v`):
+
+| Keepers | Creatures out | Tick, mean | Tick, 99th percentile | Sent to each |
+|---|---|---|---|---|
+| Four in one zone | 26 | 0.036 ms | 0.052 ms | 15 KB/s |
+| Four in four zones | 38 | 0.046 ms | 0.114 ms | 11 KB/s |
+| Eighteen in five zones | 115 | 0.259 ms | 0.336 ms | 74 KB/s |
+
+A tick has 50 ms, so creatures need not be sent by distance yet (#595).
 
 ## The Keep's loot and bounties (#451, part K10)
 
