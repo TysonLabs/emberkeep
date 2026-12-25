@@ -1,0 +1,25 @@
+# A test build for #539, with the same Windows runner and steps as a
+# release. It is for this branch only and is never merged.
+name: sky539 test build
+on:
+  push:
+    branches: [feat/black-sky-539]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - shell: bash
+        run: go build -trimpath -ldflags "-X github.com/TysonLabs/emberkeep/internal/version.Version=2.6.0 -H=windowsgui" -o emberkeep-sky539.exe ./cmd/emberkeep
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: emberkeep-sky539
+          path: emberkeep-sky539.exe

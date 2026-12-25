@@ -1087,9 +1087,12 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	rl.SetShaderValue(shader, s.lifeT, []float32{s.life.flicker()}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)
 
+	skyDiagFrame(s, f, cave, underwater) // #539
 	rl.ClearBackground(f.color)
+	skyDiagStep("clear")
 	if s.look == lit && !underwater {
 		drawSky(between(fog{color: s.day.top}, dark, cave).color, f.color)
+		skyDiagStep("sky")
 	}
 	fx, fy, fz := cam.Forward()
 	lens := rl.Camera3D{
@@ -1109,6 +1112,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	if s.look == lit && !underwater && cave < 0.5 {
 		s.drawSkyLights(lens)
 	}
+	skyDiagStep("sun")
 	s.inView = s.inView[:0]
 	s.drawn = 0
 	s.farNow = s.farNow[:0]
@@ -1159,7 +1163,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.drawn += d.faces - hidden
 	}
 	pass.end()
+	skyDiagStep("land")
 	s.detail.draw(s, float32(moved))
+	skyDiagStep("detail")
 	s.drawn += s.detail.drew(plainCalls)
 	s.shown = len(s.inView)
 	// The far pieces' outlines are lit by the hour as the lit chunks are,
@@ -1174,8 +1180,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
 		})
 	}
+	skyDiagStep("far and plants")
 	s.wild.draw(eye, ahead, aspect)
 	s.life.draw(s, lens, eye, ahead, aspect, f)
+	skyDiagStep("animals")
 	if !underwater {
 		s.birds = s.alive.drawBirds(eye, ahead, aspect, s.day.tint, rl.GetTime())
 	}
@@ -1280,6 +1288,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		// water in front of them is blended over them.
 		rl.DrawRenderBatchActive()
 	}
+	skyDiagStep("people and effects")
 	// Water is see-through, so it is drawn after everything solid.
 	s.setCoded(s.look == lit)
 	pass = startMeshes(&s.material)
@@ -1301,6 +1310,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.drawBeacons(lens)
 	}
 	rl.EndMode3D()
+	skyDiagStep("water")
 	if s.arms != nil {
 		// The arms are drawn with their own depth and laid over the world,
 		// so a wall close by never cuts them.
