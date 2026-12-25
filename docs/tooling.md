@@ -172,16 +172,23 @@ are the same, and the meadow's too but for a `leash` of 10.
 
 **Never more than 160 in all.** `encounter.MaxAwake` (160) is the most creatures out in
 every zone together. When there is no room, a site waits whole; the waiting site nearest
-to a player comes out first. The limit is there for the data sent, not for the server's
-time: a player near any site that is awake is told of every creature that is out, in all
-the zones. As an indication only, from one run on a busy Mac with 18 players at ten sites:
+to a player comes out first. It was 120 until the five zones were all in the world. Then
+a player could walk up to a camp and find it empty, because the others' packs were out.
 
-| Creatures out | Mean tick | Sent to each player |
-|---|---|---|
-| 120 | 0.29 ms | 84 KB/s |
-| 280 | 0.78 ms | 185 KB/s |
+The limit is there for the data sent, not for the server's time: a player near any site
+that is awake is told of every creature that is out, in all the zones. A tick has 50 ms.
+As an indication only, 18 players at 18 sites over the five zones, seed 7, on a Mac with
+other work (load 7 to 8):
 
-To raise it, first send each player only the creatures near them.
+| Limit | Sites | Creatures out | Sites empty | Mean tick | 99 of 100 ticks under | Sent to each player |
+|---|---|---|---|---|---|---|
+| 120 | spread over the zones | 115 | 1 | 0.39 ms | 0.59 ms | 74 KB/s |
+| 160 | spread over the zones | 132 | 0 | 0.42 ms | 0.65 ms | 83 KB/s |
+| 120 | the 18 fullest | 120 | 7 | 0.43 ms | 0.71 ms | 51 KB/s |
+| 160 | the 18 fullest | 160 | 3 | 0.50 ms | 0.79 ms | 82 KB/s |
+
+With 18 players at random sites, 400 tries, the limit of 120 kept a pack in 12 of them,
+and 160 in none. To raise it further, first send each player only the creatures near them.
 
 Each creature has `creature` (its id), `count` (`[least, most]`, at most 20),
 `night_extra` (so many more by night, never past the most), `levels`
