@@ -52,6 +52,12 @@ type Attack struct {
 	// middle of its circle, wherever that is. Path is then drawn for a leap
 	// as long as its last step, and Forward stretches it to the real one.
 	Leap bool
+	// Short is how near a strip's travel brings the creature's middle to
+	// where its target stood, in blocks, or 0 for a travel that is fixed:
+	// a long body stops with its head in front of its target and not
+	// inside the player's eyes (#567). Path is then the longest travel,
+	// and Forward shortens it.
+	Short float64
 	// Around says that a circle is centred on the creature, as a burst
 	// round its body is, and not on where its target stood.
 	Around bool
@@ -94,8 +100,10 @@ type Step struct {
 // Forward gives how far the creature's middle has moved along the attack t
 // seconds after the start of its wind-up, in blocks. toArea is how far the
 // middle of the area was from the creature's middle when the wind-up
-// started: a Leap travels exactly that far. An attack that is not a Leap
-// pays it no heed.
+// started: a Leap travels exactly that far. For an attack that stops Short
+// it is how far away its target stood, and the attack travels no farther
+// than to Short from there; 0 is a target that is not known, and the whole
+// Path. Another attack pays it no heed.
 func (a *Attack) Forward(t, toArea float64) float64 {
 	if len(a.Path) == 0 || !(t > a.Path[0].At) {
 		return 0
@@ -115,14 +123,19 @@ func (a *Attack) Forward(t, toArea float64) float64 {
 		}
 		f *= toArea / last
 	}
+	if last := a.Path[len(a.Path)-1].Forward; a.Short > 0 && toArea > 0 && last > 0 {
+		f *= min(1, max(0, toArea-a.Short)/last)
+	}
 	return f
 }
 
 // Area gives the ground the attack covers, for a creature whose feet are
 // at from and whose target stood at aim when the wind-up started. A strip
 // runs from the creature towards aim. A circle is centred on aim, on the
-// creature's ground, or on the creature for one Around it. facing is the way from the creature to aim, which a
-// game shows the creature turning to.
+// creature's ground, or on the creature for one Around it. A strip that
+// stops Short has how far away aim is as its Radius: the strip's shape does
+// not use it, and a game needs it for Forward. facing is the way from the
+// creature to aim, which a game shows the creature turning to.
 func (a *Attack) Area(from, aim [3]float64) (area combat.Area, facing float64) {
 	facing = math.Atan2(aim[2]-from[2], aim[0]-from[0])
 	area = combat.Area{Form: a.Form, Facing: facing, Radius: a.Radius, Length: a.Length, Width: a.Width, Arc: a.Arc, Inner: a.Inner}
@@ -130,6 +143,9 @@ func (a *Attack) Area(from, aim [3]float64) (area combat.Area, facing float64) {
 		area.At = [3]float64{aim[0], from[1], aim[2]}
 	} else {
 		area.At = from // a strip, a sector, a ring and a circle Around it start at the creature
+	}
+	if a.Short > 0 {
+		area.Radius = math.Hypot(aim[0]-from[0], aim[2]-from[2])
 	}
 	return area, facing
 }
@@ -149,6 +165,8 @@ func (a *Attack) Check() error {
 		return fmt.Errorf("attack %q has form %d", a.Name, a.Form)
 	case a.Around && (a.Form != combat.Circle || a.Leap || a.Lob != 0):
 		return fmt.Errorf("attack %q: only a circle that is not leapt or lobbed onto is around the creature", a.Name)
+	case a.Short != 0 && !(a.Short > 0 && a.Form == combat.Strip && len(a.Path) > 0):
+		return fmt.Errorf("attack %q: only a strip with a travel stops short of its target", a.Name)
 	case a.Lob != 0 && !(a.Lob >= LobSlowest && a.Lob <= LobFastest && a.Form == combat.Circle):
 		return fmt.Errorf("attack %q: a lob flies at %v to %v blocks a second onto a circle", a.Name, LobSlowest, LobFastest)
 	case !(a.Range > 0) || a.Harm <= 0:
@@ -258,17 +276,21 @@ var (
 	// The Bubbling Bog's (#567), for levels 5 to 7. Harm is the harm at
 	// the creature's own level: no level band is to be put on it.
 
-	// BounceSplat is the Barf Blob's: it bounces 1.8 blocks forward and
-	// splats (barf_blob/attack.json). It starts near its target, so that
-	// it lands by the circle.
+	// BounceSplat is the Barf Blob's: it leaps onto the middle of its
+	// circle and splats (barf_blob/attack.json). Range is its longest leap:
+	// the circle is where its target stood, never farther than that.
 	BounceSplat = &Attack{ID: 15, Name: "Bounce-Splat", Range: 3, Harm: 8, Cooldown: 2.0}
 	// StaffBolt is the Bog Goblin Mage's: the bolt leaves the staff 110 ms
 	// after the wind-up's pose ends (bog_goblin_mage/attack.json).
 	StaffBolt = &Attack{ID: 16, Name: "Staff Bolt", Range: 6, Harm: 14, Cooldown: 2.5}
-	// ClawSwipe is the Swamp Bear's (swamp_bear/attack.json).
-	ClawSwipe = &Attack{ID: 17, Name: "Heavy Claw Swipe", Range: 4.5, Harm: 20, Cooldown: 2.5}
-	// TripleBite is the Barf Hound's (barf_hound/attack.json).
-	TripleBite = &Attack{ID: 18, Name: "Triple-Bite", Range: 5, Harm: 22, Cooldown: 2.5}
+	// ClawSwipe is the Swamp Bear's (swamp_bear/attack.json): as long as its
+	// claws reach at the hit. A target who stands still in Range is hit: the
+	// strip and half a keeper's width is 3 blocks.
+	ClawSwipe = &Attack{ID: 17, Name: "Heavy Claw Swipe", Range: 2.95, Harm: 20, Cooldown: 2.5}
+	// TripleBite is the Barf Hound's (barf_hound/attack.json). Its snout is
+	// up to 3.16 blocks ahead of its middle in the skid, so Short leaves 0.9
+	// between the snout and where its target stood.
+	TripleBite = &Attack{ID: 18, Name: "Triple-Bite", Range: 5, Harm: 22, Cooldown: 2.5, Short: 4.05}
 
 	// Their specials. Each has a clip of its own, special.json, which
 	// attackClips does not name: a kind has one attack clip. Their ground
@@ -282,25 +304,27 @@ var (
 		WindUp: 1, Travel: 0.92, OpenEnd: 1.65, RecoverEnd: 2.35,
 		Path: []Step{{0.92, 0}, {1, 0.2}},
 	}
-	// BogHex is the Bog Goblin Mage's Bubbling Hex. It starts near its
-	// target, so that the staff that bubbles is in the circle.
+	// BogHex is the Bog Goblin Mage's Bubbling Hex. Its burst is at the
+	// middle of its circle, so it reaches as far as the Staff Bolt.
 	BogHex = &Attack{
 		ID: 20, Name: "Bubbling Hex", Form: combat.Circle, Radius: 3,
-		Range: 3, Harm: 16, Cooldown: 8,
+		Range: 6, Harm: 16, Cooldown: 8,
 		WindUp: 1.25, Travel: 1.1, OpenEnd: 1.75, RecoverEnd: 2.3,
 		Path: []Step{{1.1, 0}, {1.25, 0.15}},
 	}
-	// BogSlam is the Swamp Bear's.
+	// BogSlam is the Swamp Bear's: a circle round the bear, which reaches
+	// a keeper whose middle is 3.5 away.
 	BogSlam = &Attack{
-		ID: 21, Name: "Bog Slam", Form: combat.Circle, Radius: 3,
+		ID: 21, Name: "Bog Slam", Form: combat.Circle, Radius: 3, Around: true,
 		Range: 3.5, Harm: 24, Cooldown: 8,
 		WindUp: 1.15, OpenEnd: 1.8, RecoverEnd: 2.55,
 	}
-	// SlimeLob is the Barf Hound's.
+	// SlimeLob is the Barf Hound's: the slime leaves its jaws at 950 ms,
+	// and the hit is as it lands.
 	SlimeLob = &Attack{
 		ID: 22, Name: "Slime-Lob", Form: combat.Circle, Radius: 2,
 		Range: 6, Harm: 20, Cooldown: 7,
-		WindUp: 1, Travel: 0.95, OpenEnd: 1.7, RecoverEnd: 2.3,
+		WindUp: 1.5, Travel: 0.95, OpenEnd: 1.7, RecoverEnd: 2.3,
 		Path: []Step{{0.95, 0}, {1.05, 0.3}},
 	}
 )

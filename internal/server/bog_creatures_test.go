@@ -30,7 +30,7 @@ func TestTheBogsCreaturesFight(t *testing.T) {
 		a := manners[kind].attack
 		s, who, foe := bogFoe(t, kind, 8)
 		w := untilWindUp(t, s, who, foe.id)
-		if w.Attack != a.ID || w.WindUp != a.WindUp || w.Form != a.Form || w.Radius != a.Radius || w.Length != a.Length || w.Width != a.Width {
+		if w.Attack != a.ID || w.WindUp != a.WindUp || w.Form != a.Form || w.Radius != a.Radius && a.Short == 0 || w.Length != a.Length || w.Width != a.Width {
 			t.Errorf("%s was told as %+v", a.Name, w)
 		}
 		var landed, hurt bool
@@ -108,7 +108,7 @@ func TestBigCreaturesKeepTheirWidthApart(t *testing.T) {
 // target, and the mage keeps back.
 func TestTheBogsCreaturesKeepTheirDistance(t *testing.T) {
 	t.Parallel()
-	for kind, want := range map[int]float64{proto.BarfBlob: closeIn, proto.BogGoblinMage: 4.5, proto.SwampBear: 3, proto.BarfHound: 3.5} {
+	for kind, want := range map[int]float64{proto.BarfBlob: closeIn, proto.BogGoblinMage: 4.5, proto.SwampBear: 2.85, proto.BarfHound: 4.1} {
 		s, who, foe := bogFoe(t, kind, 8)
 		foe.brain.ready = s.now + 100
 		pass(s, 6)

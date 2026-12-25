@@ -26,12 +26,12 @@
     {
       "ms": 1150,
       "vfx": "bog_slam",
-      "bone": "arm_l"
+      "bone": "paw_l"
     },
     {
       "ms": 1150,
       "vfx": "bog_slam",
-      "bone": "arm_r"
+      "bone": "paw_r"
     }
   ],
   "keys": [

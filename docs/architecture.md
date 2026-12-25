@@ -2033,10 +2033,10 @@ and the game cannot disagree:
 | Seedling Hop | Sproutling | circle, radius 1.5 | 0.6–1.0 s, a leap onto the middle of the circle | 1.0 s | to 2.3 s | 2.7 s | 2.0 s |
 | Ember Lunge | Cinderhound | strip 6 × 1.5 | 0.55–0.8 s to 4 blocks, a skid to 4.5 by 1.0 s | 0.8 s | to 2.2 s | 2.6 s | 2.5 s |
 | Bramble Roll | Brambleback (bonus wave) | strip 8 × 2 | 0.6–1.0 s to the far end, speeding up | 1.0 s | to 3.0 s | 3.5 s | 3.0 s |
-| Bounce-Splat | Barf Blob | circle, radius 1.5 | 0.5–0.7 s to 1.8 blocks, to 2 by 0.88 s | 0.7 s | to 1.25 s | 1.75 s | 2.0 s |
+| Bounce-Splat | Barf Blob | circle, radius 1.5 | 0.5–0.7 s, a leap onto the middle of the circle, at most 3 blocks | 0.7 s | to 1.25 s | 1.75 s | 2.0 s |
 | Staff Bolt | Bog Goblin Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
-| Heavy Claw Swipe | Mossback Swamp Bear | strip 4.5 × 2.5 | 0.68–0.75 s to 0.45 blocks, to 0.6 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
-| Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.7 s to 2.6 blocks, to 3 by 0.9 s | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
+| Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
+| Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
 
 The last four are the Bubbling Bog's (#567). Their health and girth are in
 `foes` (`internal/server/spar.go`), and their speed and how near they come
@@ -2046,8 +2046,8 @@ in `manners` (`internal/server/brain.go`):
 |---|---|---|---|---|---|---|---|
 | Barf Blob | swarm | 5 | 32 | 0.5 | 4 | 2.5 | 3, 8 |
 | Bog Goblin Mage | caster | 6 | 50 | 0.5 | 2.5 | 4.5 | 6, 14 |
-| Mossback Swamp Bear | elite | 6 | 140 | 1.1 | 3 | 3 | 4.5, 20 |
-| Three-Headed Barf Hound | mini-boss | 7 | 300 | 1.8 | 3.5 | 3.5 | 5, 22 |
+| Mossback Swamp Bear | elite | 6 | 140 | 1.1 | 3 | 2.85 | 2.95, 20 |
+| Three-Headed Barf Hound | mini-boss | 7 | 300 | 1.8 | 3.5 | 4.1 | 5, 22 |
 
 These are *estimates*, and the health and harm are those of the level
 shown: what brings one out puts no level band (`Tier.Band`) on them. The
@@ -2056,15 +2056,30 @@ girths between their middles, where the rest keep 1.2 blocks. Nothing
 brings the four out yet.
 
 Each also has a special with its own clip, `special.json`. The attacks are
-defined (`creature.BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`), and no
-creature starts one yet:
+`creature.BlobSpit`, `BogHex`, `BogSlam` and `SlimeLob`, and `pickSpecial`
+starts them ("A creature's special" in [animation.md](animation.md)):
 
 | Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
 |---|---|---|---|---|---|---|---|
 | Burp-Spit | Barf Blob | strip 5 × 1.5 | 1.0 s | to 1.65 s | 2.35 s | 6 s | 5, 10 |
-| Bubbling Hex | Bog Goblin Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 3, 16 |
-| Bog Slam | Mossback Swamp Bear | circle, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
-| Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.0 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
+| Bubbling Hex | Bog Goblin Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 6, 16 |
+| Bog Slam | Mossback Swamp Bear | circle round the bear, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
+| Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.5 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
+
+The four attacks as Design answered (#567):
+
+- The Claw Swipe is as long as the claws reach. The strip and half a
+  keeper's width are 3 blocks, so its range is just under that and it hits
+  a keeper who stands still.
+- The Bounce-Splat's range is its longest leap: its circle is where its
+  target stood, and it starts on no one farther off.
+- The Triple-Bite stops short. The hound's snout is up to 3.16 blocks ahead
+  of its middle, so its middle stays 4.05 blocks from where its target
+  stood, and the snout 0.9. It waits at 4.1 blocks for the same reason.
+  `WindUp.Radius` tells the game how far away the target stood, so both
+  move it as far.
+- The slime leaves the hound's jaws at 0.95 s and lands 0.55 s later, so the
+  hit is at 1.5 s.
 
 Hits on the Brambleback do no harm from the start of its wind-up to its
 hit: it is in its shell (`Attack.Shell`).
@@ -2083,7 +2098,7 @@ hit: it is in its shell (`Attack.Shell`).
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`) |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`). A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |

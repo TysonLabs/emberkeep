@@ -507,7 +507,7 @@ func (a *Animator) Shift() float64 {
 	}
 	at := a.Kind.Attack
 	to := a.toArea
-	if to <= 0 && len(at.Path) > 0 {
+	if to <= 0 && at.Leap {
 		to = at.Path[len(at.Path)-1].Forward
 	}
 	return at.Forward(a.attackAt, to)

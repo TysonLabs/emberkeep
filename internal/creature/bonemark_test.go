@@ -76,3 +76,56 @@ func TestABadEventSaysWhatIsWrong(t *testing.T) {
 		}
 	}
 }
+
+// An effect may start on the ground in the middle of the hit's circle, from
+// the hit on, in place of at a bone (#567).
+func TestAClipHasAnEffectOnItsGround(t *testing.T) {
+	k := Sproutling // its hop hits a circle at 1000 ms
+	with := func(k *Kind, event string) (*Clip, []byte, error) {
+		b := []byte(strings.Replace(string(k.WriteClip(k.AttackClip)), `"keys"`, "\"events\": [\n    "+event+"\n  ],\n  \"keys\"", 1))
+		c, err := k.ReadClip(k.AttackClip.Name+".json", b)
+		return c, b, err
+	}
+	c, file, err := with(k, `{"ms": 1000, "vfx": "bog_hex", "at": "ground"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Marks) != 1 || c.Marks[0] != (BoneMark{At: 1, VFX: "bog_hex", Ground: true}) {
+		t.Errorf("the marks are %+v", c.Marks)
+	}
+	if b := k.WriteClip(c); !bytes.Equal(b, file) {
+		t.Errorf("written back otherwise:\n%s", b)
+	}
+	for _, c := range []struct {
+		k           *Kind
+		event, want string
+	}{
+		{k, `{"ms": 990, "vfx": "bog_hex", "at": "ground"}`, "10 ms before the hit"},
+		{k, `{"ms": 1000, "cue": "flare", "at": "ground"}`, "a cue is at a bone"},
+		{k, `{"ms": 1000, "sound": "creatures.a", "at": "ground"}`, `a sound has no "at"`},
+		{k, `{"ms": 1000, "vfx": "bog_hex", "at": "target"}`, `"target"`},
+		{k, `{"ms": 1000, "vfx": "bog_hex", "at": "ground", "bone": "body"}`, "one of them"},
+		{Cinderhound, `{"ms": 1000, "vfx": "bog_hex", "at": "ground"}`, "no hit with a circle"},
+	} {
+		if _, _, err := with(c.k, c.event); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v does not say %q", c.event, err, c.want)
+		}
+	}
+}
+
+// The bones that Design named for the bog's specials (#567).
+func TestTheBogSpecialsStartWhereDesignSays(t *testing.T) {
+	for folder, want := range map[string][]string{
+		"swamp_bear":      {"flare arm_l", "flare arm_r", "bog_slam paw_l", "bog_slam paw_r"},
+		"bog_goblin_mage": {"flare staff_tip", "bog_hex ground"},
+	} {
+		var got []string
+		for _, m := range Named(folder).SpecialClip.Marks {
+			_, name := m.Name()
+			got = append(got, name+" "+m.Place())
+		}
+		if strings.Join(got, ", ") != strings.Join(want, ", ") {
+			t.Errorf("%s: %v, want %v", folder, got, want)
+		}
+	}
+}

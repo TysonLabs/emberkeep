@@ -16,12 +16,12 @@
     {
       "ms": 750,
       "cue": "flare",
-      "bone": "staff"
+      "bone": "staff_tip"
     },
     {
       "ms": 1250,
       "vfx": "bog_hex",
-      "bone": "staff"
+      "at": "ground"
     }
   ],
   "keys": [
