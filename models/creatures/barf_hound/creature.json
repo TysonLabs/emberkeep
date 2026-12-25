@@ -1,0 +1,383 @@
+{
+  "$schema_version": 1,
+  "name": "Three-Headed Barf Hound",
+  "note": "hunched three-headed swamp hound mini-boss of The Bubbling Bog, dripping glowing toxic-lime slime",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e8e2d0"
+  ],
+  "size": {
+    "long": 5.99,
+    "tall": 4.49,
+    "wide": 3.67,
+    "stand": 1.875
+  },
+  "stars": {
+    "forward": 2.2,
+    "up": 4.59
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        15,
+        26,
+        10
+      ],
+      "turns": {
+        "pitch": [
+          -25,
+          25
+        ],
+        "yaw": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "neck_c",
+      "parent": "body",
+      "at": [
+        15,
+        10,
+        0
+      ],
+      "part": "neck_c.vox",
+      "joint": [
+        4,
+        14,
+        11
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "yaw": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "neck_c",
+      "at": [
+        8,
+        17,
+        0
+      ],
+      "part": "head_c.vox",
+      "joint": [
+        6,
+        19,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "at": [
+        4,
+        -2,
+        0
+      ],
+      "part": "jaw_c.vox",
+      "joint": [
+        4,
+        13,
+        13
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          0
+        ]
+      }
+    },
+    {
+      "name": "neck_l",
+      "parent": "body",
+      "at": [
+        14,
+        9,
+        -5
+      ],
+      "part": "neck_l.vox",
+      "joint": [
+        4,
+        12,
+        11
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "yaw": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "head_l",
+      "parent": "neck_l",
+      "at": [
+        7,
+        13,
+        -18
+      ],
+      "part": "head_l.vox",
+      "joint": [
+        12,
+        16,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "jaw_l",
+      "parent": "head_l",
+      "at": [
+        3,
+        -2,
+        2
+      ],
+      "part": "jaw_l.vox",
+      "joint": [
+        10,
+        12,
+        13
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          0
+        ]
+      }
+    },
+    {
+      "name": "neck_r",
+      "parent": "body",
+      "at": [
+        14,
+        9,
+        5
+      ],
+      "part": "neck_r.vox",
+      "joint": [
+        15,
+        12,
+        11
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "yaw": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "head_r",
+      "parent": "neck_r",
+      "at": [
+        7,
+        13,
+        18
+      ],
+      "part": "head_r.vox",
+      "joint": [
+        3,
+        16,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -50,
+          50
+        ]
+      }
+    },
+    {
+      "name": "jaw_r",
+      "parent": "head_r",
+      "at": [
+        3,
+        -2,
+        -2
+      ],
+      "part": "jaw_r.vox",
+      "joint": [
+        3,
+        12,
+        13
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          0
+        ]
+      }
+    },
+    {
+      "name": "tail",
+      "parent": "body",
+      "at": [
+        -27,
+        2,
+        0
+      ],
+      "part": "tail.vox",
+      "joint": [
+        6,
+        3,
+        18
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -45,
+          45
+        ]
+      }
+    },
+    {
+      "name": "fore_r",
+      "parent": "body",
+      "at": [
+        15,
+        -6,
+        9
+      ],
+      "part": "fore_r.vox",
+      "joint": [
+        3,
+        7,
+        24
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "fore_l",
+      "parent": "body",
+      "at": [
+        15,
+        -6,
+        -9
+      ],
+      "part": "fore_l.vox",
+      "joint": [
+        3,
+        7,
+        24
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "hind_r",
+      "parent": "body",
+      "at": [
+        -21,
+        -7,
+        7
+      ],
+      "part": "hind_r.vox",
+      "joint": [
+        3,
+        7,
+        23
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "hind_l",
+      "parent": "body",
+      "at": [
+        -21,
+        -7,
+        -7
+      ],
+      "part": "hind_l.vox",
+      "joint": [
+        3,
+        7,
+        23
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    }
+  ]
+}
