@@ -51,10 +51,7 @@ func spotOf(at screen) spot {
 // goTo opens a spot, as its BACK would: a question that was asked is
 // put away, and a running server is shown where friends are.
 func (u *ui) goTo(p spot) {
-	u.say("", false)
-	u.removing, u.restoring, u.ff.stopAsk = false, "", false
-	u.ff.grown, u.drawer = false, false
-	u.closeMove()
+	u.dismissQuestions()
 	switch p {
 	case spotHome:
 		u.show(atHome)
@@ -71,6 +68,13 @@ func (u *ui) goTo(p spot) {
 	case spotSettings:
 		u.show(atFiles)
 	}
+}
+
+func (u *ui) dismissQuestions() {
+	u.say("", false)
+	u.removing, u.restoring, u.ff.stopAsk = false, "", false
+	u.ff.grown, u.drawer = false, false
+	u.closeMove()
 }
 
 // escape does what Esc does: it puts a question away, or goes Home, or

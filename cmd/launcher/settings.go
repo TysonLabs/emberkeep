@@ -123,17 +123,24 @@ const settingsFile = "launcher.json"
 // loadSettings reads what the launcher remembered. A file that is not
 // there, or cannot be read, gives empty settings: nothing in it is needed.
 func loadSettings(dir string) settings {
+	s, _ := loadSettingsAndWorlds(dir)
+	return s
+}
+
+// An explicit list can contain only "My world", even before its first save.
+func loadSettingsAndWorlds(dir string) (settings, bool) {
 	var s settings
 	f, err := os.Open(filepath.Join(dir, settingsFile))
 	if err != nil {
-		return s
+		return s, false
 	}
 	defer f.Close()
 	b, err := io.ReadAll(io.LimitReader(f, 64<<10))
 	if err != nil || json.Unmarshal(b, &s) != nil {
-		return settings{}
+		return settings{}, false
 	}
 	s.Name, s.Join, s.Recent = clip(s.Name, nameMax), clip(s.Join, addrMax), tidy(s.Recent)
+	listed := len(s.Worlds) > 0
 	s.Worlds = tidyWorlds(s.Worlds)
 	s.World = chosenWorld(s.Worlds, s.World)
 	if !filepath.IsAbs(s.Files) || len(s.Files) > 4*pathMax {
@@ -143,7 +150,7 @@ func loadSettings(dir string) settings {
 	if s.Files == "." {
 		s.Files = ""
 	}
-	return s
+	return s, listed
 }
 
 // save keeps the settings. The file is replaced in one step.

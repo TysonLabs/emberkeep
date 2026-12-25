@@ -139,3 +139,81 @@ func TestFriendsAndHostingAreWhereFriendsAre(t *testing.T) {
 		}
 	}
 }
+
+func TestEditingAddressDropsPreviousGameDetails(t *testing.T) {
+	u := readyUI(t, false)
+	u.addr.text, u.joinPass.text = "dad.local", "secret"
+	u.recent = []recent{{Addr: u.addr.text, Name: "Dad"}}
+	u.openGrown()
+	u.syncIn()
+	u.ff.addr.Text = "dad.local2"
+	u.syncOut()
+	if u.joinPass.text != "" || u.ff.joinPass.Text != "" || u.ff.name.Text != "" {
+		t.Fatal("the new address inherited the previous game's credentials or name")
+	}
+}
+
+func TestCardSelectionSurvivesFriendsSync(t *testing.T) {
+	u := readyUI(t, false)
+	u.addr.text, u.joinPass.text = "one.local", "secret"
+	u.syncIn()
+	u.selectRecent("two.local")
+	u.syncOut()
+	if u.addr.text != "two.local" || u.joinPass.text != "" {
+		t.Fatal("the end of the frame restored the previous game")
+	}
+}
+
+func TestHostPasswordEnterDoesNotJoinTypedGame(t *testing.T) {
+	var ff friendFields
+	ff.hostPass.Focus()
+	if ff.joinEntered(false, true, false) {
+		t.Fatal("host password submitted JOIN")
+	}
+}
+
+func TestEightGamesFitFriends(t *testing.T) {
+	for _, h := range []float32{600, 660, 720} {
+		height := h - bodyTop - pageFoot
+		row, step, join := gameRows(height, recentKept)
+		if join > row || join >= step {
+			t.Fatal("JOIN overlaps another game")
+		}
+		offset, gap, stride := addressRows(height)
+		end := 232 - offset + 48 + gap + 24 + 4*stride - 6
+		if end > height {
+			t.Fatalf("saved games end at %v of %v", end, height)
+		}
+	}
+}
+
+func TestAddressUsedAsGameNameIsHidden(t *testing.T) {
+	u := readyUI(t, false)
+	u.recent = keepRecent(nil, "192.168.1.2", "192.168.1.2")
+	if u.familyGames(time.Now())[0].name == u.recent[0].Addr {
+		t.Fatal("address on card")
+	}
+}
+
+func TestBlankAddressCannotBeSaved(t *testing.T) {
+	u := readyUI(t, false)
+	u.openGrown()
+	u.addr.text = "   "
+	u.keepGame()
+	if !u.ff.grown || u.canJoin(u.f.status()) {
+		t.Fatal("empty address reported as saved or joinable")
+	}
+}
+
+func TestServerExitDuringVolumeDrag(t *testing.T) {
+	t.Setenv(actEnv, "busy")
+	u := readyUI(t, true)
+	u.host("")
+	u.openSettings(tabPlayer)
+	u.keepPrefs(u.dir + "/settings.json")
+	u.loud, u.prefs.Volume = true, 35
+	u.settle(t, "server exit", func() bool { return u.srv == nil })
+	if u.loud || !u.msgBad || !strings.Contains(u.msg, "address already in use") {
+		t.Fatal("server exit left a pending write or hid the error", u.msg)
+	}
+}

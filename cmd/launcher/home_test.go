@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -228,5 +229,54 @@ func TestTheNameCardFits(t *testing.T) {
 				t.Errorf("%v, first %v: %v", c, first, r)
 			}
 		}
+	}
+}
+
+func TestPlayerChipDismissesHiddenQuestions(t *testing.T) {
+	u := readyUI(t, false)
+	u.firstRun = false
+	u.show(atHosting)
+	u.ff.stopAsk = true
+	u.openName()
+	u.escape()
+	if u.at != atHome || u.ff.stopAsk {
+		t.Fatal("Esc answered a hidden question")
+	}
+	u.openSettings(tabFiles)
+	u.startMove()
+	u.openName()
+	u.escape()
+	if u.at != atHome || u.moving {
+		t.Fatal("Esc closed the hidden folder row")
+	}
+}
+
+func TestHomeHidesFailedLookup(t *testing.T) {
+	u := readyUI(t, false)
+	u.say("The game stopped: could not reach the server at family.example:80: dial tcp: lookup family.example: no such host", true)
+	if line, _ := u.homeLine(status{}); strings.Contains(line, "family.example") {
+		t.Fatal(line)
+	}
+}
+
+func TestUnplayedDefaultNameSurvivesRestart(t *testing.T) {
+	u := readyUI(t, false)
+	if err := u.save(); err != nil {
+		t.Fatal(err)
+	}
+	u = newUI(u.f, u.dir)
+	if !u.noWorld() {
+		t.Fatal("saving a player created a world")
+	}
+	u.newWorld()
+	u.wname.text = firstName
+	u.nameWorld()
+	again := newUI(u.f, u.dir)
+	if again.noWorld() {
+		t.Fatal("the named world became a placeholder")
+	}
+	again.newWorld()
+	if again.renaming {
+		t.Fatal("New world would rename the existing world")
 	}
 }

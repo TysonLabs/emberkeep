@@ -150,3 +150,15 @@ func compact(t *testing.T, b []byte) string {
 	}
 	return out.String()
 }
+
+func TestStartingGameFinishesVolumeDrag(t *testing.T) {
+	t.Setenv(actEnv, "game")
+	u := readyUI(t, false)
+	u.keepPrefs(filepath.Join(u.dir, prefs.File))
+	u.prefs.Volume, u.loud = 35, true
+	u.play(local(), "")
+	u.settle(t, "game exit", func() bool { return u.game == nil })
+	if u.loud || prefs.Load(u.prefsPath).Volume != 35 {
+		t.Fatal("the pending slider change outlived launch")
+	}
+}

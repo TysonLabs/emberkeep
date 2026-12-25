@@ -208,7 +208,10 @@ func (u *ui) nameWorld() {
 		}
 		u.worlds, u.world = list, w.ID // a new world is the one to play next
 	}
+	begun := u.begun
+	u.begun = true
 	if err := u.save(); err != nil {
+		u.begun = begun
 		if !u.renaming {
 			// addWorld reserved only this empty container. Remove it when
 			// possible so a failed settings write does not consume an id.
@@ -219,7 +222,6 @@ func (u *ui) nameWorld() {
 		return
 	}
 	u.wname.text = ""
-	u.begun = u.begun || u.starting
 	u.leaveWorldName()
 }
 

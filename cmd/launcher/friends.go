@@ -47,12 +47,21 @@ func (u *ui) syncIn() {
 }
 
 func (u *ui) syncOut() {
+	ff := &u.ff
+	if !strings.EqualFold(strings.TrimSpace(u.addr.text), strings.TrimSpace(ff.addr.Text)) {
+		if ff.joinPass.Text == u.joinPass.text {
+			ff.joinPass.Text = ""
+		}
+		if ff.name.Text == u.nameOf(u.addr.text) {
+			ff.name.Text = u.nameOf(ff.addr.Text)
+		}
+	}
 	u.addr.text, u.joinPass.text, u.hostPass.text = u.ff.addr.Text, u.ff.joinPass.Text, u.ff.hostPass.Text
 }
 
 // canJoin says whether the typed address can be joined now.
 func (u *ui) canJoin(s status) bool {
-	_, err := client.Address(u.addr.text)
+	_, err := client.Address(strings.TrimSpace(u.addr.text))
 	return u.canPlay(s) && err == nil
 }
 
@@ -75,7 +84,7 @@ func (u *ui) familyGames(now time.Time) []familyGame {
 	var out []familyGame
 	for _, r := range u.recent {
 		g := familyGame{name: r.Name, line: "Not joined yet", addr: r.Addr}
-		if g.name == "" {
+		if g.name == "" || strings.EqualFold(g.name, g.addr) || anAddress.MatchString(g.name) {
 			g.name = "A friend's game"
 		}
 		if r.At > 0 {
@@ -106,7 +115,7 @@ func (u *ui) nameOf(addr string) string {
 // keepGame puts the typed address in the list of games, with the name
 // typed for it, so that a child joins it with one press.
 func (u *ui) keepGame() {
-	if _, err := client.Address(u.addr.text); err != nil {
+	if _, err := client.Address(strings.TrimSpace(u.addr.text)); err != nil {
 		return
 	}
 	was := u.recent
@@ -143,6 +152,16 @@ func (u *ui) drawFriends(s status, enter bool) {
 	}
 }
 
+func gameRows(height float32, count int) (row, step, join float32) {
+	step = gameRowH + gameRowGp
+	row = gameRowH
+	if float32(count)*step > height-40 {
+		step = (height - 40) / float32(count)
+		row = step - 8
+	}
+	return row, step, min(row-6, 54)
+}
+
 // drawGames draws the games to join, each with one large JOIN.
 func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 	k := u.kit
@@ -157,24 +176,23 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 146, W: box.W, H: 22}, "Ask a grown-up to add one,", kit.Body, kit.Plain, slate.Dim)
 		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 170, W: box.W, H: 22}, "or host your own game!", kit.Body, kit.Plain, slate.Dim)
 	}
-	// Every game fits: with more of them, or a lower window, the cards are
-	// closer together.
-	rowH, step := float32(gameRowH), float32(gameRowH+gameRowGp)
-	if n := float32(len(games)); n*step > foot-14-r.Y {
-		step = (foot - 14 - r.Y) / n
-		rowH = step - 8
-	}
+	rowH, step, joinH := gameRows(r.H, len(games))
 	for i, g := range games {
 		row := kit.Rect{X: r.X, Y: r.Y + float32(i)*step, W: r.W, H: rowH}
 		k.Card(row)
-		mark := kit.Rect{X: row.X + 16, Y: row.Y + (row.H-52)/2, W: 52, H: 52}
+		side := min(row.H-6, 52)
+		mark := kit.Rect{X: row.X + 16, Y: row.Y + (row.H-side)/2, W: side, H: side}
 		k.Box(mark, slate.Active, slate.Edge, kit.BorderWidth)
-		k.Icon(mark.X+12, mark.Y+12, 28, kit.IconFriends, slate.Gold)
-		join := kit.Rect{X: row.X + row.W - 16 - 124, Y: row.Y + (row.H-54)/2, W: 124, H: 54}
+		k.Icon(mark.X+(side-28)/2, mark.Y+(side-28)/2, 28, kit.IconFriends, slate.Gold)
+		join := kit.Rect{X: row.X + row.W - 16 - 124, Y: row.Y + (row.H-joinH)/2, W: 124, H: joinH}
 		tx := mark.X + mark.W + 16
 		tw := join.X - 12 - tx
-		k.Label(tx, row.Y+row.H/2-24, u.clip(g.name, tw, kit.Item, kit.Strong), kit.Item, kit.Strong, slate.Text)
-		k.Label(tx, row.Y+row.H/2+6, u.clip(g.line, tw, kit.Body, kit.Plain), kit.Body, kit.Plain, slate.Dim)
+		if row.H < 52 {
+			k.Label(tx, row.Y+(row.H-float32(kit.Heading))/2, u.clip(g.name, tw, kit.Heading, kit.Strong), kit.Heading, kit.Strong, slate.Text)
+		} else {
+			k.Label(tx, row.Y+row.H/2-24, u.clip(g.name, tw, kit.Item, kit.Strong), kit.Item, kit.Strong, slate.Text)
+			k.Label(tx, row.Y+row.H/2+6, u.clip(g.line, tw, kit.Body, kit.Plain), kit.Body, kit.Plain, slate.Dim)
+		}
 		kind := kit.Quiet
 		if i == 0 {
 			kind = kit.Primary
@@ -189,6 +207,14 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 	}
 }
 
+// Make room for four pairs of saved games in a short window.
+func addressRows(height float32) (offset, gap, step float32) {
+	if height < 482 {
+		return 28, 4, 34
+	}
+	return 0, 18, savedRowH + 6
+}
+
 // drawGrown draws where a grown-up types the address of a game, and names
 // it for the children.
 func (u *ui) drawGrown(r kit.Rect, s status, enter bool) {
@@ -197,17 +223,20 @@ func (u *ui) drawGrown(r kit.Rect, s status, enter bool) {
 	k.Card(r)
 	x, w := r.X+22, r.W-44
 	u.caps(x, r.Y+20, "GROWN-UPS: TYPE AN ADDRESS")
-	k.Label(x, r.Y+42, "It is on the screen of the computer that hosts.", kit.Body, kit.Plain, slate.Dim)
-	entered := k.Field(kit.Rect{X: x, Y: r.Y + 92, W: w, H: kit.FieldHeight}, &ff.addr)
+	offset, gap, step := addressRows(r.H)
+	if offset == 0 {
+		k.Label(x, r.Y+42, "It is on the screen of the computer that hosts.", kit.Body, kit.Plain, slate.Dim)
+	}
+	entered := k.Field(kit.Rect{X: x, Y: r.Y + 92 - offset, W: w, H: kit.FieldHeight}, &ff.addr)
 	half := (w - 14) / 2
-	entered = k.Field(kit.Rect{X: x, Y: r.Y + 168, W: half, H: kit.FieldHeight}, &ff.name) || entered
-	entered = k.Field(kit.Rect{X: x + half + 14, Y: r.Y + 168, W: half, H: kit.FieldHeight}, &ff.joinPass) || entered
-	u.addr.text, u.joinPass.text = ff.addr.Text, ff.joinPass.Text
-	_, err := client.Address(u.addr.text)
+	entered = k.Field(kit.Rect{X: x, Y: r.Y + 168 - offset, W: half, H: kit.FieldHeight}, &ff.name) || entered
+	entered = k.Field(kit.Rect{X: x + half + 14, Y: r.Y + 168 - offset, W: half, H: kit.FieldHeight}, &ff.joinPass) || entered
+	u.syncOut()
+	_, err := client.Address(strings.TrimSpace(u.addr.text))
 	third := (w - 28) / 3
-	y := r.Y + 232
+	y := r.Y + 232 - offset
 	can := u.canJoin(s)
-	if k.Button(kit.Rect{X: x, Y: y, W: third, H: kit.ButtonHeight}, "JOIN", kit.Primary, can) || (can && (entered || (enter && !k.Keys()))) {
+	if k.Button(kit.Rect{X: x, Y: y, W: third, H: kit.ButtonHeight}, "JOIN", kit.Primary, can) || (can && ff.joinEntered(entered, enter, k.Keys())) {
 		u.join()
 		return
 	}
@@ -221,7 +250,7 @@ func (u *ui) drawGrown(r kit.Rect, s status, enter bool) {
 	}
 	// The games kept already: a press puts one in the fields, to give it a
 	// name or a new password.
-	y += kit.ButtonHeight + 18
+	y += kit.ButtonHeight + gap
 	if len(u.recent) == 0 {
 		k.Lines(x, y, w, "SAVE keeps the game, so a child can join it with one press. A password is never kept.", kit.Small, kit.Plain, slate.Dim)
 		return
@@ -229,7 +258,7 @@ func (u *ui) drawGrown(r kit.Rect, s status, enter bool) {
 	u.caps(x, y, "SAVED GAMES")
 	y += 24
 	for i, g := range u.recent {
-		row := kit.Rect{X: x + float32(i%2)*(half+14), Y: y + float32(i/2)*(savedRowH+6), W: half, H: savedRowH}
+		row := kit.Rect{X: x + float32(i%2)*(half+14), Y: y + float32(i/2)*step, W: half, H: step - 6}
 		used, over, ringed := k.Part(row, true)
 		body := slate.Raised
 		if over {
@@ -242,16 +271,20 @@ func (u *ui) drawGrown(r kit.Rect, s status, enter bool) {
 		}
 		addr := u.clip(g.Addr, half*0.6, kit.Small, kit.Plain)
 		aw := k.Measure(addr, kit.Small, kit.Plain)
-		k.Label(row.X+12, row.Y+9, u.clip(name, half-36-aw, kit.Body, kit.Strong), kit.Body, kit.Strong, slate.Text)
-		k.Label(row.X+half-12-aw, row.Y+11, addr, kit.Small, kit.Plain, slate.Dim)
+		k.Label(row.X+12, row.Y+(row.H-float32(kit.Body))/2, u.clip(name, half-36-aw, kit.Body, kit.Strong), kit.Body, kit.Strong, slate.Text)
+		k.Label(row.X+half-12-aw, row.Y+(row.H-float32(kit.Small))/2, addr, kit.Small, kit.Plain, slate.Dim)
 		if ringed {
 			k.Ring(row)
 		}
 		if used {
 			u.selectRecent(g.Addr)
-			ff.addr.Text, ff.joinPass.Text, ff.name.Text = u.addr.text, u.joinPass.text, g.Name
+			ff.name.Text = g.Name
 		}
 	}
+}
+
+func (ff *friendFields) joinEntered(entered, enter, keys bool) bool {
+	return entered || (enter && !keys && !ff.hostPass.Typing())
 }
 
 // closeGrown goes back to the games.

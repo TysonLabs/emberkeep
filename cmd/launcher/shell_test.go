@@ -152,3 +152,20 @@ func TestTryAgainFitsUnderTheSpots(t *testing.T) {
 		t.Errorf("Try again starts at %v, over the last spot that ends at %v", top, last)
 	}
 }
+
+func TestSnapshotLeavesWorldAndNewsAlone(t *testing.T) {
+	u := threeWorlds(t)
+	if err := u.save(); err != nil {
+		t.Fatal(err)
+	}
+	for _, screen := range []string{"worlds-remove", "news", "news-grownups"} {
+		v := newUI(u.f, u.dir)
+		v.preview(screen)
+		if screen == "worlds-remove" && (!v.removing || v.world == firstWorld) {
+			t.Fatal("missing removal preview")
+		}
+		if again := newUI(u.f, u.dir); again.world != firstWorld || !again.newsUnseen() {
+			t.Fatal(screen, "changed launcher.json")
+		}
+	}
+}

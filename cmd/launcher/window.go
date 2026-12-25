@@ -111,9 +111,10 @@ type ui struct {
 	fullAsk    bool         // the full-screen button was pressed
 	drawer     bool         // the drawer for grown-ups is open on Worlds
 
-	playedAt map[string]played // when each world was last played
-	begun    bool              // a first world was named in this run
-	starting bool              // the name screen names the first world
+	playedAt      map[string]played // when each world was last played
+	begun         bool              // the world list is explicit
+	firstFromHome bool
+	starting      bool // the name screen names the first world
 
 	notes      []note     // What's new, newest first
 	build      string     // this launcher's version, which a "next" note is shown as
@@ -127,7 +128,7 @@ type ui struct {
 }
 
 func newUI(f *flow, dir string) *ui {
-	set := loadSettings(dir)
+	set, listed := loadSettingsAndWorlds(dir)
 	firstRun := set.Name == ""
 	if set.Name == "" {
 		set.Name = "Player"
@@ -143,6 +144,7 @@ func newUI(f *flow, dir string) *ui {
 		wname:    field{max: nameMax},
 		worlds:   tidyWorlds(set.Worlds), // settings that were never written have no list
 	}
+	u.begun = listed
 	u.firstRun = firstRun
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
@@ -171,14 +173,19 @@ func (u *ui) remember() bool {
 // save writes the settings as they are now.
 func (u *ui) save() error {
 	name, _ := u.player()
-	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world, SeenNews: u.seenNews, Avatar: u.avatar}).save(u.dir)
+	s := settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world, SeenNews: u.seenNews, Avatar: u.avatar}
+	// An absent list already means the first world to older launchers.
+	if u.noWorld() {
+		s.Worlds, s.World = nil, ""
+	}
+	return s.save(u.dir)
 }
 
 // join starts the game on the server whose address is typed. The server
 // goes in the list of those joined before once it has let the game in:
 // an address that was wrong, or a password that was, adds nothing.
 func (u *ui) join() {
-	addr, err := client.Address(u.addr.text)
+	addr, err := client.Address(strings.TrimSpace(u.addr.text))
 	if err != nil {
 		return
 	}
@@ -212,6 +219,10 @@ func (u *ui) play(join, password string) {
 	name, ok := u.player()
 	if s.stage != ready || !ok || u.game != nil {
 		return
+	}
+	// A solo server can become ready during a slider drag.
+	if u.loud {
+		u.keepVolume()
 	}
 	u.remember()
 	g, err := startGame(s.path, u.dir, choice{name: name, join: join, password: password})
@@ -319,11 +330,13 @@ func (u *ui) watch() {
 	if u.srv != nil {
 		if over, err := u.srv.ended(); over {
 			llog.Printf("%s (%v)", u.srv.why("The server"), err)
-			u.say(u.srv.why("The server"), true)
+			why := u.srv.why("The server")
 			u.srv, u.info = nil, nil
 			if !u.solo {
-				u.at = atHost
+				u.dismissQuestions()
+				u.show(atHost)
 			}
+			u.say(why, true)
 		}
 	}
 	u.watchSolo()
@@ -348,6 +361,9 @@ func (u *ui) show(at screen) {
 	if u.loud { // a volume that was still being moved is kept
 		u.keepVolume()
 	}
+	if u.kit != nil && u.at != at {
+		u.kit.DropFocus()
+	}
 	u.at = at
 }
 
@@ -361,6 +377,7 @@ func (u *ui) selectRecent(addr string) {
 		u.joinPass.text = ""
 	}
 	u.addr.text = addr
+	u.ff.addr.Text, u.ff.joinPass.Text = addr, u.joinPass.text
 }
 
 // frame draws the window once and does what the player asked.
@@ -523,15 +540,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 			case "worlds-grownups":
 				u.show(atWorlds)
 				u.drawer = true
-			case "worlds-remove":
-				u.show(atWorlds)
-				u.moveWorld(1)
-				u.drawer, u.removing = true, true
-			case "news":
-				u.openNews()
-			case "news-grownups":
-				u.openNews()
-				u.newsTab = newsGrown
+			case "worlds-remove", "news", "news-grownups":
+				u.preview(snapOf)
 			case "hosting":
 				u.host("")
 			case "name":
@@ -570,6 +580,23 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		rl.EndDrawing()
 	}
 	return false, nil
+}
+
+// A snapshot must not save a world selection or mark the news as seen.
+func (u *ui) preview(screen string) {
+	switch screen {
+	case "worlds-remove":
+		u.show(atWorlds)
+		if len(u.worlds) > 1 {
+			u.world = u.worlds[1].ID
+			u.drawer, u.removing = true, true
+		}
+	case "news", "news-grownups":
+		u.show(atNews)
+		if screen == "news-grownups" {
+			u.newsTab = newsGrown
+		}
+	}
 }
 
 // altDown says whether an Alt key is held.

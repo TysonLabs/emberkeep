@@ -80,6 +80,7 @@ func (u *ui) playWorld(id string) {
 // name.
 func (u *ui) newWorld() {
 	u.starting = u.noWorld()
+	u.firstFromHome = u.starting && u.at == atHome
 	u.renaming, u.wname.text = u.starting, ""
 	u.say("", false)
 	u.openWorldName()
@@ -87,7 +88,7 @@ func (u *ui) newWorld() {
 
 // renameWorld opens the name screen for the chosen world.
 func (u *ui) renameWorld() {
-	u.starting = false
+	u.starting, u.firstFromHome = false, false
 	u.renaming, u.wname.text = true, u.named(u.world)
 	u.say("", false)
 	u.openWorldName()
@@ -315,7 +316,7 @@ func (u *ui) drawWorldName(enter bool) {
 // leaveWorldName goes back to where the name screen was opened from.
 func (u *ui) leaveWorldName() {
 	u.say("", false)
-	if u.starting {
+	if u.firstFromHome {
 		u.show(atHome)
 		return
 	}

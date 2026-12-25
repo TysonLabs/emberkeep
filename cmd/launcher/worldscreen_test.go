@@ -122,3 +122,13 @@ func TestTheWorldNameScreen(t *testing.T) {
 		t.Errorf("a new world: screen %d, chosen %q, %d worlds", u.at, u.named(u.world), len(u.worlds))
 	}
 }
+
+func TestEscFromFirstWorldReturnsToWorlds(t *testing.T) {
+	u := readyUI(t, false)
+	u.goTo(spotWorlds)
+	u.newWorld()
+	u.escape()
+	if u.at != atWorlds {
+		t.Fatal("Esc skipped Worlds")
+	}
+}

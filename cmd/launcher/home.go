@@ -102,6 +102,10 @@ func (u *ui) homeLine(s status) (line string, bad bool) {
 	case s.stage == failed || s.rejected != "" || (s.behind != "" && s.behind != offline):
 		line = s.note
 	}
+	// Dial errors repeat the host in DNS diagnostics, sometimes without a port.
+	if before, _, ok := strings.Cut(line, "could not reach the server at "); ok {
+		line = before + "could not reach that game. Check the address in Friends."
+	}
 	return anAddress.ReplaceAllString(line, "that game"), bad
 }
 
@@ -222,8 +226,7 @@ func (u *ui) joinRecent(addr string) {
 // openName opens the name card: on the first start, or to change the
 // name.
 func (u *ui) openName() {
-	u.say("", false)
-	u.removing, u.restoring = false, ""
+	u.dismissQuestions()
 	u.nameCard = kit.Field{Label: "Your name", Text: u.name.text, Max: nameMax}
 	if u.firstRun {
 		u.nameCard.Text = ""
