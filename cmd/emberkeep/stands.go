@@ -176,12 +176,13 @@ func (g *game) toStand(piece uint32) {
 		return
 	}
 	all := g.ownStands()
-	for _, at := range all {
-		n, err := kit.Show(at, piece)
-		if err != nil || standPieces(n.StandAt(at)) > standPieces(kit.StandAt(at)) {
-			g.tell(proto.StandAct{Do: proto.StandShow, At: at, Piece: piece}) // the server says why not
-			return
-		}
+	i := slices.IndexFunc(all, func(at gear.Place) bool { return roomOn(kit, at, piece) })
+	if i < 0 { // none: the server says why a bare one can not have it
+		i = slices.IndexFunc(all, func(at gear.Place) bool { _, err := kit.Show(at, piece); return err != nil })
+	}
+	if i >= 0 {
+		g.tell(proto.StandAct{Do: proto.StandShow, At: all[i], Piece: piece})
+		return
 	}
 	words := "Your stands have one of those already."
 	switch {
@@ -191,6 +192,12 @@ func (g *game) toStand(piece uint32) {
 		words = "Put an armour stand on your land first."
 	}
 	g.gear.said, g.gear.saidAge = words, 0
+}
+
+// roomOn says whether a piece can go on a stand and take nothing off.
+func roomOn(kit gear.Kit, at gear.Place, piece uint32) bool {
+	n, err := kit.Show(at, piece)
+	return err == nil && standPieces(n.StandAt(at)) > standPieces(kit.StandAt(at))
 }
 
 // standPieces counts what is on a stand.

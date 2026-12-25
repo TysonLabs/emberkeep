@@ -268,6 +268,35 @@ func TestAPieceGoesToTheNearestStandWithRoom(t *testing.T) {
 	}
 }
 
+// With gear on the most stands there may be, a bare stand near by does not hide
+// a dressed one that has room; with no room there the server says why.
+func TestABareStandTooManyIsPassedOver(t *testing.T) {
+	g := fighter()
+	l := new(told)
+	g.link = l
+	kit := gear.Start(gear.Built(), progress.Bow)
+	bare := putStand(t, g, 1, 0)
+	var first gear.Place
+	for i := range gear.MaxStands {
+		at := putStand(t, g, i%10-5, i/10+3)
+		var err error
+		if kit, err = kit.Show(at, owned(t, &kit, loot.Chest, loot.BogHide, loot.Rare, progress.NoWeapon)); err != nil {
+			t.Fatal(err)
+		}
+		if i == 5 {
+			first = at // straight behind the keeper: the nearest of them
+		}
+	}
+	helm := owned(t, &kit, loot.Helm, loot.BogHide, loot.Rare, progress.NoWeapon)
+	chest := owned(t, &kit, loot.Chest, loot.BogHide, loot.Rare, progress.NoWeapon)
+	g.gear.last.Kit = kit
+	g.toStand(helm)
+	g.toStand(chest)
+	if len(l.asked) != 2 || l.asked[0].(proto.StandAct).At != first || l.asked[1].(proto.StandAct).At != bare {
+		t.Errorf("asked %+v, want the stands at %v and %v", l.asked, first, bare)
+	}
+}
+
 func TestTheStandDemoFlag(t *testing.T) {
 	defer parseStandDemo("", "")
 	for _, c := range []struct {
