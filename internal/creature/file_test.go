@@ -163,6 +163,8 @@ func TestAWrongCreatureIsRefused(t *testing.T) {
 		{"a limit out of range", `"turns": {"pitch": [-45, 0]}`, `"turns": {"pitch": [-45, 200]}`, "from -180 to 180"},
 		{"limits the wrong way round", `"turns": {"pitch": [-45, 0]}`, `"turns": {"pitch": [0, -45]}`, "the least is at most the most"},
 		{"a spin misspelled", `"turns": {"pitch": [-45, 0]}`, `"turns": {"pitch": "spinning"}`, `"spin"`},
+		{"a rest out of range", `"part": "jaw.vox",`, `"rest_pitch": 181, "part": "jaw.vox",`, "rest_pitch 181 is not from -180 to 180"},
+		{"a root that rests pitched", `{"name": "root"}`, `{"name": "root", "rest_pitch": 10}`, "the root has no rest_pitch"},
 		{"a part with no joint", `"part": "jaw.vox", "joint": [5, 18, 4],`, `"part": "jaw.vox",`, "has no joint"},
 		{"a part that is not there", `"part": "jaw.vox"`, `"part": "fang.vox"`, "fang.vox"},
 		{"a part outside the folder", `"part": "jaw.vox"`, `"part": "../jaw.vox"`, "in the creature's own folder"},

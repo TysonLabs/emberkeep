@@ -77,6 +77,9 @@ type boneFile struct {
 	Joint    *[3]float64 `json:"joint,omitempty"`
 	MirrorOf *string     `json:"mirror_of,omitempty"`
 	Hidden   *bool       `json:"hidden,omitempty"`
+	// RestPitch is how far the bone is pitched when nothing turns it, in
+	// degrees.
+	RestPitch *float64 `json:"rest_pitch,omitempty"`
 	// Turns is read by hand: the order of its axes is the order the
 	// turns are made in, and a Go map would lose it.
 	Turns json.RawMessage `json:"turns,omitempty"`
@@ -289,7 +292,7 @@ func (k *Kind) readBones(folder fs.FS, files []boneFile) error {
 		b := Bone{MirrorOf: -1}
 		rb := rig.Bone{Name: name, Parent: -1}
 		if bf.MirrorOf != nil {
-			if bf.Parent != nil || bf.At != nil || bf.Part != nil || bf.Joint != nil || bf.Hidden != nil || bf.Turns != nil {
+			if bf.Parent != nil || bf.At != nil || bf.Part != nil || bf.Joint != nil || bf.Hidden != nil || bf.RestPitch != nil || bf.Turns != nil {
 				return fmt.Errorf("%s: a bone with mirror_of has only its name: the rest comes from the bone it mirrors", at)
 			}
 			src, ok := index[*bf.MirrorOf]
@@ -317,6 +320,7 @@ func (k *Kind) readBones(folder fs.FS, files []boneFile) error {
 				}
 			}
 			rb.At = [3]float64{bones[src].At[0], bones[src].At[1], -bones[src].At[2]}
+			rb.Rest = bones[src].Rest // a pitch is the same on both sides
 		} else {
 			switch {
 			case i == 0 && name != "root":
@@ -342,6 +346,16 @@ func (k *Kind) readBones(folder fs.FS, files []boneFile) error {
 				}
 				if i == 0 && rb.At != ([3]float64{}) {
 					return fmt.Errorf("%s: the root is at [0, 0, 0]: it is where the creature stands", at)
+				}
+			}
+			if bf.RestPitch != nil {
+				switch v := *bf.RestPitch; {
+				case i == 0:
+					return fmt.Errorf("%s: the root has no rest_pitch", at)
+				case !(math.Abs(v) <= 180):
+					return fmt.Errorf("%s: rest_pitch %v is not from -180 to 180 degrees", at, v)
+				default:
+					rb.Rest = v * math.Pi / 180
 				}
 			}
 			if bf.Hidden != nil {

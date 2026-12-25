@@ -135,3 +135,27 @@ func TestScaledStretchesFromTheOrigin(t *testing.T) {
 		t.Error("a scale of 1 is not the identity")
 	}
 }
+
+// A bone that rests pitched hangs so with nothing turning it, carries its
+// children along, and its turns come on top.
+func TestABoneRestsPitched(t *testing.T) {
+	r, err := New([]Bone{{Name: "hand", Parent: -1}, {Name: "club", Parent: 0, Rest: math.Pi}, {Name: "head", Parent: 1, At: [3]float64{0, 2, 0}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		turned float64
+		want   [3]float64
+	}{{0, [3]float64{0, -2, 0}}, {math.Pi / 2, [3]float64{2, 0, 0}}} {
+		at := r.Place(Stance{{}, {{Pitch, c.turned}}}, Identity, nil)[2].Origin()
+		for i := range at {
+			if math.Abs(at[i]-c.want[i]) > 1e-12 {
+				t.Errorf("turned %v, the club's head is at %v, want %v", c.turned, at, c.want)
+				break
+			}
+		}
+	}
+	if _, err := New([]Bone{{Name: "club", Parent: -1, Rest: math.NaN()}}); err == nil {
+		t.Error("a rest that is not a number was taken")
+	}
+}
