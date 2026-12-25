@@ -989,7 +989,9 @@ A creature's clip may start an effect or a cue at one of its bones
   `"aim": "facing"` it flies the way the bone's +X points: the creature's
   front, turned with the bone. No name of `abilities` may be used again,
   and nothing may lie on the ground. The shipped file has the bog
-  creatures' five (#567), all in toxic lime with no danger orange or red:
+  creatures' five (#567), in toxic lime, and the Mossy Meadowlands' nine
+  (#570), in chestnut, gold, meadow green, stone and pastels. None has
+  danger orange or red:
 
   | Effect | What it shows | Made for |
   |---|---|---|
@@ -998,6 +1000,20 @@ A creature's clip may start an effect or a cue at one of its bones
   | `bog_bolt` | a thin, fast, straight bolt | Bog Goblin Mage's attack, at the staff's tip |
   | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, at the staff |
   | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both arms |
+  | `acorn_shot` | one acorn thrown straight, with a gold trail | Acorn Slinger's attack, at the sling's tip |
+  | `acorn_scatter` | three acorns that fly off on different sides | Acorn Slinger's special, at the sling's tip |
+  | `ruin_stomp` | stone chips, moss, dust and pale gold sparkles all round | Mossy Ruin Golem's special, at both forearms |
+  | `pollen_pop` | a ring of gold and green pollen | Sproutling's special, at the body |
+  | `bramble_burst` | leaves and dry thorns all round | Brambleback's special, at the body |
+  | `prism_dart` | a small glowing pastel orb with a trail | Glasswing Moth's attack, at the head |
+  | `prism_dust` | a ring of pastel glass panes and sparkles | Glasswing Moth's special, at the body |
+  | `vine_snap` | a small crack of leaves and petals | Vine Lash's attack, at the right vine |
+  | `petal_whirl` | a ring of petals and leaves | Vine Lash's special, at the body |
+
+  An emitter has no way to spread its pieces evenly. `acorn_scatter` has
+  two unseen motes that each choose a way (`alpha` 0, for 1 ms). Two acorns
+  follow the first, one `facing` and one `back`, and the third acorn
+  follows the second.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no

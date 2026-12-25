@@ -160,23 +160,34 @@ func TestABurstIsDrawnClearOfTheBody(t *testing.T) {
 	}
 }
 
-// The bog creatures' five effects (#567) are in the shipped file under the
-// names their clips use. They show in the air, follow the effects quality
-// and Reduced motion, and have no danger colour: only the telegraph warns.
-func TestTheBogCreaturesEffects(t *testing.T) {
+// The bog creatures' five effects (#567) and the Mossy Meadowlands' nine
+// (#570) are in the shipped file under the names their clips use. They start
+// at the bone, show in the air, follow the effects quality and Reduced
+// motion, and have no danger colour: only the telegraph warns.
+func TestTheCreaturesEffects(t *testing.T) {
 	useForTest(t, nil)
 	built := TunedAbilities()
-	if len(built.Creatures) != 5 {
-		t.Errorf("%d creatures' effects, want 5", len(built.Creatures))
+	names := []string{
+		"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam",
+		"acorn_shot", "acorn_scatter", "ruin_stomp", "pollen_pop", "bramble_burst", "prism_dart", "prism_dust", "vine_snap", "petal_whirl",
+	}
+	if len(built.Creatures) != len(names) {
+		t.Errorf("%d creatures' effects, want %d", len(built.Creatures), len(names))
 	}
 	at := [3]float64{3, 40, 4}
-	for _, name := range []string{"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam"} {
+	for _, name := range names {
 		fx, ok := built.Creatures[name]
 		if !ok {
 			t.Errorf("there is no %s", name)
 			continue
 		}
+		if _, taken := built.Abilities[name]; taken {
+			t.Errorf("%s is an ability's name too", name)
+		}
 		for i, em := range fx.Emitters {
+			if em.When != "after" && (em.Attach != "socket" || em.Socket != "bone" || em.When != "cast_start") {
+				t.Errorf("%s.emitters[%d] starts at %s %s, %s", name, i+1, em.Attach, em.Socket, em.When)
+			}
 			if where, near, bad := dangerInGradient(em.Colour); bad {
 				t.Errorf("%s.emitters[%d].%s is near the danger colour %s", name, i+1, where, near)
 			}
@@ -225,5 +236,60 @@ func TestTheBogCreaturesEffects(t *testing.T) {
 	boltX, boltY := ahead("bog_bolt")
 	if lobX < 0.5 || lobY > -0.1 || boltX < 2*lobX || math.Abs(boltY) > 0.15 {
 		t.Errorf("after 200 ms the lob is %.2f ahead and %.2f up, the bolt %.2f and %.2f", lobX, lobY, boltX, boltY)
+	}
+}
+
+// Thrown forward, the acorn and the prism orb go the way the bone points.
+// The three acorns of the scatter leave on more than one side, whatever the
+// seed, and the rings go out on every side.
+func TestTheMeadowEffectsGoTheirWay(t *testing.T) {
+	useForTest(t, nil)
+	at := [3]float64{3, 40, 4}
+	later := func(name string, seed uint32) []MoteLook {
+		var e Effects
+		e.Burst("vfx", name, seed, at, [3]float64{1, 0, 0}, 0)
+		for range 12 {
+			e.Pass(1.0 / 60)
+		}
+		return e.Motes()
+	}
+	for _, name := range []string{"acorn_shot", "prism_dart"} {
+		far := 0.0
+		for _, m := range later(name, 7) {
+			if m.Pos[0] < at[0] || math.Abs(m.Pos[2]-at[2]) > 0.5 {
+				t.Errorf("%s: a %s is at %v, not ahead of %v", name, m.Kind, m.Pos, at)
+			}
+			far = max(far, m.Pos[0]-at[0])
+		}
+		if far < 1.5 {
+			t.Errorf("%s is %.2f blocks ahead after 200 ms", name, far)
+		}
+	}
+	for seed := range uint32(40) {
+		var ways [][2]float64
+		for _, m := range later("acorn_scatter", seed) {
+			if m.Kind == "mote" {
+				ways = append(ways, [2]float64{m.Pos[0] - at[0], m.Pos[2] - at[2]})
+			}
+		}
+		apart := false
+		for _, w := range ways {
+			apart = apart || w[0]*ways[0][0]+w[1]*ways[0][1] < -0.5
+		}
+		if !apart {
+			t.Errorf("seed %d: every acorn goes one way: %v", seed, ways)
+		}
+	}
+	for _, name := range []string{"ruin_stomp", "pollen_pop", "bramble_burst", "prism_dust", "petal_whirl"} {
+		var side [4]bool
+		for _, m := range later(name, 7) {
+			x, z := m.Pos[0]-at[0], m.Pos[2]-at[2]
+			if math.Hypot(x, z) > 0.6 {
+				side[int((math.Atan2(z, x)+math.Pi)/(math.Pi/2))%4] = true
+			}
+		}
+		if side != [4]bool{true, true, true, true} {
+			t.Errorf("%s goes out on the sides %v only", name, side)
+		}
 	}
 }
