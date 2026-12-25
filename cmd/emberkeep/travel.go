@@ -156,6 +156,9 @@ func (g *game) enters(e proto.Entered) bool {
 		e.Chunks < 0 || e.Chunks > maxArriving {
 		return false
 	}
+	if g.rpg.open == rpgMap {
+		g.closeRPG() // it was of the old world: a friend started a dungeon
+	}
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
 	landChanges.Add(1)

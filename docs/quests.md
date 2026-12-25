@@ -363,7 +363,7 @@ in the keeper's own game, from their journal (`cmd/emberkeep/quest_lasting.go`, 
 | Id | What it does |
 |---|---|
 | `party_banner` | Stands by the hearth. A small one hangs over the party's cards |
-| `map_librarians_key`, `map_smiths_key` | A gold keyhole on the small map, at the door that key opens. `map_` and any key of `data/keep/keep.json` would work |
+| `map_librarians_key`, `map_smiths_key` | A gold keyhole on the small map and the Map (M), at the door that key opens. `map_` and any key of `data/keep/keep.json` would work |
 | `house_bell` | Three small bells on a post by the hearth. They ring the three notes for a keeper who walks past |
 | `star_map` | The roof of an arbour by the hearth. It glows at night |
 | `two_shadows` | At night, two small shadows at the lamplighter's lit window |

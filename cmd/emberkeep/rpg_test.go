@@ -122,13 +122,13 @@ func TestRunScreensCloseAnOpenRPGMenu(t *testing.T) {
 // The menus' keys are P, I and K, read nowhere else; C still chips in
 // build mode, and only C.
 func TestTheMenuKeysLeaveChippingAlone(t *testing.T) {
-	want := map[int32]rpgPane{rl.KeyP: rpgCharacter, rl.KeyU: rpgWeapons, rl.KeyI: rpgInventory, rl.KeyK: rpgTalents}
+	want := map[int32]rpgPane{rl.KeyP: rpgCharacter, rl.KeyU: rpgWeapons, rl.KeyI: rpgInventory, rl.KeyK: rpgTalents, rl.KeyM: rpgMap}
 	if len(rpgKeys) != len(want) {
 		t.Fatalf("%d menu keys", len(rpgKeys))
 	}
 	// Keys the game already reads for something else (main.go, fight.go).
 	taken := []int32{rl.KeyC, rl.KeyW, rl.KeyA, rl.KeyS, rl.KeyD, rl.KeyQ, rl.KeyE, rl.KeyR, rl.KeyT, rl.KeyG,
-		rl.KeyZ, rl.KeyY, rl.KeyL, rl.KeyX, rl.KeyF, rl.KeyV, rl.KeyH, rl.KeyM, rl.KeyB, rl.KeyTab, rl.KeySpace}
+		rl.KeyZ, rl.KeyY, rl.KeyL, rl.KeyX, rl.KeyF, rl.KeyV, rl.KeyH, rl.KeyB, rl.KeyTab, rl.KeySpace}
 	for _, rk := range rpgKeys {
 		if want[rk.key] != rk.pane {
 			t.Errorf("key %d opens %d", rk.key, rk.pane)

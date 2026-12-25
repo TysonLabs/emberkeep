@@ -1448,7 +1448,7 @@ make there, are in [User interface standards](ui.md#open-decisions).
    heroic style (about six heads high, long legs, defined shoulders, a
    neck, and a face with sculpted brows, nose and mouth), and is
    sculpted from voxels large enough to read at a distance, with armour and weapons as the main thing to
-   chase. Three gear sets are in the game to show the range (M switches
+   chase. Three gear sets are in the game to show the range (F6 switches
    between them). The gear slots are proposed in "Gear". Decided and built: parts can be sculpted
    in a voxel editor and loaded from files (see [Models](models.md)).
 6. How long is a season in real time?

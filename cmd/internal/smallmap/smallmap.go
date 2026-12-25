@@ -148,7 +148,7 @@ func (m *Map) top(w *world.World, x, z int) (world.BlockID, int) {
 	key := [2]int{x / world.ChunkSize, z / world.ChunkSize}
 	c := m.cols[key]
 	if c == nil {
-		c = read(w, key[0], key[1])
+		c = read(w, key[0], key[1], Skipped)
 		if m.cols == nil {
 			m.cols = map[[2]int]*column{}
 		}
@@ -159,8 +159,9 @@ func (m *Map) top(w *world.World, x, z int) (world.BlockID, int) {
 }
 
 // read finds the top of every column of the chunk column (cx, cz), from the
-// highest chunk down, skipping chunks that hold nothing.
-func read(w *world.World, cx, cz int) *column {
+// highest chunk down, skipping chunks that hold nothing. It looks through
+// the blocks that through says.
+func read(w *world.World, cx, cz int, through func(world.BlockID) bool) *column {
 	c := new(column)
 	left := len(c.top)
 	for cy := world.WorldChunksY - 1; cy >= 0 && left > 0; cy-- {
@@ -174,7 +175,7 @@ func read(w *world.World, cx, cz int) *column {
 			}
 			lx, lz := i%world.ChunkSize, i/world.ChunkSize
 			for ly := world.ChunkSize - 1; ly >= 0; ly-- {
-				if b := ch.At(lx, ly, lz); !Skipped(b) {
+				if b := ch.At(lx, ly, lz); !through(b) {
 					c.top[i], c.high[i] = b, uint16(cy*world.ChunkSize+ly+1)
 					left--
 					break
