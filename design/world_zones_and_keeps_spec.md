@@ -116,6 +116,31 @@ Direction from Tyson, 24 December 2026: every combat zone needs enough enemies t
 
 ---
 
+## 2.2 Zone Creature Visual References
+
+Meshy.ai community references Tyson approved on 24 December 2026 for the zone creatures. These are **shape references only**: each one is recreated as an **original Emberkeep voxel model** in our own voxel modeler, never copied or imported directly.
+
+**Goblins (Zone 2, Sunlit Glassgardens, Lv 4–6)**
+- [Stylized Green Goblin Character](https://www.meshy.ai/posts/stylized-green-goblin-character-01a1fa3a-f1a3-7669-8f4b-6906bf9b5e9d): oversized pointed ears, big amber eyes and a ragged hood, with a mischievous vibe.
+- [Chibi-Style Goblin](https://www.meshy.ai/posts/019a6e66-bb0d-7bff-9834-5e9e3e113d64): chunky, toy-like silhouette that stays readable in 1:5–1:10 fights.
+- [Armored Goblin Boblin](https://www.meshy.ai/posts/armored-goblin-boblin-01a259c2-49ea-72c5-946b-fbe9fd15d3cf): goggles, a dented chestplate and a small crossbow, for a scrappy tinkerer variant.
+
+**Trolls (Zone 2 elites)**
+- [Stylized Hulking Forest Troll](https://www.meshy.ai/posts/019bc659-245b-7537-9130-cdcf1800e5ed): massive shoulders, long arms and small tusks, recolored mossy green-brown for the chunky pack leader.
+- [Two-Headed Fantasy Troll Brute](https://www.meshy.ai/posts/019f813a-ee43-7464-93b3-964a6067e11b): bold two-headed club-wielder silhouette, softened into a dopey, confused pair of heads.
+
+**Skeletons & Ghosts (Zone 3, Whispering Hollows, Lv 7–9)**
+- [Tinny Bone Buddy](https://www.meshy.ai/3d-models/tinny-bone-buddy-01a0087e-622c-7863-83f1-ada7317fa67f): oversized round skull and stubby limbs for cozy-spooky rattling skeleton packs.
+- [Voxel Skeleton Block Bench](https://www.meshy.ai/posts/voxel-skeleton-block-bench-01a23d72-3568-7751-89c9-bb853a943932): already blocky, with big gloves and boots; recolored slate, cream and gold, with no red.
+- [Cute Friendly Ghost](https://www.meshy.ai/posts/019ee07f-227b-7d84-a3ed-7fa656ecffce): soft rounded floating body and big gentle eyes, for the glowing pale-blue night ghosts.
+- [Tongue-Out Playful Ghost](https://www.meshy.ai/posts/tongue-out-playful-ghost-01a24a48-141c-75be-a235-7a3025572d00): classic sheet-ghost with fluttering edges and a cheeky tongue-out face.
+
+**The Bubbling Bog (Barf Blobs & mini-boss)**
+- [Bubbling Toxic Chibi Slime](https://www.meshy.ai/posts/bubbling-toxic-chibi-slime-01a259fd-cbcd-73c5-93dd-53cf2e664544): glossy round blob with bubbles, drips and vapor puffs, for the bouncy Barf Blobs.
+- [Cerber-Ash](https://www.meshy.ai/3d-models/cerber-ash-01a01c4f-40eb-715c-befd-a40edb1bc2b9): three fluffy dog heads, each with a different silly expression (grinning, tongue out, sleepy), plus green slime drool, for the **Three-Headed Barf Hound** mini-boss.
+
+---
+
 ## 3. Endgame: The Dragon's Mountain Keep (Lv 10+)
 
 **Idea.** The castle stays the **endgame**. The dragon lives in the **central mountainous tower/keep**: a towering, scorched mountainous tower/keep rising above the outer hexes, with the unmistakable silhouette of a castle on a crag, glowing with ember cracks and warm updrafts. It is the big destination the family builds up toward across the leveling zones, and the lookout path opened at Home Keep Stage 4 points toward it.
