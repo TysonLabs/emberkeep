@@ -41,6 +41,8 @@ details { margin: 12px 0; } summary { cursor: pointer; font-weight: 600; }
 {{range .Sessions}}
 <h2>{{.When}}</h2>
 <p class="dim">{{.Long}} long{{if .Version}}, version {{.Version}}{{end}}{{if .Lost}}. The first lines are gone, so its marks could not be found{{else}}, seed {{.Seed}}{{end}}.</p>
+{{if .Scenes}}<h3>Scenes</h3><div class="wide"><table><tr><th>Scene</th><th>Level</th><th>Weapon</th><th>Tries</th><th>Fights won</th><th>Falls</th><th>Length of a fight</th><th>Ask the tester</th></tr>
+{{range .Scenes}}<tr><td>{{.Name}}</td><td>{{.Level}}</td><td>{{.Weapon}}</td><td>{{.Tries}}</td><td>{{.Won}} of {{.Fights}}</td><td>{{.Falls}}</td><td>{{.Long}}</td><td>{{range .Ask}}<p>{{.}}</p>{{end}}</td></tr>{{end}}</table></div>{{end}}
 {{if .Wins}}<h3>Won over a much stronger creature</h3>{{range .Wins}}<p class="call">{{.}}</p>{{end}}{{end}}
 {{if .Idle}}<h3>No creature attacked</h3>{{range .Idle}}<p class="call">{{.}}</p>{{end}}{{end}}
 {{if .Marks}}<h3>Marks</h3>{{template "marks" .Marks}}{{end}}

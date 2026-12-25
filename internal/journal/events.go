@@ -18,6 +18,7 @@ const (
 	EventXP    = "xp"
 	EventLoot  = "loot"
 	EventQuest = "quest"
+	EventScene = "scene" // a playtest scene started, or started again
 )
 
 // WorldFile is the server's file, in Folder of the world's folder.
@@ -120,6 +121,23 @@ type Fall struct {
 	Harm    int    `json:"harm"` // of the last hit
 }
 
+// Scene is a playtest scene (#624): what comes after it was played in it.
+type Scene struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Level  int    `json:"level"`
+	Weapon string `json:"weapon"`
+	// Ask is what the tester is asked afterwards.
+	Ask []string `json:"ask,omitempty"`
+}
+
+// SceneLine is EventScene.
+type SceneLine struct {
+	Head
+	Who
+	Scene Scene `json:"scene"`
+}
+
 // XP is EventXP, with the level after it.
 type XP struct {
 	Head
@@ -206,6 +224,8 @@ type Mark struct {
 	Quest     string `json:"quest,omitempty"`
 	Step      string `json:"step,omitempty"`
 	Objective string `json:"objective,omitempty"`
+
+	Scene *Scene `json:"scene,omitempty"` // the playtest scene it was in
 
 	Near    []Near `json:"near,omitempty"`
 	FPS     int    `json:"fps"`

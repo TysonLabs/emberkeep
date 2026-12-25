@@ -12,7 +12,8 @@ writes; and the world's journal, which its server writes.
 Turn on **Playtest marks**: Esc, Settings, Playtest. Then press **F9** when something is worth
 a word. The game keeps the moment of the press at once: a picture of the screen, the place,
 the time, your level, weapon and health, your quest step, and the creatures within 40 blocks
-with their levels and health.
+with their levels and health. In a [playtest scene](playtest-scenes.md) it keeps the scene's
+name, level and weapon too.
 
 Then a small box asks what happened. Enter saves your note. Esc keeps the mark with no note.
 A mark is written before the box opens, so it is not lost when you close the box, or the
@@ -72,6 +73,7 @@ Each line has `event`, the time `at`, and `t`, the server's clock in seconds sin
 | `start`, `stop` | The server opened or closed the world: seed, version, places |
 | `join`, `leave` | A keeper came or went |
 | `fight` | A fight that is over: the place, how long it was, how it ended (`won`, `fell`, `left`), each keeper and each kind of creature |
+| `scene` | A [playtest scene](playtest-scenes.md) started, or started again: its name, level, weapon and questions. What follows was played in it |
 | `fall` | A keeper's health was gone: what did it, its level, where |
 | `xp` | XP, what it was for, and whether it brought a level |
 | `loot` | What a keeper got |
@@ -111,6 +113,7 @@ players' names, their notes and the pictures.
 
 For each time the server ran, the page has:
 
+- the playtest scenes played: the tries, how they ended, and the questions for the tester,
 - each win over a creature 3 levels or more above the keepers, and how it was done: how far
   away and how high they stood, their dodges and blocks, the attacks made and how many hit,
 - each fight of 10 seconds or more in which no creature attacked,

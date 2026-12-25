@@ -136,6 +136,8 @@ func (k *kept) world(now **session, name string, line []byte) error {
 		e.line, err = read[journal.Fight](line)
 	case journal.EventFall:
 		e.line, err = read[journal.Fall](line)
+	case journal.EventScene:
+		e.line, err = read[journal.SceneLine](line)
 	case journal.EventXP:
 		e.line, err = read[journal.XP](line)
 	case journal.EventLoot:

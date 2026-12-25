@@ -14,7 +14,9 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/journal"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
 )
 
 // marker gives a keeper with the marks turned on, whose marks go to a folder
@@ -93,6 +95,27 @@ func TestAMarkKeepsTheMomentOfThePress(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(path), m["picture"].(string))); err != nil {
 		t.Error("the picture is not there:", err)
+	}
+}
+
+func TestAMarkKeepsItsScene(t *testing.T) {
+	g, path := marker(t)
+	scene, err := playtest.Find("crystal_troll")
+	if err != nil {
+		t.Fatal(err)
+	}
+	was, on := playtestScene, playtestServer
+	t.Cleanup(func() { playtestScene, playtestServer = was, on })
+	playtestScene, playtestServer = scene.WithWeapon("bow"), &server.Server{}
+	g.takeMark(shotOf(), 60)
+	g.endMarks()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m journal.Mark
+	if err := json.Unmarshal(b, &m); err != nil || m.Scene == nil || m.Scene.Name != scene.Name || m.Scene.Level != scene.Level || m.Scene.Weapon != "bow" {
+		t.Errorf("the mark is %s: %v", b, err)
 	}
 }
 

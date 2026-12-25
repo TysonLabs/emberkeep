@@ -2,6 +2,7 @@ package server
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -216,6 +217,54 @@ func TestTheJournalTellsOfQuestSteps(t *testing.T) {
 	want := []string{journal.QuestOn, journal.QuestNudge, journal.QuestShow, journal.QuestStep}
 	if !slices.Equal(got, want) || next != stepNow(p) {
 		t.Errorf("the lines are %v, the last on %q", got, next)
+	}
+}
+
+// A playtest scene that starts again ends the fight before it, and what it
+// sets a keeper up with is told as nothing they did.
+func TestTheJournalTellsOfScenes(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "journal.jsonl")
+	out := journal.Open(path, t.Logf)
+	s, p := sceneServer(t)
+	troll := sceneTroll(t)
+	scene := troll.AtLevel(4)
+	scene = scene.WithWeapon("bow")
+	scene.AllQuests = true
+	s.KeepJournal(out)
+	if err := s.ApplyScene(p.number, scene); err != nil {
+		t.Fatal(err)
+	}
+	_, foes := sceneOut(t, s, scene)
+	s.hurt(p, foes[0], 5, s.now)
+	if err := s.ApplyScene(p.number, scene); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(s.diary.fights); n != 0 {
+		t.Errorf("%d fights go on after the scene started again", n)
+	}
+	s.EndJournal()
+	out.Close(10 * time.Second)
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for l := range bytes.Lines(b) {
+		var e journal.SceneLine
+		if err := json.Unmarshal(l, &e); err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, e.Event)
+		if e.Event == journal.EventScene && (e.Scene.ID != "crystal_troll" || e.Scene.Level != 4 || e.Scene.Weapon != "bow" || e.Keeper != "Ann" || e.Level != 4) {
+			t.Errorf("the scene is %s", l)
+		}
+	}
+	got = slices.DeleteFunc(got, func(e string) bool {
+		return e == journal.EventQuest || e == journal.EventJoin || e == journal.EventLeave
+	})
+	if want := []string{journal.EventStart, journal.EventScene, journal.EventFight, journal.EventScene, journal.EventStop}; !slices.Equal(got, want) {
+		t.Errorf("the lines are %v, want %v", got, want)
 	}
 }
 

@@ -32,10 +32,13 @@ func sample(t *testing.T) (world, player string) {
 		return journal.Fight{Head: head(journal.EventFight, at), Where: journal.Where{Place: "the Goblin Crags"}, Secs: secs, End: end, Foes: troll,
 			Keepers: []journal.Fighter{{Who: bob, Gave: 900, Took: took, Lowest: 100 - took, Most: 100, Hits: 60, Dodges: 3, Away: 9.3, Above: 3.1, Skills: map[string]int{"basic_attack": 60}}}}
 	}
+	scene := journal.Scene{ID: "crystal_troll", Name: "The crystal troll", Level: 1, Weapon: "bow", Ask: []string{"Was it fair?"}}
 	for _, v := range []any{
 		journal.Session{Head: head(journal.EventStart, 0), Seed: 7, Version: "2.8.0", Capacity: 12},
 		journal.Presence{Head: head(journal.EventJoin, 0), Who: bob},
 		journal.Quest{Head: head(journal.EventQuest, 0), Who: bob, Quest: "grand_tour", Step: "t_order", Act: journal.QuestOn},
+		journal.SceneLine{Head: head(journal.EventScene, 1), Who: bob, Scene: scene},
+		journal.SceneLine{Head: head(journal.EventScene, 2), Who: bob, Scene: scene}, // nothing happened in the first: one try
 		journal.Fall{Head: head(journal.EventFall, 100), Who: bob, Where: journal.Where{Place: "the Goblin Crags"}, By: "Crag Troll", ByLevel: 5, Harm: 40},
 		fight(100, 20, journal.EndFell, 100),
 		journal.XP{Head: head(journal.EventXP, 700), Who: bob, Place: "the Goblin Crags", XP: 600, For: "enemy"},
@@ -97,6 +100,7 @@ func TestThePageOfAnEvening(t *testing.T) {
 		"how was that possible?",                                                                //
 		"got 600 XP for enemy",                                                                  // just before the mark
 		"<td>1:40</td><td>Bob&lt;script&gt;alert(&#34;x&#34;)&lt;/script&gt;</td><td>6:40</td>", // quiet from the fall to the next fight
+		"<td>The crystal troll</td><td>1</td><td>bow</td><td>1</td><td>1 of 3</td><td>1</td><td>1:22</td><td><p>Was it fair?</p>",
 		"Worlds whose journal is not here",
 		"The picture is gone.",
 	} {

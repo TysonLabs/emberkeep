@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/journal"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/version"
 )
 
@@ -128,6 +129,10 @@ func (g *game) markNow(at time.Time, fps int) journal.Mark {
 	}
 	if o, ok := g.objective(); ok {
 		e.Quest, e.Step, e.Objective = o.quest.ID, o.step.ID, o.step.Objective
+	}
+	if playtestServer != nil { // #624
+		scene := server.SceneOf(playtestScene)
+		e.Scene = &scene
 	}
 	return e
 }

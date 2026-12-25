@@ -55,6 +55,7 @@ type sessionPart struct {
 	Table               []fightRow
 	Fights              []fightPart
 	Falls               []fallPart
+	Scenes              []scenePart
 	Quiet               []quietPart
 	Steps               []stepPart
 	Slow                []slowPart
@@ -117,6 +118,69 @@ type markPart struct {
 type storyLine struct {
 	At, Text, Kind string
 	t              float64
+}
+
+// scenePart is a playtest scene, over every try of it.
+type scenePart struct {
+	Name, Level, Weapon, Long string
+	Tries, Fights, Won, Falls int
+	Ask                       []string
+	secs                      float64
+}
+
+// scenes gives the scenes that were played. A try is from a scene's start to
+// the next one's, if there was a fight, a fall or a step in it.
+func (s *session) scenes() []scenePart {
+	all := map[string]*scenePart{}
+	var order []*scenePart
+	var now *scenePart
+	fresh := false
+	try := func() {
+		if fresh {
+			now.Tries++
+			fresh = false
+		}
+	}
+	for _, e := range s.events {
+		if l, ok := e.line.(journal.SceneLine); ok {
+			key := fmt.Sprintf("%s\x00%d\x00%s", l.Scene.ID, l.Scene.Level, l.Scene.Weapon)
+			if now = all[key]; now == nil {
+				now = &scenePart{Name: l.Scene.Name, Level: strconv.Itoa(l.Scene.Level), Weapon: words(l.Scene.Weapon), Ask: l.Scene.Ask}
+				all[key] = now
+				order = append(order, now)
+			}
+			fresh = true
+			continue
+		}
+		if now == nil {
+			continue
+		}
+		switch l := e.line.(type) {
+		case journal.Fight:
+			try()
+			now.Fights++
+			now.secs += l.Secs
+			if l.End == journal.EndWon {
+				now.Won++
+			}
+		case journal.Fall:
+			try()
+			now.Falls++
+		case journal.Quest:
+			if l.Act == journal.QuestStep || l.Act == journal.QuestDone {
+				try()
+			}
+		}
+	}
+	var out []scenePart
+	for _, p := range order {
+		p.Long = "-"
+		if p.Fights > 0 {
+			p.Long = clock(p.secs / float64(p.Fights))
+		}
+		out = append(out, *p)
+	}
+	return out
 }
 
 // makePage reckons the page of what was kept since a time.
@@ -231,7 +295,7 @@ func (s *session) part() sessionPart {
 			out.Falls = append(out.Falls, fallPart{clock(e.T), whoIs(l.Who), fmt.Sprintf("%s, level %d", l.By, l.ByLevel), l.Place, strconv.Itoa(l.Harm)})
 		}
 	}
-	out.Table = s.table()
+	out.Table, out.Scenes = s.table(), s.scenes()
 	out.Keepers, out.Quiet, out.Steps = s.keepers()
 	out.Slow = slowParts(s.slow)
 	return out
@@ -630,6 +694,9 @@ func (m *mark) part(at string) markPart {
 	if m.Fight {
 		p.State += ", in a fight"
 	}
+	if m.Scene != nil {
+		p.State += fmt.Sprintf(", in the scene %s (level %d, %s)", m.Scene.Name, m.Scene.Level, words(m.Scene.Weapon))
+	}
 	if m.Quest != "" {
 		p.Quest = words(m.Quest) + ", " + words(m.Step)
 		if m.Objective != "" {
@@ -666,6 +733,8 @@ func (s *session) story() []storyLine {
 			add(e.T, "", text)
 		case journal.Loot:
 			add(e.T, "", l.Keeper+" got "+strings.Join(l.Items, ", "))
+		case journal.SceneLine:
+			add(e.T, "quest", fmt.Sprintf("%s started the scene %s, level %d, %s", l.Keeper, l.Scene.Name, l.Scene.Level, words(l.Scene.Weapon)))
 		case journal.Quest:
 			add(e.T, "quest", l.Keeper+": "+questWords(l))
 		}

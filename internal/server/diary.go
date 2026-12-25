@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/journal"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/version"
@@ -162,12 +163,50 @@ func (s *Server) diaryHere(p *player, event string) {
 		return
 	}
 	s.diary.out.Line(journal.Presence{Head: s.diaryHead(event), Who: s.diaryWho(p)})
-	if event != journal.EventJoin {
-		return
+	if event == journal.EventJoin {
+		s.diaryScene(p)
+	}
+}
+
+// diaryRestart ends a keeper's fights, for a playtest scene that starts, and
+// gives what to call when the keeper is set up: it writes the scene. The
+// journal says nothing in between, for no XP or quest step of the setting up
+// is one that was played.
+func (s *Server) diaryRestart(p *player) func() {
+	d := s.diary
+	if d == nil {
+		return func() {}
+	}
+	for _, m := range slices.Clone(d.fights) {
+		if m.keepers[p] != nil {
+			s.diaryOver(m)
+		}
+	}
+	s.diary = nil
+	return func() {
+		s.diary = d
+		s.diaryScene(p)
+	}
+}
+
+// diaryScene writes the playtest scene a keeper is in, if there is one, and
+// the quest step they are on.
+func (s *Server) diaryScene(p *player) {
+	if s.scene.ID != "" {
+		s.diary.out.Line(journal.SceneLine{Head: s.diaryHead(journal.EventScene), Who: s.diaryWho(p), Scene: SceneOf(s.scene)})
 	}
 	if v, ok := s.current(p); ok {
 		s.diaryQuest(p, v.q.ID, v.s.ID, journal.QuestOn)
 	}
+}
+
+// SceneOf gives a playtest scene as a journal has it.
+func SceneOf(c playtest.Scene) journal.Scene {
+	out := journal.Scene{ID: c.ID, Name: c.Name, Level: c.Level, Weapon: "bare hands", Ask: c.Ask}
+	if len(c.Weapons) > 0 {
+		out.Weapon = c.Weapons[0].ID
+	}
+	return out
 }
 
 // melee gives the fight of a keeper and a creature, which begins if they are
