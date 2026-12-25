@@ -14,6 +14,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/worldmap"
@@ -75,13 +77,25 @@ type picFound struct {
 }
 
 // pictureKey names a land's picture: it changes when the seed, the land's
-// size, where its bog is or the way pictures are drawn changes.
+// size, its layout, where any of its zones is (#599), the stage of its Home
+// Keep or the way pictures are drawn changes. What a land has not got is not
+// in it, so a world keeps its key, and its kept picture, when the game gets a
+// new zone or layout.
 func pictureKey(l worldgen.Land) string {
-	bog := ""
-	for _, h := range l.BogHexes() {
-		bog += fmt.Sprintf("-bog%d_%d", h.Q, h.R)
+	more := ""
+	for _, z := range l.Zones() {
+		name := z.ID
+		if name == bog.ZoneID {
+			name = "bog" // as it was before there were other zones
+		}
+		for _, h := range z.Hexes {
+			more += fmt.Sprintf("-%s%d_%d", name, h[0], h[1])
+		}
 	}
-	return fmt.Sprintf("%d-%d%s-v%d", l.Seed, l.Players, bog, worldmap.Version)
+	if l.Layout != hexgrid.Old {
+		more += fmt.Sprintf("-layout%d_%d", l.Layout, l.KeepStage)
+	}
+	return fmt.Sprintf("%d-%d%s-v%d", l.Seed, l.Players, more, worldmap.Version)
 }
 
 // picturePath gives where a world's picture of one land is kept.

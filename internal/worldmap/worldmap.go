@@ -11,6 +11,7 @@ import (
 	"image/color"
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -25,10 +26,39 @@ const (
 	Height = 270
 )
 
-// blocksPerPixel is how much land one pixel shows: the picture is 1800
+// blocksPerPixel is how much land one pixel of an Old land shows: the picture is 1800
 // blocks (900 m) across, the whole width of the world, and about 1010
 // blocks high, the Heart and most of the ring of plots round it (#368).
 const blocksPerPixel = 3.75
+
+// view is the land a picture shows: the place in its middle, and how many
+// blocks one pixel is.
+type view struct{ x, z, per float64 }
+
+// homeRim is the least land or mist a picture of the Home layout has beyond
+// the land's furthest corners, in blocks.
+const homeRim = 24
+
+// viewOf gives the view of a land. The Old layout's is the middle of the
+// world at blocksPerPixel. The Home layout is higher than that shows, and has
+// Dragon's Mountain Keep far to the north (#549): its view holds the whole of
+// every hexagon that is not fogged.
+func viewOf(l worldgen.Land) view {
+	if l.Layout == hexgrid.Old {
+		return view{float64(world.WorldSizeX) / 2, float64(world.WorldSizeZ) / 2, blocksPerPixel}
+	}
+	g := l.Grid()
+	x0, z0, x1, z1 := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
+	for _, h := range l.Hexes() {
+		if l.Kind(h) == worldgen.Fog {
+			continue
+		}
+		for _, c := range g.Corners(h) {
+			x0, z0, x1, z1 = min(x0, c[0]), min(z0, c[1]), max(x1, c[0]), max(z1, c[1])
+		}
+	}
+	return view{(x0 + x1) / 2, (z0 + z1) / 2, max((x1-x0+2*homeRim)/Width, (z1-z0+2*homeRim)/Height)}
+}
 
 type rgb struct{ r, g, b float64 }
 
@@ -83,10 +113,11 @@ var light = func() [3]float64 {
 // Draw draws the picture of a land.
 func Draw(l worldgen.Land) *image.RGBA {
 	g := l.Grid()
-	cx, cz := float64(world.WorldSizeX)/2, float64(world.WorldSizeZ)/2
+	see := viewOf(l)
+	cx, cz := see.x, see.z
 	at := func(px, py int) (x, z int) {
-		return int(math.Floor(cx + (float64(px)-Width/2+0.5)*blocksPerPixel)),
-			int(math.Floor(cz + (float64(py)-Height/2+0.5)*blocksPerPixel))
+		return int(math.Floor(cx + (float64(px)-Width/2+0.5)*see.per)),
+			int(math.Floor(cz + (float64(py)-Height/2+0.5)*see.per))
 	}
 
 	// What each pixel's column is.
@@ -128,8 +159,8 @@ func Draw(l worldgen.Land) *image.RGBA {
 		return soft[min(max(py, 0), Height-1)*Width+min(max(px, 0), Width-1)]
 	}
 	shade := func(px, py int, lift float64) float64 {
-		dx := (heightAt(px+1, py) - heightAt(px-1, py)) * lift / (2 * blocksPerPixel)
-		dz := (heightAt(px, py+1) - heightAt(px, py-1)) * lift / (2 * blocksPerPixel)
+		dx := (heightAt(px+1, py) - heightAt(px-1, py)) * lift / (2 * see.per)
+		dz := (heightAt(px, py+1) - heightAt(px, py-1)) * lift / (2 * see.per)
 		n := math.Sqrt(dx*dx + 1 + dz*dz)
 		return (-dx*light[0] + light[1] - dz*light[2]) / n
 	}
@@ -215,8 +246,8 @@ func Draw(l worldgen.Land) *image.RGBA {
 	// The hearths: a warm glow at the middle of the Heart and of each
 	// player's hexagon.
 	for _, p := range l.Hearths() {
-		hx := (p[0]-cx)/blocksPerPixel + Width/2
-		hy := (p[1]-cz)/blocksPerPixel + Height/2
+		hx := (p[0]-cx)/see.per + Width/2
+		hy := (p[1]-cz)/see.per + Height/2
 		const glow = 9 // pixels
 		paintDisc(colours, hx, hy, glow, func(c rgb, dx, dy float64) rgb {
 			d := math.Hypot(dx, dy) / glow

@@ -176,3 +176,63 @@ func TestAPictureKeyTellsTheBog(t *testing.T) {
 		t.Errorf("the keys are %q and %q", a, b)
 	}
 }
+
+// The keys of the worlds players have, letter by letter: a change here draws
+// every kept picture again.
+func TestAPictureKeyStaysForTheLandOfToday(t *testing.T) {
+	bogs := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+	for want, l := range map[string]worldgen.Land{
+		"9-1-v2":                       worldgen.New(9, 1),
+		"9-18-v2":                      worldgen.New(9, 18),
+		"9-1-bog3_1-bog4_0-bog4_-1-v2": worldgen.New(9, 1).WithBog(bogs...),
+	} {
+		if got := pictureKey(l); got != want {
+			t.Errorf("the key is %q, want %q", got, want)
+		}
+	}
+}
+
+// The key tells where each zone is, hexagon by hexagon (#599).
+func TestAPictureKeyTellsEveryZone(t *testing.T) {
+	base, seen := worldgen.New(9, 1), map[string]string{}
+	add := func(what string, l worldgen.Land) {
+		key := pictureKey(l)
+		if was, ok := seen[key]; ok {
+			t.Errorf("%s has the key of %s: %q", what, was, key)
+		}
+		seen[key] = what
+	}
+	add("no zone", base)
+	at := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+	for name, with := range map[string]func(...hexgrid.Hex) worldgen.Land{
+		"bog": base.WithBog, "meadow": base.WithMeadow, "crags": base.WithCrags, "amberwood": base.WithAmberwood, "mountain": base.WithMountain,
+	} {
+		if n := len(with(at[0]).Zones()); n != 1 {
+			t.Fatalf("%s: the land has %d zones", name, n)
+		}
+		add(name+" on one hexagon", with(at[0]))
+		add(name+" on another", with(at[1]))
+		if two := with(at[0], at[1]); len(two.Zones()[0].Hexes) == 2 {
+			add(name+" on both", two)
+			add(name+" on others", with(at[0], at[2]))
+		} else if name != "mountain" {
+			t.Errorf("%s has %d hexagons", name, len(two.Zones()[0].Hexes))
+		}
+	}
+}
+
+// The key tells the layout and the Home Keep's stage.
+func TestAPictureKeyTellsTheLayout(t *testing.T) {
+	seen := map[string]bool{pictureKey(worldgen.New(9, 1)): true}
+	for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
+		l, err := worldgen.Make(9, 1, hexgrid.Home, stage, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if key := pictureKey(l); seen[key] {
+			t.Errorf("stage %d has the key %q again", stage, key)
+		} else {
+			seen[key] = true
+		}
+	}
+}
