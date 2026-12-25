@@ -89,7 +89,7 @@ func (s *Server) passPeace(dt float64) {
 	for _, r := range s.questFights {
 		count(r)
 	}
-	for _, kw := range s.keepWards {
+	for _, kw := range s.wardsOnLand() {
 		if kw.run != nil {
 			count(kw.run)
 		}

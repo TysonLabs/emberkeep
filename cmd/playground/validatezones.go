@@ -2,9 +2,12 @@ package main
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 
+	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
@@ -29,4 +32,28 @@ func (v *validation) zones(path string, b []byte, tier *dungeon.Tier) error {
 	return errors.Join(f.CheckLinks(path,
 		func(id string) bool { return book.Quest(id) != nil },
 		func(id string) bool { return tier.Any(id) != nil })...)
+}
+
+// encounters checks the encounter pockets (#567): the file, then its zone and
+// levels against the folder's zones, or the game's when the folder has none.
+func (v *validation) encounters(path string, b []byte) error {
+	t, errs := encounter.Read(path, b)
+	if len(errs) > 0 {
+		return errors.Join(errs...)
+	}
+	var own []byte
+	var err error
+	if v.has(zonefile.Name) {
+		own, err = os.ReadFile(v.path(zonefile.Name))
+	} else {
+		own, err = fs.ReadFile(data.World, zonefile.Name)
+	}
+	if err != nil {
+		return err
+	}
+	zones, errs := zonefile.Read(zonefile.Name, own)
+	if len(errs) > 0 {
+		return nil // the zones' own check says what is wrong with them
+	}
+	return errors.Join(t.CheckZone(path, zones)...)
 }

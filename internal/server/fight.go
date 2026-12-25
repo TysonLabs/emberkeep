@@ -321,6 +321,7 @@ func (s *Server) Tick(dt float64) {
 	s.sparTick()
 	s.dungeonTick()
 	s.wardTick()    // the Keep's wards (#443)
+	s.pocketTick()  // the encounter pockets of the open land (#567)
 	s.keepDayTick() // the Keep's day: new bounties, chests full again (#451)
 	s.questTick()   // the quests (#462)
 	for _, p := range s.players {
