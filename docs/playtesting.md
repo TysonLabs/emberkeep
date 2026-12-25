@@ -21,8 +21,8 @@ one or two questions. Answer how it **felt**; a fault goes in a report.
 | `level=4` | the keeper's level, and the weapon's; `weaponlevel=2` for the weapon's alone |
 | `weapon=bow` | the weapon in hand |
 | `gear=usual` | or `best`, or `bare` (below) |
-| `creature=swamp_bear count=2 foe=7` | other creatures, how many, and their level |
-| `party=3`, `hour=22` | creatures as healthy as for three keepers; the hour |
+| `creature=swamp_bear count=2 foe=7` | other creatures, a positive count, and their level from 1 to 10 |
+| `party=3`, `hour=22` | encounter health for 1 to 4 keepers outside dungeons, and the hour from 0 up to but excluding 24 |
 | `stage=2`, `quest=one_boot step=3` | the Home Keep's stage; a quest and its step |
 | `noharm`, `nocooldown` | nothing hurts you; every skill is ready at once |
 
@@ -37,9 +37,13 @@ one or two questions. Answer how it **felt**; a fault goes in a report.
 
 All have the first choice of each Twist. Changing the level, weapon or gear dresses the keeper anew, as usual if `gear=` says nothing.
 
+Quest scenes keep only weapons from prerequisite quests and the starting Sword & Shield.
+The opening lessons and Better Together start empty-handed. A locked `weapon=` gives an error.
+
 ## More scenes
 
 Most are made in code from the game's lists (`internal/playtest/catalogue`): a new zone, boss, weapon or quest has
 its scenes at once. For one with its own words or questions, write `data/playtest/ID.json`. Begin with
-`go run ./cmd/playtest -print troll level=4`. A file takes the place of the made scene with its id, and one with
-no gear in it gets the usual keeper. Flags for the game go behind `--`: `go run ./cmd/playtest troll -- -third`.
+`go run ./cmd/playtest -print troll level=4`. A file replaces the generated scene with its id.
+A replacement with weapons and no gear gets the usual keeper for its first weapon.
+A new id uses the keeper as written. Flags for the game go behind `--`: `go run ./cmd/playtest troll -- -third`.

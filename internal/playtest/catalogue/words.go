@@ -18,8 +18,8 @@ const Changes = `level=1..10      the keeper's level, and the weapon's
 weapon=bow       the weapon in hand
 weaponlevel=1..10  the weapon's level alone
 gear=usual       or best, or bare
-hour=0..24       the hour of the day
-party=1..4       creatures as healthy as for so many keepers
+hour=22          the hour of the day, 0 up to but excluding 24
+party=1..4       encounter health for this many keepers (outside dungeons)
 creature=ID      this creature in place of those there
 count=N foe=N    how many of it, and its level
 stage=0..4       the Home Keep's stage
@@ -133,6 +133,10 @@ func letters(a, b string) int {
 	return row[len(b)]
 }
 
+func validWord(s string) bool {
+	return flat(s) != "" && flat(s) == strings.ReplaceAll(strings.ToLower(s), "-", "_")
+}
+
 var keys = []string{"level", "weapon", "weaponlevel", "gear", "hour", "party", "creature", "count", "foe", "stage", "quest", "step", "noharm", "nocooldown"}
 
 // Parse gives the scene a command asks for, checked: the words that name one,
@@ -148,6 +152,9 @@ func Parse(command string) (playtest.Scene, error) {
 		key = strings.ToLower(key)
 		switch {
 		case !is && key != "noharm" && key != "nocooldown":
+			if !validWord(f) {
+				return none, fmt.Errorf("invalid scene word %q: use letters, digits, underscores or hyphens", f)
+			}
 			name = append(name, f)
 			continue
 		case !slices.Contains(keys, key):
@@ -160,6 +167,12 @@ func Parse(command string) (playtest.Scene, error) {
 		if _, twice := set[key]; twice {
 			return none, fmt.Errorf("%s is there twice", key)
 		}
+		switch key {
+		case "weapon", "quest", "creature":
+			if !validWord(value) {
+				return none, fmt.Errorf("%s=%s: want an id with letters, digits, underscores or hyphens", key, value)
+			}
+		}
 		set[key] = value
 	}
 	e, err := Find(strings.Join(name, " "))
@@ -167,27 +180,26 @@ func Parse(command string) (playtest.Scene, error) {
 		return none, err
 	}
 	s := e.Scene.Clone()
-	number := func(key string, was int) int {
+	numbers := map[string]int{}
+	for _, key := range []string{"level", "weaponlevel", "party", "stage", "count", "foe"} {
 		v, ok := set[key]
-		if !ok || err != nil {
-			return was
+		if !ok {
+			continue
 		}
 		n, bad := strconv.Atoi(v)
 		if bad != nil {
-			err = fmt.Errorf("%s=%s: want a whole number", key, v)
-			return was
+			return none, fmt.Errorf("%s=%s: want a whole number", key, v)
 		}
-		return n
-	}
-	if s, err = redress(s, set, number, &err); err != nil {
-		return none, err
-	}
-	if v, ok := set["hour"]; ok {
-		h, bad := strconv.ParseFloat(v, 64)
-		if bad != nil {
-			return none, fmt.Errorf("hour=%s: want a number", v)
+		if n < 1 && (key == "party" || key == "count" || key == "foe") {
+			return none, fmt.Errorf("%s=%s: want at least 1", key, v)
 		}
-		s.Hour = &h
+		numbers[key] = n
+	}
+	number := func(key string, was int) int {
+		if n, ok := numbers[key]; ok {
+			return n
+		}
+		return was
 	}
 	s.Party = number("party", s.Party)
 	s.HomeStage = number("stage", s.HomeStage)
@@ -204,11 +216,33 @@ func Parse(command string) (playtest.Scene, error) {
 	if v, ok := set["step"]; ok {
 		s.Step = v
 	}
-	if err == nil {
-		err = creatures(&s, set, number)
+	if s.Quest != "" {
+		// Choose the hand from the weapons still available in this quest.
+		limitQuestWeapons(&s)
 	}
-	if err != nil {
+	if s, err = redress(s, set, number); err != nil {
 		return none, err
+	}
+	if s.Quest != "" {
+		if v, ok := set["weapon"]; ok && (len(s.Weapons) == 0 || s.Weapons[0].ID != flat(v)) {
+			return none, fmt.Errorf("weapon=%s is not unlocked before quest %s", v, s.Quest)
+		}
+		if _, ok := set["weaponlevel"]; ok && len(s.Weapons) == 0 {
+			return none, fmt.Errorf("weaponlevel needs a weapon, quest %s starts empty-handed", s.Quest)
+		}
+	}
+	if v, ok := set["hour"]; ok {
+		h, bad := strconv.ParseFloat(v, 64)
+		if bad != nil {
+			return none, fmt.Errorf("hour=%s: want a number", v)
+		}
+		s.Hour = &h
+	}
+	if err := creatures(&s, set, number); err != nil {
+		return none, err
+	}
+	if s.Party != 0 && s.Place != nil && s.Place.Dungeon != "" {
+		return none, fmt.Errorf("party changes encounter sites only, not dungeons")
 	}
 	_, s.NoHarm = orHas(set, "noharm", s.NoHarm)
 	_, s.NoCooldown = orHas(set, "nocooldown", s.NoCooldown)
@@ -229,7 +263,7 @@ func orHas(set map[string]string, key string, was bool) (string, bool) {
 	return v, ok || was
 }
 
-func redress(s playtest.Scene, set map[string]string, number func(string, int) int, err *error) (playtest.Scene, error) {
+func redress(s playtest.Scene, set map[string]string, number func(string, int) int) (playtest.Scene, error) {
 	touched := false
 	for _, k := range []string{"level", "weapon", "weaponlevel", "gear"} {
 		_, ok := set[k]
@@ -255,9 +289,6 @@ func redress(s playtest.Scene, set map[string]string, number func(string, int) i
 	}
 	level := number("level", s.Level)
 	weapon := number("weaponlevel", level)
-	if *err != nil {
-		return s, *err
-	}
 	return Dress(s, cmpOr(strings.ToLower(set["gear"]), preset.NameUsual), level, weapon, hand)
 }
 

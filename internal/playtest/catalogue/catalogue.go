@@ -2,8 +2,7 @@
 // words that start one: "troll level=4 weapon=bow gear=best". Most scenes are
 // made here from the game's own lists, so a new zone, boss, dungeon, weapon or
 // quest has its scenes at once. A file in data/playtest is for a scene with
-// words of its own, and takes the place of the made one with its id. With no gear in
-// it, its keeper is dressed as usual.
+// words of its own. A replacement with weapons and no gear gets the usual keeper.
 //
 // All gives them for a list, Search those that fit some words, and Parse the
 // scene a command asks for. See docs/playtesting.md.
@@ -174,6 +173,9 @@ func Dress(s playtest.Scene, name string, level, weaponLevel int, w progress.Typ
 			}
 			o.Materials[id] = n
 		}
+	}
+	if o.Quest != "" {
+		limitQuestWeapons(&o)
 	}
 	return o, nil
 }
@@ -382,10 +384,8 @@ func (m *maker) quests() {
 	book := quest.Built()
 	for _, q := range book.Quests {
 		level, before := max(1, q.Needs.Level), book.Before(q)
-		gave := map[string]bool{usualHand.ID(): true}
 		for _, b := range before {
 			level = max(level, b.Needs.Level)
-			gave[b.Rewards.Weapon] = true
 		}
 		s := playtest.Scene{ID: "quest_" + q.ID, Name: "Quest: " + q.Name, Quest: q.ID, Level: level,
 			Do:  "Play the quest from its first step to its end.",
@@ -395,8 +395,24 @@ func (m *maker) quests() {
 		// weapons that this quest or a later one gives.
 		if len(before) > 0 {
 			s = m.dressed(s, level, usualHand)
-			s.Weapons = slices.DeleteFunc(s.Weapons, func(w playtest.Weapon) bool { return !gave[w.ID] })
 		}
 		m.add(Quests, "", s)
 	}
+}
+
+// limitQuestWeapons applies the same reward boundary after command changes
+// as when building the catalogue. The first lesson can be Sword & Shield.
+func limitQuestWeapons(s *playtest.Scene) {
+	book := quest.Written()
+	q := book.Quest(s.Quest)
+	if q == nil {
+		return // Scene.Check reports the unknown quest.
+	}
+	before := book.Before(q)
+	gave := map[string]bool{usualHand.ID(): len(before) > 0}
+	for _, q := range before {
+		gave[q.Rewards.Weapon] = true
+	}
+	s.Weapons = slices.DeleteFunc(s.Weapons, func(w playtest.Weapon) bool { return !gave[w.ID] })
+	s.Gear = slices.DeleteFunc(s.Gear, func(p playtest.Piece) bool { return p.Weapon != "" && !gave[p.Weapon] })
 }

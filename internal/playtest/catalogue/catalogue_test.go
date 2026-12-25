@@ -150,3 +150,49 @@ func TestSearch(t *testing.T) {
 		t.Errorf("no words gave %d scenes", len(all))
 	}
 }
+
+func TestExplicitNumbersAreNotDefaults(t *testing.T) {
+	for _, change := range []string{"count=many", "foe=high", "count=0", "foe=0", "party=0"} {
+		key, _, _ := strings.Cut(change, "=")
+		if _, err := Parse("troll " + change); err == nil || !strings.Contains(err.Error(), key) {
+			t.Errorf("%s gave %v", change, err)
+		}
+	}
+}
+
+func TestQuestChangesKeepRewardsLocked(t *testing.T) {
+	for _, cmd := range []string{"quest small fire level=4", "quest one boot gear=best", "troll quest=one_boot step=3", "bow quest=small_fire"} {
+		s, err := Parse(cmd)
+		if err != nil {
+			t.Fatal(cmd, err)
+		}
+		for _, w := range s.Weapons {
+			if s.Quest == "small_fire" || w.ID != "sword_shield" && w.ID != "herb_satchel" {
+				t.Errorf("%s gave %s", cmd, w.ID)
+			}
+		}
+	}
+	s, err := Parse("bow quest=one_boot weaponlevel=3")
+	if err != nil || len(s.Weapons) == 0 || s.Weapons[0].Level != 3 {
+		t.Errorf("weaponlevel lost after changing quest: %v, %v", s.Weapons, err)
+	}
+	for _, cmd := range []string{"quest small fire weaponlevel=2", "quest one boot weapon=crossbow", "quest one boot weapon=warding_bell"} {
+		if _, err := Parse(cmd); err == nil {
+			t.Errorf("accepted %s", cmd)
+		}
+	}
+}
+
+func TestMalformedWordsAreRefused(t *testing.T) {
+	for _, cmd := range []string{"troll !!!", "troll weapon==bow", "troll quest=one_boot=", "troll creature=swamp_bear!"} {
+		if _, err := Parse(cmd); err == nil {
+			t.Errorf("accepted %s", cmd)
+		}
+	}
+}
+
+func TestPartyIsForEncounterSites(t *testing.T) {
+	if _, err := Parse("nature_elemental party=3"); err == nil || !strings.Contains(err.Error(), "party") {
+		t.Errorf("got %v", err)
+	}
+}
