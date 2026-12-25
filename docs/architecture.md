@@ -3040,30 +3040,47 @@ open world" in [The Keep](keep.md).
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
 
-## Encounter pockets (#567)
+## Encounter pockets (#567, #570)
 
-Packs of creatures on the open land of The Bubbling Bog, that come back
-(`internal/server/pockets.go`). The numbers are in
+Packs of creatures on the open land of The Bubbling Bog and the Mossy
+Meadowlands, that come back (`internal/server/pockets.go`). The numbers are in
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
 **Not in the game yet.** The bog has no hexagons in `data/world/zones.json`,
 so it has no sites, and nothing here runs. With hexagons the sites are those
-of the generated land (`Land.Bog`, [The Bubbling Bog](bog.md)). A creature
-with no row in `kindNumbers`, `foes` or `manners` is left out, and a site
-with none is not placed.
+of the generated land (`Land.Bog`, [The Bubbling Bog](bog.md)). The meadow has
+no hexagons either, and `encounterSites` does not know its land yet: only its
+numbers are here.
+
+A site needs every creature of its role to have a row in `kindNumbers`, `foes`
+and `manners` (`creatureKind`). With one missing it is not placed, so no site
+is filled by halves. `TestTheGameHasEveryCreatureOfAZoneWithLand` fails for a
+zone with hexagons and a creature the game does not have.
 
 - **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
-  pack; `roam`, the round of an elite; `arena`, the mini-boss's. They are
-  placed once, on the first tick (`makePockets`).
+  pack; `roam`, the round of an elite; `arena`, the mini-boss's;
+  `conservatory`, the creatures of the meadow's glass house; `stream`, those of
+  a stream's bank. The bog has none of the last two. They are placed once, on
+  the first tick (`makePockets`), zone by zone. The land gives each zone's
+  sites with the nearest to a way in first, so the zone's `first_pockets`
+  are the first ones a new keeper comes to.
 - **One ward for them all.** A keeper is in one run at a time, and two sites'
-  circles may meet, so every site is part of one `keepWard` with `bog` set,
-  held in `Server.bog` and not among `keepWards`. Its creatures think, wind
+  circles may meet, so every site of every zone is part of one `keepWard` with
+  `packs` set, held in `Server.packs` and not among `keepWards`. Its creatures think, wind
   up, harm, are beaten and are told of as the Keep's wards' are, and a keeper
   who falls there is helped up or wakes in the Hearthyard as in a ward.
   `wardsOnLand` gives it with the Keep's.
+- **Several zones.** Each site goes by its own zone's numbers (`packZone`).
+  `most_awake` is each zone's own, so a full zone never holds up the other, and
+  the file may ask for no more than 120 in all the zones together. Where two
+  zones meet a keeper is in one fight with the creatures of both. They are told
+  the name of one zone at a time (`zoneAt`, `WardState`): that of the nearest
+  site they are at. A site of the other zone must be 8 blocks nearer before
+  the name changes, and it does not change while anybody there is down.
 - **Out of sight.** A sleeping site has no creatures and no cost but a
   distance to each keeper. It wakes when a keeper is within `wake_reach` and
-  nobody is within `clear_reach`, so nothing appears near anybody. A keeper
+  nobody is within `clear_reach`, whichever zone they are in, so nothing
+  appears near anybody. A keeper
   who is inside already, as when they joined there, finds it empty until they
   have been away. `sleep_after_s` after the last one left, it sleeps: those
   beaten stay beaten, the others are whole and in place when it wakes, or
@@ -3093,11 +3110,15 @@ with none is not placed.
 - **Nothing is saved.** A server that starts has every site full and asleep.
 
 **Measured.** Four keepers, each in a pocket of their own with the most it
-has, 48 creatures out: the tick's mean is 0.040 ms and its 99th percentile
-0.069 ms, against 0.022 ms and 0.044 ms with the pockets empty; each keeper is
-sent 22 KB/s, against 3 (25 December 2026, one Mac, Sproutlings in place of
-the bog's creatures; `EMBERKEEP_POCKET_MEASURE=1 go test ./internal/server
--run TestMeasurePockets -v`).
+has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
+`EMBERKEEP_POCKET_MEASURE=1 go test ./internal/server -run TestMeasurePockets
+-v`):
+
+| Keepers | Creatures out | Tick, mean | Tick, 99th percentile | Sent to each |
+|---|---|---|---|---|
+| Four in the bog | 48 | 0.050 ms | 0.076 ms | 26 KB/s |
+| Two in the bog and two in the meadow | 44 | 0.046 ms | 0.073 ms | 23 KB/s |
+| Four, with the pockets empty | 0 | 0.022 ms | 0.044 ms | 3 KB/s |
 
 ## The Keep's loot and bounties (#451, part K10)
 

@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
@@ -14,12 +15,14 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
-// Encounter pockets on the open land: The Bubbling Bog (#567,
-// data/world/encounters.json, docs/architecture.md "Encounter pockets").
+// Encounter pockets on the open land: The Bubbling Bog (#567) and The Mossy
+// Meadowlands (#570); data/world/encounters.json, docs/architecture.md
+// "Encounter pockets".
 //
 // A site is a circle of the land: a pocket with a pack, the round of an
-// elite, or the mini-boss's arena. All of them together are one ward
-// (wards.go), so a keeper there is in a run on the land: its creatures
+// elite, or the mini-boss's arena. All of them together, of every zone, are
+// one ward (wards.go), so a keeper there is in a run on the land, also where
+// two zones meet: its creatures
 // think, wind up, harm and are beaten as the Keep's do, and a keeper who
 // falls is helped up or wakes in the Hearthyard. What is a pocket's own is
 // here: when its creatures are out, and how far they go.
@@ -42,20 +45,28 @@ const (
 	bodyGap     = 0.3  // between two bodies as they come out
 	strollNear  = 0.5  // a creature this near where it walks is there
 	strollStuck = 2.0  // seconds a creature is held up before it stops trying
+	zoneMargin  = 8.0  // another zone's site must be this much nearer for a keeper to be told of that zone
 )
 
-// bog is the encounter sites of the land and what is out in them.
-type bog struct {
-	tune    *encounter.Tuning
+// landPacks is the encounter sites of the land and what is out in them.
+type landPacks struct {
 	ward    *keepWard // its keepers, watchers and creatures; asleep with every site asleep
-	pockets []*pocket
+	pockets []*pocket // zone by zone
 	ticked  float64
+}
+
+// packZone is a zone that has sites: what a keeper there is told, and its
+// tuning.
+type packZone struct {
+	name   string
+	levels [2]int
+	tune   *encounter.Tuning
 }
 
 // pocket is one site.
 type pocket struct {
 	encounter.Site
-	n    int     // its place in the bog's list
+	zone *packZone
 	y    float64 // the ground's height in its middle
 	kind []pocketKind
 	hash uint64
@@ -96,57 +107,87 @@ type den struct {
 	held   float64    // how long it has not come nearer
 }
 
-// makePockets places the encounter sites, once.
+// makePockets places the encounter sites, once: zone by zone, those the
+// build knows every creature of.
 func (s *Server) makePockets() {
 	if s.pocketsMade {
 		return
 	}
 	s.pocketsMade = true
-	tune := s.encounters
-	if tune == nil {
-		tune = encounter.Built()
+	all := s.encounters
+	if all == nil {
+		all = encounter.Built()
 	}
-	zone, sites := s.encounterSites(tune)
-	b := &bog{tune: tune, ticked: s.now}
-	b.ward = &keepWard{name: zone.Name, levels: [2]int{zone.MinLevel, zone.MaxLevel}, bog: b}
-	for _, site := range sites {
-		if !site.Usable() {
+	b := &landPacks{ticked: s.now}
+	b.ward = &keepWard{packs: b}
+	for _, tune := range all {
+		zone := zoneByID(tune.Zone)
+		if zone == nil {
 			continue
 		}
-		pk := &pocket{Site: site, n: len(b.pockets), dawns: s.dawns}
-		for _, c := range tune.Of(site.Role) {
-			if kind, ok := s.creatureKind(c.ID); ok {
-				pk.kind = append(pk.kind, pocketKind{c, kind})
+		z := &packZone{name: zone.Name, levels: [2]int{zone.MinLevel, zone.MaxLevel}, tune: tune}
+		nth := 0 // of the zone's pockets
+		for _, site := range s.encounterSites(tune.Zone) {
+			if !site.Usable() {
+				continue
 			}
+			of := tune.Of(site.Role)
+			if site.Role == encounter.Pocket {
+				of = tune.OfPocket(nth)
+				nth++
+			}
+			kinds, ok := s.pocketKinds(of)
+			if !ok {
+				continue
+			}
+			pk := &pocket{Site: site, zone: z, kind: kinds, dawns: s.dawns}
+			h := fnv.New64a()
+			h.Write([]byte(site.ID))
+			pk.hash = h.Sum64()
+			pk.y = float64(s.land.Ground(int(math.Floor(site.X)), int(math.Floor(site.Z))))
+			b.pockets = append(b.pockets, pk)
 		}
-		if len(pk.kind) == 0 {
-			continue // no creature of the game's yet
-		}
-		h := fnv.New64a()
-		h.Write([]byte(site.ID))
-		pk.hash = h.Sum64()
-		pk.y = float64(s.land.Ground(int(math.Floor(site.X)), int(math.Floor(site.Z))))
-		b.pockets = append(b.pockets, pk)
 	}
 	if len(b.pockets) > 0 {
-		s.bog = b
+		s.packs = b
 	}
 }
 
-// encounterSites gives the sites of the tuning's zone, and the zone: a
-// test's, or those the land has for the zone's hexagons. A zone with no
-// hexagons has none.
-func (s *Server) encounterSites(tune *encounter.Tuning) (zones.Zone, []encounter.Site) {
+// pocketKinds gives a site's creatures with the game's numbers for them:
+// false with none, or with one the game does not know, so that no site is
+// filled by halves.
+func (s *Server) pocketKinds(of []encounter.Creature) (out []pocketKind, ok bool) {
+	for _, c := range of {
+		kind, ok := s.creatureKind(c.ID)
+		if !ok {
+			return nil, false
+		}
+		out = append(out, pocketKind{c, kind})
+	}
+	return out, len(out) > 0
+}
+
+// zoneByID gives the game's zone of that id, or nil.
+func zoneByID(id string) *zones.Zone {
 	for _, z := range zones.Built().All() {
-		switch {
-		case z.ID != tune.Zone:
-		case s.testSites != nil:
-			return z, s.testSites
-		default:
-			return z, bogSites(s.land)
+		if z.ID == id {
+			return &z
 		}
 	}
-	return zones.Zone{}, nil
+	return nil
+}
+
+// encounterSites gives a zone's sites, a test's or those the land has, the
+// nearest to a way in first. A zone with no hexagons has none.
+func (s *Server) encounterSites(zone string) []encounter.Site {
+	if s.testSites != nil {
+		return s.testSites[zone]
+	}
+	switch zone {
+	case bog.ZoneID:
+		return bogSites(s.land)
+	}
+	return nil
 }
 
 // bogSites gives the encounter sites the land has laid out for the Bubbling
@@ -195,29 +236,30 @@ func (t *thing) den() *den {
 // only with those where it can go.
 func (t *thing) minds(p *player) bool {
 	d := t.den()
-	return d == nil || d.pocket.holds(p.pos, t.run.kw.bog.tune.Leash)
+	return d == nil || d.pocket.holds(p.pos, d.pocket.zone.tune.Leash)
 }
 
-// wardsOnLand gives every ward of the land: the Keep's and the bog.
+// wardsOnLand gives every ward of the land: the Keep's and the packs'.
 func (s *Server) wardsOnLand() []*keepWard {
-	if s.bog == nil {
+	if s.packs == nil {
 		return s.keepWards
 	}
-	return append(s.keepWards[:len(s.keepWards):len(s.keepWards)], s.bog.ward)
+	return append(s.keepWards[:len(s.keepWards):len(s.keepWards)], s.packs.ward)
 }
 
 // pocketTick moves the encounter sites on to now: sunrise and the counts
 // first, then which are awake, who is there, and their falls and rests.
 func (s *Server) pocketTick() {
 	s.makePockets()
-	b := s.bog
+	b := s.packs
 	if b == nil {
 		return
 	}
 	dt := s.now - b.ticked
 	b.ticked = s.now
-	kw, tune := b.ward, b.tune
+	kw := b.ward
 	for _, pk := range b.pockets {
+		tune := pk.zone.tune
 		near := math.Inf(1)
 		for _, p := range s.players {
 			if p.here && p.in == proto.Land {
@@ -247,8 +289,7 @@ func (s *Server) pocketTick() {
 		if !p.here || p.in != proto.Land {
 			continue
 		}
-		at := func(pk *pocket) bool { return pk.awake && pk.holds(p.pos, tune.Leash+tune.JoinReach) }
-		if slices.ContainsFunc(b.pockets, at) {
+		if b.zoneAt(p) != nil {
 			in = append(in, p)
 		}
 		if b.watches(p.pos) {
@@ -257,6 +298,7 @@ func (s *Server) pocketTick() {
 	}
 	s.setWatch(kw, watch)
 	s.setKeepers(kw, in)
+	s.packZones(kw.run)
 	if !slices.ContainsFunc(b.pockets, func(pk *pocket) bool { return pk.awake }) {
 		for _, p := range slices.Clone(kw.run.players) {
 			s.leaveWard(p) // one who was down as they were taken away
@@ -274,9 +316,53 @@ func (s *Server) pocketTick() {
 	}
 }
 
-// watches says whether a keeper at a place is told of the bog's creatures.
-func (b *bog) watches(pos [3]float64) bool {
-	return slices.ContainsFunc(b.pockets, func(pk *pocket) bool { return pk.awake && pk.away(pos) <= b.tune.WakeReach })
+// watches says whether a keeper at a place is told of the packs' creatures.
+func (b *landPacks) watches(pos [3]float64) bool {
+	return slices.ContainsFunc(b.pockets, func(pk *pocket) bool { return pk.awake && pk.away(pos) <= pk.zone.tune.WakeReach })
+}
+
+// joined says whether a keeper at a place is at a site: near enough to be
+// told of it, and to be helped up there.
+func (pk *pocket) joined(pos [3]float64) bool {
+	return pk.awake && pk.holds(pos, pk.zone.tune.Leash+pk.zone.tune.JoinReach)
+}
+
+// zoneAt gives the zone a keeper is told they are in: that of the nearest
+// site they are at, or nil at none. Where two zones meet they stay in the one
+// they are in until a site of the other is nearer by zoneMargin, so that a
+// step to and fro does not tell them again and again.
+func (b *landPacks) zoneAt(p *player) *packZone {
+	var zone *packZone
+	best := math.Inf(1)
+	for _, pk := range b.pockets {
+		if !pk.joined(p.pos) {
+			continue
+		}
+		away := pk.away(p.pos)
+		if p.inWard == b.ward && pk.zone == p.packZone {
+			away -= zoneMargin
+		}
+		if away < best {
+			zone, best = pk.zone, away
+		}
+	}
+	return zone
+}
+
+// packZones tells each keeper of the packs' run which zone they are in, as
+// they come and as they go from one zone to another. The second waits while
+// anybody in the run is down: with each name the game starts what it shows of
+// falls and help anew.
+func (s *Server) packZones(r *run) {
+	fallen := slices.ContainsFunc(r.players, func(p *player) bool { return p.down })
+	for _, p := range r.players {
+		z := s.packs.zoneAt(p)
+		if z == nil || z == p.packZone || fallen && p.packZone != nil {
+			continue
+		}
+		p.packZone = z
+		p.out = append(p.out, proto.WardState{Name: z.name, Levels: z.levels})
+	}
 }
 
 // pocketCount passes the sunrise and the respawn time of a site; clear says
@@ -296,7 +382,7 @@ func (s *Server) pocketCount(pk *pocket, clear bool, dt float64) {
 		if pk.wait -= dt; pk.wait <= 0 {
 			s.pocketEmpty(pk)
 		}
-	case s.bog.tune.OnReturn == encounter.Reset:
+	case pk.zone.tune.OnReturn == encounter.Reset:
 		pk.wait = pk.respawn
 	}
 }
@@ -313,7 +399,7 @@ func (s *Server) pocketEmpty(pk *pocket) {
 // in their places when it wakes.
 func (s *Server) pocketSleep(pk *pocket) {
 	pk.awake, pk.left, pk.fought = false, 0, false
-	r := s.bog.ward.run
+	r := s.packs.ward.run
 	for _, sl := range pk.slots {
 		t := sl.thing
 		if t == nil {
@@ -327,18 +413,22 @@ func (s *Server) pocketSleep(pk *pocket) {
 }
 
 // pocketWake brings a site's creatures out, all of them or, with too many
-// awake in the bog, none.
+// awake in its zone, none.
 func (s *Server) pocketWake(pk *pocket) {
-	b := s.bog
+	b := s.packs
 	cached := pk.slots != nil
 	if !cached && !s.pocketFill(pk) {
 		pk.again = s.now + pocketAgain
 		return
 	}
 	r := b.ward.run
-	left := b.tune.MostAwake
+	left := pk.zone.tune.MostAwake
 	if r != nil {
-		left -= len(r.foes)
+		for _, t := range r.foes {
+			if t.den().pocket.zone == pk.zone {
+				left--
+			}
+		}
 	}
 	for _, sl := range pk.slots {
 		if !sl.den.beaten {
@@ -399,7 +489,7 @@ func (d *den) most(party float64) int {
 // creatures, their levels and places, and how long it is empty after them.
 // It says whether there is ground for any.
 func (s *Server) pocketFill(pk *pocket) bool {
-	tune := s.bog.tune
+	tune := pk.zone.tune
 	rng := rand.New(rand.NewPCG(uint64(s.land.Seed)^pk.hash, pk.fills))
 	between := func(v [2]int) int { return v[0] + rng.IntN(v[1]-v[0]+1) }
 	pk.respawn = tune.Respawn[0] + rng.Float64()*(tune.Respawn[1]-tune.Respawn[0])
@@ -435,7 +525,7 @@ func (s *Server) pocketFill(pk *pocket) bool {
 func (s *Server) pocketPlace(pk *pocket, rng *rand.Rand, girth float64) ([3]float64, bool) {
 	for try := range pocketTries {
 		a, d := rng.Float64()*2*math.Pi, math.Sqrt(rng.Float64())*pk.Radius
-		if try == 0 && pk.Role != encounter.Pocket {
+		if try == 0 && (pk.Role == encounter.Roam || pk.Role == encounter.Arena) {
 			d = 0 // the middle is an elite's own place
 		}
 		at, ok := s.pocketGround(pk, pk.X+math.Cos(a)*d, pk.Z+math.Sin(a)*d)
@@ -490,7 +580,7 @@ func (s *Server) wild(x, z int) bool {
 // the creatures are as strong as those there make them, and with nobody
 // there for a while they are whole again.
 func (s *Server) pocketFight(pk *pocket) {
-	r, tune := s.bog.ward.run, s.bog.tune
+	r, tune := s.packs.ward.run, pk.zone.tune
 	at, there := false, 0
 	for _, p := range r.players {
 		at = at || pk.holds(p.pos, tune.Leash)
@@ -526,7 +616,7 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 		t.brain.attacked = false // its next fight opens with its attack, not its special
 		if most := sl.den.most(party); t.most != most || t.health != most {
 			t.health, t.most = most, most
-			s.tellOf(s.bog.ward.run, t.said())
+			s.tellOf(s.packs.ward.run, t.said())
 		}
 	}
 }
@@ -564,7 +654,8 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 // down from where it is, and never with its head under water. With
 // something in its way it goes along it; else it stays.
 func (s *Server) pocketKeep(t *thing, to [3]float64) [3]float64 {
-	pk, leash := t.den().pocket, t.run.kw.bog.tune.Leash
+	pk := t.den().pocket
+	leash := pk.zone.tune.Leash
 	feet := int(math.Round(t.pos[1]))
 	for _, at := range [...][3]float64{to, {to[0], to[1], t.pos[2]}, {t.pos[0], to[1], to[2]}} {
 		x, z := int(math.Floor(at[0])), int(math.Floor(at[2]))
@@ -585,7 +676,8 @@ func (s *Server) pocketKeep(t *thing, to [3]float64) [3]float64 {
 // stroll moves a pocket's creature with nobody to fight: back to its place,
 // or one that roams from place to place in its round.
 func (s *Server) stroll(t *thing) {
-	d, b, tune := t.den(), t.brain, t.run.kw.bog.tune
+	d, b := t.den(), t.brain
+	tune := d.pocket.zone.tune
 	dt := s.now - b.at
 	if s.now < d.rest || !(dt > 0) {
 		return
@@ -618,9 +710,9 @@ func (s *Server) stroll(t *thing) {
 // nightPace is the share of its speed a creature walks at now: a pocket's
 // is a little slower by night.
 func (s *Server) nightPace(t *thing) float64 {
-	if t.den() != nil {
+	if d := t.den(); d != nil {
 		if day := daytime.Built(); day.Night(day.Hour(s.day)) {
-			return t.run.kw.bog.tune.NightSpeed
+			return d.pocket.zone.tune.NightSpeed
 		}
 	}
 	return 1

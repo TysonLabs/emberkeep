@@ -16,7 +16,8 @@ import (
 // TestMeasurePockets measures a full bog (#567) as TestMeasureWards does
 // the Keep: four keepers, each walking small circles in a pocket of their
 // own with the most creatures a pocket has, against the same keepers there
-// with no creatures. It runs only with EMBERKEEP_POCKET_MEASURE=1
+// with no creatures; then two of them in the bog and two in the meadow (#570).
+// It runs only with EMBERKEEP_POCKET_MEASURE=1
 // (docs/architecture.md, "Encounter pockets").
 func TestMeasurePockets(t *testing.T) {
 	t.Parallel() // as every test here; run it by itself to measure
@@ -24,20 +25,30 @@ func TestMeasurePockets(t *testing.T) {
 		t.Skip("set EMBERKEEP_POCKET_MEASURE=1 to measure")
 	}
 	for _, full := range []bool{false, true} {
-		t.Log(measurePockets(t, full))
+		four := bogServerWith(t, 4, 60, 80, encounter.Pocket, encounter.Pocket, encounter.Pocket, encounter.Pocket)
+		t.Log("the bog:", measurePockets(t, four, full))
+	}
+	for _, full := range []bool{false, true} {
+		s := newServer(t, 4)
+		var sites []encounter.Site
+		for i := range 6 {
+			sites = append(sites, wildSite(t, s, 60, 80, fmt.Sprintf("p%d", i), encounter.Pocket, sites...))
+		}
+		zonesServer(t, s, map[string][]encounter.Site{bogID: sites[:2], meadowID: sites[2:]})
+		s.packs.pockets = slices.Delete(s.packs.pockets, 2, 4) // the meadow's first two are smaller
+		t.Log("two zones:", measurePockets(t, s, full))
 	}
 }
 
-func measurePockets(t *testing.T, full bool) string {
-	s := bogServerWith(t, 4, 60, 80, encounter.Pocket, encounter.Pocket, encounter.Pocket, encounter.Pocket)
-	for _, pk := range s.bog.pockets {
+func measurePockets(t *testing.T, s *Server, full bool) string {
+	for _, pk := range s.packs.pockets {
 		pk.kind[0].Count[0], pk.kind[1].Count[0] = pk.kind[0].Count[1], pk.kind[1].Count[1]
 		if !full {
 			pk.cleared, pk.wait = true, math.Inf(1)
 		}
 	}
 	var cs []*client
-	for i, pk := range s.bog.pockets {
+	for i, pk := range s.packs.pockets {
 		c := join(t, s, fmt.Sprintf("K%d", i))
 		s.at(c.who).safeUntil = math.Inf(1) // never downed: every creature keeps after them
 		stepTo(s, c, offEdge(s, pk, 0))
@@ -53,7 +64,7 @@ func measurePockets(t *testing.T, full bool) string {
 	for n := 0; float64(n)*dt < warm+secs; n++ {
 		start := time.Now()
 		for i, c := range cs {
-			pk, a := s.bog.pockets[i], float64(n)*dt*0.8
+			pk, a := s.packs.pockets[i], float64(n)*dt*0.8
 			x, z := pk.X+2*math.Cos(a), pk.Z+2*math.Sin(a)
 			y := float64(s.land.Ground(int(math.Floor(x)), int(math.Floor(z))))
 			s.Handle(c.who, proto.Moved{Pos: [3]float64{x, y, z}, Yaw: a})
@@ -77,8 +88,8 @@ func measurePockets(t *testing.T, full bool) string {
 		}
 	}
 	awake := 0
-	if s.bog.ward.run != nil {
-		awake = len(s.bog.ward.run.foes)
+	if s.packs.ward.run != nil {
+		awake = len(s.packs.ward.run.foes)
 	}
 	slices.Sort(ticks)
 	mean := 0.0

@@ -65,10 +65,12 @@ func TestTheEncountersFileIsChecked(t *testing.T) {
 		files map[string][]byte
 		want  string
 	}{
-		"as shipped":         {map[string][]byte{name: good}, ""},
-		"a mistake":          {map[string][]byte{name: swap(good, `"pause"`, `"stop"`)}, `on_return "stop"`},
-		"no such zone":       {map[string][]byte{name: swap(good, `"bubbling_bog"`, `"dry_bog"`)}, `no zone "dry_bog"`},
-		"the folder's zones": {map[string][]byte{name: good, "world/zones.json": swap(zones, `"bubbling_bog"`, `"wet_bog"`)}, `no zone "bubbling_bog"`},
+		"as shipped":          {map[string][]byte{name: good}, ""},
+		"a mistake":           {map[string][]byte{name: swap(good, `"pause"`, `"stop"`)}, `on_return "stop"`},
+		"a zone twice":        {map[string][]byte{name: swap(good, `"bubbling_bog"`, `"mossy_meadowlands"`)}, `"mossy_meadowlands" is there twice`},
+		"the second's levels": {map[string][]byte{name: swap(good, `"levels": [3, 3]`, `"levels": [3, 4]`)}, `mossy_meadowlands: arena[1] (mossy_ruin_golem): levels [3, 4] are outside`},
+		"no such zone":        {map[string][]byte{name: swap(good, `"bubbling_bog"`, `"dry_bog"`)}, `no zone "dry_bog"`},
+		"the folder's zones":  {map[string][]byte{name: good, "world/zones.json": swap(zones, `"bubbling_bog"`, `"wet_bog"`)}, `no zone "bubbling_bog"`},
 	} {
 		v := validate(dataFolder(t, c.files))
 		switch {
