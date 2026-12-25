@@ -1,0 +1,173 @@
+{
+  "$schema_version": 1,
+  "name": "Keep Phantom",
+  "note": "floating pale-blue keep ghost with a tattered spectral tail, wispy reaching arms and big expressive eyes",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e4f6fc"
+  ],
+  "size": {
+    "long": 1.05,
+    "tall": 2.58,
+    "wide": 1.18,
+    "stand": 1.525
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 2.67
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -120,
+          60
+        ],
+        "yaw": "spin",
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        4,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": "spin",
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "part": "head.vox",
+      "at": [
+        0,
+        4,
+        0
+      ],
+      "joint": [
+        3,
+        5,
+        1
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "part": "arm_l.vox",
+      "at": [
+        0,
+        2,
+        -4
+      ],
+      "joint": [
+        0,
+        6,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -80,
+          80
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "part": "arm_r.vox",
+      "at": [
+        0,
+        2,
+        4
+      ],
+      "joint": [
+        2,
+        6,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -80,
+          80
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "tail",
+      "parent": "body",
+      "part": "tail.vox",
+      "at": [
+        -1,
+        -2,
+        0
+      ],
+      "joint": [
+        3,
+        4,
+        12
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    }
+  ]
+}
