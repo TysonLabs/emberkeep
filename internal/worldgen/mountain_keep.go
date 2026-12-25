@@ -114,7 +114,6 @@ func (l Land) growMountain(w *world.World) {
 	b.yard()
 	b.stairs()
 	b.summitGate()
-	b.backWings()
 	b.battlement()
 	for _, q := range b.p.Props {
 		switch q.Role {
@@ -126,6 +125,7 @@ func (l Land) growMountain(w *world.World) {
 			b.gargoyle(q)
 		}
 	}
+	b.backWings()
 	b.tufts()
 }
 
@@ -330,9 +330,10 @@ func (b *carver) summitGate() {
 }
 
 // backWings joins the wings to the cliff they are carved in: rock fills what
-// is under them, and each hollow behind them until a keeper can jump out.
+// is under them, and lifts hollows behind the wings, rails and battlement
+// until a keeper can jump out.
 func (b *carver) backWings() {
-	const wide, v0, v1, jump = 27, -7, 4, 2
+	const wide, v0, v1, jump = 65, -10, 34, 2
 	x0, z0 := int(b.p.X)-wide, int(b.p.Z+mountain.SummitGate)+v0
 	var top [2*wide + 1][v1 - v0 + 1]int // the first free block over the rock and the wings
 	raise := func(i, j, y int) {
@@ -346,44 +347,60 @@ func (b *carver) backWings() {
 	for i := range top {
 		for j := range top[i] {
 			ground := b.p.At(float64(x0+i)+0.5, float64(z0+j)+0.5).Ground
+			if ground == 0 {
+				continue
+			}
 			y := ground
 			for k := ground; k < min(b.p.Summit+40, world.WorldSizeY); k++ {
 				if b.w.At(x0+i, k, z0+j).Solid() {
 					y = k + 1
 				}
 			}
-			if top[i][j] = ground; ground > b.p.Summit {
+			top[i][j] = y
+			if ground > b.p.Summit && j+v0 <= 4 && i >= wide-27 && i <= wide+27 {
 				raise(i, j, y)
 			}
 		}
 	}
-	// The lowest height a keeper must get to on the way out of each column,
-	// from the box's edge and the plaza inwards.
-	var out [len(top)][len(top[0])]int
-	for i := range out {
-		for j := range out[i] {
-			if out[i][j] = math.MaxInt; i == 0 || j == 0 || i == len(out)-1 || j == len(out[i])-1 || top[i][j] <= b.p.Summit {
-				out[i][j] = top[i][j]
+	// Trace exits from the ways, sites and edges, lowest first. Two
+	// adjacent hollows cannot serve as each other's only exit.
+	var done [len(top)][len(top[0])]bool
+	var queue [world.WorldSizeY][][2]int
+	for i := range top {
+		for j, y := range top[i] {
+			if y == 0 {
+				continue
+			}
+			fx, fz := float64(x0+i)+0.5, float64(z0+j)+0.5
+			walk, _, _ := b.p.WalkDist(fx, fz)
+			if i == 0 || j == 0 || i == len(top)-1 || j == len(top[i])-1 || walk <= 0 || b.p.SiteDist(fx, fz) <= 0 {
+				done[i][j] = true
+				queue[y] = append(queue[y], [2]int{i, j})
 			}
 		}
 	}
-	for again := true; again; {
-		again = false
-		for i := 1; i < len(out)-1; i++ {
-			for j := 1; j < len(out[i])-1; j++ {
-				y := max(top[i][j], min(out[i-1][j], out[i+1][j], out[i][j-1], out[i][j+1])-jump)
-				if y < out[i][j] {
-					out[i][j], again = y, true
-				}
-			}
+	for y := 1; y < len(queue); {
+		if len(queue[y]) == 0 {
+			y++
+			continue
 		}
-	}
-	for i := range out {
-		for j := range out[i] {
-			if out[i][j] > top[i][j] {
-				raise(i, j, out[i][j])
+		at := queue[y][0]
+		queue[y] = queue[y][1:]
+		next := y
+		for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			i, j := at[0]+d[0], at[1]+d[1]
+			if i < 0 || j < 0 || i >= len(top) || j >= len(top[i]) || done[i][j] || top[i][j] == 0 {
+				continue
 			}
+			h := max(top[i][j], y-jump)
+			done[i][j] = true
+			if h > top[i][j] {
+				raise(i, j, h)
+			}
+			queue[h] = append(queue[h], [2]int{i, j})
+			next = min(next, h)
 		}
+		y = next
 	}
 }
 
