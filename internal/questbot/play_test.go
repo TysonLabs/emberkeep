@@ -5,6 +5,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/questbot"
@@ -33,7 +34,7 @@ func TestRobotsFinishEveryQuest(t *testing.T) {
 			if testing.Short() && i > 0 {
 				t.Skip("-short plays the first quest only")
 			}
-			alone := playIt(t, book, q.ID)
+			alone := playIt(t, book, q.ID, hexgrid.Old)
 			if q.Chapter == quest.Chapters[0].ID && q.Rewards.Weapon != "" {
 				mu.Lock()
 				weapons += alone
@@ -46,8 +47,8 @@ func TestRobotsFinishEveryQuest(t *testing.T) {
 // playIt plays a quest alone and as four, on one server: one keeper has the
 // first piece of land, and the four the next ones. It gives childTime of the
 // one alone.
-func playIt(t *testing.T, book *quest.Book, id string) (alone float64) {
-	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 5})
+func playIt(t *testing.T, book *quest.Book, id string, layout hexgrid.Layout) (alone float64) {
+	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 5, Layout: layout})
 	if err != nil {
 		t.Fatal(err)
 	}

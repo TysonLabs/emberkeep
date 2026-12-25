@@ -304,7 +304,9 @@ type Server struct {
 	questFights          []*run
 	questScenesOn        []*questScene
 	questStages          map[string]*world.World
-	questLands           map[int]*landLook // quest_home.go
+	plan                 func() map[string]*world.World   // quest_scene_plan.go
+	generate             func(worldgen.Land) *world.World // Config's, or nil
+	questLands           map[int]*landLook                // quest_home.go
 	questGround          map[int]homecheck.Land
 	samples              map[[3]int][3]int // quest_sample.go: where each is
 	questLast, questNext float64
@@ -382,7 +384,7 @@ func New(c Config) (*Server, error) {
 	if c.Generate != nil {
 		fresh = c.Generate
 	}
-	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, generate: c.Generate, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -483,6 +485,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	// A lever door may have been closed while this keeper was offline.
 	// Reopen it before their first chunks if they return inside its room.
 	s.reopenLeverRoom(p.pos, physics.HalfWidth)
+	s.makePlan() // quest_scene_plan.go
 	p.name, p.here, s.dirty = name, true, true
 	stored := s.world.StoredChunks()
 	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, Zones: s.land.Zones(), Layout: uint8(s.land.Layout), KeepStage: s.land.KeepStage, At: p.pos, Chunks: len(stored)})

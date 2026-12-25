@@ -114,7 +114,7 @@ func (s *Server) doMore(p *player, v questView, r proto.PropAct) (did, ok bool) 
 	if !has || r.Spot < 1 || r.Spot > len(pr.Spots) || !p.looksAt(v) {
 		return false, false
 	}
-	if pr.Keep != "" {
+	if s.ofTheKeep(&pr) {
 		return false, true // the Keep's own way to use it does
 	}
 	does := pr.Spots[r.Spot-1].Does

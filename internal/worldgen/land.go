@@ -142,6 +142,11 @@ func Fresh(seed uint32, players int) Land {
 	if previewHome {
 		return FreshHome(seed, players)
 	}
+	return freshOld(seed, players)
+}
+
+// freshOld is Fresh with the Old layout.
+func freshOld(seed uint32, players int) Land {
 	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...).WithCrags(zoneCrags()...).WithAmberwood(zoneAmberwood()...).WithMountain(zoneMountain()...)
 }
 
