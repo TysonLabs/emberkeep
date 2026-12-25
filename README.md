@@ -242,6 +242,7 @@ make build
 ./bin/playground                            # the window
 ./bin/playground -motion run -out run.png   # a sheet
 ./bin/playground -vfx slam -material stone -at 362,450 -out slam.png
+./bin/playground -creature-dir DIR -anim attack -out-gif attack.gif   # a creature that is not built in
 ```
 
 See [The playground](docs/playground.md).

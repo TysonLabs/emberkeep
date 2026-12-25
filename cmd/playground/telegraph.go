@@ -371,6 +371,9 @@ func (r request) attackAtCells(k *creature.Kind) ([]cell, string, error) {
 	if !m.Attack {
 		return nil, "", fmt.Errorf("-at picks moments of a creature's attack: use -motion attack")
 	}
+	if k.Attack == nil {
+		return nil, "", fmt.Errorf("%s has no attack in the game", k.Name)
+	}
 	out := make([]cell, 0, len(r.at))
 	for i, asked := range r.at {
 		t, said, err := attackTimeNamed(k.Attack, asked)
