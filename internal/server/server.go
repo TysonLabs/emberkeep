@@ -322,6 +322,7 @@ type Server struct {
 	questLands           map[int]*landLook                // quest_home.go
 	questGround          map[int]homecheck.Land
 	samples              map[[3]int][3]int // quest_sample.go: where each is
+	sampled              [][3]int          // and what a playtest scene changed for them and has not told
 	questLast, questNext float64
 	questTold            []toldAll // what the whole server was told of lately (quest_told.go)
 	// partyNews: a party, an invitation, a keeper here or a weapon

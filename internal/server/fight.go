@@ -23,9 +23,9 @@ import (
 // body does one at a time; this only bounds what a strange game can ask.
 const maxBlows = 4
 
-// maxTick is the most time one Tick counts, in seconds. A server that
+// MaxTick is the most time one Tick counts, in seconds. A server that
 // stood still for longer does not make up the time.
-const maxTick = 1.0
+const MaxTick = 1.0
 
 // thing is something in the world that is not a player.
 type thing struct {
@@ -314,8 +314,8 @@ func (s *Server) Tick(dt float64) {
 	if !(dt > 0) {
 		return
 	}
-	s.now += math.Min(dt, maxTick)
-	s.passDay(math.Min(dt, maxTick))
+	s.now += math.Min(dt, MaxTick)
+	s.passDay(math.Min(dt, MaxTick))
 	// Move timed phases on before resolving blows. A blow is judged at its
 	// planned landing time, so one due after a spawn cue must land in the
 	// fight even when this Tick is the first to notice both boundaries.
@@ -376,7 +376,7 @@ func (s *Server) Tick(dt float64) {
 	s.tellOutfits()
 	s.tellBuilt()
 	s.tellCarving(s.carving.Tick(s.now))
-	s.waterTick(math.Min(dt, maxTick))
+	s.waterTick(math.Min(dt, MaxTick))
 	s.diaryTick() // #622
 }
 

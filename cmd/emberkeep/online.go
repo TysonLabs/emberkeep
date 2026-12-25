@@ -302,6 +302,14 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		differs bool
 		buf     []byte
 	)
+	if now := g.now(); g.ownServer {
+		// It ticks as it is asked, and lost what it did not count: the
+		// clock is learnt again from the next stamp.
+		if now-g.heardAt > server.MaxTick {
+			g.sclock.known = false
+		}
+		g.heardAt = now
+	}
 	for _, e := range events {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)

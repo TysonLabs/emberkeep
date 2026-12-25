@@ -15,7 +15,7 @@ import (
 // meadowLand is the game's land for one player with a meadow beside its bog,
 // where cmd/emberkeep/testdata/meadow has it.
 func meadowLand() worldgen.Land {
-	return worldgen.Fresh(7, 1).WithMeadow(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2})
+	return worldgen.FreshOld(7, 1).WithMeadow(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2})
 }
 
 // wholeMeadow is a server whose land has the meadow and the bog, as the

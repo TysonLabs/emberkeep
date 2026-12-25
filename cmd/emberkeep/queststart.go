@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -78,9 +79,9 @@ func skipToQuest(s *server.Server, h proto.Hello, book *quest.Book) error {
 }
 
 // startBook gives the quests of this run: those the game offers, and every one
-// that is written when -quest names one that waits (quest.Waiting).
+// that is written when -quest names one that waits (quest.Waiting), or a playtest scene does.
 func startBook() *quest.Book {
-	if quest.Waits(startQuest) {
+	if quest.Waits(startQuest) || quest.Waits(playtestScene.Quest) || slices.ContainsFunc(playtestScene.Done, quest.Waits) {
 		return quest.Written()
 	}
 	return quest.Built()

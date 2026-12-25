@@ -70,7 +70,7 @@ func TestABoardOffersOnlyWhatItsLandHas(t *testing.T) {
 	if o := s.offers(20000); len(o) != 0 {
 		t.Errorf("a land with no creatures offers %v", o)
 	}
-	old := &Server{land: worldgen.Fresh(7, 4), testKinds: map[string]int{}}
+	old := &Server{land: worldgen.FreshOld(7, 4), testKinds: map[string]int{}}
 	for day := int64(20000); day < 20060; day++ {
 		if o := old.offers(day); !slices.Equal(o, old.keepBounties().Offers(day)) || old.pocketsMade {
 			t.Fatalf("an Old world offers %v on day %d", o, day)
@@ -169,7 +169,7 @@ func TestAHomeBountyIsPlayedAndPaid(t *testing.T) {
 // creatures count on nothing, as before.
 func TestAZonesCreatureCountsOnItsBounties(t *testing.T) {
 	t.Parallel()
-	s, who := partyOfN(t, 2, Config{})
+	s, who := partyOfN(t, 2, Config{OldLayout: true})
 	day := int64(20000)
 	s.clock = func() int64 { return day }
 	ann, bo := s.at(who[0]), s.at(who[1])

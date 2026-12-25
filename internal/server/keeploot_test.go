@@ -401,7 +401,7 @@ func TestABountyIsTakenCountedAndClaimed(t *testing.T) {
 // friend far away does not.
 func TestFriendsNearShareABountysCount(t *testing.T) {
 	t.Parallel()
-	s, who := partyOfN(t, 3, Config{})
+	s, who := partyOfN(t, 3, Config{OldLayout: true})
 	day := dayOffering(t, s, "reach_middle")
 	s.clock = func() int64 { return day }
 	s.makeWards()

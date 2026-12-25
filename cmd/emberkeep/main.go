@@ -618,12 +618,17 @@ type game struct {
 	// stamped event; warnings the ground telegraphs of creatures' attacks;
 	// and wall this game's clock in seconds: nil for wallClock, set by a
 	// test or held still by -spar-screen.
-	sclock   serverClock
-	day      daytime.Clock // the time of day on the land, as the server said (daylight.go, #400)
-	warnings []warning
-	wall     func() float64
-	at       travel  // which world the player is in, and the way to another
-	coming   arrival // the fade from black on coming into a world
+	sclock serverClock
+	// ownServer says the server runs in this program, and heardAt when the
+	// game last took what it said. It counts at most server.MaxTick of a
+	// wait between the two (hear).
+	ownServer bool
+	heardAt   float64
+	day       daytime.Clock // the time of day on the land, as the server said (daylight.go, #400)
+	warnings  []warning
+	wall      func() float64
+	at        travel  // which world the player is in, and the way to another
+	coming    arrival // the fade from black on coming into a world
 	// entered counts the worlds the player has come into, so the small
 	// map starts again in each.
 	entered int
@@ -2139,7 +2144,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return closed
 	}
 	g := newGame(land, valley, x, z)
-	g.link = link
+	g.link, g.ownServer = link, joinAddr == ""
 	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
 	useEffectFlags(g)                 // -effects, -calm: a picture's or a measurement's
 	g.hear(early)

@@ -7,6 +7,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
@@ -56,9 +57,6 @@ func (s *Server) ApplyScene(who int, scene playtest.Scene) error {
 	at := playtest.Place{}
 	if scene.Place != nil {
 		at = *scene.Place
-	}
-	if at.Dungeon != "" && len(scene.Weapons) == 0 {
-		return errors.New("server: a dungeon needs a weapon")
 	}
 	// The sites are where they are at every stage of the Home Keep.
 	s.makePockets()
@@ -168,9 +166,17 @@ func (s *Server) sceneLeaves(p *player) {
 	s.unward(p)
 	if p.in == proto.Land {
 		s.leaveWard(p)
-		s.unwatch(p)
+		for _, kw := range s.wardsOnLand() {
+			if kw.run != nil { // their game is told that the creatures go
+				s.setWatch(kw, slices.DeleteFunc(slices.Clone(kw.watch), func(o *player) bool { return o == p }))
+			}
+		}
 	}
+	s.echoStop(p)
+	s.questTold = nil // so that a step everybody hears of is told again
 	p.echo, p.charm, p.restAt = echoes{}, proto.CharmUsed{}, 0
+	p.charmAgain, p.helpAt = 0, 0
+	p.packXP, p.packRemainder = nil, 0 // the last scene's
 }
 
 // sceneKeeper makes a keeper as the scene has them. It gives where the quest's
@@ -285,6 +291,12 @@ func sceneDeeds(stage int) (d dungeon.Deeds) {
 // sceneTells tells a keeper all that a scene may have changed of them, as they
 // hear it when they join.
 func (s *Server) sceneTells(p *player) {
+	if p.in == proto.Land { // else the land comes whole when they are back
+		for _, c := range build.ChangedIn(s.world, s.sampled, true) {
+			p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
+		}
+	}
+	s.sampled = nil
 	s.questJoined(p)
 	p.toldProgress(0, p.char.Hand)
 	p.toldGear(proto.ActNone, 0, proto.Kept)
