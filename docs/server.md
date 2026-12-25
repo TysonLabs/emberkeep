@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 2.7.0, protocol 32
+emberkeep-server 0.0.0, protocol 33
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -49,11 +49,20 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-log <file>` | The file the log is kept in, as well as being printed. Default: `logs/server.log` in the world's folder. `none` keeps no file. See [Logs](logs.md) |
 | `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
 
+## The Bubbling Bog needs a new world
+
+The bog is in worlds made since it came into the game. A world from before opens as it
+was: its land, builds and keepers are the same, and it has no bog. To play in the bog,
+start a server in a new, empty folder (`-dir`). Keep the old folder: its world still
+opens. Keepers, their levels and gear, and blueprints belong to a world, so they do not
+come along ([Which worlds have it](bog.md#which-worlds-have-it)).
+
 ## Update it
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 32: where a shot is aimed (`Strike.Target`, `Moved.Rise`, #505). Protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
+version is protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`
+where this world has it (`Zones`). Protocol 32: where a shot is aimed (`Strike.Target`, `Moved.Rise`, #505). Protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
 quests that come after the Gardener's (#470). Protocol 29: what quests, new weapon types, Twists, keepsakes, made
 looks, the Codex and sounds send ([Quests: the formats](quests.md#messages)),
 all at once (#461). A server refuses a weapon type its keeper has not unlocked,
@@ -256,12 +265,13 @@ The world is one file, `world.emberkeep`, in the server's folder.
   From form 19 (#461) it also holds each keeper's journal of the quests,
   what they found of the Codex and their made looks, and who in the world
   found each mix and Echo first ([Quests: the formats](quests.md#what-is-saved)).
-  The file is form 21: from it on (#472) a journal says where a keeper built what a
+  The file is form 22: from it on (#567) it says which zones have land in the world,
+  and where ([The Bubbling Bog](bog.md#which-worlds-have-it)). From form 21 (#472) a journal says where a keeper built what a
   quest asked for. From form 20 (#469) a keeper's record has all sixteen weapon types. Form 18 (#459) brought the land in fine detail, with blocks of
   several materials and the small things players put on their builds, the
   water still to flow, the time of day, the Keep's Rev, its open secret
   doors, and each keeper's keys, finds and ledger.
-- **This server opens worlds of form 18 to 21, and every later version opens
+- **This server opens worlds of form 18 to 22, and every later version opens
   them too** (#441). It upgrades an older one as it loads, with everything
   in it kept, and first copies the file as it was to
   `world.emberkeep.bak-form18` (`19`, `20`) beside it, once.

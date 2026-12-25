@@ -179,12 +179,15 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 		t.Error("no journal came")
 	}
 	// The copy of the world is the land of that seed, whole.
-	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {
+	if !valley.Same(worldgen.Fresh(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {
 		t.Error("the world that came is not the land of the seed")
 	}
 	// What the game builds in its copy, the server builds too, and has
 	// nothing to put right.
-	l := worldgen.New(5, 2)
+	l, err := worldgen.New(welcome.Seed, welcome.Players).WithZones(welcome.Zones)
+	if err != nil || l != worldgen.Fresh(5, 2) {
+		t.Fatalf("the welcome's land is %+v, %v", l, err)
+	}
 	g := newGame(l, valley, welcome.At[0], welcome.At[2])
 	g.link = link
 	x, z := l.Grid().Centre(hexgrid.Place(1))

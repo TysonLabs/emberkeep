@@ -127,9 +127,11 @@ The reader refuses a hexagon that is in two zones, or that is outside the
 world's land: the Heart, the 18 plots and the fogged land round them, as in a
 world with every plot taken. A world with fewer players has less land.
 
-The five Spring zones have no hexagons and no quests yet: where they lie,
-and which quests belong to them, is not decided (#549). The Bubbling Bog has
-no dungeon.
+The Bubbling Bog is on `[3, 1]`, `[4, 0]` and `[4, -1]`
+([The world hex map](world_hex_map.md)), and has no dungeon. Its hexagons are
+for worlds made now: a saved world keeps the ones it was made with, or none
+([The Bubbling Bog](bog.md#which-worlds-have-it)). The other four Spring zones have no
+hexagons, and none of the five has quests yet: that is not decided (#549).
 
 ### world/encounters.json
 

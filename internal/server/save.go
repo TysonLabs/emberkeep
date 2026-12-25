@@ -25,11 +25,14 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
+	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // A saved world is one file: a line that names it, then, packed with gzip:
 //
 //	the form (a number), the seed, how many hexagons of land there are,
+//	from form 22, how many bytes the record of the zones whose land it
+//	has takes (#567), then the record that zones.AppendPlacings writes,
 //	the phase of the day (#400; 8 bytes, a float64)
 //	the Keep's Rev (worldgen.Land.KeepRev, #383): its length, then its
 //	bytes
@@ -98,7 +101,11 @@ const (
 	//
 	// Form 21 (#472) is every change of 2.5 at once: form 3 of the journal, with
 	// where what a keeper built for a quest is.
-	saveForm = 21
+	//
+	// Form 22 (#567) has the zones whose land the world was made with, each
+	// with its hexagons: the Bubbling Bog, or none. The hexagons are kept too,
+	// as the game's zones file may put a zone elsewhere for later worlds.
+	saveForm = 22
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
@@ -172,10 +179,11 @@ type savedPlayer struct {
 type Snapshot struct {
 	seed    uint32
 	hexes   int
-	day     float64  // the phase of the day
-	form    uint64   // the form it is written in: saveForm, or a test's other one
-	keepRev string   // the Keep in the Heart (Land.KeepRev)
-	open    []string // the Keep's open doors, by room (Server.open)
+	zones   []zones.Placing // whose land it was made with, and where
+	day     float64         // the phase of the day
+	form    uint64          // the form it is written in: saveForm, or a test's other one
+	keepRev string          // the Keep in the Heart (Land.KeepRev)
+	open    []string        // the Keep's open doors, by room (Server.open)
 	firsts  codex.Firsts
 	players []savedPlayer
 	at      [][3]int
@@ -188,7 +196,7 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks()}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, zones: s.land.Zones(), day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
@@ -219,6 +227,11 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	num(n.form)
 	num(uint64(n.seed))
 	num(uint64(n.hexes))
+	if n.form >= 22 {
+		data := zones.AppendPlacings(nil, n.zones)
+		num(uint64(len(data)))
+		b.Write(data)
+	}
 	real(n.day)
 	num(uint64(len(n.keepRev)))
 	b.WriteString(n.keepRev)
@@ -384,6 +397,20 @@ var upgrades = []upgrade{
 		// quest.ReadJournal gives an older record no place
 		// (TestAFormTwentyWorldIsUpgraded).
 	}},
+	{21, "it has no Bubbling Bog: its land was made without one", func(*loaded) {
+		// decode gives a land with no bog, and nothing here may add one: the
+		// world's chunks are the old land (TestAWorldFromBeforeTheBogHasNone).
+	}},
+}
+
+// savedLand gives the land of a saved world. Its zones are held to the land
+// with every place taken: a player's land never comes over one, however far
+// the world grows (worldgen.Land.Join).
+func savedLand(seed uint32, hexes int, placed []zones.Placing) (worldgen.Land, error) {
+	if _, err := worldgen.New(seed, worldgen.MaxPlayers).WithZones(placed); err != nil {
+		return worldgen.Land{}, err
+	}
+	return worldgen.New(seed, hexes).WithZones(placed)
 }
 
 // readSaved reads a record that is all of data, unless something failed
@@ -461,6 +488,10 @@ func decode(r io.Reader) (*loaded, error) {
 	}
 	seed := uint32(num(math.MaxUint32))
 	hexes := int(num(worldgen.MaxPlayers))
+	var placed []zones.Placing
+	if form >= 22 {
+		placed = readSaved(bytes(num(zones.MaxPlacingBytes)), &failed, "its zones", zones.ReadPlacings)
+	}
 	day := real()
 	keepRev := string(bytes(num(maxKeepRev)))
 	var open []string
@@ -479,8 +510,12 @@ func decode(r io.Reader) (*loaded, error) {
 	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
 		return bad("its first numbers are wrong")
 	}
+	land, err := savedLand(seed, hexes, placed)
+	if err != nil {
+		return bad("%v", err)
+	}
 	length, _ := dayLength(0)
-	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World), dayLength: length, firsts: firsts}
+	s := &Server{capacity: hexes, land: land, world: new(world.World), dayLength: length, firsts: firsts}
 	for i := 0; i < count && failed == nil; i++ {
 		p := &player{number: i + 1}
 		copy(p.key[:], bytes(32))
@@ -753,8 +788,8 @@ func copyOnce(from, to string) error {
 	return os.Rename(tmp.Name(), to)
 }
 
-// ReadLand reads only the first numbers of a saved world: its seed and
-// how many players' hexagons it has. It is quick, so a launcher can tell
+// ReadLand reads only the first numbers of a saved world: its seed, how
+// many players' hexagons it has and where its bog is. It is quick, so a launcher can tell
 // one world's land from another's without loading it. Like Load, it
 // trusts nothing in the file.
 func ReadLand(r io.Reader) (worldgen.Land, error) {
@@ -782,7 +817,26 @@ func ReadLand(r io.Reader) (worldgen.Land, error) {
 	case seed > math.MaxUint32 || hexes < 1 || hexes > worldgen.MaxPlayers:
 		return bad("its first numbers are wrong")
 	}
-	return worldgen.New(uint32(seed), int(hexes)), nil
+	var placed []zones.Placing
+	if form >= 22 {
+		n, err := binary.ReadUvarint(b)
+		if err != nil || n > zones.MaxPlacingBytes {
+			return bad("its zones are missing")
+		}
+		data := make([]byte, n)
+		if _, err := io.ReadFull(b, data); err != nil {
+			return bad(err.Error())
+		}
+		var failed error
+		if placed = readSaved(data, &failed, "its zones", zones.ReadPlacings); failed != nil {
+			return bad(failed.Error())
+		}
+	}
+	land, err := savedLand(uint32(seed), int(hexes), placed)
+	if err != nil {
+		return bad(err.Error())
+	}
+	return land, nil
 }
 
 // checkForm returns nil for the forms this server reads, ErrOldWorld (with

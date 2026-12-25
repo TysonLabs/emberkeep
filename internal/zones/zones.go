@@ -57,6 +57,17 @@ func (s *Set) All() []Zone {
 	return slices.Clone(s.zones)
 }
 
+// With gives the set with one of its zones on other hexagons, or on none.
+func (s *Set) With(id string, hexes []hexgrid.Hex) *Set {
+	out := &Set{zones: s.All()}
+	for i := range out.zones {
+		if out.zones[i].ID == id {
+			out.zones[i].Hexes = hexes
+		}
+	}
+	return out
+}
+
 // At gives the zone a hexagon is in.
 func (s *Set) At(h hexgrid.Hex) (Zone, bool) {
 	if s != nil {

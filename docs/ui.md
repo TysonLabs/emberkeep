@@ -1576,9 +1576,11 @@ out in `cmd/internal/smallmap` (`whole.go`).
   piece or without a talk has none.
 - **Filters** are at the top, all on when the Map opens. One with no mark to hide
   is not there.
-- **Zones** come from `data/world/zones.json` alone
+- **Zones** come from `data/world/zones.json`
   ([Tooling](tooling.md#worldzonesjson)): a tint, a border, the name and the level
-  band. A zone with no hexagons is not drawn, and none has any yet.
+  band. A zone with no hexagons is not drawn. The Bubbling Bog is drawn where this
+  world has it, and not at all in a world from before there was one
+  ([The Bubbling Bog](bog.md#which-worlds-have-it)).
 - **It is no pause.** The world goes on behind it, and it stays open through news,
   hits and a fall. A talk waits until it closes. Another menu ends its
   fade at once. The way to another world closes it. A drag ends when the window

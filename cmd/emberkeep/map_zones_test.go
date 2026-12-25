@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
@@ -52,6 +53,42 @@ func TestZonesAreNamedOnTheirLand(t *testing.T) {
 	}
 	if placed == 0 {
 		t.Error("no zone is placed")
+	}
+}
+
+// The Map shows the bog where this world has it: where a new world gets it,
+// elsewhere in a world made when it was elsewhere, and not at all in a world
+// from before there was one (#567).
+func TestTheMapShowsThisWorldsBog(t *testing.T) {
+	const name = "The Bubbling Bog"
+	other := hexgrid.Hex{Q: 1, R: 3}
+	for what, c := range map[string]struct {
+		land worldgen.Land
+		at   []hexgrid.Hex
+	}{
+		"a new world":       {worldgen.Fresh(1, 1), []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}},
+		"a bog elsewhere":   {worldgen.New(1, 1).WithBog(other), []hexgrid.Hex{other}},
+		"an older world":    {worldgen.New(1, 1), nil},
+		"every place taken": {worldgen.New(1, worldgen.MaxPlayers), nil},
+	} {
+		g := fighter()
+		g.land = c.land
+		var on []hexgrid.Hex
+		for _, l := range g.landLabels(mapWorld) {
+			if l.text == name {
+				for _, at := range l.at {
+					on = append(on, c.land.Grid().At(at[0], at[1]))
+				}
+			}
+		}
+		if (len(on) > 0) != (c.at != nil) || slices.ContainsFunc(on, func(h hexgrid.Hex) bool { return !slices.Contains(c.at, h) }) {
+			t.Errorf("%s: the bog is named on %v, want %v", what, on, c.at)
+		}
+		for _, h := range c.land.Hexes() {
+			if z, _ := mapZones(c.land).At(h); (z.Name == name) != slices.Contains(c.at, h) {
+				t.Errorf("%s: %v is in %q", what, h, z.Name)
+			}
+		}
 	}
 }
 
