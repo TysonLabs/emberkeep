@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -127,6 +128,28 @@ func TestAmberwoodIsNoDangerColour(t *testing.T) {
 	for _, c := range [][3]float64{amberLeafTones[0], amberLeafTones[1], {float64(amberGlow.R), float64(amberGlow.G), float64(amberGlow.B)}} {
 		if dangerous(c[0], c[1], c[2]) {
 			t.Errorf("%v reads as danger", c)
+		}
+	}
+}
+
+func TestAmberwoodReducedMotionWithoutLife(t *testing.T) {
+	s := scene{still: true}
+	for _, fixed := range []float64{-1, 12} {
+		if got := s.amberTime(5, fixed); got != 0 {
+			t.Errorf("reduced motion advances to %v", got)
+		}
+	}
+}
+
+func TestAmberwoodLeafColoursByHour(t *testing.T) {
+	day := daytime.Built()
+	for minute := range 24 * 60 {
+		hour := float64(minute) / 60
+		for _, tone := range amberLeafTones {
+			c := amberLeafColour(tone, day.At(hour).Tint())
+			if dangerous(float64(c.R), float64(c.G), float64(c.B)) {
+				t.Fatalf("at hour %v leaf %v reads as danger", hour, c)
+			}
 		}
 	}
 }

@@ -148,27 +148,32 @@ func leafAt(n *bogSpot, t float64) (x, y, z, show float64) {
 	return n.at[0] + 1.1*math.Sin(a), n.at[1] + n.size*(1-down), n.at[2] + 1.1*math.Cos(0.8*a), min(down/0.1, 1) * min((1-down)/0.06, 1)
 }
 
+// amberTime also honours Reduced motion when -life off leaves s.life nil.
+func (s *scene) amberTime(now, fixed float64) float64 {
+	if s.still {
+		return 0
+	}
+	if fixed >= 0 {
+		return fixed
+	}
+	return math.Mod(now, 3600)
+}
+
+// amberLeafColour varies brightness with daylight. Applying the sunset
+// tint channel by channel turns gold into the orange reserved for danger.
+func amberLeafColour(c [3]float64, shade [3]float32) rl.Color {
+	light := min(max(float64(shade[1]), 0.42), 1)
+	return rl.NewColor(uint8(c[0]*light), uint8(c[1]*light), uint8(c[2]*light), 255)
+}
+
 // draw draws the mist, the leaves and the glows. With Reduced motion
-// (lifeView.calm) they hold still.
+// they hold still.
 func (v *amberView) draw(s *scene, lens rl.Camera3D, eye [3]float64) {
 	if v == nil {
 		return
 	}
-	t := math.Mod(rl.GetTime(), 3600)
-	if *lifeAt >= 0 {
-		t = *lifeAt
-	}
-	if s.life != nil && s.life.calm {
-		t = 0
-	}
+	t := s.amberTime(rl.GetTime(), *lifeAt)
 	night, shade := float64(s.day.look.Stars), s.day.tint
-	lit := func(c [3]float64) rl.Color { // by the hour, and never black
-		var out [3]uint8
-		for i := range out {
-			out[i] = uint8(c[i] * min(max(float64(shade[i]), 0.42), 1))
-		}
-		return rl.NewColor(out[0], out[1], out[2], 255)
-	}
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
 	low := 0.55 // by night the lanterns light it, so that it shows
@@ -184,7 +189,7 @@ func (v *amberView) draw(s *scene, lens rl.Camera3D, eye [3]float64) {
 		rl.DrawBillboardRec(lens, s.puff(), rl.NewRectangle(0, 0, puffSide, puffSide), at, rl.NewVector2(float32(m.size), float32(m.size*0.4)), rl.Fade(fog, float32(amberMistShare*show)))
 	}
 	rl.DrawRenderBatchActive()
-	v.drawLeaves(eye, t, [2]rl.Color{lit(amberLeafTones[0]), lit(amberLeafTones[1])})
+	v.drawLeaves(eye, t, [2]rl.Color{amberLeafColour(amberLeafTones[0], shade), amberLeafColour(amberLeafTones[1], shade)})
 	rl.BeginBlendMode(rl.BlendAdditive)
 	nearest(v.lights, eye)
 	for i := range min(len(v.lights), amberGlowMost) {
