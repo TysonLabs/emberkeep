@@ -123,7 +123,7 @@ func TestAWorldKeepsItsBogWhereItWasMade(t *testing.T) {
 	}
 	pass(s, 0.1)
 	pass(grown, 0.1)
-	if grown.bog == nil || len(grown.bog.pockets) != len(s.bog.pockets) {
+	if grown.packs == nil || len(grown.packs.pockets) != len(s.packs.pockets) {
 		t.Error("the bog's sites are not the same after it grew")
 	}
 	bogs := 0

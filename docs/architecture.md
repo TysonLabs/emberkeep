@@ -106,6 +106,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/encounter` | The encounter pockets' tuning (#567): reads `data/world/encounters.json` strictly (`Read`, `Built`, `CheckZone`), and what a site is (`Site`). The tools may import it. See "Encounter pockets" |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
 | `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
+| `internal/meadow` | The layout of the Mossy Meadowlands (#570, [The Mossy Meadowlands](meadow.md)): their encounter sites, trails, streams and landmarks from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
+| `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
@@ -980,7 +982,7 @@ In the client:
     the mipmap level itself and stops at `atlas.MaxMipLevel`, where each tile
     is one pixel.
 - Unused cells of the atlas are a muted ground colour.
-- The atlas is 74 tiles a side (2368 pixels): the built-in tiles, then
+- The atlas is 75 tiles a side (2400 pixels): the built-in tiles, then
   three for each custom block (My Blocks, #297), which show a pale canvas
   until painted. See "Custom blocks".
 - Distant blocks fade into the sky colour. The fade starts 45 m away and
@@ -1233,6 +1235,8 @@ storage and the server; the game's painter is described in
   finer (`props_forest.go`, [Trees](trees.md)).
   With Detail on, a meadow and the ponds' shores stand beside the props
   (`cover*.go`, [ground-water.md](ground-water.md)), in the same light.
+  Near a hearth the grass is drawn mown and lighter (`tended.go`,
+  [meadow.md](meadow.md#the-home-beside-it)).
 
 ## Day and night (#400)
 
@@ -2132,7 +2136,8 @@ reach, so their ranges are where their whole travel ends short, not the ends
 of the strips.
 
 **The Mossy Meadowlands' seven** (#570) are for levels 1 to 3. Every number
-is a proposal for tuning, and nothing brings them out yet:
+is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570)
+bring them out:
 
 | Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
 |---|---|---|---|---|---|---|
@@ -3139,7 +3144,9 @@ The sites are those of the generated land (`Land.Bog`,
 [The Bubbling Bog](bog.md); `Land.Meadow`, [The Mossy Meadowlands](meadow.md)).
 A world made before the bog was in the game has no bog, so it has no sites,
 and nothing here runs in it ([Which worlds have it](bog.md#which-worlds-have-it)).
-The meadow has no hexagons in `data/world/zones.json` yet, so no world has its sites.
+The meadow has no hexagons in `data/world/zones.json` yet, so no world of the game has
+its sites. On this land the Sproutling and the Brambleback are the meadow's own kinds
+(`openLandKind`).
 
 A site needs every creature of its role to have a row in `kindNumbers`, `foes`
 and `manners` (`creatureKind`). With one missing it is not placed, so no site

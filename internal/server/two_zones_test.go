@@ -19,28 +19,13 @@ const (
 	bogID    = "bubbling_bog"
 )
 
-// standIns gives a kind to every creature of the shipped tuning: the game's
-// own, or another's for one the game does not have yet.
-func standIns() map[string]int {
-	kinds := maps.Clone(kindNumbers)
-	for id, kind := range map[string]int{
-		"acorn_slinger": proto.BogGoblinMage, "mossy_ruin_golem": proto.SwampBear, "meadow_snake": proto.MireNewt,
-		"glasswing_moth": proto.Cinderhound, "vine_lash": proto.BloomSpitter,
-	} {
-		if _, ok := kinds[id]; !ok {
-			kinds[id] = kind
-		}
-	}
-	return kinds
-}
-
 // zonesServer is a server with those sites in those zones, by day, with both
 // zones' own tuning.
 func zonesServer(t *testing.T, s *Server, sites map[string][]encounter.Site) *Server {
 	t.Helper()
 	s.day = daytime.Built().Phase(12)
 	s.encounters = []*encounter.Tuning{tuneOf(bogID), tuneOf(meadowID)}
-	s.testKinds, s.testSites = standIns(), sites
+	s.testSites = sites
 	s.makePockets()
 	if want := len(sites[bogID]) + len(sites[meadowID]); s.packs == nil || len(s.packs.pockets) != want {
 		t.Fatalf("not all of the %d sites were placed", want)
@@ -289,7 +274,7 @@ func TestASiteIsNeverFilledByHalves(t *testing.T) {
 	at := func(id, role string, x float64) encounter.Site {
 		return encounter.Site{ID: id, Role: role, X: x, Z: 300, Radius: 9}
 	}
-	s.testKinds = standIns()
+	s.testKinds = maps.Clone(kindNumbers)
 	delete(s.testKinds, "acorn_slinger")
 	s.testSites = map[string][]encounter.Site{
 		meadowID: {at("m1", encounter.Pocket, 300), at("m2", encounter.Roam, 400), at("m3", encounter.Pocket, 500)},

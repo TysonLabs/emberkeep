@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
@@ -186,6 +187,8 @@ func (s *Server) encounterSites(zone string) []encounter.Site {
 	switch zone {
 	case bog.ZoneID:
 		return bogSites(s.land)
+	case meadow.ZoneID:
+		return meadowSites(s.land)
 	}
 	return nil
 }
@@ -203,10 +206,23 @@ func bogSites(l worldgen.Land) (out []encounter.Site) {
 	return out
 }
 
+// meadowSites gives the encounter sites the land has laid out for the Mossy
+// Meadowlands: none for a land with no meadow.
+func meadowSites(l worldgen.Land) (out []encounter.Site) {
+	plan := l.Meadow()
+	if plan == nil {
+		return nil
+	}
+	for _, a := range plan.Sites {
+		out = append(out, encounter.Site{ID: a.ID, Role: a.Role, X: a.X, Z: a.Z, Radius: a.Radius})
+	}
+	return out
+}
+
 // creatureKind gives the game's number of a creature id: false for one the
 // game has no health or attack for.
 func (s *Server) creatureKind(id string) (int, bool) {
-	kind, ok := kindNumbers[id]
+	kind, ok := openLandKind(id)
 	if s.testKinds != nil {
 		kind, ok = s.testKinds[id]
 	}

@@ -52,6 +52,7 @@ var (
 	moss       = rgb{0.29, 0.36, 0.17}
 	slate      = rgb{0.25, 0.30, 0.28}
 	slime      = rgb{0.52, 0.86, 0.16}
+	emerald    = rgb{0.16, 0.52, 0.27} // the Mossy Meadowlands' (#570)
 	boardwalk  = rgb{0.58, 0.52, 0.42}
 	shallow    = rgb{0.24, 0.52, 0.64}
 	deep       = rgb{0.07, 0.22, 0.38}
@@ -153,6 +154,10 @@ func Draw(l worldgen.Land) *image.RGBA {
 				col = slate
 			case c.top == world.BogPool:
 				col = slime
+			case c.top == world.Water:
+				col = shallow
+			case c.top == world.Clover:
+				col = emerald
 			case c.top == world.BogPlanks:
 				col = boardwalk
 			default:
