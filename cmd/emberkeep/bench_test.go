@@ -22,7 +22,7 @@ func TestMeasure(t *testing.T) {
 	times = append(times, 0, -1, float32(math.Inf(1)), float32(math.NaN()))
 	got := measure(times)
 	near := func(a, b float64) bool { return math.Abs(a-b) < 1e-3 }
-	if got.frames != 100 || !near(got.mean, 50.5) || !near(got.median, 50.5) || !near(got.slow, 100) || !near(got.worst, 100) {
+	if got.frames != 100 || !near(got.mean, 50.5) || !near(got.median, 50.5) || !near(got.p95, 96) || !near(got.slow, 100) || !near(got.worst, 100) {
 		t.Fatalf("measure = %+v", got)
 	}
 	// With 200 frames the slow 1% mark is below the worst.
@@ -30,14 +30,14 @@ func TestMeasure(t *testing.T) {
 	for i := 1; i <= 200; i++ {
 		times = append(times, float32(i)/1000)
 	}
-	if got := measure(times); !near(got.slow, 199) || !near(got.worst, 200) {
+	if got := measure(times); !near(got.p95, 191) || !near(got.slow, 199) || !near(got.worst, 200) {
 		t.Fatalf("measure of 200 frames = %+v", got)
 	}
 	if fps(4) != 250 || fps(0) != 0 {
 		t.Fatal("fps is wrong")
 	}
 	text := got.report("lit", 1.5, 12, 2100, 34, 5600, 78, 90)
-	for _, want := range []string{"look lit", "loaded in 1.5 s: 78 chunks hold blocks, 34 have faces, 5600 faces", "frames 100", "chunks drawn a frame 12 of 34", "faces drawn a frame 2100", "Go memory 90 MB"} {
+	for _, want := range []string{"look lit", "loaded in 1.5 s: 78 chunks hold blocks, 34 have faces, 5600 faces", "frames 100", "p95      96.00 ms", "chunks drawn a frame 12 of 34", "faces drawn a frame 2100", "Go memory 90 MB"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the report lacks %q:\n%s", want, text)
 		}

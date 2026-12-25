@@ -111,6 +111,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-bench-parts` | With `-bench`: also print the processor's time a frame in each part of the drawing of a fight |
 | `-bench-skip A,B` | With `-bench`: leave these parts out, by the names `-bench-parts` prints. The difference is what they cost in all, the graphics card with it |
 | `-bench-cpu FILE` | With `-bench`: write a processor profile of the measured frames, for `go tool pprof` |
+| `-bench-herd A,B,C` | With `-bench` or `-screenshot`: 100 creatures of the kinds given and the last one as a boss, all moving, before a still camera (#627). Built-in names, or folders such as `cmd/emberkeep/testdata/herd/mob_20` ([How many bones to use](docs/models.md#how-many-bones-to-use)) |
 | `-casters N` | With `-bench` or `-screenshot`, and `-fight`: N players (1 to 4) cast skills round the player at once, over two enemy telegraphs (#479) |
 | `-effects NAME` | With `-bench` or `-screenshot`: how much the effects throw up: `high`, `low` or `off` |
 | `-calm` | With `-bench` or `-screenshot`: play with Reduced motion on |

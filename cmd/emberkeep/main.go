@@ -384,6 +384,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
 	}
+	if err := herdAsked.parse(*benchHerdFlag, *bench > 0 || *screenshot != "", joinAddr); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
+	}
 	if err := parseStandDemo(*standDemoFlag, joinAddr); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
@@ -2267,6 +2271,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	starters, withGPU = figure.StarterItems(true), true
 	creatureModels = figure.LoadCreatures()
 	defer figure.Unload(creatureModels)
+	if err := herdAsked.load(); err != nil {
+		return err
+	}
+	defer herdAsked.unload()
 	stillLoading()
 	propMaterial = loadPropMaterial()
 	sc.setLand(g.land)
@@ -2613,7 +2621,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 
 		pieceLoad.look(g, loading.done(), sc.detail.settled() && (sc.props == nil || sc.props.settled()))
-		if benchSeconds > 0 && loading.done() && !g.questSceneWaits() {
+		if benchSeconds > 0 && loading.done() && !g.questSceneWaits() && (!herdAsked.on() || settled > 0 || sc.detail.settled()) { // the herd's frames are measured with the land done
 			if loadTime == 0 {
 				loadTime = time.Since(began).Seconds()
 			}
@@ -2624,6 +2632,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if flightAt.IsZero() {
 					flightAt = time.Now()
 					ring.Flushes() // those before are not counted
+					herdAsked.begin()
 					if err := parts.begin(); err != nil {
 						return fmt.Errorf("-bench-cpu: %w", err)
 					}
@@ -2646,6 +2655,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				runtime.ReadMemStats(&mem)
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
 				fmt.Print(parts.report(len(frameTimes)))
+				fmt.Print(herdAsked.report(len(frameTimes)))
 				fmt.Printf("window %dx%d\n", rl.GetScreenWidth(), rl.GetScreenHeight())
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
 				fmt.Print(pieceLoad.report())
@@ -2665,7 +2675,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				volleyed = benchSkillsAt(g, flown, volleyed) // the camera stays with the player
 			} else if *castersFlag > 0 {
 				volleyed = castersAt(g, *castersFlag, flown, volleyed) // so does this one
-			} else if benchStill {
+			} else if benchStill || herdAsked.on() {
 				// The camera stays where it started, looking where it looked.
 			} else {
 				benchPath(&g.cam, flown, benchLow, g.land.Ground)
@@ -2683,9 +2693,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		parts.run("crowd", func() { sc.others = g.crowd(float64(rl.GetFrameTime())) })
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
-		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...)  // quest_march.go
-		sc.beasts = append(sc.beasts, g.wearers(float64(rl.GetFrameTime()))...) // quest_newts.go
-		sc.beasts = append(sc.beasts, sc.ducks.update(g, loading.done())...)    // ducks.go
+		sc.beasts = append(sc.beasts, g.parade(float64(rl.GetFrameTime()))...)                            // quest_march.go
+		sc.beasts = append(sc.beasts, g.wearers(float64(rl.GetFrameTime()))...)                           // quest_newts.go
+		sc.beasts = append(sc.beasts, sc.ducks.update(g, loading.done())...)                              // ducks.go
+		sc.beasts = append(sc.beasts, herdAsked.update(g, loading.done(), float64(rl.GetFrameTime()))...) // benchherd.go
 		sc.wild.update(g, [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}, loading.done(), float64(rl.GetFrameTime()))
 		sc.life.update(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
