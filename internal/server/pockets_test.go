@@ -698,3 +698,71 @@ func TestPocketsAreNotSaved(t *testing.T) {
 		t.Error("the save of a world with a cleared pocket has something of it")
 	}
 }
+
+// A pack that healed and slept after a fight is still filled anew at sunrise.
+func TestSunriseRemembersAPocketAfterHealingAndSleep(t *testing.T) {
+	t.Parallel()
+	s := bogServer(t, 1, encounter.Pocket)
+	pk := s.bog.pockets[0]
+	ann := join(t, s, "Ann")
+	approach(t, s, ann, pk)
+	stepTo(s, ann, offEdge(s, pk, 0))
+	pass(s, 0.1)
+	first(pk).health = 1
+	stepTo(s, ann, offEdge(s, pk, 40))
+	pass(s, s.encounters.HealAfter+1)
+	s.Leave(ann.who)
+	pass(s, s.encounters.SleepAfter+1)
+	s.dawns++
+	s.Tick(0.05)
+	if pk.fills != 1 || pk.slots != nil {
+		t.Fatal("sunrise forgot the fight after the pack healed and slept")
+	}
+}
+
+// A sunrise before a fight does not take the place of its respawn time.
+func TestSunriseDoesNotRefillAFightStartedAfterDawn(t *testing.T) {
+	t.Parallel()
+	s := bogServer(t, 1, encounter.Pocket)
+	pk := s.bog.pockets[0]
+	ann := join(t, s, "Ann")
+	approach(t, s, ann, pk)
+	stepTo(s, ann, offEdge(s, pk, 40))
+	s.dawns++
+	s.Tick(0.05)
+	stepTo(s, ann, offEdge(s, pk, 0))
+	pass(s, 0.1)
+	clearOut(s, pk)
+	stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach+1))
+	s.Tick(0.05)
+	if !pk.cleared || pk.fills != 0 {
+		t.Fatal("an earlier sunrise skipped the new fight's respawn timer")
+	}
+}
+
+// A creature does not wake on one of another site's that came out first.
+func TestPocketWakeChecksSleepingPlacesAgain(t *testing.T) {
+	t.Parallel()
+	s := bogServer(t, 1, encounter.Arena, encounter.Arena)
+	one, two := s.bog.pockets[0], s.bog.pockets[1]
+	two.X, two.Z, two.y = one.X-0.25, one.Z, one.y
+	ann := join(t, s, "Ann")
+	// Approach from the east, just outside the second site's wake reach.
+	stepTo(s, ann, offEdge(s, one, s.encounters.WakeReach))
+	s.Tick(0.05)
+	if !one.awake || two.awake {
+		t.Fatal("only the eastern site should be awake")
+	}
+	stepTo(s, ann, offEdge(s, one, s.encounters.WakeReach+5))
+	pass(s, s.encounters.SleepAfter+1)
+	// From the west the second wakes first, beside the first's old place.
+	stepTo(s, ann, [3]float64{two.X - two.Radius - s.encounters.WakeReach, two.y, two.Z})
+	s.Tick(0.05)
+	if one.awake || !two.awake {
+		t.Fatal("only the western site should be awake")
+	}
+	approach(t, s, ann, one)
+	if flat(first(one).pos, first(two).pos) < apart {
+		t.Fatal("the sleeping creature woke on top of another body")
+	}
+}

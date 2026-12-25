@@ -71,6 +71,7 @@ type pocket struct {
 	left    float64 // when the last keeper went out of its wake reach, 0 with one in it
 	again   float64 // when it may next look for ground
 	fought  bool    // a keeper came to its creatures since they were last whole
+	touched bool    // fought in since this fill, even after healing or sleeping
 	lastIn  float64 // when a keeper was last at them
 	cleared bool
 	respawn float64 // how long it is empty once it is cleared
@@ -273,14 +274,12 @@ func (b *bog) watches(pos [3]float64) bool {
 // that every keeper is past its clear reach.
 func (s *Server) pocketCount(pk *pocket, clear bool, dt float64) {
 	if pk.dawns != s.dawns { // however many there were
-		pk.dawns, pk.dawn = s.dawns, true
+		pk.dawns, pk.dawn = s.dawns, pk.touched
 	}
 	if pk.dawn && clear {
 		pk.dawn = false
-		if pk.touched() {
-			s.pocketEmpty(pk)
-			return
-		}
+		s.pocketEmpty(pk)
+		return
 	}
 	switch {
 	case !pk.cleared:
@@ -293,15 +292,11 @@ func (s *Server) pocketCount(pk *pocket, clear bool, dt float64) {
 	}
 }
 
-// touched says whether a site is not as it was filled.
-func (pk *pocket) touched() bool {
-	return pk.fought || slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten })
-}
-
 // pocketEmpty makes a site ready to be filled anew as it next wakes.
 func (s *Server) pocketEmpty(pk *pocket) {
 	s.pocketSleep(pk)
 	pk.slots, pk.cleared = nil, false
+	pk.touched = false
 	pk.fills++
 }
 
@@ -326,7 +321,8 @@ func (s *Server) pocketSleep(pk *pocket) {
 // awake in the bog, none.
 func (s *Server) pocketWake(pk *pocket) {
 	b := s.bog
-	if pk.slots == nil && !s.pocketFill(pk) {
+	cached := pk.slots != nil
+	if !cached && !s.pocketFill(pk) {
 		pk.again = s.now + pocketAgain
 		return
 	}
@@ -342,6 +338,23 @@ func (s *Server) pocketWake(pk *pocket) {
 	}
 	if left < 0 {
 		return
+	}
+	// A neighbour may have moved onto a place while this site slept
+	// or waited for room under the cap. Keep the pack together.
+	if cached {
+		for i, sl := range pk.slots {
+			girth := foes[sl.kind].girth
+			if sl.den.beaten || s.pocketFree(sl.at, girth) {
+				continue
+			}
+			rng := rand.New(rand.NewPCG(uint64(s.land.Seed)^pk.hash, pk.fills+uint64(i)))
+			at, ok := s.pocketPlace(pk, rng, girth)
+			if !ok {
+				pk.again = s.now + pocketAgain
+				return
+			}
+			sl.at = at
+		}
 	}
 	if r == nil {
 		r = &run{in: proto.Land, kw: b.ward, ticked: s.now}
@@ -420,16 +433,24 @@ func (s *Server) pocketPlace(pk *pocket, rng *rand.Rand, girth float64) ([3]floa
 		if !ok {
 			continue
 		}
-		clear := func(o [3]float64, r float64) bool {
-			return flat(at, o) >= max(apart, girth+r)+bodyGap || math.Abs(at[1]-o[1]) >= 3
-		}
-		ok = !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return !clear(sl.at, foes[sl.kind].girth) }) &&
-			!slices.ContainsFunc(s.things, func(t *thing) bool { return t.in == proto.Land && !clear(t.pos, t.girth) })
+		ok = !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool {
+			return pocketOverlap(at, girth, sl.at, foes[sl.kind].girth)
+		}) && s.pocketFree(at, girth)
 		if ok {
 			return at, true
 		}
 	}
 	return [3]float64{}, false
+}
+
+func pocketOverlap(at [3]float64, girth float64, other [3]float64, radius float64) bool {
+	return flat(at, other) < max(apart, girth+radius)+bodyGap && math.Abs(at[1]-other[1]) < 3
+}
+
+func (s *Server) pocketFree(at [3]float64, girth float64) bool {
+	return !slices.ContainsFunc(s.things, func(t *thing) bool {
+		return t.in == proto.Land && pocketOverlap(at, girth, t.pos, t.girth)
+	})
 }
 
 // pocketGround gives where feet are on the ground at a place of a site, or
@@ -472,7 +493,7 @@ func (s *Server) pocketFight(pk *pocket) {
 	case at:
 		pk.lastIn = s.now
 		if !pk.fought {
-			pk.fought = true
+			pk.fought, pk.touched = true, true
 			s.pocketWhole(pk, tune.Party(there))
 		}
 	case pk.fought && s.now >= pk.lastIn+tune.HealAfter:
@@ -504,6 +525,7 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 	sl := t.slot
 	d := sl.den
 	sl.thing, d.beaten = nil, true
+	d.pocket.touched = true
 	there := &run{}
 	for _, p := range r.players {
 		if t.minds(p) {

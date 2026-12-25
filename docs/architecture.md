@@ -3018,7 +3018,8 @@ not have is left out, and a site with none is not placed.
   nobody is within `clear_reach`, so nothing appears near anybody. A keeper
   who is inside already, as when they joined there, finds it empty until they
   have been away. `sleep_after_s` after the last one left, it sleeps: those
-  beaten stay beaten, the others are whole and in place when it wakes.
+  beaten stay beaten, the others are whole and in place when it wakes, or
+  beside it if another body stands there.
 - **What is in it** (`pocketFill`) comes from the land's seed, the site's id
   and how many times it was filled: counts, levels, places and the time it
   will be empty. The hour adds `night_extra`. A place is on dry, open ground,
@@ -3027,8 +3028,9 @@ not have is left out, and a site with none is not placed.
   is cleared. Its time passes only while every keeper is past `clear_reach`,
   also with nobody online. Then it is ready to be filled anew.
 - **Sunrise.** `Server.dawns` counts the sunrises that `passDay` passes. A
-  site that somebody fought in, cleared or not, is filled anew once after one
-  or more of them, when nobody is within `clear_reach`.
+  site that somebody came to before a sunrise, cleared or not, is filled anew
+  once after one or more of them, when nobody is within `clear_reach`. A fight
+  begun after the sunrise waits for its own time or the next one.
 - **The leash.** A creature sees, and can be hurt by, only keepers within
   `leash` of its site and 12 blocks of its height (`thing.minds`), and
   `pocketKeep` holds it to that circle, off the plots and the Heart, a block
