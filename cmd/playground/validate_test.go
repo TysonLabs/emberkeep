@@ -303,6 +303,34 @@ func TestTheGearFileIsChecked(t *testing.T) {
 	}
 }
 
+// The Loot & Gear catalogue (#604) is checked, and its zones against the
+// folder's own.
+func TestTheLootCatalogueIsChecked(t *testing.T) {
+	good := shipped(t, "gear/catalogue.json")
+	if v := validate(dataFolder(t, map[string][]byte{"gear/catalogue.json": good})); len(v.problems) > 0 || v.checked != 1 || len(v.unchecked) > 0 {
+		t.Fatalf("the shipped file: problems %q, checked %d, not checked %q", v.problems, v.checked, v.unchecked)
+	}
+	for old, says := range map[string]string{
+		`"salvage": [1, 2, 3, 5, 8]`: `"salvage": [1, 2, 3, 5, 12]`,
+		`"zone": "goblin_crags"`:     `"zone": "goblin_bags"`,
+	} {
+		bad := bytes.Replace(good, []byte(old), []byte(says), 1)
+		if bytes.Equal(bad, good) {
+			t.Fatalf("%s is not in the shipped file", old)
+		}
+		dir := dataFolder(t, map[string][]byte{"gear/catalogue.json": bad})
+		v := validate(dir)
+		if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], filepath.Join(dir, "gear", "catalogue.json")+": ") {
+			t.Errorf("%s: problems %q, want one that names the file", says, v.problems)
+		}
+	}
+	zones := bytes.Replace(shipped(t, "world/zones.json"), []byte(`"id": "goblin_crags"`), []byte(`"id": "goblin_hills"`), 1)
+	v := validate(dataFolder(t, map[string][]byte{"gear/catalogue.json": good, "world/zones.json": zones}))
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], `"goblin_crags" is not in world/zones.json`) {
+		t.Errorf("a folder without the zone: problems %q", v.problems)
+	}
+}
+
 func TestTheGearGuideMatchesOptionalNoteAndZeroEssenceCosts(t *testing.T) {
 	good := shipped(t, "gear/gear.json")
 	zeroEssence := bytes.Replace(good,
