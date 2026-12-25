@@ -1,0 +1,130 @@
+# Emberkeep Loot & Gear System (Borderlands Drops × RuneScape 10-Slot Progression)
+
+**Status:** Locked design decisions, confirmed with Tyson on **December 25, 2026**.
+**Audience:** Engineering, Design and Content workers building gear, drops, crafting and the character pane.
+**Tracked by:** the GitHub Epic "Epic: Loot & Gear System (Borderlands Drops × RuneScape 10-Slot Progression)" on `TysonLabs/emberkeep`.
+
+> **Relationship to earlier gear design.** `docs/design.md` ("Gear") and `docs/ui.md` describe an earlier seven-slot model (weapon, head, chest, arms, hands, legs, charm) with three qualities (common, uncommon, ember-forged). **This document replaces those slot and quality rules** with the 10-slot paperdoll and five rarity tiers below. Where the two disagree, this document wins. Rules from the earlier design that this document does not mention (for example, ember essence as the currency, gear never wearing out, and looks kept apart from numbers) are not changed here.
+
+---
+
+## 1. Design Pillars
+
+1. **Borderlands loot drop joy.** Drops are physical, loud and instantly readable: loot fountains, tall colour-coded light beams and distinct chimes, so a 6-year-old knows in one second that something good dropped and how good it is.
+2. **RuneScape gear identity & crafting.** Unmistakable material tiers tied to each zone, so you can tell someone's gear tier across the room. You are what you equip: no class lock.
+3. **Tuned for co-op families (ages 6+).** Simple stats, no level gates, zero gear loss, and personal drops so family members never fight over loot.
+
+---
+
+## 2. Stats (Simple & Kid-Friendly)
+
+- Gear shows three numbers only: **Attack**, **Defense** and **Health**.
+- **Rare, Epic and Legendary** pieces also carry **1 fun signature perk** (for example *Bog-Walker: ignores muck slow*, or *Dragon Scale Shield: blocks Heartfire breath*).
+- No spreadsheet bloat: no hidden secondary stats, no rolled ranges a child has to compare. The ground comparison card (Section 4) turns the three numbers into green up / red down arrows.
+
+---
+
+## 3. Ten Equipment Slots (Full RuneScape Paperdoll)
+
+| # | Slot | Holds |
+|---|---|---|
+| 1 | **Helm** | Hoods, caps, helms |
+| 2 | **Chest** | Tunics, coats, breastplates |
+| 3 | **Legs** | Trousers, greaves |
+| 4 | **Boots** | Boots, shoes |
+| 5 | **Gloves** | Gloves, gauntlets |
+| 6 | **Cape** | Capes, cloaks |
+| 7 | **Amulet** | Necklaces, pendants |
+| 8 | **Ring** | Rings |
+| 9 | **Main Hand** | Sword, maul, bow, staff, etc. |
+| 10 | **Off-Hand / Shield** | Shields and off-hand items |
+
+- **No class lock — you are what you equip.** A player can swap between sword-and-shield, two-handed maul, bow or staff at any time just by changing gear.
+- A two-handed weapon occupies the Main Hand and leaves the Off-Hand empty.
+
+---
+
+## 4. Borderlands Drop Feel
+
+### 4.1 Physical loot fountains
+- **Boss and pack-leader kills** pop loot physically into the air (a loot fountain) that lands on the ground nearby, with particles and a rarity chime.
+
+### 4.2 Five rarity tiers
+Each drop shows a tall, colour-coded light beam and plays its own distinct chime.
+
+| Rarity | Colour | Hex | Notes |
+|---|---|---|---|
+| **Common** | White | `#E6EAF2` | |
+| **Uncommon** | Emerald | `#3CD070` | |
+| **Rare** | Sky Blue | `#4BA3FF` | May carry 1 fun perk |
+| **Epic** | Royal Purple | `#A56BFF` | May carry 1 fun perk |
+| **Legendary / Boss** | **Hearth-Gold** | `#F5C451` | Signature boss uniques |
+
+- **Orange `#FF8A24` and red `#FF5A1F` stay strictly reserved for danger** (telegraphs, damage). No rarity beam, chime cue or loot UI may use them.
+- Colour is never the only signal: each rarity also has its own chime, and the beam/card shows the rarity name or icon (consistent with `docs/ui.md`).
+
+### 4.3 One-second ground comparison card
+- Walking near a drop pops a clean floating card with **green up / red down arrows** for Attack, Defense and Health against the item currently in that slot, plus the perk if any. Readable in about one second, no math needed.
+
+### 4.4 Personal instanced drops only
+- Every player sees and picks up **their own drops**. Nobody rolls against or races a family member. **Zero family loot drama.** (This keeps the earlier rule "each player gets their own loot".)
+
+---
+
+## 5. RuneScape Progression & Crafting Loop
+
+**Loop:** Players **gather zone materials and craft the core tier** for that zone. **Bosses and pack leaders drop signature uniques** with fun perks.
+
+### 5.1 Six material tiers
+
+| # | Zone | Level | Material Tier |
+|---|---|---|---|
+| 1 | Zone 1: **Mossy Meadowlands** | Lv 1–3 | **Meadow Copper** |
+| 2 | Zone 2: **Goblin Crags** | Lv 4–6 | **Crag Iron / Crystal-Forged** |
+| 3 | Zone 3: **The Bubbling Bog** | Lv 5–7 | **Bog-Hide / Moss-Iron** |
+| 4 | Zone 4: **Whispering Amberwood** | Lv 7–9 | **Amber-Gilt / Lantern-Wood** |
+| 5 | Zone 5: **Dragon's Mountain Keep** | Lv 9–10 | **Ashen Obsidian** |
+| 6 | Endgame Raid: **Heartfire Dragon** | Endgame | **Heartfire Dragonscale** |
+
+Each tier must be unmistakable at a distance by silhouette, material colour and trim.
+
+### 5.2 Signature boss uniques (examples)
+- **Crystal Troll's Heavy Maul** (Goblin Crags)
+- **Bog-Walker Boots** (The Bubbling Bog) — ignores muck slow
+- **Amber Lantern Staff** (Whispering Amberwood)
+- **Dread Knight's Ashen Blade** (Dragon's Mountain Keep)
+- **Heartfire Dragon Scale Shield** (Heartfire Dragon raid; see Epic #579 victory reward hook) and **Heartfire Greatsword**
+
+These names are design examples; final names and perks are set with Design when each unique is built.
+
+---
+
+## 6. Zero-Friction Family Rules
+
+1. **No level gates.** If you beat the boss or craft the tier, you can wear it right away.
+2. **Zero gear loss on knockout.** A knocked-out player keeps everything.
+3. **Outgrown or extra gear** can be either:
+   - **Salvaged** directly into zone crafting materials, **or**
+   - **Displayed** on **Home Keep Armor Stands**, tying into the Home Keep **Workshop Plaza** (rebuild Stage 2) and **Trophy Hall** (rebuild Stage 3).
+
+---
+
+## 7. Design Asset Checklist
+
+What Design still needs to make for this system:
+
+- [ ] **Voxel gear tiers (6):** visible armour, cape, and core weapons/shields for **Meadow Copper**, **Crag Iron / Crystal-Forged**, **Bog-Hide / Moss-Iron**, **Amber-Gilt / Lantern-Wood**, **Ashen Obsidian** and **Heartfire Dragonscale**, across the 10 slots.
+- [ ] **Signature boss uniques:** Crystal Troll's Heavy Maul, Bog-Walker Boots, Amber Lantern Staff, Dread Knight's Ashen Blade, Heartfire Dragon Scale Shield, Heartfire Greatsword (and one per zone/raid as rosters lock).
+- [ ] **Accessory & material icons:** Amulets, Rings, zone crafting materials (copper ore, crag iron/crystal, bog-hide, amber sap/lantern-wood, ashen steel/obsidian, dragon scales) and salvage icons.
+- [ ] **Drop VFX & audio:** 5 rarity light beams (White / Emerald / Sky Blue / Royal Purple / Hearth-Gold), loot-fountain pop particles, and 5 distinct rarity chimes.
+- [ ] **UI:** the 1-second ground comparison card and the **10-slot paperdoll** character pane.
+- [ ] **Prop:** the **Home Keep Armor Stand**.
+
+---
+
+## 8. Open Details (not yet decided; do not block the core loop)
+
+- Exact drop rates per rarity, and whether Common/Uncommon pieces ever carry a perk (locked: perks are on Rare/Epic/Legendary).
+- Salvage yields per rarity and tier.
+- Whether gear can be traded or gifted between family members (earlier design allowed gifting with limits on ember-forged gear).
+- How the earlier ember-essence, fragment and gilding rules map onto the six material tiers.
