@@ -41,8 +41,10 @@ func TestZonesAreNamedOnTheirLand(t *testing.T) {
 			continue
 		}
 		placed++
-		if on, _ := set.At(g.land.Grid().At(l.x, l.z)); on.ID != z.ID || l.more != z.Band() {
-			t.Errorf("%s is named on %q with %q", z.Name, on.ID, l.more)
+		for _, at := range l.at {
+			if on, _ := set.At(g.land.Grid().At(at[0], at[1])); on.ID != z.ID || l.more != z.Band() {
+				t.Errorf("%s is named on %q with %q", z.Name, on.ID, l.more)
+			}
 		}
 	}
 	if placed == 0 {
@@ -85,14 +87,13 @@ func TestAHexagonsSide(t *testing.T) {
 func TestLabelsKeepClear(t *testing.T) {
 	pic := ui.Rect{W: 400, H: 300}
 	got := fitLabels([]mapLabel{
-		{x: 200, y: 100, w: 80, text: "first"},
-		{x: 230, y: 105, w: 80, text: "over the first"},
-		{x: 390, y: 200, w: 80, text: "cut by the rim"},
-		{x: 100, y: 200, w: 80, text: "over a mark"},
-		{x: 200, y: 200, w: 80, wide: 60, text: "too long for its land"},
-		{x: 200, y: 250, w: 80, wide: 120, text: "last"},
+		{at: [][2]float32{{200, 100}}, w: 80, text: "first"},
+		{at: [][2]float32{{230, 105}}, w: 80, text: "over the first"},
+		{at: [][2]float32{{390, 200}}, w: 80, text: "cut by the rim"},
+		{at: [][2]float32{{100, 200}}, w: 80, text: "over a mark"},
+		{at: [][2]float32{{200, 100}, {200, 250}}, w: 80, text: "has a second place"},
 	}, []ui.Rect{{X: 90, Y: 190, W: 20, H: 20}}, pic)
-	if len(got) != 2 || got[0].text != "first" || got[1].text != "last" {
+	if len(got) != 2 || got[0].text != "first" || got[1].at[0] != [2]float32{200, 250} {
 		t.Errorf("%+v", got)
 	}
 }

@@ -1520,37 +1520,73 @@ gold kept for critical blows.
 
 ### Map
 
-**Built, in a basic form** (#542, owner decision, 24 December 2026; a richer map
-is to be designed later). Code: `cmd/emberkeep/worldmap.go`; the picture is worked
+**Built** (#542, and the full screen of #546). Code in `cmd/emberkeep`:
+`worldmap.go` (the marks, the layout and the drawing), `map_view.go` (what it looks
+at: no window needed), `map_quests.go` (the quests' marks) and `map_zones.go` (the
+hexagons, the zones and the words on the land). The picture of the land is worked
 out in `cmd/internal/smallmap` (`whole.go`).
 
-- **M** opens the Map and closes it; so does Esc, or the cross. It is one of the
+- **M** opens the Map and closes it; so does Esc, or the cross. It fades for 120 ms,
+  as the game menu does, and not at all with reduced motion. It is one of the
   keeper menus: P, U, I, K and M change from one to another, by the same rules.
   Only the land has one: elsewhere M says "There is no map of this place". In a
   talk M is still "Tell me more".
-- **The picture** is the whole land from above, north up, one pixel for 2 blocks
+- **The look:** one slate frame 16 from the screen's edges, with the world dim
+  behind it. Only the word MAP is in the display face. Center on Me is the one
+  copper button.
+- **The picture** is the land from above, north up, one pixel for 2 blocks
   each way, from the real blocks: trees and all that is built are on it. The land
   nobody has is in mist, and so is where there is no land. It is made only while
   the Map is open, for about 4 ms a frame, the land nearest the keeper first
   (about a second for all of it), and a chunk that changes is made again.
-- **Marks** (`mapmarks.go`): the keeper's arrow, their hearth, friends,
-  the star of the tracked quest, small stars over those who need help, and a gold
-  keyhole at a door the keeper knows the key of (`map_` rewards). Rest the pointer
-  on one for its name. A list beside the picture says what those shown mean.
-- **Three zooms:** the whole land, 2 and 4 times nearer, by the wheel or the
-  Closer and Farther buttons. Near, the picture is round the keeper, never past
-  the world's edge, and a mark beyond it is pinned to the rim and points the way.
-- `-screenshot … -menu map`, `mapnear` or `mapmarks` takes a picture.
+- **Moving it.** It opens centred on the keeper. The wheel zooms about the pointer,
+  and + and − (buttons and keys) about the middle, from the whole land to one
+  hexagon. A drag moves it, and it slides on a little when let go; WASD and the
+  arrows move it too. It never leaves the land. **Center on Me** brings it back.
+  With reduced motion nothing slides or glides.
+- **Three levels.** The whole land has the zones, the Keep and whose land is
+  whose. Nearer, the hexagons' borders are stronger; nearest, the Keep's name gives
+  way to what is in it. Words are drawn only where they are whole and cover no
+  mark and no other word.
+- **Marks.** Rest the pointer on one for its name and a line; click it, and a card
+  keeps them until you click elsewhere. The list beside the picture says what those
+  shown mean. The keeper, their hearth, friends and the next step of the quest are
+  pinned to the rim when they are beyond it.
 
-What the full map should be, from the design:
+| Mark | What it is | Filter |
+|---|---|---|
+| Gold arrow | The keeper, and the way they face | |
+| Copper diamond | Their hearth; with a light in it, the Keep's | |
+| Gold arch | A dungeon's door | |
+| Gold star | The next step of the quest they follow; a small one, who needs them | Quests |
+| Gold ! in a ring | A quest to take now, over who gives it | Quests |
+| Dark ? on a gold disc | A quest to tell done, over who hears it | Quests |
+| Grey ? in a square | Where a quest will be told done, with something still to do | Quests |
+| Cream dot and a name | A friend | Family |
+| Gold sparkle | A secret room of the Keep they found | Secrets |
+| Gold keyhole | A door they know the key of (`map_` rewards) | Secrets |
+| Ember triangle | A ward of the Keep, where monsters live, and its levels | Danger |
 
-- A full-screen overlay. The world is still faintly visible behind it.
-- The player's marker is clear. The map is centred on the player, or one
-  key centres it.
-- Icons for places, quests and discoveries are in the common icon style.
-- At least two or three zoom levels: local, regional, world.
-- Optional: fog over what is not yet discovered, in a form that suits the
-  voxel world. The land already has a fogged outer ring.
+- **Quests' marks** stand over their place like a pin. Those that would cover each
+  other are one, with a count, and it lists them. A **?** is drawn only where the
+  game knows the place: the quest's last step is a talk in the land, with someone
+  at a fixed place, or with someone who is there now for the quest followed. A
+  quest that ends in a set piece, beside something built, or without a talk has
+  none.
+- **Filters** are at the top, all on when the Map opens. One with no mark to hide
+  is not there.
+- **Zones** come from `data/world/zones.json` alone
+  ([Tooling](tooling.md#worldzonesjson)): a tint, a border, the name and the level
+  band. A zone with no hexagons is not drawn, and none has any yet.
+- **It is no pause.** The world goes on behind it, and it stays open through news,
+  hits and a fall. A talk waits until it closes. The way to another world closes
+  it. A drag ends when the window loses the pointer.
+- **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
+  `map-card`, `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
+  with that filter off. `-menu map-zones -map-zones <folder>` draws the zones of
+  `world/zones.json` in that folder in place of the game's:
+  `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
+  `-screenshot`.
 
 ### Game menu
 
@@ -3181,7 +3217,7 @@ Not chosen: see "Open decisions".
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
-| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons at the bottom right and the levels at the bottom left (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is built in a basic form. The character's geared body remains | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `worldmap.go`, `mygear.go`, `levels.go` |
+| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons at the bottom right and the levels at the bottom left (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is a full screen with zones, quests and filters (#546). The character's geared body remains | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `worldmap.go`, `map_*.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set or gamepad support, and the launcher is silent. The game's
@@ -3267,7 +3303,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | **Built** |
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
-| G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | **Built in part:** the Map (M, #542): the whole land, the marks and three zooms. Whose land is whose waits |
+| G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | **Built:** the Map (M, #542, #546): hexagons, zones, whose land is whose, marks with filters, zoom and drag |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, and Display in the launcher's Settings. The Sound page is built |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |

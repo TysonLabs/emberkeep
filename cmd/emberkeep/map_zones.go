@@ -1,9 +1,11 @@
 package main
 
 import (
+	"cmp"
 	"image/color"
 	"math"
 	"os"
+	"slices"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -58,37 +60,36 @@ func mapEdge(g hexgrid.Grid, in, out hexgrid.Hex) (a, b [2]float64) {
 
 // mapLabel is words on the Map, under the marks.
 type mapLabel struct {
-	x, y       float32 // their middle, in design units
+	at         [][2]float32 // where their middle may be, in design units, the best first
 	w          float32
 	text, more string // more is a smaller line under them, or ""
 	ink        color.RGBA
-	wide       float32 // the room they may take, 0 for any
 }
 
 const mapLabelH = float32(ui.Body) + 4
 
-func (l mapLabel) rect() ui.Rect {
+func (l mapLabel) rect(at [2]float32) ui.Rect {
 	h := mapLabelH
 	if l.more != "" {
 		h += float32(ui.Small) + 2
 	}
-	return ui.Rect{X: l.x - l.w/2 - 4, Y: l.y - h/2, W: l.w + 8, H: h}
+	return ui.Rect{X: at[0] - l.w/2 - 4, Y: at[1] - h/2, W: l.w + 8, H: h}
 }
 
-// fitLabels gives the labels there is room for, the first ones first: whole,
-// in the picture, in their own room, and over no mark and no other label.
+// fitLabels gives the labels there is room for, the first ones first, each
+// with the one place it has: whole, in the picture, and over no mark and no
+// other label.
 func fitLabels(want []mapLabel, taken []ui.Rect, pic ui.Rect) (out []mapLabel) {
 	for _, l := range want {
-		r := l.rect()
-		if l.wide > 0 && r.W > l.wide || r.X < pic.X || r.Y < pic.Y || r.X+r.W > pic.X+pic.W || r.Y+r.H > pic.Y+pic.H {
-			continue
-		}
-		free := true
-		for _, t := range taken {
-			free = free && !overlaps(r, t)
-		}
-		if free {
+		for _, at := range l.at {
+			r := l.rect(at)
+			if r.X < pic.X || r.Y < pic.Y || r.X+r.W > pic.X+pic.W || r.Y+r.H > pic.Y+pic.H ||
+				slices.ContainsFunc(taken, func(t ui.Rect) bool { return overlaps(r, t) }) {
+				continue
+			}
+			l.at = [][2]float32{at}
 			out, taken = append(out, l), append(taken, r)
+			break
 		}
 	}
 	return out
@@ -106,24 +107,23 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 		if !z.Placed() {
 			continue
 		}
-		// The hexagon nearest to the zone's middle holds its words, so they
-		// are on the zone whatever its shape.
+		// Its words are on one of its hexagons: the nearest to its middle
+		// that has room for them.
 		var mx, mz float64
+		var at [][2]float64
 		for _, h := range z.Hexes {
 			x, y := grid.Centre(h)
+			at = append(at, [2]float64{x, y})
 			mx, mz = mx+x/float64(len(z.Hexes)), mz+y/float64(len(z.Hexes))
 		}
-		best, bx, bz := math.Inf(1), 0.0, 0.0
-		for _, h := range z.Hexes {
-			x, y := grid.Centre(h)
-			if d := math.Hypot(x-mx, y-mz); d < best {
-				best, bx, bz = d, x, y
-			}
-		}
-		out = append(out, landLabel{x: bx, z: bz, text: z.Name, more: z.Band(), ink: ui.Cream})
+		slices.SortStableFunc(at, func(a, b [2]float64) int {
+			return cmp.Compare(math.Hypot(a[0]-mx, a[1]-mz), math.Hypot(b[0]-mx, b[1]-mz))
+		})
+		out = append(out, landLabel{at: at, text: z.Name, more: z.Band(), ink: ui.Cream})
 	}
-	if x, z, _, _, ok := g.land.KeepFar(); ok && level != mapLocal {
-		out = append(out, landLabel{x: x, z: z, text: "The Keep", ink: ui.Gold})
+	if x, z, _, whole, ok := g.land.KeepFar(); ok && level != mapLocal {
+		// North of its walls, where nothing of it is.
+		out = append(out, landLabel{at: [][2]float64{{x, z - float64(whole)}}, text: "The Keep", ink: ui.Gold})
 	}
 	for _, h := range g.land.Hexes() {
 		n := g.land.Owner(h)
@@ -131,7 +131,7 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 			continue
 		}
 		x, z := grid.Centre(h)
-		l := landLabel{x: x, z: z + grid.Side*0.45, text: g.plotName(n), ink: ui.Text, plot: true}
+		l := landLabel{at: [][2]float64{{x, z + grid.Side*0.45}}, text: g.plotName(n), ink: ui.Text, plot: true}
 		if n == me {
 			l.ink = ui.Gold
 		}
@@ -142,10 +142,10 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 
 // landLabel is words at a place of the land, in blocks.
 type landLabel struct {
-	x, z       float64
+	at         [][2]float64 // where its middle may be, the best first
 	text, more string
 	ink        color.RGBA
-	plot       bool // it keeps inside its hexagon
+	plot       bool // it keeps inside its hexagon, or goes right under it
 }
 
 // plotName says whose a plot is, by its keeper's number.

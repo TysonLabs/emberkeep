@@ -149,13 +149,3 @@ func height(w *world.World, x, z int) int {
 	}
 	return 0
 }
-
-// Window gives the part of the world a map shows at a zoom, 1 for all of
-// it, as its middle and half its side in blocks: round (x, z), but never
-// past the world's edge.
-func Window(x, z, zoom float64) (cx, cz, half float64) {
-	const all = float64(world.WorldSizeX)
-	half = all / 2 / max(1, zoom)
-	in := func(v float64) float64 { return max(half, min(all-half, v)) }
-	return in(x), in(z), half
-}

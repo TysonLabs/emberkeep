@@ -63,22 +63,3 @@ func TestReliefShowsSteps(t *testing.T) {
 		t.Errorf("water with a step %v, want flat", got)
 	}
 }
-
-func TestPlace(t *testing.T) {
-	for _, c := range []struct {
-		dx, dz, half float64
-		x, z         float64
-		out          bool
-	}{
-		{10, -20, 64, 10, -20, false},
-		{64, 64, 64, 64, 64, false},
-		{200, 0, 64, 64, 0, true},
-		{-100, 50, 64, -64, 32, true},
-		{30, -300, 60, 6, -60, true},
-	} {
-		x, z, out := Place(c.dx, c.dz, c.half)
-		if x != c.x || z != c.z || out != c.out {
-			t.Errorf("Place(%v, %v, %v) = %v, %v, %v, want %v, %v, %v", c.dx, c.dz, c.half, x, z, out, c.x, c.z, c.out)
-		}
-	}
-}

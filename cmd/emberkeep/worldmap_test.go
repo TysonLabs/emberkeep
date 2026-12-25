@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -138,6 +139,22 @@ func TestQuestsAtOnePersonStack(t *testing.T) {
 	many := mapSeen{marks: make([]mapMark, 12)}
 	if _, body := many.words(); !strings.HasSuffix(body, "And 5 more.") {
 		t.Errorf("twelve quests: %q", body)
+	}
+}
+
+// The keeper's arrow is drawn over all, so a quest's pin keeps clear of it.
+func TestAQuestIsNotUnderTheArrow(t *testing.T) {
+	pic := ui.Rect{W: 400, H: 400}
+	v := opened(400, 400, 896, 896)
+	for away := -60.0; away < 60; away++ {
+		seen := seeMarks([]mapMark{{kind: mapNew, x: 896, z: 896 + away}, {kind: mapYou, x: 896, z: 896}}, v, pic, [mapGroups]bool{})
+		q, you := seen[0], seen[1]
+		if gap := math.Hypot(float64(q.x-you.x), float64(q.y-you.y)); gap < mapBadge+mapReach-0.01 {
+			t.Fatalf("%v blocks away the pin is %v from the arrow", away, gap)
+		}
+		if _, y := v.at(896, 896+away); math.Abs(float64(q.y+q.foot-200)-y) > 0.01 {
+			t.Fatalf("%v blocks away its foot is at %v, want %v", away, q.y+q.foot-200, y)
+		}
 	}
 }
 

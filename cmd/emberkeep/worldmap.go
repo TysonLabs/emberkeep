@@ -240,7 +240,8 @@ func (g *game) wardMarks() (out []mapMark) {
 // one it looks like first.
 type mapSeen struct {
 	x, y  float32
-	out   bool // pinned to the rim
+	foot  float32 // how far under it its place is, for a quest's pin
+	out   bool    // pinned to the rim
 	marks []mapMark
 }
 
@@ -270,6 +271,11 @@ func isBadge(k mapKind) bool { return k == mapNew || k == mapDone || k == mapGoi
 // off and those beyond the rim that are not pinned to it. The quests' marks
 // that would lie on each other are one stack.
 func seeMarks(marks []mapMark, v *mapView, pic ui.Rect, off [mapGroups]bool) (out []mapSeen) {
+	// A quest's pin stands higher where it would be on the keeper's arrow.
+	youX, youY := float32(math.Inf(1)), float32(math.Inf(1))
+	if i := slices.IndexFunc(marks, func(m mapMark) bool { return m.kind == mapYou }); i >= 0 {
+		youX, youY, _ = mapPlace(pic, v, marks[i].x, marks[i].z, 0)
+	}
 	for _, m := range marks {
 		kind := mapKindOf[m.kind]
 		if off[kind.group] {
@@ -282,6 +288,12 @@ func seeMarks(marks []mapMark, v *mapView, pic ui.Rect, off [mapGroups]bool) (ou
 		x, y, beyond := mapPlace(pic, v, m.x, m.z, lift)
 		if beyond && !kind.pin {
 			continue
+		}
+		if isBadge(m.kind) && math.Hypot(float64(x-youX), float64(y-youY)) < mapBadge+mapReach {
+			higher := y - youY + mapBadge + mapReach
+			if up := y - higher; up > pic.Y+mapReach {
+				y, lift = up, lift+higher
+			}
 		}
 		if isBadge(m.kind) {
 			i := slices.IndexFunc(out, func(o mapSeen) bool {
@@ -296,7 +308,7 @@ func seeMarks(marks []mapMark, v *mapView, pic ui.Rect, off [mapGroups]bool) (ou
 				continue
 			}
 		}
-		out = append(out, mapSeen{x: x, y: y, out: beyond, marks: []mapMark{m}})
+		out = append(out, mapSeen{x: x, y: y, foot: lift, out: beyond, marks: []mapMark{m}})
 	}
 	return out
 }
@@ -612,26 +624,33 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 		taken = append(taken, ui.Rect{X: one.x - mapReach, Y: one.y - mapReach, W: 2 * mapReach, H: 2 * mapReach})
 	}
 	var want []mapLabel
-	for _, one := range seen {
-		if m := one.marks[0]; m.kind == mapFriend && !one.out {
-			w := k.Measure(m.name, ui.Body, ui.Strong)
-			want = append(want, mapLabel{x: one.x, y: one.y + mapReach + mapLabelH/2 + 1, w: w, text: m.name, ink: ui.Cream})
-		}
-	}
 	for _, l := range g.landLabels(v.level()) {
-		px, py := v.at(l.x, l.z)
-		out := mapLabel{x: pic.X + pic.W/2 + float32(px), y: pic.Y + pic.H/2 + float32(py), text: l.text, more: l.more, ink: l.ink}
+		out := mapLabel{text: l.text, more: l.more, ink: l.ink}
 		out.w = max(k.Measure(l.text, ui.Body, ui.Strong), k.Measure(l.more, ui.Small, ui.Strong))
-		if l.plot {
-			out.wide = float32(g.land.Grid().Side * 1.5 * v.per)
+		for _, p := range l.at {
+			px, py := v.at(p[0], p[1])
+			if side := g.land.Grid().Side; l.plot && out.w+8 > float32(side*1.5*v.per) {
+				// Right under its hexagon, which is too small for them.
+				_, py = v.at(p[0], p[1]+side*(0.87-0.45))
+				py += float64(mapLabelH/2 + 2)
+			}
+			out.at = append(out.at, [2]float32{pic.X + pic.W/2 + float32(px), pic.Y + pic.H/2 + float32(py)})
 		}
 		want = append(want, out)
 	}
+	for _, one := range seen {
+		if m := one.marks[0]; m.kind == mapFriend && !one.out {
+			w, off := k.Measure(m.name, ui.Body, ui.Strong), mapReach+mapLabelH/2+1
+			want = append(want, mapLabel{w: w, text: m.name, ink: ui.Cream, at: [][2]float32{
+				{one.x, one.y + off}, {one.x, one.y - off}, {one.x + mapReach + w/2 + 5, one.y}, {one.x - mapReach - w/2 - 5, one.y},
+			}})
+		}
+	}
 	for _, l := range fitLabels(want, taken, pic) {
-		r := l.rect()
-		k.Outlined(l.x-k.Measure(l.text, ui.Body, ui.Strong)/2, r.Y+2, l.text, ui.Body, ui.Strong, l.ink)
+		x, r := l.at[0][0], l.rect(l.at[0])
+		k.OutlinedThin(x-k.Measure(l.text, ui.Body, ui.Strong)/2, r.Y+2, l.text, ui.Body, ui.Strong, l.ink)
 		if l.more != "" {
-			k.Outlined(l.x-k.Measure(l.more, ui.Small, ui.Strong)/2, r.Y+2+mapLabelH, l.more, ui.Small, ui.Strong, ui.Text)
+			k.OutlinedThin(x-k.Measure(l.more, ui.Small, ui.Strong)/2, r.Y+2+mapLabelH, l.more, ui.Small, ui.Strong, ui.Text)
 		}
 	}
 }
@@ -649,7 +668,7 @@ func (s *scene) drawSeen(one mapSeen, turned float64, v *mapView, chosen bool) {
 	}
 	if isBadge(m.kind) { // a pin: its foot is at the place
 		sc := k.Scale()
-		foot := rl.NewVector2(one.x*sc, (one.y+mapLift)*sc)
+		foot := rl.NewVector2(one.x*sc, (one.y+one.foot)*sc)
 		rl.DrawLineEx(rl.NewVector2(one.x*sc, one.y*sc), foot, 4*sc, ui.Ground)
 		rl.DrawLineEx(rl.NewVector2(one.x*sc, one.y*sc), foot, 2*sc, mapInk(m.kind))
 	}

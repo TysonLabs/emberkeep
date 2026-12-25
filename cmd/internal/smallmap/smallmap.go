@@ -80,15 +80,3 @@ func Colour(b world.BlockID, high, north int) color.RGBA {
 	shade := func(v uint8) uint8 { return uint8(math.Round(math.Min(255, float64(v)*f))) }
 	return color.RGBA{shade(c.R), shade(c.G), shade(c.B), 255}
 }
-
-// Place gives where something dx, dz blocks from the player is drawn on a
-// square map that shows half blocks from its middle to each edge, as an
-// offset from the middle in blocks. Something beyond the edge is pinned to
-// the edge, on the line from the player towards it, and out says so.
-func Place(dx, dz, half float64) (x, z float64, out bool) {
-	far := math.Max(math.Abs(dx), math.Abs(dz))
-	if far <= half {
-		return dx, dz, false
-	}
-	return dx * half / far, dz * half / far, true
-}
