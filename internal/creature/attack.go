@@ -348,11 +348,11 @@ var (
 	// SpinLeap is its special: a leap onto the middle of its circle, where
 	// its target stood. The hit is as it comes down, before it lands.
 	SpinLeap = &Attack{ID: 37, Name: "Spin Leap", Range: 4, Harm: 14, Cooldown: 7}
-	// BombLob is the Goblin Sapper's: the bomb leaves its hand at the hit.
+	// BombLob is the Goblin Sapper's: the bomb leaves its hand just before the hit.
 	BombLob = &Attack{ID: 38, Name: "Bomb Lob", Range: 6, Harm: 12, Cooldown: 2.5}
 	// BigBomb is its special: the burst is where its target stood.
 	BigBomb = &Attack{ID: 39, Name: "Big Bomb", Range: 6, Harm: 16, Cooldown: 8}
-	// CrystalBolt is the Goblin Shaman's: it leaves the staff at the hit.
+	// CrystalBolt is the Goblin Shaman's: it leaves the staff just before the hit.
 	CrystalBolt = &Attack{ID: 40, Name: "Crystal Bolt", Range: 6, Harm: 13, Cooldown: 2.5}
 	// CrystalHex is its special: the burst is where its target stood.
 	CrystalHex = &Attack{ID: 41, Name: "Crystal Hex", Range: 6, Harm: 16, Cooldown: 8}
