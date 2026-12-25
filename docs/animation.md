@@ -1008,8 +1008,8 @@ A creature's clip may start an effect or a cue at one of its bones
   | `crystal_hex` | cyan mist, shards and stars all round, 3 blocks | Goblin Shaman's special, where it hits |
 
   The Crags' four bursts fill the circle of their hit and do not leave it,
-  if they start in its middle. The two shots stay in a strip of 6 x 1.5
-  blocks. A shot flies the way the bone points as it starts, and a
+  if they start in its middle. The two shots do not pass the far end or the
+  sides of a strip of 6 x 1.5 blocks. A shot flies the way the bone points as it starts, and a
   swinging arm turns fast: start `bomb_lob` at 780 ms and `crystal_bolt` at
   730 ms of the design's clips, just before the hit. At the hit itself both
   bones point at the ground.
