@@ -106,7 +106,7 @@ func (b *beast) boneAt(w *attacking, m creature.BoneMark, due, size, dt float64)
 	sin, cos := math.Sincos(w.facing)
 	who := figure.Figure{
 		Model: &figure.Model{Kind: b.kind, Rig: b.kind.Rig},
-		X:     float32(w.from[0] + cos*f), Y: float32(w.from[1]), Z: float32(w.from[2] + sin*f),
+		X:     float32(w.from[0] + cos*f), Y: float32(b.shown[1]), Z: float32(w.from[2] + sin*f),
 		Yaw:    float32(pose.Turn(b.turned, w.facing, attackTurn, dt)),
 		Stance: stance, Lift: lift,
 		Scale: float32(size), Squash: float32(anim.Squash()),

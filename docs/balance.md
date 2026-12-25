@@ -221,6 +221,15 @@ to 30 XP. By night a pocket has two more myconids, never past 10, so the most it
 and the owlbear drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard
 ten myconids are for one keeper is for a playtest.
 
+## The mountain's packs (#578)
+
+Not in the game yet, and every number is a first value for Design. The zone is for levels 9 and 10. A Skeleton Warrior
+gives 4 XP, a Skeleton Mage and a Keep Phantom 5, a Cinder-Scale Hatchling 2, the Obsidian Gargoyle 10 and the Ashen
+Dread-Knight 20. The guard on the bridge is 18 to 31 XP, and a vent 8 to 14. By night a guard has one more warrior and a
+vent one more hatchling, never past the most, so the most they give is the same. Warriors and hatchlings drop nothing,
+and the knight drops as a strong enemy does. All of it is counted, not measured: no robot has fought there, so how hard a
+guard of seven is for one keeper is for a playtest.
+
 ## Not measured
 
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.

@@ -1104,7 +1104,8 @@ the same moves of the players give the same run.
 - **Specials (#567):** a creature with a second clip of its own starts its
   special in place of an attack now and then: only after another attack,
   once the special's own cooldown is over, and with its target in the
-  special's range. No creature here has one yet. The rule is in
+  special's range. A special that is a leap also waits for a clear way
+  (#578). No creature here has one yet. The rule is in
   [animation.md](animation.md#a-creatures-special).
 - **The hit:** a player is hit if they are in the ground at both of their
   last two Moved reports. Out of it at either counts as out, which is

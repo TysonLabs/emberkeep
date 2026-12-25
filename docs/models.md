@@ -190,10 +190,12 @@ Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound, for the
 Mossy Meadowlands (#570) the Acorn Slinger, the Mossy Ruin Golem, the
 Meadow Snake, the Glasswing Moth, the Vine Lash and the Duck Family, for
 the Goblin Crags (#575) the Goblin Scavenger, the Goblin Sapper, the
-Goblin Shaman, the Crag Troll and the Crystal Troll Boss, and for the
+Goblin Shaman, the Crag Troll and the Crystal Troll Boss, for the
 Whispering Amberwood (#576) the Lantern-Cap Myconid, the Hollow-Gourd
 Scarecrow, the Shrine-Bound Will-o'-Wisp, the Amber Treant and the Elder
-Owlbear. A
+Owlbear, and for the mountain (#578) the Skeleton Warrior, the Skeleton
+Mage, the Keep Phantom, the Ashen Dread-Knight, the Cinder-Scale Hatchling
+and the Obsidian Gargoyle. There is room for 64 (`creature.MaxKinds`). A
 test (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
 that the Sproutling and the Cinderhound draw as recorded. To change a
 creature, change its files in the source and build again.
@@ -229,6 +231,14 @@ creature, change its files in the source and build again.
   Amber Treant and the Elder Owlbear, and both clips of the Shrine-Bound
   Will-o'-Wisp. The wisp has no attack in the game yet
   ([architecture.md](architecture.md)).
+- The mountain's six (#578) are Design's own too, from the commit
+  `3e506dd7`: their models and 24 of their clips are byte for byte. The
+  `attack` and `special` clips have the game's changes: each creature's
+  effects, a shorter hit and a longer step where the weapon or claw does not
+  reach as far as the strip did (Skeleton Warrior, Keep Phantom, Ashen
+  Dread-Knight, Obsidian Gargoyle), the knight's special with no step, the
+  hatchling's bite 50 ms later, and the gargoyle's special with a strike
+  that holds its hit. Keep these when Design sends new files.
 - A `creatures` folder in the folder of characters is not read as a
   character. The game reads only the built-in creatures for now.
 

@@ -163,8 +163,8 @@ type beastSound struct {
 
 // borrowedVoices are the creatures that have no sounds of their own yet and
 // are heard as another: the Bubbling Bog's (#567), the Mossy Meadowlands'
-// (#570), the Goblin Crags' (#575) and the Whispering Amberwood's (#576), by
-// the folder whose sounds they borrow.
+// (#570), the Goblin Crags' (#575), the Whispering Amberwood's (#576) and
+// the mountain's (#578), by the folder whose sounds they borrow.
 var borrowedVoices = map[int]string{
 	proto.BarfBlob: "mire_newt", proto.BogGoblinMage: "bloom_spitter",
 	proto.SwampBear: "brambleback", proto.BarfHound: "cinderhound",
@@ -177,6 +177,9 @@ var borrowedVoices = map[int]string{
 
 	proto.LanternMyconid: "sproutling", proto.HollowScarecrow: "drowned_gardener",
 	proto.AmberTreant: "old_rootmother", proto.ElderOwlbear: "brambleback",
+
+	proto.SkeletonWarrior: "sproutling", proto.SkeletonMage: "bloom_spitter", proto.KeepPhantom: "bloomwarden",
+	proto.AshenDreadKnight: "old_rootmother", proto.CinderHatchling: "cinderhound", proto.ObsidianGargoyle: "brambleback",
 }
 
 // voiceOf gives the folder a creature's sounds are named after
@@ -264,7 +267,9 @@ func stride(kind int) float64 {
 		return 3
 	case proto.MeadowSproutling, proto.AcornSlinger, proto.MeadowSnake: // #570
 		return 1.7
-	case proto.Seedling, proto.VineLash, proto.GlasswingMoth: // rooted, or on the wing
+	case proto.SkeletonWarrior, proto.SkeletonMage, proto.CinderHatchling: // #578
+		return 1.7
+	case proto.Seedling, proto.VineLash, proto.GlasswingMoth, proto.KeepPhantom: // rooted, on the wing, or no feet that touch
 		return math.Inf(1)
 	}
 	return 2.6

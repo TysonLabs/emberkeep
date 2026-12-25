@@ -156,6 +156,38 @@ func TestTheShippedAmberwoodIsTheEpics(t *testing.T) {
 	}
 }
 
+// The mountain's are its epic's (#578): a guard of 2 to 4 warriors, 1 or 2 mages
+// and a phantom on the bridge; 4 to 7 hatchlings at a vent; one gargoyle under
+// the wall, the only creature with a notice; the knight in the courtyard; back
+// in 3 to 5 minutes, and never more than 40 out.
+func TestTheShippedMountainIsTheEpics(t *testing.T) {
+	m := built(t, "dragons_mountain_keep")
+	for role, want := range map[string]string{
+		Bridge: "skeleton_warrior 2-4 +1 at 9-9 for 0.4 skeleton_mage 1-2 +0 at 9-9 for 0.5 keep_phantom 1-1 +0 at 9-9 for 0.5",
+		Vent:   "cinder_hatchling 4-7 +1 at 9-9 for 0.2", Wall: "obsidian_gargoyle 1-1 +0 at 10-10 for 1", Court: "ashen_dread_knight 1-1 +0 at 10-10 for 2",
+	} {
+		got := ""
+		for _, c := range m.Of(role) {
+			got += fmt.Sprintf(" %s %d-%d +%d at %d-%d for %g", c.ID, c.Count[0], c.Count[1], c.NightExtra, c.Levels[0], c.Levels[1], c.XPShare)
+		}
+		if got != " "+want {
+			t.Errorf("%s: %q, want %q", role, got, want)
+		}
+	}
+	if m.Respawn != [2]float64{180, 300} || m.OnReturn != "pause" || m.MostAwake != 40 || m.Pocket != nil || m.Roam != nil || m.Arena != nil {
+		t.Errorf("respawn %v, on return %q, most awake %d, pocket %v, roam %v, arena %v", m.Respawn, m.OnReturn, m.MostAwake, m.Pocket, m.Roam, m.Arena)
+	}
+	for _, z := range Built() {
+		for _, l := range z.lists() {
+			for _, c := range l.creatures {
+				if (c.Notice > 0) != (c.ID == "obsidian_gargoyle") {
+					t.Errorf("%s: %s has the notice %v", z.Zone, c.ID, c.Notice)
+				}
+			}
+		}
+	}
+}
+
 // Every mistake is refused with a message that names the file.
 func TestTheReaderRefusesMistakes(t *testing.T) {
 	good, err := fs.ReadFile(data.World, Name)
@@ -193,6 +225,8 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`"night_extra": 1`, `"night_extra": -1`, "night_extra"},
 		{`"levels": [7, 7]`, `"levels": [7, 11]`, "levels [7, 11]"},
 		{`"health": 1`, `"health": 0`, "health"},
+		{`"notice": 7`, `"notice": 0.5`, "notice 0.5"},
+		{`"notice": 7`, `"notice": 65`, "notice 65"},
 		{`"harm": 1`, `"harm": 0`, "harm"},
 		{`"xp_share": 0.2`, `"xp_share": -1`, "xp_share"},
 		{`"loot": "strong"`, `"loot": "key"`, "loot"},

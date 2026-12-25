@@ -63,6 +63,11 @@ var creatureFolders = map[int]string{
 	// The Whispering Amberwood's (#576).
 	proto.LanternMyconid: "lantern_myconid", proto.HollowScarecrow: "hollow_scarecrow",
 	proto.AmberTreant: "amber_treant", proto.ElderOwlbear: "elder_owlbear",
+
+	// The mountain's (#578).
+	proto.SkeletonWarrior: "skeleton_warrior", proto.SkeletonMage: "skeleton_mage", proto.KeepPhantom: "keep_phantom",
+	proto.AshenDreadKnight: "ashen_dread_knight", proto.CinderHatchling: "cinder_hatchling",
+	proto.ObsidianGargoyle: "obsidian_gargoyle",
 }
 
 // kindOf gives the creature of a kind of thing, or nil for one that is not
@@ -198,6 +203,7 @@ type attacking struct {
 	facing float64
 	toArea float64    // how far the middle of the ground was from its feet: how far a leap goes; for a strip that stops short, how far its target was
 	ground [3]float64 // the middle of its circle, for the clip's events on the ground
+	landed bool       // Stone Slam has reached its server position
 	ended  bool       // cancelled: the creature was defeated in its wind-up
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
@@ -282,6 +288,9 @@ func (g *game) creatureEvent(e proto.Event) {
 func (g *game) attackLands(e proto.Landed, b *beast) {
 	if b.wind == nil || b.wind.ended || !finite(e.At) {
 		return
+	}
+	if b.wind.attack == creature.StoneSlam {
+		b.wind.landed = true
 	}
 	var tg *telegraph.Telegraph
 	for i := len(g.warnings) - 1; i >= 0; i-- {
@@ -543,6 +552,11 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			}
 			shrink = s
 		}
+		if w := b.wind; w != nil && w.landed {
+			// A wall raised during Stone Slam can stop the leap short.
+			// Keep the circle fixed and play the recovery at the server's feet.
+			w.from, w.toArea = t.pos, 0
+		}
 		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
 		size := spawnSize(now - b.since)
@@ -608,7 +622,9 @@ func (b *beast) move(t *seen, now, dt float64) {
 			// lands where the server says it hits.
 			f := w.attack.Forward(since, w.toArea)
 			sin, cos := math.Sincos(w.facing)
-			b.shown = [3]float64{w.from[0] + cos*f, w.from[1], w.from[2] + sin*f}
+			// Its height is the server's: the way may go up a step (#578).
+			y := b.shown[1] + (t.pos[1]-b.shown[1])*math.Min(1, follow*dt)
+			b.shown = [3]float64{w.from[0] + cos*f, y, w.from[2] + sin*f}
 			b.turned = pose.Turn(b.turned, w.facing, attackTurn, dt)
 			b.anim.Advance(creature.Input{}, dt)
 			if b.kind != nil {

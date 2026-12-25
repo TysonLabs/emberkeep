@@ -31,7 +31,7 @@ const (
 	// MaxBones is the most bones a creature may have.
 	MaxBones = 64
 	// MaxKinds is the most creatures read from one folder.
-	MaxKinds = 32
+	MaxKinds = 64
 
 	maxFileBytes    = 256 << 10
 	maxPartSide     = 128 // voxels along one side of a part

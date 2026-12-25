@@ -111,10 +111,10 @@ func offEdge(s *Server, pk *pocket, away float64) [3]float64 {
 // and lets the site wake.
 func approach(t *testing.T, s *Server, c *client, pk *pocket) {
 	t.Helper()
-	stepTo(s, c, offEdge(s, pk, s.packs.pockets[0].zone.tune.WakeReach-2))
+	stepTo(s, c, offEdge(s, pk, pk.zone.tune.WakeReach-2))
 	pass(s, 0.1)
 	if !pk.awake || out(pk) == 0 {
-		t.Fatalf("a keeper %v from the site's edge did not wake it", s.packs.pockets[0].zone.tune.WakeReach-2)
+		t.Fatalf("a keeper %v from the site's edge did not wake it", pk.zone.tune.WakeReach-2)
 	}
 }
 

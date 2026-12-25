@@ -61,6 +61,10 @@ var (
 	ember      = rgb{1.00, 0.62, 0.22}
 	terracotta = rgb{0.62, 0.43, 0.35}
 	quarry     = rgb{0.33, 0.37, 0.45}
+	basalt     = rgb{0.27, 0.26, 0.30}
+	ash        = rgb{0.42, 0.39, 0.40}
+	paving     = rgb{0.50, 0.50, 0.55}
+	vent       = rgb{0.88, 0.71, 0.30}
 	crystal    = rgb{0.36, 0.80, 0.88}
 	fallen     = rgb{0.68, 0.55, 0.24}
 	woodMoss   = rgb{0.40, 0.46, 0.22}
@@ -168,6 +172,14 @@ func Draw(l worldgen.Land) *image.RGBA {
 				col = terracotta
 			case c.top == world.CragScree, c.top == world.QuarrySlate, c.top == world.QuarrySlateDark:
 				col = quarry
+			case c.top == world.Basalt, c.top == world.BasaltPale:
+				col = basalt
+			case c.top == world.AshEarth:
+				col = ash
+			case c.top == world.CourtPaving, c.top == world.DragonScale, c.top == world.MountainBrick:
+				col = paving
+			case c.top == world.EmberVent, c.top == world.EmberCrack:
+				col = vent
 			case c.top == world.CrystalVein:
 				col = crystal
 			case c.top == world.AmberLitter, c.top == world.AmberEarth:

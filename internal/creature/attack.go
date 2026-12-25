@@ -124,7 +124,8 @@ func (a *Attack) Forward(t, toArea float64) float64 {
 		f *= toArea / last
 	}
 	if a.Short > 0 && toArea > 0 {
-		// Its farthest is not always its last: the scavenger and the myconid spring back.
+		// Its farthest is not always its last: the scavenger and the myconid
+		// spring back, and the phantom drifts (#578).
 		most := 0.0
 		for _, s := range a.Path {
 			most = max(most, s.Forward)
@@ -398,6 +399,45 @@ var (
 	// WingGust is its special: a leap onto the middle of its circle, where
 	// its target stood.
 	WingGust = &Attack{ID: 55, Name: "Wing Gust", Range: 3.5, Harm: 31, Cooldown: 8}
+
+	// The mountain's (#578), for levels 9 and 10: each creature's attack,
+	// attack.json, and its special, special.json. Their ground, times and
+	// travel are their clips'. Harm is the harm at the creature's own
+	// level, as the bog's is. Range is just over where the creature stands
+	// to fight, and less than its strip and half a keeper's width, so a
+	// keeper who stands still is hit. Short leaves 0.8 to 1.0 blocks between
+	// the foremost part of the body or the weapon and where the target stood.
+
+	// SwordChop is the Skeleton Warrior's: its sword is at most 0.75 blocks
+	// ahead of its middle, so it steps in.
+	SwordChop = &Attack{ID: 56, Name: "Sword Chop", Range: 2.55, Harm: 16, Cooldown: 2.3, Short: 1.6}
+	// ShieldBash is its special: the shield goes ahead of it.
+	ShieldBash = &Attack{ID: 57, Name: "Shield Bash", Range: 2.55, Harm: 19, Cooldown: 7, Short: 1.7}
+	// EmberBolt is the Skeleton Mage's: it leaves the staff just before the hit.
+	EmberBolt = &Attack{ID: 58, Name: "Ember Bolt", Range: 6, Harm: 18, Cooldown: 2.5}
+	// LavaRing is its special: the ring is where its target stood.
+	LavaRing = &Attack{ID: 59, Name: "Lava Ring", Range: 6, Harm: 21, Cooldown: 8}
+	// PhantomReach is the Keep Phantom's: it drifts back a little after.
+	PhantomReach = &Attack{ID: 60, Name: "Phantom Reach", Range: 2.55, Harm: 16, Cooldown: 2.5, Short: 1.36}
+	// ChillPulse is its special: a circle round it. It has harm only, for
+	// nothing slows a player.
+	ChillPulse = &Attack{ID: 61, Name: "Chill Pulse", Range: 3.3, Harm: 19, Cooldown: 8, Around: true}
+	// DreadCleave is the Ashen Dread-Knight's: its greatsword is at most
+	// 1.27 blocks ahead of its middle at the height of a keeper.
+	DreadCleave = &Attack{ID: 62, Name: "Dread Cleave", Range: 2.95, Harm: 27, Cooldown: 2.8, Short: 1.85}
+	// DreadSlam is its special: a circle round it.
+	DreadSlam = &Attack{ID: 63, Name: "Dread Slam", Range: 3.7, Harm: 32, Cooldown: 8, Around: true}
+	// CinderBite is the Cinder Hatchling's: its snout is 1.23 blocks ahead
+	// of its middle.
+	CinderBite = &Attack{ID: 64, Name: "Cinder Bite", Range: 2.9, Harm: 11, Cooldown: 2.0, Short: 2.15}
+	// SparkBreath is its special: the breath leaves its jaw just before the hit.
+	SparkBreath = &Attack{ID: 65, Name: "Spark Breath", Range: 4, Harm: 14, Cooldown: 6}
+	// ObsidianRake is the Obsidian Gargoyle's: its claws are at most 1.23
+	// blocks ahead of its middle.
+	ObsidianRake = &Attack{ID: 66, Name: "Obsidian Rake", Range: 2.95, Harm: 25, Cooldown: 2.6, Short: 1.78}
+	// StoneSlam is its special: a leap onto the middle of its circle, where
+	// its target stood. Its range is its longest leap.
+	StoneSlam = &Attack{ID: 67, Name: "Stone Slam", Range: 5, Harm: 30, Cooldown: 8}
 )
 
 // The Mossy Meadowlands' (#570), for levels 1 to 3. Harm is the harm at the
@@ -473,6 +513,12 @@ var attackClips = []attackClip{
 	{ScytheSweep, "hollow_scarecrow", "attack"},
 	{BranchHaymaker, "amber_treant", "attack"},
 	{ClawCombo, "elder_owlbear", "attack"},
+	{SwordChop, "skeleton_warrior", "attack"},
+	{EmberBolt, "skeleton_mage", "attack"},
+	{PhantomReach, "keep_phantom", "attack"},
+	{DreadCleave, "ashen_dread_knight", "attack"},
+	{CinderBite, "cinder_hatchling", "attack"},
+	{ObsidianRake, "obsidian_gargoyle", "attack"},
 }
 
 // specialClips names the clip each special is played from, as attackClips
@@ -498,6 +544,12 @@ var specialClips = []attackClip{
 	{HarvestWhirl, "hollow_scarecrow", "special"},
 	{RootQuake, "amber_treant", "special"},
 	{WingGust, "elder_owlbear", "special"},
+	{ShieldBash, "skeleton_warrior", "special"},
+	{LavaRing, "skeleton_mage", "special"},
+	{ChillPulse, "keep_phantom", "special"},
+	{DreadSlam, "ashen_dread_knight", "special"},
+	{SparkBreath, "cinder_hatchling", "special"},
+	{StoneSlam, "obsidian_gargoyle", "special"},
 }
 
 // wildClips names the clip of an attack that a creature makes on the open
@@ -546,6 +598,8 @@ var Attacks = []*Attack{
 	ClubChop, CragSlam, MaulChop, CrystalSlam,
 	CapBash, SporeFlash, ScytheSweep, HarvestWhirl,
 	BranchHaymaker, RootQuake, ClawCombo, WingGust,
+	SwordChop, ShieldBash, EmberBolt, LavaRing, PhantomReach, ChillPulse,
+	DreadCleave, DreadSlam, CinderBite, SparkBreath, ObsidianRake, StoneSlam,
 }
 
 // AttackNumbered gives the attack with a protocol number, or nil.

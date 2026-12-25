@@ -1,6 +1,6 @@
 // Package encounter reads and checks world/encounters.json, the tuning of the
 // zones' encounter pockets on the open land (#567, The Bubbling Bog; #570, The
-// Mossy Meadowlands): which creatures a pocket has, how far off players must
+// Mossy Meadowlands; #575, #576 and #578): which creatures a pocket has, how far off players must
 // be for it to come back, and after how long. The server runs the pockets (internal/server,
 // pockets.go); the design tools check the file too (cmd/playground
 // -validate). See "world/encounters.json" in docs/tooling.md.
@@ -36,9 +36,13 @@ const (
 	Arena        = "arena"        // the zone's mini-boss
 	Conservatory = "conservatory" // the meadow's glass house, with creatures of its own
 	Stream       = "stream"       // a bank of a stream
+	Bridge       = "bridge"       // the mountain's guard, on its bridge
+	Vent         = "vent"         // the ground among the mountain's ember vents
+	Wall         = "wall"         // the terrace where the mountain's gargoyle waits
+	Court        = "court"        // the courtyard of the mountain's keep
 )
 
-var roles = []string{Pocket, Roam, Arena, Conservatory, Stream}
+var roles = []string{Pocket, Roam, Arena, Conservatory, Stream, Bridge, Vent, Wall, Court}
 
 // Site is one place of the land where creatures may be: a circle round a
 // point on the ground, in blocks.
@@ -115,6 +119,10 @@ type Tuning struct {
 	Arena        []Creature `json:"arena,omitempty"`
 	Conservatory []Creature `json:"conservatory,omitempty"`
 	Stream       []Creature `json:"stream,omitempty"`
+	Bridge       []Creature `json:"bridge,omitempty"`
+	Vent         []Creature `json:"vent,omitempty"`
+	Wall         []Creature `json:"wall,omitempty"`
+	Court        []Creature `json:"court,omitempty"`
 	// FirstPockets makes the first of the zone's pockets gentler, or nil.
 	FirstPockets *FirstPockets `json:"first_pockets,omitempty"`
 }
@@ -144,6 +152,9 @@ type Creature struct {
 	Harm       float64 `json:"harm"`        // times the kind's own
 	XPShare    float64 `json:"xp_share"`    // of an ordinary enemy's XP
 	Loot       string  `json:"loot"`
+	// Notice is how near, in blocks, a keeper must come before it stops
+	// waiting in its place (#578). 0, or left out, is as far as the leash.
+	Notice float64 `json:"notice,omitempty"`
 }
 
 // Of gives the creatures of a role; none for a role there is none of.
@@ -159,6 +170,14 @@ func (t *Tuning) Of(role string) []Creature {
 		return t.Conservatory
 	case Stream:
 		return t.Stream
+	case Bridge:
+		return t.Bridge
+	case Vent:
+		return t.Vent
+	case Wall:
+		return t.Wall
+	case Court:
+		return t.Court
 	}
 	return nil
 }
@@ -299,6 +318,9 @@ func (t *Tuning) check(name string) (errs []error) {
 			within(at+": health", c.Health, 0.1, 20)
 			within(at+": harm", c.Harm, 0.1, 10)
 			within(at+": xp_share", c.XPShare, 0, 5)
+			if c.Notice != 0 {
+				within(at+": notice", c.Notice, 1, 64)
+			}
 			if c.Loot != LootNone && c.Loot != LootCommon && c.Loot != LootStrong {
 				bad("%s: loot %q: want %q, %q or %q", at, c.Loot, LootNone, LootCommon, LootStrong)
 			}

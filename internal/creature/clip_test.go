@@ -56,7 +56,8 @@ func TestTheClipFilesAreWrittenAsTheyAre(t *testing.T) {
 			designs := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound",
 				"acorn_slinger", "duck_family", "glasswing_moth", "meadow_snake", "mossy_ruin_golem", "vine_lash",
 				"goblin_scavenger", "goblin_sapper", "goblin_shaman", "crag_troll", "crystal_troll_boss",
-				"lantern_myconid", "hollow_scarecrow", "shrine_wisp", "amber_treant", "elder_owlbear"}, k.Folder) ||
+				"lantern_myconid", "hollow_scarecrow", "shrine_wisp", "amber_treant", "elder_owlbear",
+				"skeleton_warrior", "skeleton_mage", "keep_phantom", "ashen_dread_knight", "cinder_hatchling", "obsidian_gargoyle"}, k.Folder) ||
 				slices.Contains([]string{"sproutling", "brambleback"}, k.Folder) && (name == "attack" || name == "special")
 			if *update && !designs {
 				if err := os.WriteFile(file, got, 0o644); err != nil {
@@ -155,7 +156,7 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 		t.Errorf("the bolt leaves the staff at %v, and the hit is at %v", bolt.At, StaffBolt.WindUp)
 	}
 	// So do three of the Mossy Meadowlands' (#570), the goblins of the Crags
-	// (#575) and the Amberwood's (#576). Every other attack's clip hits as
+	// (#575), the Amberwood's (#576) and three of the mountain's (#578). Every other attack's clip hits as
 	// its wind-up ends, as before.
 	for a, hit := range map[*Attack]float64{
 		ScrapSlash: 0.72, BombLob: 0.82, CrystalBolt: 0.76,
@@ -168,6 +169,7 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 	late := []*Attack{
 		StaffBolt, AcornLob, PrismSwoop, VineWhip, ScrapSlash, BombLob, CrystalBolt,
 		CapBash, ScytheSweep, BranchHaymaker, ClawCombo,
+		SwordChop, EmberBolt, PhantomReach,
 	}
 	for _, ac := range attackClips {
 		if c := named(ac.folder).Clips[ac.clip]; !slices.Contains(late, ac.attack) && (c.Hit != c.WindUp || ac.attack.WindUp != c.WindUp) {
@@ -176,13 +178,15 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 	}
 }
 
-// The Bubbling Bog's specials are written in code, for a kind has one
-// attack clip: their ground, times and travel are those of their clips.
-func TestTheBogSpecialsAreTheirClips(t *testing.T) {
+// The specials are written in code, for a kind has one attack clip: their
+// ground, times and travel are those of their clips (#567, #578).
+func TestTheSpecialsAreTheirClips(t *testing.T) {
 	for _, c := range []struct {
 		a      *Attack
 		folder string
-	}{{BlobSpit, "barf_blob"}, {BogHex, "bog_goblin_mage"}, {BogSlam, "swamp_bear"}, {SlimeLob, "barf_hound"}} {
+	}{{BlobSpit, "barf_blob"}, {BogHex, "bog_goblin_mage"}, {BogSlam, "swamp_bear"}, {SlimeLob, "barf_hound"},
+		{ShieldBash, "skeleton_warrior"}, {LavaRing, "skeleton_mage"}, {ChillPulse, "keep_phantom"},
+		{DreadSlam, "ashen_dread_knight"}, {SparkBreath, "cinder_hatchling"}, {StoneSlam, "obsidian_gargoyle"}} {
 		k := Named(c.folder)
 		got := *c.a
 		if err := got.fromClip(k, k.Clips["special"]); err != nil {
@@ -294,7 +298,10 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6,
 			"Acorn Slinger": 0.18, "Mossy Ruin Golem": 0.38, "Meadow Snake": 1.1, "Glasswing Moth": 0.75, "Vine Lash": 0.08,
 			"Goblin Scavenger": 0.45, "Goblin Sapper": 0.15, "Goblin Shaman": 0.25, "Crag Troll": 0.35, "Crystal Troll Boss": 0.35,
-			"Lantern-Cap Myconid": 0.45, "Hollow-Gourd Scarecrow": 0.35, "Amber Treant": 0.3, "Elder Owlbear": 0.3}[k.Name]
+			"Lantern-Cap Myconid": 0.45, "Hollow-Gourd Scarecrow": 0.35, "Amber Treant": 0.3, "Elder Owlbear": 0.3,
+			"Skeleton Warrior": 0.85, "Skeleton Mage": 0.25, "Keep Phantom": 1.05,
+			"Ashen Dread-Knight": 0.8, "Cinder-Scale Hatchling": 0.6, "Obsidian Gargoyle": 0.85}[k.Name]
+
 		if f := a.Forward(a.WindUp, 5+a.Short); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)
 		}

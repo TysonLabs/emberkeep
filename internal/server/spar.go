@@ -127,6 +127,14 @@ var foes = map[int]struct {
 	proto.HollowScarecrow: {64, 0.6},
 	proto.AmberTreant:     {190, 1.2},
 	proto.ElderOwlbear:    {380, 1.3},
+	// The mountain's (#578), at their own level too: the warrior, the mage,
+	// the phantom and the hatchling 9, the gargoyle and the knight 10.
+	proto.SkeletonWarrior:  {70, 0.5},
+	proto.SkeletonMage:     {58, 0.5},
+	proto.KeepPhantom:      {62, 0.5},
+	proto.AshenDreadKnight: {260, 1.1},
+	proto.CinderHatchling:  {36, 0.6},
+	proto.ObsidianGargoyle: {190, 1.2},
 }
 
 // arrival is a creature of a wave and the spawn point it is meant for.

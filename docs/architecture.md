@@ -109,6 +109,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/meadow` | The layout of the Mossy Meadowlands (#570, [The Mossy Meadowlands](meadow.md)): their encounter sites, trails, streams and landmarks from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
 | `internal/crags` | The layout of the Goblin Crags (#575, [The Goblin Crags](crags.md)): their encounter sites, paths, cliffs, camp and crystals from the seed and one to three hexagons, whose order names the parts. `internal/worldgen` makes it of blocks. No hexagon has one yet |
 | `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
+| `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. No hexagon has one yet |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
@@ -2077,11 +2078,18 @@ and the game cannot disagree:
 | Scythe Sweep | Hollow-Gourd Scarecrow | strip 2.5 × 2 | 0.68–0.82 s, to 1.85 blocks from its target at the nearest, at most 0.35 blocks; it springs back to 0.15 | 0.82 s | to 1.18 s | 1.7 s | 2.0 s |
 | Branch Haymaker | Amber Treant | strip 4.5 × 3 | 1.0–1.35 s, to 2.4 blocks from its target at the nearest, at most 0.35 blocks | 1.15 s | to 1.7 s | 2.4 s | 2.5 s |
 | Claw Combo | Elder Owlbear | strip 4 × 3 | 0.85–1.25 s, to 2.3 blocks from its target at the nearest, at most 0.4 blocks | 0.95 s | to 1.45 s | 2.05 s | 2.5 s |
+| Sword Chop | Skeleton Warrior | strip 2.1 × 1.5 | 0.64–0.98 s, to 1.6 blocks from its target at the nearest, at most 0.95 blocks | 0.76 s | to 1.1 s | 1.5 s | 2.3 s |
+| Ember Bolt | Skeleton Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
+| Phantom Reach | Keep Phantom | strip 2.1 × 1.5 | from 0.24 s 0.25 blocks back, then 0.64–0.98 s, to 1.36 blocks from its target at the nearest, at most 1.15 blocks | 0.76 s | to 1.1 s | 1.6 s | 2.5 s |
+| Dread Cleave | Ashen Dread-Knight | strip 2.5 × 3.5 | 0.75–1.1 s, to 1.85 blocks from its target at the nearest, at most 1.05 blocks | 0.9 s | to 1.45 s | 2.1 s | 2.8 s |
+| Cinder Bite | Cinder-Scale Hatchling | strip 2.5 × 1.5 | 0.62–0.79 s, to 2.15 blocks from its target at the nearest, at most 0.7 blocks | 0.65 s | to 1.0 s | 1.45 s | 2.0 s |
+| Obsidian Rake | Obsidian Gargoyle | strip 2.5 × 2.5 | 0.63–0.93 s, to 1.78 blocks from its target at the nearest, at most 1.05 blocks | 0.75 s | to 1.2 s | 1.75 s | 2.6 s |
 
 The four from the Barf Blob on are the Bubbling Bog's (#567), the next
 seven the Mossy Meadowlands' (#570, below), the next five the Goblin Crags'
-(#575) and the last four the Whispering Amberwood's (#576). The bog's, the
-crags' and the wood's creatures' health and girth are in
+(#575), the next four the Whispering Amberwood's (#576) and the last six the
+mountain's (#578). The bog's, the crags', the wood's and the mountain's
+creatures' health and girth are in
 `foes` (`internal/server/spar.go`), and their speed and how near they come
 in `manners` (`internal/server/brain.go`):
 
@@ -2100,16 +2108,23 @@ in `manners` (`internal/server/brain.go`):
 | Hollow-Gourd Scarecrow | skirmisher | 8 | 64 | 0.6 | 4 | 2.05 | 2.2, 16 |
 | Amber Treant | elite | 8–9 | 190 | 1.2 | 2 | 2.6 | 2.75, 24 |
 | Elder Owlbear | mini-boss | 9 | 380 | 1.3 | 3 | 2.55 | 2.7, 26 |
+| Skeleton Warrior | pack | 9 | 70 | 0.5 | 3.2 | 2.5 | 2.55, 16 |
+| Skeleton Mage | pack caster | 9 | 58 | 0.5 | 2.5 | 4.5 | 6, 18 |
+| Keep Phantom | pack | 9 | 62 | 0.5 | 3 | 2.5 | 2.55, 16 |
+| Ashen Dread-Knight | elite | 10 | 260 | 1.1 | 2.5 | 2.85 | 2.95, 27 |
+| Cinder-Scale Hatchling | swarm | 9 | 36 | 0.6 | 4.2 | 2.85 | 2.9, 11 |
+| Obsidian Gargoyle | elite | 10 | 190 | 1.2 | 3 | 2.85 | 2.95, 25 |
 
 These are *estimates*, and the health and harm are those of the level
 shown: what brings one out puts no level band (`Tier.Band`) on them. The
-bear, the hound, the two trolls, the treant and the owlbear are `big`: they
-and any other creature keep both their girths between their middles, where
+bear, the hound, the two trolls, the treant, the owlbear, the dread-knight
+and the gargoyle are `big`: they and any other creature keep both their girths between their middles, where
 the rest keep 1.2 blocks. The bog's four come out of its pockets
 ([The Bubbling Bog](bog.md)), the Crags' five out of theirs
-([The Goblin Crags](crags.md)) and the Amberwood's four out of
-[theirs](#encounter-pockets-567-570-575-576), in a world that has them; no
-world of the game has the last two zones yet.
+([The Goblin Crags](crags.md)), the Amberwood's four out of
+[theirs](#encounter-pockets-567-570-575-576-578) and the mountain's six out of
+theirs ([Dragon's Mountain Keep](mountain.md)), in a world that has them; no
+world of the game has the last three zones yet.
 
 The Amberwood's fifth, the Shrine-Bound Will-o'-Wisp, has its model and its
 clips, and no attack: the game does not use it. Its `attack.json` moves it
@@ -2119,7 +2134,8 @@ attack. Kind 30 and the attacks 50 and 51 are kept for it.
 Each also has a special with its own clip, `special.json`. The attacks are
 `creature.BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`, `SpinLeap`, `BigBomb`,
 `CrystalHex`, `CragSlam`, `CrystalSlam`, `SporeFlash`, `HarvestWhirl`,
-`RootQuake` and `WingGust`, and `pickSpecial` starts them ("A creature's special" in [animation.md](animation.md)):
+`RootQuake`, `WingGust`, `ShieldBash`, `LavaRing`, `ChillPulse`,
+`DreadSlam`, `SparkBreath` and `StoneSlam`, and `pickSpecial` starts them ("A creature's special" in [animation.md](animation.md)):
 
 | Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
 |---|---|---|---|---|---|---|---|
@@ -2136,6 +2152,12 @@ Each also has a special with its own clip, `special.json`. The attacks are
 | Harvest Whirl | Hollow-Gourd Scarecrow | circle round the scarecrow, radius 2.5 | 1.25 s | to 1.45 s | 2.15 s | 7 s | 2.7, 20 |
 | Root Slam (`RootQuake`) | Amber Treant | circle round the treant, radius 4 | 1.55 s | to 2.25 s | 3.15 s | 8 s | 4.2, 29 |
 | Wing Gust | Elder Owlbear | circle, radius 3.5; it leaps onto the middle, 1.05–1.5 s | 1.5 s | to 1.75 s | 2.45 s | 8 s | 3.5, 31 |
+| Shield Bash | Skeleton Warrior | strip 2.1 × 2 | 1.0 s | to 1.4 s | 1.9 s | 7 s | 2.55, 19 |
+| Lava Ring | Skeleton Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 6, 21 |
+| Chill Pulse | Keep Phantom | circle round the phantom, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 3.3, 19 |
+| Dread Slam | Ashen Dread-Knight | circle round the knight, radius 3.5 | 1.3 s | to 1.95 s | 2.8 s | 8 s | 3.7, 32 |
+| Spark Breath | Cinder-Scale Hatchling | strip 4 × 2.5 | 1.0 s | to 1.6 s | 2.2 s | 6 s | 4, 14 |
+| Stone Slam | Obsidian Gargoyle | circle, radius 3.5, and a leap onto its middle from 1.12 s | 1.9 s | to 2.3 s | 2.7 s | 8 s | 5, 30 |
 
 The four attacks as Design answered (#567):
 
@@ -2160,8 +2182,25 @@ not its last: they spring back. The strips of the trolls and of the
 Amberwood's four are longer than they reach, so their ranges are where their
 whole travel ends short, not the ends of the strips.
 
+The mountain's attacks (#578) follow the same rules:
+
+- A sword, claw or jaw hits as far as it gets in its pose with a small step
+  in. The strips of the Sword Chop, Shield Bash, Phantom Reach, Dread
+  Cleave and Obsidian Rake are shorter than in Design's files for this, and
+  the steps longer. All but the ranged ones have an `Attack.Short` that
+  leaves 0.8 to 1.0 blocks between the weapon, claw or snout and where the
+  target stood.
+- The Stone Slam is a leap of at most 5 blocks, its range. The gargoyle
+  leaps only if it can get there ("A creature's special" in
+  [animation.md](animation.md#a-creatures-special)).
+- The Chill Pulse has harm only: nothing slows a player. A game foretells
+  its own keeper's walk, and `physics.Input.Haste` counts only from 1 up.
+- The Keep Phantom floats 0.65 blocks over the ground: its bones do, and
+  `Thing.Pos` is on the ground as for any creature. Its telegraph lies on
+  the ground, and a shot under its hem hits it too.
+
 **The Mossy Meadowlands' seven** (#570) are for levels 1 to 3. Every number
-is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570-575-576)
+is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570-575-576-578)
 bring them out:
 
 | Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
@@ -2209,11 +2248,11 @@ shell.
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #570 adds `MeadowSproutling` 16, `AcornSlinger` 17, `MeadowBrambleback` 18, `MossyRuinGolem` 19, `MeadowSnake` 20, `GlasswingMoth` 21, `VineLash` 22; #575 adds `GoblinScavenger` 23, `GoblinSapper` 24, `GoblinShaman` 25, `CragTroll` 26, `CrystalTrollBoss` 27; #576 adds `LanternMyconid` 28, `HollowScarecrow` 29, `AmberTreant` 31, `ElderOwlbear` 32 (30 is kept for the Shrine Wisp) |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #570 adds `MeadowSproutling` 16, `AcornSlinger` 17, `MeadowBrambleback` 18, `MossyRuinGolem` 19, `MeadowSnake` 20, `GlasswingMoth` 21, `VineLash` 22; #575 adds `GoblinScavenger` 23, `GoblinSapper` 24, `GoblinShaman` 25, `CragTroll` 26, `CrystalTrollBoss` 27; #576 adds `LanternMyconid` 28, `HollowScarecrow` 29, `AmberTreant` 31, `ElderOwlbear` 32 (30 is kept for the Shrine Wisp); #578 adds `SkeletonWarrior` 33, `SkeletonMage` 34, `KeepPhantom` 35, `AshenDreadKnight` 36, `CinderHatchling` 37, `ObsidianGargoyle` 38 |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash`; #575 adds 36 to 45 (`ScrapSlash`, `SpinLeap`, `BombLob`, `BigBomb`, `CrystalBolt`, `CrystalHex`, `ClubChop`, `CragSlam`, `MaulChop`, `CrystalSlam`); #576 adds 46 to 49 (`CapBash`, `SporeFlash`, `ScytheSweep`, `HarvestWhirl`) and 52 to 55 (`BranchHaymaker`, `RootQuake`, `ClawCombo`, `WingGust`); 50 and 51 are kept for the Shrine Wisp. A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash`; #575 adds 36 to 45 (`ScrapSlash`, `SpinLeap`, `BombLob`, `BigBomb`, `CrystalBolt`, `CrystalHex`, `ClubChop`, `CragSlam`, `MaulChop`, `CrystalSlam`); #576 adds 46 to 49 (`CapBash`, `SporeFlash`, `ScytheSweep`, `HarvestWhirl`) and 52 to 55 (`BranchHaymaker`, `RootQuake`, `ClawCombo`, `WingGust`); 50 and 51 are kept for the Shrine Wisp; #578 adds 56 to 67, each creature's attack and then its special: `SwordChop`, `ShieldBash`, `EmberBolt`, `LavaRing`, `PhantomReach`, `ChillPulse`, `DreadCleave`, `DreadSlam`, `CinderBite`, `SparkBreath`, `ObsidianRake`, `StoneSlam`. A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |
@@ -3159,20 +3198,21 @@ open world" in [The Keep](keep.md).
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
 
-## Encounter pockets (#567, #570, #575, #576)
+## Encounter pockets (#567, #570, #575, #576, #578)
 
 Packs of creatures on the open land of The Bubbling Bog, the Mossy
-Meadowlands, the Goblin Crags and the Whispering Amberwood, that come back
-(`internal/server/pockets.go`). The numbers are in
+Meadowlands, the Goblin Crags, the Whispering Amberwood and Dragon's Mountain
+Keep, that come back (`internal/server/pockets.go`). The numbers are in
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
 The sites are those of the generated land (`Land.Bog`,
 [The Bubbling Bog](bog.md); `Land.Meadow`, [The Mossy Meadowlands](meadow.md);
 `Land.Crags`, [The Goblin Crags](crags.md); `Land.Amberwood`,
-[The Whispering Amberwood](amberwood.md)).
+[The Whispering Amberwood](amberwood.md); `Land.Mountain`,
+[Dragon's Mountain Keep](mountain.md)).
 A world made before the bog was in the game has no bog, so it has no sites,
 and nothing here runs in it ([Which worlds have it](bog.md#which-worlds-have-it)).
-The meadow, the crags and the Amberwood have no hexagons in `data/world/zones.json` yet,
+The meadow, the crags, the Amberwood and the mountain have no hexagons in `data/world/zones.json` yet,
 so no world of the game has their sites. On this land the Sproutling and the Brambleback
 are the meadow's own kinds (`openLandKind`).
 
@@ -3184,7 +3224,9 @@ zone with hexagons and a creature the game does not have.
 - **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
   pack; `roam`, the round of an elite; `arena`, the mini-boss's;
   `conservatory`, the creatures of the meadow's glass house; `stream`, those of
-  a stream's bank. Only the meadow has the last two. They are placed once, on
+  a stream's bank. Only the meadow has the last two. The mountain has four of
+  its own: `bridge`, a guard; `vent`, a clutch of hatchlings; `wall`, the
+  gargoyle; `court`, the dread-knight. They are placed once, on
   the first tick (`makePockets`), zone by zone. The land gives each zone's
   sites with the nearest to a way in first, so the zone's `first_pockets`
   are the first ones a new keeper comes to.
@@ -3230,6 +3272,10 @@ zone with hexagons and a creature the game does not have.
   `pocketKeep` holds it to that circle, off the plots and the Heart, a block
   up or two down at a step. With nobody to fight it walks to its place; an
   elite walks from place to place in its round (`stroll`).
+- **An ambush.** A creature with a `notice` waits in its place until a keeper
+  it can see comes that near to it, or one hurts it (`thing.waiting`). From
+  then on the leash alone counts, as for the others, until it has nobody left
+  to fight and is whole. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
   pack, not changed in the fight.
@@ -3248,9 +3294,10 @@ has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
 | Four in the bog | 48 | 0.050 ms | 0.076 ms | 26 KB/s |
 | Two in the bog and two in the meadow | 44 | 0.046 ms | 0.073 ms | 23 KB/s |
 | Four in the Amberwood (#576), with the Mac busy | 48 | 0.082 ms | 0.117 ms | 31 KB/s |
+| Four on the mountain (#578): the bridge, two vents and the courtyard | 22 | 0.039 ms | 0.064 ms | 14 KB/s |
 | Four, with the pockets empty | 0 | 0.022 ms | 0.044 ms | 3 KB/s |
 
-In the Amberwood's own run the full bog took 0.055 ms and 0.087 ms, and the wood's empty pockets 0.030 ms and 0.057 ms.
+In the Amberwood's own run the full bog took 0.055 ms and 0.087 ms, and the wood's empty pockets 0.030 ms and 0.057 ms. In the mountain's run the full bog took 0.055 ms and 0.090 ms, and the mountain's empty sites 0.025 ms and 0.050 ms.
 
 ## The Keep's loot and bounties (#451, part K10)
 

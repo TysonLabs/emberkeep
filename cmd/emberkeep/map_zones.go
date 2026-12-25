@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
+	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
@@ -45,7 +46,8 @@ func mapZones(l worldgen.Land) *zones.Set {
 		return pictureZones
 	}
 	return zones.Built().With(bog.ZoneID, l.BogHexes()).With(meadow.ZoneID, l.MeadowHexes()).
-		With(crags.ZoneID, l.CragsHexes()).With(amberwood.ZoneID, l.AmberwoodHexes())
+		With(crags.ZoneID, l.CragsHexes()).With(amberwood.ZoneID, l.AmberwoodHexes()).
+		With(mountain.ZoneID, l.MountainHexes())
 }
 
 // mapEdge gives the two ends of the side between a hexagon and a neighbour,

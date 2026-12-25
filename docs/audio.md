@@ -96,6 +96,9 @@ file needs no code: the readers read every file there.
   Spitter's, the Crag Troll the Brambleback's, the Crystal Troll Boss the Old Rootmother's.
   So do four of the Whispering Amberwood's (#576): the Lantern-Cap Myconid the Sproutling's, the Hollow-Gourd Scarecrow the
   Drowned Gardener's, the Amber Treant the Old Rootmother's, the Elder Owlbear the Brambleback's.
+  So do the mountain's six (#578): the Skeleton Warrior the Sproutling's, the Skeleton Mage the Bloom Spitter's, the Keep Phantom the
+  Bloomwarden's, the Ashen Dread-Knight the Old Rootmother's, the Cinder-Scale Hatchling the Cinderhound's, the Obsidian Gargoyle the
+  Brambleback's. The Keep Phantom floats and has no footsteps.
 - A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
   `bosses.blossom_mending_<start, loop or end>`, `bosses.fight_start` and `bosses.fight_won`. A boss's attack plays these instead of its
   creature's own `windup` and `attack`.
