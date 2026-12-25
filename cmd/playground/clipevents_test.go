@@ -101,21 +101,19 @@ func TestValidateChecksTheNamesOfClipEffects(t *testing.T) {
 	if v := validate(dataFolder(t, good)); len(v.problems) > 0 {
 		t.Errorf("good events: %v", v.problems)
 	}
-	bad := map[string][]byte{at: with(`{ "ms": 700, "vfx": "barf_lob", "bone": "jaw" }`)}
+	bad := map[string][]byte{at: with(`{ "ms": 700, "vfx": "test_lob", "bone": "jaw" }`)}
 	v := validate(dataFolder(t, bad))
-	if len(v.problems) != 1 || !strings.Contains(v.problems[0], `lunge.json: event 1: there is no effect "barf_lob": `) || !strings.Contains(v.problems[0], "arrow, ") {
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], `lunge.json: event 1: there is no effect "test_lob": `) || !strings.Contains(v.problems[0], "arrow, ") {
 		t.Errorf("an effect that is not there: %v", v.problems)
 	}
 	// The folder's own effects are names too.
-	own := strings.Replace(string(shipped(t, "effects/abilities.json")), "\n  \"cues\": {", `
+	own := strings.Replace(string(shipped(t, "effects/abilities.json")), "\n  \"creatures\": {", `
   "creatures": {
-    "barf_lob": {
+    "test_lob": {
       "emitters": [
         {"kind": "ember", "beat": "gather", "attach": "socket", "socket": "bone", "when": "cast_start", "count": 6, "jitter_blocks": 0, "aim": "facing", "spread_degrees": 20, "speed_blocks_s": [2, 4], "rise_blocks_s2": -6, "drag_s": 0, "life_ms": [300, 500], "size_blocks": [0.2, 0.1], "alpha": [1, 0], "colour": ["#A8C256", "#7A8F3C"]}
       ]
-    }
-  },
-  "cues": {`, 1)
+    },`, 1)
 	f, err := impact.ReadAbilities("abilities.json", []byte(own))
 	if err != nil {
 		t.Fatal(err)
