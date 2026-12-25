@@ -20,7 +20,7 @@
 | [The pieces](pieces.md) | Every 3 cm model in `data/pieces` by place, with its size, anchor and faces, and what to use instead of the 48 that were taken out as doubles |
 | [The Bubbling Bog](bog.md) | The first leveling zone's land (#567): where it is and which worlds have it, how to look at it, its layout, encounter sites and boardwalks, its blocks and light |
 | [The world hex map](world_hex_map.md) | Design's authority on which hexagons each zone, side zone and landmark gets |
-| [The Home Keep's stages](home-keep.md) | The rules of the family's own keep, rebuilt in stages 0 to 4 (#549): what brings each stage, what opens at it, the file, and what is still open. Nothing in the game uses it yet |
+| [The Home Keep's stages](home-keep.md) | The rules of the family's own keep, rebuilt in stages 0 to 4 (#549): what brings each stage, what opens at it, and the file. Nothing in the game uses it yet |
 | [The Mossy Meadowlands](meadow.md) | The first wild land beside home (#570), not placed yet: how to look at it, its layout, encounter sites, trails and streams, its blocks and light, the tended grass round a hearth, and what must be settled before it is placed |
 | [The Goblin Crags](crags.md) | The leveling zone for levels 4 to 6 (#575), not placed yet: how to look at it, its foothills, camp and quarry, encounter sites and paths, its creatures and packs, its blocks and light, and what must be settled before it is placed |
 | [The Whispering Amberwood](amberwood.md) | The autumn lantern forest for levels 7 to 9 (#576), not placed yet: how to look at it, its layout, encounter sites, bridges and shrines, its blocks and light, what it costs, and what must be settled before it is placed |

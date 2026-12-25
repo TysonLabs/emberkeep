@@ -11,8 +11,8 @@ messages and the land do not know its stage.
 
 | Stage | Name | What brings it | What opens (its id) |
 |---|---|---|---|
-| 0 | The Ruined Keep | A new world | Pip's welcome (`pips_welcome`), basic crafting (`crafting`), the Sparring ring (`sparring_ring`) |
-| 1 | First Warmth | The Flooded Root Cellar cleared | The Bounty & "What Next, Keeper?" Board (`quest_board`) |
+| 0 | The Ruined Keep | A new world | Pip's welcome (`pips_welcome`), basic crafting (`crafting`), the Sparring ring (`sparring_ring`), the Bounty & "What Next, Keeper?" Board (`quest_board`), a weathered camp post |
+| 1 | First Warmth | The Flooded Root Cellar cleared | Nothing new: the camp post becomes a roofed Keep notice board |
 | 2 | The Workshop Plaza | The Overgrown Glasshouse cleared | The Workshop Plaza (`workshop_plaza`) |
 | 3 | The Trophy & Keepsake Hall | The Hollow Under the Old Tree cleared | The Trophy & Keepsake Hall (`trophy_hall`) |
 | 4 | The Restored Home Keep & Feast Hall | The Spring Ember brought home from The Elemental's Garden | The Feast Hall (`feast_hall`), the lookout path (`lookout_path`) |
@@ -50,8 +50,7 @@ let the Hollow bring the stage that belongs to the Root Cellar.
   stage a place opens at.
 - `Last` is the last stage, 4.
 
-`Opens` says which places of the Home Keep stand. It is not a reason to lock
-something that players can use without a Home Keep.
+`Opens` says which places of the Home Keep stand. No stage locks anything.
 
 ## The file
 
@@ -64,15 +63,19 @@ checks it.
 | `name` | Its name |
 | `needs` | Not in stage 0. `do` is `clear` with a solo dungeon, or `bring_ember` with the end dungeon. `dungeon` is its id in `dungeons/spring.json`; one that does not exist is refused, and so is one that an earlier stage needs |
 | `changes` | What is to be seen, in Design's words |
-| `opens` | One place or more, each with an `id` that no other place has, a `name` and a `line` that says what it is |
+| `opens` | The places that the stage builds, each with an `id` that no other place has, a `name` and a `line` that says what it is |
+| `upgrades` | The places of earlier stages that look better from this stage on, each with its `id` and a `line`. A stage opens or upgrades at least one place |
 
-## Still open
+## Decided
 
-These need an answer before a world uses the stages:
+Tyson answered Design's three open questions on 25 December 2026. No stage locks
+anything.
 
-1. **The quest board** opens at stage 1, but today's worlds have the board and its
-   daily bounties from the start. Does a new world wait for it?
-2. **My Blocks** belong to the Workshop Plaza of stage 2, but every keeper can paint
-   and use them from the start. Is the plaza only a place to show them?
-3. **Echoes, keepsakes and challenge decorations** can be won before stage 3. Is the
-   Trophy & Keepsake Hall only a place to show them?
+1. **The quest board** is open from stage 0. At stage 0 it is a weathered camp post.
+   Stage 1 makes it a roofed Keep notice board. It is the same board, in the same
+   place and with the same use.
+2. **The Workshop Plaza** of stage 2 is a place to gather and to show things: the
+   family's My Blocks and creations. The workshops are open from the start.
+3. **The Trophy & Keepsake Hall** of stage 3 is a place to show things. Trophies can
+   be won before it. All that are earned, and later the bosses', stand on its
+   pedestals.

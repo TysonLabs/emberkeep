@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Home Keep's rebuild stages (#549), from section 1 of Design's world_zones_and_keeps_spec.md. Nothing in the game uses them yet (docs/home-keep.md). needs is what a keeper of the world must have done: clear a solo dungeon, or bring_ember from the end dungeon and put it in their hearth. changes and the places' lines are Design's words, not lines the game shows.",
+  "note": "The Home Keep's rebuild stages (#549), from section 1 of Design's world_zones_and_keeps_spec.md. Nothing in the game uses them yet (docs/home-keep.md). needs is what a keeper of the world must have done: clear a solo dungeon, or bring_ember from the end dungeon and put it in their hearth. opens is a place that a stage builds, and upgrades one that is there already and looks better; no stage locks anything. changes and the lines are Design's words or Tyson's answers, not lines the game shows.",
   "stages": [
     {
       "stage": 0,
@@ -9,7 +9,8 @@
       "opens": [
         {"id": "pips_welcome", "name": "Pip's welcome", "line": "Pip greets players here."},
         {"id": "crafting", "name": "Basic crafting", "line": "Basic crafting is open."},
-        {"id": "sparring_ring", "name": "Sparring ring", "line": "The Sparring ring is open."}
+        {"id": "sparring_ring", "name": "Sparring ring", "line": "The Sparring ring is open."},
+        {"id": "quest_board", "name": "Bounty & \"What Next, Keeper?\" Board", "line": "The Bounty & \"What Next, Keeper?\" Board is a weathered camp post beside the Hearth."}
       ]
     },
     {
@@ -17,8 +18,8 @@
       "name": "First Warmth",
       "needs": {"do": "clear", "dungeon": "root_cellar"},
       "changes": "Broken courtyard walls mend. Warm lanterns light the paths to every family plot.",
-      "opens": [
-        {"id": "quest_board", "name": "Bounty & \"What Next, Keeper?\" Board", "line": "The Bounty & \"What Next, Keeper?\" Board opens beside the Hearth."}
+      "upgrades": [
+        {"id": "quest_board", "line": "The camp post becomes a roofed Keep notice board, in the same place and with the same use."}
       ]
     },
     {
@@ -27,7 +28,7 @@
       "needs": {"do": "clear", "dungeon": "glasshouse"},
       "changes": "The outer keep courtyard is restored with stone paving and awnings.",
       "opens": [
-        {"id": "workshop_plaza", "name": "Workshop Plaza", "line": "The Workshop Plaza opens: home for My Blocks show-and-tell and the future full-freedom Creature Workshop."}
+        {"id": "workshop_plaza", "name": "Workshop Plaza", "line": "The Workshop Plaza is built: a place to gather and to show My Blocks and creations. The workshops themselves are open from the start."}
       ]
     },
     {
@@ -36,7 +37,7 @@
       "needs": {"do": "clear", "dungeon": "old_tree_hollow"},
       "changes": "The Keep's main roof and stone arches go up.",
       "opens": [
-        {"id": "trophy_hall", "name": "Trophy & Keepsake Hall", "line": "The shared Trophy & Keepsake Hall opens inside, where the family displays Echoes, keepsakes, adventure trophies (bell, star map) and challenge decorations."}
+        {"id": "trophy_hall", "name": "Trophy & Keepsake Hall", "line": "The rebuilt hall opens: all the trophies the family has earned, also those from before it, stand on pedestals."}
       ]
     },
     {

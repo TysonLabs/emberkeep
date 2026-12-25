@@ -45,7 +45,9 @@ type Stage struct {
 	Name    string  `json:"name"`
 	Needs   *Needs  `json:"needs,omitempty"` // nil for stage 0 only
 	Changes string  `json:"changes"`         // what is to be seen, in Design's words
-	Opens   []Place `json:"opens"`
+	Opens   []Place `json:"opens,omitempty"`
+	// Upgrades is what was open before and looks better from this stage on.
+	Upgrades []Upgrade `json:"upgrades,omitempty"`
 }
 
 // Needs is what one keeper of the world must have done for a stage.
@@ -59,6 +61,13 @@ type Place struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	Line string `json:"line"` // what it is, in Design's words
+}
+
+// Upgrade is a place of an earlier stage that this stage makes better: it is
+// the same place with the same use, and only its look changes.
+type Upgrade struct {
+	ID   string `json:"id"`   // the place's
+	Line string `json:"line"` // what it is now
 }
 
 // Reached gives a world's stage from the stage it had and the deeds of all
@@ -154,8 +163,16 @@ func (p *Plan) check(name string, tier *dungeon.Tier) (errs []error) {
 		default:
 			needed[n.Dungeon] = true
 		}
-		if len(s.Opens) == 0 {
-			bad("stage %d opens nothing", i)
+		if len(s.Opens)+len(s.Upgrades) == 0 {
+			bad("stage %d opens and upgrades nothing", i)
+		}
+		for _, u := range s.Upgrades {
+			if !places[u.ID] {
+				bad("stage %d: upgrades %q, which no earlier stage opens", i, u.ID)
+			}
+			if u.Line == "" {
+				bad("stage %d: %s: an empty line", i, u.ID)
+			}
 		}
 		for _, o := range s.Opens {
 			if !dungeon.IDOK(o.ID) {

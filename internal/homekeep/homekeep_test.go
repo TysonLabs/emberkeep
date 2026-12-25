@@ -63,7 +63,7 @@ func TestTheStageTheFamilyReaches(t *testing.T) {
 
 func TestWhatIsOpenAtEachStage(t *testing.T) {
 	want := []string{"pips_welcome", "crafting", "sparring_ring", "quest_board", "workshop_plaza", "trophy_hall", "feast_hall", "lookout_path"}
-	for stage, n := range []int{3, 4, 5, 6, 8} { // a stage keeps all that came before it
+	for stage, n := range []int{4, 4, 5, 6, 8} { // a stage keeps all that came before it
 		var got []string
 		for _, p := range Built().Opens(stage) {
 			got = append(got, p.ID)
@@ -72,13 +72,20 @@ func TestWhatIsOpenAtEachStage(t *testing.T) {
 			t.Errorf("stage %d opens %q, want %q", stage, got, want[:n])
 		}
 	}
-	for place, want := range map[string]int{"sparring_ring": 0, "quest_board": 1, "workshop_plaza": 2, "trophy_hall": 3, "lookout_path": 4} {
+	for place, want := range map[string]int{"sparring_ring": 0, "quest_board": 0, "workshop_plaza": 2, "trophy_hall": 3, "lookout_path": 4} {
 		if got, ok := Built().At(place); !ok || got != want {
 			t.Errorf("%s opens at %d, %v, want %d", place, got, ok, want)
 		}
 	}
 	if _, ok := Built().At("throne_room"); ok {
 		t.Error("a place that is not one was found")
+	}
+}
+
+// The board is there from the start, and stage 1 only makes it better.
+func TestTheBoardIsUpgraded(t *testing.T) {
+	if u := Built().Stages[1].Upgrades; len(u) != 1 || u[0].ID != "quest_board" {
+		t.Errorf("stage 1 upgrades %v, want the quest board", u)
 	}
 }
 
@@ -104,11 +111,16 @@ func TestAMistakeInTheFileIsRefused(t *testing.T) {
 		"a stage opens nothing": {`"opens": [
         {"id": "pips_welcome", "name": "Pip's welcome", "line": "Pip greets players here."},
         {"id": "crafting", "name": "Basic crafting", "line": "Basic crafting is open."},
-        {"id": "sparring_ring", "name": "Sparring ring", "line": "The Sparring ring is open."}
-      ]`, `"opens": []`, "stage 0 opens nothing"},
-		"a place twice":          {`"id": "feast_hall"`, `"id": "crafting"`, `stage 4: the place "crafting" is there twice`},
-		"a place's id is no id":  {`"id": "feast_hall"`, `"id": "Feast Hall"`, `stage 4: "Feast Hall" is not an id`},
-		"a place without a line": {`"line": "Pip greets players here."`, `"line": ""`, "stage 0: pips_welcome: an empty name or line"},
+        {"id": "sparring_ring", "name": "Sparring ring", "line": "The Sparring ring is open."},
+        {"id": "quest_board", "name": "Bounty & \"What Next, Keeper?\" Board", "line": "The Bounty & \"What Next, Keeper?\" Board is a weathered camp post beside the Hearth."}
+      ]`, `"opens": []`, "stage 0 opens and upgrades nothing"},
+		"an upgrade of nothing": {`"upgrades": [
+        {"id": "quest_board"`, `"upgrades": [
+        {"id": "feast_hall"`, `stage 1: upgrades "feast_hall", which no earlier stage opens`},
+		"an upgrade without a line": {`"line": "The camp post becomes a roofed Keep notice board, in the same place and with the same use."`, `"line": ""`, "stage 1: quest_board: an empty line"},
+		"a place twice":             {`"id": "feast_hall"`, `"id": "crafting"`, `stage 4: the place "crafting" is there twice`},
+		"a place's id is no id":     {`"id": "feast_hall"`, `"id": "Feast Hall"`, `stage 4: "Feast Hall" is not an id`},
+		"a place without a line":    {`"line": "Pip greets players here."`, `"line": ""`, "stage 0: pips_welcome: an empty name or line"},
 	} {
 		b := bytes.Replace(good, []byte(c.from), []byte(c.to), 1)
 		if bytes.Equal(b, good) {
