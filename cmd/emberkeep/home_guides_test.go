@@ -161,10 +161,11 @@ func TestAFriendsNameIsOnNobodyElsesLand(t *testing.T) {
 	v := aMap(896, 896)
 	named := 0
 	for _, w := range g.landLabels(mapWorld) {
-		if !w.plot || w.beside {
+		if !w.plot {
 			continue
 		}
 		own := grid.At(w.at[0][0], w.at[0][1])
+		w.beside = false // that is on either side, and looked at in the pictures
 		for _, p := range w.places(grid.Side, 5000, v) {
 			named++
 			x, z := v.block(float64(p[0]), float64(p[1]))

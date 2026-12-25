@@ -1549,6 +1549,11 @@ out in `cmd/internal/smallmap` (`whole.go`).
   way to what is in it. Words are drawn only where they are whole and cover no
   mark and no other word: a zone's or a plot's name goes to another place of its
   land when the first is taken.
+- **A world with the Home layout** ([the world's hexagons](world_hex_map.md)) has the
+  Home Keep in place of the Keep: its name with its stage under it, and its hearth.
+  The land nobody has yet says "The wild", once, where there is room. The plots lie
+  one under the other there, so a friend's name goes outside its hexagon only over
+  the wild. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
 - **Marks.** Rest the pointer on one for its name and a line; click it, and a card
   keeps them until you click elsewhere. The list beside the picture says what those
   shown mean. The keeper, their hearth, friends and the next step of the quest are
@@ -1557,7 +1562,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
 | Mark | What it is | Filter |
 |---|---|---|
 | Gold arrow | The keeper, and the way they face | |
-| Copper diamond | Their hearth; with a light in it, the Keep's | |
+| Copper diamond | Their hearth; with a light in it, the Keep's or the Home Keep's | |
 | Gold arch | A dungeon's door | |
 | Gold star | The next step of the quest they follow; a small one, who needs them | Quests |
 | Gold ! in a ring | A quest to take now, over who gives it | Quests |

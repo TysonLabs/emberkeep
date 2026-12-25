@@ -41,6 +41,7 @@ There are two layouts of the hexagons (`hexgrid.Layout`). A world keeps the one 
 - **A world made larger** turns the next wild hexagon into a plot, with its hearth and road. That happens only as a world is loaded, before anybody is in it, so no creature, wildlife or dropped thing is there: none of them is saved. A keeper who was saved where the ground changed comes back beside their own hearth.
 - **Ring 5 is fog**, but for the mountain at `[0, -5]`.
 - **Roads** go from each plot to the Home Hex, round every zone but the Meadowlands, where the zone's trails lead on.
+- **What tells the player where to go:** the Map names the Home Keep with its stage, the zones, the plots and the wild ([User interface](ui.md#map)). The far view, the Heartfire, the Keep's sound places and its secrets are off without `Land.HasKeep`. `cmd/emberkeep/home_guides_test.go` holds that no mark, word or sound place of a Home world is the old Keep's, and that an Old world's stay. The launcher's picture shows all of the land ([The launcher](launcher.md)).
 - **See it:** `go run ./cmd/emberkeep -home -players 4 -screenshot home.png -x 896 -z 930 -face 896,800`.
 
-**Not there yet:** the Home Keep and its dungeon arches and quest board (so the quests that send a keeper to the Keep have no place in a Home land), the ways into the zones and their borders, and the Map and travel.
+**Not there yet:** the Home Keep and its dungeon arches and quest board (so the quests that send a keeper to the Keep have no place in a Home land), and the ways into the zones and their borders.

@@ -115,9 +115,20 @@ func overlaps(a, b ui.Rect) bool {
 // is, and the wild.
 func (g *game) landLabels(level mapLevel) (out []landLabel) {
 	grid, home := g.land.Grid(), !g.land.HasKeep()
+	// Hexagons with a name lie one under the other in a Home land: a name under
+	// or over its own would be on somebody else's.
+	fits := func(l landLabel) landLabel {
+		if home {
+			taken := func(dz float64) bool {
+				return g.land.Kind(grid.At(l.at[0][0], l.at[0][1]+dz*grid.Side)) != worldgen.Wild
+			}
+			l.notUnder, l.notOver = taken(math.Sqrt(3)-mapAside), taken(-math.Sqrt(3)-mapAside)
+		}
+		return l
+	}
 	if home { // its marks leave it few places, so it comes before the zones
 		x, z := grid.Centre(hexgrid.Hex{})
-		out = append(out, landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: "The Home Keep", more: homeKeepStage(g.land.KeepStage), ink: ui.Gold, plot: true, beside: true})
+		out = append(out, fits(landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: "The Home Keep", more: homeKeepStage(g.land.KeepStage), ink: ui.Gold, plot: true, beside: true}))
 	}
 	for _, z := range mapZones(g.land).All() {
 		if !z.Placed() {
@@ -154,16 +165,10 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 		l := landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: g.plotName(n), ink: ui.Text, plot: true}
 		if n == me {
 			l.ink, l.beside = ui.Gold, home
-			out = slices.Insert(out, 0, l)
+			out = slices.Insert(out, 0, fits(l))
 			continue
 		}
-		if home {
-			// Plots lie one under the other here: a name under or over its own
-			// would be on somebody else's.
-			free := func(dz float64) bool { return g.land.Kind(grid.At(x, z+dz*grid.Side)) == worldgen.Wild }
-			l.notUnder, l.notOver = !free(math.Sqrt(3)), !free(-math.Sqrt(3))
-		}
-		out = append(out, l)
+		out = append(out, fits(l))
 	}
 	// The wild is one word, where there is room for it.
 	wild := landLabel{text: "The wild", ink: ui.TextDim}
