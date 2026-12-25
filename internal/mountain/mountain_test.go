@@ -41,13 +41,17 @@ func TestMountainSites(t *testing.T) {
 			clearReach = tune.ClearReach
 		}
 	}
-	want := map[string]int{Bridge: 1, Vent: 2, Wall: 1, Court: 1}
+	want := map[string]int{Bridge: 1, Vent: 4, Wall: 1, Court: 1, Pocket: 2}
+	radius := map[string]float64{"mountain_court_1": courtRadius, "mountain_vent_3": highRadius, "mountain_vent_4": highRadius}
 	for seed := range uint32(8) {
 		p := mountainPlan(seed)
 		n, least := map[string]int{}, math.Inf(1)
 		for i, s := range p.Sites {
 			n[s.Role]++
-			if r := map[string]float64{Court: courtRadius}[s.Role]; s.Radius != max(r, siteRadius) {
+			if s.Role == Pocket {
+				radius[s.ID] = chasmRadius
+			}
+			if r := radius[s.ID]; s.Radius != r && !(r == 0 && s.Radius == siteRadius) {
 				t.Errorf("%s has radius %v", s.ID, s.Radius)
 			}
 			if in := p.Inside(s.X, s.Z) - s.Radius; !p.In(s.X, s.Z) || in < 7 {
@@ -67,8 +71,8 @@ func TestMountainSites(t *testing.T) {
 		if !reflect.DeepEqual(n, want) {
 			t.Errorf("the sites are %v, not %v", n, want)
 		}
-		if least < clearReach {
-			t.Errorf("two sites are %.1f blocks apart, want %v", least, clearReach)
+		if least < clearReach+2 {
+			t.Errorf("two sites are %.1f blocks apart, want %v", least, clearReach+2)
 		} else if seed == 0 {
 			t.Logf("the least distance between two sites' edges is %.1f", least)
 		}
@@ -120,7 +124,7 @@ func TestMountainPropsLeaveTheWays(t *testing.T) {
 				}
 			}
 		}
-		if cones["mountain_vent_1"] < 3 || cones["mountain_vent_2"] < 3 {
+		if cones["mountain_vent_1"] < 3 || cones["mountain_vent_2"] < 3 || cones["mountain_vent_3"] < 1 || cones["mountain_vent_4"] < 1 {
 			t.Errorf("seed %d: too few vents: %v", seed, cones)
 		}
 	}

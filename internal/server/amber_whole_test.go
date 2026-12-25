@@ -156,7 +156,7 @@ func TestASiteOfTheWoodComesBack(t *testing.T) {
 		approach(t, s, ann, pk)
 		clearOut(s, pk)
 		pass(s, 0.1)
-		if tune := pk.zone.tune; !pk.cleared || pk.respawn < tune.Respawn[0] || pk.respawn > tune.Respawn[1] {
+		if back := pk.zone.tune.RespawnOf(role); !pk.cleared || pk.respawn < back[0] || pk.respawn > back[1] {
 			t.Fatalf("%s: cleared %v, back after %v s", pk.ID, pk.cleared, pk.respawn)
 		}
 		stepTo(s, ann, [3]float64{next.X, next.y, next.Z})

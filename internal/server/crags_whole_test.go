@@ -137,7 +137,7 @@ func besidePack(s *Server) (pk, next *pocket, gap float64) {
 	return pk, next, gap
 }
 
-// A cleared pack comes back in its 3 to 5 minutes though a keeper fights at
+// A cleared pack comes back in its time though a keeper fights at
 // the nearest other site, on the side towards it, the whole time.
 func TestACragsPackComesBackWithAKeeperInAFightBesideIt(t *testing.T) {
 	t.Parallel()
@@ -150,14 +150,14 @@ func TestACragsPackComesBackWithAKeeperInAFightBesideIt(t *testing.T) {
 	clearOut(s, pk)
 	stepTo(s, ann, offEdge(s, next, next.zone.tune.WakeReach+300))
 	pass(s, 0.1)
-	if !pk.cleared || pk.respawn < 180 || pk.respawn > 300 {
+	if !pk.cleared || pk.respawn < pk.zone.tune.Respawn[0] || pk.respawn > pk.zone.tune.Respawn[1] {
 		t.Fatalf("cleared %v, back after %v s", pk.cleared, pk.respawn)
 	}
 	approach(t, s, ann, next)
 	k := next.Radius / math.Hypot(pk.X-next.X, pk.Z-next.Z)
 	stepTo(s, ann, onGround(s, next.X+(pk.X-next.X)*k, next.Z+(pk.Z-next.Z)*k))
 	pass(s, 0.1)
-	for n := 0.0; pk.cleared && n < 300; n++ {
+	for n := 0.0; pk.cleared && n < pk.respawn+1; n++ {
 		if !next.awake || !next.fought {
 			t.Fatalf("the fight at %s ended", next.ID)
 		}

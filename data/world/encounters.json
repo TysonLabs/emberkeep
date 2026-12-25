@@ -1,5 +1,5 @@
 {"$schema_version": 2, "zones": [{
-  "note": "The encounter pockets of The Bubbling Bog (#567, workstream D). Every number is a first value for Design and the playtest. Lengths are in blocks (0.5 m), times in seconds. A creature's own health and harm are its kind's in the game; health and harm here multiply them. xp_share is the share of an ordinary enemy's XP (progress awards.enemy): small, because pockets come back.",
+  "note": "The encounter pockets of The Bubbling Bog (#567, workstream D). Every number is a first value for Design and the playtest. Lengths are in blocks (0.5 m), times in seconds. A creature's own health and harm are its kind's in the game; health and harm here multiply them. xp_share is the share of an ordinary enemy's XP (progress awards.enemy): small, because packs come back in 60 to 90 seconds; the zone's boss takes 3 to 5 minutes. docs/balance.md, \"The zones' pace\", has the count, and TestTheZonesKeepTheirPace holds it.",
   "zone": "bubbling_bog",
   "clear_reach": 28,
   "wake_reach": 40,
@@ -7,21 +7,23 @@
   "heal_after_s": 10,
   "leash": 12,
   "join_reach": 16,
-  "respawn_s": [180, 300],
+  "respawn_s": [60, 90],
+  "boss_respawn_s": [180, 300],
   "on_return": "pause",
   "most_awake": 60,
+  "above_band": {"free": 1, "each": 0.25, "least": 0.25},
   "party_health": [1, 1.5, 2, 2.5],
   "night_speed": 0.9,
   "stroll": {"speed": 0.5, "rest_s": [2, 5]},
   "pocket": [
-    {"creature": "barf_blob", "count": [5, 10], "night_extra": 1, "levels": [5, 6], "health": 1, "harm": 1, "xp_share": 0.2, "loot": "none"},
-    {"creature": "bog_goblin_mage", "count": [1, 2], "night_extra": 0, "levels": [5, 6], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"}
+    {"creature": "barf_blob", "count": [5, 10], "night_extra": 1, "levels": [5, 6], "health": 1, "harm": 1, "xp_share": 0.05, "loot": "none"},
+    {"creature": "bog_goblin_mage", "count": [1, 2], "night_extra": 0, "levels": [5, 6], "health": 1, "harm": 1, "xp_share": 0.1, "loot": "common", "loot_chance": 0.9}
   ],
   "roam": [
-    {"creature": "swamp_bear", "count": [1, 1], "night_extra": 0, "levels": [6, 7], "health": 1, "harm": 1, "xp_share": 1, "loot": "common"}
+    {"creature": "swamp_bear", "count": [1, 1], "night_extra": 0, "levels": [6, 7], "health": 1, "harm": 1, "xp_share": 0.25, "loot": "common", "loot_chance": 0.9}
   ],
   "arena": [
-    {"creature": "barf_hound", "count": [1, 1], "night_extra": 0, "levels": [7, 7], "health": 1, "harm": 1, "xp_share": 2, "loot": "strong"}
+    {"creature": "barf_hound", "count": [1, 1], "night_extra": 0, "levels": [7, 7], "health": 1, "harm": 1, "xp_share": 1.5, "loot": "strong"}
   ]
 }, {
   "note": "The encounter pockets of The Mossy Meadowlands (#570, workstream D), a starter zone. Every number is a first value for Design and the playtest. The first pockets, nearest the ways in, are gentler. The Duck Families are friendly and are not here.",
@@ -32,32 +34,34 @@
   "heal_after_s": 10,
   "leash": 10,
   "join_reach": 16,
-  "respawn_s": [180, 300],
+  "respawn_s": [60, 90],
+  "boss_respawn_s": [180, 300],
   "on_return": "pause",
   "most_awake": 60,
+  "above_band": {"free": 1, "each": 0.25, "least": 0.25},
   "party_health": [1, 1.5, 2, 2.5],
   "night_speed": 0.9,
   "stroll": {"speed": 0.5, "rest_s": [2, 5]},
   "first_pockets": {"sites": 2, "pocket": [
-    {"creature": "sproutling", "count": [5, 6], "night_extra": 0, "levels": [1, 1], "health": 0.8, "harm": 0.7, "xp_share": 0.2, "loot": "none"},
-    {"creature": "acorn_slinger", "count": [1, 1], "night_extra": 0, "levels": [1, 1], "health": 0.8, "harm": 0.7, "xp_share": 0.4, "loot": "common"}
+    {"creature": "sproutling", "count": [5, 6], "night_extra": 0, "levels": [1, 1], "health": 0.8, "harm": 0.7, "xp_share": 0.04, "loot": "none"},
+    {"creature": "acorn_slinger", "count": [1, 1], "night_extra": 0, "levels": [1, 1], "health": 0.8, "harm": 0.7, "xp_share": 0.1, "loot": "common", "loot_chance": 0.65}
   ]},
   "pocket": [
-    {"creature": "sproutling", "count": [5, 8], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.2, "loot": "none"},
-    {"creature": "acorn_slinger", "count": [1, 2], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.4, "loot": "common"}
+    {"creature": "sproutling", "count": [5, 8], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.04, "loot": "none"},
+    {"creature": "acorn_slinger", "count": [1, 2], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.1, "loot": "common", "loot_chance": 0.65}
   ],
   "roam": [
-    {"creature": "brambleback", "count": [1, 1], "night_extra": 0, "levels": [2, 3], "health": 1, "harm": 1, "xp_share": 0.8, "loot": "common"}
+    {"creature": "brambleback", "count": [1, 1], "night_extra": 0, "levels": [2, 3], "health": 1, "harm": 1, "xp_share": 0.25, "loot": "common", "loot_chance": 0.65}
   ],
   "arena": [
-    {"creature": "mossy_ruin_golem", "count": [1, 1], "night_extra": 0, "levels": [3, 3], "health": 1, "harm": 1, "xp_share": 2, "loot": "strong"}
+    {"creature": "mossy_ruin_golem", "count": [1, 1], "night_extra": 0, "levels": [3, 3], "health": 1, "harm": 1, "xp_share": 1.5, "loot": "strong"}
   ],
   "conservatory": [
-    {"creature": "glasswing_moth", "count": [2, 3], "night_extra": 0, "levels": [2, 3], "health": 1, "harm": 0.8, "xp_share": 0.4, "loot": "common"},
-    {"creature": "vine_lash", "count": [1, 2], "night_extra": 0, "levels": [2, 3], "health": 1, "harm": 0.8, "xp_share": 0.4, "loot": "none"}
+    {"creature": "glasswing_moth", "count": [2, 3], "night_extra": 0, "levels": [2, 3], "health": 1, "harm": 0.8, "xp_share": 0.1, "loot": "common", "loot_chance": 0.65},
+    {"creature": "vine_lash", "count": [1, 2], "night_extra": 0, "levels": [2, 3], "health": 1, "harm": 0.8, "xp_share": 0.1, "loot": "none"}
   ],
   "stream": [
-    {"creature": "meadow_snake", "count": [1, 2], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.3, "loot": "none"}
+    {"creature": "meadow_snake", "count": [1, 2], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.05, "loot": "none"}
   ]
 }, {
   "note": "The encounter pockets of the Goblin Crags (#575, workstream D). Every number is a first value for Design and the playtest. A pack is 5 to 10 goblins, always with one Shaman.",
@@ -68,22 +72,24 @@
   "heal_after_s": 10,
   "leash": 12,
   "join_reach": 16,
-  "respawn_s": [180, 300],
+  "respawn_s": [60, 90],
+  "boss_respawn_s": [180, 300],
   "on_return": "pause",
   "most_awake": 60,
+  "above_band": {"free": 1, "each": 0.25, "least": 0.25},
   "party_health": [1, 1.5, 2, 2.5],
   "night_speed": 0.9,
   "stroll": {"speed": 0.5, "rest_s": [2, 5]},
   "pocket": [
-    {"creature": "goblin_scavenger", "count": [3, 7], "night_extra": 1, "levels": [4, 4], "health": 1, "harm": 1, "xp_share": 0.2, "loot": "none"},
-    {"creature": "goblin_sapper", "count": [1, 2], "night_extra": 0, "levels": [5, 5], "health": 1, "harm": 1, "xp_share": 0.4, "loot": "common"},
-    {"creature": "goblin_shaman", "count": [1, 1], "night_extra": 0, "levels": [5, 5], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"}
+    {"creature": "goblin_scavenger", "count": [3, 7], "night_extra": 1, "levels": [4, 4], "health": 1, "harm": 1, "xp_share": 0.05, "loot": "none"},
+    {"creature": "goblin_sapper", "count": [1, 2], "night_extra": 0, "levels": [5, 5], "health": 1, "harm": 1, "xp_share": 0.08, "loot": "common", "loot_chance": 0.9},
+    {"creature": "goblin_shaman", "count": [1, 1], "night_extra": 0, "levels": [5, 5], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.9}
   ],
   "roam": [
-    {"creature": "crag_troll", "count": [1, 1], "night_extra": 0, "levels": [5, 6], "health": 1, "harm": 1, "xp_share": 1, "loot": "common"}
+    {"creature": "crag_troll", "count": [1, 1], "night_extra": 0, "levels": [5, 6], "health": 1, "harm": 1, "xp_share": 0.25, "loot": "common", "loot_chance": 0.9}
   ],
   "arena": [
-    {"creature": "crystal_troll_boss", "count": [1, 1], "night_extra": 0, "levels": [6, 6], "health": 1, "harm": 1, "xp_share": 2, "loot": "strong"}
+    {"creature": "crystal_troll_boss", "count": [1, 1], "night_extra": 0, "levels": [6, 6], "health": 1, "harm": 1, "xp_share": 1.5, "loot": "strong"}
   ]
 }, {
   "note": "The encounter pockets of The Whispering Amberwood (#576, workstream D). Every number is a first value for Design and the playtest. A pocket is 5 to 8 myconids with 1 or 2 leaders, each of them a scarecrow or a wisp, so 6 to 10 in all; by night up to two more myconids, and still 10 at most in all. The leaders have one count between them: their share.",
@@ -94,25 +100,26 @@
   "heal_after_s": 10,
   "leash": 12,
   "join_reach": 16,
-  "respawn_s": [180, 300],
+  "respawn_s": [60, 90],
+  "boss_respawn_s": [180, 300],
   "on_return": "pause",
   "most_awake": 60,
   "party_health": [1, 1.5, 2, 2.5],
   "night_speed": 0.9,
   "stroll": {"speed": 0.5, "rest_s": [2, 5]},
   "pocket": [
-    {"creature": "lantern_myconid", "count": [5, 8], "night_extra": 2, "levels": [7, 7], "health": 1, "harm": 1, "xp_share": 0.2, "loot": "none"},
-    {"creature": "hollow_scarecrow", "share": "leader", "count": [1, 2], "night_extra": 0, "levels": [8, 8], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"},
-    {"creature": "shrine_wisp", "share": "leader", "count": [1, 2], "night_extra": 0, "levels": [7, 8], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"}
+    {"creature": "lantern_myconid", "count": [5, 8], "night_extra": 2, "levels": [7, 7], "health": 1, "harm": 1, "xp_share": 0.05, "loot": "none"},
+    {"creature": "hollow_scarecrow", "share": "leader", "count": [1, 2], "night_extra": 0, "levels": [8, 8], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.9},
+    {"creature": "shrine_wisp", "share": "leader", "count": [1, 2], "night_extra": 0, "levels": [7, 8], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.9}
   ],
   "roam": [
-    {"creature": "amber_treant", "count": [1, 1], "night_extra": 0, "levels": [8, 9], "health": 1, "harm": 1, "xp_share": 1, "loot": "common"}
+    {"creature": "amber_treant", "count": [1, 1], "night_extra": 0, "levels": [8, 9], "health": 1, "harm": 1, "xp_share": 0.3, "loot": "common", "loot_chance": 0.9}
   ],
   "arena": [
-    {"creature": "elder_owlbear", "count": [1, 1], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 2, "loot": "strong"}
+    {"creature": "elder_owlbear", "count": [1, 1], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 1.5, "loot": "strong"}
   ]
 }, {
-  "note": "The encounter pockets of Dragon's Mountain Keep (#578, workstream D). Every number is a first value for Design and the playtest. A guard on the bridge of 2 to 4 warriors, 1 or 2 mages and a phantom; 4 to 7 hatchlings at a vent; one dread-knight in the courtyard; one gargoyle that waits under the wall until a keeper is within its notice. The nearest two sites are 28.3 blocks apart, so the reaches are smaller than the other zones'.",
+  "note": "The encounter pockets of Dragon's Mountain Keep (#578, workstream D). Every number is a first value for Design and the playtest. A guard on the bridge of 2 to 4 warriors, 1 or 2 mages and a phantom; 3 or 4 warriors and 1 or 2 mages in each of two packs on the chasm's floor; 4 to 7 hatchlings at each of four vents; one dread-knight in the courtyard; one gargoyle that waits under the wall until a keeper is within its notice. The nearest two sites are 26.1 blocks apart, so the reaches are smaller than the other zones'.",
   "zone": "dragons_mountain_keep",
   "clear_reach": 24,
   "wake_reach": 36,
@@ -120,24 +127,29 @@
   "heal_after_s": 10,
   "leash": 10,
   "join_reach": 14,
-  "respawn_s": [180, 300],
+  "respawn_s": [60, 90],
+  "boss_respawn_s": [180, 300],
   "on_return": "pause",
-  "most_awake": 40,
+  "most_awake": 50,
   "party_health": [1, 1.5, 2, 2.5],
   "night_speed": 0.9,
   "stroll": {"speed": 0.5, "rest_s": [2, 5]},
   "bridge": [
-    {"creature": "skeleton_warrior", "count": [2, 4], "night_extra": 1, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.4, "loot": "none"},
-    {"creature": "skeleton_mage", "count": [1, 2], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"},
-    {"creature": "keep_phantom", "count": [1, 1], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"}
+    {"creature": "skeleton_warrior", "count": [2, 4], "night_extra": 1, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.06, "loot": "none"},
+    {"creature": "skeleton_mage", "count": [1, 2], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.45},
+    {"creature": "keep_phantom", "count": [1, 1], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.45}
+  ],
+  "pocket": [
+    {"creature": "skeleton_warrior", "count": [3, 4], "night_extra": 1, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.06, "loot": "none"},
+    {"creature": "skeleton_mage", "count": [1, 2], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.45}
   ],
   "vent": [
-    {"creature": "cinder_hatchling", "count": [4, 7], "night_extra": 1, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.2, "loot": "none"}
+    {"creature": "cinder_hatchling", "count": [4, 7], "night_extra": 1, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.05, "loot": "none"}
   ],
   "wall": [
-    {"creature": "obsidian_gargoyle", "count": [1, 1], "night_extra": 0, "levels": [10, 10], "health": 1, "harm": 1, "xp_share": 1, "loot": "common", "notice": 7}
+    {"creature": "obsidian_gargoyle", "count": [1, 1], "night_extra": 0, "levels": [10, 10], "health": 1, "harm": 1, "xp_share": 0.3, "loot": "common", "loot_chance": 0.45, "notice": 7}
   ],
   "court": [
-    {"creature": "ashen_dread_knight", "count": [1, 1], "night_extra": 0, "levels": [10, 10], "health": 1, "harm": 1, "xp_share": 2, "loot": "strong"}
+    {"creature": "ashen_dread_knight", "count": [1, 1], "night_extra": 0, "levels": [10, 10], "health": 1, "harm": 1, "xp_share": 1.5, "loot": "strong"}
   ]
 }]}

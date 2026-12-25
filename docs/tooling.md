@@ -144,22 +144,24 @@ The encounter pockets of The Bubbling Bog (#567), the Mossy Meadowlands
 with one entry for each zone, never two for the same one. Where the sites are
 is the land's, not this file's. Lengths are in blocks (0.5 m), across the ground and from the edge of
 a site's circle; times are in seconds. Every key of an entry but `note`,
-`first_pockets` and the roles is required, and every number is a first value
+`first_pockets`, `boss_respawn_s`, `above_band` and the roles is required, and every number is a first value
 for Design. The numbers in the table are the bog's. The crags' and the Amberwood's
 are the same, and the meadow's too but for a `leash` of 10.
 
 | Key | What it is |
 |---|---|
 | `zone` | The id of the zone in `zones.json`. Its name and levels are what a keeper is told as they come to a site |
-| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle, the meadow's 30 or more from edge to edge, the crags' 37 or more, and the Amberwood's 41 or more. The mountain is small, its nearest two 28.3 apart, so its own is 24 |
+| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle, the meadow's 30 or more from edge to edge, the crags' 37 or more, and the Amberwood's 41 or more. The mountain is small, its nearest two 26.1 apart, so its own is 24 |
 | `wake_reach` | A site wakes for a keeper this near (40; the mountain's 36), at least 8 more than `clear_reach` |
 | `sleep_after_s` | A site sleeps this long after the last keeper left its wake reach (10) |
 | `leash` | How far its creatures go from it, and from where they can be hurt (12; the mountain's 10) |
 | `join_reach` | A keeper this much further out than the leash is told where they are, and can be helped up (16; the mountain's 14) |
 | `heal_after_s` | With no keeper within the leash this long, its creatures are whole again (10) |
-| `respawn_s` | A cleared site is empty for a time between these two (`[180, 300]`) |
+| `respawn_s` | A cleared site is empty for a time between these two (`[60, 90]`). The pace of the game hangs on it, with `xp_share` and `loot_chance`: [Balance](balance.md#the-zones-pace-549) |
+| `boss_respawn_s` | Optional: the same for the zone's boss, in its `arena` or `court` (`[180, 300]`), so that nobody farms one boss. Left out, it is `respawn_s` |
+| `above_band` | Optional: less XP for a keeper above the zone's levels. `free` levels above the highest cost nothing (1), `each` level more takes this share off (0.25), and `least` is always left (0.25). It counts for each keeper alone: a friend within the levels has all of theirs. The Amberwood and the mountain have none, for no keeper is so far above them |
 | `on_return` | What a keeper who comes back within `clear_reach` does to that time: `pause` it, or `reset` it to the start (`pause`) |
-| `most_awake` | The most creatures out in the whole zone (60; the mountain's 40). 1 to 120. A site that would pass it waits. The zones may ask for more than 120 together, but no more than 120 creatures are ever out in all of them: see below |
+| `most_awake` | The most creatures out in the whole zone (60; the mountain's 50). 1 to 120. A site that would pass it waits. The zones may ask for more than 120 together, but no more than 120 creatures are ever out in all of them: see below |
 | `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`) |
 | `night_speed` | Their speed by night, times that by day (0.9) |
 | `stroll` | With nobody to fight: `speed`, a share of their own, and `rest_s`, how long one that roams stands between two walks |
@@ -183,7 +185,10 @@ Each creature has `creature` (its id), `count` (`[least, most]`, at most 20),
 `night_extra` (so many more by night, never past the most), `levels`
 (`[least, most]`, inside the zone's), `health` and `harm` (times its kind's
 own), `xp_share` (of `awards.enemy` in `progress/tuning.json`) and `loot`:
-`none`, `common` or `strong`, the Keep's drops for its level. It may have a
+`none`, `common` or `strong`, the Keep's drops for its level. A site's XP is paid
+together as its last creature falls, so a share may be worth less than one XP: 0.05 is
+half of one. A creature with loot may have a `loot_chance`, 0.01 to 1: how often it drops
+any. Left out, it always does. It may have a
 `notice` too, 1 to 64 blocks: it waits still until a keeper is that near to it, or
 hurts it. Left out, it goes for a keeper anywhere within the leash.
 

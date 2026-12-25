@@ -57,15 +57,21 @@ bridge, through the keep's gate and the courtyard, and up the stairs to the summ
   | `mountain_bridge_1` | `bridge` | 9 | 0, 36 | The middle of the bridge, over the chasm |
   | `mountain_vent_1` | `vent` | 9 | 56, 4 | The vents east of the courtyard |
   | `mountain_vent_2` | `vent` | 9 | -56, 4 | The vents west of the courtyard |
+  | `mountain_vent_3` | `vent` | 5 | -53.6, -36 | A shelf on the way up from the western vents, 8 over them |
+  | `mountain_vent_4` | `vent` | 5 | -30.5, -64.4 | The summit's western shoulder |
+  | `mountain_pocket_1` | `pocket` | 6.5 | 43.5, 48.5 | The chasm's floor, east of the bridge |
+  | `mountain_pocket_2` | `pocket` | 6.5 | -43.5, 48.5 | The chasm's floor, west of the bridge |
   | `mountain_court_1` | `court` | 14 | 0, -17 | The courtyard |
   | `mountain_wall_1` | `wall` | 9 | 43, -45 | The gargoyles' terrace, under the peaks |
 
-  At least 28.3 blocks lie between the edges of any two (the courtyard and the terrace),
-  over the zone's `clear_reach` of 24. There is one `bridge` site: a second does not fit.
+  At least 26.1 blocks lie between the edges of any two, over the zone's `clear_reach` of 24.
+  No more sites fit: south of the courtyard there is room for one on each side of the bridge,
+  and between the western vents and the summit gate for two.
 - **Ways** (`Plan.Walks`) join every site. They never step more than one block and have
   7 blocks of air over them. A neighbour's pond can cover the first steps at the border.
   From the courtyard a gate on each side leads to the vents. The terrace is reached
-  from the summit and from the eastern vents.
+  from the summit and from the eastern vents. Two small ways lead to the two western shelves,
+  and the ramps of the chasm lead down to its two packs.
 - **Nobody gets stuck.** The chasm's floor is dry ash, and a ramp at each end climbs to
   the vents. Every hollow in the rock is lifted until a keeper can jump out of it
   (`wayOut`). After carving, `backWings` checks the ground again beside the summit,
@@ -98,6 +104,7 @@ a first value for Design. A world with no mountain has none of these creatures.
 | Site | Creatures | Level |
 |---|---|---|
 | `bridge` | A guard: 2 to 4 Skeleton Warriors (one more by night, never over 4), 1 or 2 Skeleton Mages, 1 Keep Phantom | 9 |
+| `pocket` | A pack: 3 or 4 Skeleton Warriors (never over 4 by night), 1 or 2 Skeleton Mages | 9 |
 | `vent` | 4 to 7 Cinder-Scale Hatchlings (one more by night, never over 7) | 9 |
 | `court` | 1 Ashen Dread-Knight, in the middle | 10 |
 | `wall` | 1 Obsidian Gargoyle, in the middle | 10 |
@@ -111,7 +118,7 @@ a first value for Design. A world with no mountain has none of these creatures.
 - **Smaller reaches.** The sites are nearer together than in the other zones. A site wakes
   for a keeper 36 blocks from its edge, and comes out and comes back only with every keeper
   more than 24 away. Its creatures go 10 blocks past its edge.
-- **Coming back.** A cleared site is full again after 3 to 5 minutes, also while a keeper
+- **Coming back.** A cleared site is full again after 60 to 90 seconds, and the courtyard after 3 to 5 minutes, also while a keeper
   fights at the next one. Sunrise fills every site that was fought in.
 - **On the bridge** no creature leaves the deck: they go a block up or two down at a step,
   and the parapets are 3 high.
