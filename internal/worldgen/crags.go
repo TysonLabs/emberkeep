@@ -13,7 +13,7 @@ import (
 // The Goblin Crags (#575, docs/crags.md) are the land of the zone
 // "goblin_crags". Package crags lays them out; here they become blocks.
 // A world keeps the hexagons its crags were made on (WithCrags, CragsHexes),
-// or none: in a land without them nothing in this file makes any land.
+// or none: in a land with no crags nothing in this file makes any land.
 
 // cragsHexes is the crags' hexagons, held so that a Land can still be
 // compared. Their order says which is which (package crags).
@@ -23,23 +23,23 @@ type cragsHexes struct {
 }
 
 // WithCrags gives the land with its crags on the listed hexagons, at most
-// crags.MaxHexes, in place of any it has: the foothills, the camp and
-// the quarry, in that order.
+// crags.MaxHexes, in place of any it has: the foothills, the camp and the
+// quarry, in that order. CheckCrags says whether they are right for them.
 func (l Land) WithCrags(hexes ...hexgrid.Hex) Land {
 	l.crags = cragsHexes{}
 	l.crags.n = copy(l.crags.at[:], hexes)
 	return l
 }
 
-// CragsHexes gives the hexagons the crags were made on, for
-// WithCrags: nil in a land without them.
+// CragsHexes gives the hexagons the land's crags were made on, in their
+// order, for WithCrags: nil in a land with no crags.
 func (l Land) CragsHexes() []hexgrid.Hex {
 	return append([]hexgrid.Hex(nil), l.crags.at[:l.crags.n]...)
 }
 
 // CheckCrags says what is wrong with hexagons for the crags of a land for a
-// number of players that has the bog or the meadow on the hexagons taken,
-// as checkZone does.
+// number of players whose other zones are on the hexagons taken, as
+// checkZone does.
 func CheckCrags(players int, taken, hexes []hexgrid.Hex) error {
 	return checkZone("crags", crags.MaxHexes, players, taken, hexes)
 }
@@ -74,6 +74,7 @@ type cragsKey struct {
 	seed   uint32
 	at     cragsHexes
 	meadow meadowHexes // a path comes in from it
+	bog    bogHexes    // and none from it
 }
 
 var cragsPlans sync.Map // cragsKey to *crags.Plan
@@ -85,7 +86,7 @@ func (l Land) Crags() *crags.Plan {
 	if len(l.cragsLand()) == 0 {
 		return nil
 	}
-	k := cragsKey{l.Seed, l.crags, l.meadow}
+	k := cragsKey{l.Seed, l.crags, l.meadow, l.bog}
 	if p, ok := cragsPlans.Load(k); ok {
 		return p.(*crags.Plan)
 	}
@@ -93,7 +94,7 @@ func (l Land) Crags() *crags.Plan {
 	// A path comes in from the meadow, the zone before this one, and none
 	// from the bog, which is for higher levels.
 	open := func(h hexgrid.Hex) bool {
-		return !l.inBog(h) && (h.InHeart() || l.inMeadow(h) || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers)
+		return !slices.Contains(l.bog.at[:l.bog.n], h) && (h.InHeart() || slices.Contains(l.meadow.at[:l.meadow.n], h) || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers)
 	}
 	p, _ := cragsPlans.LoadOrStore(k, crags.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

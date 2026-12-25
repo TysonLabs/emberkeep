@@ -115,9 +115,9 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 			t.Errorf("%s: body at %v", k.Name, body)
 		}
 		// The Barf Blob, the Bog Goblin Mage (#567), four of the Mossy
-		// Meadowlands' (#570) and three of the Amberwood's (#576) stand
-		// upright: their heads' joints are over their bodies'. The wisp has
-		// neither head, foot nor arm.
+		// Meadowlands' (#570), the Goblin Crags' five (#575) and three of the
+		// Amberwood's (#576) stand upright: their heads' joints are over their
+		// bodies'. The wisp has neither head, foot nor arm.
 		// Its head is ahead of its body, or with no head its right foot is
 		// to its right. Turned to face +Z, it is turned with it.
 		// A creature with neither (#325: the Old Rootmother) has its right
@@ -133,6 +133,7 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 			continue
 		}
 		if slices.Contains([]string{"barf_blob", "bog_goblin_mage", "acorn_slinger", "mossy_ruin_golem", "glasswing_moth", "vine_lash",
+			"goblin_scavenger", "goblin_sapper", "goblin_shaman", "crag_troll", "crystal_troll_boss",
 			"hollow_scarecrow", "amber_treant", "elder_owlbear"}, k.Folder) {
 			if at, ok := f.Where(probe); !ok || !(at[0] >= body[0]) || !(at[1] > body[1]) || math.Abs(at[2]-body[2]) > 0.1 {
 				t.Errorf("%s: body at %v, %s at %v", k.Name, body, probe, at)

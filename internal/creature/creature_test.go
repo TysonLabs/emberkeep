@@ -216,7 +216,7 @@ func TestAnAttack(t *testing.T) {
 		}
 		last := 0.0
 		for _, p := range k.Attack.Path {
-			last = max(last, p.Forward) // the snake, the vine and the myconid draw back again
+			last = max(last, p.Forward) // some draw back again: the snake, the vine, the scavenger, the myconid
 		}
 		// A path that goes back may be at its farthest between two frames.
 		if forward > last+1e-9 || forward < last-0.02 {

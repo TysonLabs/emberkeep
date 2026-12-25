@@ -1,0 +1,219 @@
+{
+  "$schema_version": 1,
+  "name": "Goblin Scavenger",
+  "note": "compact olive-green Goblin Crags scavenger: big pointy ears, rusty scrap cleaver, scrap shoulder guard",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e8e2d0"
+  ],
+  "size": {
+    "long": 1.18,
+    "tall": 1.68,
+    "wide": 1.49,
+    "stand": 0.375
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 1.77
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -120,
+          60
+        ],
+        "yaw": "spin",
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        6,
+        4,
+        2
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": "spin",
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        1,
+        7,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        9,
+        5,
+        0
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        1,
+        6,
+        -4
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        0,
+        4,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -70,
+          70
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        1,
+        6,
+        4
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        3,
+        3,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -70,
+          70
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "cleaver",
+      "parent": "arm_r",
+      "at": [
+        3,
+        -4,
+        2
+      ],
+      "part": "cleaver.vox",
+      "joint": [
+        0,
+        5,
+        2
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        -2
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        2
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}

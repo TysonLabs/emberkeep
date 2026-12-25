@@ -1,0 +1,219 @@
+{
+  "$schema_version": 1,
+  "name": "Goblin Sapper",
+  "note": "wiry Goblin Crags bomber: leather goggles, scrap-keg backpack, oversized lit fuse bomb held overhead",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e8e2d0"
+  ],
+  "size": {
+    "long": 1.24,
+    "tall": 2.17,
+    "wide": 1.49,
+    "stand": 0.375
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 2.27
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -120,
+          60
+        ],
+        "yaw": "spin",
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        3,
+        3,
+        2
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": "spin",
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "part": "head.vox",
+      "at": [
+        1,
+        6.5,
+        0
+      ],
+      "joint": [
+        9,
+        5,
+        0.5
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "part": "arm_l.vox",
+      "at": [
+        0,
+        5.5,
+        -3.8
+      ],
+      "joint": [
+        0.8,
+        1,
+        1.5
+      ],
+      "turns": {
+        "pitch": [
+          -160,
+          160
+        ],
+        "yaw": [
+          -70,
+          70
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "part": "arm_r.vox",
+      "at": [
+        0,
+        5.5,
+        3.8
+      ],
+      "joint": [
+        1.2,
+        1,
+        1.5
+      ],
+      "turns": {
+        "pitch": [
+          -160,
+          160
+        ],
+        "yaw": [
+          -70,
+          70
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "bomb",
+      "parent": "arm_r",
+      "part": "bomb.vox",
+      "at": [
+        0.6,
+        8.1,
+        -3.8
+      ],
+      "joint": [
+        2,
+        4.4,
+        0.6
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "part": "leg_l.vox",
+      "at": [
+        0,
+        -1,
+        -2
+      ],
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "part": "leg_r.vox",
+      "at": [
+        0,
+        -1,
+        2
+      ],
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}

@@ -51,7 +51,12 @@ func TestPlan(t *testing.T) {
 	t.Parallel()
 	apart := 0.0
 	for _, tune := range encounter.Built() {
-		apart = max(apart, tune.ClearReach)
+		if tune.Zone == ZoneID {
+			apart = tune.ClearReach
+		}
+	}
+	if apart == 0 {
+		t.Fatal("the crags have no pockets")
 	}
 	for i, l := range layouts {
 		nearest := math.Inf(1)

@@ -9,18 +9,21 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
+	"github.com/TysonLabs/emberkeep/internal/zoneplan"
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // Encounter pockets on the open land: The Bubbling Bog (#567), The Mossy
-// Meadowlands (#570) and The Whispering Amberwood (#576);
-// data/world/encounters.json, docs/architecture.md "Encounter pockets".
+// Meadowlands (#570), the Goblin Crags (#575) and The Whispering Amberwood
+// (#576); data/world/encounters.json, docs/architecture.md "Encounter
+// pockets".
 //
 // A site is a circle of the land: a pocket with a pack, the round of an
 // elite, or the mini-boss's arena. All of them together, of every zone, are
@@ -191,6 +194,8 @@ func (s *Server) encounterSites(zone string) []encounter.Site {
 		return bogSites(s.land)
 	case meadow.ZoneID:
 		return meadowSites(s.land)
+	case crags.ZoneID:
+		return cragsSites(s.land)
 	case amberwood.ZoneID:
 		return amberwoodSites(s.land)
 	}
@@ -199,38 +204,43 @@ func (s *Server) encounterSites(zone string) []encounter.Site {
 
 // bogSites gives the encounter sites the land has laid out for the Bubbling
 // Bog: none for a land with no bog.
-func bogSites(l worldgen.Land) (out []encounter.Site) {
-	plan := l.Bog()
-	if plan == nil {
-		return nil
+func bogSites(l worldgen.Land) []encounter.Site {
+	if plan := l.Bog(); plan != nil {
+		return planSites(plan.Sites)
 	}
-	for _, a := range plan.Sites {
-		out = append(out, encounter.Site{ID: a.ID, Role: a.Role, X: a.X, Z: a.Z, Radius: a.Radius})
-	}
-	return out
+	return nil
 }
 
-// meadowSites gives the encounter sites the land has laid out for the Mossy
-// Meadowlands: none for a land with no meadow.
-func meadowSites(l worldgen.Land) (out []encounter.Site) {
-	plan := l.Meadow()
-	if plan == nil {
-		return nil
+// meadowSites gives those of the Mossy Meadowlands (#570): none for a land
+// with no meadow.
+func meadowSites(l worldgen.Land) []encounter.Site {
+	if plan := l.Meadow(); plan != nil {
+		return planSites(plan.Sites)
 	}
-	for _, a := range plan.Sites {
-		out = append(out, encounter.Site{ID: a.ID, Role: a.Role, X: a.X, Z: a.Z, Radius: a.Radius})
+	return nil
+}
+
+// cragsSites gives those of the Goblin Crags (#575): none for a land with no
+// crags.
+func cragsSites(l worldgen.Land) []encounter.Site {
+	if plan := l.Crags(); plan != nil {
+		return planSites(plan.Sites)
 	}
-	return out
+	return nil
 }
 
 // amberwoodSites gives those of the Whispering Amberwood (#576): none for a
 // land with no wood.
-func amberwoodSites(l worldgen.Land) (out []encounter.Site) {
-	plan := l.Amberwood()
-	if plan == nil {
-		return nil
+func amberwoodSites(l worldgen.Land) []encounter.Site {
+	if plan := l.Amberwood(); plan != nil {
+		return planSites(plan.Sites)
 	}
-	for _, a := range plan.Sites {
+	return nil
+}
+
+// planSites gives the sites of a zone's plan as the packs have them.
+func planSites(plan []zoneplan.Site) (out []encounter.Site) {
+	for _, a := range plan {
 		out = append(out, encounter.Site{ID: a.ID, Role: a.Role, X: a.X, Z: a.Z, Radius: a.Radius})
 	}
 	return out

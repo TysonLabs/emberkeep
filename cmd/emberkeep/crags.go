@@ -35,8 +35,8 @@ var (
 func previewCrags(dir string, picture bool, join string, players int) error {
 	hexes, err := previewZone(dir, picture, join, crags.ZoneID)
 	if err == nil {
-		at := worldgen.Fresh(0, players)
-		err = worldgen.CheckCrags(players, slices.Concat(at.BogHexes(), at.MeadowHexes()), hexes)
+		land := worldgen.Fresh(0, players)
+		err = worldgen.CheckCrags(players, append(land.BogHexes(), land.MeadowHexes()...), hexes)
 	}
 	if err != nil {
 		return err
@@ -154,13 +154,13 @@ func (v *cragsView) draw(s *scene, lens rl.Camera3D, eye [3]float64) {
 		show := min((cragsFireReach-f.away)/30, 1)
 		wave := 0.85 + 0.15*math.Sin(t*9+f.own*40)
 		glow := rl.NewVector3(float32(f.at[0]), float32(f.at[1]+0.4*f.size), float32(f.at[2]))
-		rl.DrawBillboard(lens, s.glow(), glow, float32(f.size*(3.2+1.6*night)*wave), rl.Fade(cragsFlame[0], float32((0.22+0.22*night)*show)))
+		rl.DrawBillboard(lens, s.glow(), glow, float32(f.size*(3.2+1.6*night)*wave), rl.Fade(cragsFlame[0], float32((0.10+0.20*night)*show)))
 		for k := range 5 { // tongues, each narrower as it climbs
 			a := 2*math.Pi*float64(k)/5 + f.own*7
 			up := math.Mod(t*1.3+float64(k)*0.37+f.own, 1)
 			out := 0.32 * f.size * (1 - up)
 			at := rl.NewVector3(float32(f.at[0]+out*math.Cos(a)), float32(f.at[1]+0.15+up*f.size*1.2), float32(f.at[2]+out*math.Sin(a)))
-			rl.DrawBillboard(lens, s.glow(), at, float32(f.size*(1.15-0.8*up)), rl.Fade(cragsFlame[k%2], float32(0.75*show*(1-up*up))))
+			rl.DrawBillboard(lens, s.glow(), at, float32(f.size*(1.15-0.8*up)), rl.Fade(cragsFlame[k%2], float32(0.42*show*(1-up*up))))
 		}
 	}
 	nearest(v.glints, eye)

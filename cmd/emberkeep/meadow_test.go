@@ -15,6 +15,7 @@ func noPreview(t *testing.T) {
 	t.Cleanup(func() {
 		worldgen.PreviewBog(nil)
 		worldgen.PreviewMeadow(nil)
+		worldgen.PreviewCrags(nil)
 		worldgen.PreviewHomes(false)
 	})
 }

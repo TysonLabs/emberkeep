@@ -188,10 +188,12 @@ Bloomwarden and the Old Rootmother), the Nature Elemental and its
 Seedling, and for the Bubbling Bog (#567) the Barf Blob, the Bog Goblin
 Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound, for the
 Mossy Meadowlands (#570) the Acorn Slinger, the Mossy Ruin Golem, the
-Meadow Snake, the Glasswing Moth, the Vine Lash and the Duck Family, and
-for the Whispering Amberwood (#576) the Lantern-Cap Myconid, the
-Hollow-Gourd Scarecrow, the Shrine-Bound Will-o'-Wisp, the Amber Treant
-and the Elder Owlbear. A
+Meadow Snake, the Glasswing Moth, the Vine Lash and the Duck Family, for
+the Goblin Crags (#575) the Goblin Scavenger, the Goblin Sapper, the
+Goblin Shaman, the Crag Troll and the Crystal Troll Boss, and for the
+Whispering Amberwood (#576) the Lantern-Cap Myconid, the Hollow-Gourd
+Scarecrow, the Shrine-Bound Will-o'-Wisp, the Amber Treant and the Elder
+Owlbear. A
 test (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
 that the creatures draw as recorded, until their files are changed. To
 change one, change its files in the source and build again.
@@ -217,6 +219,10 @@ change one, change its files in the source and build again.
   `design/ui-pass-1`. Each has the clips `attack` and `special`. Their
   clips keep the order of fields Design wrote them in, which the
   playground would change when it saves them.
+- The Goblin Crags' five are Design's own files too, from commit
+  `3d81a2c9` on `design/ui-pass-1`. The Sapper's and the Shaman's
+  `attack.json` and `special.json` have one event more than Design's: the
+  one that starts the bomb's or the crystal's effect.
 - The Whispering Amberwood's five are Design's own files too, from commit
   `735c9d16`. Five of their clips have one event more than Design's, which
   starts the clip's effect: `special.json` of the Lantern-Cap Myconid, the

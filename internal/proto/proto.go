@@ -816,7 +816,12 @@ const (
 	MeadowSnake       = 20 // it strikes and slithers away: Coil Strike
 	GlasswingMoth     = 21 // a floating stained-glass moth: Prism Swoop and Dazzling Dust
 	VineLash          = 22 // a rooted garden vine: Vine Whip and Blossom Spin-Lash
-	// 23 to 27 are kept for the Goblin Crags' (#575).
+	// The Goblin Crags' (#575).
+	GoblinScavenger  = 23 // a goblin with a scrap cleaver: Scrap Slash and Spin Leap
+	GoblinSapper     = 24 // a goblin with a keg of bombs: Bomb Lob and Big Bomb
+	GoblinShaman     = 25 // a masked goblin with a crystal staff: Crystal Bolt and Crystal Hex
+	CragTroll        = 26 // a hunched troll with a stone club: Club Chop and Crag Slam
+	CrystalTrollBoss = 27 // the Crystal Quarry's great troll: Maul Chop and Crystal Slam
 	// The Whispering Amberwood's (#576).
 	LanternMyconid  = 28 // a walking mushroom with a glowing cap: Cap Bash and Spore Flash
 	HollowScarecrow = 29 // a gourd-headed scarecrow with a scythe: Scythe Sweep and Harvest Whirl
@@ -991,7 +996,17 @@ const (
 	DazzlingDust = 33 // its Dazzling Dust: a circle round it
 	VineWhip     = 34 // the Vine Lash's whip down a strip
 	SpinLash     = 35 // its Blossom Spin-Lash: a circle round it
-	// 36 to 45 are kept for the Goblin Crags' (#575).
+	// The Goblin Crags' (#575): each creature's attack, then its special.
+	ScrapSlash  = 36 // the Goblin Scavenger's two slashes down a strip
+	SpinLeap    = 37 // the Goblin Scavenger leaps, spinning, onto a circle
+	BombLob     = 38 // the Goblin Sapper's bomb down a strip
+	BigBomb     = 39 // the Goblin Sapper's great bomb: a circle
+	CrystalBolt = 40 // the Goblin Shaman's bolt down a strip
+	CrystalHex  = 41 // the Goblin Shaman's hex: a circle
+	ClubChop    = 42 // the Crag Troll's overhead chop: a strip
+	CragSlam    = 43 // the Crag Troll's slam: a circle round it
+	MaulChop    = 44 // the Crystal Troll Boss's overhead chop: a strip
+	CrystalSlam = 45 // the Crystal Troll Boss's slam: a circle round it
 	// The Whispering Amberwood's (#576): each creature's attack, then its
 	// special.
 	CapBash      = 46 // the Lantern Myconid's butt with its cap: a strip

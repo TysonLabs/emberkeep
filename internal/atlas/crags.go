@@ -64,8 +64,8 @@ func crystalVein(px, py int) rgb {
 func crystal(px, py int) rgb {
 	f := (px + py/2) / 8
 	c := mixed(crystalDeep, crystalBright, 0.35+0.5*hash(f%4, 0, 155))
-	if (px+py/2)%8 == 0 {
-		c = mixed(crystalBright, rgb{1, 1, 1}, 0.55)
+	if (px+py/2)%16 == 0 {
+		c = mixed(c, rgb{0.85, 1, 1}, 0.45) // the edge of a facet
 	}
 	return c.scale(0.92 + 0.10*noise(float64(px)/9, float64(py)/9, 156))
 }
@@ -106,8 +106,8 @@ func scrapPlate(px, py int) rgb {
 func tentHide(c rgb, salt int) func(px, py int) rgb {
 	return func(px, py int) rgb {
 		out := c.scale(0.84 + 0.18*hash(px/16, py/16, salt) + 0.12*noise(float64(px)/4, float64(py)/4, salt+1))
-		if (px%16 == 0 && py%4 < 2) || (py%16 == 0 && px%4 < 2) {
-			return rgb{0.80, 0.74, 0.60} // stitches
+		if px == 20 && py%6 < 3 {
+			return mixed(out, rgb{0.76, 0.71, 0.58}, 0.55) // one sewn seam
 		}
 		return out
 	}
@@ -117,7 +117,7 @@ func tentHide(c rgb, salt int) func(px, py int) rgb {
 func goblinEmbers(px, py int) rgb {
 	n := noise(float64(px)/3, float64(py)/3, 165)
 	if n > 0.52 {
-		return mixed(rgb{0.86, 0.72, 0.36}, rgb{1.0, 0.95, 0.70}, min((n-0.52)*4, 1))
+		return mixed(rgb{0.86, 0.81, 0.47}, rgb{1.0, 0.95, 0.70}, min((n-0.52)*4, 1))
 	}
 	return rgb{0.20, 0.18, 0.18}.scale(0.8 + 0.5*hash(px/2, py/2, 166))
 }
