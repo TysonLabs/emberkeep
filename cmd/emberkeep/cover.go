@@ -66,6 +66,7 @@ type cover struct {
 	lib     *detail.Library
 	quality func() detail.Quality
 	grows   func(x, z int) bool
+	tended  func(x, z int) bool // the mown grass round a hearth (tended.go); nil for nowhere
 	patches map[[2]int]*coverPatch
 	making  *coverSculpt
 	drawnAt detail.Quality
@@ -159,6 +160,7 @@ func (c *cover) tend(x, z float32) {
 				return
 			}
 			c.making = sculptCover(c.w, c.lib, c.grows, c.drawnAt, k, fine)
+			c.making.tended = c.tended
 		}
 		c.waiting = true
 		if !c.making.row() {
@@ -245,6 +247,7 @@ type coverSculpt struct {
 	w       *world.World
 	lib     *detail.Library
 	grows   func(x, z int) bool
+	tended  func(x, z int) bool
 	quality detail.Quality
 	at      [2]int
 	fine    bool

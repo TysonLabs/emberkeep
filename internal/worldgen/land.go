@@ -98,12 +98,13 @@ type Land struct {
 	Players int // hexagons placed after the heart, at most MaxPlayers
 	bog     bogHexes
 	meadow  meadowHexes
+	homes   bool // the players' hexagons are dressed, for a picture (homes.go)
 }
 
 // New returns the land for a seed and a number of players. The number is
 // brought into the range from 0 to MaxPlayers.
 func New(seed uint32, players int) Land {
-	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog(), meadow: zoneMeadow()}
+	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog(), meadow: zoneMeadow(), homes: previewHomes}
 }
 
 // Grid returns the layout of the hexagons. The heart is in the middle of the
@@ -572,6 +573,9 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 			cx, cz := g.Centre(h)
 			x, z := int(cx), int(cz)
 			buildHearth(w, x, l.Ground(x, z), z)
+			if l.homes && !h.InHeart() {
+				l.dressHome(w, g, h)
+			}
 		}
 	}
 	if keep {

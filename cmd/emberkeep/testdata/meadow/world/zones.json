@@ -1,0 +1,8 @@
+{
+  "$schema_version": 1,
+  "note": "Not the game's zones: hexagons made up for tests and pictures of the Mossy Meadowlands (-meadow, docs/meadow.md), with the Bubbling Bog beside them. The meadow's real place is decided and waits for #549 Phase 2.",
+  "zones": [
+    {"id": "mossy_meadowlands", "season": "spring", "name": "Mossy Meadowlands", "hexes": [[1, 3], [2, 2]], "levels": [1, 3], "tint": "#5fa85a", "icon": "clover", "quests": [], "dungeon": "", "secrets": []},
+    {"id": "bubbling_bog", "season": "spring", "name": "The Bubbling Bog", "hexes": [[3, 1], [4, 0], [4, -1]], "levels": [5, 7], "tint": "#d4e04a", "icon": "bubbles", "quests": [], "dungeon": "", "secrets": []}
+  ]
+}

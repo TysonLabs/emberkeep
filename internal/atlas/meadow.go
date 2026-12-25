@@ -11,18 +11,13 @@ var (
 	emeraldDark  = rgb{0.09, 0.37, 0.18}
 )
 
-// clover is a mat of round leaves of 4 pixels, some paler than others.
+// clover is a soft mat of small leaves. Nothing in it stands out: a mark
+// that did would make a grid over the whole meadow.
 func clover(px, py int) rgb {
-	cx, cy := px/4, py/4
-	d := math.Hypot(float64(px%4)-1.5, float64(py%4)-1.5)
-	c := mixed(emeraldDark, emeraldLight, 0.25+0.75*hash(cx, cy, 120)).scale(0.84 + 0.2*noise(float64(px)/7, float64(py)/7, 121))
-	if d > 1.9 {
-		c = c.scale(0.74) // the shade between the leaves
-	}
-	if hash(cx, cy, 122) > 0.965 && d < 1 {
-		return rgb{0.90, 0.95, 0.88} // a small white bloom
-	}
-	return c
+	row := py / 3
+	cx := (px + row%2) / 3
+	c := mixed(emeraldDark, emeraldLight, 0.45+0.40*hash(cx, row, 120)+0.15*hash(px, py, 122))
+	return c.scale(0.92 + 0.12*noise(float64(px)/8, float64(py)/8, 121))
 }
 
 func cloverSide(px, py int) rgb {

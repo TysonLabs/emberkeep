@@ -257,12 +257,12 @@ func (b *gardener) put(x, y, z int, id world.BlockID) {
 	}
 }
 
-// mossy is the ruins' stone: more moss than not.
+// mossy is the ruins' stone: old pale stone, half of it under moss.
 func (b *gardener) mossy(x, y, z int) world.BlockID {
-	if hash(x+y*17, z, b.l.Seed+173) < 0.62 {
+	if hash(x+y*17, z, b.l.Seed+173) < 0.5 {
 		return world.MossStone
 	}
-	return world.KeepStone
+	return world.KeepStonePale
 }
 
 // growMeadow stands the landmarks, the trees and the plants.

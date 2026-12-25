@@ -172,6 +172,7 @@ func main() {
 	hideDevFlag()
 	windowFlag := flag.String("window", "", "with -screenshot or -bench: the size of the window, as WxH from 1024x600 to 5120x2880 (default 1280x720), to check the UI at another scale or to measure a large screen")
 	mapZonesFlag := flag.String("map-zones", "", "with -screenshot and -menu map: a picture of the Map with the zones of world/zones.json in this folder, in place of the game's; never in play")
+	meadowFlag := flag.String("meadow", "", "with -screenshot or -bench, and no -join: make the land with the Mossy Meadowlands on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/meadow, and the players' hexagons with the paths and hedges proposed for them; never in play, and never in a world that is kept (#570, docs/meadow.md)")
 	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
@@ -264,6 +265,12 @@ func main() {
 	if *bogFlag != "" {
 		if err := previewBog(*bogFlag, *screenshot != "" || *bench > 0, *join, *players); err != nil {
 			fmt.Fprintln(os.Stderr, "emberkeep: -bog:", err)
+			os.Exit(2)
+		}
+	}
+	if *meadowFlag != "" { // after -bog: neither may lie on the other
+		if err := previewMeadow(*meadowFlag, *screenshot != "" || *bench > 0, *join, *players); err != nil {
+			fmt.Fprintln(os.Stderr, "emberkeep: -meadow:", err)
 			os.Exit(2)
 		}
 	}
@@ -2145,9 +2152,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.setLand(g.land)
 	sc.alive = newKeepAlive(g.land, valley)
 	sc.props = newProps(valley)
-	sc.props.hearth, sc.props.grows = g.onHearth, g.grows
+	sc.props.hearth, sc.props.grows, sc.props.tended = g.onHearth, g.grows, sc.tended
 	if pieces, err := detail.ShippedPieces(); err == nil {
 		sc.props.cover = newCover(valley, pieces, g.detailQuality, sc.props.grows)
+		sc.props.cover.tended = sc.tended
 		sc.dpieces, sc.hpieces = &setPieces{w: valley, lib: pieces}, &setPieces{w: valley, lib: pieces}
 		sc.quest.pieces = &setPieces{w: valley, lib: pieces, least: thingLight} // #467
 	}
