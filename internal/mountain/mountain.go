@@ -174,7 +174,8 @@ func New(seed uint32, g hexgrid.Grid, hexes []hexgrid.Hex, natural func(x, z flo
 		return p
 	}
 	h := hexes[0]
-	p.X, p.Z = g.Centre(h)
+	x, z := g.Centre(h)
+	p.X, p.Z = snap(x), snap(z)
 	south := hexgrid.Hex{Q: h.Q, R: h.R + 1}
 	doors, outside := zoneplan.Doors(hexes, func(o hexgrid.Hex) bool { return o == south })
 	p.outside = outside
@@ -190,6 +191,10 @@ func New(seed uint32, g hexgrid.Grid, hexes []hexgrid.Hex, natural func(x, z flo
 	p.stand()
 	return p
 }
+
+// snap rounds a place or a height to a binary fraction of a block. The last
+// bit of a sum depends on the CPU, and the plan must be the same on each.
+func snap(x float64) float64 { return math.Round(x*65536) / 65536 }
 
 // ways lays the sites, the flat grounds and the walks between them.
 func (p *Plan) ways(door float64) {
@@ -217,10 +222,10 @@ func (p *Plan) ways(door float64) {
 
 	walk := func(half, au, av, ay, bu, bv, by float64) {
 		w := zoneplan.Walk{AX: p.X + au, AZ: p.Z + av, BX: p.X + bu, BZ: p.Z + bv}
-		w.Length = math.Hypot(w.BX-w.AX, w.BZ-w.AZ)
-		p.Walks = append(p.Walks, Walk{Walk: w, AY: ay, BY: by, Half: half})
+		w.Length = snap(math.Hypot(w.BX-w.AX, w.BZ-w.AZ))
+		p.Walks = append(p.Walks, Walk{Walk: w, AY: snap(ay), BY: snap(by), Half: half})
 	}
-	side := p.grid.Across() / 2
+	side := snap(p.grid.Across() / 2)
 	walk(3.5, 0, side+3, door, 0, BridgeSouth, landing) // it starts a little outside
 	walk(bridgeHalf, 0, BridgeSouth, landing, 0, BridgeNorth, yard)
 	walk(4, 0, BridgeNorth, yard, 0, -17, yard)
@@ -228,7 +233,7 @@ func (p *Plan) ways(door float64) {
 	for _, s := range []float64{1, -1} {
 		walk(2.5, s*4, -17, yard, s*19.5, SideGate, yard)
 		walk(2.5, s*19.5, SideGate, yard, s*43, 0, terrace)
-		turn := chasm + (terrace-chasm)*0.47 // the way out of the chasm
+		turn := math.Round(chasm + (terrace-chasm)*0.47) // the way out of the chasm
 		walk(2.5, s*34, 42, chasm, s*51, 34, turn)
 		walk(2.5, s*51, 34, turn, s*56, 15, terrace)
 	}
@@ -413,7 +418,14 @@ func (p *Plan) near(x, z float64) (free, y float64, is uint8) {
 		}
 		w := &p.Walks[i]
 		d, s, _ := w.Near(x, z)
-		if d -= w.Half; d < free && free > 0 || d <= 0 && !on {
+		// Leave a level turn where the two halves of each chasm ramp overlap.
+		switch i {
+		case 6, 10:
+			s = min(w.Length, s*w.Length/(w.Length-1.6))
+		case 7, 11:
+			s = max(0, (s-1.6)*w.Length/(w.Length-1.6))
+		}
+		if d -= w.Half; d < free && free > 0 || d <= 0 && (!on || (i == 7 || i == 11) && d < free) {
 			on = d <= 0
 			if i == 3 || free <= 0 && is == Paved {
 				is = Paved
@@ -451,11 +463,12 @@ func (p *Plan) column(x, z float64) Column {
 	// into the neighbour's at the border.
 	if v > BridgeSouth-2 {
 		walk := &p.Walks[0]
-		d, s, _ := walk.Near(x, z)
+		d, _, _ := walk.Near(x, z)
 		open := own + (float64(p.Landing)-own)*zoneplan.Smooth(0, 16, in)
-		path := walk.AY + (walk.BY-walk.AY)*s/walk.Length
-		path = own + (path-own)*zoneplan.Smooth(0, 7, in)
-		path = max(path, min(p.low, own+in/2)) // out of a neighbour's pond, a step in two blocks
+		border := p.Z + p.grid.Across()/2
+		// Keep the ramp shallow even where it starts in a deep pond.
+		start := max(p.natural(x, border), p.low-8)
+		path := start + (walk.BY-start)*min(in/(border-walk.BZ), 1)
 		if d < walk.Half+7 {
 			open = path + (open-path)*zoneplan.Smooth(walk.Half, walk.Half+7, d)
 		}
@@ -535,7 +548,7 @@ func (p *Plan) basalt(x, z float64) (cx, cz, tone float64) {
 // stand sets the vents, the fire bowls and the gargoyles beside the ways.
 func (p *Plan) stand() {
 	add := func(role string, u, v, r, high float64, dx, dz int) {
-		p.Props = append(p.Props, Prop{Role: role, X: p.X + u, Z: p.Z + v, Radius: r, High: high, DX: dx, DZ: dz})
+		p.Props = append(p.Props, Prop{Role: role, X: snap(p.X + u), Z: snap(p.Z + v), Radius: snap(r), High: snap(high), DX: dx, DZ: dz})
 	}
 	add(Crater, peaks[0].u, peaks[0].v, craterRadius, 1, 0, 0)
 	fits := func(u, v, r float64) bool {
@@ -578,11 +591,11 @@ func (p *Plan) stand() {
 		}
 	}
 	for _, s := range []float64{1, -1} {
-		add(Brazier, s*13.5, 66, 0.7, 3, 0, 0) // where the bridge begins
+		add(Brazier, s*16.5, 66, 0.7, 3, 0, 0) // where the bridge begins
 		add(Brazier, s*6.5, 12.5, 0.7, 3, 0, 0)
 		add(Brazier, s*15.5, -1.5, 0.7, 3, 0, 0)
 		add(Brazier, s*15.5, -31.5, 0.7, 3, 0, 0)
-		add(Brazier, s*8, -61, 0.7, 3, 0, 0) // by the summit gate
+		add(Brazier, s*11.5, -60, 0.7, 3, 0, 0) // by the summit gate
 	}
 	// The gargoyles look over the terrace at whoever comes.
 	for _, a := range []float64{-100, -30, 25} {

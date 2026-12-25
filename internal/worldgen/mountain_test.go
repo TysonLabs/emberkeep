@@ -174,13 +174,13 @@ type mountainStand struct{ x, z, y, room int }
 func TestNobodyIsStuckOnTheMountain(t *testing.T) {
 	t.Parallel()
 	const body, jump = 3, 2
-	for i, l := range mountainLands {
-		w, p := mountainWorld(i), l.Mountain()
+	check := func(l Land, w *world.World) {
+		p := l.Mountain()
 		at := map[[2]int][]int{} // a column's places
 		var all []mountainStand
 		mountainEach(l, func(x, z int, _, _ float64) {
 			from := -1
-			for y := p.Chasm - 12; y < world.WorldSizeY; y++ {
+			for y := Lift; y < world.WorldSizeY; y++ {
 				if w.At(x, y, z).Solid() {
 					if from >= 0 && y-from >= body {
 						at[[2]int{x, z}] = append(at[[2]int{x, z}], len(all))
@@ -227,15 +227,26 @@ func TestNobodyIsStuckOnTheMountain(t *testing.T) {
 				n++
 				if !home[k] {
 					if bad++; bad < 4 {
-						t.Errorf("land %d: a keeper cannot leave %.0f,%.0f at height %d", i, float64(s.x)-p.X, float64(s.z)-p.Z, s.y)
+						t.Errorf("seed %d: a keeper cannot leave %.0f,%.0f at height %d", l.Seed, float64(s.x)-p.X, float64(s.z)-p.Z, s.y)
 					}
 				}
 			}
 		}
 		under := at[[2]int{int(p.X), int(p.Z) + 50}]
 		if bad > 0 || len(under) < 2 || !there[under[0]] || !there[under[len(under)-1]] {
-			t.Errorf("land %d: %d of %d places have no way back; the ground under the bridge: %v", i, bad, n, under)
+			t.Errorf("seed %d: %d of %d places have no way back; the ground under the bridge: %v", l.Seed, bad, n, under)
 		}
+	}
+
+	for i, l := range mountainLands {
+		check(l, mountainWorld(i))
+	}
+	// The battlement and stair posts can close off hollows in the rock.
+	for _, seed := range []uint32{0, 2} {
+		l := New(seed, 1).WithMountain(mountainAt)
+		w := new(world.World)
+		l.replaceMountain(w, map[hexgrid.Hex]bool{mountainAt: true})
+		check(l, w)
 	}
 }
 
@@ -304,6 +315,20 @@ func TestMountainIsMade(t *testing.T) {
 	t.Parallel()
 	for i, l := range mountainLands {
 		w, p, g := mountainWorld(i), l.Mountain(), l.Grid()
+		for _, q := range p.Props {
+			if q.Role != mountain.Brazier {
+				continue
+			}
+			x, y, z := int(q.X), int(p.Height(q.X, q.Z)+q.High), int(q.Z)
+			if w.At(x, y, z) != world.FireBowl {
+				t.Errorf("seed %d: the flame at %v,%v has no bowl", l.Seed, q.X, q.Z)
+			}
+			for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+				if w.At(x+d[0], y, z+d[1]) != world.DragonHorn {
+					t.Errorf("seed %d: the bowl at %.1f,%.1f has no horn at %v", l.Seed, q.X-p.X, q.Z-p.Z, d)
+				}
+			}
+		}
 		n, top := map[world.BlockID]int{}, 0
 		mountainEach(l, func(x, z int, _, _ float64) {
 			top = max(top, w.Ceiling(x, z))
@@ -339,7 +364,8 @@ func TestMountainIsMade(t *testing.T) {
 			hidden := false
 			for z := from; z > 1; z-- {
 				s := (from - z) / (from - 1) // along the line from the keeper's eye to the land's edge
-				if x := p.X + u*s; float64(l.Ground(int(x), int(z))) > eye+(float64(l.Ground(int(p.X+u), 1))-eye)*s {
+				y := eye + (float64(l.Ground(int(p.X+u), 1))-eye)*s
+				if w.At(int(p.X+u*s), int(y), int(z)).Solid() {
 					hidden = true
 				}
 			}
@@ -367,5 +393,57 @@ func TestMountainHeightsAreWhole(t *testing.T) {
 				t.Errorf("land %d: the border at %d,%d is %.1f blocks off the land's own height", i, x, z, d)
 			}
 		})
+	}
+}
+
+// TestMountainWalkSteps: no way steps more than one block, nor does the way
+// in where it crosses the border, with the plot beside it fogged and placed.
+// Seed 1 had such a step on a ramp, and seeds 9 and 27271 at the border.
+func TestMountainWalkSteps(t *testing.T) {
+	t.Parallel()
+	for _, seed := range []uint32{1, 9, 11, 27271} {
+		for _, players := range []int{1, hexgrid.Index(mountainPlot)} {
+			l := New(seed, players).WithMountain(mountainAt)
+			p := l.Mountain()
+			in := p.Walks[0]
+			way := func(x, z int) (int, bool) { // where a keeper walks, or swims in a neighbour's pond
+				fx, fz := float64(x)+0.5, float64(z)+0.5
+				d, _, _ := p.WalkDist(fx, fz)
+				return max(l.Ground(x, z), WaterLevel), d <= 0 && (p.In(fx, fz) || fz < in.AZ)
+			}
+			for x := int(p.X) - 80; x < int(p.X)+80; x++ {
+				for z := int(p.Z) - 80; z < int(p.Z)+80; z++ {
+					a, on := way(x, z)
+					for _, d := range [2][2]int{{1, 0}, {0, 1}} {
+						if b, next := way(x+d[0], z+d[1]); on && next && (a-b > 1 || b-a > 1) {
+							t.Errorf("seed %d, %d players: a way steps from %d to %d at %.0f,%.0f", seed, players, a, b, float64(x)-p.X, float64(z)-p.Z)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestMountainIsTheSameOnEveryCPU: arm64 joins a product and a sum with one
+// rounding and amd64 with two, so the plan keeps no number to its last bit.
+func TestMountainIsTheSameOnEveryCPU(t *testing.T) {
+	t.Parallel()
+	p := New(4, 1).WithMountain(mountainAt).Mountain()
+	whole := func(what string, at ...float64) {
+		for _, x := range at {
+			if x*65536 != math.Trunc(x*65536) {
+				t.Errorf("%s holds %v, which is not snapped", what, x)
+			}
+		}
+	}
+	for _, s := range p.Sites {
+		whole(s.ID, s.X, s.Z, s.Radius)
+	}
+	for _, w := range p.Walks {
+		whole("a walk", w.AX, w.AZ, w.BX, w.BZ, w.Length, w.AY, w.BY)
+	}
+	for _, q := range p.Props {
+		whole(q.Role, q.X, q.Z, q.Radius, q.High)
 	}
 }

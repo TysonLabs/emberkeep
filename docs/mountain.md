@@ -61,12 +61,16 @@ bridge, through the keep's gate and the courtyard, and up the stairs to the summ
   At least 28.3 blocks lie between the edges of any two (the courtyard and the terrace),
   over the packs' `clear_reach` of 28. There is one `bridge` site: a second does not fit.
 - **Ways** (`Plan.Walks`) join every site. They never step more than one block and have
-  7 blocks of air over them. From the courtyard a gate on each side leads to the vents. The
-  terrace is reached from the summit and from the eastern vents.
+  7 blocks of air over them. A neighbour's pond can cover the first steps at the border.
+  From the courtyard a gate on each side leads to the vents. The terrace is reached
+  from the summit and from the eastern vents.
 - **Nobody gets stuck.** The chasm's floor is dry ash, and a ramp at each end climbs to
   the vents. Every hollow in the rock is lifted until a keeper can jump out of it
-  (`wayOut`). `TestNobodyIsStuckOnTheMountain` finds every place a keeper can get to,
-  and a way back from each. No ember does harm.
+  (`wayOut`). After carving, `backWings` checks the ground again beside the summit,
+  stairs and battlement. `TestNobodyIsStuckOnTheMountain` finds every place a keeper can
+  get to, and a way back from each. No ember does harm.
+- **Every CPU makes the same plan.** `snap` rounds the plan's numbers, because the last bit
+  of a sum is not the same on arm64 and amd64 (`TestMountainIsTheSameOnEveryCPU`).
 - **Heights** follow the land at the way in: the landing is 6 over it, the chasm's floor
   up to 16 under the landing, the courtyard 12 over it, the vents 4 under the
   courtyard, the summit 12 over it, and the highest peak about 58 over the summit.
@@ -108,7 +112,14 @@ offers them to a player.
 
 ## What it costs
 
-COST
+The renderer draws up to seven embers per vent for the nearest 16 vents within
+150 blocks. The crater can show smoke out to 420 blocks. Each of the ten fire
+bowls within 150 blocks adds one glow and five flame billboards.
+
+Mean frame at night with `-bench 10 -bench-still`, two runs, on a Mac that was busy
+with other work: 2.9 and 3.2 ms before the bridge, 2.3 ms in the courtyard and 4.9 ms at a
+vent. A look over the Goblin Crags took 3.3 and 3.5 ms. The Heart, with no mountain, took
+the same time as before the change (9.0 and 9.5 ms against 9.3 and 9.5 ms).
 
 ## Before the zone gets its hexagon
 
