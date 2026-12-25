@@ -211,10 +211,10 @@ alone about 7 hours from level 1 to 10, and a fast party of four no less than 3.
 | Whispering Amberwood | one, fast | 68% → 72% | 0% → 0% | 2791 → 818 | 1.5 → 5.0 | 19.6 (5.2) → 10.5 (5.3) | 67 → 83 | 828 → 783 |
 | Whispering Amberwood | four, casual | 74% → 77% | 0% → 0% | 2440 → 717 | 1.7 → 5.7 | 17.3 (4.5) → 10.6 (6.2) | 59 → 73 | 736 → 682 |
 | Whispering Amberwood | four, fast | 49% → 62% | 5% → 0% | 3172 → 1093 | 1.3 → 3.7 | 22.3 (6.1) → 12.5 (5.3) | 77 → 111 | 936 → 1053 |
-| Dragon's Mountain Keep | one, casual | 35% → 84% | 54% → 0% | 922 → 575 | 4.4 → 7.1 | 10.2 (5.9) → 9.5 (8.1) | 42 → 35 | 338 → 369 |
-| Dragon's Mountain Keep | one, fast | 18% → 68% | 70% → 0% | 958 → 890 | 4.2 → 4.6 | 10.8 (6.2) → 11.2 (9.2) | 45 → 47 | 364 → 513 |
-| Dragon's Mountain Keep | four, casual | 23% → 75% | 66% → 0% | 955 → 798 | 4.3 → 5.1 | 10.8 (6.2) → 11.4 (9.5) | 45 → 44 | 359 → 471 |
-| Dragon's Mountain Keep | four, fast | 12% → 53% | 77% → 2% | 973 → 1079 | 4.2 → 3.8 | 11.0 (6.4) → 12.9 (10.4) | 46 → 56 | 365 → 620 |
+| Dragon's Mountain Keep | one, casual | 35% → 83% | 54% → 0% | 922 → 592 | 4.4 → 6.9 | 10.2 (5.9) → 10.6 (9.3) | 42 → 37 | 338 → 382 |
+| Dragon's Mountain Keep | one, fast | 18% → 67% | 70% → 0% | 958 → 881 | 4.2 → 4.6 | 10.8 (6.2) → 11.2 (9.3) | 45 → 45 | 364 → 493 |
+| Dragon's Mountain Keep | four, casual | 23% → 76% | 66% → 0% | 955 → 799 | 4.3 → 5.1 | 10.8 (6.2) → 11.1 (9.1) | 45 → 45 | 359 → 488 |
+| Dragon's Mountain Keep | four, fast | 12% → 55% | 77% → 2% | 973 → 1117 | 4.2 → 3.6 | 11.0 (6.4) → 13.4 (10.6) | 46 → 59 | 365 → 662 |
 
 | All zones, each level in its own | Before | Now |
 |---|---|---|
@@ -295,7 +295,7 @@ minutes or more for a set. `EMBERKEEP_ZONE_PACE=1 go test ./internal/server -v -
 | Goblin Crags | 6.0 (11.3) | 17.7 (25.7) | 94 min | 56 min | 63 min | 39 min |
 | The Bubbling Bog | 6.8 (9.1) | 16.0 (19.3) | 123 min | 70 min | 85 min | 56 min |
 | Whispering Amberwood | 7.5 (11.1) | 12.5 (23.0) | 123 min | 79 min | 86 min | 62 min |
-| Dragon's Mountain Keep | 9.5 (10.3) | 12.9 (16.1) | 137 min | 109 min | 111 min | 93 min |
+| Dragon's Mountain Keep | 10.6 (11.0) | 13.4 (17.1) | 125 min | 110 min | 112 min | 88 min |
 
 - A leader or an elite drops a piece at 2.5% and a unique at 0.2% of the falls that drop at all, and 1 or 2 materials at 25%. A
   zone's boss drops a piece at 70%, a unique at 10%, and 1 or 2 materials always. In the meadow, where

@@ -315,7 +315,7 @@ func TestReadmeSaysOnlyOnePartyInvitationShowsAtATime(t *testing.T) {
 
 func TestGearQualityColoursDoNotForbidDestructiveControls(t *testing.T) {
 	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
-	want := "Orange and red are never gear quality colours; they still mark danger and destructive actions, including Break Down."
+	want := "Orange and red are never gear colours; they still mark danger and destructive actions, including Salvage."
 	if !strings.Contains(ui, want) {
 		t.Errorf("the quality-colour rule does not say %q", want)
 	}
@@ -323,9 +323,13 @@ func TestGearQualityColoursDoNotForbidDestructiveControls(t *testing.T) {
 
 func TestGearComparisonGuideNamesTheNoComparisonCases(t *testing.T) {
 	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
-	// #337: Inventory says what a piece gives over the one worn.
-	want := `A piece that gives nothing more says "Not better than yours" in textDim; with nothing worn in its slot, it says all it gives.`
-	if !strings.Contains(ui, want) {
-		t.Errorf("the My Gear guide does not say %q", want)
+	// #337, #604: the pack and the card say what a piece gives over the one worn.
+	for _, want := range []string{
+		"A piece that is not better says nothing in its row; its card has what goes up and what goes down.",
+		`With nothing worn in the slot, the card says "You wear nothing here yet" and counts all the piece gives; the worn piece says "You wear this" and has no comparison.`,
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("the guide to the Gear page does not say %q", want)
+		}
 	}
 }

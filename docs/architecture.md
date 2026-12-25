@@ -2827,7 +2827,7 @@ the rules of what is worn are those of `internal/loot` (#604,
     line, rolled again, in its place, for `craft.uncommon`.
   - Forge makes an Epic Spring piece of a chosen slot and line for
     `forge_fragments` (10).
-  - Break Down takes a piece in the pack (never a worn one). A tier's
+  - Salvage (`break_down` in the file) takes a piece in the pack (never a worn one). A tier's
     piece gives some of the tier's material (`loot.Catalogue.Salvage`). A
     second Epic Spring piece of the same slot and line gives
     `break_down.fragments` (3); any other Spring piece gives

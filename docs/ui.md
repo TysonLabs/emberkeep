@@ -1676,7 +1676,7 @@ Built from issue #624, for the grown-ups who test the game. Code:
 - **Only in a playtest world:** a world the game was started in with
   `-scene`, which runs inside this program and is never kept. Anywhere else,
   and always with `-join`, F4, F7 and F8 do nothing and the game menu has no
-  Playtest row.
+  Playtest row. They do nothing at an armour stand's screen either.
 - **F4** opens and closes it, and so does the game menu's row **Playtest**,
   under Settings. Esc and the cross close it. It is an overlay like
   Character: the body stays, and the server goes on.
@@ -1694,10 +1694,14 @@ Built from issue #624, for the grown-ups who test the game. Code:
   started. The name is made into the id: small letters, digits and "_". A file
   that is there is written over at a second press only.
 - **Pages,** at the left: Level & weapons (with no harm and no wait between
-  skills), Skills & Twists (of the weapon in hand, and its bar), Gear (each
-  slot's rarity, line or weapon type, gilding and keepsakes, and the pack),
+  skills), Skills & Twists (of the weapon in hand, and its bar), Gear (below),
   Essence & more, Place & time (with the party's size), Creatures, and Quest &
   Keep.
+- **Gear** has the ten slots at the left. At the right is the piece in one: Starting (Nothing where there is none), Spring or one of
+  the six tiers; its rarity, where Legendary is the unique of the slot and the tier; the weapon type, or a Spring piece's line; its perk, or
+  how far a Spring piece is gilded; and the slot's keepsakes. What a piece cannot have is dimmed. A piece's name has its rarity's colour.
+  A weapon type comes into the hand with its piece. An off-hand piece brings a weapon for one hand with it, and the line at the
+  foot says so. A weapon for both hands puts it in the pack until a hand is free again.
 - **Every list is the game's data:** a new weapon, Twist, piece, creature,
   place or quest is in the panel with no change to it. A pick that the
   weapon's level does not open is dimmed, and a level set lower takes it out.
@@ -1706,7 +1710,7 @@ Built from issue #624, for the grown-ups who test the game. Code:
   A creature with no level set shows its lowest level in the land.
   "Clear them" leaves nobody at the sites.
 - **Choices** are 32 tall, less than the 44 of the game's own screens: it is a
-  tool, used with a mouse. The one chosen has a gold edge.
+  tool, used with a mouse. In a small window those of Gear and Essence & more are less, so that a page fits at 1024 x 600. The one chosen has a gold edge.
 - **Pictures:** `-scene crystal_troll -screenshot … -menu panel-keeper`,
   `panel-skills`, `panel-gear`, `panel-weapon`, `panel-bag`, `panel-place`,
   `panel-creatures`, `panel-nowhere` (no site chosen) or `panel-quest`.
@@ -2221,7 +2225,9 @@ cross is for the pointer, and Esc closes the pane. Everything that is pressed is
   stand Attack, Defense and Health of the whole set, 24 high.
 - **The pack** shows the pieces of the slot chosen, the better ones first. Better
   means that a number goes up and none goes down: then the row says "Better"
-  with the arrow, and its Wear button is the copper one. One press on Wear asks the server to equip the piece.
+  with the arrow, and its Wear button is the copper one. A piece that is not better says nothing in its row; its card has what goes up
+  and what goes down. With nothing worn in the slot, the card says "You wear nothing here yet" and counts all the piece gives; the worn
+  piece says "You wear this" and has no comparison. One press on Wear asks the server to equip the piece.
   Gear keeps its card selected until the server equips it. A refusal leaves it selected.
 - **The card** is the ground's (`lootCard.draw`): one look for both. It shows the
   piece under keyboard focus while using Tab, or under the pointer while using
