@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/wire"
@@ -40,13 +41,20 @@ func TestMeasurePockets(t *testing.T) {
 		t.Log("two zones:", measurePockets(t, s, full))
 	}
 	for _, full := range []bool{false, true} {
-		s := newServer(t, 4)
-		s.land = s.land.WithAmberwood(amberHexes...)
-		s.world = s.land.Generate()
-		s.makePockets()
-		s.packs.pockets = slices.DeleteFunc(s.packs.pockets, func(pk *pocket) bool { return pk.Role != encounter.Pocket })[:4]
+		s := woodMeasurement(t)
 		t.Log("the wood:", measurePockets(t, s, full))
 	}
+}
+
+// woodMeasurement is a server with four pockets of the wood and no other site.
+func woodMeasurement(t *testing.T) *Server {
+	t.Helper()
+	s := newServer(t, 4)
+	s.land = s.land.WithAmberwood(amberHexes...)
+	s.world = madeLand(s.land)
+	s.makePockets()
+	s.packs.pockets = slices.DeleteFunc(sitesOf(s, amberwood.ZoneID), func(pk *pocket) bool { return pk.Role != encounter.Pocket })[:4]
+	return s
 }
 
 func measurePockets(t *testing.T, s *Server, full bool) string {
