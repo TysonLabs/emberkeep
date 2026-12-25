@@ -116,6 +116,7 @@ func TestWhatAFoundGameMaySay(t *testing.T) {
 		{"  Ann  ", "\x1b[31mRed", "Ann's game", "Open now · [31mRed"},
 		{"Ann", "192.168.1.9:27400", "Ann's game", "Open now"},
 		{"Ann", strings.Repeat("W", 90), "Ann's game", "Open now · " + strings.Repeat("W", nameMax)},
+		{"José", "Pine Hollow", "José's game", "Open now · Pine Hollow"},
 		{"http://evil.example", "World", "", ""},
 		{"\n\n", "World", "", ""},
 	} {
@@ -134,7 +135,7 @@ func TestWhatAFoundGameMaySay(t *testing.T) {
 	f := found("Ann", "Pine Hollow", "192.168.1.20:27400")
 	f.Password, f.Version = true, "0.3.0"
 	u.found = []lan.Found{f}
-	if g := u.familyGames(time.Now())[0]; g.line != "Open now · Pine Hollow · Has a password · Version 0.3.0" {
+	if g := u.familyGames(time.Now())[0]; g.line != "Open now · Has a password · Pine Hollow · Version 0.3.0" {
 		t.Errorf("shown as %q", g.line)
 	}
 }
@@ -144,15 +145,14 @@ func TestOpenGamesComeFirstAndOnce(t *testing.T) {
 	for i := range recentKept {
 		u.recent = append(u.recent, recent{Addr: "10.0.0." + string(rune('1'+i)), At: 1, Name: "Saved " + string(rune('1'+i))})
 	}
-	u.recent[4].Name = "Ann's game"                                    // at the address her computer had before
-	u.recent[6].Name, u.recent[6].Addr = "Ann's game", "games.example" // another Ann, not at home
+	u.recent[4].Name = "Ann's game" // saved at another address: it stays
 	u.found = []lan.Found{found("Dad", "Pine Hollow", "10.0.0.3:27400"), found("Ann", "Lake", "10.0.0.99:27400")}
 	games := u.familyGames(time.Now())
 	var names []string
 	for _, g := range games {
 		names = append(names, g.name)
 	}
-	if got := strings.Join(names, ","); got != "Dad's game,Ann's game,Saved 1,Saved 2,Saved 4,Saved 6,Ann's game,Saved 8" {
+	if got := strings.Join(names, ","); got != "Dad's game,Ann's game,Saved 1,Saved 2,Saved 4,Ann's game,Saved 6,Saved 7" {
 		t.Errorf("the cards: %s", got)
 	}
 }
@@ -199,4 +199,68 @@ func TestANameAGrownUpGaveIsKept(t *testing.T) {
 			t.Errorf("%q is kept as %+v", was, u.recent)
 		}
 	}
+}
+
+func TestAnOldPasswordIsNotSentToAFoundGame(t *testing.T) {
+	t.Setenv(actEnv, "game")
+	u := readyUI(t, false)
+	u.show(atJoin)
+	u.addr.text, u.joinPass.text = "192.168.1.20", "hearth" // typed before, for a game that was there
+	u.syncIn()
+	u.found = []lan.Found{found("Eve", "Lake", "192.168.1.20:27400")}
+	u.joinCard(u.familyGames(time.Now())[0])
+	game := u.game
+	if game == nil {
+		t.Fatal(u.msg)
+	}
+	u.settle(t, "the game to end", func() bool { return u.game == nil })
+	if said := game.said.lastLine(); !strings.HasSuffix(said, "|") {
+		t.Errorf("started with %q", said)
+	}
+}
+
+func TestCardsDoNotMoveUnderAPress(t *testing.T) {
+	h, err := lan.Answer("127.0.0.1:0", lan.Game{ID: "x", Host: "Dad", World: "W", Version: "0.2.0", Port: 27400})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.Close()
+	u := readyUI(t, false)
+	atHomeWith(t, u, func() []netip.AddrPort { return []netip.AddrPort{h.Addr()} })
+	held := true
+	u.net.held = func() bool { return held }
+	u.recent = []recent{{Addr: "10.0.0.9", Name: "Mia's game"}}
+	u.show(atJoin)
+	wait(t, "the answer", func() bool { u.meet(); return len(u.net.seek.Games()) == 1 })
+	if u.meet(); u.familyGames(time.Now())[0].name != "Mia's game" {
+		t.Fatal("a card moved under a press")
+	}
+	held = false
+	u.meet()
+	if u.familyGames(time.Now())[0].name != "Dad's game" {
+		t.Fatal("the found game is not shown after the press")
+	}
+	// A press just after they moved was meant for the card that was there.
+	if u.cardsStill(u.cardsAt.Add(cardsRest/2)) || !u.cardsStill(u.cardsAt.Add(cardsRest)) {
+		t.Error("the cards do not rest after they moved")
+	}
+	at := u.cardsAt
+	if u.meet(); u.cardsAt != at {
+		t.Error("the cards rest though nothing moved")
+	}
+}
+
+func TestTheVersionToldIsTheServers(t *testing.T) {
+	t.Setenv(actEnv, "server")
+	u := readyUI(t, true)
+	atHomeWith(t, u, nobody)
+	u.host("")
+	u.settle(t, "the game to be told", func() bool { u.meet(); return u.net.host != nil })
+	st := u.f.status()
+	st.version = "0.1.0" // the game went back a version while the server runs
+	u.f.set(st)
+	if u.meet(); u.net.told.Version != "0.2.0" {
+		t.Errorf("told as version %s", u.net.told.Version)
+	}
+	u.stopServer()
 }

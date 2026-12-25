@@ -6,6 +6,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
@@ -20,6 +23,7 @@ import (
 type homeNet struct {
 	answerOn string                  // where questions are answered
 	everyone func() []netip.AddrPort // where a question is sent
+	held     func() bool             // the player is pressing something now; nil for never
 
 	host   *lan.Host // answers, while a game is hosted
 	told   lan.Game  // what it answers
@@ -29,8 +33,21 @@ type homeNet struct {
 }
 
 func newHomeNet() *homeNet {
-	return &homeNet{answerOn: fmt.Sprintf(":%d", lan.Port), everyone: lan.Everyone}
+	return &homeNet{answerOn: fmt.Sprintf(":%d", lan.Port), everyone: lan.Everyone, held: pressing}
 }
+
+// pressing says whether the mouse or Enter is being used in this frame.
+func pressing() bool {
+	return rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft) ||
+		rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
+}
+
+// cardsRest is how long the cards take no press after they have moved: one
+// that was meant for the card that was there must not join another game.
+const cardsRest = 700 * time.Millisecond
+
+// cardsStill says whether the cards have been where they are long enough.
+func (u *ui) cardsStill(now time.Time) bool { return now.Sub(u.cardsAt) >= cardsRest }
 
 // close ends all the launcher does on the home network.
 func (n *homeNet) close() {
@@ -69,7 +86,7 @@ func (u *ui) meet() {
 		open, _ = u.info.state()
 	}
 	if name, ok := u.player(); open && ok {
-		g := lan.Game{ID: n.told.ID, Host: name, World: u.named(u.world), Version: u.f.status().version, Port: host.DefaultPort, Password: u.hostPass.text != ""}
+		g := lan.Game{ID: n.told.ID, Host: name, World: u.named(u.world), Version: u.srv.version, Port: host.DefaultPort, Password: u.hostPass.text != ""}
 		switch {
 		case n.host == nil && !n.deaf:
 			g.ID = lan.NewID()
@@ -104,11 +121,18 @@ func (u *ui) meet() {
 	if n.seek == nil {
 		return
 	}
-	found := n.seek.Games()
-	if !u.ff.grown && !slices.EqualFunc(u.found, found, func(a, b lan.Found) bool { return a.Addr == b.Addr }) {
-		u.dropFocus() // the cards move: Enter must not join another game than the one it was on
+	if n.held != nil && n.held() {
+		return // the cards stay where they are under a press
 	}
-	u.found = found
+	now := time.Now()
+	before := u.familyGames(now)
+	u.found = n.seek.Games()
+	if !slices.EqualFunc(before, u.familyGames(now), func(a, b familyGame) bool { return a.addr == b.addr && a.name == b.name }) {
+		u.cardsAt = now
+		if !u.ff.grown {
+			u.dropFocus() // Enter must not join another game than the one it was on
+		}
+	}
 }
 
 // looking says whether games on the home network are being looked for. A
@@ -127,16 +151,16 @@ func gameOf(player string) string { return player + "'s game" }
 func (u *ui) foundGames() []familyGame {
 	var out []familyGame
 	for _, f := range u.found {
-		player, ok := server.CleanName(clip(f.Host, nameMax))
+		player, ok := server.CleanName(f.Host)
 		if !ok {
 			continue
 		}
 		line := "Open now"
-		if world, ok := worldName(f.World); ok && !anAddress.MatchString(world) {
-			line += " · " + world
-		}
 		if f.Password {
 			line += " · Has a password"
+		}
+		if world, ok := worldName(f.World); ok && !anAddress.MatchString(world) {
+			line += " · " + world
 		}
 		if v := clip(f.Version, 16); v != u.f.status().version && !anAddress.MatchString(v) {
 			line += " · Version " + v
@@ -153,16 +177,6 @@ func sameGame(a, b string) bool {
 	return err1 == nil && err2 == nil && strings.EqualFold(x, y)
 }
 
-// atHomeAddress says whether an address is one of a home network.
-func atHomeAddress(addr string) bool {
-	full, err := client.Address(strings.TrimSpace(addr))
-	if err != nil {
-		return false
-	}
-	at, err := netip.ParseAddrPort(full)
-	return err == nil && at.Addr().Unmap().IsPrivate()
-}
-
 // joinCard joins the game of a card. One with a password opens the part
 // where it is typed.
 func (u *ui) joinCard(g familyGame) {
@@ -177,9 +191,14 @@ func (u *ui) joinCard(g familyGame) {
 		}
 	}
 	u.selectRecent(addr)
+	// Another game can be at this address now: a password is typed again.
+	u.joinPass.text, u.ff.joinPass.Text = "", ""
 	name := u.nameOf(addr)
 	if name == "" || givenName.MatchString(name) {
 		name = clip(g.name, nameMax)
+		if !strings.HasPrefix(g.name, name) {
+			name = "" // it has letters the list cannot keep: nameGames gives one
+		}
 	}
 	if g.password {
 		u.openGrown()

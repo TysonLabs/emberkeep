@@ -90,10 +90,9 @@ func (u *ui) familyGames(now time.Time) []familyGame {
 		if len(out) >= recentKept {
 			break
 		}
-		if slices.ContainsFunc(out[:open], func(g familyGame) bool {
-			// By its name too: a computer at home can get another address.
-			return sameGame(g.addr, r.Addr) || (atHomeAddress(r.Addr) && strings.EqualFold(clip(g.name, nameMax), r.Name))
-		}) {
+		// Only by its address: anyone can answer with any name, and must not
+		// take the place of a game that is saved.
+		if slices.ContainsFunc(out[:open], func(g familyGame) bool { return sameGame(g.addr, r.Addr) }) {
 			continue // it is there, as open now
 		}
 		g := familyGame{name: r.Name, line: "Not joined yet", addr: r.Addr}
@@ -201,6 +200,7 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 		k.LabelIn(kit.Rect{X: box.X, Y: box.Y + 170, W: box.W, H: 22}, second, kit.Body, kit.Plain, slate.Dim)
 	}
 	rowH, step, joinH := gameRows(r.H, len(games))
+	still := u.cardsStill(time.Now())
 	for i, g := range games {
 		row := kit.Rect{X: r.X, Y: r.Y + float32(i)*step, W: r.W, H: rowH}
 		k.Card(row)
@@ -212,7 +212,12 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 		tx := mark.X + mark.W + 16
 		tw := join.X - 12 - tx
 		if row.H < 52 {
-			k.Label(tx, row.Y+(row.H-float32(kit.Heading))/2, u.clip(g.name, tw, kit.Heading, kit.Strong), kit.Heading, kit.Strong, slate.Text)
+			nw := tw
+			if g.found { // what it says, beside the name
+				nw = tw * 0.42
+				k.Label(tx+nw+12, row.Y+(row.H-float32(kit.Small))/2, u.clip(g.line, tw-nw-12, kit.Small, kit.Plain), kit.Small, kit.Plain, kit.Good)
+			}
+			k.Label(tx, row.Y+(row.H-float32(kit.Heading))/2, u.clip(g.name, nw, kit.Heading, kit.Strong), kit.Heading, kit.Strong, slate.Text)
 		} else {
 			k.Label(tx, row.Y+row.H/2-24, u.clip(g.name, tw, kit.Item, kit.Strong), kit.Item, kit.Strong, slate.Text)
 			ink := slate.Dim
@@ -225,7 +230,7 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 		if i == 0 {
 			kind = kit.Primary
 		}
-		if u.bigButton(join, "JOIN", kind, can) || (i == 0 && enter && can && !k.Keys() && !u.ff.hostPass.Typing()) {
+		if used := u.bigButton(join, "JOIN", kind, can) || (i == 0 && enter && can && !k.Keys() && !u.ff.hostPass.Typing()); used && still {
 			u.joinCard(g)
 			return
 		}

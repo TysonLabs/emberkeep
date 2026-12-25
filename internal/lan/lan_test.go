@@ -113,6 +113,12 @@ func TestAnAnswerIsNotTrusted(t *testing.T) {
 	if got := s.at(now); len(got) != 1 || got[0].Addr != "192.168.1.20:27400" {
 		t.Fatalf("one game twice: %v", got)
 	}
+	for i := range 40 { // one computer with many games has one place
+		s.hear(with(func(g *Game) { g.ID, g.Port = fmt.Sprint("one", i), 1000+i }), netip.MustParseAddrPort("192.168.1.66:27400"), now)
+	}
+	if got := s.at(now); len(got) != 2 {
+		t.Fatalf("one computer has %d places", len(got)-1)
+	}
 	for i := range 40 {
 		s.hear(with(func(g *Game) { g.ID = fmt.Sprint(i) }), netip.MustParseAddrPort(fmt.Sprintf("192.168.2.%d:27400", i+1)), now)
 	}
@@ -122,12 +128,12 @@ func TestAnAnswerIsNotTrusted(t *testing.T) {
 }
 
 func TestWhoIsNearAndWhoIsAsked(t *testing.T) {
-	for a, want := range map[string]bool{"192.168.1.5": true, "10.1.2.3": true, "172.20.0.1": true, "169.254.1.1": true, "127.0.0.1": true, "::ffff:10.0.0.1": true, "8.8.8.8": false, "100.64.0.1": false, "fe80::1": false} {
+	for a, want := range map[string]bool{"192.168.1.5": true, "10.1.2.3": true, "172.20.0.1": true, "169.254.1.1": false, "127.0.0.1": true, "::ffff:10.0.0.1": true, "8.8.8.8": false, "100.64.0.1": false, "fe80::1": false} {
 		if near(netip.MustParseAddr(a)) != want {
 			t.Errorf("%s near: %v", a, !want)
 		}
 	}
-	for n, want := range map[string]string{"192.168.1.20/24": "192.168.1.255", "10.4.5.6/22": "10.4.7.255", "8.8.8.8/24": "", "127.0.0.1/8": "", "10.0.0.1/32": "", "fe80::1/64": ""} {
+	for n, want := range map[string]string{"192.168.1.20/24": "192.168.1.255", "10.4.5.6/22": "10.4.7.255", "8.8.8.8/24": "", "127.0.0.1/8": "", "10.0.0.1/32": "", "fe80::1/64": "", "169.254.1.1/16": ""} {
 		ip, ipn, _ := net.ParseCIDR(n)
 		got := ""
 		if b, ok := broadcast(&net.IPNet{IP: ip, Mask: ipn.Mask}); ok {

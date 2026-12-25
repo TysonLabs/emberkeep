@@ -74,7 +74,7 @@ func NewID() string {
 // near says whether an address is on a home network, or this computer.
 func near(a netip.Addr) bool {
 	a = a.Unmap()
-	return a.Is4() && (a.IsPrivate() || a.IsLinkLocalUnicast() || a.IsLoopback())
+	return a.Is4() && (a.IsPrivate() || a.IsLoopback())
 }
 
 func ask(nonce []byte) []byte {
@@ -204,7 +204,8 @@ type Seeker struct {
 
 type heard struct {
 	Found
-	at time.Time
+	from netip.Addr // the computer that answered
+	at   time.Time
 }
 
 // Seek begins to look for games. to gives where a question is sent, and is
@@ -245,15 +246,17 @@ func (s *Seeker) hear(b []byte, from netip.AddrPort, now time.Time) {
 	s.drop(now)
 	for i, h := range s.games {
 		switch {
-		case h.Addr == f.Addr:
-			s.games[i] = heard{f, now} // the same place: what it says now counts
+		case h.from == from.Addr():
+			// One computer hosts one game: what it says now counts. So one
+			// that answers with many cannot fill the list.
+			s.games[i] = heard{f, from.Addr(), now}
 			return
 		case h.ID == f.ID:
 			return // another address of a computer that is in the list
 		}
 	}
 	if len(s.games) < MaxGames {
-		s.games = append(s.games, heard{f, now})
+		s.games = append(s.games, heard{f, from.Addr(), now})
 	}
 }
 

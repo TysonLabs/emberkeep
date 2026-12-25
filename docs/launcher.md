@@ -118,7 +118,8 @@ last went wrong is in a strip over the card.
 - **Games to join** are at the left, by name, such as "Dad's game", each
   with one JOIN. Games open at home now come first, in green, with the name
   of the world: "Open now · Pine Hollow". Then come the games of before, the
-  one played last first. Enter joins the first card.
+  one played last first. Enter joins the first card. A game keeps both cards
+  if its computer got another address since it was saved.
 - **A game with a password** says so. JOIN opens the part for grown-ups,
   where the password is typed.
 - **Grown-ups: type an address** opens the fields for an address, a name
@@ -147,8 +148,8 @@ hosts answers.
 - The launcher answers questions only, and only from private addresses. It
   uses UDP port 27400. An answer is never longer than its question.
 - An answer can come from any computer on the network, so it is not trusted:
-  it is at most 512 bytes, names are held to what a name can be, and at most
-  8 games are shown. JOIN goes to the address the answer came from.
+  it is at most 512 bytes, names are held to what a name can be, one computer
+  has one game, and at most 8 are shown. JOIN goes to the address the answer came from.
 - A game that stops answering leaves the list after 7 seconds.
 - A server that is run by hand is not found, nor is a game on another
   network. A guest Wi-Fi often keeps computers apart. Type the address then.

@@ -90,8 +90,9 @@ type ui struct {
 	joining string   // the address typed for the game that runs, until its server lets it in
 	calling string   // the name to keep for that game, or ""
 
-	net   *homeNet    // finding games at home; nil for none
-	found []lan.Found // the games open on the home network now
+	net     *homeNet    // finding games at home; nil for none
+	found   []lan.Found // the games open on the home network now
+	cardsAt time.Time   // when the cards of Friends last moved
 
 	kit  *kit.Kit // the UI kit, while there is a window
 	art  gallery  // the launcher's own pictures
@@ -284,6 +285,7 @@ func (u *ui) serve(password, addr string) bool {
 		llog.Printf("the version that opened the world was not noted: %v", err)
 	}
 	llog.Printf("started the server %s, process %d, listening on %q, on the world %q in %s", s.server, p.cmd.Process.Pid, addr, u.named(u.world), home)
+	p.version = s.version
 	u.srv, u.info = p, info
 	u.say("", false)
 	if copied != "" {
@@ -469,7 +471,8 @@ func (u *ui) saving() {
 // saves a picture of the window, of the screen named, and ends.
 func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetTraceLogLevel(rl.LogWarning)
-	flags := uint32(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint)
+	// It runs while it is minimized too: a game it hosts begins and ends then.
+	flags := uint32(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint | rl.FlagWindowAlwaysRun)
 	if snap != "" {
 		// A window with a title bar is made to fit under the menu bar of a
 		// Mac: a picture of 1920x1080 would be lower than asked for.
@@ -518,6 +521,14 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		s := u.f.status()
 		if s.stage == restarting {
 			return true, nil
+		}
+		if rl.IsWindowMinimized() {
+			// Nothing is seen, so nothing is drawn.
+			u.watch()
+			u.meet()
+			rl.WaitTime(0.05)
+			rl.PollInputEvents()
+			continue
 		}
 		rl.BeginDrawing()
 		u.frame()

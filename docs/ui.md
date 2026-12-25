@@ -3021,8 +3021,11 @@ Code: `cmd/launcher/friends.go`, and `find.go` for the games at home.
   Hollow", with "Has a password" and "Version 2.8.0" where they apply. Then
   the games joined before or saved, with "Last joined yesterday". The first
   JOIN is copper. With no games, the card says "Looking for games at home…"
-  and HOST A GAME is the copper one. When the cards change, the keyboard
-  ring is taken off, so that Enter does not join another game than before.
+  and HOST A GAME is the copper one. With seven or eight games in a low
+  window, what an open game says is beside its name.
+- **The cards do not move under a press.** They stay while the mouse button
+  or Enter is used. When they move, the keyboard ring is taken off and JOIN
+  rests for 0.7 seconds, so that a press does not join another game.
 - **JOIN on a game with a password** opens the form for grown-ups with the
   password field ready.
 - **Grown-ups: type an address ›** opens a form in place of the games:
