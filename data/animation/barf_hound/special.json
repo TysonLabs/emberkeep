@@ -7,7 +7,7 @@
     "strike_ms": 700,
     "recover_ms": 600
   },
-  "hit_ms": 1000,
+  "hit_ms": 1500,
   "hit": {
     "shape": "circle",
     "radius": 2
@@ -29,17 +29,17 @@
       "bone": "jaw_r"
     },
     {
-      "ms": 1050,
+      "ms": 950,
       "vfx": "barf_lob",
       "bone": "jaw"
     },
     {
-      "ms": 1050,
+      "ms": 950,
       "vfx": "barf_lob",
       "bone": "jaw_l"
     },
     {
-      "ms": 1050,
+      "ms": 950,
       "vfx": "barf_lob",
       "bone": "jaw_r"
     }

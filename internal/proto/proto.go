@@ -979,7 +979,11 @@ type WindUp struct {
 	// and it grows towards +Z. A circle has a Facing too: the way the
 	// creature faces as it attacks.
 	Facing float64
-	Radius float64 // of a circle, a fan or a ring's outside, in blocks; 0 for a strip
+	// Radius is a circle's, a fan's or a ring's outside, in blocks. For a
+	// strip it is 0, but for an attack that stops short of its target
+	// (creature.Attack.Short): then it is how far away the target stood, and
+	// a game brings the creature as near to it as the server does.
+	Radius float64
 	Length float64 // of a strip along Facing, in blocks; 0 otherwise
 	Width  float64 // of a strip across Facing, in blocks; 0 otherwise
 	Start  float64 // when the wind-up started, in server seconds

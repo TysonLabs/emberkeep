@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
@@ -59,7 +60,14 @@ func (b *beast) marksNow(id int, now, dt float64) []boneBurst {
 	from := w.shown
 	w.shown = math.Max(from, now) // the clock's offset can improve, and time go back
 	for i, m := range clip.Marks {
-		due := math.Min(sinceAt(b.kind, w, m.At), w.end())
+		if m.Ground && w.attack.Form != combat.Circle {
+			continue // the boss also plays its slam clip for a sweep and walls
+		}
+		due := sinceAt(b.kind, w, m.At)
+		if m.Ground && w.attack.Lob > 0 {
+			due += w.shift // the seed is still in the air
+		}
+		due = math.Min(due, w.end())
 		stamp := w.start + due
 		if stamp <= from || stamp > now || now > stamp+marksLate {
 			continue
@@ -68,11 +76,18 @@ func (b *beast) marksNow(id int, now, dt float64) []boneBurst {
 		if b.since > 0 {
 			size = spawnSize(stamp - b.since)
 		}
+		seed := impact.HitSeed(int64(id), int64(w.attack.ID), int64(math.Round(w.start*1000)), int64(i))
+		if m.Ground {
+			at := w.ground
+			at[1] += creature.GroundRise
+			sin, cos := math.Sincos(w.facing)
+			out = append(out, boneBurst{id: id, mark: m, seed: seed, at: at, dir: [3]float64{cos, 0, sin}, clear: impact.GroundClear})
+			continue
+		}
 		at, dir, ok := b.boneAt(w, m, due, size, math.Max(0, dt-(now-stamp)))
 		if !ok {
 			continue
 		}
-		seed := impact.HitSeed(int64(id), int64(w.attack.ID), int64(math.Round(w.start*1000)), int64(i))
 		out = append(out, boneBurst{id: id, mark: m, seed: seed, at: at, dir: dir, clear: impact.ClearOf(b.kind.Over[1] * size)})
 	}
 	return out

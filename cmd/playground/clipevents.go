@@ -70,6 +70,11 @@ func (p eventPlay) fired(now float64, seed uint32) []firedMark {
 			if at > now+nearly || at < now-eventsLast {
 				continue
 			}
+			if m.Ground {
+				middle := [3]float64{circleAt(p), creature.GroundRise, 0}
+				out = append(out, firedMark{at: at, mark: m, seed: impact.HitSeed(int64(seed), int64(i)), where: middle, to: [3]float64{1, 0, 0}, clear: impact.GroundClear})
+				continue
+			}
 			where, to, ok := p.boneAt(m, at)
 			if !ok {
 				continue
@@ -82,6 +87,24 @@ func (p eventPlay) fired(now float64, seed uint32) []firedMark {
 	}
 	slices.SortStableFunc(out, func(a, b firedMark) int { return cmp.Compare(a.at, b.at) })
 	return out
+}
+
+// circleAt gives how far ahead the middle of the hit's circle is drawn, for
+// the events on the ground there: where the telegraph draws it.
+func circleAt(p eventPlay) float64 {
+	switch p.clip {
+	case p.kind.AttackClip:
+		return circleOf(p.kind, p.kind.Attack)
+	case p.kind.SpecialClip:
+		return circleOf(p.kind, p.kind.Special)
+	}
+	// A clip that no attack is played from yet.
+	if p.clip.Leap {
+		a := &creature.Animator{Kind: p.kind}
+		a.Show(p.motion, p.clip, math.Nextafter(p.clip.Length(), 0))
+		return a.Shift()
+	}
+	return circleOf(p.kind, &creature.Attack{Radius: p.clip.Area.Radius})
 }
 
 // boneAt gives where a mark's bone is as the mark starts, and the way it
@@ -191,7 +214,7 @@ func eventWords(c *creature.Clip, into float64) (lines []string, lit []bool) {
 	}
 	for _, m := range c.Marks {
 		field, name := m.Name()
-		all = append(all, event{m.At, fmt.Sprintf("%s %s at %s", field, name, m.Bone)})
+		all = append(all, event{m.At, fmt.Sprintf("%s %s at %s", field, name, m.Place())})
 	}
 	slices.SortStableFunc(all, func(a, b event) int { return cmp.Compare(a.at, b.at) })
 	for _, e := range all {
