@@ -81,7 +81,8 @@ bridge, through the keep's gate and the courtyard, and up the stairs to the summ
   of a neighbour changes (`TestMountainLeavesItsNeighbours`, with the plot placed and not),
   but for leaves that reach into fogged land.
 - **Behind it** only about 55 blocks of fogged land lie before the edge of the world. The
-  peaks hide that edge from the summit (`TestMountainIsMade`).
+  peaks and the summit gate hide that edge from a keeper before the gate
+  (`TestMountainIsMade`).
 - **Whose it is.** Its hexagon has the kind `worldgen.Mountain`: anyone may walk there, and
   nobody may build or dig. The Heart, a plot and the zones before it come first.
 

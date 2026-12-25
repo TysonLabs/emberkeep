@@ -352,7 +352,7 @@ func TestMountainIsMade(t *testing.T) {
 			}
 		}
 		// Behind it the fogged land runs to the world's own edge, and a
-		// keeper before the summit gate sees the peaks, not that edge.
+		// keeper before the summit gate sees the peaks and the gate, not that edge.
 		eye := float64(p.Summit) + 3
 		for u := -45.0; u <= 45; u += 3 {
 			edge := 0
