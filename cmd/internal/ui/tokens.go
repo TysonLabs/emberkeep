@@ -65,16 +65,10 @@ const (
 	Body    Size = 16
 	Small   Size = 13
 
-	// On the fighting bar (action bar v2): the mode pill's words and
-	// keys, a slot's name, a slot's key, the seconds of a wait, the
-	// player's health ("n / most"), and the clean-dodge count, and that
-	// count while it pops. Raised on 16 December 2026 (design answer on
-	// #162) so the game matches the mock-ups.
+	// On the fighting bar: the mode pill's words and keys, the seconds of
+	// a wait, and the clean-dodge count, and that count while it pops.
 	PillText   Size = 15
-	SlotName   Size = 16
-	SlotKey    Size = 19
 	WaitTime   Size = 33
-	HealthText Size = 21
 	TallyCount Size = 28
 	TallyPop   Size = 33
 

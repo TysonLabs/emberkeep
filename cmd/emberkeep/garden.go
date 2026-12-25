@@ -126,13 +126,13 @@ func (s *scene) drawBossBar(g *game) {
 	if lv != "" {
 		lv = "  " + lv
 	}
-	nx := x + (wide-k.Measure(name, ui.Heading, ui.Display)-k.Measure(lv, ui.Heading, ui.Display))/2
-	k.Outlined(nx, nameY, name, ui.Heading, ui.Display, ui.Cream)
+	nx := x + (wide-k.Measure(name, ui.Heading, ui.Strong)-k.Measure(lv, ui.Heading, ui.Strong))/2
+	k.Outlined(nx, nameY, name, ui.Heading, ui.Strong, ui.Cream)
 	if lv != "" {
 		if ink == ui.Text {
 			ink = ui.Cream
 		}
-		k.Outlined(nx+k.Measure(name, ui.Heading, ui.Display), nameY, lv, ui.Heading, ui.Display, ink)
+		k.Outlined(nx+k.Measure(name, ui.Heading, ui.Strong), nameY, lv, ui.Heading, ui.Strong, ink)
 	}
 	bar := ui.Rect{X: x, Y: nameY + float32(ui.Heading) + 6, W: wide, H: bossBarTall}
 	most := float32(max(1, t.most))
