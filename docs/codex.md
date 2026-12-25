@@ -80,7 +80,7 @@ are in "Codex" in docs/ui.md.
 | `place_block` | a block's name: `planks`, `brick`, `stone`, `dirt`, `grass`, `sand`, `log`, `leaves` | The player places it |
 | `place_block` | `small_thing`, `mixed_block`, `paint` | The player places any small thing, puts two kinds of block in one, or paints (#459) |
 | `see_season` | a season | Nothing yet: there are no seasons |
-| `find_secret` | a secret's id in `data/keep/keep.json`: a hidden room's or a key's | The server says the keeper found the room or has the key (#444). The entries are in `data/codex/keep.json`, "Secrets of the Keep"; a test holds that every room and key has one |
+| `find_secret` | a secret's id in `data/keep/keep.json`: a hidden room's or a key's | The server says the keeper found the room or has the key (#444). The entries are in `data/codex/keep.json`, "Secrets of the Keep"; a test holds that every room and key has one. A world with no giant Keep (`#549`) shows, counts and searches no category with such an entry (`codexOf`) |
 | `find_mix` | the entry's own id | The server says so: this keeper, or a friend with them, made the mix (#484) |
 | `learn_echo` | the entry's own id | The server says so: the keeper learned the Echo (#486) |
 | `quest_opens` | a lasting thing of `quest.Lasting` | The journal says that a quest gave it: the true page (#473) |

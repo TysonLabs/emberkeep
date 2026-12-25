@@ -36,6 +36,7 @@ const (
 
 // codexView is the state of the Codex pane.
 type codexView struct {
+	book  *codex.Book  // the Codex of the land they are in (codexOf); nil is the whole of it
 	cat   int          // the category shown, in the book's order
 	on    int          // where the keys are
 	tile  int          // the tile the keys are on
@@ -46,10 +47,18 @@ type codexView struct {
 	cols  int          // tiles in a row, as last drawn
 }
 
+// shown gives the Codex the pane shows.
+func (v *codexView) shown() *codex.Book {
+	if v.book == nil {
+		return codexBook
+	}
+	return v.book
+}
+
 // openCodex shows the Codex, on the first category.
 func (g *game) openCodex() {
 	g.menu.pane = paneCodex
-	g.menu.codex = codexView{on: onList, cols: 4}
+	g.menu.codex = codexView{book: codexOf(g.land), on: onList, cols: 4}
 }
 
 // codexBack goes back one level: an entry to where it was opened from,
@@ -119,7 +128,7 @@ func links(e *codex.Entry, f codex.Found) []*codex.Entry {
 
 // open opens an entry's page.
 func (v *codexView) open(e *codex.Entry) {
-	for i, c := range codexBook.Categories {
+	for i, c := range v.shown().Categories {
 		if c == e.Category {
 			v.cat = i
 		}
@@ -129,7 +138,7 @@ func (v *codexView) open(e *codex.Entry) {
 
 // press moves the Codex by the keys.
 func (v *codexView) press(k menuKeys, f codex.Found) {
-	cats := codexBook.Categories
+	cats := v.shown().Categories
 	if len(cats) == 0 {
 		return
 	}
@@ -194,13 +203,13 @@ func (v *codexView) press(k menuKeys, f codex.Found) {
 		}
 	case onSearch:
 		switch {
-		case (k.down || k.choose) && len(codexBook.Search(f, v.text)) > 0:
+		case (k.down || k.choose) && len(v.shown().Search(f, v.text)) > 0:
 			v.on, v.hit = onResults, 0
 		case k.next, k.back:
 			v.on = onList
 		}
 	case onResults:
-		found := codexBook.Search(f, v.text)
+		found := v.shown().Search(f, v.text)
 		v.hit = min(max(v.hit, 0), len(found)-1)
 		switch {
 		case len(found) == 0, k.up && v.hit == 0, k.next, k.back:
