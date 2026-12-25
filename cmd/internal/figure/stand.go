@@ -106,12 +106,30 @@ func leanOn(wood, g *grid, up bool, lean, ahead float64) rig.Mat {
 	// the weapon has to be to touch it and not go in.
 	w := float64(wood.voxel())
 	side := math.Inf(-1)
-	for _, p := range corners {
-		x, y := int(math.Floor((p[0]+ahead)/w+float64(wood.px))), int(math.Floor((p[1]-low)/w+float64(wood.py)))
+	check := func(x, y int, edge float64) {
 		for z := wood.nz - 1; z >= 0; z-- {
 			if wood.filled(x, y, z) {
-				side = max(side, (float64(z+1)-float64(wood.pz))*w-p[2])
+				side = max(side, (float64(z+1)-float64(wood.pz))*w-edge)
 				break
+			}
+		}
+	}
+	row := func(p [3]float64) float64 { return (p[1]-low)/w + float64(wood.py) }
+	for i, p := range corners {
+		x := int(math.Floor((p[0]+ahead)/w + float64(wood.px)))
+		check(x, int(math.Floor(row(p))), p[2])
+		// After the quarter turn the weapon's local X and Y edges slope
+		// across the wood's rows. Check both sides of each row boundary.
+		for _, bit := range []int{1, 2} {
+			if i&bit != 0 {
+				continue
+			}
+			q := corners[i|bit]
+			a, b := row(p), row(q)
+			for y := int(math.Floor(min(a, b))) + 1; float64(y) < max(a, b); y++ {
+				edge := p[2] + (q[2]-p[2])*(float64(y)-a)/(b-a)
+				check(x, y-1, edge)
+				check(x, y, edge)
 			}
 		}
 	}

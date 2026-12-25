@@ -77,6 +77,28 @@ func TestEveryWeaponLeansOnTheStand(t *testing.T) {
 	}
 }
 
+// A corner of the wood can enter a sloping weapon between its voxel corners.
+func TestWoodStaysOutsideTheWeapon(t *testing.T) {
+	for _, id := range ModelsFor(loot.MainHand) {
+		s := standWith(t, Look{MainHand: id})
+		wood, weapon := &s.parts[0], &s.parts[1]
+		for i, p := range wood.g.corners(wood.at) {
+			// Step just inside the wood along each axis.
+			for axis := range p {
+				if i&(1<<axis) == 0 {
+					p[axis] += 0.0001
+				} else {
+					p[axis] -= 0.0001
+				}
+			}
+			if inPart(weapon, p) {
+				t.Errorf("%s overlaps the stand at %v", id, p)
+				break
+			}
+		}
+	}
+}
+
 // The crossbar does not reach past the shoulders of any tier's chest.
 func TestTheCrossbarIsWithinTheShoulders(t *testing.T) {
 	bare := standWith(t, Look{})
