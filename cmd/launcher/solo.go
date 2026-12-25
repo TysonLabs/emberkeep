@@ -28,11 +28,14 @@ var portBusy = func(addr string) bool {
 // alone starts a game for one player, or gets the newer version that is out.
 func (u *ui) alone() {
 	s := u.f.status()
-	if _, ok := u.player(); s.stage != ready || !ok || u.game != nil || u.waiting {
+	if _, ok := u.player(); !ok || u.game != nil || u.waiting {
 		return
 	}
 	if s.newer != "" && !u.busy() {
 		u.update()
+		return
+	}
+	if s.stage != ready {
 		return
 	}
 	switch {

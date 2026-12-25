@@ -65,10 +65,11 @@ type flow struct {
 	running bool // a check is under way
 	rerun   bool // another check was asked for while it was under way
 
-	looking  bool      // a look for a newer version is under way
-	owed     bool      // the player asked for it
-	told     *answer   // what it found, until the window has said it
-	lookedAt time.Time // when the last look or check ended
+	discardLook bool      // a full check superseded the outstanding look
+	looking     bool      // a look for a newer version is under way
+	owed        bool      // the player asked for it
+	told        *answer   // what it found, until the window has said it
+	lookedAt    time.Time // when the last look or check ended
 }
 
 func (f *flow) status() status {
@@ -171,6 +172,7 @@ func (f *flow) run(ctx context.Context) {
 		return
 	}
 	f.running = true
+	f.discardLook, f.owed, f.told = f.looking, false, nil
 	swap := f.swap
 	if f.swapped {
 		swap = nil

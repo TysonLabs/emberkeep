@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -13,11 +16,30 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/update"
 )
 
+// Serve signed releases in memory so tests can control the order of responses.
+type liveSite struct{ *site }
+
+func (s liveSite) RoundTrip(r *http.Request) (*http.Response, error) {
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, r)
+	return w.Result(), nil
+}
+
+func liveFlow(t *testing.T) (*flow, *site) {
+	s := &site{asked: map[string]int{}}
+	return &flow{
+		ctx:    context.Background(),
+		store:  update.Store{Dir: t.TempDir()},
+		source: update.Source{Base: "https://release.test", Client: &http.Client{Transport: liveSite{s}}},
+		keys:   []ed25519.PublicKey{priv.Public().(ed25519.PublicKey)},
+		os:     "windows", arch: "amd64",
+	}, s
+}
+
 // liveUI gives a launcher left open on version 0.1.0.
 func liveUI(t *testing.T) (*ui, *flow, *site) {
 	t.Helper()
-	f, s, _ := newFlow(t)
-	f.ctx = context.Background()
+	f, s := liveFlow(t)
 	upTo(t, f, s, "0.1.0")
 	return newUI(f, f.store.Dir), f, s
 }
@@ -146,24 +168,84 @@ func TestAVersionThatDidNotStartOrIsOlderIsNotOffered(t *testing.T) {
 	}
 }
 
-func TestALauncherWithNoGameGetsOneWhenItCan(t *testing.T) {
-	f, s, _ := newFlow(t)
-	f.ctx = context.Background()
-	f.run(f.ctx)
-	if f.status().stage != failed {
-		t.Fatalf("%+v", f.status())
+func TestNoGameWaitsForUpdate(t *testing.T) {
+	for _, manual := range []bool{false, true} {
+		f, s := liveFlow(t)
+		f.run(f.ctx)
+		u := newUI(f, f.store.Dir)
+		s.publish("0.1.0", "the game, 0.1.0", priv)
+		begin := u.checkNow
+		if !manual {
+			ageLook(f, lookEvery)
+			begin = func() { u.keepUp(time.Now()) }
+		}
+		st := lookNow(t, u, begin)
+		if label, can := u.playLabel(st); label != "UPDATE" || !can || st.stage != failed || st.newer != "0.1.0" || f.store.Current() != "" || s.asked[update.FileName(update.Client, f.os, f.arch)] != 0 {
+			t.Fatalf("manual=%v: expected an offer only, got %+v", manual, st)
+		}
+		u.alone()
+		if st := settle(t, f); st.stage != ready || st.version != "0.1.0" {
+			t.Fatalf("after UPDATE: %+v", st)
+		}
 	}
-	u := newUI(f, f.store.Dir)
-	s.publish("0.1.0", "the game, 0.1.0", priv)
-	ageLook(f, lookEvery)
+}
+
+func TestLateLookDoesNotUndoFailedUpdate(t *testing.T) {
+	u, f, s := liveUI(t)
+	s.publish("0.2.0", "game", priv)
+	lookNow(t, u, u.checkNow)
+	m, err := f.source.Latest(f.ctx, f.keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A second look has fetched its manifest but has yet to deliver it.
+	f.looking, f.owed = true, true
+	s.files = nil
+	u.update()
+	settle(t, f)
+	f.looked(m, nil)
+	if label, can := u.playLabel(f.status()); label != "PLAY" || !can || f.answered() != nil {
+		t.Fatalf("late look replaced fallback: %+v", f.status())
+	}
+}
+
+func TestGameExitWhileHostingLooksAgain(t *testing.T) {
+	u, f, s := liveUI(t)
+	u.game, u.srv = &proc{}, &proc{}
 	u.keepUp(time.Now())
-	wait(t, "the game to come", func() bool { return f.status().stage == ready })
+	u.game = nil
+	s.publish("0.2.0", "game", priv)
+	ageLook(f, lookSoon)
+	if st := lookNow(t, u, func() { u.keepUp(time.Now()) }); st.newer != "0.2.0" || u.srv == nil {
+		t.Fatalf("still hosting: %+v", st)
+	}
+}
+
+func TestLookWithdrawsOfferWithoutMatchingClient(t *testing.T) {
+	u, f, s := liveUI(t)
+	s.publish("0.2.0", "game", priv)
+	lookNow(t, u, u.checkNow)
+	f.looked(&update.Manifest{Version: "0.3.0", Files: []update.File{{Kind: update.Client, OS: "linux", Arch: "amd64"}}}, nil)
+	if st := f.status(); st.newer != "" {
+		t.Fatalf("obsolete offer: %+v", st)
+	}
+}
+
+func TestLookChecksOtherLaunchersInstall(t *testing.T) {
+	u, f, s := liveUI(t)
+	other, site2 := liveFlow(t)
+	other.store = f.store
+	upTo(t, other, site2, "0.3.0")
+	s.publish("0.2.0", "game", priv)
+	if st := lookNow(t, u, u.checkNow); st.newer != "" {
+		t.Fatalf("older than installed: %+v", st)
+	}
 }
 
 // A launcher that an older one started does not swap in its first check,
 // and does when it is still open at the next release.
 func TestASwappedLauncherCanUpdateItselfLater(t *testing.T) {
-	f, s, _ := newFlow(t)
+	f, s := liveFlow(t)
 	f.ctx, f.launcher, f.swapped = context.Background(), "0.1.0", true
 	swaps := 0
 	f.swap = func(string) error { swaps++; return errors.New("not in a test") }
@@ -195,4 +277,25 @@ func (s *site) addLauncher(t *testing.T, body string) {
 	m.Files = append(m.Files, update.File{Name: name, Kind: update.Launcher, OS: "windows", Arch: "amd64", Size: int64(len(body)), SHA256: hex.EncodeToString(sum[:])})
 	data, _ := json.Marshal(m)
 	s.files["manifest.json"], s.files["manifest.json.sig"], s.files[name] = string(data), string(update.Sign(data, priv)), body
+}
+
+func TestUpdateRechecksRejectionAfterOffer(t *testing.T) {
+	u, f, s := liveUI(t)
+	s.publish("0.2.0", "game", priv)
+	lookNow(t, u, u.checkNow)
+	other, site2 := liveFlow(t)
+	other.store = f.store
+	upTo(t, other, site2, "0.2.0")
+	if _, err := other.store.Reject("0.2.0"); err != nil {
+		t.Fatal(err)
+	}
+	s.addLauncher(t, "launcher")
+	swapped := false
+	f.launcher = "0.1.0"
+	f.swap = func(string) error { swapped = true; return nil }
+	before := s.asked["manifest.json"]
+	u.update()
+	if st := settle(t, f); st.newer != "" || st.stage != ready || swapped || s.asked["manifest.json"] != before {
+		t.Fatalf("began an update for a rejected release: %+v", st)
+	}
 }

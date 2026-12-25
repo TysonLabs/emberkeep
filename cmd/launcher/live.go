@@ -52,7 +52,15 @@ func (f *flow) look(asked bool) {
 func (f *flow) looked(m *update.Manifest, err error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.looking, f.lookedAt = false, time.Now()
+	f.looking = false
+	if f.discardLook {
+		f.discardLook = false
+		if f.owed {
+			go f.look(true)
+		}
+		return
+	}
+	f.lookedAt = time.Now()
 	owed := f.owed
 	f.owed = false
 	if f.running {
@@ -60,11 +68,7 @@ func (f *flow) looked(m *update.Manifest, err error) {
 	}
 	if err != nil {
 		llog.Printf("a newer version could not be looked for: %v", err)
-	} else if f.st.stage == failed {
-		// There is no game, and now there is a release to get one from.
-		go f.run(f.ctx)
-		return
-	} else if f.st.stage == ready {
+	} else if f.st.stage == failed || f.st.stage == ready {
 		f.compare(m)
 	}
 	if owed {
@@ -72,14 +76,36 @@ func (f *flow) looked(m *update.Manifest, err error) {
 	}
 }
 
+// Another launcher can install or reject a release while the manifest is
+// in flight or while the player considers the offer. Called with mu held.
+func (f *flow) canOffer(version string) bool {
+	if version == f.store.Rejected() {
+		return false
+	}
+	if current := f.store.Current(); current != "" {
+		order, err := update.Compare(version, current)
+		return err == nil && order >= 0
+	}
+	return true
+}
+
 // compare notes in the status whether a release is newer than the game in
 // use. It is called with mu held.
 func (f *flow) compare(m *update.Manifest) {
-	c, err := update.Compare(m.Version, f.st.version)
+	c := 1 // no game installed
+	if f.st.version != "" {
+		var err error
+		c, err = update.Compare(m.Version, f.st.version)
+		if err != nil {
+			f.st.newer = ""
+			return
+		}
+	}
 	_, fits := m.For(update.Client, f.os, f.arch)
 	switch {
-	case err != nil || !fits:
-	case c > 0 && m.Version != f.store.Rejected():
+	case !fits:
+		f.st.newer = ""
+	case c > 0 && f.canOffer(m.Version):
 		if f.st.newer != m.Version {
 			llog.Printf("version %s is out", m.Version)
 		}
@@ -121,10 +147,10 @@ func (u *ui) busy() bool { return u.game != nil || u.srv != nil || u.waiting }
 // ended, and tells the player what a look they asked for found.
 func (u *ui) keepUp(now time.Time) {
 	after := lookEvery
-	if u.wasBusy && !u.busy() {
+	if (u.wasBusy && !u.busy()) || (u.wasPlaying && u.game == nil) {
 		after = lookSoon
 	}
-	u.wasBusy = u.busy()
+	u.wasBusy, u.wasPlaying = u.busy(), u.game != nil
 	if u.f.due(now, after) {
 		u.f.look(false)
 	}
@@ -155,13 +181,8 @@ func (u *ui) outNow(newer string) string {
 	return "Version " + newer + " is out. Press UPDATE on Home to get it."
 }
 
-// checkNow looks for a newer version because the player asked. With no
-// game to play the whole check is run again.
+// checkNow looks for a newer version because the player asked.
 func (u *ui) checkNow() {
-	if u.f.status().stage == failed {
-		u.f.again()
-		return
-	}
 	u.say("Looking for a newer version…", false)
 	u.f.look(true)
 }
@@ -174,8 +195,14 @@ func (u *ui) update() {
 		return
 	}
 	f.mu.Lock()
-	if f.st.stage != ready || f.st.newer == "" {
+	if (f.st.stage != ready && f.st.stage != failed) || f.st.newer == "" {
 		f.mu.Unlock()
+		return
+	}
+	if !f.canOffer(f.st.newer) {
+		f.st.newer, f.told = "", nil
+		f.mu.Unlock()
+		u.say("This update is no longer available.", false)
 		return
 	}
 	llog.Printf("the player asked for version %s", f.st.newer)

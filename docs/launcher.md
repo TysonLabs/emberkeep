@@ -75,7 +75,8 @@ The launcher does not have to be closed to find a new version.
 - **By itself:** it looks every 15 minutes, and when a game ends. A look
   reads only the release's signed list. It downloads nothing and changes
   nothing, so it does not disturb a game or a server. A look that fails says
-  nothing, and the next one tries again.
+  nothing, and the next one tries again. If the first install failed, a
+  successful look offers UPDATE and waits for you to press it.
 - **When a version is out,** PLAY becomes **UPDATE**, and the bottom of the
   sidebar says "Version 2.7.0 is out · Update". Press either one. The
   launcher takes the steps above: it starts again as the new launcher, gets

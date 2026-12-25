@@ -94,7 +94,7 @@ func (u *ui) playLabel(s status) (string, bool) {
 		return "GETTING THE UPDATE…", false
 	case s.stage == checking:
 		return "LOOKING FOR UPDATES…", false
-	case s.stage == ready && s.newer != "" && !u.busy():
+	case (s.stage == ready || s.stage == failed) && s.newer != "" && !u.busy():
 		return "UPDATE", named
 	}
 	return "PLAY", s.stage == ready && named

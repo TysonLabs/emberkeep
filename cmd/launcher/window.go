@@ -80,9 +80,9 @@ type ui struct {
 
 	// solo says the server is for a game played alone; waiting, that the
 	// game starts when that server has opened the world.
-	solo, waiting bool
-	waitFrom      time.Time
-	wasBusy       bool // something ran when keepUp last looked
+	solo, waiting       bool
+	waitFrom            time.Time
+	wasBusy, wasPlaying bool // something ran when keepUp last looked
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
@@ -354,7 +354,7 @@ func (u *ui) frame() {
 	k.Begin()
 	u.backdrop()
 	if !(u.firstRun && u.at == atName) {
-		u.sidebar(s, u.game == nil && u.srv == nil)
+		u.sidebar(s, !u.busy())
 	}
 	// Alt+Enter is full screen: it plays nothing.
 	enter := (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)) && !altDown()
