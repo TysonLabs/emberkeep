@@ -21,6 +21,7 @@ import (
 const (
 	rowResume = iota
 	rowSettings
+	rowPlaytest     // only in a playtest world (playpanel.go)
 	rowLeaveSpar    // only during a Sparring run
 	rowLeaveDungeon // only in a dungeon (#324)
 	rowExit
@@ -34,6 +35,7 @@ var menuRow = [menuRows]struct {
 }{
 	rowResume:       {"Resume", ui.IconPlay, true},
 	rowSettings:     {"Settings", ui.IconGear, true},
+	rowPlaytest:     {"Playtest", ui.IconTarget, true},
 	rowLeaveSpar:    {"Leave sparring", ui.IconHome, true},
 	rowLeaveDungeon: {"Leave the dungeon", ui.IconHome, true},
 	rowExit:         {"Save and Exit", ui.IconDoor, true},
@@ -236,6 +238,8 @@ func (g *game) press(k menuKeys) {
 // While the menu fades out, the rows stay as they were when it closed.
 func (g *game) rowShown(row int) bool {
 	switch row {
+	case rowPlaytest:
+		return playtesting()
 	case rowLeaveSpar:
 		if g.menu.closing {
 			return g.menu.sparRow
@@ -285,6 +289,9 @@ func (g *game) choose(row int) {
 		g.closeGameMenu()
 	case rowSettings:
 		g.openSettings()
+	case rowPlaytest:
+		g.closeGameMenu()
+		g.openPanel()
 	case rowLeaveSpar:
 		g.closeGameMenu() // first, so it fades out as it looked
 		g.sparLeave()     // no end screen

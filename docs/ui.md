@@ -1664,6 +1664,48 @@ in `cmd/internal/ui/menu.go`.
   `-menu settings` shows the Settings pane (see "Settings").
 - **Not built:** gamepad keys.
 
+### Playtest panel
+
+Built from issue #624, for the grown-ups who test the game. Code:
+`cmd/emberkeep/playpanel.go` (what it does to the scene) and
+`playpaneldraw.go` (how it looks). A scene is described in
+[Playtest scenes](playtest-scenes.md).
+
+- **Only in a playtest world:** a world the game was started in with
+  `-scene`, which runs inside this program and is never kept. Anywhere else,
+  and always with `-join`, F4, F7 and F8 do nothing and the game menu has no
+  Playtest row.
+- **F4** opens and closes it, and so does the game menu's row **Playtest**,
+  under Settings. Esc and the cross close it. It is an overlay like
+  Character: the body stays, and the server goes on.
+- **It changes a copy.** Nothing in the world changes until **Apply** (Primary),
+  which hands the scene to the server in this program and closes the panel. A
+  scene the server refuses says why at the foot, and changes nothing. While
+  the copy is not the scene being played, the words by the title say so.
+- **Start again** (also F5) plays the scene applied last from its start. **Undo
+  all** puts the panel back to the scene the game was started with. **F7** and
+  **F8** start the scene again with the keeper and every weapon a level down
+  or up.
+- **Save as** writes the panel's scene to `data/playtest/<name>.json` when the
+  game runs from its source, and else to a `playtest` folder where it was
+  started. The name is made into the id: small letters, digits and "_". A file
+  that is there is written over at a second press only.
+- **Pages,** at the left: Level & weapons (with no harm and no wait between
+  skills), Skills & Twists (of the weapon in hand, and its bar), Gear (each
+  slot's rarity, line or weapon type, gilding and keepsakes, and the pack),
+  Essence & more, Place & time (with the party's size), Creatures, and Quest &
+  Keep.
+- **Every list is the game's data:** a new weapon, Twist, piece, creature,
+  place or quest is in the panel with no change to it. A pick that the
+  weapon's level does not open is dimmed, and a level set lower takes it out.
+- **Creatures** go to an encounter site, so they need a zone as the place: with
+  another place the page says so. "Clear them" leaves nobody at the sites.
+- **Choices** are 32 tall, less than the 44 of the game's own screens: it is a
+  tool, used with a mouse. The one chosen has a gold edge.
+- **Pictures:** `-scene crystal_troll -screenshot … -menu panel-keeper`,
+  `panel-skills`, `panel-gear`, `panel-weapon`, `panel-bag`, `panel-place`,
+  `panel-creatures`, `panel-nowhere` (no site chosen) or `panel-quest`.
+
 ### Statistics
 
 Built from issue #90 as the game menu's Progress pane; a page of the Game

@@ -395,6 +395,9 @@ func showMenu(g *game, what string) {
 		showLevelUp(g)
 		return
 	}
+	if showPanel(g, what) {
+		return // #624
+	}
 	if showTwist(g, what) || showHints(g, what) {
 		return // #477, #483
 	}

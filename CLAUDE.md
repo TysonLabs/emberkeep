@@ -62,6 +62,7 @@ game design, the architecture decisions, and the roadmap.
   menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the
   burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
+  `-scene crystal_troll -menu panel-keeper` (and more, see docs/ui.md) draws the playtest panel (`cmd/emberkeep/playpanel.go`);
   `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, in place of the game's own.
   `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).
   `-meadow cmd/emberkeep/testdata/meadow` makes the land with the Mossy Meadowlands and a dressed home; add `-bog` with the same folder for the bog beside them (docs/meadow.md).
