@@ -280,18 +280,18 @@
       }
     },
     {
-      "name": "fore_r",
+      "name": "fore_upper_r",
       "parent": "body",
       "at": [
         15,
         -6,
         9
       ],
-      "part": "fore_r.vox",
+      "part": "fore_upper_r.vox",
       "joint": [
         3,
-        7,
-        24
+        3,
+        15
       ],
       "turns": {
         "pitch": [
@@ -305,18 +305,39 @@
       }
     },
     {
-      "name": "fore_l",
+      "name": "fore_lower_r",
+      "parent": "fore_upper_r",
+      "at": [
+        0,
+        -11,
+        0
+      ],
+      "part": "fore_lower_r.vox",
+      "joint": [
+        3,
+        7,
+        13
+      ],
+      "turns": {
+        "pitch": [
+          -90,
+          30
+        ]
+      }
+    },
+    {
+      "name": "fore_upper_l",
       "parent": "body",
       "at": [
         15,
         -6,
         -9
       ],
-      "part": "fore_l.vox",
+      "part": "fore_upper_l.vox",
       "joint": [
         3,
-        7,
-        24
+        3,
+        15
       ],
       "turns": {
         "pitch": [
@@ -330,18 +351,39 @@
       }
     },
     {
-      "name": "hind_r",
+      "name": "fore_lower_l",
+      "parent": "fore_upper_l",
+      "at": [
+        0,
+        -11,
+        0
+      ],
+      "part": "fore_lower_l.vox",
+      "joint": [
+        3,
+        7,
+        13
+      ],
+      "turns": {
+        "pitch": [
+          -90,
+          30
+        ]
+      }
+    },
+    {
+      "name": "hind_upper_r",
       "parent": "body",
       "at": [
         -21,
         -7,
         7
       ],
-      "part": "hind_r.vox",
+      "part": "hind_upper_r.vox",
       "joint": [
         3,
-        7,
-        23
+        4,
+        18
       ],
       "turns": {
         "pitch": [
@@ -355,18 +397,39 @@
       }
     },
     {
-      "name": "hind_l",
+      "name": "hind_lower_r",
+      "parent": "hind_upper_r",
+      "at": [
+        -2,
+        -14,
+        0
+      ],
+      "part": "hind_lower_r.vox",
+      "joint": [
+        3,
+        9,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          110
+        ]
+      }
+    },
+    {
+      "name": "hind_upper_l",
       "parent": "body",
       "at": [
         -21,
         -7,
         -7
       ],
-      "part": "hind_l.vox",
+      "part": "hind_upper_l.vox",
       "joint": [
         3,
-        7,
-        23
+        4,
+        18
       ],
       "turns": {
         "pitch": [
@@ -378,6 +441,77 @@
           30
         ]
       }
+    },
+    {
+      "name": "hind_lower_l",
+      "parent": "hind_upper_l",
+      "at": [
+        -2,
+        -14,
+        0
+      ],
+      "part": "hind_lower_l.vox",
+      "joint": [
+        3,
+        9,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          110
+        ]
+      }
     }
-  ]
+  ],
+  "gait": {
+    "trot": 7,
+    "stride": 3,
+    "legs": [
+      {
+        "upper": "fore_upper_r",
+        "lower": "fore_lower_r",
+        "walk": 0,
+        "gallop": 0,
+        "fold": "knee",
+        "rest": [
+          0,
+          0
+        ]
+      },
+      {
+        "upper": "fore_upper_l",
+        "lower": "fore_lower_l",
+        "walk": 0.5,
+        "gallop": 0.12,
+        "fold": "knee",
+        "rest": [
+          0,
+          0
+        ]
+      },
+      {
+        "upper": "hind_upper_r",
+        "lower": "hind_lower_r",
+        "walk": 0.75,
+        "gallop": 0.5,
+        "fold": "hock",
+        "rest": [
+          0,
+          0
+        ]
+      },
+      {
+        "upper": "hind_upper_l",
+        "lower": "hind_lower_l",
+        "walk": 0.25,
+        "gallop": 0.62,
+        "fold": "hock",
+        "rest": [
+          0,
+          0
+        ]
+      }
+    ]
+  }
 }
