@@ -52,7 +52,7 @@ it shares with the other zones is in `internal/zoneplan`.
   |---|---|---|---|---|---|
   | `arena` | 18 | 1 | 1 | 1 | The owlbear's: old stones laid in a ring, in the hexagon farthest from the ways in |
   | `roam` | 12 | 1 | 2 | 3 | Where a treant walks about |
-  | `pocket` | 9 | 2 | 6 | 10 | Myconids, scarecrows or wisps |
+  | `pocket` | 9 | 2 | 6 | 10 | Myconids with scarecrows or wisps |
 
 - **Room between them.** The edges of any two sites are at least 41 blocks apart, in 12
   seeds on six sets of hexagons. A test holds more than the 28 blocks of `clear_reach`
@@ -60,7 +60,7 @@ it shares with the other zones is in `internal/zoneplan`.
   creatures at the next.
 - **Shrines** (`Plan.Shrines`): first the great ones, one in the middle of each hexagon
   where its paths meet, then a small one beside one pocket of each hexagon. `Site` is
-  that pocket's id: it is a wisp's home.
+  that pocket's id: it is a wisp's home, though wisps may be in every pocket.
 - **Paths** (`Plan.Walks`) are earth, 5 blocks wide. They join every site, and one goes
   to each side where a player may come in: from the Heart, a player's hexagon, the bog
   or the crags. None leads to the meadow, which is for beginners. They never step more
@@ -90,24 +90,24 @@ it shares with the other zones is in `internal/zoneplan`.
 
 `data/world/encounters.json` says who comes out at each site, and `amberwoodSites`
 (`internal/server/pockets.go`) gives the server the sites
-([Encounter pockets](architecture.md#encounter-pockets-567-570-575-576-578)). Every number is a
-first value for Design.
+([Encounter pockets](architecture.md#encounter-pockets-567-570-575-576-578)). The counts are
+Design's answers on #576; every other number is a first value for Design.
 
 | Role | Creatures | Levels |
 |---|---|---|
-| `pocket` | 5 to 10 Lantern-Cap Myconids and 1 or 2 Hollow-Gourd Scarecrows | 7, 8 |
+| `pocket` | 5 to 8 Lantern-Cap Myconids and 1 or 2 leaders, each a Hollow-Gourd Scarecrow or a Shrine-Bound Will-o'-Wisp: 6 to 10 in all | 7, 8, 7 to 8 |
 | `roam` | 1 Amber Treant | 8 to 9 |
 | `arena` | The Elder Owlbear | 9 |
 
-- By night a pocket that fills has two more myconids, never past 10, and all of them are
-  a little slower. Night is from `night_from_hour` to `night_to_hour`
+- By night a pocket that fills has two more myconids, never past 8 myconids and so never
+  past 10 creatures, and all of them are 10% slower. Night is from `night_from_hour` to `night_to_hour`
   (`data/daytime/daytime.json`): the file has no setting for twilight alone. A pocket
   that is already filled keeps its creatures when night falls.
 - A cleared site comes back in 3 to 5 minutes, and sunrise fills them all.
-- **The Shrine Wisp is not in the file.** Its clip is refused as an attack until Design
-  changes it, and a site with a creature the game does not have is not placed. Every
-  pocket has the same creatures: the file cannot give a wisp only to the pockets that
-  have a shrine.
+- The leaders have one count between them (`share` in
+  [the file](tooling.md)): a pocket has one scarecrow, one wisp, two of either or one of each.
+- A wisp may be in any pocket, with a shrine or without: every pocket is filled by the
+  same rule.
 
 `amber_whole_test.go` in `internal/server` fills every site of a wood of one, two and
 three hexagons.
@@ -154,8 +154,10 @@ runs, with other heavy work on the machine: compare the rows, do not read them a
    hexagon of player 14. The generator never puts the wood on either.
 2. **A new protocol version**, as the chunks then hold blocks an older game does not know
    ([server.md](server.md#update-it)).
-3. **A decision about `whispering_hollows`**, an older zone in the same file that is also
-   for levels 7 to 9.
+
+The Amberwood is the only zone for levels 7 to 9. An older one, `whispering_hollows`, is
+gone from the file (Design, #576). It never had hexagons or land, so no saved world names
+it.
 
 **Saved worlds are ready for it**, as for [the meadow](meadow.md#before-the-zone-gets-its-hexagons):
 a world says itself which zones it has and where, and one from before has no wood.

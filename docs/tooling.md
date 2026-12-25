@@ -187,6 +187,12 @@ own), `xp_share` (of `awards.enemy` in `progress/tuning.json`) and `loot`:
 `notice` too, 1 to 64 blocks: it waits still until a keeper is that near to it, or
 hurts it. Left out, it goes for a keeper anywhere within the leash.
 
+Creatures of one list may have the same `share`, a short name: they have one count
+between them. It is rolled once, and each one of that number is any of those creatures,
+all as likely. Two or more must have the name, with the same `count` and `night_extra`;
+`most_awake` counts them once. Each keeps its own levels, health, harm, XP and loot. The
+Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
+
 ### The Keep's plan
 
 `data/keep/keep.json` lays out the Keep in the Heart (#383, #419, #420,

@@ -160,7 +160,7 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 	// its wind-up ends, as before.
 	for a, hit := range map[*Attack]float64{
 		ScrapSlash: 0.72, BombLob: 0.82, CrystalBolt: 0.76,
-		CapBash: 0.72, ScytheSweep: 0.82, BranchHaymaker: 1.15, ClawCombo: 0.95,
+		CapBash: 0.72, ScytheSweep: 0.82, EmberSpark: 0.72, BranchHaymaker: 1.15, ClawCombo: 0.95,
 	} {
 		if a.WindUp != hit {
 			t.Errorf("%s hits at %v, not %v", a.Name, a.WindUp, hit)
@@ -168,7 +168,7 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 	}
 	late := []*Attack{
 		StaffBolt, AcornLob, PrismSwoop, VineWhip, ScrapSlash, BombLob, CrystalBolt,
-		CapBash, ScytheSweep, BranchHaymaker, ClawCombo,
+		CapBash, ScytheSweep, EmberSpark, BranchHaymaker, ClawCombo,
 		SwordChop, EmberBolt, PhantomReach,
 	}
 	for _, ac := range attackClips {
@@ -298,7 +298,7 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6,
 			"Acorn Slinger": 0.18, "Mossy Ruin Golem": 0.38, "Meadow Snake": 1.1, "Glasswing Moth": 0.75, "Vine Lash": 0.08,
 			"Goblin Scavenger": 0.45, "Goblin Sapper": 0.15, "Goblin Shaman": 0.25, "Crag Troll": 0.35, "Crystal Troll Boss": 0.35,
-			"Lantern-Cap Myconid": 0.45, "Hollow-Gourd Scarecrow": 0.35, "Amber Treant": 0.3, "Elder Owlbear": 0.3,
+			"Lantern-Cap Myconid": 0.45, "Hollow-Gourd Scarecrow": 0.35, "Shrine-Bound Will-o'-Wisp": 0.3, "Amber Treant": 0.3, "Elder Owlbear": 0.3,
 			"Skeleton Warrior": 0.85, "Skeleton Mage": 0.25, "Keep Phantom": 1.05,
 			"Ashen Dread-Knight": 0.8, "Cinder-Scale Hatchling": 0.6, "Obsidian Gargoyle": 0.85}[k.Name]
 

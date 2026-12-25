@@ -86,7 +86,7 @@
     {"creature": "crystal_troll_boss", "count": [1, 1], "night_extra": 0, "levels": [6, 6], "health": 1, "harm": 1, "xp_share": 2, "loot": "strong"}
   ]
 }, {
-  "note": "The encounter pockets of The Whispering Amberwood (#576, workstream D). Every number is a first value for Design and the playtest. A pocket is 5 to 10 myconids and 1 or 2 scarecrows, up to two more myconids by night. The Shrine Wisp waits for its clip: a pocket that asked for it now would not be placed.",
+  "note": "The encounter pockets of The Whispering Amberwood (#576, workstream D). Every number is a first value for Design and the playtest. A pocket is 5 to 8 myconids with 1 or 2 leaders, each of them a scarecrow or a wisp, so 6 to 10 in all; by night up to two more myconids, and still 10 at most in all. The leaders have one count between them: their share.",
   "zone": "whispering_amberwood",
   "clear_reach": 28,
   "wake_reach": 40,
@@ -101,8 +101,9 @@
   "night_speed": 0.9,
   "stroll": {"speed": 0.5, "rest_s": [2, 5]},
   "pocket": [
-    {"creature": "lantern_myconid", "count": [5, 10], "night_extra": 2, "levels": [7, 7], "health": 1, "harm": 1, "xp_share": 0.2, "loot": "none"},
-    {"creature": "hollow_scarecrow", "count": [1, 2], "night_extra": 0, "levels": [8, 8], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"}
+    {"creature": "lantern_myconid", "count": [5, 8], "night_extra": 2, "levels": [7, 7], "health": 1, "harm": 1, "xp_share": 0.2, "loot": "none"},
+    {"creature": "hollow_scarecrow", "share": "leader", "count": [1, 2], "night_extra": 0, "levels": [8, 8], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"},
+    {"creature": "shrine_wisp", "share": "leader", "count": [1, 2], "night_extra": 0, "levels": [7, 8], "health": 1, "harm": 1, "xp_share": 0.5, "loot": "common"}
   ],
   "roam": [
     {"creature": "amber_treant", "count": [1, 1], "night_extra": 0, "levels": [8, 9], "health": 1, "harm": 1, "xp_share": 1, "loot": "common"}

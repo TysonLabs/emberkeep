@@ -167,6 +167,7 @@ func TestTheGoblinsEffectsStartAtTheirHits(t *testing.T) {
 func TestTheAmberSpecialsStartTheirEffects(t *testing.T) {
 	for folder, want := range map[string]string{
 		"lantern_myconid": "spore_flash cap", "amber_treant": "root_slam ground", "elder_owlbear": "wing_gust ground",
+		"shrine_wisp":      "lure_flash body",
 		"hollow_scarecrow": "", // it has none
 	} {
 		k := Named(folder)
