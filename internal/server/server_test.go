@@ -102,7 +102,7 @@ func (c *client) hear() {
 // the air just above the ground.
 func own(s *Server, who int) [3]int {
 	l := s.Land()
-	x, z := l.Grid().Centre(hexgrid.Old.Place(who))
+	x, z := l.Grid().Centre(l.Layout.Place(who))
 	return awayFromChunkBorders(l, int(x), int(z), func(c [3]int) bool {
 		// The tests build a size-2 group here and use the cell two blocks
 		// east too. Keep the whole area editable and clear of slopes and
