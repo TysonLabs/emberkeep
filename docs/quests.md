@@ -490,7 +490,7 @@ have one, `place` (where they are when no quest moves them) and `voice`. Optiona
 giant looks at who comes.
 Optional `rest`: `sit` or `kneel`, how they are at their place where the room is
 low (the Cook, the Stargazer). Optional `carved`: they are a part of the Keep (the
-two gate guardians), so they are there to talk to and no body is drawn. Someone
+two gate guardians), so they are there to talk to and no body is drawn (where no Keep stands, it is). Someone
 with no `place`, as the ghost or the onion, is where a step's `people` puts them.
 One with a seat is a cold brazier until a keeper lights it; one without, like
 the weeds, is always awake. A step wakes
@@ -566,7 +566,10 @@ This is all you need to add a small quest. You write one file, and no code.
 ### Finding a place
 
 A place in the Keep is counted from the Keep's middle at the Crag's top: x to
-the east, y up, z to the south. The game's `-x`, `-y` and `-z` count from the
+the east, y up, z to the south. Write it so for every world: a Home world has no
+giant Keep, and the game finds the spot in the Home Hex by itself
+(`Land.KeepPlace`, `internal/worldgen/keepplace.go`). A place outside every box of
+`planSites` there has no spot, and `TestEveryPlaceOfTheQuestsIsInTheHomeHex` says so. The game's `-x`, `-y` and `-z` count from the
 corner of the world, so add 896, 308 and 896. The Cook at `[20, 64, -40]` is:
 
 ```sh
@@ -681,6 +684,9 @@ for good (`Config.Gone`). `builds_test.go` does the same for quests 18 to 20, fo
 for good (`Config.Gone`). `warm_thing_test.go` does both with quests 23 to 25, from the book of all that is written. With `Config.Each` every friend takes the quest themselves, which is all a real party can do so far. It also guesses how long a new reader takes alone, and fails when
 the four lessons that give the basic weapons take over 15 minutes together.
 Only play tells the real time.
+
+`home_test.go` plays every quest again in a Home land, and the whole story in one
+world, from the first quest to the last, in an Old and in a Home land.
 
 At a `use` with `hit`, the robot holds the weapon, stands where its blow or
 skill reaches, and strikes until the server counts it (`strike.go`).

@@ -43,4 +43,6 @@ There are two layouts of the hexagons (`hexgrid.Layout`). A world keeps the one 
 - **Roads** go from each plot to the Home Hex, round every zone but the Meadowlands, where the zone's trails lead on.
 - **See it:** `go run ./cmd/emberkeep -home -players 4 -screenshot home.png -x 896 -z 930 -face 896,800`.
 
-**Not there yet:** the Home Keep and its dungeon arches and quest board (so the quests that send a keeper to the Keep have no place in a Home land), the ways into the zones and their borders, and the Map and travel.
+**The quests in a Home land:** a quest's place in the Keep keeps its numbers, and `Land.KeepPlace` (`internal/worldgen/keepplace.go`) says where that is: in an Old land the Keep's middle and the numbers, in a Home land a spot on the open ground of the Home Hex. `planSites` there is the only table; the server, the game, the robots and the checks all ask it. Set pieces that copy a part of the Keep are the same blocks: a server with a Home land makes the Keep of its seed off to one side, for about 5 s at the first join.
+
+**Not there yet:** the Home Keep and its dungeon arches and quest board, the quests' words (they still speak of the great stair, the wards and the walls), the ways into the zones and their borders, and the Map and travel.
