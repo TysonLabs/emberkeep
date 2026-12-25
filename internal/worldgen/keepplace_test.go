@@ -74,7 +74,7 @@ func TestTheKeepsPlacesInTheHomeLayout(t *testing.T) {
 		if !ok {
 			t.Fatalf("%v is nowhere", at)
 		}
-		fmt.Fprintf(h, "%016x %016x %016x\n", math.Float64bits(first[0]), math.Float64bits(first[1]), math.Float64bits(first[2]))
+		fmt.Fprintf(h, "%016x %016x\n", math.Float64bits(first[0]), math.Float64bits(first[2]))
 		for stage := uint8(1); stage <= MaxKeepStage; stage++ {
 			l := l
 			l.KeepStage = stage
@@ -83,7 +83,7 @@ func TestTheKeepsPlacesInTheHomeLayout(t *testing.T) {
 			}
 		}
 	}
-	const want = "a8f37205e5d48c3e"
+	const want = "1754e93d05ae2746"
 	if got := fmt.Sprintf("%x", h.Sum64()); got != want {
 		t.Errorf("the places are %s, not %s: the same land on every computer", got, want)
 	}

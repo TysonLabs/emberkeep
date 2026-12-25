@@ -58,7 +58,9 @@ func (s *Server) questPlace(p *player, q *quest.Quest, scene string, pl quest.Pl
 		return out, ok
 	case pl.In == quest.InKeep && pl.ID != "":
 		var ok bool
-		out.at, ok = s.land.KeepRoomPlace(pl.ID)
+		if out.at, ok = s.land.KeepRoomPlace(pl.ID); ok && !s.land.HasKeep() {
+			out.at = s.onFloor(out.in, out.at, 12)
+		}
 		return out, ok
 	case pl.In == quest.InKeep && pl.At != nil:
 		var ok bool

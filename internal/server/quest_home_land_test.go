@@ -1,0 +1,219 @@
+package server
+
+import (
+	"fmt"
+	"math"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// planPlace is a place of the Keep that a quest's file names, and where in the
+// file.
+type planPlace struct {
+	quest, step, path string
+	p                 quest.Place
+}
+
+// planPlaces finds every place of the Keep in the book: whatever field it is
+// in, now or later. scene says whether its step is in a set piece.
+func planPlaces(b *quest.Book) (out []planPlace) {
+	place := reflect.TypeFor[quest.Place]()
+	var find func(q, step, path string, v reflect.Value)
+	find = func(q, step, path string, v reflect.Value) {
+		switch v.Kind() {
+		case reflect.Pointer:
+			if !v.IsNil() {
+				find(q, step, path, v.Elem())
+			}
+		case reflect.Slice, reflect.Array:
+			for i := range v.Len() {
+				find(q, step, fmt.Sprintf("%s[%d]", path, i+1), v.Index(i))
+			}
+		case reflect.Struct:
+			if v.Type() == place {
+				if p := v.Interface().(quest.Place); p.In == quest.InKeep {
+					out = append(out, planPlace{q, step, path, p})
+				}
+				return
+			}
+			for i := range v.NumField() {
+				if f := v.Type().Field(i); f.IsExported() {
+					find(q, step, path+"."+f.Name, v.Field(i))
+				}
+			}
+		}
+	}
+	find("cast", "", "", reflect.ValueOf(b.Cast.Members))
+	for _, q := range b.Quests {
+		find(q.ID, "", "props", reflect.ValueOf(q.Props))
+		for i := range q.Steps {
+			find(q.ID, q.Steps[i].ID, "", reflect.ValueOf(q.Steps[i]))
+		}
+	}
+	return out
+}
+
+// homeTaken says what of the Home Keep, at any stage, is at a place so many
+// blocks east and south of the Home Hex's middle, "" for none. These are the
+// shapes of internal/homehex with room to stand by them: change the two
+// together.
+func homeTaken(x, z float64) string {
+	in := func(x0, x1, z0, z1 float64) bool { return x >= x0 && x <= x1 && z >= z0 && z <= z1 }
+	switch {
+	case in(-45, 45, -37, 33):
+		return "the yard, its walls, towers and halls"
+	case in(7, 14, -47, -37):
+		return "the lookout"
+	case in(-17, 16, 33, 48):
+		return "the plaza and its stalls"
+	}
+	for _, d := range [...][2]float64{{0, -1024}, {887, -512}, {887, 512}, {0, 1024}, {-887, 512}, {-887, -512}} {
+		if out, by := (x*d[0]+z*d[1])/1024, math.Abs(x*d[1]-z*d[0])/1024; out > 0 && by < 8 {
+			return "a way out"
+		}
+	}
+	for _, t := range [...][2]float64{{60, 0}, {52, -10}, {53, 11}, {20, -52}, {33, -47}, {19, 55}, {34, 47}} {
+		if math.Hypot(x-t[0], z-t[1]) < 4 || math.Hypot(x+1+t[0], z-t[1]) < 4 {
+			return "a tree"
+		}
+	}
+	for _, b := range [...][2]float64{{47, 5}, {-48, -5}, {24, 45}, {-25, 44}, {-26, -42}, {27, -41}} {
+		if math.Hypot(x-b[0], z-b[1]) < 2.5 {
+			return "a bush"
+		}
+	}
+	return ""
+}
+
+// walkedFrom gives every cell feet reach on foot from a place on the land,
+// within so many blocks: up a step or two, and down as far.
+func walkedFrom(s *Server, at [3]float64, far int) map[[3]int]bool {
+	start := [3]int{int(math.Floor(at[0])), int(math.Floor(at[1])), int(math.Floor(at[2]))}
+	seen, todo := map[[3]int]bool{start: true}, [][3]int{start}
+	for len(todo) > 0 {
+		c := todo[0]
+		todo = todo[1:]
+		for _, d := range [...][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			for _, up := range [...]int{0, 1, -1, 2, -2} {
+				n := [3]int{c[0] + d[0], c[1] + up, c[2] + d[1]}
+				if seen[n] || max(n[0]-start[0], start[0]-n[0], n[2]-start[2], start[2]-n[2]) > far || !s.standsIn(proto.Land, n[0], n[1], n[2]) {
+					continue
+				}
+				seen[n] = true
+				todo = append(todo, n)
+			}
+		}
+	}
+	return seen
+}
+
+// Every place of the Keep that a quest or the cast names is in the Home Hex of
+// a Home land: on dry open ground a keeper walks to from the hearth, clear of
+// all that the Home Keep has at any stage (#549).
+func TestEveryPlaceOfTheQuestsIsInTheHomeHex(t *testing.T) {
+	t.Parallel()
+	places := planPlaces(quest.Built())
+	if len(places) < 200 {
+		t.Fatalf("only %d places were found", len(places))
+	}
+	for _, seed := range [...]uint32{3, 7} {
+		s, err := New(Config{Seed: seed, Capacity: 1, Layout: hexgrid.Home})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ann := join(t, s, "Ann")
+		p := s.players[ann.who-1]
+		x, _, z := s.land.KeepOrigin()
+		start := [3]float64{float64(x) + 0.5, 0, float64(z) + 12.5}
+		start[1] = float64(s.land.Ground(x, z+12) + 1)
+		start = s.onFloor(proto.Land, start, 8)
+		walked := walkedFrom(s, start, 90)
+		for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
+			s.land.KeepStage = stage
+			for _, pl := range places {
+				name := fmt.Sprintf("seed %d, stage %d: %s %s %s %v%s", seed, stage, pl.quest, pl.step, pl.path, pl.p.At, pl.p.ID)
+				at, ok := s.questPlace(p, nil, "", pl.p)
+				if !ok {
+					t.Errorf("%s is nowhere", name)
+					continue
+				}
+				dx, dz := at.at[0]-float64(x), at.at[2]-float64(z)
+				if s.land.HexAt(int(math.Floor(at.at[0])), int(math.Floor(at.at[2]))) != (hexgrid.Hex{}) {
+					t.Errorf("%s is out of the Home Hex, at %.1f, %.1f", name, dx, dz)
+				}
+				if strings.Contains(pl.path, ".Look[") {
+					continue // to see, not to walk to
+				}
+				if what := homeTaken(dx, dz); what != "" {
+					t.Errorf("%s is in %s, at %.1f, %.1f", name, what, dx, dz)
+				}
+				if c := [3]int{int(math.Floor(at.at[0])), int(math.Floor(at.at[1])), int(math.Floor(at.at[2]))}; !walked[c] {
+					t.Errorf("%s: nobody walks to it, at %.1f, %.1f, %.1f high", name, dx, dz, at.at[1]-start[1])
+				}
+			}
+			if t.Failed() {
+				return
+			}
+		}
+	}
+}
+
+// Two places that a step tells apart stay apart in the Home Hex: neither is
+// within the other's reach there, if it was not in the Keep, and things a
+// keeper picks between have room between them. The way of a thread is no such
+// place: its turns lie beside each other, and it is walked in order.
+func TestThePlacesOfAStepStayApartInTheHomeHex(t *testing.T) {
+	t.Parallel()
+	l := worldgen.FreshHome(3, 1)
+	b := quest.Built()
+	all := map[string][]planPlace{}
+	for _, pl := range planPlaces(b) {
+		if pl.p.At != nil && !strings.Contains(pl.path, ".Look[") && !strings.HasPrefix(pl.path, ".Follow.Path[") {
+			all[pl.quest+" "+pl.step] = append(all[pl.quest+" "+pl.step], pl)
+		}
+	}
+	for step, places := range all {
+		for i, a := range places {
+			for _, b := range places[i+1:] {
+				old := flat(*a.p.At, *b.p.At)
+				if old < 0.1 && math.Abs(a.p.At[1]-b.p.At[1]) < questTall {
+					continue // one place
+				}
+				pa, _ := l.KeepPlace(*a.p.At)
+				pb, _ := l.KeepPlace(*b.p.At)
+				now := flat(pa, pb)
+				if now < 0.9 {
+					t.Errorf("%s: %s %v and %s %v are %.1f apart", step, a.path, *a.p.At, b.path, *b.p.At, now)
+				}
+				if r := min(a.p.Reach(), b.p.Reach()); !strings.HasPrefix(a.path, "props") && !isNear(*a.p.At, *b.p.At, r) && now <= r {
+					t.Errorf("%s: %s %v and %s %v are %.1f apart, within the reach of %.1f", step, a.path, *a.p.At, b.path, *b.p.At, now, r)
+				}
+			}
+		}
+	}
+}
+
+// The Home Hex is dry where the quests' places are, in many lands.
+func TestTheQuestsPlacesInTheHomeHexAreDry(t *testing.T) {
+	t.Parallel()
+	places := planPlaces(quest.Built())
+	for seed := range uint32(60) {
+		l := worldgen.FreshHome(seed, 1)
+		for _, pl := range places {
+			if pl.p.At == nil {
+				continue
+			}
+			at, _ := l.KeepPlace(*pl.p.At)
+			if h := l.Ground(int(math.Floor(at[0])), int(math.Floor(at[2]))); h < worldgen.WaterLevel {
+				t.Errorf("seed %d: %s %s %v is under water, at height %d", seed, pl.quest, pl.step, *pl.p.At, h)
+				break
+			}
+		}
+	}
+}

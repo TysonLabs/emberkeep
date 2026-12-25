@@ -16,6 +16,7 @@ import (
 // own, so a test that changes its world changes no other test's.
 func TestMain(m *testing.M) {
 	generate = madeLand
+	planBlocks = func(l worldgen.Land) *world.World { return madeLand(l.KeepPlan()) }
 	os.Exit(m.Run())
 }
 
