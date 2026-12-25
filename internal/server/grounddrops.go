@@ -302,6 +302,7 @@ func (s *Server) wholeKit(p *player) gear.Kit {
 // it in their dungeon run's haul.
 func (s *Server) gave(p *player, kit gear.Kit, f gear.Found) {
 	s.keepKit(p, kit)
+	s.diaryLoot(p, f)
 	p.out = append(p.out, proto.Found{Found: f})
 	p.toldGear(proto.ActNone, 0, proto.Kept)
 	if r := s.runOf(p); r != nil && r.delve != nil {
