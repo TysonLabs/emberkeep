@@ -66,7 +66,12 @@ func (u *ui) goBack(version string) bool {
 	if v, path, ok := u.f.installed(); ok {
 		u.f.set(status{stage: ready, version: v, path: path, server: u.f.serverPath(), rejected: version, note: held(version, v)})
 	}
-	u.f.again()
+	// A check can start a newer launcher in this one's place, which would
+	// stop a server that others play on. keepUp looks instead, and what it
+	// finds is offered when the server has stopped.
+	if !u.hosting() {
+		u.f.again()
+	}
 	return true
 }
 
@@ -95,6 +100,20 @@ func (f *flow) again() {
 		return
 	}
 	go f.run(ctx)
+}
+
+// rest waits for a check that is under way to end, but no longer than most:
+// a download that was stopped keeps what came, and a newer launcher that is
+// being put in place is put there whole.
+func (f *flow) rest(most time.Duration) {
+	for end := time.Now().Add(most); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		f.mu.Lock()
+		running := f.running
+		f.mu.Unlock()
+		if !running {
+			return
+		}
+	}
 }
 
 // held says, for the player, that a version is held back.

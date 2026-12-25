@@ -3,6 +3,8 @@ package main
 import (
 	"io/fs"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -11,76 +13,15 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/server"
 )
 
-// Home and the name card, in the new look (issue #92 phase 2; see "Home"
-// in docs/ui.md).
+// Home and the name card (issues #92 and #540; see "Home" in docs/ui.md).
 
-// The sizes of Home, in design units, from the design.
 const (
-	contentMax    = 1100 // content is centred past this width
-	rightWide     = 408  // the right column
-	rightNarrow   = 360  // the right column when the content is narrower than narrowBelow
-	narrowBelow   = 940
-	columnGap     = 24
-	compactBelow  = 680 // a window lower than this has the compact Home
-	cardTop       = 176
-	cardTopTight  = 128
-	playH         = 72
-	recentW       = 264
-	recentH       = 56
-	recentOnHome  = 2
-	nameCardW     = 480
-	nameCardH     = 300
-	pictureBottom = 216 // a continue card's picture ends this far above its bottom
+	nameCardW = 500
+	nameCardH = 414
 )
 
-// content gives the content area: its left and its width.
-func (u *ui) content() (x, w float32) {
-	k := u.kit
-	x = sideWidth(k.W()) + pageLeft
-	w = k.W() - x - 24
-	if w > contentMax {
-		x += (w - contentMax) / 2
-		w = contentMax
-	}
-	return x, w
-}
-
-// homeCard gives the height of the continue card: it grows with the
-// window from 300 to 480 (from 240 when compact).
-func homeCard(h float32, compact bool) float32 {
-	top, low := float32(cardTop), float32(300)
-	if compact {
-		top, low = cardTopTight, 240
-	}
-	return min(max(h-top-160, low), 480)
-}
-
-// The heights of the friends card: with HOST and JOIN one above the other,
-// or side by side.
-const (
-	friendsTall  = 164
-	friendsShort = 100
-)
-
-// homeRight gives the heights of Home's right column, beside a continue
-// card ch tall: the friends card, and the WHAT'S NEW card above it (0 when
-// it is not shown). WHAT'S NEW takes what the friends card leaves; the
-// friends card is the short one when the compact Home asks for it, or when
-// WHAT'S NEW would not fit beside the tall one. WHAT'S NEW is hidden when
-// it does not fit even then.
-func homeRight(ch float32, compact, news bool) (friends, whatsNew float32) {
-	friends = friendsTall
-	if compact {
-		friends = friendsShort
-	}
-	if !news || ch-newsCardGap-friendsShort < newsCardNeed {
-		return friends, 0
-	}
-	if ch-newsCardGap-friends < newsCardNeed {
-		friends = friendsShort
-	}
-	return friends, ch - newsCardGap - friends
-}
+// updateLabel is what PLAY reads when a newer version is out.
+const updateLabel = "UPDATE"
 
 // playLabel gives PLAY's words, and whether it can be pressed.
 func (u *ui) playLabel(s status) (string, bool) {
@@ -94,6 +35,8 @@ func (u *ui) playLabel(s status) (string, bool) {
 		return "GETTING THE UPDATE…", false
 	case s.stage == checking:
 		return "LOOKING FOR UPDATES…", false
+	case (s.stage == ready || s.stage == failed) && s.newer != "" && !u.busy():
+		return updateLabel, named
 	}
 	return "PLAY", s.stage == ready && named
 }
@@ -127,159 +70,155 @@ func playedWords(at, now time.Time) string {
 	return "Last played " + day
 }
 
-// drawHome draws Home: the greeting, the chosen world with PLAY, playing
-// with friends, and the friends joined before.
-func (u *ui) drawHome(s status, enter bool) {
-	k := u.kit
-	x, w := u.content()
-	compact := k.H() < compactBelow
-	name, _ := u.player()
-	k.Label(x, 40, "Welcome back, "+name, kit.Harm, kit.Display, kit.Text)
-	top := float32(cardTop)
-	if compact {
-		top = cardTopTight
+// playedNow gives when a world was last played, looked up at most once a
+// second: it is asked for each world in every frame.
+func (u *ui) playedNow(id string) time.Time {
+	p, ok := u.playedAt[id]
+	if !ok || time.Since(p.asked) > time.Second {
+		if u.playedAt == nil {
+			u.playedAt = map[string]played{}
+		}
+		p = played{at: lastPlayed(u.dir, id), asked: time.Now()}
+		u.playedAt[id] = p
 	}
-	// The line under the greeting: what last happened, or what is wrong.
-	line, ink := "Your world is waiting by the hearth.", kit.TextDim
+	return p.at
+}
+
+// played is when a world was last played, and when that was looked up.
+type played struct{ at, asked time.Time }
+
+// noWorld says whether the player has made no world yet: the list holds
+// only the first one, with no name of its own and nothing saved in it.
+func (u *ui) noWorld() bool {
+	return !u.begun && len(u.worlds) == 1 && u.worlds[0] == world{ID: firstWorld, Name: firstName} && u.playedNow(firstWorld).IsZero()
+}
+
+var anAddress = regexp.MustCompile(`\[[^\]\s]*:[^\]\s]*\](:\d+)?|\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b|\b[\w.-]+:\d{4,5}\b`)
+
+// homeLine gives what Home has to say, or "": what last happened, that a
+// newer version is out, or why there is no newest version. It never holds an address.
+func (u *ui) homeLine(s status) (line string, bad bool) {
 	switch {
 	case u.msg != "":
-		line = u.msg
-		if u.msgBad {
-			ink = kit.Danger
-		}
-	case s.stage == failed || s.rejected != "" || s.behind != "":
+		line, bad = u.msg, u.msgBad
+	case s.newer != "":
+		line = u.outNow(s.newer)
+	case s.stage == failed || s.rejected != "" || (s.behind != "" && s.behind != offline):
 		line = s.note
 	}
-	if !compact || u.msg != "" || line != "Your world is waiting by the hearth." {
-		k.Lines(x, 88, w, line, kit.Body, kit.Plain, ink)
+	// Dial errors repeat the host in DNS diagnostics, sometimes without a port.
+	if before, _, ok := strings.Cut(line, "could not reach the server at "); ok {
+		line = before + "could not reach that game. Check the address in Friends."
 	}
+	return anAddress.ReplaceAllString(line, "that game"), bad
+}
 
-	rw := float32(rightWide)
-	if w < narrowBelow {
-		rw = rightNarrow
+// homeSizes are the places of Home's card, in design units.
+type homeSizes struct {
+	card, picture       kit.Rect
+	play, family, pill  kit.Rect
+	left, wide          float32 // the words' left, and their width
+	head, title, played float32 // where each line of words is
+	titleSize           kit.Size
+}
+
+// homeLayout places the card at the foot of a window w by h: the words and
+// the buttons at the left, the world's picture at the right.
+func homeLayout(w, h float32) homeSizes {
+	x, cw := contentOf(w)
+	tall, pad, map_, foot := float32(322), float32(36), float32(334), float32(36)
+	z := homeSizes{head: 30, title: 54, played: 118, titleSize: 52}
+	row, pill, button := float32(170), float32(250), float32(58)
+	if h < lowBelow || cw < 860 {
+		tall, pad, map_, foot = 266, 26, 236, 28
+		z.head, z.title, z.played, z.titleSize = 22, 42, 92, 42
+		row, pill, button = 126, 202, 54
 	}
-	lw := w - rw - columnGap
-	ch := homeCard(k.H(), compact)
-	card := kit.Rect{X: x, Y: top, W: lw, H: ch}
-	k.Box(card, kit.Panel, kit.Border, kit.BorderWidth)
-	pic := kit.Rect{X: card.X + 1, Y: card.Y + 1, W: card.W - 2, H: ch - pictureBottom}
-	u.picture(pic, u.world)
-	y := pic.Y + pic.H + 20
-	k.Label(card.X+24, y, "CONTINUE", kit.Small, kit.Strong, kit.Gold)
-	tag := "YOUR WORLD"
-	k.Tag(card.X+card.W-24-k.Measure(tag, kit.Small, kit.Strong)-4*kit.Grid, y-4, tag, kit.PanelActive, kit.Gold)
-	k.Label(card.X+24, y+20, u.named(u.world), kit.Title, kit.Display, kit.Text)
-	k.Label(card.X+24, y+62, playedWords(lastPlayed(u.dir, u.world), time.Now()), kit.Body, kit.Plain, kit.TextDim)
-	play := kit.Rect{X: card.X + 24, Y: card.Y + ch - 24 - playH, W: card.W - 48, H: playH}
+	z.card = kit.Rect{X: x, Y: h - foot - tall, W: cw, H: tall}
+	const in = 18 // from the card's edge to the picture
+	z.picture = kit.Rect{X: x + cw - in - map_, Y: z.card.Y + in, W: map_, H: tall - 2*in}
+	z.left = x + pad
+	z.wide = z.picture.X - in - z.left
+	half := (z.wide - 14) / 2
+	z.play = kit.Rect{X: z.left, Y: z.card.Y + row, W: half, H: button}
+	z.family = kit.Rect{X: z.left + half + 14, Y: z.play.Y, W: half, H: button}
+	z.pill = kit.Rect{X: z.left, Y: z.card.Y + pill, W: z.wide, H: kit.MinTarget - 2}
+	z.head, z.title, z.played = z.card.Y+z.head, z.card.Y+z.title, z.card.Y+z.played
+	return z
+}
+
+// drawHome draws Home: the world to go on with, PLAY, playing with the
+// family, and what is new.
+func (u *ui) drawHome(s status, enter bool) {
+	k := u.kit
+	z := homeLayout(k.W(), k.H())
+	u.homeNote(s, z.card)
+	k.Card(z.card)
+	k.Picture(z.picture, u.worldTexture(u.world))
+
+	none := u.noWorld()
+	head, title, when := "CONTINUE WORLD", u.named(u.world), playedWords(u.playedNow(u.world), time.Now())
+	if none {
+		head, title, when = "WELCOME", "Make your first world", "Give it a name. Then go and explore!"
+	}
+	u.caps(z.left, z.head, head)
+	size := z.titleSize
+	for size > 28 && k.Measure(title, size, kit.Strong) > z.wide {
+		size--
+	}
+	k.Label(z.left, z.title+(float32(z.titleSize)-float32(size))/2, u.clip(title, z.wide, size, kit.Strong), size, kit.Strong, slate.Text)
+	k.Label(z.left, z.played, when, kit.Heading, kit.Plain, slate.Dim)
+
 	label, can := u.playLabel(s)
-	if k.BigButton(play, label, kit.IconPlay, can) || (enter && can && !k.Keys()) {
+	if none && can && label != updateLabel {
+		if u.bigButton(z.play, "New world", kit.Primary, true) || (enter && !k.Keys()) {
+			u.newWorld()
+			return
+		}
+	} else if u.bigButton(z.play, label, kit.Primary, can) || (enter && can && !k.Keys()) {
 		u.alone()
 	}
 	if s.stage == downloading && s.of > 0 {
-		k.Bar(kit.Rect{X: play.X, Y: play.Y + playH + 8, W: play.W, H: 6}, float32(s.done)/float32(s.of), kit.Gold)
+		k.Bar(kit.Rect{X: z.play.X, Y: z.play.Y + z.play.H + 5, W: z.play.W, H: 6}, float32(s.done)/float32(s.of), slate.Gold)
 	}
+	if k.Button(z.family, "Play with Family", kit.Quiet, true) {
+		u.goTo(spotFriends)
+	}
+	u.newsPill(z.pill)
+}
 
-	// What's new, above playing with friends, as tall as the continue card
-	// leaves; the friends card is the short one when it would not fit.
-	rx := x + lw + columnGap
-	fh, nh := homeRight(ch, compact, len(u.notes) > 0)
-	fy := top
-	if nh > 0 {
-		u.newsCard(kit.Rect{X: rx, Y: top, W: rw, H: nh})
-		fy += nh + newsCardGap
-	}
-
-	// Playing with friends.
-	free := s.stage == ready && u.game == nil && !u.waiting
-	_, named := u.player()
-	friends := kit.Rect{X: rx, Y: fy, W: rw, H: fh}
-	k.Box(friends, kit.Panel, kit.Border, kit.BorderWidth)
-	k.Label(rx+24, fy+20, "PLAY WITH FRIENDS", kit.Small, kit.Strong, kit.Gold)
-	host := kit.Rect{X: rx + 24, Y: fy + 48, W: rw - 48, H: kit.ButtonHeight}
-	join := kit.Rect{X: rx + 24, Y: fy + 104, W: rw - 48, H: kit.ButtonHeight}
-	if fh < friendsTall {
-		half := (rw - 48 - 12) / 2
-		host = kit.Rect{X: rx + 24, Y: fy + 40, W: half, H: kit.ButtonHeight}
-		join = kit.Rect{X: rx + 24 + half + 12, Y: fy + 40, W: half, H: kit.ButtonHeight}
-	}
-	if k.Button(host, "HOST A GAME", kit.Quiet, free && named && s.server != "") {
-		u.hostFromHome()
-	}
-	if k.Button(join, "JOIN A FRIEND", kit.Quiet, free && named) {
-		u.say("", false)
-		u.show(atJoin)
-	}
-	if s.stage == ready && s.server == "" {
-		k.Lines(rx+24, friends.Y+fh+8, rw-48, "This version has no server program for this kind of computer.", kit.Small, kit.Plain, kit.TextDim)
-	}
-
-	// The friends joined before: one press joins.
-	if len(u.recent) == 0 {
+// homeNote draws a strip over the card with what Home has to say, if it
+// has anything to say.
+func (u *ui) homeNote(s status, card kit.Rect) {
+	line, bad := u.homeLine(s)
+	if line == "" {
 		return
 	}
-	ry := top + ch + 20
-	k.Label(x, ry, "RECENT FRIENDS", kit.Small, kit.Strong, kit.Gold)
-	now := time.Now()
-	for i, r := range u.recent {
-		box := kit.Rect{X: x + float32(i)*(recentW+16), Y: ry + 24, W: recentW, H: recentH}
-		if i == recentOnHome || box.X+box.W > x+w {
-			break
-		}
-		used, over := k.Pressed(box, free && named)
-		edge := kit.Border
-		if over {
-			edge = kit.Gold
-		}
-		k.Box(box, kit.Panel, edge, kit.BorderWidth)
-		k.Icon(box.X+12, box.Y+12, 32, kit.IconFriends, kit.Gold)
-		addr := r.Addr
-		for k.Measure(addr, kit.Body, kit.Strong) > recentW-72 && len(addr) > 1 {
-			addr = addr[:len(addr)-1]
-		}
-		k.Label(box.X+56, box.Y+8, addr, kit.Body, kit.Strong, kit.Text)
-		k.Label(box.X+56, box.Y+30, "Last joined "+ago(r.At, now), kit.Small, kit.Plain, kit.TextDim)
-		if used {
-			u.joinRecent(r.Addr)
-		}
+	k := u.kit
+	ink := slate.Text
+	if bad {
+		ink = kit.Danger
+	}
+	lines := kit.Wrap(line, card.W-48, func(t string) float32 { return k.Measure(t, kit.Body, kit.Plain) })
+	if len(lines) > 3 {
+		lines = append(lines[:2], u.clip(strings.Join(lines[2:], " "), card.W-48, kit.Body, kit.Plain))
+	}
+	const step = 22
+	h := float32(len(lines))*step + 22
+	box := kit.Rect{X: card.X, Y: card.Y - 12 - h, W: card.W, H: h}
+	k.Card(box)
+	for i, l := range lines {
+		k.Label(box.X+24, box.Y+13+float32(i)*step, l, kit.Body, kit.Plain, ink)
 	}
 }
 
-// hostFromHome opens an existing hosted game, or starts one without a
-// password. Friends is where a password is deliberately chosen first.
-func (u *ui) hostFromHome() {
-	u.say("", false)
-	if u.srv != nil {
-		u.show(atHosting)
-		return
-	}
-	u.host("")
-}
-
-// picture draws a world's picture, drawn from its seed (see pictures.go).
-// Until there is one, the middle band of the dusk backdrop stands in for
-// it.
-func (u *ui) picture(r kit.Rect, id string) {
-	sc := u.kit.Scale()
-	dst := rl.NewRectangle(r.X*sc, r.Y*sc, r.W*sc, r.H*sc)
+// worldTexture gives a world's picture, drawn from its seed (see
+// pictures.go). Until there is one, the dusk art stands in for it.
+func (u *ui) worldTexture(id string) rl.Texture2D {
 	if t := u.pics.texture(u.dir, id, worldHome(u.dir, id)); t.ID != 0 {
-		// The middle of the picture, cut to the box's shape.
-		tw, th := float32(t.Width), float32(t.Height)
-		sw, sh := tw, tw*r.H/r.W
-		if sh > th {
-			sw, sh = th*r.W/r.H, th
-		}
-		rl.DrawTexturePro(t, rl.NewRectangle((tw-sw)/2, (th-sh)/2, sw, sh), dst, rl.Vector2{}, 0, rl.White)
-		return
+		return t
 	}
-	if u.back.ID == 0 {
-		u.kit.Box(r, kit.Well, kit.Well, 0)
-		return
-	}
-	tw, th := float32(u.back.Width), float32(u.back.Height)
-	// The middle band of the art, as wide as the box allows.
-	sh := tw * r.H / r.W
-	src := rl.NewRectangle(0, (th-sh)*0.6, tw, sh)
-	rl.DrawTexturePro(u.back, src, dst, rl.Vector2{}, 0, rl.White)
+	return u.art["backdrop"]
 }
 
 // joinRecent joins a server joined before, at once.
@@ -291,12 +230,12 @@ func (u *ui) joinRecent(addr string) {
 // openName opens the name card: on the first start, or to change the
 // name.
 func (u *ui) openName() {
-	u.say("", false)
-	u.removing, u.restoring = false, ""
+	u.dismissQuestions()
 	u.nameCard = kit.Field{Label: "Your name", Text: u.name.text, Max: nameMax}
 	if u.firstRun {
 		u.nameCard.Text = ""
 	}
+	u.cardAvatar = avatarOf(u.avatar)
 	u.nameCard.Focus()
 	u.show(atName)
 	u.nameOpened = true
@@ -314,10 +253,10 @@ func (u *ui) takeName() {
 	if !ok {
 		return
 	}
-	old := u.name.text
-	u.name.text = name
+	old, was := u.name.text, u.avatar
+	u.name.text, u.avatar = name, u.cardAvatar
 	if !u.remember() {
-		u.name.text = old
+		u.name.text, u.avatar = old, was
 		u.say("Your name could not be saved. Try again.", true)
 		return
 	}
@@ -342,51 +281,83 @@ func (u *ui) nameAction(cancel, save bool) {
 	}
 }
 
-// drawName draws the name card: "Welcome, adventurer!" on the first
-// start, in the middle of the window; "Your name" when it is changed.
+// nameCardAt places the name card in a window: in the column at the left
+// on the first start, with the art beside it, or in the middle of the page.
+func nameCardAt(w, h float32, first bool) kit.Rect {
+	r := kit.Rect{W: nameCardW, H: nameCardH}
+	if first {
+		r.Y = max(76, (h-r.H)/2)
+		return r
+	}
+	x, cw := contentOf(w)
+	r.X, r.Y = x+(cw-r.W)/2, max(24, (h-r.H)/2)
+	return r
+}
+
+// drawName draws the name card: Pip's welcome on the first start, and the
+// player's name and picture when they are changed.
 func (u *ui) drawName(enter bool) {
 	k := u.kit
 	opened := u.nameOpened
-	x, w := u.content()
+	card := nameCardAt(k.W(), k.H(), u.firstRun)
 	if u.firstRun {
-		x, w = 0, k.W()
-		title := "EMBERKEEP"
-		tw := k.Measure(title, kit.Harm, kit.Display) + 40
-		k.Icon((w-tw)/2, 100, 30, kit.IconFlame, kit.Gold)
-		k.Label((w-tw)/2+40, 98, title, kit.Harm, kit.Display, kit.Gold)
+		u.startColumn(card.W)
+	} else {
+		k.Card(card)
 	}
-	card := kit.Rect{X: x + (w-nameCardW)/2, Y: max(170, (k.H()-nameCardH)/2), W: nameCardW, H: nameCardH}
-	k.Box(card, kit.Panel, kit.Border, kit.BorderWidth)
-	title, ask, button := "Welcome, adventurer!", "What should we call you?", "START"
+	x, w := card.X+32, card.W-64
+	title, ask, button := "Hi, I'm Pip!", "What should we call you?", "START"
 	if !u.firstRun {
-		title, ask, button = "Your name", "Your friends see it over your head.", "SAVE"
+		title, ask, button = "Who is playing?", "Friends see your name over your head.", "SAVE"
 	}
-	k.Label(card.X+32, card.Y+28, title, kit.Title, kit.Display, kit.Gold)
-	k.Label(card.X+32, card.Y+72, ask, kit.Body, kit.Plain, kit.TextDim)
-	field := kit.Rect{X: card.X + 32, Y: card.Y + 124, W: card.W - 64, H: kit.FieldHeight}
+	const pip = 84
+	if t := u.art["pip"]; t.ID != 0 {
+		sc := k.Scale()
+		wide := pip * float32(t.Width) / float32(t.Height)
+		rl.DrawTexturePro(t, rl.NewRectangle(0, 0, float32(t.Width), float32(t.Height)), rl.NewRectangle((x+(pip-wide)/2)*sc, (card.Y+22)*sc, wide*sc, pip*sc), rl.Vector2{}, 0, rl.White)
+	}
+	k.Label(x+pip+18, card.Y+34, title, kit.Title, kit.Strong, slate.Text)
+	k.Label(x+pip+18, card.Y+74, ask, kit.Heading, kit.Plain, slate.Dim)
+
+	field := kit.Rect{X: x, Y: card.Y + 138, W: w, H: kit.FieldHeight}
 	entered := k.Field(field, &u.nameCard)
 	ok := nameOK(u.nameCard.Text)
-	help, ink := "1 to 24 letters, digits, spaces, - or _", kit.TextDim
+	help, ink := "Your first name or a nickname is great.", slate.Dim
 	if u.msgBad && u.msg != "" {
 		help, ink = u.msg, kit.Danger
-	} else if !ok && u.nameCard.Text != "" {
-		ink = kit.Danger
+	} else if !ok && strings.TrimSpace(u.nameCard.Text) != "" {
+		help, ink = "Use only letters, numbers, spaces, - and _.", kit.Danger
 	}
-	k.Label(field.X, field.Y+field.H+8, help, kit.Small, kit.Plain, ink)
-	bw := card.W - 64
-	cancel := false
+	k.Label(field.X, field.Y+field.H+8, help, kit.Body, kit.Plain, ink)
+
+	const face = 64
+	y := field.Y + field.H + 44
+	k.Label(x, y, "Pick a picture", kit.Heading, kit.Strong, slate.Text)
+	k.Lines(x, y+26, w-avatarRowW(face)-16, "Or just your letter.", kit.Body, kit.Plain, slate.Dim)
+	u.cardAvatar = u.avatarRow(x+w-avatarRowW(face), y-6, face, u.cardAvatar, u.nameCard.Text)
+
+	bottom := card.Y + card.H - 26 - 54
+	start := kit.Rect{X: x, Y: bottom, W: w, H: 54}
 	if !u.firstRun {
-		bw = (card.W - 64 - 12) / 2
-		cancel = k.Button(kit.Rect{X: card.X + 32 + bw + 12, Y: card.Y + card.H - 32 - kit.ButtonHeight, W: bw, H: kit.ButtonHeight}, "CANCEL", kit.Quiet, true)
+		start.W = (w - 12) / 2
 	}
-	start := kit.Rect{X: card.X + 32, Y: card.Y + card.H - 32 - kit.ButtonHeight, W: bw, H: kit.ButtonHeight}
-	save := k.Button(start, button, kit.Primary, ok) || (ok && (entered || (enter && !k.Keys())))
+	save := u.bigButton(start, button, kit.Primary, ok) || (ok && (entered || (enter && !k.Keys())))
+	cancel := !u.firstRun && k.Button(kit.Rect{X: x + start.W + 12, Y: bottom, W: start.W, H: 54}, "CANCEL", kit.Quiet, true)
 	u.nameAction(cancel, save)
 	if opened {
 		// A pointer release on the player chip also reaches Field during this
 		// first draw. Keep the field ready to type in as openName intended.
 		u.nameCard.Focus()
 	}
+}
+
+// startColumn draws the column of the first start, with the game's name.
+func (u *ui) startColumn(w float32) {
+	k := u.kit
+	sc := k.Scale()
+	rl.DrawRectangleRec(rl.NewRectangle(0, 0, w*sc, k.H()*sc), slate.Ground)
+	rl.DrawRectangleRec(rl.NewRectangle(w*sc-1, 0, 1, k.H()*sc), slate.Edge)
+	k.Label((w-k.Measure("EMBERKEEP", kit.Title, kit.Display))/2, 40, "EMBERKEEP", kit.Title, kit.Display, slate.Gold)
 }
 
 // startUp opens the first screen: the name card if no name was ever kept.
@@ -397,15 +368,4 @@ func (u *ui) startUp() {
 		// to discard on the first frame.
 		u.nameOpened = false
 	}
-}
-
-// homeHints gives the key hints of the new screens.
-func (u *ui) homeHints() [][2]string {
-	switch {
-	case u.at == atName && u.firstRun:
-		return [][2]string{{"Enter", "Start"}, {"Esc", "Quit"}}
-	case u.at == atName:
-		return [][2]string{{"Enter", "Save"}, {"Esc", "Home"}}
-	}
-	return [][2]string{{"Enter", "Play"}, {"Tab", "Move"}, {"Esc", "Quit"}}
 }

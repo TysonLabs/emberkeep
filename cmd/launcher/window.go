@@ -9,6 +9,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 
@@ -80,16 +81,18 @@ type ui struct {
 
 	// solo says the server is for a game played alone; waiting, that the
 	// game starts when that server has opened the world.
-	solo, waiting bool
-	waitFrom      time.Time
+	solo, waiting       bool
+	waitFrom            time.Time
+	wasBusy, wasPlaying bool // something ran when keepUp last looked
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
+	calling string   // the name a grown-up typed for that game, or ""
 
-	kit  *kit.Kit     // the UI kit, while there is a window
-	back rl.Texture2D // the backdrop
-	pics pictures     // the worlds' pictures
-	quit bool         // Esc on Home asked to end the launcher
+	kit  *kit.Kit // the UI kit, while there is a window
+	art  gallery  // the launcher's own pictures
+	pics pictures // the worlds' pictures
+	quit bool     // Esc on Home asked to end the launcher
 
 	ff         friendFields // what Friends and hosting show and ask
 	nameCard   kit.Field    // the name on the name card
@@ -99,17 +102,32 @@ type ui struct {
 	moving     bool         // Settings shows the row for a new folder of the game
 	folder     kit.Field    // the new folder of the game, as typed or chosen
 	worldCard  kit.Field    // the name on the world's name screen
-	onNewWorld bool         // the keys are on New world, not on the chosen world
+	avatar     string       // the player's picture, one of avatars
+	cardAvatar string       // and the one chosen on the name card
+	prefs      prefs.Prefs  // the choices of the game that Settings shows
+	prefsPath  string       // the game's settings file, or "" for none
+	prefsOld   bool         // a game runs, which may change them
+	loud       bool         // the volume was moved and is not kept yet
+	drawer     bool         // the drawer for grown-ups is open on Worlds
 
-	notes      []note  // What's new, newest first
-	build      string  // this launcher's version, which a "next" note is shown as
-	newsAt     int     // the note What's new shows
-	newsScroll float32 // how far its notes are scrolled
-	newsTall   float32 // how tall its notes were when last drawn
+	playedAt      map[string]played // when each world was last played
+	begun         bool              // the world list is explicit
+	firstFromHome bool
+	starting      bool // the name screen names the first world
+
+	notes      []note     // What's new, newest first
+	build      string     // this launcher's version, which a "next" note is shown as
+	high       highlights // the pictures of the newest version
+	newsTab    int        // the open tab of What's New
+	newsOlder  bool       // the list shows the older versions too
+	seenNews   string     // the version whose news was opened last
+	newsAt     int        // the note What's new shows
+	newsScroll float32    // how far its notes are scrolled
+	newsTall   float32    // how tall its notes were when last drawn
 }
 
 func newUI(f *flow, dir string) *ui {
-	set := loadSettings(dir)
+	set, listed := loadSettingsAndWorlds(dir)
 	firstRun := set.Name == ""
 	if set.Name == "" {
 		set.Name = "Player"
@@ -125,11 +143,14 @@ func newUI(f *flow, dir string) *ui {
 		wname:    field{max: nameMax},
 		worlds:   tidyWorlds(set.Worlds), // settings that were never written have no list
 	}
+	u.begun = listed
 	u.firstRun = firstRun
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
-	u.recent = set.Recent
+	u.recent, u.seenNews, u.avatar = nameGames(set.Recent), set.SeenNews, set.Avatar
+	u.prefs = prefs.Load("") // until window says where the game keeps them
 	u.notes, u.build = loadNotes(), version.Version
+	u.high = highlightsOf(u.notes, u.build)
 	return u
 }
 
@@ -151,21 +172,29 @@ func (u *ui) remember() bool {
 // save writes the settings as they are now.
 func (u *ui) save() error {
 	name, _ := u.player()
-	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world}).save(u.dir)
+	s := settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world, SeenNews: u.seenNews, Avatar: u.avatar}
+	// An absent list already means the first world to older launchers.
+	if u.noWorld() {
+		s.Worlds, s.World = nil, ""
+	}
+	return s.save(u.dir)
 }
 
 // join starts the game on the server whose address is typed. The server
 // goes in the list of those joined before once it has let the game in:
 // an address that was wrong, or a password that was, adds nothing.
 func (u *ui) join() {
-	addr, err := client.Address(u.addr.text)
+	addr, err := client.Address(strings.TrimSpace(u.addr.text))
 	if err != nil {
 		return
 	}
 	before := u.game
 	u.play(addr, u.joinPass.text)
 	if u.game != nil && u.game != before {
-		u.joining = strings.TrimSpace(u.addr.text)
+		u.joining, u.calling = strings.TrimSpace(u.addr.text), ""
+		if u.ff.grown {
+			u.calling = u.ff.name.Text
+		}
 	}
 }
 
@@ -175,8 +204,11 @@ func (u *ui) joined() {
 	if u.joining == "" || u.game == nil || !u.game.letIn() {
 		return
 	}
-	u.recent = addRecent(u.recent, u.joining, time.Now())
-	u.joining = ""
+	u.recent = nameGames(addRecent(u.recent, u.joining, time.Now()))
+	if strings.TrimSpace(u.calling) != "" {
+		u.recent = keepRecent(u.recent, u.joining, u.calling)
+	}
+	u.joining, u.calling = "", ""
 	u.remember()
 }
 
@@ -186,6 +218,10 @@ func (u *ui) play(join, password string) {
 	name, ok := u.player()
 	if s.stage != ready || !ok || u.game != nil {
 		return
+	}
+	// A solo server can become ready during a slider drag.
+	if u.loud {
+		u.keepVolume()
 	}
 	u.remember()
 	g, err := startGame(s.path, u.dir, choice{name: name, join: join, password: password})
@@ -293,11 +329,13 @@ func (u *ui) watch() {
 	if u.srv != nil {
 		if over, err := u.srv.ended(); over {
 			llog.Printf("%s (%v)", u.srv.why("The server"), err)
-			u.say(u.srv.why("The server"), true)
+			why := u.srv.why("The server")
 			u.srv, u.info = nil, nil
 			if !u.solo {
-				u.at = atHost
+				u.dismissQuestions()
+				u.show(atHost)
 			}
+			u.say(why, true)
 		}
 	}
 	u.watchSolo()
@@ -319,7 +357,21 @@ func (u *ui) stopServer() {
 }
 
 func (u *ui) show(at screen) {
+	if u.loud { // a volume that was still being moved is kept
+		u.keepVolume()
+	}
+	if u.at != at {
+		u.dropFocus()
+	}
 	u.at = at
+}
+
+// dropFocus takes the keyboard off every part. A question does it when it
+// opens: the Enter that asked it must not also answer it.
+func (u *ui) dropFocus() {
+	if u.kit != nil {
+		u.kit.DropFocus()
+	}
 }
 
 // Drawing. Each of these draws one thing and says whether it was clicked.
@@ -332,12 +384,14 @@ func (u *ui) selectRecent(addr string) {
 		u.joinPass.text = ""
 	}
 	u.addr.text = addr
+	u.ff.addr.Text, u.ff.joinPass.Text = addr, u.joinPass.text
 }
 
 // frame draws the window once and does what the player asked.
 func (u *ui) frame() {
 	u.pics.take()
 	u.watch()
+	u.keepUp(time.Now())
 	u.chosen()
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		u.escape()
@@ -346,14 +400,12 @@ func (u *ui) frame() {
 	// the one before it. Read the status afterwards so this frame's version
 	// line describes the version now in use.
 	s := u.f.status()
-	rl.ClearBackground(rl.Color(kit.Ground))
+	u.followPrefs()
+	rl.ClearBackground(slate.Ground)
 	k := u.kit
-	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
+	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), prefs.SizeOffsets[u.prefs.Size]))
 	k.Begin()
 	u.backdrop()
-	if !(u.firstRun && u.at == atName) {
-		u.sidebar(s, u.game == nil && u.srv == nil)
-	}
 	// Alt+Enter is full screen: it plays nothing.
 	enter := (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)) && !altDown()
 	switch u.at {
@@ -372,9 +424,14 @@ func (u *ui) frame() {
 	case atFiles:
 		u.drawSettings(s, enter)
 	case atBackups:
-		u.drawBackups()
+		u.drawBackups(enter)
 	case atNews:
 		u.drawNews(s)
+	}
+	// The sidebar is drawn last, so that Tab goes to the page first. A page
+	// that opened another one this frame is drawn next frame.
+	if !(u.firstRun && u.at == atName) {
+		u.sidebar(s, !u.busy())
 	}
 	u.hints()
 	k.End()
@@ -390,11 +447,11 @@ func (u *ui) saving() {
 	for range 2 { // both buffers, so it shows whichever is presented
 		rl.EndDrawing()
 		rl.BeginDrawing()
-		rl.ClearBackground(rl.Color(kit.Ground))
+		rl.ClearBackground(slate.Ground)
 		k.Begin()
 		u.backdrop()
 		word := "Saving the world…"
-		k.Label((k.W()-k.Measure(word, kit.Title, kit.Display))/2, k.H()/2-20, word, kit.Title, kit.Display, kit.Gold)
+		k.Label((k.W()-k.Measure(word, kit.Title, kit.Strong))/2, k.H()/2-20, word, kit.Title, kit.Strong, slate.Gold)
 		k.End()
 	}
 }
@@ -404,7 +461,13 @@ func (u *ui) saving() {
 // saves a picture of the window, of the screen named, and ends.
 func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetTraceLogLevel(rl.LogWarning)
-	rl.SetConfigFlags(rl.FlagVsyncHint | rl.FlagWindowResizable)
+	flags := uint32(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint)
+	if snap != "" {
+		// A window with a title bar is made to fit under the menu bar of a
+		// Mac: a picture of 1920x1080 would be lower than asked for.
+		flags |= rl.FlagWindowUndecorated
+	}
+	rl.SetConfigFlags(flags)
 	rl.InitWindow(kit.RefWidth, kit.RefHeight, "Emberkeep")
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
@@ -420,7 +483,7 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	kept := snap == ""
 	if kept {
 		path := filepath.Join(u.dir, winkeep.LauncherFile)
-		win.Restore(path)
+		win.Restore(path, false)
 		defer func() {
 			if err := winkeep.Save(path, win.Kept()); err != nil {
 				llog.Printf("the launcher's window could not be kept: %v", err)
@@ -430,11 +493,9 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	u.kit = kit.Load(1)
 	defer u.kit.Unload()
 	u.startUp()
-	if img := rl.LoadImageFromMemory(".png", backdropPNG, int32(len(backdropPNG))); img.Data != nil {
-		u.back = rl.LoadTextureFromImage(img)
-		rl.UnloadImage(img)
-		defer rl.UnloadTexture(u.back)
-	}
+	u.kit.Use(slate)
+	u.art = loadArt()
+	defer u.art.unload()
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(0) // Escape does not close a window with fields in it
 	defer u.stopServer()
@@ -462,19 +523,39 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.show(atJoin)
 			case "host":
 				u.show(atHost)
+			case "address":
+				u.show(atJoin)
+				u.openGrown()
 			case "files":
 				u.openSettings(tabFiles)
 			case "settings":
 				u.openSettings(tabPlayer)
+			case "settings-game":
+				u.openSettings(tabGame)
 			case "move":
 				u.openSettings(tabFiles)
 				u.startMove()
 			case "backups":
 				u.showBackups(u.world)
+			case "update":
+				// Home as it looks when a newer version is out.
+				u.f.mu.Lock()
+				u.f.st.newer = "99.0.0"
+				u.f.mu.Unlock()
+			case "failed":
+				// Home as it looks after an update that failed.
+				st := u.f.status()
+				st.rejected, st.note = "2.6.1", held("2.6.1", st.version)
+				u.f.set(st)
+			case "player":
+				u.openName()
 			case "worlds":
 				u.show(atWorlds)
-			case "news":
-				u.openNews()
+			case "worlds-grownups":
+				u.show(atWorlds)
+				u.drawer = true
+			case "worlds-remove", "news", "news-grownups":
+				u.preview(snapOf)
 			case "hosting":
 				u.host("")
 			case "name":
@@ -513,6 +594,23 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		rl.EndDrawing()
 	}
 	return false, nil
+}
+
+// A snapshot must not save a world selection or mark the news as seen.
+func (u *ui) preview(screen string) {
+	switch screen {
+	case "worlds-remove":
+		u.show(atWorlds)
+		if len(u.worlds) > 1 {
+			u.world = u.worlds[1].ID
+			u.drawer, u.removing = true, true
+		}
+	case "news", "news-grownups":
+		u.show(atNews)
+		if screen == "news-grownups" {
+			u.newsTab = newsGrown
+		}
+	}
 }
 
 // altDown says whether an Alt key is held.

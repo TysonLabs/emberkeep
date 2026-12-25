@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strings"
 	"testing"
 )
 
@@ -115,39 +114,58 @@ func TestWhatsNewOpensAtTheNewestAndKeysMove(t *testing.T) {
 	}
 }
 
-func TestTheHomeCardIsTheNewestNote(t *testing.T) {
+func TestTheHomePillSaysTheNewestVersion(t *testing.T) {
 	notes := threeNotes()
-	if name, title, line := cardText(notes, "0.0.0"); name != "Coming next" || title != "Soon" || line != "Faster" {
-		t.Errorf("a dev build's card: %q, %q, %q", name, title, line)
+	if got := pillText(notes, "0.0.0", "Soon"); got != "Coming next • Soon" {
+		t.Errorf("a dev build: %q", got)
 	}
-	if name, title, line := cardText(notes[1:], "0.3.0"); name != "Version 0.2.0" || title != "A new look" || line != "A menu" {
-		t.Errorf("a release's card: %q, %q, %q", name, title, line)
+	if got := pillText(notes[1:], "0.3.0", "A new look"); got != "New in 0.2 • A new look" {
+		t.Errorf("a release: %q", got)
 	}
-	list := loadNotes()
-	name, title, line := cardText(list, "0.0.0")
-	if name != noteName(list[0], "0.0.0") || title != list[0].Title || line == "" || !strings.HasPrefix(name, "Version ") && name != "Coming next" {
-		t.Errorf("the card of notes.json: %q, %q, %q", name, title, line)
+	if got := pillText(nil, "", ""); got != "" {
+		t.Errorf("no notes: %q", got)
+	}
+	for v, want := range map[string]string{"2.6.0": "2.6", "2.6.1": "2.6.1", "1.0.0": "1.0"} {
+		if got := shortVersion(v); got != want {
+			t.Errorf("%s is said %q, want %q", v, got, want)
+		}
 	}
 }
 
-func TestTheHomeCardFitsBesideTheFriendsCard(t *testing.T) {
-	for _, c := range []struct {
-		ch            float32
-		compact, news bool
-		friends, card float32
-	}{
-		{384, false, true, friendsTall, 204},  // 1280x720: as in the design
-		{312, true, true, friendsShort, 196},  // 1024x600
-		{344, false, true, friendsShort, 228}, // 680 tall: the friends card is short so the card fits
-		{384, false, false, friendsTall, 0},   // no notes
-		{240, true, true, friendsShort, 0},    // too low: the card is hidden
-	} {
-		friends, card := homeRight(c.ch, c.compact, c.news)
-		if friends != c.friends || card != c.card {
-			t.Errorf("%+v: friends %v, card %v", c, friends, card)
-		}
-		if card > 0 && card < newsCardNeed {
-			t.Errorf("%+v: the card is %v tall, less than the %v it needs", c, card, newsCardNeed)
-		}
+func TestTheOlderVersionsAreAskedFor(t *testing.T) {
+	u := readyUI(t, false)
+	if len(u.notes) <= newsNewest {
+		t.Skip("no older versions")
+	}
+	u.openNews()
+	if u.newsTab != newsKids || u.newsShown() != newsNewest {
+		t.Fatalf("What's New opens at tab %d with %d versions", u.newsTab, u.newsShown())
+	}
+	for range u.notes {
+		u.moveNews(1)
+	}
+	if u.newsAt != newsNewest-1 {
+		t.Errorf("the keys reached version %d of a closed list", u.newsAt)
+	}
+	u.newsOlder = true
+	for range u.notes {
+		u.moveNews(1)
+	}
+	if u.newsAt != len(u.notes)-1 {
+		t.Errorf("the keys stopped at version %d of %d", u.newsAt, len(u.notes))
+	}
+}
+
+func TestTheNewsDotGoesAwayAndStaysAway(t *testing.T) {
+	u := readyUI(t, false)
+	if !u.newsUnseen() {
+		t.Fatal("news nobody opened is not marked")
+	}
+	u.openNews()
+	if u.newsUnseen() {
+		t.Fatal("the mark is still there after the news was opened")
+	}
+	if again := newUI(u.f, u.dir); again.newsUnseen() {
+		t.Error("the mark came back with the next start")
 	}
 }

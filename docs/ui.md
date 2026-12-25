@@ -229,7 +229,13 @@ mock-ups, are in the comment on #92.
   in the game's folder (beside `logs`; code in `cmd/internal/winkeep`,
   which the launcher shares), and the game opens that way next
   time. A window kept on a screen that is gone opens where the system
-  puts it. Full screen is not kept: the game starts in a window.
+  puts it.
+- **The game starts in full screen without a border**, on the monitor its
+  window was last on. F11 and the launcher's Display choice change that,
+  and it is kept as `windowed` in `settings.json`: `true` for a window,
+  and left out by the game for full screen. Leaving full screen gives the
+  window as it was kept, maximised if it was. The launcher starts in a
+  window.
 - **UI scale** = the window over 1280 by 720, snapped down to quarters,
   plus the **UI size** offset, never below 1 and never above 3, and never
   so large that a 1024 by 600 layout would not fit (`ui.AutoScale`). It
@@ -2941,252 +2947,170 @@ read: no "volume", "SFX" or "ambience".
 
 ## The launcher
 
-The launcher follows every standard above. It keeps its warm orange and
-gold on a dark ground, and loses the pixel font.
+The launcher follows every standard above, in a look of its own: a warm
+campfire scene behind clean, dark panels (issue #540, from the approved
+mock-up `design/ui/review/launcher_home_redesign_v2.jpg` on the branch
+`design/ui-pass-1`). It is for players from 6 years old: few words, one
+clear thing to press, and what is for grown-ups in a place named so.
 
-Decided in #92 (the design lead, under the owner's delegation): a left
-sidebar with one large PLAY on Home, the spec and mock-ups in that issue.
-It is built in phases; each keeps every launcher flow working.
+### The slate look
 
-### The shell (#92 phase 1, built)
+The kit draws in a `Theme` (`cmd/internal/ui/slate.go`). `Hearth` holds the
+game's tokens above and is what a kit starts with. `Slate` is the
+launcher's. Every colour of a launcher screen is one of these, or `danger`
+and `good` from the table above.
 
-Code: `cmd/launcher/shell.go`.
+| Slate | Value | Use |
+|---|---|---|
+| `Ground` | `#14161C` | Behind everything, the sidebar, and the shade over the art |
+| `Panel` | `#161820` at 92% | Every card |
+| `Raised` | `#20232C` | A button, a field, a row in a card |
+| `Hover` | `#242731` | A part under the pointer |
+| `Active` | `#2E2A26` | The part that is chosen |
+| `Edge` | `#7A633E` | The 1 px line round every card and part |
+| `Gold` | `#D9A962` | The chosen part, small headings in capitals, EMBERKEEP |
+| `Text`, `Dim` | `#F5F2EC`, `#A9ABB3` | Words, and quieter words |
+| `Well` | `#0F1116` | Under an address, and the empty part of a bar |
+| `Play` | `#B87235` to `#965522`, edge `#D9A962`, words `#FFFAF2` | The one main button of a screen |
+| `Radius` | 12 px | Every card, button and picture |
 
-- **Window:** opens at 1280x720, resizable, minimum 1024x600, with the
-  kit's UI scale from the window size (`AutoScale`), as the game. Since
-  phase 7 it is kept as the game's is (`cmd/internal/winkeep`, the file
-  `launcher-window.json` beside `launcher.json`), and F11 or Alt+Enter
-  makes it full screen without a border. Alt+Enter presses nothing on
-  the screen, in the launcher or the game. Pictures (`-snap`) keep a
-  fixed window and keep nothing.
-- **Backdrop:** the original dusk art (`cmd/launcher/art/backdrop.png`,
-  CC0 / MIT, from the design branch), scaled to cover the window,
-  darkened 30% on Home and 45% elsewhere, with a dark fade at the bottom
-  for the key hints.
-- **Sidebar**, 240 wide at 92%: the flame and EMBERKEEP, "LAUNCHER" and
-  the launcher's own version, then Home, Worlds, Friends, What's new
-  (the book icon) and Settings (52 tall, 8 apart, from y 120). The open
-  one has the active fill, a gold icon and a 3 px gold bar at its left;
-  one under the pointer has a lighter fill. Below 1100 design units wide
-  the sidebar is a 72 px rail of icons, with each name as a tooltip.
-- **The places open the screens:** Home the new Home (below); Worlds
-  the list (and its name and backups screens); Friends the new Friends
-  (below), or the hosting screen while this launcher hosts; What's new
-  What's new (below), at the newest version; Settings Settings (below).
-  Going to a place puts away a question that was asked, as BACK does.
-- **Player chip** near the bottom: the initial, "Playing as" and the name.
-  A press opens the name card (it moves to Settings, Player in phase 5).
-- **Version status** at the bottom, with a dot: green "Version 0.1.1 ·
-  Up to date"; gold "Getting version 0.1.2 · 62%" with a bar; grey
-  "Offline · Playing 0.1.1" (or "Damaged files · …") when the newest
-  could not be had; grey "Looking for updates…"; red "Update failed ·
-  Try again", which a press tries again when no game or server runs.
-- **Key hints** at the bottom right: Enter Play, Tab Move, Esc Quit on
-  Home; the arrows Choose, Esc Home on Worlds and What's new; Tab Move,
-  Esc Home elsewhere.
-- **Esc** puts away a question, or goes Home, or on Home ends the
-  launcher. It does not end it while the game or a server runs: closing
-  the window does that, and saves a hosted world.
-- **Every screen has the new look** since phase 5. The 720x470 canvas
-  that held the screens of before while they waited is gone, and with it
-  the launcher's own text fields: every field is the kit's.
-- `-snap FILE -size 1024x600` takes a picture at a window size.
+- **Type:** the sans-serif everywhere. The serif display face is for the
+  word EMBERKEEP only.
+- **No** wood, stone, parchment or carved frames.
+- **Orange `#FF8A24` and red are for danger only.** A test keeps every slate
+  colour away from them. REMOVE and YES, REMOVE IT are the kit's
+  destructive button.
+- **One copper button on a screen.** The rest are outlined.
+- A test holds words to a contrast of 4.5 on every body, over the darkest
+  and the brightest art.
 
-### Home and first start (#92 phase 2, built)
+### The shell
+
+Code: `cmd/launcher/shell.go`, `art.go`, `avatar.go`.
+
+- **Window:** opens at 1280x720, at least 1024x600, with the kit's UI scale
+  and the player's text size (`AutoScale`). It is kept
+  (`cmd/internal/winkeep`), and F11 or Alt+Enter makes it full
+  screen. Pictures (`-snap`) keep a fixed window.
+- **Art:** `cmd/launcher/art/hero.jpg` covers the window beside the
+  sidebar, its top always in view. It is clear on Home and the first start,
+  and 72% shaded behind the other pages. Its README says which pictures are
+  placeholders.
+- **Sidebar:** 272 wide, or 224 below 1100 design units, always with its
+  words: Home, Worlds, Friends, What's New, Settings. The open one has the
+  active fill, a line and a gold icon. A gold dot marks What's New until it
+  is opened.
+- **Player chip** at its foot: the picture (56), the name, and "v2.6.0 ·
+  Ready". The status also reads "Checking…", "Getting v2.6.1 · 62%" with a
+  bar, "v2.6.0 · Offline", in gold "v2.7.0 is out", with **Update** over
+  the chip when nothing runs, or in red "Update failed", with **Try again**
+  there. A press on the chip opens the name card.
+- **The picture** is a keeper of the game or the first letter of the name.
+  There is no way to give a photo.
+- **Keys:** Tab goes to the page's parts first, then the sidebar. Enter
+  presses the part with the ring, or does the page's main thing. Esc puts
+  away a question, then a drawer or a form, then goes Home, and on Home
+  ends the launcher if no game or server runs. The hints are at the bottom
+  right, and Home has none.
+
+### Home and first start
 
 Code: `cmd/launcher/home.go`.
 
-- **First start** (no name was ever kept): no sidebar, the logo in the
-  middle, and a card 480 wide: "Welcome, adventurer!", "What should we
-  call you?", the name field (the keyboard is in it), "1 to 24 letters,
-  digits, spaces, - or _" (red while what is typed is not allowed), and
-  START, which stays dim until the name is allowed. Enter starts; Esc
-  ends the launcher. The name is kept, and Home opens.
-- **The name card** from the player chip: "Your name", the field with the
-  kept name, SAVE and CANCEL. Esc goes Home.
-- **Home:** "Welcome back, Ardyn" (Cinzel 36) and a line under it: "Your
-  world is waiting by the hearth.", or what last happened (red if it went
-  wrong), or the version note when the newest could not be had.
-- **Continue card** (544 wide at 1280): a picture, "CONTINUE", the YOUR
-  WORLD tag, the chosen world's name, "Last played today, 5:40 PM" (from
-  the newest save file of the world; "Not played yet" if none), and PLAY.
-  It grows with the window from 300 to 480 tall. The picture is the
-  world's land from above, drawn from its seed (see "World pictures" in
-  [the launcher](launcher.md#world-pictures)); the dusk art stands in
-  until the world has a save.
-- **PLAY** (72 tall, copper, Cinzel with a play icon) opens the chosen
-  world alone, as PLAY ALONE did. **Enter does the same**, unless Tab has
-  put the ring on another button, which Enter then presses. While an
-  update downloads it reads "GETTING THE UPDATE…" with a gold bar under
-  it; while the world opens "OPENING YOUR WORLD…"; while the game runs
-  "PLAYING…"; while the check runs "LOOKING FOR UPDATES…". It is dim when
-  there is no game to play.
-- **Play with friends** card on the right (408 wide; 360 when the content
-  is narrower than 940): HOST A GAME starts hosting at once, with no
-  password (the hosting screen if this launcher already hosts); JOIN A
-  FRIEND opens Friends.
-- **Recent friends** under the card: up to two servers joined before, by
-  address with "Last joined yesterday". One press joins it.
-- **Compact Home** below 680 tall: the cards start higher, the line under
-  the greeting shows only when it says something, and HOST and JOIN sit
-  side by side in a 100 tall card.
-- **What's new card** above the friends card, in the right column: WHAT'S
-  NEW, the newest version in Cinzel 24, its title, its first new thing
-  (at most two lines, cut with "…"), and "See all updates ›", which opens
-  What's new. It takes the height that the friends card leaves beside
-  the continue card: 204 at 1280x720, 196 at 1024x600. When it would be
-  less than 180 beside the tall friends card, the friends card is the
-  short one (HOST and JOIN side by side). When it would be less than 180
-  even then, it is hidden; no window of 1024x600 or more is that low.
-- `-snap FILE -screen name` takes a picture of the first start.
+- **One card** at the foot of the art, 322 tall (266 in a small window):
+  CONTINUE WORLD, the world's name as large as fits, "Last played today,
+  5:40 PM", **PLAY** (copper), **Play with Family** (outlined), the news
+  button, and the world's map at the right (see "World pictures" in
+  [the launcher](launcher.md#world-pictures)).
+- **No world yet:** WELCOME, "Make your first world", and **New world** in
+  place of PLAY. It names the first world of the list.
+- **PLAY** says why it cannot be used: "GETTING THE UPDATE…", "OPENING YOUR
+  WORLD…", "PLAYING…". When a newer version is out and nothing runs it reads
+  "UPDATE" and gets it, also in place of New world.
+- **News button:** "New in 2.6 • 25 quests & 16 weapons →".
+- **A strip over the card** says what last happened, if something did. An
+  address in it is replaced with "that game". Home never leads with a
+  notice for grown-ups.
+- **First start:** a column at the left with Pip, "Hi, I'm Pip!", "What
+  should we call you?", the name ("Your first name or a nickname is
+  great."), the pictures and START, beside the art. The name card from the
+  chip is the same with SAVE and CANCEL.
 
-### Friends and hosting (#92 phase 3, built)
+### Friends and hosting
 
-Code: `cmd/launcher/friends.go`. The join and host screens of before are
-both Friends now.
+Code: `cmd/launcher/friends.go`.
 
-- **Friends:** "Play with friends", and two cards 220 tall.
-  - **Host a game** (44% of the width): "Your friends join the chosen
-    world, Willow Meadow. Keep this computer on while they play." "A
-    password, if you want one ›" opens a password field in the card.
-    HOST A GAME starts the server and opens the hosting screen; while
-    this launcher hosts the button reads SHOW YOUR GAME.
-  - **Join a friend:** "Type the address shown on your friend's screen.",
-    the address field and JOIN (copper). "Password, if your friend set
-    one ›" opens the password field only when it is needed.
-  - **Friends you joined before:** rows 64 tall, newest first, each with
-    the address, "Last joined …" and JOIN. The newest is outlined gold
-    and its JOIN is copper. As many rows show as fit.
-  - Enter joins the address typed, or the newest server when no address
-    can be joined. "Servers are listed by address, newest first. A
-    password is never saved."
-- **Hosting:** "Your game is open" ("Starting your game…" until the
-  server listens), "Friends on your network can join Willow Meadow." A
-  card: a green dot and "Your server is running"; FRIENDS JOIN AT with the
-  address in Cinzel 34 gold in a well, and COPY, which puts it on the
-  clipboard; other addresses of the computer in the line under it; the
-  PASSWORD (none, or set) and "To change the password, stop hosting
-  first."; PLAY (joins your own game; Enter does the same) and STOP
-  HOSTING, which asks first: "Stop hosting? Anyone playing is sent back,
-  and the world is saved." with STAY (copper, first, the default: Enter
-  stays) and YES, STOP HOSTING. Esc puts the question away too.
-- **Not as in the mock-up** (all confirmed by design on #92): the
-  password is set before hosting, in the host card, not with SET
-  PASSWORD on the hosting screen, since a running server cannot change
-  its password without dropping the friends in it. STOP HOSTING always
-  asks, since the launcher cannot know whether friends are connected.
-  WORLD BACKUPS left the host screen; BACKUPS on Worlds has it.
-- `-snap FILE -screen hosting-look` takes a picture of the hosting screen
-  with a made-up address and no server.
+- **Play with Family:** a card for each game joined before or saved, by
+  name, with "Last joined yesterday" and one large JOIN. The first is
+  copper. With no games, HOST A GAME is the copper one.
+- **Grown-ups: type an address ›** opens a form in place of the games:
+  Address, a name, a password, JOIN, SAVE, BACK, and the saved games with
+  their addresses.
+- **Host a game** at the right, with the world's map where there is room.
+- **Hosting:** "Your game is open!", "Ardyn's game • Pine Hollow", three
+  steps, the address at 38 with COPY, PLAY and STOP HOSTING. The usual port
+  is left out. STOP HOSTING asks first: STAY is the default. With no address
+  another computer can use, three steps to get one are shown and no COPY.
+- **A question** (STOP HOSTING, PUT BACK, REMOVE…) takes the keyboard off
+  every part when it opens. Enter and Esc both give the safe answer; YES
+  needs Tab. `keys_test.go` presses the keys in a real window:
+  `EMBERKEEP_WINDOW_TEST=1 go test ./cmd/launcher -run TestTwoEnters`.
+- **A name somebody typed** is drawn with `lines` or `clip`, so that 24 wide
+  letters stay in the card.
+- **Not built:** finding games on the home network, and join codes. Both
+  need the server to answer on the network: see the design on #540.
 
-### Worlds (#92 phase 4, built)
+### Worlds
 
 Code: `cmd/launcher/worldscreen.go`.
 
-- "Your worlds", "Choose the world that Play and Host a game open." (or,
-  while the game or the server runs, "Close the game and stop the server
-  to choose another world.").
-- **Cards** 232x236, 16 apart, in as many columns as fit (at least two):
-  a picture 122 tall (the world's picture, or the dusk art before its
-  first save), the name, "Last played …"
-  or "Not played yet", and a CHOSEN tag (with a 2 px gold outline) or
-  "Press to choose". A press chooses the world.
-- **New world:** a dashed card with a plus, "New world" and "3 of 6
-  worlds used". It opens the name screen; dim when the list is full or a
-  world is open.
-- **Rows that do not fit:** at 720 tall one row fits above the details,
-  so with more cards than a row holds the row shows the ones around the
-  card the keys are on, with "1–4 of 7 · Left and Right show more".
-- **Keys:** Left and Right choose the world beside, or point at New
-  world; Enter plays the chosen world, or on New world opens the name
-  screen. Esc goes Home.
-- **Details of the chosen world** (full width, 168 tall): CHOSEN WORLD,
-  the name in Cinzel, "Last played … · 3 backups", a note, and PLAY,
-  RENAME, BACKUPS and REMOVE…. REMOVE asks first ("Remove … from the
-  list? Its files are kept, under worlds/removed, so it can come back.")
-  with YES, REMOVE IT and NO; the first world cannot be removed.
-- **The name screen:** a card "A new world" (MAKE IT) or "Rename …"
-  (RENAME), the name field with the keyboard in it, and CANCEL. Enter
-  takes the name; Esc goes back to Worlds.
-- **Not as in the mock-up:** no menu (⋮) on each card; the details repeat
-  its actions.
+- Every world has a card in rows of three, all six in view at 1024x600: the
+  map, the name, when it was played, and PLAY. The chosen one has a 2 px
+  gold line and the copper PLAY.
+- **+ New world** and **Grown-ups** are at the top right, always in view.
+- PLAY on a card never opens another world: while a world is open, the
+  others' PLAY rests.
+- When a newer version is out and nothing runs, each card's PLAY reads
+  UPDATE, and the line under the title says so.
+- **The Grown-ups drawer** (348 wide, at the right) has the chosen world,
+  ‹ and ›, RENAME, BACKUPS, and under a rule REMOVE…, which asks: NO, KEEP
+  IT or YES, REMOVE IT.
+- **The name screen** is a card with the name and MAKE IT or RENAME.
 
-### Settings and backups (#92 phase 5, built)
+### Settings and backups
 
-Code: `cmd/launcher/settings_screen.go`.
+Code: `cmd/launcher/settings_screen.go`; the game's settings file is changed
+by `cmd/internal/prefs`.
 
-- "Settings", "Changes are kept as you make them.", then tabs 44 tall:
-  **Player** and **Files and logs**, the open one gold-outlined. Settings
-  opens at the tab last used.
-- **Player:** "Your name", its rule, and the name in Cinzel with CHANGE,
-  which opens the name card. "More settings" says controls, sound and
-  the size of the menus are set in the game for now.
-- **Files and logs:** rows with a gold heading in small caps and a rule
-  between:
-  - THE GAME'S FILES: the folder, the version and the room, with OPEN
-    FOLDER and CHANGE FOLDER…. CHANGE FOLDER… opens a row with the new
-    folder's field (the keyboard in it), CHOOSE…, MOVE (Enter) and
-    CANCEL. Esc closes the row first; going to another place closes it
-    too. A message (a move done, or why not) shows under the row.
-  - CHECK THE FILES, with CHECK FILES: it goes Home, where the version
-    line shows the check.
-  - LOGS, with OPEN LOGS.
-- **Backups of a world:** the copies in a panel, newest first, each row
-  with its date and what made it, and PUT BACK; the question "Put back
-  the world of …?" with YES, PUT IT BACK and NO; under the panel BACK UP
-  NOW, OPEN FOLDER, a line on why a copy cannot be put back now, and
-  BACK (to Worlds).
-- **Saving the world…** (while a hosted world is saved as the launcher
-  closes) is drawn on the backdrop in gold Cinzel.
-- **Not as in the mock-up:**
-  - **Display and Sound tabs** are left out: the launcher has nothing to
-    set there yet (question E in #92).
-  - **Older version** is left out: the launcher keeps no older version.
-  - **The name** is not typed in Settings: CHANGE opens the name card,
-    so a name is checked and kept in one place.
+- **For you:** Your keeper, Your name, Volume, Text size, one row each.
+  The sidebar always opens this tab.
+- **Game:** Display, Detail, Effects, Camera view, Reduced motion, one row
+  each (`gameChoices`): what a player sets before the first start. Five
+  rows is the most that fits 1024 by 600; a finer setting goes in the game.
+- **Grown-ups:** THE GAME'S FILES (OPEN FOLDER, CHANGE FOLDER…), UPDATES
+  AND REPAIR (CHECK FOR UPDATES, which says what it found here, and CHECK
+  FILES, which goes Home) and LOGS. CHANGE FOLDER… opens a row with CHOOSE…, MOVE and CANCEL.
+- **Backups of a world:** the copies, newest first, each with PUT BACK,
+  which asks first (NO is the default); BACK UP NOW, OPEN FOLDER and BACK under them.
 
-### What's new (#92 phase 6, built)
+### What's New
 
-Code: `cmd/launcher/news.go`; the notes are `cmd/launcher/notes.json`,
-built into the launcher. See "What's new" in
-[The launcher and releases](launcher.md#whats-new) for the file and the
-release step.
+Code: `cmd/launcher/news.go`, `highlights.go`. The files are in
+[The launcher and releases](launcher.md#whats-new).
 
-- "What's new", "What changed in each version of Emberkeep.", then two
-  panels from y 132 to 56 above the bottom.
-- **Versions** (280 wide): VERSIONS, then a row 56 tall for each version,
-  newest first: "Version 0.2.0" and "15 Dec". The installed game's
-  version has a green INSTALLED tag. The chosen row has the active fill
-  and a 2 px gold outline; a row under the pointer has a lighter fill.
-  Rows that do not fit show the ones around the chosen one.
-- **Notes** (the rest, 672 wide at 1280): the version in Cinzel 28,
-  "Released 15 December 2026", the title, then NEW, BETTER and FIXED in
-  gold small caps, each item wrapped beside a gold dot. The grown-ups
-  line is dim at the end. Empty parts are left out.
-- **Scrolling:** notes taller than their panel are clipped to it, and
-  the mouse wheel, Page Up and Page Down scroll them. A thin bar at the
-  right shows where they are. At 1024x600 the notes of 0.2.0 scroll.
-- **Keys:** Up and Down (or Left and Right) choose a version; a click
-  chooses one; Esc goes Home.
-- **"next":** the notes of the release being made. A launcher of a
-  release shows it as its own version; a launcher built by hand shows
-  "Coming next" and "Not released yet".
-- `-snap FILE -screen news` takes a picture of What's new.
+- **Highlights:** "New in Emberkeep!" and three to five cards, each a
+  picture, a title and one line.
+- **Grown-ups:** the versions at the left (232 wide), three until "Older
+  versions" is pressed, and the chosen one's notes, FOR GROWN-UPS first.
 
-### What changes from the launcher of today
+### Not built yet
 
-| Change | State today |
+| Wanted | State |
 |---|---|
-| A readable font in place of the pixel font | Not built |
-| The version, and whether it is up to date, shown as a status | Partly: one line of text says what the check did |
-| The player's name saved and loaded | **Built** (`launcher.json`) |
-| **Recent hosts:** a list of servers joined before, so nobody types an address again | **Built**, in the old look: the join screen lists the last three servers that let you in, and a click fills the address |
-| **Settings** | **Built:** Player (the name) and Files and logs. Display and Sound wait for question E in #92 |
-| **Changelog** | **Built:** What's new, from `cmd/launcher/notes.json` (#92 phase 6) |
-| **Discord** link | Not built. There is no invitation link yet |
-| An explicit **Quit** | Not built. The window's own close button is used |
-| A clearer order of importance, and more even spacing | Not built |
-| **Logs** button | **Built:** it opens the folder of log files. It needs a place in the new layout, with Settings, Changelog and Discord |
+| Games found on the home network | Decided on 24 December 2026: yes, in its own pull request, with the names of the host and the world (#540) |
+| Join codes | Dropped for now (#540) |
+| The final art: hero, highlights, more keepers | Placeholders, listed in `cmd/launcher/art/README.md` |
+| A Discord link | There is no invitation link yet |
 
 ### Order to build in, as given
 
@@ -3329,12 +3253,12 @@ request, or a small stack. "Needs" is what must be merged first.
 | L1 | **The launcher in the new look,** in the chosen layout: status of the version, name, the three ways to play, Quit, a place for Logs | U0, decision 1 | After U0 |
 | L2 | **Recent hosts** in the launcher: kept, listed, joined with one press | — for the data; L1 for the look | Yes: the list in `launcher.json` and its tests need no new look |
 | L3 | **The launcher's Settings panel:** UI scale first. Resolution and full screen need the game to take them | U0, G6 | After U0 |
-| L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | The changelog is **built** (What's new). Discord waits for decision 8 |
+| L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | The changelog is **built** (What's New). Discord waits for decision 8 |
 | G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | **Built** |
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | **Built in part:** the Map (M, #542): the whole land, the marks and three zooms. Whose land is whose waits |
-| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. The Sound page is built |
+| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, and Display in the launcher's Settings. The Sound page is built |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |

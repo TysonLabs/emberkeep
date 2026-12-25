@@ -2025,9 +2025,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	var win winkeep.Watch
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
-		win.Restore(winkeep.GamePath())
 		g.keepAt = settingsPath()
 		g.settings = loadSettings(g.keepAt)
+		win.Restore(winkeep.GamePath(), !g.settings.Windowed)
 		g.snd = startSound() // before the land is ready, for the theme
 		defer g.snd.stop()
 		impact.SetQuality(g.settings.quality())
@@ -2264,6 +2264,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				showDebug = !showDebug
 			}
 			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
+			if resizable {
+				g.setWindowed(!win.Full())
+			}
 			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				was := g.mode
 				if g.changeMode(); g.mode == building || (g.mode != was && g.third) {

@@ -82,7 +82,7 @@ full list of work packages are in
 | Step | What | Status |
 |---|---|---|
 | U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Built. The fonts in use still wait for the owner's confirmation |
-| L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Built: recent hosts, Settings, the changelog (What's new) and the pictures. Discord waits for a decision |
+| L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Built: recent hosts, Settings, the changelog (What's New) and the pictures. Discord waits for a decision |
 | G1 | The action bar, drawn with the kit | Built: a build bar and a fighting bar |
 | G2 | The HUD: the player's health, the dodge, the debug text behind F3, and the small map at the top right (#165) | Built. The old text is still plain text, hidden until F3 |
 | G3, G6 | The full-screen map and a small Settings, drawn with the kit | Settings is built, with its Sound page. A basic full-screen map is built (M, #542); a richer one is still to be designed. The small map at the top right is built (G2) |

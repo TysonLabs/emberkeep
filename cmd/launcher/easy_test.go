@@ -86,7 +86,7 @@ func TestPlayingAloneWhenThereIsAServerAlready(t *testing.T) {
 	// not opened a second time.
 	u = readyUI(t, true)
 	u.alone()
-	if u.srv != nil || u.game != nil || !u.msgBad || !strings.Contains(u.msg, "already running") {
+	if u.srv != nil || u.game != nil || !u.msgBad || !strings.Contains(u.msg, "already open") {
 		t.Errorf("with another server on this computer: %q", u.msg)
 	}
 }
