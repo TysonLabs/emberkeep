@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"image"
@@ -25,7 +26,7 @@ import (
 // a picture of the world's land, drawn from the seed in its save. A
 // picture is drawn once, on a goroutine of its own, and kept in
 //
-//	Emberkeep/pictures/<world id>-<seed>-<hexagons>-v<version>.png
+//	Emberkeep/pictures/<world id>-<seed>-<hexagons>[-bog<q>_<r>...][-land<sum>]-v<version>.png
 //
 // so a picture of another seed, or one drawn the old way, is never shown:
 // its name does not match. A world with no save yet, and a world whose
@@ -80,22 +81,27 @@ type picFound struct {
 // size, its layout, where any of its zones is (#599), the stage of its Home
 // Keep or the way pictures are drawn changes. What a land has not got is not
 // in it, so a world keeps its key, and its kept picture, when the game gets a
-// new zone or layout.
+// new zone or layout. The key is part of a file's name, so all but the bog,
+// which was there first, is a short sum.
 func pictureKey(l worldgen.Land) string {
-	more := ""
+	bogs, more := "", ""
 	for _, z := range l.Zones() {
-		name := z.ID
-		if name == bog.ZoneID {
-			name = "bog" // as it was before there were other zones
-		}
 		for _, h := range z.Hexes {
-			more += fmt.Sprintf("-%s%d_%d", name, h[0], h[1])
+			if z.ID == bog.ZoneID {
+				bogs += fmt.Sprintf("-bog%d_%d", h[0], h[1])
+			} else {
+				more += fmt.Sprintf(" %s %d %d", z.ID, h[0], h[1])
+			}
 		}
 	}
 	if l.Layout != hexgrid.Old {
-		more += fmt.Sprintf("-layout%d_%d", l.Layout, l.KeepStage)
+		more += fmt.Sprintf(" layout %d %d", l.Layout, l.KeepStage)
 	}
-	return fmt.Sprintf("%d-%d%s-v%d", l.Seed, l.Players, more, worldmap.Version)
+	if more != "" {
+		sum := sha256.Sum256([]byte(more))
+		more = fmt.Sprintf("-land%x", sum[:8])
+	}
+	return fmt.Sprintf("%d-%d%s%s-v%d", l.Seed, l.Players, bogs, more, worldmap.Version)
 }
 
 // picturePath gives where a world's picture of one land is kept.

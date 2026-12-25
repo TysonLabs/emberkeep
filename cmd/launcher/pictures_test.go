@@ -236,3 +236,33 @@ func TestAPictureKeyTellsTheLayout(t *testing.T) {
 		}
 	}
 }
+
+// A Home world's picture, with all its zones, is kept and found again: its
+// file's name is not too long for a disk.
+func TestAHomeWorldsPictureIsKept(t *testing.T) {
+	dir := t.TempDir()
+	home := worldHome(dir, "w123")
+	s, err := server.New(server.Config{Seed: 1<<32 - 1, Capacity: 1, Layout: hexgrid.Home})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&buf); err != nil {
+		t.Fatal(err)
+	}
+	os.MkdirAll(worldDir(home), 0o755)
+	if err := os.WriteFile(filepath.Join(worldDir(home), saveFile), buf.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f := lookPicture(picAsk{dir: dir, id: "w123", home: home}, t.Logf)
+	if f.kind != picPicture {
+		t.Fatalf("found %+v", f.kind)
+	}
+	path := picturePath(dir, "w123", f.key)
+	if name := filepath.Base(path); len(name) > 100 {
+		t.Errorf("the name has %d letters: %s", len(name), name)
+	}
+	if kept, err := readPicture(path); err != nil || !bytes.Equal(kept.Pix, f.img.Pix) {
+		t.Errorf("the picture is not kept: %v", err)
+	}
+}
