@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -107,7 +108,7 @@ func (k *keeper) hear() {
 	for _, e := range k.p.s.Events(k.who) {
 		switch e := e.(type) {
 		case proto.Welcome:
-			land, err := worldgen.Make(e.Seed, e.Players, e.Layout, e.KeepStage, e.Zones)
+			land, err := worldgen.Make(e.Seed, e.Players, hexgrid.Layout(e.Layout), e.KeepStage, e.Zones)
 			if err != nil {
 				panic(err) // the bot's own server, of the same build
 			}

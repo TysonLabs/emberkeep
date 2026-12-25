@@ -26,7 +26,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -325,7 +324,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(append(dst, tMoved), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw, m.Aim, m.Rise), nil
 	case proto.Welcome:
 		dst = u(u(u(append(dst, tWelcome), zig(m.You)), uint64(m.Seed)), zig(m.Players))
-		dst = append(zonefile.AppendPlacings(dst, m.Zones), byte(m.Layout), m.KeepStage)
+		dst = append(zonefile.AppendPlacings(dst, m.Zones), m.Layout, m.KeepStage)
 		return u(reals(dst, m.At[0], m.At[1], m.At[2]), zig(m.Chunks)), nil
 	case proto.Chunk:
 		dst = u(u(u(append(dst, tChunk), zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
@@ -844,7 +843,7 @@ func Parse(b []byte) (any, error) {
 	case tMoved:
 		m = proto.Moved{Pos: r.place(), Yaw: r.real(), Aim: r.real(), Rise: r.real()}
 	case tWelcome:
-		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), Zones: r.zones(), Layout: hexgrid.Layout(r.byte()), KeepStage: r.byte(), At: r.place(), Chunks: r.int()}
+		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), Zones: r.zones(), Layout: r.byte(), KeepStage: r.byte(), At: r.place(), Chunks: r.int()}
 	case tChunk:
 		m = proto.Chunk{At: r.cell(), Data: r.rest()}
 	case tPlayer:

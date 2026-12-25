@@ -485,7 +485,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	s.reopenLeverRoom(p.pos, physics.HalfWidth)
 	p.name, p.here, s.dirty = name, true, true
 	stored := s.world.StoredChunks()
-	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, Zones: s.land.Zones(), Layout: s.land.Layout, KeepStage: s.land.KeepStage, At: p.pos, Chunks: len(stored)})
+	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, Zones: s.land.Zones(), Layout: uint8(s.land.Layout), KeepStage: s.land.KeepStage, At: p.pos, Chunks: len(stored)})
 	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}

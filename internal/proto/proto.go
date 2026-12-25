@@ -11,7 +11,6 @@ package proto
 import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -557,7 +556,7 @@ type Welcome struct {
 	// Layout is the land's layout, and KeepStage how far the Home Keep is
 	// rebuilt (protocol 34). A game makes its land from all of these with
 	// worldgen.Make, and never from a default of its own.
-	Layout    hexgrid.Layout
+	Layout    uint8 // the number of a hexgrid.Layout: the tools use this package, and may not know the land
 	KeepStage uint8
 	At        [3]float64 // where the player's feet are
 	// Chunks is how many Chunk events follow at once: the whole world as

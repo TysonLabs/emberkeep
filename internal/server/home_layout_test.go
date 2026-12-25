@@ -25,7 +25,7 @@ func homeServer(t *testing.T, capacity int) *Server {
 // homeGame makes the land as a game does: from the Welcome alone.
 func homeGame(t *testing.T, w proto.Welcome) worldgen.Land {
 	t.Helper()
-	l, err := worldgen.Make(w.Seed, w.Players, w.Layout, w.KeepStage, w.Zones)
+	l, err := worldgen.Make(w.Seed, w.Players, hexgrid.Layout(w.Layout), w.KeepStage, w.Zones)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func TestOtherWorldsKeepTheOldLayout(t *testing.T) {
 		t.Errorf("a new world's land is %+v", l)
 	}
 	s := oldWorld(t, 22, 0)
-	if w := join(t, s, "Ann").welcome; s.land.Layout != hexgrid.Old || w.Layout != hexgrid.Old || w.KeepStage != 0 {
+	if w := join(t, s, "Ann").welcome; s.land.Layout != hexgrid.Old || hexgrid.Layout(w.Layout) != hexgrid.Old || w.KeepStage != 0 {
 		t.Errorf("a form 22 world is %+v, and its Welcome %+v", s.land, w)
 	}
 }
