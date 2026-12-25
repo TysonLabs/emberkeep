@@ -38,7 +38,17 @@ type lootCard struct {
 	perk, does string // "" for none
 }
 
-// cardOf puts a piece in words, against what the keeper wears.
+// groundCard puts a piece on the ground in words, against what the Character
+// menu shows as worn. The demo has a set of its own.
+func (g *game) groundCard(it loot.Item) lootCard {
+	if lootAsked.what != "" {
+		return g.loot.cardOf(it)
+	}
+	v := g.kitLoot()
+	return v.card(&lootPiece{Item: it})
+}
+
+// cardOf puts a piece in words, against the demo's worn set.
 func (l *lootSeen) cardOf(it loot.Item) lootCard {
 	return cardAgainst(l.worn, it, loot.Built().Name)
 }
@@ -92,7 +102,7 @@ func (s *scene) drawLootCard(g *game, cam *flycam.Camera) {
 	if !ok {
 		return
 	}
-	k, c := s.hud, g.loot.cardOf(it)
+	k, c := s.hud, g.groundCard(it)
 	r := lootCardAt(k.H(), g.vitalsAt(k.W(), k.H()).top, c.tall(k))
 	c.draw(k, r)
 }

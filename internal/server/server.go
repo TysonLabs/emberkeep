@@ -807,7 +807,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.SetWeapon:
 		s.setWeapon(p, r.Family)
 		return 0
-	case proto.Equip, proto.Craft, proto.UpgradePiece, proto.Forge, proto.BreakDown, proto.Gild:
+	case proto.Equip, proto.TakeOff, proto.Craft, proto.UpgradePiece, proto.Forge, proto.BreakDown, proto.Gild:
 		s.gearRequest(p, r)
 		return 0
 	case proto.RenameBlueprint:

@@ -126,7 +126,9 @@ What is in play (#604):
 - A keeper has the ten slots, and old gear is converted with nothing lost ([Architecture](architecture.md), "Season 1
   gear"). Gear from before the tiers is Spring gear: it has no tier, and no look of its own on the body.
 - The server crafts and salvages the tiers' pieces, and a win in a zone with a tier gives that tier's pieces. The
-  Hearth's screen crafts only Spring pieces so far.
+  Character menu shows the ten slots and the pack, makes the tiers' pieces, and takes off worn gear when the pack has room.
+  Salvage accepts packed pieces except keepsakes. The
+  Hearth crafts, forges and gilds Spring pieces ([UI](ui.md#the-keepers-ten-slots-making-and-salvage)).
 - A worn piece of a tier shows on the keeper, in first person and to friends.
 - Leaders and bosses of the zones, and the bosses of the dungeons, drop each keeper's own pieces on the ground. F picks one
   up, and what is left lying comes to the backpack ([Architecture](architecture.md#loot-on-the-ground-604)).

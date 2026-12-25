@@ -705,9 +705,9 @@ too easy or unclear, with your keeper level and weapon.
   Bow, click Choose! and pick Following Cloud or Downpour, then use Rain of
   Arrows. Change it at a hearth; away from one the button says so. Try
   Encore! at level 10. A friend sees what your Twist does.
-- **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
-  another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
-  Craft, Forge, Gild and Break Down once you have loot.
+- **Gear.** Press P. Wear a piece, take it off, and compare
+  another (green up, rose down). Press Tab, Your land, Hearth: try
+  Craft, Forge and Gild once you have loot. Salvage and Make are in Character (P).
 - **Dungeons.** Press Tab, Dungeons. Play the Flooded Root Cellar, the
   Overgrown Glasshouse and the Hollow Under the Old Tree. Check that
   doors open when a room is beaten, chests give loot, and "Dungeon

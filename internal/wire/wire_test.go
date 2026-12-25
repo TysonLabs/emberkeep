@@ -83,6 +83,7 @@ func messages() []any {
 		proto.Spot{ID: 44, Who: 1, Family: progress.FireStaff, Skill: 3, At: [3]float64{5, 30, 5}, From: 2, Until: 5, Length: 10, Width: 2, Yaw: 0.5},
 		proto.Mended{Who: 2, By: 1, Heal: 4, Health: 88},
 		proto.Equip{Piece: 7},
+		proto.TakeOff{Piece: 7},
 		proto.Craft{Slot: loot.Helm, Line: gear.Ranged},
 		proto.Craft{Slot: loot.MainHand, Tier: loot.CragCrystal, Rarity: loot.Uncommon, Weapon: progress.GreatAxe},
 		proto.UpgradePiece{Piece: math.MaxUint32},

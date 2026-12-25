@@ -24,7 +24,7 @@ type lootSeen struct {
 	drawnAt float64 // use the same instant for the pieces and their card
 	// chimes are the sounds of what was dropped in this frame.
 	chimes []lootdrop.Chime
-	worn   loot.Worn // what the keeper wears, to compare with
+	worn   loot.Worn // what the demo compares with (groundCard)
 	demo   lootDemo
 }
 

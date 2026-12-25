@@ -13,10 +13,10 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// The Hearth station (#323): Craft, Forge, Gild, Break Down and Upgrade
-// Hearth, in the Game Guide's frame. It opens from the Hearth button on
-// the Guide's "Your land" page, so it works from anywhere, as the Guide's
-// ways do; the server refuses it during a fight. Upgrade Hearth waits for
+// The Hearth station (#323): Craft, Forge, Gild and Upgrade Hearth, in the
+// Game Guide's frame. A piece is salvaged in the Character menu (lootpane.go).
+// The station opens from the Hearth button on the Guide's "Your land" page, so
+// it works from anywhere, as the Guide's ways do; the server refuses it during a fight. Upgrade Hearth waits for
 // the Spring Ember (#325). See "Hearth" in docs/ui.md.
 
 // hearthTab is a tab of the Hearth.
@@ -26,13 +26,12 @@ const (
 	tabCraft hearthTab = iota
 	tabForge
 	tabGild
-	tabBreak
 	tabUpgrade
 	hearthTabs
 )
 
 // hearthTabNames are the tabs, in the copy's words.
-var hearthTabNames = [hearthTabs]string{"Craft", "Forge", "Gild", "Break Down", "Upgrade Hearth"}
+var hearthTabNames = [hearthTabs]string{"Craft", "Forge", "Gild", "Upgrade Hearth"}
 
 // lineWords are the words of each family's line on the Hearth: the weapon
 // family's tag, as "Pick a weapon" has them.
@@ -46,9 +45,6 @@ type hearthView struct {
 	line gear.Line // the line to craft or forge
 	sel  uint32    // the piece chosen in a list, 0 for none
 	page int
-	// confirm is the piece Break Down asks about: "Break it down?"; 0 for
-	// none.
-	confirm uint32
 	// ask: Upgrade Hearth asks "Place the Spring Ember in your hearth?";
 	// season: the Season 1 complete screen shows (#325).
 	ask, season bool
@@ -150,11 +146,11 @@ func (s *scene) drawHearth(g *game, p ui.Rect) {
 		s.drawSeasonDone(g, x, y, wide, p.Y+p.H-codexEdge)
 		return
 	}
-	tabW := (wide - 4*8) / float32(hearthTabs)
+	tabW := (wide - float32(hearthTabs-1)*8) / float32(hearthTabs)
 	for i := hearthTab(0); i < hearthTabs; i++ {
 		r := ui.Rect{X: x + float32(i)*(tabW+8), Y: y, W: tabW, H: 44}
 		if s.hearthTab(r, i, v.tab == i) {
-			v.tab, v.sel, v.page, v.confirm = i, 0, 0, 0
+			v.tab, v.sel, v.page = i, 0, 0
 			g.gear.said = ""
 		}
 	}
@@ -167,8 +163,6 @@ func (s *scene) drawHearth(g *game, p ui.Rect) {
 		s.drawForge(g, t, kit, x, y, wide)
 	case tabGild:
 		s.drawGildTab(g, t, kit, x, y, wide, bottom)
-	case tabBreak:
-		s.drawBreak(g, t, kit, x, y, wide, bottom)
 	case tabUpgrade:
 		s.drawUpgradeHearth(g, x, y, wide)
 	}
@@ -208,8 +202,8 @@ func (s *scene) hearthTab(r ui.Rect, tab hearthTab, on bool) bool {
 	return used
 }
 
-// drawTabIcon draws a tab's picture: an anvil, fragments, a gold star,
-// arrows round, an ember.
+// drawTabIcon draws a tab's picture: an anvil, fragments, a gold star, an
+// ember.
 func (s *scene) drawTabIcon(tab hearthTab, x, y, d float32, c color.RGBA) {
 	sc := s.hud.Scale()
 	switch tab {
@@ -223,11 +217,6 @@ func (s *scene) drawTabIcon(tab hearthTab, x, y, d float32, c color.RGBA) {
 		drawFragment(sc, x+0.45*d, y+0.3*d, 0.5*d, c)
 	case tabGild:
 		drawStar(sc, x+d/2, y+d/2, d/2, ui.Gold)
-	case tabBreak: // two arrows chasing round
-		drawArrow(sc, x+0.05*d, y+0.35*d, 0.45*d, true, c)
-		drawArrow(sc, x+0.5*d, y+0.65*d, 0.45*d, false, c)
-		rl.DrawRing(rl.NewVector2((x+d/2)*sc, (y+d/2)*sc), 0.3*d*sc, 0.42*d*sc, 20, 160, 12, c)
-		rl.DrawRing(rl.NewVector2((x+d/2)*sc, (y+d/2)*sc), 0.3*d*sc, 0.42*d*sc, 200, 340, 12, c)
 	case tabUpgrade:
 		drawSpringEmber(sc, x, y, d, float64(c.A)/255)
 	}
@@ -412,50 +401,6 @@ func (s *scene) drawGildTab(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, b
 	k.Label(rx, y+18, fmt.Sprintf("You have %d Ember Essence", kit.Essence), ui.Small, ui.Plain, ui.TextDim)
 	if k.Button(ui.Rect{X: rx, Y: y + 44, W: 200, H: ui.ButtonHeight}, "Gild it!", ui.Primary, g.gearWhy() == "" && kit.Essence >= cost) {
 		g.tell(proto.Gild{Piece: p.ID})
-	}
-}
-
-// drawBreak draws Break Down: the pieces of the Backpack at the left, and
-// the one chosen with what it gives at the right, asked first.
-func (s *scene) drawBreak(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bottom float32) {
-	k := s.hud
-	v := &g.guide.hearth
-	half := (wide - 32) / 2
-	before := v.sel
-	if !s.pieceList(breakable(kit), t, &v.sel, &v.page, x, y, half, bottom) {
-		return
-	}
-	if v.sel != before {
-		v.confirm = 0
-	}
-	p, _ := kit.Piece(v.sel)
-	rx := x + half + 32
-	s.drawNamed(rx, y, "", t, p, ui.Body, ui.Strong)
-	got := t.BreakDownGives(kit, p)
-	gives := fmt.Sprintf("+%d Ember Essence", got.Essence)
-	switch {
-	case got.Stuff.Count > 0:
-		gives = fmt.Sprintf("+%d %s", got.Stuff.Count, t.MaterialName(got.Stuff.Material))
-	case got.Fragments > 0:
-		gives = fragments(got.Fragments)
-	}
-	k.Label(rx, y+30, "Gives "+gives, ui.Body, ui.Plain, ui.Text)
-	y += 64
-	why := g.gearWhy()
-	if v.confirm != p.ID {
-		if k.Button(ui.Rect{X: rx, Y: y, W: 200, H: ui.ButtonHeight}, "Break Down", ui.Destructive, why == "") {
-			v.confirm = p.ID
-		}
-		return
-	}
-	k.Label(rx, y, "Break it down?", ui.Heading, ui.Strong, ui.Text)
-	y += 32
-	if k.Button(ui.Rect{X: rx, Y: y, W: 120, H: ui.ButtonHeight}, "Yes", ui.Destructive, why == "") {
-		g.tell(proto.BreakDown{Piece: p.ID})
-		v.sel = 0
-	}
-	if k.Button(ui.Rect{X: rx + 136, Y: y, W: 120, H: ui.ButtonHeight}, "No", ui.Quiet, true) {
-		v.confirm = 0
 	}
 }
 

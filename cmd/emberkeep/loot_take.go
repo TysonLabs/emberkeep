@@ -75,17 +75,6 @@ func (g *game) takeLoot() bool {
 	return ok
 }
 
-// lootWorn gives what a kit wears, to compare a piece with.
-func lootWorn(t *gear.Tuning, k gear.Kit) (w loot.Worn) {
-	for _, p := range k.Pieces {
-		if k.IsWorn(p.ID) {
-			it := t.Item(p)
-			w[it.Slot] = &it
-		}
-	}
-	return w
-}
-
 // sureFeet makes water and muck no slower for one who wears Bog-Walker (#604).
 func (g *game) sureFeet(in physics.Input) physics.Input {
 	k := g.kit()

@@ -145,7 +145,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), Reading page (reading) or Pip page (pip), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), Inventory (inventory; inventory-keepsakes with every keepsake) or Talents & Abilities (talents), the keeper's ten slots over made-up loot (paperdoll; paperdoll-pack, -hands, -empty or -busy), making and salvage (lootcraft; lootcraft-weapon, -salvage or -sure), the Map (map; map-world, map-local, map-tip, map-card, map-friends, map-zones, and map-no-quests, -family, -secrets or -danger), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), Reading page (reading) or Pip page (pip), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), its stats (keeper-stats), Inventory (inventory; inventory-keepsakes with every keepsake), salvage (salvage) or Talents & Abilities (talents), the same menu over made-up loot (paperdoll; paperdoll-pack, -hands, -empty or -busy), making and salvage (lootcraft; lootcraft-weapon, -salvage or -sure), the Map (map; map-world, map-local, map-tip, map-card, map-friends, map-zones, and map-no-quests, -family, -secrets or -danger), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -709,8 +709,8 @@ type game struct {
 	// hearthNext: Visit Hearth on Dungeon Clear opens the Hearth once the
 	// keeper is home (#338).
 	hearthNext bool
-	// hudPress says a click on the HUD opened a menu and its button is
-	// not let go yet: the menu only shows until it is.
+	// hudPress keeps a menu show-only until the release of a click
+	// that started before it opened has passed.
 	hudPress bool
 	target   target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
@@ -2314,7 +2314,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
 			// The painter's keys are its own (painter.go).
-			free := !hidden && !g.menu.open && !g.lootPane.open && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			// The pane of the ten slots has the keys too (its own Tab), but for
+			// the keeper's menus' keys.
+			pane := g.lootPane.view != nil && !hidden && !g.menu.open && !g.questModal()
+			free := !hidden && !g.menu.open && g.lootPane.view == nil && !g.questModal() && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
 			if free && loading.done() {
 				g.echoKeys() // #486: before the other keys, which its wheel keeps
 			}
@@ -2343,10 +2346,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// P, U, I, K and M open Character, Weapons, Inventory, Talents &
 			// Abilities and the Map, and close them (#337, #542). They do nothing while a name is typed,
 			// with the game menu open, or on a Sparring or dungeon screen.
-			if free && loading.done() {
+			if (free || pane) && loading.done() {
 				for _, rk := range rpgKeys {
 					if rl.IsKeyPressed(rk.key) {
-						g.pressRPG(rk.pane)
+						g.pressRPGKey(rk.pane, rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft))
 					}
 				}
 			}
@@ -2768,9 +2771,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.rpgDraws() {
 					sc.drawRPG(g) // #337: Character, Inventory or Talents & Abilities
 				}
-				if g.lootPane.open {
-					sc.drawLootPane(g) // #604
-				}
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 				if !showDebug {
 					sc.drawDebugHint()
@@ -2949,7 +2949,7 @@ func drawsGameUI(screenshot string, demo bool, g *game) bool {
 	if screenshot == "" && g.coming.cover() == 1 {
 		return false
 	}
-	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.lootPane.open || g.questModal()
+	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.questModal()
 }
 
 // drawsBuildHUD says whether the build bar belongs behind the picture. Menus

@@ -68,8 +68,9 @@ func TestFPicksLootUp(t *testing.T) {
 	}
 }
 
-// The card compares with what the kit wears, and Bog-Walker works when worn.
-func TestTheWornSetIsTheKits(t *testing.T) {
+// The card compares with the set the Character menu shows, and Bog-Walker works
+// when worn.
+func TestTheGroundCardComparesWithThePanesSet(t *testing.T) {
 	g := fighter()
 	boots := lootItem(t, loot.Boots, loot.MuckWalker)
 	kit, f, err := gear.Kit{}.Take(gear.Built(), boots, false)
@@ -77,15 +78,19 @@ func TestTheWornSetIsTheKits(t *testing.T) {
 		t.Fatal(err)
 	}
 	g.hear([]proto.Event{proto.Gear{Kit: kit}})
-	if g.loot.worn != (loot.Worn{}) || g.sureFeet(physics.Input{}).Sure {
+	if c := g.groundCard(boots); c.instead != "You wear nothing here yet" || c.rows[1].by != boots.Defense || g.sureFeet(physics.Input{}).Sure {
 		t.Error("boots in the pack count as worn")
 	}
 	if kit, err = kit.Equip(f.Pieces[0].ID); err != nil {
 		t.Fatal(err)
 	}
 	g.hear([]proto.Event{proto.Gear{Kit: kit}})
-	if w := g.loot.worn[loot.Boots]; w == nil || w.Perk != loot.MuckWalker || !g.sureFeet(physics.Input{}).Sure {
+	v := g.kitLoot()
+	if w := v.Worn[loot.Boots]; w == nil || w.Item != boots || !g.sureFeet(physics.Input{}).Sure {
 		t.Errorf("worn boots are %v", w)
+	}
+	if c := g.groundCard(boots); c.instead != "Swaps out "+v.Worn[loot.Boots].name() || c.rows != [3]lootRow{{"Attack", boots.Attack, 0}, {"Defense", boots.Defense, 0}, {"Health", boots.Health, 0}} {
+		t.Errorf("against the same boots worn: %+v", c)
 	}
 }
 
