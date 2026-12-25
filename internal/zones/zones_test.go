@@ -128,6 +128,7 @@ func TestMistakesAreRefused(t *testing.T) {
 		"no name":             {swap(`"Zone"`, `""`), "name is empty"},
 		"not a colour":        {swap(`"#0001ff"`, `"blue"`), "want #rrggbb"},
 		"danger orange":       {swap(`"#0001ff"`, `"#FF8A24"`), "danger"},
+		"orange":              {swap(`"#0001ff"`, `"#ffa500"`), "danger"},
 		"red":                 {swap(`"#0001ff"`, `"#c8202c"`), "danger"},
 		"the same tint":       {file(zone(1, "[]"), strings.Replace(zone(2, "[]"), "#0002ff", "#0001FF", 1)), "z1 has it"},
 		"an unknown field":    {swap(`"icon"`, `"icons"`), "icons"},
