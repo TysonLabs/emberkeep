@@ -368,3 +368,25 @@ func TestHomeLevelIncludesRoadShoulders(t *testing.T) {
 		}
 	}
 }
+
+// Design has locked the Bubbling Bog's layout (#567). In a Home world its
+// sites, its arena, its ruins and the boardwalks between them are those of an
+// Old world of the same seed. Two more hexagons beside it are open, [2,2] and
+// [4,-2], so it has two more ways in. Its height is the mean of the land's at
+// the ways in, so that may differ, and with it the slope at the border and
+// where along a side a boardwalk comes in.
+func TestTheBogOfAHomeWorldIsLaidOutAsBefore(t *testing.T) {
+	t.Parallel()
+	hexes := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+	for i := range uint32(40) {
+		seed := i*7919 + 3
+		old, home := New(seed, 1).WithBog(hexes...).Bog(), FreshHome(seed, 1).Bog()
+		if !slices.Equal(old.Sites, home.Sites) || !slices.Equal(old.Ruin, home.Ruin) {
+			t.Errorf("seed %d: the sites differ", seed)
+		}
+		const oldWays, homeWays = 5, 7 // the ways in are the last walks
+		if a, b := len(old.Walks)-oldWays, len(home.Walks)-homeWays; a != b || !slices.Equal(old.Walks[:a], home.Walks[:b]) {
+			t.Errorf("seed %d: the boardwalks between the sites differ", seed)
+		}
+	}
+}
