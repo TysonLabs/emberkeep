@@ -221,19 +221,22 @@ func TestAPictureKeyTellsEveryZone(t *testing.T) {
 	}
 }
 
-// The key tells the layout and the Home Keep's stage.
+// The key tells the layout. Home Keeps of two stages have one key as long as
+// they have one picture.
 func TestAPictureKeyTellsTheLayout(t *testing.T) {
-	seen := map[string]bool{pictureKey(worldgen.New(9, 1)): true}
-	for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
+	home := func(stage uint8) worldgen.Land {
 		l, err := worldgen.Make(9, 1, hexgrid.Home, stage, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if key := pictureKey(l); seen[key] {
-			t.Errorf("stage %d has the key %q again", stage, key)
-		} else {
-			seen[key] = true
-		}
+		return l
+	}
+	first, last := home(0), home(worldgen.MaxKeepStage)
+	if key := pictureKey(first); key == pictureKey(worldgen.New(9, 1)) {
+		t.Errorf("both layouts have the key %q", key)
+	}
+	if same := bytes.Equal(worldmap.Draw(first).Pix, worldmap.Draw(last).Pix); same != (pictureKey(first) == pictureKey(last)) {
+		t.Errorf("the pictures of the first and the last stage are the same: %v, and the keys are %q and %q", same, pictureKey(first), pictureKey(last))
 	}
 }
 

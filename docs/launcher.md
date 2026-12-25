@@ -633,12 +633,12 @@ the middle; a card shows the middle of the picture.
   `<world>-<seed>-<hexagons>-v<version>.png`, for example
   `w1-40613261-12-v1.png`. The hexagons of a bog are in the name too
   (`-bog3_1`), and `-land` with a short sum stands for the other zones'
-  hexagons, the Home layout and the Home Keep's stage (`pictureKey`). The
+  hexagons and the Home layout (`pictureKey`). The
   next start reads that file and draws nothing.
 - **Drawn again** only when the name no longer matches: a world with
   another seed (a new world that got the id of a removed one, or a copy
   of another world put in its folder), more players' land, a zone on
-  other hexagons, a new stage of the Home Keep, or a new way
+  other hexagons, or a new way
   of drawing (`worldmap.Version` in `internal/worldmap`). The world's
   older pictures are then removed.
 - **Before the first save** a world has no seed to draw from, so it

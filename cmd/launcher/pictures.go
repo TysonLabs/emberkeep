@@ -78,8 +78,9 @@ type picFound struct {
 }
 
 // pictureKey names a land's picture: it changes when the seed, the land's
-// size, its layout, where any of its zones is (#599), the stage of its Home
-// Keep or the way pictures are drawn changes. What a land has not got is not
+// size, its layout, where any of its zones is (#599) or the way pictures are
+// drawn changes. The stage of its Home Keep is not in it: the picture is of the
+// land, and shows no building. What a land has not got is not
 // in it, so a world keeps its key, and its kept picture, when the game gets a
 // new zone or layout. The key is part of a file's name, so all but the bog,
 // which was there first, is a short sum.
@@ -95,7 +96,7 @@ func pictureKey(l worldgen.Land) string {
 		}
 	}
 	if l.Layout != hexgrid.Old {
-		more += fmt.Sprintf(" layout %d %d", l.Layout, l.KeepStage)
+		more += fmt.Sprintf(" layout %d", l.Layout)
 	}
 	if more != "" {
 		sum := sha256.Sum256([]byte(more))
