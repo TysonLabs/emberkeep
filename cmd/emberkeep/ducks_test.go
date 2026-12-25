@@ -88,6 +88,14 @@ func TestTheDucksGoRoundAWallWithoutAJump(t *testing.T) {
 		if pos[1] > 20 {
 			t.Fatalf("frame %d: they are up on the wall at %v", i, pos)
 		}
+		// The mother's bill to the last duckling's tail.
+		yaw := duckYaw(land, f, at)
+		for back := -0.8; back <= 2.6; back += 0.2 {
+			x, z := pos[0]-math.Cos(yaw)*back, pos[2]-math.Sin(yaw)*back
+			if w.At(int(math.Floor(x)), 20, int(math.Floor(z))) == world.Brick {
+				t.Fatalf("frame %d: at %v they are in the wall %v blocks back", i, pos, back)
+			}
+		}
 		if i > 0 && math.Hypot(math.Hypot(pos[0]-was[0], pos[1]-was[1]), pos[2]-was[2]) > 0.1 {
 			t.Fatalf("frame %d: they jumped from %v to %v", i, was, pos)
 		}

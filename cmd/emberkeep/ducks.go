@@ -23,7 +23,10 @@ const (
 	ducksGrid    = 0.25 // blocks between two points of their way that their place is worked out at
 	ducksBridge  = 12   // blocks under what is built over a stream its water is looked for
 	ducksUp      = 1.5  // blocks above or below the water a bank they walk may be
-	ducksTurnOff = 2.5  // blocks before a barred bank they start for the water
+	ducksTurnOff = 2.0  // blocks they take to go over to the water, and back
+	ducksAhead   = 1.0  // blocks before a barred bank they are over: the mother's own length
+	ducksTurn    = 1.5  // half the length their heading is taken over
+	ducksBehind  = 3.0  // and past it, for the last duckling
 )
 
 // duckStreams gives the streams of a game's land that have a Duck Family.
@@ -107,7 +110,7 @@ func (d *ducks) update(g *game, ready bool) (out []*figure.Figure) {
 		}
 		s, lift, squash := duckPose(d.walk.At(poseAt), d.idle.At(poseAt), at.Walk)
 		out = append(out, &figure.Figure{
-			Model: m, X: float32(pos[0]), Y: float32(pos[1]), Z: float32(pos[2]), Yaw: float32(at.Yaw),
+			Model: m, X: float32(pos[0]), Y: float32(pos[1]), Z: float32(pos[2]), Yaw: float32(duckYaw(land, f, at)),
 			Stance: s, Lift: lift, Scale: 1, Squash: float32(squash), Sun: 1,
 		})
 	}
@@ -155,7 +158,7 @@ func duckStand(land wildlife.Terrain, way *wildlife.DuckFamily, along float64) (
 	n := math.Ceil(way.Long() / ducksGrid)
 	step := way.Long() / n
 	first := math.Floor(along / step)
-	near := int(math.Ceil(ducksTurnOff / step))
+	near := int(math.Ceil((ducksTurnOff + ducksBehind) / step))
 	barred := make([]bool, 2*near+2) // from near points before first to near after the next
 	for i := range barred {
 		barred[i] = duckBarred(land, way, (first+float64(i-near))*step)
@@ -165,8 +168,9 @@ func duckStand(land wildlife.Terrain, way *wildlife.DuckFamily, along float64) (
 		aside := 0.0
 		for i, b := range barred {
 			if b {
-				far := math.Abs(float64(i-near-e)) * step
-				aside = math.Max(aside, math.Min(1, 1.25*(1-far/ducksTurnOff)))
+				ahead := float64(i-near-e) * step
+				far := math.Max(ahead-ducksAhead, -ahead-ducksBehind)
+				aside = math.Max(aside, math.Min(1, 1-far/ducksTurnOff))
 			}
 		}
 		at, water := way.Place((first + float64(e)) * step)
@@ -182,6 +186,17 @@ func duckStand(land wildlife.Terrain, way *wildlife.DuckFamily, along float64) (
 		pos[i] = ends[0][i] + (ends[1][i]-ends[0][i])*k
 	}
 	return pos, true
+}
+
+// duckYaw gives the way a family looks: along the way it is drawn on, round
+// a barred bank too.
+func duckYaw(land wildlife.Terrain, way *wildlife.DuckFamily, d wildlife.Ducks) float64 {
+	a, was := duckStand(land, way, d.Along-ducksTurn)
+	b, will := duckStand(land, way, d.Along+ducksTurn)
+	if !was || !will {
+		return d.Yaw
+	}
+	return math.Atan2(b[2]-a[2], b[0]-a[0])
 }
 
 // duckPose gives the pose part of the way from a rest to a walk.
