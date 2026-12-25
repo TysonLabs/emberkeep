@@ -225,9 +225,10 @@ func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32
 			}
 		}
 		if l.beside {
+			// The right first: the crags and the meadows are on the left.
 			_, mid := v.at(p[0], p[1]-side*mapAside)
 			off := float32(side*v.per) + w/2 + 6
-			out = append(out, [2]float32{float32(x) - off, float32(mid)}, [2]float32{float32(x) + off, float32(mid)})
+			out = append(out, [2]float32{float32(x) + off, float32(mid)}, [2]float32{float32(x) - off, float32(mid)})
 		}
 	}
 	return out
