@@ -260,6 +260,8 @@ type Outfit struct {
 	Look uint32
 	// Gear is what each slot shows (#604, gear.Kit.Shown).
 	Gear [loot.Slots]gear.Shown
+	// Lantern says that they have the perk Lantern Light now.
+	Lantern bool
 }
 
 // UseCharm asks to use the keepsake worn as a charm, At a place it needs.

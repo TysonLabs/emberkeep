@@ -446,7 +446,7 @@ func keeperStats(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.C
 	return [][2]string{
 		{"Health", fmt.Sprint(m.Health)},
 		{"Damage", fmt.Sprintf("+%d%%", percent(m.Harm-1))},
-		{"Armour", fmt.Sprintf("%.0f", m.Armour)},
+		{"Defense", fmt.Sprintf("%.0f", m.Armour)},
 	}
 }
 

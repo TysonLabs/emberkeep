@@ -47,10 +47,6 @@ const (
 	lootSink = 6
 )
 
-// secondWindShare is how much of a keeper's most health the perk Second Wind
-// gives back for each enemy beaten: a placeholder.
-const secondWindShare = 0.05
-
 // zoneDrops rolls what a zone's leader or boss drops for a keeper.
 func (s *Server) zoneDrops(p *player, t *thing, tier loot.Tier) {
 	from := loot.FromPackLeader
@@ -112,6 +108,7 @@ func (s *Server) rollDrops(p *player, t *thing, from loot.Source, tier loot.Tier
 		h.Items = slices.DeleteFunc(h.Items, func(loot.Item) bool { return s.rand().Float64() >= share })
 	}
 	if h.Stuff.Count > 0 {
+		h.Stuff.Count += s.luckyFinds(p, h.Stuff.Count)
 		kit, f := p.kit.Gather(h.Stuff)
 		s.gave(p, kit, f)
 	}
@@ -307,24 +304,6 @@ func (s *Server) gave(p *player, kit gear.Kit, f gear.Found) {
 	if r := s.runOf(p); r != nil && r.delve != nil {
 		if h := r.delve.hauls[p]; h != nil {
 			h.add(f)
-		}
-	}
-}
-
-// wears says whether a keeper wears a piece with a perk.
-func (p *player) wears(perk string) bool {
-	return slices.ContainsFunc(p.kit.Pieces, func(o gear.Piece) bool { return o.Perk == perk && p.kit.IsWorn(o.ID) })
-}
-
-// secondWind gives some health back to each keeper of a beaten creature's
-// fight who wears the perk (#604), once however many pieces have it.
-func (s *Server) secondWind(r *run, t *thing) {
-	if r == nil {
-		return
-	}
-	for _, p := range r.players {
-		if !p.down && p.health > 0 && t.minds(p) && p.wears(loot.SecondWind) {
-			s.mend(p, p, int(math.Ceil(float64(p.most())*secondWindShare)))
 		}
 	}
 }

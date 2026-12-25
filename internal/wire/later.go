@@ -83,6 +83,8 @@ const (
 	tLootDropped = 170
 	tTakeLoot    = 171
 	tLootNote    = 172
+	// The perks (#604).
+	tPerkSpark = 174
 	// Armour stands (#604).
 	tStandAct = 180
 	tStand    = 181
@@ -138,8 +140,9 @@ var later = kinds(
 		c.small(&m.Twists.Mastery)
 		list(c, &m.Keepsakes, proto.MaxKeepsakes, 1, func(s *string) { c.id(s) })
 		c.piece(&m.Look)
-		c.shown(&m.Gear)
+		c.shown(&m.Gear).flag(&m.Lantern)
 	}),
+	kind(tPerkSpark, func(c *codec, m *proto.PerkSpark) { c.int(&m.Who, &m.From, &m.To).real(&m.At, &m.Lands) }),
 	kind(tUseCharm, func(c *codec, m *proto.UseCharm) { c.id(&m.Keepsake).place(&m.At) }),
 	kind(tCharmUsed, func(c *codec, m *proto.CharmUsed) {
 		c.int(&m.Who).id(&m.Keepsake).place(&m.At).real(&m.From, &m.Until)

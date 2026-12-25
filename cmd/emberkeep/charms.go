@@ -33,6 +33,8 @@ const charmKey = rl.KeyO
 type charmsSeen struct {
 	worn    map[int][]string        // what each of the others wears
 	used    map[int]proto.CharmUsed // the last charm each keeper used
+	lantern map[int]bool            // which of the others have the perk Lantern Light (#604)
+	sparks  []warmSpark             // the perk Warm Spark's on their way (perks.go)
 	steps   map[int]flowerStep      // where each keeper's last flower grew
 	flowers []bloom
 	seconds float64 // for what moves by itself
@@ -75,15 +77,20 @@ func (g *game) typesHear(e proto.Event) bool {
 		return true
 	case proto.Outfit:
 		if c.worn == nil {
-			c.worn = map[int][]string{}
+			c.worn, c.lantern = map[int][]string{}, map[int]bool{}
 		}
+		c.lantern[e.Who] = e.Lantern
 		c.worn[e.Who] = e.Keepsakes // the Twists of it are for others to read
 	case proto.Gone:
 		delete(c.worn, e.Who)
+		delete(c.lantern, e.Who)
 		delete(c.used, e.Who)
 		delete(c.steps, e.Who)
+	case proto.PerkSpark:
+		g.sparkFlies(e)
+		return true
 	case proto.Entered:
-		c.used, c.steps, c.flowers = nil, nil, nil // of the old world
+		c.used, c.steps, c.flowers, c.sparks = nil, nil, nil, nil // of the old world
 	case proto.QuestNote:
 		return g.offerHears(e)
 	}
@@ -188,6 +195,7 @@ type charmLook struct {
 type charmsShown struct {
 	flowers []bloom
 	looks   []charmLook
+	sparks  [][3]float64 // where each cube of a Warm Spark is, the first ahead
 	seconds float64
 	still   bool // reduced motion
 }
@@ -246,7 +254,7 @@ func (g *game) passCharms(dt float64) charmsShown {
 			out.looks = append(out.looks, charmLook{show: "mark", at: u.At, from: from})
 		}
 	}
-	out.flowers = c.flowers
+	out.flowers, out.sparks = c.flowers, g.passSparks()
 	return out
 }
 
@@ -359,28 +367,37 @@ func (g *game) keepersNearFirst() []keeperSeen {
 	return out
 }
 
-// charmLamps adds the lights of the keepsakes worn to a frame's lights, the
-// nearest first while there is room. dim is the hour's share of the day's
-// light: a lamp is not seen by day.
+// charmLamps adds the lights of the keepsakes and the perk Lantern Light to a
+// frame's lights, the nearest first while there is room. A keeper has one light
+// however many they wear: the brightest, and of two the wider. dim is the
+// hour's share of the day's light: a lamp is not seen by day, but the perk's is
+// where the day does not come in, as in a cave.
 func (g *game) charmLamps(lights []glow.Light, dim [3]float32) []glow.Light {
 	dark := 1 - (dim[0]+dim[1]+dim[2])/3
 	if g.at.realm == proto.Dungeon {
 		dark = max(dark, 0.6)
 	}
-	if dark <= 0.02 {
-		return lights
-	}
 	for _, who := range g.keepersNearFirst() {
-		for _, k := range g.keepsakesOf(who.who) {
-			e, ok := k.Effect(gear.EffectLight, "")
-			if !ok || len(lights) >= glow.Most {
-				continue
-			}
-			lights = append(lights, glow.Light{
-				At:    [3]float32{float32(who.at[0]), float32(who.at[1] + physics.EyeHeight), float32(who.at[2])},
-				Reach: float32(e.Blocks), Core: lampColour, Edge: lampColour, Strength: lampBright * dark, Lamp: true,
-			})
+		if len(lights) >= glow.Most {
+			break
 		}
+		var reach, bright float32
+		for _, k := range g.keepsakesOf(who.who) {
+			if e, ok := k.Effect(gear.EffectLight, ""); ok {
+				reach, bright = max(reach, float32(e.Blocks)), dark
+			}
+		}
+		if g.lanternLight(who.who) {
+			reach = max(reach, float32(loot.Built().PerkNumbers.LanternLight.Blocks))
+			bright = max(dark, g.underRock(who.at))
+		}
+		if bright <= 0.02 {
+			continue
+		}
+		lights = append(lights, glow.Light{
+			At:    [3]float32{float32(who.at[0]), float32(who.at[1] + physics.EyeHeight), float32(who.at[2])},
+			Reach: reach, Core: lampColour, Edge: lampColour, Strength: lampBright * bright, Lamp: true,
+		})
 	}
 	return lights
 }
@@ -400,7 +417,7 @@ var (
 // drawCharms draws the keepsakes' looks, in the 3D view. The light of the
 // ground dims them as it does an animal.
 func (s *scene) drawCharms(c charmsShown) {
-	if len(c.flowers) == 0 && len(c.looks) == 0 {
+	if len(c.flowers) == 0 && len(c.looks) == 0 && len(c.sparks) == 0 {
 		return
 	}
 	lit := func(ink rl.Color, at [3]float64) rl.Color {
@@ -438,6 +455,7 @@ func (s *scene) drawCharms(c charmsShown) {
 		box(0, h+0.02*v, 0, p, p*0.8, p, lit(flowerHeart, f.at))
 		rl.PopMatrix()
 	}
+	drawSparks(c.sparks)
 	for _, l := range c.looks {
 		t := c.seconds
 		if c.still {

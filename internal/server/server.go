@@ -143,6 +143,7 @@ type player struct {
 	charm              proto.CharmUsed
 	charmIn            int
 	charmAgain, helpAt float64
+	sparkAt            float64 // when their next Warm Spark may fly (perks.go)
 	// deeds are the dungeons they have cleared and the challenges they
 	// have done (dungeon.go, #324). Never changed in place either.
 	deeds dungeon.Deeds
@@ -283,11 +284,12 @@ type Server struct {
 
 	// shots, spots and burns are the starter weapons' arrows and bolts in
 	// flight, placed skills on the ground, and burning hits (weapons.go).
-	shots []*shot
-	spots []*spot
-	burns []*burn
-	parts parts  // the shared skill parts (#480, parts.go)
-	mixes mixing // a skill through a friend's (#484, mixes.go)
+	shots    []*shot
+	spots    []*spot
+	burns    []*burn
+	perkHits []perkHit // sparks and thorns on their way (perks.go)
+	parts    parts     // the shared skill parts (#480, parts.go)
+	mixes    mixing    // a skill through a friend's (#484, mixes.go)
 	// lanterns are the parties' (#485, lantern.go).
 	lanterns []*lantern
 

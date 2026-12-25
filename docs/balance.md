@@ -303,6 +303,9 @@ minutes or more for a set. `EMBERKEEP_ZONE_PACE=1 go test ./internal/server -v -
 - The materials are now the tier's own, and no longer Spring ones: those come from the dungeons and the Keep. The crags gave more than twice the
   materials of the other zones, and now give about half of that, so that a fast party does not have a set in half an hour.
 - The four dungeons' bosses drop as a zone's boss does, once each in a run, beside what `gear.json` gives. No table counts it.
+- **Perks are not in these tables.** Lucky Finder gives 25% more of what drops, so the fastest set, of four fast keepers in the crags, takes
+  about 33 minutes with it, by the table's own numbers. Big Shove, Warm Spark, Good Friend, Thorn Bounce and Second Wind are in no table of
+  fights either: the robots wear no perk. [What each does](loot_and_gear.md#perks) is a placeholder, and none adds up with a second piece.
 
 A raid boss gives each keeper 17.5 materials, 3 pieces (Rare or Epic) and a unique. The last tier's material comes from the raid
 alone, so its crafted set is about 9 wins, or 4 with every piece salvaged.

@@ -214,7 +214,7 @@ Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
 
 Every piece of the new loot (#604, [Loot and gear](loot_and_gear.md)): what
 it gives, what it costs to craft, what it gives back and what drops it. The
-game uses all of it but the `drops` of an `enemy` and a `raid_boss` and what most perks do. A saved world names slots,
+game uses all of it but the `drops` of an `enemy` and a `raid_boss` and the perk Breath Blocker. A saved world names slots,
 rarities and tiers by their place in the lists, and perks, unique pieces and
 materials by `id`: never remove one, and add new ones at the end. The reader refuses an unknown or missing field, and
 a list that is not whole and in its order. No piece asks for a level, so the
@@ -230,6 +230,7 @@ file has no field for one. Words are for a child of six: short and plain.
 | `craft_rarity` | The rarity a craft gives: `common` or `uncommon` |
 | `salvage` | How much of its tier's material a piece of each rarity gives back: at least 1, never less than the rarity before, and always less than the cheapest `cost` |
 | `perks[]` | The perks, a closed list (the game needs code for each): `id`, `name`, `words`, and `slots`, whose Rare and Epic pieces may drop with it (none: only uniques have it) |
+| `perk_numbers` | How much each perk does ([Perks](loot_and_gear.md#perks)): a share is more than 0 and at most 1, `blocks` at most 16, and a time in seconds at most 60. Muck Walker and Breath Blocker have none |
 | `uniques[]` | The signature pieces, always Legendary: `id`, `name`, `slot`, `tier`, `weapon` (a weapon type, for a main-hand piece only), `model` (the file's name without `.vox`, or `""` while there is no file: the piece is known but does not drop) and `perk` |
 | `perk_chance` | How often a `rare` and an `epic` piece that drops has a perk (0 to 1) |
 | `drops` | For an `enemy`, a `pack_leader`, a `boss` and a `raid_boss`, what each keeper gets: `materials` (least and most) at `material_chance`; `pieces` pieces (0 to 10), each at `piece_chance`, their `rarities` in percent (they make 100, and Legendary is 0); and one of the zone's uniques at `unique_chance`, or an Epic piece in a zone with none that has a model |

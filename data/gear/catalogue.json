@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Loot & Gear catalogue (#604, docs/loot_and_gear.md; the fields are in docs/tooling.md). In play: package gear makes a keeper's pieces from it, and the server rolls its drops. Not used yet: the drops of enemy and raid_boss, and most perks. Locked by the design: the ten slots, the five rarities, the six tiers and their zones, and the names of the seven uniques. Design gave the second tier's names, the perks' names and words, and the Ashen Blade's two hands. PLACEHOLDER, to tune by playtest: every number, cost, salvage yield, drop rate and perk chance; the rarity a craft gives; the other tiers' pieces' and the materials' names; which weapon types are two-handed; and each unique weapon's type (a maul and a greatsword have the great axe's until their own is built) and each unique's perk, but for the muck, the breath and the thorns, which the design names. A unique whose model is \"\" has no model yet and does not drop: name its file to turn it on. The drops of pack_leader and boss are held to docs/balance.md's hour by TestTheZonesKeepTheirPace. A piece's three numbers are attack, defense and health: start is a common piece of the first tier, and each later tier and each higher rarity adds the same again. Attack is a percent more harm, defense takes harm down to 100/(100+defense), and health adds to the keeper's 100, as damage, armour and health do in gear.json. A two-handed weapon has more attack in place of the off-hand piece's numbers, and costs as much as the two.",
+  "note": "The Loot & Gear catalogue (#604, docs/loot_and_gear.md; the fields are in docs/tooling.md). In play: package gear makes a keeper's pieces from it, and the server rolls its drops. Not used yet: the drops of enemy and raid_boss, and the perk Breath Blocker: no enemy breathes Heartfire yet, and its piece, of the raid, does not drop. Locked by the design: the ten slots, the five rarities, the six tiers and their zones, and the names of the seven uniques. Design gave the second tier's names, the perks' names and words, and the Ashen Blade's two hands. PLACEHOLDER, to tune by playtest: every number, cost, salvage yield, drop rate and perk chance; every number in perk_numbers; the rarity a craft gives; the other tiers' pieces' and the materials' names; which weapon types are two-handed; and each unique weapon's type (a maul and a greatsword have the great axe's until their own is built) and each unique's perk, but for the muck, the breath and the thorns, which the design names. A unique whose model is \"\" has no model yet and does not drop: name its file to turn it on. The drops of pack_leader and boss are held to docs/balance.md's hour by TestTheZonesKeepTheirPace. A piece's three numbers are attack, defense and health: start is a common piece of the first tier, and each later tier and each higher rarity adds the same again. Attack is a percent more harm, defense takes harm down to 100/(100+defense), and health adds to the keeper's 100, as damage, armour and health do in gear.json. A two-handed weapon has more attack in place of the off-hand piece's numbers, and costs as much as the two.",
   "slots": [
     {"id": "helm", "name": "Helm", "noun": "Helm"},
     {"id": "chest", "name": "Chest", "noun": "Coat"},
@@ -95,6 +95,15 @@
     {"id": "good_friend", "name": "Good Friend", "words": "Friends near you take less damage.", "slots": ["cape", "off_hand"]},
     {"id": "thorn_bounce", "name": "Thorn Bounce", "words": "Enemies that hit you get poked back by thorns.", "slots": []}
   ],
+  "perk_numbers": {
+    "big_shove": {"health_share": 0.35, "blocks": 1.5, "rest_s": 2},
+    "lantern_light": {"blocks": 9},
+    "second_wind": {"health_share": 0.05},
+    "warm_spark": {"harm_share": 0.2, "blocks": 5, "flight_s": 0.2, "rest_s": 0.5},
+    "lucky_finder": {"more_share": 0.25},
+    "good_friend": {"less_share": 0.15, "blocks": 8},
+    "thorn_bounce": {"harm_share": 0.2, "blocks": 3}
+  },
   "uniques": [
     {"id": "meadowthorn_buckler", "name": "Mossy Ruin Golem's Meadowthorn Buckler", "slot": "off_hand", "tier": "meadow_copper", "model": "", "perk": "thorn_bounce"},
     {"id": "crystal_troll_maul", "name": "Crystal Troll's Heavy Maul", "slot": "main_hand", "tier": "crag_crystal", "weapon": "great_axe", "model": "crystal_troll_maul", "perk": "big_shove"},

@@ -372,4 +372,15 @@ const (
 	CauseSpot   = 2 // ground that harms
 	CauseBurn   = 3 // a burn that goes on after the hit
 	CauseThorns = 4 // a shield, a ward or a keepsake that harms who touches it
+	CauseSpark  = 5 // the perk Warm Spark (#604)
 )
+
+// PerkSpark says that the perk Warm Spark of the keeper Who throws a spark from
+// one creature to another, at a moment; it lands at Lands. A Hurt of CauseSpark
+// says what it does.
+type PerkSpark struct {
+	Who, From, To int
+	At, Lands     float64
+}
+
+func (PerkSpark) event() {}

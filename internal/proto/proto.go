@@ -118,7 +118,8 @@ import (
 // ten slots, tiers, five rarities, perks, signature pieces, the zones' materials
 // and armour stands; the pieces in Found and DungeonHaul have the same. Slot in
 // Craft and Forge is a loot.Slot, and Craft has Tier and Rarity. Outfit has
-// Gear, what each slot shows. New are LootDropped, TakeLoot and LootNote, for
+// Gear, what each slot shows, and Lantern, a perk that others see. Hurt has
+// CauseSpark, and PerkSpark is new, for the perk Warm Spark. New too are LootDropped, TakeLoot and LootNote, for
 // loot on the ground; TakeOff, with ActTakeOff; and StandAct and Stand, with
 // ActStand and StandsFull, for the Armour Stand, a new fitting.
 //

@@ -3,6 +3,7 @@ package server
 import (
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -11,7 +12,7 @@ import (
 // outfit gives what others see of a player's gear besides their weapon.
 // The made look over it (Outfit.Look) is #487's to add, with its MadeLook.
 func (p *player) outfit(t *progress.Tuning) proto.Outfit {
-	o := proto.Outfit{Who: p.number, Gear: p.kit.Shown(p.char.Hand)}
+	o := proto.Outfit{Who: p.number, Gear: p.kit.Shown(p.char.Hand), Lantern: p.wears(loot.LanternLight)}
 	if h := p.char.Hand; h >= 0 && h < progress.Types {
 		o.Twists = p.char.TwistsOn(t, h)
 	}
@@ -29,7 +30,7 @@ func (p *player) outfit(t *progress.Tuning) proto.Outfit {
 }
 
 func sameOutfit(a, b proto.Outfit) bool {
-	return a.Twists == b.Twists && a.Look == b.Look && a.Gear == b.Gear && slices.Equal(a.Keepsakes, b.Keepsakes)
+	return a.Twists == b.Twists && a.Look == b.Look && a.Gear == b.Gear && a.Lantern == b.Lantern && slices.Equal(a.Keepsakes, b.Keepsakes)
 }
 
 // tellOutfit tells dst what src wears, unless it is nothing to see.
