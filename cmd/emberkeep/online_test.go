@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -215,8 +216,10 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	off := [3]int{cell[0], cell[1] + 1, cell[2]}
 	valley.Set(off[0], off[1], off[2], world.Brick)
 	g.tell(proto.Place{Cell: off, Size: 1, Block: world.Water}) // not a block to build with
-	if again := g.hear(link.Events()); len(again) != 1 || valley.At(off[0], off[1], off[2]) != world.Air {
-		t.Errorf("the game's copy was not put right: %v", again)
+	// Its chunk is drawn again, and those a lantern near it lights.
+	want := build.ChangedIn(valley, [][3]int{off}, false)
+	if again := g.hear(link.Events()); !slices.Equal(again, want) || valley.At(off[0], off[1], off[2]) != world.Air {
+		t.Errorf("the game's copy was not put right: %v, want %v", again, want)
 	}
 }
 
