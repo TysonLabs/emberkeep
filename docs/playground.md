@@ -57,6 +57,7 @@ that can be asked for.
 | Shift C | With `-compare` or `-compare-data`: change between side by side and overlaid. See "Comparing two clips" |
 | P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
 | Ctrl P | Save the window's picture, as drawn, into the `-pictures` folder. It works in every mode, posing and tuning too. See "Pictures for review" |
+| F9 or `/` | Make a note on the moment shown, with its picture. See "Notes while you watch" |
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
 | Q | With E: the effects quality, High, Low, Off and round again (see `-quality`). The hit is thrown again |
@@ -803,6 +804,7 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 | `-at LIST` | none | With `-motion`, and `-out` for a sheet, `-snap` for the window's pictures or `-check` for its readouts: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its attack: `start`, `travel`, `hit`, `recover`, `end` or ms from the start of the wind-up |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. With `-at`, at those moments: one moment is one picture, more are a sheet of them. See "Pictures for review" |
 | `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
+| `-notes DIR` | `playground-notes` | The folder F9 keeps notes in, with their pictures. See "Notes while you watch" |
 | `-frames-out DIR` | none | With `-motion`, `-move` or `-vfx`: save every frame of the movement as numbered PNG files in this folder, with `movement.gif` and, when ffmpeg is on the PATH, `movement.mp4`, and exit. Not with `-out`, `-snap` or `-at`. See "Exporting a movement" |
 | `-fps N` | `60` | With `-frames-out`, `-out-gif` or `-out-mp4`: frames a second, as the GIF and the video play them, from 1 to 120. A GIF of `-out-gif` has at most 50 |
 | `-slow N` | `1` | With `-frames-out`, `-out-gif` or `-out-mp4`: N times as many frames over the same movement, so it plays N times slower, from 1 to 16 |
@@ -1042,6 +1044,39 @@ A sheet made with `-out` draws the character alone, from outside, with
 no window; use it for third-person moments from several sides. With
 `-cam first` it is the first-person view's sheet, made as `-snap` makes
 one.
+
+## Notes while you watch
+
+One person watches the window while another, or an agent, changes the
+creature's files. The window reads the files again when they are saved,
+and **F9** (or `/`) sends a note back:
+
+1. Press F9 at the moment you want to change. The movement stops there.
+2. Type what should change, and press Enter. Escape leaves the note.
+3. The movement goes on.
+
+```sh
+./bin/playground -creature-dir DIR -anim attack -notes DIR/notes
+```
+
+Each note is one JSON line in `notes.jsonl` in the `-notes` folder
+(`playground-notes` unless given, which git ignores), with the window's
+picture beside it. The line has the words (`text`), the character or
+creature (`model`, `creature_dir`, `data`), the movement and the time into
+it (`motion`, `ms`, `phase`), the clip's key there (`key`), and the view
+and camera (`view`, `cam`). The note is not in the picture, and nothing is
+sent anywhere: it all stays on this computer. `/` does the same as F9, for
+a keyboard whose F9 is a media key; it does nothing while a number is
+typed.
+
+To see a creature's moment again after a change, give the note's own values:
+
+```sh
+./bin/playground -creature-dir DIR -anim walk -snap again.png -at 250 -cam 123.4,10.0,7.25
+```
+
+`-at` takes a time in ms in any clip of a creature here, and `hit` in one
+that hits.
 
 ## Checks as JSON
 

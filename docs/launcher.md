@@ -496,7 +496,7 @@ git push origin v0.4.2
    as a release on GitHub, with `THIRD_PARTY_NOTICES.txt` beside them. That file
    is not in the signed list, so a launcher does not fetch it.
 
-It runs no tests: `make gate` ran them before the pull request. It waits when
+It runs no tests: run `make gate` first. It waits when
 GitHub has no free Mac. A build job is stopped after 45 minutes.
 
 If any step fails, nothing is published. Fix the cause and push the next

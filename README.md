@@ -43,7 +43,8 @@ built from C source.
 
 ```sh
 make run          # build and start the client
-make gate         # format check, spoken lines, vet, tests, and build
+make quick        # before a merge: format check, vet, build, and the tests of what changed
+make gate         # once per release: format check, spoken lines, vet, all tests, and build
 make release-check  # before a release, on main: every program builds for the Mac, Windows and Linux
 ```
 

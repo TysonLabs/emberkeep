@@ -58,6 +58,7 @@ func main() {
 	pose.RelaxedFrom(fluidity.TunedRelaxed)
 	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
 	pictures := flag.String("pictures", ".", "the folder Ctrl+P saves the window's pictures in")
+	notes := flag.String("notes", "playground-notes", "the folder F9 keeps your notes in, with a picture of each moment")
 	snap := flag.String("snap", "", "with no -out: save a picture of the window to this PNG file and exit, to check the window itself")
 	list := flag.Bool("list", false, "print the characters, movements and parts that can be asked for, and exit")
 	model := flag.String("model", "1", "the character: its number, from 1, or its name")
@@ -450,7 +451,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, anim: see.anim != "", check: *checkOut, compare: compare, vfxSheet: *vfxSheet != ""}); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *notes, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, anim: see.anim != "", check: *checkOut, compare: compare, vfxSheet: *vfxSheet != ""}); err != nil {
 			fail(err)
 		}
 		return
