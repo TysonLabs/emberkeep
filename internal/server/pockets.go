@@ -523,6 +523,7 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 			continue
 		}
 		t.brain.target, t.brain.taunt, t.brain.tauntUntil = nil, nil, 0
+		t.brain.attacked = false // its next fight opens with its attack, not its special
 		if most := sl.den.most(party); t.most != most || t.health != most {
 			t.health, t.most = most, most
 			s.tellOf(s.bog.ward.run, t.said())

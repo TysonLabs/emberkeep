@@ -1,6 +1,7 @@
 package server
 
 import (
+	"math"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/daytime"
@@ -82,5 +83,28 @@ func TestASiteComesBackWhileAKeeperIsAtTheNextOne(t *testing.T) {
 	}
 	if pk.cleared {
 		t.Error("the site did not come back with a keeper at the next one")
+	}
+}
+
+// A pack that healed starts a new fight with its ordinary attack, as any
+// creature does: it does not remember the attack of the fight before.
+func TestAHealedPackOpensWithItsAttack(t *testing.T) {
+	t.Parallel()
+	s := wholeBog(t)
+	pk := s.bog.pockets[1]
+	ann := join(t, s, "Ann")
+	s.at(ann.who).safeUntil = math.Inf(1)
+	approach(t, s, ann, pk)
+	stepTo(s, ann, offEdge(s, pk, 0))
+	pass(s, 0.1)
+	foe := first(pk)
+	foe.brain.attacked = true
+	stepTo(s, ann, offEdge(s, pk, s.bog.tune.ClearReach-2))
+	pass(s, s.bog.tune.HealAfter+1)
+	if pk.fought || first(pk) != foe {
+		t.Fatal("the pack did not heal and stay")
+	}
+	if b := foe.brain; b.pickSpecial(manners[foe.kind], 1, s.now) != nil {
+		t.Error("a healed creature opens the new fight with its special")
 	}
 }
