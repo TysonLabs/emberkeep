@@ -254,5 +254,14 @@ func TestSceneOfAQuestStartsBeforeItsThing(t *testing.T) {
 		if d := math.Hypot(at[0]-spot.at[0], at[2]-spot.at[2]); d < 2 || d > 4 {
 			t.Errorf("%s: the keeper starts %.1f blocks from the thing", id, d)
 		}
+		// Nor in another of the quest's things, as the small wall of last_brick.
+		for _, pr := range book.Quest(id).Props {
+			for _, sp := range pr.Spots {
+				o, ok := s.questPlace(p, nil, "", sp.Place)
+				if d := math.Hypot(at[0]-o.at[0], at[2]-o.at[2]); ok && d < 2 {
+					t.Errorf("%s: the keeper starts %.1f blocks from %s", id, d, pr.ID)
+				}
+			}
+		}
 	}
 }

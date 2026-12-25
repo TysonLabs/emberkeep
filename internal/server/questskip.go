@@ -99,7 +99,7 @@ func (s *Server) skipToStep(p *player, book *quest.Book, id string, n int, all b
 	}
 	if place, ok := q.StartsAt(n - 1); ok {
 		if place, ok = book.Cast.Settle(place); ok {
-			s.standAt(p, place)
+			s.standAt(p, q, place)
 		}
 	}
 	return p.pos, nil
@@ -108,7 +108,7 @@ func (s *Server) skipToStep(p *player, book *quest.Book, id string, n int, all b
 // standAt puts a keeper who is away at a place of the Keep or of their own
 // land, and for a set piece at their hearth, the way into it. Any other place
 // leaves them where they are.
-func (s *Server) standAt(p *player, at quest.Place) {
+func (s *Server) standAt(p *player, q *quest.Quest, at quest.Place) {
 	var pos [3]float64
 	switch {
 	case at.In == quest.InKeep && !s.land.HasKeep():
@@ -116,14 +116,26 @@ func (s *Server) standAt(p *player, at quest.Place) {
 		if !ok {
 			return
 		}
-		// Before what is there, not in it, and facing it.
+		// Before what is there and facing it, where the quest's other things
+		// are farthest off: not in one of them.
 		pos = spot.at
+		best := -1.0
 		for k := range 8 {
 			a := float64(k) * math.Pi / 4
 			by := physics.Spawn(s.world, spot.at[0]+3*math.Cos(a), spot.at[2]+3*math.Sin(a)).Pos
-			if math.Abs(by[1]-spot.at[1]) <= 1 {
-				pos, p.yaw = by, math.Atan2(spot.at[2]-by[2], spot.at[0]-by[0])
-				break
+			if math.Abs(by[1]-spot.at[1]) > 1 {
+				continue
+			}
+			room := math.Inf(1)
+			for _, pr := range q.Props {
+				for _, sp := range pr.Spots {
+					if o, ok := s.questPlace(p, nil, "", sp.Place); ok {
+						room = min(room, math.Hypot(by[0]-o.at[0], by[2]-o.at[2]))
+					}
+				}
+			}
+			if room > best {
+				best, pos, p.yaw = room, by, math.Atan2(spot.at[2]-by[2], spot.at[0]-by[0])
 			}
 		}
 	case at.In == quest.InKeep && at.At != nil:
