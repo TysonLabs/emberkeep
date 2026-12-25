@@ -5,7 +5,7 @@
   "do": "Walk ahead and fight the Crystal Troll.",
   "ask": ["Could you see each attack coming?", "Did the fight take too long, or was it over too soon?"],
   "level": 6,
-  "weapons": [{"id": "sword_shield"}, {"id": "bow"}, {"id": "fire_staff"}, {"id": "herb_satchel"}],
+  "weapons": [{"id": "sword_shield"}, {"id": "bow"}, {"id": "fire_staff"}, {"id": "ember_censer"}],
   "place": {"zone": "goblin_crags", "site": "arena"},
   "hour": 11
 }

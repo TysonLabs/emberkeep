@@ -33,6 +33,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -229,7 +230,8 @@ func (p *player) onLand() ([3]float64, float64) {
 
 // Server is one world and the players on it.
 type Server struct {
-	playtest bool // Config.Playtest (#624)
+	playtest bool           // Config.Playtest (#624)
+	scene    playtest.Scene // the one that applies (scene.go): the zero Scene on every other server
 	capacity int
 	land     worldgen.Land
 	hearths  map[int][3]float64 // where each keeper's is, once asked (hearthOf)
