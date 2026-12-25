@@ -9,7 +9,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
@@ -143,15 +142,25 @@ func (s *Server) encounterSites(tune *encounter.Tuning) (zones.Zone, []encounter
 		case z.ID != tune.Zone:
 		case s.testSites != nil:
 			return z, s.testSites
-		case z.Placed() && s.zoneSites != nil:
-			return z, s.zoneSites(s.land, z.Hexes)
+		default:
+			return z, bogSites(s.land)
 		}
 	}
 	return zones.Zone{}, nil
 }
 
-// zoneSites is where a land has the encounter sites of a zone's hexagons.
-type zoneSites func(l worldgen.Land, hexes []hexgrid.Hex) []encounter.Site
+// bogSites gives the encounter sites the land has laid out for the Bubbling
+// Bog: none for a land with no bog.
+func bogSites(l worldgen.Land) (out []encounter.Site) {
+	plan := l.Bog()
+	if plan == nil {
+		return nil
+	}
+	for _, a := range plan.Sites {
+		out = append(out, encounter.Site{ID: a.ID, Role: a.Role, X: a.X, Z: a.Z, Radius: a.Radius})
+	}
+	return out
+}
 
 // creatureKind gives the game's number of a creature id: false for one the
 // game has no health or attack for.

@@ -142,11 +142,11 @@ every number is a first value for Design.
 | Key | What it is |
 |---|---|
 | `zone` | The id of the zone in `zones.json`. Its name and levels are what a keeper is told as they come to a site |
-| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (64) |
-| `wake_reach` | A site wakes for a keeper this near (80), at least 8 more than `clear_reach` |
+| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle |
+| `wake_reach` | A site wakes for a keeper this near (40), at least 8 more than `clear_reach` |
 | `sleep_after_s` | A site sleeps this long after the last keeper left its wake reach (10) |
 | `leash` | How far its creatures go from it, and from where they can be hurt (12) |
-| `join_reach` | A keeper this much further out than the leash is told where they are, and can be helped up (24) |
+| `join_reach` | A keeper this much further out than the leash is told where they are, and can be helped up (16) |
 | `heal_after_s` | With no keeper within the leash this long, its creatures are whole again (10) |
 | `respawn_s` | A cleared site is empty for a time between these two (`[180, 300]`) |
 | `on_return` | What a keeper who comes back within `clear_reach` does to that time: `pause` it, or `reset` it to the start (`pause`) |

@@ -329,13 +329,12 @@ type Server struct {
 
 	// bog is the encounter pockets of the open land (pockets.go, #567),
 	// placed on the first tick (pocketsMade); nil with no site. dawns
-	// counts the sunrises since the server started. zoneSites finds the
-	// sites of a zone's hexagons. encounters is the tuning, testSites the
-	// sites and testKinds the kinds of a test, nil for the game's.
+	// counts the sunrises since the server started. encounters is
+	// the tuning, testSites the sites and testKinds the kinds of a test, nil
+	// for the game's.
 	bog         *bog
 	pocketsMade bool
 	dawns       int
-	zoneSites   zoneSites
 	encounters  *encounter.Tuning
 	testSites   []encounter.Site
 	testKinds   map[string]int

@@ -3032,10 +3032,10 @@ Packs of creatures on the open land of The Bubbling Bog, that come back
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
 **Not in the game yet.** The bog has no hexagons in `data/world/zones.json`,
-so it has no sites, and nothing here runs. It also waits for
-`Server.zoneSites`, which finds a zone's sites on the land, and for the bog's
-creatures in `kindNumbers`, `foes` and `manners`: a creature the game does
-not have is left out, and a site with none is not placed.
+so it has no sites, and nothing here runs. With hexagons the sites are those
+of the generated land (`Land.Bog`, [The Bubbling Bog](bog.md)). A creature
+with no row in `kindNumbers`, `foes` or `manners` is left out, and a site
+with none is not placed.
 
 - **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
   pack; `roam`, the round of an elite; `arena`, the mini-boss's. They are

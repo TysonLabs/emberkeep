@@ -9,9 +9,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
-	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
@@ -154,19 +152,14 @@ func TestTheBogWithNoHexagonsHasNoCreatures(t *testing.T) {
 		}
 	}
 	s := newServer(t, 1)
-	asked := false
-	s.zoneSites = func(worldgen.Land, []hexgrid.Hex) []encounter.Site {
-		asked = true
-		return []encounter.Site{{ID: "a", Role: encounter.Pocket, Radius: 10}}
-	}
 	ann := join(t, s, "Ann")
 	things := len(s.things)
 	for x := -600.0; x <= 600; x += 150 {
 		stepTo(s, ann, [3]float64{x, float64(s.land.Ground(int(x), 0)), 0})
 		pass(s, 0.2)
 	}
-	if asked || s.bog != nil || len(s.things) != things || !reflect.DeepEqual(s.wardsOnLand(), s.keepWards) {
-		t.Errorf("sites asked for %v, a bog %v, %d things of %d", asked, s.bog != nil, len(s.things), things)
+	if s.bog != nil || len(s.things) != things || !reflect.DeepEqual(s.wardsOnLand(), s.keepWards) {
+		t.Errorf("a bog %v, %d things of %d", s.bog != nil, len(s.things), things)
 	}
 
 	other := newServer(t, 1)
@@ -745,7 +738,7 @@ func TestANewFightWithAHealedPackIsAfterTheSunrise(t *testing.T) {
 		if beaten {
 			s.defeat(first(pk), s.now)
 		}
-		stepTo(s, ann, offEdge(s, pk, 40))
+		stepTo(s, ann, offEdge(s, pk, s.encounters.ClearReach-2)) // near, and not in the fight
 		pass(s, s.encounters.HealAfter+1)
 		s.dawns++
 		s.Tick(0.05)
