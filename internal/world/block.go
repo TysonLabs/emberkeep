@@ -111,6 +111,19 @@ const (
 	GlowStem
 	GlowShrooms
 	LilyPad
+	// The Mossy Meadowlands' own (#570, docs/meadow.md): deep green
+	// clover, its tall grass and its wildflowers in three colours, the
+	// reeds of its streams, and the old conservatory's glass, which holds
+	// a soft light, in three colours. Only the meadow is built of them.
+	Clover
+	MeadowGrass
+	FlowerGold
+	FlowerPink
+	FlowerBlue
+	Reeds
+	GlassAqua
+	GlassLavender
+	GlassGold
 
 	blockCount // number of defined block types; keep last
 )
@@ -217,6 +230,19 @@ const (
 	TileGlowStem
 	TileGlowShrooms
 	TileLilyPad
+	TileClover
+	TileCloverSide
+	TileMeadowGrass
+	TileFlowerGold
+	TileFlowerGoldTop
+	TileFlowerPink
+	TileFlowerPinkTop
+	TileFlowerBlue
+	TileFlowerBlueTop
+	TileReeds
+	TileGlassAqua
+	TileGlassLavender
+	TileGlassGold
 
 	TileCount // number of tiles; keep last
 )
@@ -308,6 +334,15 @@ var blocks = [blockCount]blockInfo{
 	GlowStem:      {name: "glowcap stem", solid: true, opaque: true, tiles: uniform(TileGlowStem)},
 	GlowShrooms:   {name: "small glowcaps", tiles: uniform(TileGlowShrooms), light: 5, shape: shroomShape},
 	LilyPad:       {name: "lily pad", tiles: uniform(TileLilyPad), shape: lilyShape},
+	Clover:        {name: "clover", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileClover, FaceSide: TileCloverSide, FaceBottom: TileDirt}},
+	MeadowGrass:   {name: "meadow grass", tiles: uniform(TileMeadowGrass), shape: meadowGrassShape},
+	FlowerGold:    {name: "golden wildflower", tiles: [3]Tile{FaceTop: TileFlowerGoldTop, FaceSide: TileFlowerGold, FaceBottom: TileFlowerGold}, shape: flowerShape(3, 4, 6)},
+	FlowerPink:    {name: "pink wildflower", tiles: [3]Tile{FaceTop: TileFlowerPinkTop, FaceSide: TileFlowerPink, FaceBottom: TileFlowerPink}, shape: flowerShape(4, 3, 7)},
+	FlowerBlue:    {name: "blue wildflower", tiles: [3]Tile{FaceTop: TileFlowerBlueTop, FaceSide: TileFlowerBlue, FaceBottom: TileFlowerBlue}, shape: flowerShape(3, 3, 5)},
+	Reeds:         {name: "reeds", tiles: uniform(TileReeds), shape: reedShape},
+	GlassAqua:     {name: "aqua glass", solid: true, opaque: true, tiles: uniform(TileGlassAqua), light: 5},
+	GlassLavender: {name: "lavender glass", solid: true, opaque: true, tiles: uniform(TileGlassLavender), light: 5},
+	GlassGold:     {name: "pale gold glass", solid: true, opaque: true, tiles: uniform(TileGlassGold), light: 5},
 }
 
 // keepBlock is a whole block of the Keep with one tile on every face.
@@ -387,6 +422,24 @@ var (
 		return y == 0 && dx*dx+dz*dz <= 50 && !(dz > 0 && dx >= -dz/2 && dx <= dz/2)
 	})
 )
+
+// The meadow's plants (#570). Each is a few plain boxes: there are many.
+var (
+	meadowGrassShape = shape(func(x, y, z int) bool {
+		return x == 1 && z == 2 && y < 6 || x == 4 && z == 4 && y < 8 || x == 6 && z == 1 && y < 5 || x == 2 && z == 6 && y < 7
+	})
+	reedShape = shape(func(x, y, z int) bool {
+		return x == 2 && z == 2 || x == 5 && z == 4 && y < 7 || x == 3 && z == 6 && y < 6
+	})
+)
+
+// flowerShape is a flower on a stem at (cx, cz), with its bloom high up.
+func flowerShape(cx, cz, high int) *Part {
+	return shape(func(x, y, z int) bool {
+		dx, dz := max(x-cx, cx-x), max(z-cz, cz-z)
+		return dx+dz == 0 && y < high || y == high && dx <= 1 && dz <= 1
+	})
+}
 
 // shape makes the small cubes of a block's shape.
 func shape(has func(x, y, z int) bool) *Part {

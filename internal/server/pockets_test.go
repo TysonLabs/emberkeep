@@ -187,11 +187,11 @@ func TestANewWorldHasTheBogsCreatures(t *testing.T) {
 	ann := join(t, s, "Ann")
 	pass(s, 0.1)
 	sites := s.land.Bog().Sites
-	if len(sites) == 0 || s.bog == nil || len(s.bog.pockets) != len(sites) {
-		t.Fatalf("the land has %d sites and the bog %+v", len(sites), s.bog)
+	if len(sites) == 0 || s.packs == nil || len(s.packs.pockets) != len(sites) {
+		t.Fatalf("the land has %d sites and the bog %+v", len(sites), s.packs)
 	}
 	roles := map[string]bool{}
-	for _, pk := range s.bog.pockets {
+	for _, pk := range s.packs.pockets {
 		if roles[pk.Role] {
 			continue
 		}
@@ -213,7 +213,7 @@ func TestANewWorldHasTheBogsCreatures(t *testing.T) {
 // many creatures within the wake reach that a site must stay asleep.
 func TestAKeeperAloneNeverMeetsTheMostAwake(t *testing.T) {
 	t.Parallel()
-	tune := encounter.Built()
+	tune := bogTune()
 	full := map[string]int{}
 	for _, role := range []string{encounter.Pocket, encounter.Roam, encounter.Arena} {
 		for _, c := range tune.Of(role) {

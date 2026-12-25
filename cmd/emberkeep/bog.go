@@ -11,6 +11,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
@@ -31,26 +32,36 @@ const (
 )
 
 // previewBog takes the -bog flag: the land of a picture or a measurement is
-// made with a bog on that folder's hexagons. It is refused for anything else,
-// so that no world that is kept, and no other player's, has a made-up one.
+// made with a bog on that folder's hexagons.
 func previewBog(dir string, picture bool, join string, players int) error {
+	hexes, err := previewZone(dir, picture, join, bog.ZoneID)
+	if err == nil {
+		err = worldgen.CheckBog(players, hexes)
+	}
+	if err != nil {
+		return err
+	}
+	worldgen.PreviewBog(hexes)
+	return nil
+}
+
+// previewZone reads the hexagons that a zone of a data folder has, for the
+// land of a picture or a measurement. It refuses them for anything else, so
+// that no world that is kept, and no other player's, has a made-up zone.
+func previewZone(dir string, picture bool, join, id string) ([]hexgrid.Hex, error) {
 	if !picture || join != "" {
-		return errors.New("it needs -screenshot or -bench, and no -join")
+		return nil, errors.New("it needs -screenshot or -bench, and no -join")
 	}
 	set, errs := zones.Load(os.DirFS(dir))
 	if len(errs) > 0 {
-		return errs[0]
+		return nil, errs[0]
 	}
 	for _, z := range set.All() {
-		if z.ID == bog.ZoneID && len(z.Hexes) > 0 && len(z.Hexes) <= bog.MaxHexes {
-			if err := worldgen.CheckBog(players, z.Hexes); err != nil {
-				return err
-			}
-			worldgen.PreviewBog(z.Hexes)
-			return nil
+		if z.ID == id && len(z.Hexes) > 0 {
+			return z.Hexes, nil
 		}
 	}
-	return fmt.Errorf("world/zones.json in %s gives %s no hexagons, or more than %d", dir, bog.ZoneID, bog.MaxHexes)
+	return nil, fmt.Errorf("world/zones.json in %s gives %s no hexagons", dir, id)
 }
 
 // bogSpot is a place a bubble rises, or a drift of mist lies.

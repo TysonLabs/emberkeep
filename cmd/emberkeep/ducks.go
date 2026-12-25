@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/rig"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // The Duck Families of the Mossy Meadowlands (#570), drawn with their own
@@ -29,11 +30,21 @@ const (
 	ducksBehind  = 3.0  // and past it, for the last duckling
 )
 
-// duckStreams gives the streams of a game's land that have a Duck Family.
-// No land has any yet: the Mossy Meadowlands' plan (meadow.Plan.Streams)
-// is to give them here. It is asked each frame, and the ways are worked out
-// again only when the first point of the streams or their number changes.
-var duckStreams = func(g *game) []wildlife.DuckStream { return nil }
+// duckStreams gives the streams of a game's land that have a Duck Family:
+// those of the Mossy Meadowlands. It is asked each frame, and the ways are
+// worked out again only when the first point of the streams or their number
+// changes.
+var duckStreams = func(g *game) []wildlife.DuckStream { return meadowStreams(g.land) }
+
+// meadowStreams gives the streams of the land's meadow: none without one.
+func meadowStreams(l worldgen.Land) (out []wildlife.DuckStream) {
+	if p := l.Meadow(); p != nil {
+		for _, s := range p.Streams {
+			out = append(out, wildlife.DuckStream{Points: s.Points, Width: s.Width})
+		}
+	}
+	return out
+}
 
 // ducks is what the game keeps to draw the families.
 type ducks struct {

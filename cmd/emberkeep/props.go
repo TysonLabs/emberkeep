@@ -128,6 +128,7 @@ type props struct {
 	// there: its stones are a seat (docs/player-builds.md). It is not part
 	// of grows, which others ask too, about fires. Nil means nowhere.
 	hearth  func(x, z int) bool
+	tended  func(x, z int) bool // the mown grass round a hearth (tended.go); nil for nowhere
 	w       *world.World
 	patches map[[2]int]propPatch // by patch coordinates; an empty patch has no vertices
 	forest  *forest              // the floor of the woods (props_forest.go); nil for none
@@ -264,7 +265,11 @@ func (p *props) at(x, z int) (y int, kind prop) {
 	if !ok {
 		return 0, nil
 	}
-	return y, pick(b, x, z)
+	kind = pick(b, x, z)
+	if p.tended != nil && b == world.Grass && p.tended(x, z) && !neat(kind) {
+		return 0, nil
+	}
+	return y, kind
 }
 
 // patch sculpts every prop in one patch into a single mesh.

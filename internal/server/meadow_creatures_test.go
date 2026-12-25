@@ -203,10 +203,10 @@ func TestTheMeadowSnakeDoesNotStickAtTheEdge(t *testing.T) {
 func meadowSnake(t *testing.T, x, z float64) (*Server, *client, *pocket, *thing) {
 	t.Helper()
 	s := bogServer(t, 1, encounter.Pocket)
-	ann, pk := join(t, s, "Ann"), s.bog.pockets[0]
+	ann, pk := join(t, s, "Ann"), s.packs.pockets[0]
 	approach(t, s, ann, pk)
 	foe := first(pk)
-	for _, o := range slices.Clone(s.bog.ward.run.foes) {
+	for _, o := range slices.Clone(s.packs.ward.run.foes) {
 		if o != foe {
 			s.defeat(o, s.now)
 		}
