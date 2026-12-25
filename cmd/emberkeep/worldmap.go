@@ -102,13 +102,17 @@ const (
 	mapDone
 	mapFriend
 	mapQuest
+	mapWaypoint
 	mapYou
 	mapKinds
+
+	// mapSpot is an open spot that was clicked. It has no row in the list.
+	mapSpot = mapKinds
 )
 
 // mapKindOf says what each kind is called in the list beside the Map, which
 // filter it is of, and whether it is pinned to the rim when it is beyond it.
-var mapKindOf = [mapKinds]struct {
+var mapKindOf = [mapSpot + 1]struct {
 	words string
 	group mapGroup
 	pin   bool
@@ -125,7 +129,9 @@ var mapKindOf = [mapKinds]struct {
 	mapDone:     {"Ready to finish", mapQuests, false},
 	mapFriend:   {"A friend", mapFamily, true},
 	mapQuest:    {"Go here next", mapQuests, true},
+	mapWaypoint: {"Your waypoint", mapAlways, true},
 	mapYou:      {"You", mapAlways, true},
+	mapSpot:     {"This spot", mapAlways, false},
 }
 
 const (
@@ -134,6 +140,7 @@ const (
 	mapReach = 12
 	mapBadge = 9  // a quest mark's radius
 	mapLift  = 26 // how far a quest mark stands over its place, clear of the arrow
+	mapStem  = 11 // how far the middle of the waypoint's pin is over its point, under a quest mark
 	mapNear  = 20 // quest marks nearer than this are one stack
 	mapHit   = 13 // how near the pointer is to a mark it is on
 
@@ -144,9 +151,10 @@ const (
 type mapMark struct {
 	kind mapKind
 	x, z float64
-	id   string // tells it from the others of its kind
-	name string // its own, "" for the words of its kind
-	line string // a short line under it
+	y    float64 // 0 where it is not known
+	id   string  // tells it from the others of its kind
+	name string  // its own, "" for the words of its kind
+	line string  // a short line under it
 }
 
 func (m mapMark) title() string {
@@ -173,15 +181,15 @@ func (g *game) mapMarks() []mapMark {
 	if !g.land.HasKeep() {
 		x, z := g.land.Grid().Centre(hexgrid.Hex{})
 		add(mapMark{kind: mapKeep, x: x, z: z, name: "The Central Hearth", line: "The Home Keep: " + homeKeepStage(g.land.KeepStage)})
-	} else if x, _, z, ok := g.land.KeepHearth(); ok {
-		add(mapMark{kind: mapKeep, x: float64(x) + 0.5, z: float64(z) + 0.5, name: "The Central Hearth", line: "The warm middle of the Keep."})
+	} else if x, y, z, ok := g.land.KeepHearth(); ok {
+		add(mapMark{kind: mapKeep, x: float64(x) + 0.5, y: float64(y), z: float64(z) + 0.5, name: "The Central Hearth", line: "The warm middle of the Keep."})
 	}
 	for _, a := range g.land.KeepArches() {
 		name := a.Name
 		if d := dungeonTier().Any(a.Dungeon); d != nil {
 			name = d.Name
 		}
-		add(mapMark{kind: mapArch, x: float64(a.X0+a.X1) / 2, z: float64(a.Z0+a.Z1) / 2, id: a.Name, name: name, line: "A door to a dungeon."})
+		add(mapMark{kind: mapArch, x: float64(a.X0+a.X1) / 2, y: float64(a.Y0), z: float64(a.Z0+a.Z1) / 2, id: a.Name, name: name, line: "A door to a dungeon."})
 	}
 	if g.land.HasKeep() { // else it is the Home Keep, with no wards and no secret rooms (#549)
 		for _, m := range g.wardMarks() {
@@ -189,12 +197,12 @@ func (g *game) mapMarks() []mapMark {
 		}
 		for _, r := range g.keepSecrets().Rooms {
 			if g.secrets.finds.HasFound(r.ID) {
-				add(mapMark{kind: mapFound, x: float64(r.X0+r.X1) / 2, z: float64(r.Z0+r.Z1) / 2, id: r.ID, name: capital(r.Name), line: "You found this secret room."})
+				add(mapMark{kind: mapFound, x: float64(r.X0+r.X1) / 2, y: float64(r.Y0), z: float64(r.Z0+r.Z1) / 2, id: r.ID, name: capital(r.Name), line: "You found this secret room."})
 			}
 		}
 	}
 	for _, d := range g.mapDoors() {
-		add(mapMark{kind: mapDoorMark, x: d.x, z: d.z, id: d.name, name: capital(d.name), line: "You know the key of this door."})
+		add(mapMark{kind: mapDoorMark, x: d.x, y: d.y, z: d.z, id: d.name, name: capital(d.name), line: "You know the key of this door."})
 	}
 	hx, hz := g.land.Grid().Centre(g.land.Layout.Place(me))
 	add(mapMark{kind: mapHome, x: hx, z: hz, line: "Home. This land is yours."})
@@ -203,20 +211,21 @@ func (g *game) mapMarks() []mapMark {
 	for i, st := range t.stars {
 		// One with a ! or a ? needs no star too.
 		if !slices.ContainsFunc(quests, func(m mapMark) bool { return math.Hypot(m.x-st.at[0], m.z-st.at[2]) < 1 }) {
-			add(mapMark{kind: mapGiver, x: st.at[0], z: st.at[2], id: fmt.Sprint(i), line: "You are on a quest for them."})
+			add(mapMark{kind: mapGiver, x: st.at[0], y: st.at[1], z: st.at[2], id: fmt.Sprint(i), line: "You are on a quest for them."})
 		}
 	}
 	for n, o := range g.others {
-		add(mapMark{kind: mapFriend, x: o.shown[0], z: o.shown[2], id: fmt.Sprint(n), name: o.name, line: "A friend in your world."})
+		add(mapMark{kind: mapFriend, x: o.shown[0], y: o.shown[1], z: o.shown[2], id: fmt.Sprint(n), name: o.name, line: "A friend in your world."})
 	}
 	out = append(out, quests...)
-	if t.on {
+	if goal, ok := g.questGoal(); ok {
 		line := "The next step of your quest."
 		if o, ok := g.objective(); ok {
 			line = o.quest.Name + ": " + o.step.Objective
 		}
-		add(mapMark{kind: mapQuest, x: t.goal[0], z: t.goal[2], line: line})
+		add(mapMark{kind: mapQuest, x: goal[0], y: goal[1], z: goal[2], line: line})
 	}
+	out = append(out, g.waypointMarks()...)
 	add(mapMark{kind: mapYou, x: g.player.Pos[0], z: g.player.Pos[2], line: "You are here."})
 	slices.SortStableFunc(out, func(a, b mapMark) int {
 		return cmp.Or(cmp.Compare(a.kind, b.kind), cmp.Compare(a.id, b.id))
@@ -320,6 +329,8 @@ func seeMarks(marks []mapMark, v *mapView, pic ui.Rect, off [mapGroups]bool) (ou
 		lift := float32(0)
 		if isBadge(m.kind) {
 			lift = mapLift
+		} else if m.kind == mapWaypoint {
+			lift = mapStem // its point is at the place
 		}
 		x, y, beyond := mapPlace(pic, v, m.x, m.z, lift)
 		if beyond && !kind.pin {
@@ -382,6 +393,7 @@ type mapPane struct {
 	view   mapView
 	off    [mapGroups]bool // the filters turned off
 	chosen string          // the key of the mark whose card shows
+	spot   [2]float64      // the open spot chosen, when it is one
 	age    float64         // how long it has been open, for its fade
 	going  float64         // how much of the fade out is left, in seconds
 	shot   mapShot
@@ -494,13 +506,16 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 	if s.closeButton(plan.shut) && controls {
 		g.closeRPG()
 	}
-	foot := "M / ESC Close  ·  Drag to move  ·  Roll the wheel to look closer"
+	foot := "M / ESC Close  ·  Drag to move  ·  Roll the wheel to look closer  ·  Right-click to set or clear a waypoint"
 	k.Label(plan.frame.X+(plan.frame.W-k.Measure(foot, ui.Small, ui.Plain))/2, pic.Y+pic.H+(mapFoot-float32(ui.Small))/2, foot, ui.Small, ui.Plain, ui.TextDim)
 
 	marks := g.mapMarks()
 	var there [mapKinds]bool
 	var some [mapGroups]bool
 	for _, one := range marks {
+		if one.kind == mapSpot {
+			continue
+		}
 		there[one.kind], some[mapKindOf[one.kind].group] = true, true
 	}
 	s.drawMapFilters(m, plan.pills, some, controls)
@@ -525,10 +540,13 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 		if !rl.IsWindowFocused() {
 			v.drop()
 		} else if v.pointer(offX, offY, down, on, dt, still) {
-			m.chosen = ""
-			if i := markAt(seen, mx, my); i >= 0 {
-				m.chosen = seen[i].marks[0].key()
-			}
+			x, z := v.block(offX, offY)
+			g.mapClick(seen, mx, my, x, z)
+			marks = g.mapMarks()
+		} else if on && !v.down && rl.IsMouseButtonPressed(rl.MouseButtonRight) {
+			x, z := v.block(offX, offY)
+			g.mapRightClick(seen, mx, my, x, z)
+			marks = g.mapMarks()
 		}
 		if w := float64(rl.GetMouseWheelMove()); w != 0 && on {
 			v.zoom(math.Pow(mapNotch, max(-3, min(3, w))), offX, offY, still)
@@ -559,6 +577,9 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 		k.Card(card.r)
 		k.Label(card.r.X+14, card.r.Y+12, card.title, ui.Body, ui.Strong, ui.Gold)
 		k.Lines(card.r.X+14, card.r.Y+36, card.r.W-28, card.body, ui.Small, ui.Plain, ui.Text)
+		if words := waypointWords(card.of.kind); words != "" && k.Button(card.button, words, ui.Quiet, true) && controls {
+			g.useWaypoint(card.of)
+		}
 	}
 	for _, one := range seen {
 		title, body := one.words()
@@ -593,6 +614,8 @@ func (s *scene) mapKeys(v *mapView, dt float64, still bool) {
 // mapCard is the card of the mark chosen.
 type mapCard struct {
 	r           ui.Rect // empty for none
+	of          mapMark // the mark it is of: the first of a stack
+	button      ui.Rect // its waypoint's, empty for none
 	title, body string
 }
 
@@ -603,15 +626,28 @@ func (m *mapPane) card(k *ui.Kit, seen []mapSeen, pic ui.Rect) mapCard {
 	if i < 0 {
 		return mapCard{}
 	}
-	const wide = 300
 	title, body := seen[i].words()
-	lines := ui.Wrap(body, wide-28, func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) })
-	h := 36 + float32(len(lines))*float32(ui.Small)*1.35 + 12
-	r := ui.Rect{X: pic.X + 10, Y: pic.Y + pic.H - h - 10, W: wide, H: h}
-	if seen[i].x < r.X+r.W+mapHit && seen[i].y > r.Y-mapHit {
-		r.X = pic.X + pic.W - wide - 10 // it does not cover its own mark
+	lines := ui.Wrap(body, mapCardW-28, func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) })
+	r, button := cardRoom(seen[i], len(lines), pic)
+	return mapCard{r, seen[i].marks[0], button, fitIn(k, title, ui.Body, ui.Strong, mapCardW-28), body}
+}
+
+const mapCardW = 300
+
+// cardRoom places the card of a mark with so many lines, and in it the button
+// of the waypoint (waypoint.go).
+func cardRoom(of mapSeen, lines int, pic ui.Rect) (r, button ui.Rect) {
+	h := 36 + float32(lines)*float32(ui.Small)*1.35 + 12
+	if waypointWords(of.marks[0].kind) != "" {
+		h += ui.MinTarget + ui.Grid
+		button = ui.Rect{W: mapCardW - 28, H: ui.MinTarget}
 	}
-	return mapCard{r, fitIn(k, title, ui.Body, ui.Strong, wide-28), body}
+	r = ui.Rect{X: pic.X + 10, Y: pic.Y + pic.H - h - 10, W: mapCardW, H: h}
+	if of.x < r.X+r.W+mapHit && of.y > r.Y-mapHit {
+		r.X = pic.X + pic.W - mapCardW - 10 // it does not cover its own mark
+	}
+	button.X, button.Y = r.X+14, r.Y+r.H-button.H-12
+	return r, button
 }
 
 // drawMapFilters draws the pills that show and hide the marks' groups. A
@@ -728,6 +764,8 @@ func mapInk(kind mapKind) color.RGBA {
 		return ui.Cream
 	case mapGiver, mapQuest:
 		return ui.WarmGold
+	case mapWaypoint:
+		return ui.Sky
 	case mapWard:
 		return ui.Ember
 	case mapGoing:
@@ -761,6 +799,16 @@ func (s *scene) drawMapMark(kind mapKind, x, y float32, turned float64) {
 	case mapQuest:
 		drawStar(sc, x, y, 10, ui.Ground)
 		drawStar(sc, x, y, 7.5, ink)
+	case mapWaypoint: // a pin whose point is at the place
+		at := func(u, w float32) rl.Vector2 { return rl.NewVector2((x+u)*sc, (y+w)*sc) }
+		fillTri(at(-9, 1), at(9, 1), at(0, mapStem+3), ui.Ground)
+		disc(9.5, ui.Ground)
+		fillTri(at(-7, 2), at(7, 2), at(0, mapStem), ink)
+		disc(7.5, ink)
+		disc(3, ui.Ground)
+	case mapSpot:
+		disc(5, ui.Ground)
+		disc(3, ink)
 	case mapDoorMark:
 		drawKeyhole(sc, x, y)
 	case mapFound:

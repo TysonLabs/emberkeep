@@ -26,6 +26,8 @@ type menusSeen struct {
 	refuse refusal
 	slid   float64
 	bubble string
+	pin    int      // how often the waypoint was put or cleared
+	denied int      // and refused
 	leads  []string // where the answers of the talk on the screen go
 	lines  int      // how many lines had a sound of their own (quest_people.go)
 }
@@ -53,6 +55,7 @@ func menusNow(g *game, sc *scene) menusSeen {
 		},
 	}
 	n.bubble, n.leads, n.lines = bubbleNow(g), leadsTo(g), g.quests.people.sounds
+	n.pin, n.denied = g.waypoint.put, g.waypoint.refused
 	if sc != nil && sc.hud != nil {
 		n.heard = sc.hud.Heard()
 	}
@@ -105,6 +108,10 @@ func (d *director) menuSounds(g *game, sc *scene) {
 		menu("press")
 	case now.page != was.page && now.open:
 		menu("tab")
+	case now.denied > was.denied:
+		menu("refuse")
+	case now.pin > was.pin:
+		menu("toggle")
 	case now.heard.Refused > was.heard.Refused:
 		menu("refuse")
 	case now.heard.Used > was.heard.Used:
