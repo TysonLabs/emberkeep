@@ -2423,7 +2423,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the quest line for 4 seconds with a sound from far away. After hint 2 the first answer
   is Primary and has a bright frame. In a party what each friend answered is a row of chips at
   the top of the screen, left of the quest line, with your own, until 8 seconds after the last. A step
-  may turn the camera up to a face and back.
+  may turn the camera up to a face and back. With "Read answers to me" on, an answer that is pointed at is read aloud.
 - **Small talk** and words are a small caption with a face over
   the action bar, a slate panel with the same hairline as a talk. It takes no key and goes by itself. Hints (nudge, show) are under the quest line.
   [Pip's jokes](pip.md) show as small talk does, and go at once when something else
@@ -2788,11 +2788,11 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with three pages: **Game**, with six settings (Detail is
-#459), **Sound** (below, "The Sound page") and **Pip**. Code:
+of the game menu, with four pages: **Game**, with six settings (Detail is
+#459), **Sound** (below, "The Sound page"), **Reading** (below, "The Reading page") and **Pip**. Code:
 `cmd/emberkeep/settings.go` and `settings_sound.go`.
 
-- Three buttons at the right of the pane's head, 112 by 44, pick the page.
+- Four buttons at the right of the pane's head, 112 by 44, pick the page.
   The open one is gold. Settings opens on Game.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
@@ -2889,7 +2889,7 @@ of the game menu, with three pages: **Game**, with six settings (Detail is
   Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a
   measurement (`-bench`) does not read or write the file.
-- `-screenshot … -menu settings` takes a picture of Game, and `-menu sound` of Sound, and `-menu pip` of Pip. Add `-window 1024x600`
+- `-screenshot … -menu settings` takes a picture of Game, `-menu sound` of Sound, `-menu reading` of Reading and `-menu pip` of Pip. Add `-window 1024x600`
   or `-window 1920x1080 -ui-size extra_large` to check it at another
   window and UI size.
 - **Not built:** every other setting below.
@@ -2904,7 +2904,7 @@ read: no "volume", "SFX" or "ambience".
 | **Everything** | A slider | 80% | "Makes the whole game louder or quieter." |
 | **Quiet when away** | Off, On | On | "On makes the game silent while you use another window." |
 | **Effects** | A slider | 100% | "Fights, footsteps, building and buttons." |
-| **Voices** | A slider | 100% | "For later: nobody talks yet." It changes with the first spoken line |
+| **Voices** | A slider | 100% | "Pip, the giants and everyone else who talks." |
 | **Music** | A slider | 100% | "The tunes that play." |
 | **Places** | A slider | 100% | "Birds, wind, water and fires around you." |
 
@@ -2927,6 +2927,16 @@ read: no "volume", "SFX" or "ambience".
   `"sound":{"off":true,"play_away":true,"overall":35,"music":0}`: the
   sliders are `overall`, `effects`, `voices`, `music` and `places`, from 0 to 100.
   Only what the player has changed is in the file. A number past an end is at that end.
+
+**The Reading page.** Help for players who are learning to read. It has one row:
+
+| Row | What it is | At first | Its dim line |
+|---|---|---|---|
+| **Read answers to me** | Off, On | Off | "For players who are learning to read. In a talk, point at an answer to hear it. Sound must be on." |
+
+- The Hero reads, as the player's own character would say it. What is read, and when: [Sound](audio.md#answers-read-aloud).
+- It is loud by the Voices slider. While Sound is Off the row is greyed.
+- It is kept in `sound` as `"reader":"hero"`, and left out for Off.
 
 **The plan:**
 

@@ -29,6 +29,7 @@ import (
 //	audio_places.go    zones, walls, fires and water, the Keep, animals
 //	audio_menus.go     the menus and the settings
 //	audio_voices.go    the spoken lines of the talks
+//	audio_answers.go   the answers of a talk, read aloud
 
 // sounder is what the director plays on: a soundstage.Stage, or a test's
 // list of what it was told.
@@ -78,6 +79,7 @@ type director struct {
 	together togetherHeard // audio_together.go
 	laters   laterHeard    // audio_later.go
 	voice    voiceHeard    // audio_voices.go
+	read     answerHeard   // audio_answers.go
 }
 
 // startSound opens the loudspeaker and gives the director of a game that is
@@ -123,7 +125,7 @@ func (d *director) forget() {
 	// notes still queued in the old world, and wait until the keeper leaves
 	// before either of the new world's proximity sounds may begin.
 	d.lasting = lastingHeard{bell: true, wind: true}
-	d.parts, d.together, d.laters, d.voice = partsHeard{}, togetherHeard{}, laterHeard{}, voiceHeard{}
+	d.parts, d.together, d.laters, d.voice, d.read = partsHeard{}, togetherHeard{}, laterHeard{}, voiceHeard{}, answerHeard{}
 }
 
 // frame is one frame of sound. shots are the shots and circles as drawn,
@@ -157,6 +159,7 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 	}
 	d.ears = d.head(g)
 	d.voiceSounds(g, dt)
+	d.answerSounds(g, dt)
 	d.bodySounds(g, dt)
 	d.beastSounds(g, now, dt)
 	d.showSounds(g, shots)

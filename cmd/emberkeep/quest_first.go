@@ -188,6 +188,22 @@ func planLessons(w, h float32, n int) lessonPlan {
 	return p
 }
 
+// lessonName is what stands under the picture of a lesson: its weapon.
+func lessonName(q *quest.Quest) string {
+	f, _ := progress.TypeByID(q.Rewards.Weapon)
+	return weaponName(f)
+}
+
+// During the click delay the disabled buttons report no hover. Remember
+// where the pointer already rests without enabling clicks or changing the art.
+func (t *questTalk) markLesson(k *ui.Kit, r ui.Rect, answer int, over, ring bool) {
+	if t.age < talkGrace {
+		x, y, _ := k.Pointer()
+		over = r.Has(x, y)
+	}
+	t.marks(questKey{answer: answer}, over, ring)
+}
+
 // drawLessons draws the pictures of the lessons. It is false for any other
 // talk.
 func (s *scene) drawLessons(g *game) bool {
@@ -210,6 +226,7 @@ func (s *scene) drawLessons(g *game) bool {
 	for i, q := range all {
 		r := p.cards[i]
 		used, over := k.Pressed(r, ready)
+		t.markLesson(k, r, i+1, over, false)
 		edge, fill := ui.Border, ui.PanelRaised
 		if over {
 			edge, fill = ui.Gold, ui.PanelActive
@@ -223,8 +240,7 @@ func (s *scene) drawLessons(g *game) bool {
 		k.Box(r, fill, edge, ui.SelectWidth)
 		side := min(r.W-24, r.H-84)
 		drawQuestPicture(k, questPicture(q.Icon, q.Rewards.Weapon), r.X+(r.W-side)/2, r.Y+12, side, 1, 1)
-		f, _ := progress.TypeByID(q.Rewards.Weapon)
-		k.LabelIn(ui.Rect{X: r.X, Y: r.Y + r.H - 66, W: r.W, H: 24}, fitIn(k, weaponName(f), ui.Heading, ui.Strong, r.W-12), ui.Heading, ui.Strong, ui.Cream)
+		k.LabelIn(ui.Rect{X: r.X, Y: r.Y + r.H - 66, W: r.W, H: 24}, fitIn(k, lessonName(q), ui.Heading, ui.Strong, r.W-12), ui.Heading, ui.Strong, ui.Cream)
 		k.LabelIn(ui.Rect{X: r.X, Y: r.Y + r.H - 38, W: r.W, H: 22}, fitIn(k, q.Name, ui.Small, ui.Plain, r.W-12), ui.Small, ui.Plain, ui.TextDim)
 		k.KeyCap(r.X+8, r.Y+8, string(rune('1'+i)))
 		if used {
@@ -232,7 +248,10 @@ func (s *scene) drawLessons(g *game) bool {
 			return true
 		}
 	}
-	if k.Button(p.know, wakeKnowIt, ui.Quiet, ready) {
+	know := k.Button(p.know, wakeKnowIt, ui.Quiet, ready)
+	over, ring := k.Marked()
+	t.markLesson(k, p.know, len(all)+1, over, ring)
+	if know {
 		g.pickLesson(len(all) + 1)
 	}
 	return true

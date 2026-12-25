@@ -38,6 +38,7 @@ ALIKE = 0.75       # a line must be at least this like its character's voice
 APART = 0.75       # two characters should be less alike than this
 MAX_CHARS = 160
 MORE = 76           # the exit code of a render whose time was up
+READERS = ("hero",)               # who reads the answers of a talk aloud: quest.Readers in the game
 NAME = re.compile(r"[a-z0-9_]+(-[a-z0-9_]+)*\Z")
 
 
@@ -67,7 +68,7 @@ def cast():
 
 def quest_lines(folder=None):
     """The lines of the quests, in the order they are read. The game works out the same ids (internal/quest/speech.go):
-    <quest>-<talk>-<line, from 1>, and for Pip's hints <quest>-<step>-nudge and -show. No quest id has a "-"."""
+    <quest>-<talk>-<line, from 1>, for Pip's hints <quest>-<step>-nudge and -show, and for an answer <reader>-<quest>-<talk>-<answer>. No quest id has a "-"."""
     for f in sorted((folder or QUESTS).glob("*.json")):
         q = load_json(f)
         if f.name == "cast.json":
@@ -76,6 +77,9 @@ def quest_lines(folder=None):
             for n, l in enumerate(t["lines"], 1):
                 if l["who"] != "you":
                     yield {"id": l.get("speech") or f"{q['id']}-{t['id']}-{n}", "who": l["who"], "text": l["text"]}
+            for c in t.get("choices", []):
+                for r in READERS:
+                    yield {"id": f"{r}-{q['id']}-{t['id']}-{c['id']}", "who": r, "text": c["text"]}
         for s in q["steps"]:
             for k in ("nudge", "show"):
                 if s.get("hints", {}).get(k):

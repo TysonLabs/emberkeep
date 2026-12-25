@@ -63,6 +63,8 @@ type Kit struct {
 	// so that a part under it looks hovered. Nothing is used by it.
 	hovers bool
 	theme  *Theme // the look it draws in (slate.go); nil is Hearth
+	// pointOn and ringOn say how the last button drawn was marked: Marked.
+	pointOn, ringOn bool
 }
 
 type tip struct {
@@ -357,8 +359,13 @@ func (k *Kit) part(r Rect, can bool) (s state, focused, used bool) {
 	s = look(can, over, k.down)
 	used = can && ((over && k.released) || (focused && k.activate))
 	k.hark(r, can, over, used)
+	k.pointOn, k.ringOn = can && over, focused
 	return s, focused, used
 }
+
+// Marked says whether the pointer is over the button drawn last, and whether
+// the keyboard's ring is on it.
+func (k *Kit) Marked() (over, ring bool) { return k.pointOn, k.ringOn }
 
 // ring draws the mark of the part the keyboard is on.
 func (k *Kit) ring(r Rect) {

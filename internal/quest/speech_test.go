@@ -28,6 +28,11 @@ func TestEverySpokenLineHasAnIDOfItsOwn(t *testing.T) {
 					add(q.LineID(k.ID, l), said{l.Who, l.Text})
 				}
 			}
+			for _, c := range k.Choices {
+				for _, r := range Readers {
+					add(q.AnswerID(r, k.ID, c.ID), said{r, c.Text})
+				}
+			}
 		}
 		for _, s := range q.Steps {
 			add(q.HintID(s.ID, false), said{"pip", s.Hints.Nudge})

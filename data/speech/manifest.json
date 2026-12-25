@@ -1583,6 +1583,1382 @@
     "seed": 7,
     "text": "It only wobbled, and now it thinks it has won. Pull the string all the way back this time."
   },
+  "hero-better_together-hello-hello": {
+    "likeness": 0.71,
+    "mp3_sha256": "87b1854d82cdc7d6ea08e4e56c7e31821679ceab052076817ab374349aaca319",
+    "raw_sha256": "bfc06a30c6eda7857a232b31dad32fcdf438a22ac98c2af7b85621db4fe6c321",
+    "recipe": "65221a8cb2e737bae2dec0df04943c7df272e7fac2cdba9d24a3ce1ab338bace",
+    "seed": 7,
+    "text": "Hello!"
+  },
+  "hero-better_together-hello-wave": {
+    "likeness": 0.79,
+    "mp3_sha256": "87e95397813a865d436f7058081fcc90943e445653099be50f640969de0ba41e",
+    "raw_sha256": "b99913dd5c1fcbd59d0341552a0ca15830402f2e695383931dca3447bcde86b4",
+    "recipe": "0c680ece535a2cd35f763104b72c04f9741912cf16cee00b890d25a0a5e3e8fd",
+    "seed": 7,
+    "text": "(Wave at him.)"
+  },
+  "hero-better_together-mood-alone": {
+    "likeness": 0.88,
+    "mp3_sha256": "fb66b5b7d3b65719eb4e3f7c4d9eb323c7569d24377d9e5df855ff3c173dd5af",
+    "raw_sha256": "e119e4807ac2b2098037109e89f70f858939b83e0f838ddef0c46b25e1e31a2e",
+    "recipe": "2a22c44be6694408486f0816e5b27e2192e4cfe368bb78c7de3218b7c8a78ab2",
+    "seed": 7,
+    "text": "I can beat it alone."
+  },
+  "hero-better_together-mood-help": {
+    "likeness": 0.81,
+    "mp3_sha256": "605cbd263167f6dd4b8ad5e10776051797082f7b8ebb61fb2f02bb86ae417945",
+    "raw_sha256": "389d7ed0babd6e0c649f92b91229c20d9626c04283883010da8b95f0657e24f7",
+    "recipe": "dcc0f6911b1ac773ffc6ee50fab59171f9993cc0703f88170828f00fcbda47d2",
+    "seed": 7,
+    "text": "I think we need help."
+  },
+  "hero-better_together-table-not": {
+    "likeness": 0.86,
+    "mp3_sha256": "be538a70cfef625ced9110a6bdd5aeb5dd8032548356e4edb150ff8ed8061e9c",
+    "raw_sha256": "370734495ac5256eb263460b8d8847506c17bcde94469b77af1a2e06e2c75039",
+    "recipe": "46076e67983058c837591b437b1b6ac24cde2af93847f588b8147cd868616b78",
+    "seed": 7,
+    "text": "I do not think he meant that."
+  },
+  "hero-better_together-table-who": {
+    "likeness": 0.75,
+    "mp3_sha256": "d643bafdfe51d2c62a6b3c363119f892dcc0cff1fec47a22dc238fbe0e7c7c94",
+    "raw_sha256": "ae0731062b308927a17a34959b868dfa5ceb8cfaefa804bc11c163c2a7a3caba",
+    "recipe": "fa1bedce69cc9186403647c59649d8cb459d34e6da1801f0c8e5a8a0d5eb7488",
+    "seed": 9,
+    "text": "Who was that?"
+  },
+  "hero-burn_the_soup-smoky-crunchy": {
+    "likeness": 0.84,
+    "mp3_sha256": "64695337503a2aeab30013ab73fac7f77af867ee90fb6438c437b649c84cab49",
+    "raw_sha256": "128f5e77fc4fb49817c94429689781049da751f7f8c2ad746743f990506244c2",
+    "recipe": "6335f826e8b9372ca2e4eef36d925f6ce0f58ccb84e54a17e105256707234c60",
+    "seed": 7,
+    "text": "It is crunchy."
+  },
+  "hero-burn_the_soup-smoky-more": {
+    "likeness": 0.79,
+    "mp3_sha256": "2c998326239784177d18425e0c99ad2de86f950bf8ded7d28b72e92b9d9e4ff3",
+    "raw_sha256": "618ca6ed27928224f23efa6f39d68f32d1a78b7f561c6e60e8e8f9aec4a508c7",
+    "recipe": "ae7ae58cf5a4bc93e7c6c41c94d05424fda5804a6bc78bb4bb3eeeaa6f90869e",
+    "seed": 7,
+    "text": "May I have more?"
+  },
+  "hero-burn_the_soup-smoky-smoky": {
+    "likeness": 0.87,
+    "mp3_sha256": "bce585fc5af3af2504047fa547dab52a06bd065c6b7d6d792fb38a4f3d7b65ec",
+    "raw_sha256": "a971b5ea11e732d03499ea9df1a520a852a3be24327c8ca659ebc724a0d649f1",
+    "recipe": "e6fd4c9737c9cef52c57294037c6dcf13ee3d384bc60ecc329df3853fdf1b9ac",
+    "seed": 7,
+    "text": "It is very smoky."
+  },
+  "hero-careful_scratches-card-measure": {
+    "likeness": 0.81,
+    "mp3_sha256": "b532b327e9346f5b81e545c90a0c5dbc64f2b671301f2e636cf6625f73478bd9",
+    "raw_sha256": "034cc22ea03dad3d21d55d49fdc40d511fe944a12a4a424d981cb7bf6e2724fb",
+    "recipe": "e6f0287a9f8a14349a23c01028880f1b8e3b34b910853e0dc98bbfeb8fadba51",
+    "seed": 7,
+    "text": "How do we measure it?"
+  },
+  "hero-careful_scratches-card-the_dragon": {
+    "likeness": 0.83,
+    "mp3_sha256": "6b451d8317f347f64c04aa47446d84b49f8dff7332ce5b3b890769e260d226e8",
+    "raw_sha256": "ee0a9a21a4a0b49f3b3024bd6ce4a26017ee9f0b4a08a7758adc5610c892f0af",
+    "recipe": "d17a54298116dfd15d7996f71d3270092a110fdf6505ec7a7964ac68182cc9b5",
+    "seed": 7,
+    "text": "Is it the dragon?"
+  },
+  "hero-careful_scratches-doormat-a_tidy_one": {
+    "likeness": 0.77,
+    "mp3_sha256": "598fc84e9e7af12aaf7d1f3f3ee87488a495e0c5e1945c01f951b5e8ef659629",
+    "raw_sha256": "297c4c5bc8ce242f2f8a16dfab989acddfecb6c4b3ec8f76886dd202d595b58e",
+    "recipe": "85a17eab4ff194629986e1fc73312d22215b71780b987f98e40bc8bd6c361f2e",
+    "seed": 8,
+    "text": "A tidy one."
+  },
+  "hero-careful_scratches-doormat-not_a_monster": {
+    "likeness": 0.79,
+    "mp3_sha256": "64bb767922c356e93243547845cac827fca3545c73f13e9f0df538c95dffc134",
+    "raw_sha256": "f4f6f031a358ddac27565e788a50b584f853f85331ed78bad8bf3063e8685d99",
+    "recipe": "85dbffac278a9a69bf60fc3c2d093a7cb676c398fabd74ee23047b5747e6a89a",
+    "seed": 7,
+    "text": "Not a monster."
+  },
+  "hero-careful_scratches-filed-careful": {
+    "likeness": 0.76,
+    "mp3_sha256": "4c5a4c383c3642a4bde4fc260c477e4157c8ce1dd4f535500f29e6da50d87c14",
+    "raw_sha256": "35b8601eb54b768ee44b62050f5fd6393b457022fffaf372b736ca2706292923",
+    "recipe": "9b5f42d2d4e2eea6994d355df4778fba2abddef6282fc9cfb03bbf179c69b1b4",
+    "seed": 7,
+    "text": "It was careful."
+  },
+  "hero-careful_scratches-filed-was_the_dragon": {
+    "likeness": 0.89,
+    "mp3_sha256": "1d5add61c5cbd2e926c9276d01c550c9b8c73a60ab6a2c01b965295e0263a492",
+    "raw_sha256": "46f1e7c8e52462a962b341733256b278d358e89a8e929ec30a4e10b516b9791b",
+    "recipe": "f7be064b800bba7f275021ed4360f4f1e9d8f5770cfaad325d3ceeaac7fa2106",
+    "seed": 7,
+    "text": "It was the dragon."
+  },
+  "hero-forgotten_song-slightly_deaf_talk-hello": {
+    "likeness": 0.71,
+    "mp3_sha256": "87b1854d82cdc7d6ea08e4e56c7e31821679ceab052076817ab374349aaca319",
+    "raw_sha256": "bfc06a30c6eda7857a232b31dad32fcdf438a22ac98c2af7b85621db4fe6c321",
+    "recipe": "65221a8cb2e737bae2dec0df04943c7df272e7fac2cdba9d24a3ce1ab338bace",
+    "seed": 7,
+    "text": "Hello!"
+  },
+  "hero-forgotten_song-slightly_deaf_talk-what_happened": {
+    "likeness": 0.8,
+    "mp3_sha256": "19918affdeb367abfe1bdf3bf846236a1f4bc6cba032bb9952200fa60454d187",
+    "raw_sha256": "c364c2d049ccdcd2a06d4d8373a2e5565becbc414867ce442213b149599e2c94",
+    "recipe": "036b667d9d717b41263d081d58db47327745da71f7667b231838b304b18f6f8b",
+    "seed": 7,
+    "text": "What happened to the bell?"
+  },
+  "hero-forgotten_song-who_for_talk-beautiful": {
+    "likeness": 0.83,
+    "mp3_sha256": "7dd39275b8cd335b181fdd468ae3c5da41d36129116997aa7ca31d613d85204b",
+    "raw_sha256": "db523f1ed898bfccede82e9840ce8fab8898599d07680a223a5db33949ce4c7f",
+    "recipe": "b6e984a714dce1ee0d4ca598b2dc818b450450b1ec675ed99137a38d0e2f724e",
+    "seed": 7,
+    "text": "It is beautiful."
+  },
+  "hero-forgotten_song-who_for_talk-who": {
+    "likeness": 0.82,
+    "mp3_sha256": "d740c43239c329506f09c5b7bebafefc563f5daf303df7044e53845dbe272284",
+    "raw_sha256": "a021604bdc0866e193653334b6f7e994ca2f09542364135104895c19ca6c0e68",
+    "recipe": "4b173eed37002ae4f5ec049c0418b8f9d9351a3ce4d60906872a5eb4d36e3ba9",
+    "seed": 7,
+    "text": "Who was it for?"
+  },
+  "hero-hats_off-look-like": {
+    "likeness": 0.86,
+    "mp3_sha256": "fc90320a7af901c355b9f2942332123751c89180179e1db937ba35b433623dc1",
+    "raw_sha256": "602e0ab29cc02b892d400a0f210040535aae6c0f1acdd042c1ddf3f38ce614bc",
+    "recipe": "03acc83df4524dc991b4b95c3568fa9e2a189e44b2e8a7711f708d10dc388a0c",
+    "seed": 7,
+    "text": "I like the hats."
+  },
+  "hero-hats_off-look-what": {
+    "likeness": 0.81,
+    "mp3_sha256": "df05469abc6014d21d545cf6eee5019310d6fb91d6e1913279dff2c5ad92f027",
+    "raw_sha256": "f1ca930975e7c47b12c96fbfbeccb08f9f167ed49a178eee75868c7d37da33e6",
+    "recipe": "bcf5e1f6d59068465bd15c7afd271f949ce943546a77cff64c428b8e93b26026",
+    "seed": 7,
+    "text": "What do we do?"
+  },
+  "hero-hats_off-pick-acorn": {
+    "likeness": 0.82,
+    "mp3_sha256": "945cbfba9c739eda9a0144c89c357c62421efa303ebdf6529a85b3ce2fdb6bc9",
+    "raw_sha256": "b367403fa7183df230eb5dce249194cdd6a7dc07748875f41950c597c9fc3ca6",
+    "recipe": "b5955691e5325f7406baa71eb49f3bb49080ab8c2b114d3f9fdeaa7c417cece7",
+    "seed": 7,
+    "text": "The acorn cup."
+  },
+  "hero-hats_off-pick-crown": {
+    "likeness": 0.9,
+    "mp3_sha256": "71b056aa012417c0970afaddac594dfcf1e48791d47fb96afb4cbfc68d6d1bda",
+    "raw_sha256": "bc747f865fe4521d613203c75988d9ee4a6f9fd21fea2e8f906c2b67d19d9ec7",
+    "recipe": "b3756e479815e0756540a39550843ed1978a7b884594ba3c53938b24ea36f3d2",
+    "seed": 7,
+    "text": "The very small crown."
+  },
+  "hero-hats_off-pick-thimble": {
+    "likeness": 0.8,
+    "mp3_sha256": "d000ccad81456846e80329e6aa66c823aeffe4e1db91c6de9768b03578284101",
+    "raw_sha256": "0db4621e3aa956e18a322116d32e07c9d978fb6a60cd4f1810fd330ea9676caf",
+    "recipe": "e9d96670d5c17c3b15aa273955a0f14e7a0d7ab3110a02754adf148f19b8e022",
+    "seed": 8,
+    "text": "The thimble."
+  },
+  "hero-hats_off-whose-head": {
+    "likeness": 0.83,
+    "mp3_sha256": "d23d4ec49f4abc6e2b886584b9d0a8547fab847a29f448302153b5acd3204659",
+    "raw_sha256": "59cf4a7e48bfa87b650b3060e53cf1951afb6f12a2fbbfb0fd595b619118dd8e",
+    "recipe": "8719e3f2f992cefc0cf16277d9e2a704f392638c89bb26d7b82dac535269c57a",
+    "seed": 7,
+    "text": "Whose head is that big?"
+  },
+  "hero-hats_off-whose-live": {
+    "likeness": 0.84,
+    "mp3_sha256": "8735ec7649bf2b4c2090b64e9a19c6f401487b2f153bf4559910ac410e007ff8",
+    "raw_sha256": "5669a61dbdbc7cf27265b8cc85554bc01cb01ec55635f7ac4af6689b30c80186",
+    "recipe": "1ddfeef7a3300f085dd495f301ef6b23998756a6f9a8e81089e5050ad8927132",
+    "seed": 7,
+    "text": "Can I live in it?"
+  },
+  "hero-hide_and_seek-found_talk-were_you_lonely": {
+    "likeness": 0.75,
+    "mp3_sha256": "5c6816470637febd92455066a92ba0599032a9ac2259f8c2626d2405aabcd965",
+    "raw_sha256": "1c086da09b276f15875d20bae81d16e2c1cfe18edba1ca7a3d7e6f55e7a3a0c7",
+    "recipe": "feccd3b23d6df9ffb2ed0143aabc564a7250bf771a490f53c817c23757aee0b3",
+    "seed": 8,
+    "text": "Were you lonely?"
+  },
+  "hero-hide_and_seek-found_talk-you_won": {
+    "likeness": 0.82,
+    "mp3_sha256": "7b542bb845f2e49a366278fc1cd08917d1c7568d784ecc85ca55d5439a857037",
+    "raw_sha256": "d53b691ef07c3fbf18a7d1aabed606e128268c585136f906d9c7c550aecc4aef",
+    "recipe": "2ccccb594765e3df8d84852e23289b05123aeabe66fee7bbd78c9136c7b67dfc",
+    "seed": 7,
+    "text": "You did win!"
+  },
+  "hero-hide_and_seek-worst_player_talk-not_scared": {
+    "likeness": 0.79,
+    "mp3_sha256": "03b9b54e8a2fa30bcba56319083f397c6c20a08d8bbbf9f8d7748f38c7bafecc",
+    "raw_sha256": "52f15ff58b64e4fbb49a80ca431c09dfd47d5b868ac8058336fb4138ff976a77",
+    "recipe": "d4ce075f7f265127d233576c2428841c688c9201383806e9b1b63caa38149db4",
+    "seed": 7,
+    "text": "You were not scared?"
+  },
+  "hero-hide_and_seek-worst_player_talk-so_bad": {
+    "likeness": 0.81,
+    "mp3_sha256": "f6ee908ea0cd6c5bae51ecaa66b103712d72f01cdd323ca14b9125a8af3abed2",
+    "raw_sha256": "820e987101a7890b31aed95060bca54642d0d0281f99d023867737b3d3d9774e",
+    "recipe": "3866e2c0852a85d3d0d90420686220847dc931a7d16202243dfc4ade8a651d5d",
+    "seed": 7,
+    "text": "Why was it so bad?"
+  },
+  "hero-house_went_boo-coat-burglar": {
+    "likeness": 0.75,
+    "mp3_sha256": "8eae9baace34e0e185e41ca2ff270e3f94f96c623260191a0b2c4433d9e27d71",
+    "raw_sha256": "84c69eedb9c714e14ed382e9a3b8934fca3db8f8ed9b5b25fe63f107f32c2649",
+    "recipe": "30ccef0929d63225da203be9a4fd8e3f9b896c9d10e0cd46c7b859fd3922d08e",
+    "seed": 7,
+    "text": "You are a burglar!"
+  },
+  "hero-house_went_boo-coat-hello": {
+    "likeness": 0.76,
+    "mp3_sha256": "cd071805d61d7caf6a2b9f50fbc9c56750ec81f23b9b8bb3fa49348979f280f0",
+    "raw_sha256": "4d25f1f7aa662dbfa6ce0a23953e4a8a8df5e69c3fcd4b26c7036988b3559bc3",
+    "recipe": "ee86b609b18eed1f92638964e61ad4802dffcee26e3425c5d9f5c74b1b7f4d7d",
+    "seed": 8,
+    "text": "Hello, coat."
+  },
+  "hero-house_went_boo-creak-not_scared": {
+    "likeness": 0.86,
+    "mp3_sha256": "6fecb7994d38a7d4e5d75375674bbfd4fa9af26b83fa3394bf3604fd26f5ea7a",
+    "raw_sha256": "096cd3a65d55a2fd840b3f03b8c1cd504dc6ed240359ebbf0ee56c05b2444708",
+    "recipe": "922c028ec8b20c177e93204bb010a191d6423caf5289129aba5bf019e61a6915",
+    "seed": 7,
+    "text": "I am not scared at all."
+  },
+  "hero-house_went_boo-creak-scared": {
+    "likeness": 0.86,
+    "mp3_sha256": "4d912e443adbe058552a994e427be1c9191b6eff0dbdb99814d1fd63ccf6332e",
+    "raw_sha256": "1172b7af00629bbe9c48dfe7d1b65712a8c26c22d318d3e6e7322d7ac5b92aa8",
+    "recipe": "f48ad3ea6d85b2d5836f7ec2864a47be229779634bdafa1fdfeba1d79ec77e33",
+    "seed": 7,
+    "text": "I am a bit scared."
+  },
+  "hero-house_went_boo-friends-not_scary": {
+    "likeness": 0.87,
+    "mp3_sha256": "3a7c7f1abad83aaf922b1b651e343b692db0e868d3e1412266da6567bd616465",
+    "raw_sha256": "8f1f58eeb6a063bd7e383ea92cebe2e5543898509d177ebfa4121244c8c1dee2",
+    "recipe": "33ea42ceac5762281dab3db4589aa62d3558d766a6c59f5ace1e01798a879b42",
+    "seed": 7,
+    "text": "Nobody here is scary."
+  },
+  "hero-house_went_boo-friends-share": {
+    "likeness": 0.86,
+    "mp3_sha256": "3305f114ea754d30f5bf3751cbe72a036bd18744277a1a2570c605d6251af031",
+    "raw_sha256": "4f24530f06f950bbb763ac21aa9bfca237d17527d514208a682a0344b87cd6fb",
+    "recipe": "0b593512b5877613e244a10ec95fb1b8d6d2f5ba945fc32bb5a6a016966d6300",
+    "seed": 7,
+    "text": "You could share the house."
+  },
+  "hero-house_went_boo-friends-tea": {
+    "likeness": 0.8,
+    "mp3_sha256": "5b16a8cf1ca6ddf0476040a2c9ad706e88b81bf2b69709a54ad885e3dac85ec6",
+    "raw_sha256": "cfcdc4a01383bb6c92e9ff66f0afd31aa72bb195113d3791cce4b068430aa651",
+    "recipe": "17b351f97ee40afb3a60d1a18a6a3b5a0e0793e5b5e996cdc455bbbcd9d15622",
+    "seed": 7,
+    "text": "Who wants tea?"
+  },
+  "hero-house_went_boo-ghost-a_ghost": {
+    "likeness": 0.78,
+    "mp3_sha256": "6e67ad2482131a52dbb06b61db2723a253b6319de07d51f80ff1d0d9acb6cee0",
+    "raw_sha256": "59417fc327614d9d856a9b093da20fa9a4ee1b663ce8963182883ae3b44177a8",
+    "recipe": "79a128af012bbdc09558eb14fcb24cc74e0c5db42b9ef6e338fc1c25212d27e4",
+    "seed": 7,
+    "text": "You are a ghost!"
+  },
+  "hero-house_went_boo-ghost-keeper": {
+    "likeness": 0.89,
+    "mp3_sha256": "dec81a225d1dcb41a5bb2ef6224054359c56f557e2eca42260c46318e86fc1ab",
+    "raw_sha256": "a4021b2844cb5d6a486d53493b8db5a0e51c9962af93ee66ab7783d1fc95be02",
+    "recipe": "622b7531cb51283157e073cba6e2d7a85652526ec05c82f20aa8564344beb92c",
+    "seed": 7,
+    "text": "No, I am a keeper."
+  },
+  "hero-large_chair-beside-nice": {
+    "likeness": 0.85,
+    "mp3_sha256": "5fd9ffb7dfa53e66c29c10c0a038d0cad6b34fe8b2268606c996463bfb5b77d2",
+    "raw_sha256": "0bae0edde679b01cdf31d340bf12f32778efcd13953aba3645a2019f57eaee6a",
+    "recipe": "b4b4dc473517daae17b43a18ab2f5b11134433645911f1f07d782ca6e7c6c1bf",
+    "seed": 7,
+    "text": "Nice, isn't it?"
+  },
+  "hero-large_chair-beside-this_is_it": {
+    "likeness": 0.77,
+    "mp3_sha256": "ead26167de18117761a17f537275b0cdcf40d1f51b771adfa852d05c53db5334",
+    "raw_sha256": "6ad3f78a1d2ea4b19ec4092f39a818b5b4c203a0adef87302b145ea1a52691da",
+    "recipe": "3d9df4d828045634d1e695bc7c74cfa96a57a1669888dc1f900a3b05d47bb9a4",
+    "seed": 7,
+    "text": "This is it."
+  },
+  "hero-large_chair-off_duty-relax": {
+    "likeness": 0.79,
+    "mp3_sha256": "8941dfb9818cd8aa1876f0ba71d90f4cf507510edbcfc7d4c727c333701cd262",
+    "raw_sha256": "d88a9737e6759b2a2bc2fc7214670209d72d8e558f63aedb281977aac8b0cbf1",
+    "recipe": "5b51c63b40a567594c105a2360d879ff0e57bb960e9a0a89bf814101d8839716",
+    "seed": 8,
+    "text": "You can relax."
+  },
+  "hero-large_chair-off_duty-sit_down": {
+    "likeness": 0.85,
+    "mp3_sha256": "301f2ff498e4873be3db9da64d21733321830469661c41b0b488cc0e488a366b",
+    "raw_sha256": "58cfb483e2e8df1539f2ff002d511fdee18c3c3159967a3f0e1aaa7340b94c3b",
+    "recipe": "e14d61950475074619e2b633f1375d4a181ebab359278b780cc6bced5e4f7d0d",
+    "seed": 7,
+    "text": "Why don't you sit down?"
+  },
+  "hero-last_brick-finished-ever_done": {
+    "likeness": 0.86,
+    "mp3_sha256": "8a63efac592b5015018a6bfc6e0b12747e919457f4f61939717a5e10d337d312",
+    "raw_sha256": "d78771cc67b72c67e368b3bc3c3d81076c2cf92ba88fa35dae3fc4d3a5ee6c3e",
+    "recipe": "fb483d56ee030adae6936355b1f8f3576e4da0b203e69fa57f90f65956f458f3",
+    "seed": 7,
+    "text": "Will it ever be done?"
+  },
+  "hero-last_brick-finished-not_sad": {
+    "likeness": 0.83,
+    "mp3_sha256": "0cd791fa9de042faa62ba20baf7c802fec3f3cff4a056ec006c22929d28f105d",
+    "raw_sha256": "2817a0689b8e2b3d2d6c87c7f46f23f843254759297a98331d95480a113d1a8e",
+    "recipe": "35b721d89d5dde893b66c2267b3aea18f0ecadb72a6faae90658b7cbacbf8d97",
+    "seed": 7,
+    "text": "You are not sad that it broke?"
+  },
+  "hero-last_brick-who_built-did_you": {
+    "likeness": 0.7,
+    "mp3_sha256": "65d2e16837e2edd97efa96b4cd4997557e2443adf98815b6857a345e8ee76f0a",
+    "raw_sha256": "262647f327beecc7d4ce5215cf979af1529aecdb28ce37d82ab6ee46acec57f9",
+    "recipe": "db3045ad3c7e8d50b618f4f33650499df56962cdca9ee55a26bcb32fc4c14a7c",
+    "seed": 11,
+    "text": "Did you?"
+  },
+  "hero-last_brick-who_built-very_nice": {
+    "likeness": 0.88,
+    "mp3_sha256": "9fe117deca0332dcb786faf294b10e848c7cf115ebbb3c00a34b2015e4dd0810",
+    "raw_sha256": "b0977e4312148e73480ac3d5c8a4f559de733b4a1c5091a4155650df4d060980",
+    "recipe": "ff05e99efae235d5e4068a7bf38b2a375f719de5a30095fed1b575803081922e",
+    "seed": 7,
+    "text": "It looks very nice."
+  },
+  "hero-lesson-bow": {
+    "likeness": 0.66,
+    "mp3_sha256": "23723f4ebb1ace6bac526b650deab3a36c9355dbfaefc57a918c3a4eb9645188",
+    "raw_sha256": "46a58e4b6c5e46e266b80b2d0f84a2454424f501f543b0b014347214c4159640",
+    "recipe": "a8174687e4f2c95622a3e5e91abbe3f8708220c4bc02a62efb13fd62993d4471",
+    "seed": 10,
+    "text": "Bow."
+  },
+  "hero-lesson-ember_censer": {
+    "likeness": 0.83,
+    "mp3_sha256": "3b6ff70406ca602e754f159f0be044b91b1b39cd0454be9433edcb93b16e05c4",
+    "raw_sha256": "89e65f96f871da02a44c3cc0480a41744a24a0e452e735ccc962a73cff02848c",
+    "recipe": "36df01be59824eedc27917c20588468379e4ca8f8b878bddfd1e2d4aa33cf753",
+    "seed": 7,
+    "text": "Ember Censer."
+  },
+  "hero-lesson-fire_staff": {
+    "likeness": 0.76,
+    "mp3_sha256": "c4a8a77364c45391d1ee34e7c228c53551551b51bf367d326c9806d9a4df2f10",
+    "raw_sha256": "cf637f253ecfef89a72054eb08763d81226403592bc9bd8fec460700c840e61b",
+    "recipe": "6720c5ed0365e9e3b553d48ceaebbca95728ca351dbfd8d94363e5d7f41d0ac3",
+    "seed": 7,
+    "text": "Fire Staff."
+  },
+  "hero-lesson-sword_shield": {
+    "likeness": 0.86,
+    "mp3_sha256": "ad4a28980269070c0e389ac16439eb5e0b0b7ac513e408314b33029d1780841b",
+    "raw_sha256": "b721571116cc7de5453af189b65a7afb4e73a7c133c3550cde83e393eb0696c3",
+    "recipe": "a8fd29ef439e0cf7c90ae66d5b77867183125c9b3f1f59d9d40c1fcb947fb2a2",
+    "seed": 7,
+    "text": "Sword and Shield."
+  },
+  "hero-more": {
+    "likeness": 0.77,
+    "mp3_sha256": "fe64f96a0c0cd9537433698e627565db9a9f5b2f02ad1dea06631633517b0e7b",
+    "raw_sha256": "97478742ece5946b6328a8b62a83f5fb5cd09a775ad180f470d69b4afd1ed992",
+    "recipe": "397922e4a99917808fbea1b1b3ab888d5bf1198b50f721683afbad48c6467195",
+    "seed": 8,
+    "text": "Tell me more."
+  },
+  "hero-moved_the_moon-by_itself-asleep": {
+    "likeness": 0.83,
+    "mp3_sha256": "51c285405e2948250da9e1a627a5b3a20dff00e3f8be08ce3248e08ad44ce55d",
+    "raw_sha256": "f02dc8b5fefd15bb8e3c5947e43ec61b3b9101993f0cd1f86c7718d67c7c16cf",
+    "recipe": "9f51afc337c2669ef522c81e7db7bd9181f925f4a7d51d7d7a64f465c0f1cf15",
+    "seed": 7,
+    "text": "You were asleep."
+  },
+  "hero-moved_the_moon-by_itself-comes_back": {
+    "likeness": 0.89,
+    "mp3_sha256": "1b55c31cd9a7502225346bf1401eb1c9cbe98fc7ee96029c523e5ecdc36a89de",
+    "raw_sha256": "e8e1c2813cca730993765d0e6c7a25894020c02d47f822956652943d20ebbf85",
+    "recipe": "76508adda83bde5dd91ae3bb62c6172d02aff175b35dd1baad677029538ae7e7",
+    "seed": 7,
+    "text": "It comes back, too."
+  },
+  "hero-moved_the_moon-holding-ball": {
+    "likeness": 0.73,
+    "mp3_sha256": "f3909bb3e0417a74e9fe88ef35310cdd8eaca4246812e7c9430e564d9b6aa540",
+    "raw_sha256": "b583fcfe3efc08484e1ffd3de5e9b384491bb1af816f2b2d923c3eee33fa6f58",
+    "recipe": "989a69e973c63a939c316d2e430ac771eed7474fc44266e053defac32d076cd8",
+    "seed": 7,
+    "text": "A ball."
+  },
+  "hero-moved_the_moon-holding-bread": {
+    "likeness": 0.81,
+    "mp3_sha256": "754910cf40f1d0831637f1fff6b77227332d5ced0a6a331f9ec8af84d3f5da5a",
+    "raw_sha256": "5d21186e55d1b45ea95d7f7989075efaf2f83420f136a25cec30dc7eb5dc3a70",
+    "recipe": "1b424593b0db8f57f6de9d2fa1d9c29e2d1503d65362011b0ab1ae2f8bce4372",
+    "seed": 7,
+    "text": "A loaf of bread."
+  },
+  "hero-moved_the_moon-holding-not_know": {
+    "likeness": 0.82,
+    "mp3_sha256": "9e828fcb57dfa1642ef76ec4edabb31c86a3fbe5cdfd80f8fe56dfb5fb7f0866",
+    "raw_sha256": "bfdabe4d472588b6a2b8b7bb52869f38814de9691018acf833ba3a4a3f1c3f76",
+    "recipe": "b3e76d0edec28609ea709827a63b873609b186930379ecc1f23a2ac57c0a7936",
+    "seed": 7,
+    "text": "I do not know."
+  },
+  "hero-moved_the_moon-holding-small": {
+    "likeness": 0.79,
+    "mp3_sha256": "5baedcacbd517c5e1599b141a6deefe282ce1e9768458666d5d6e86ef37f446b",
+    "raw_sha256": "f898b2fe3352fa3953777f2f515b17470fcc0cb2f1606d90de0a259745f14751",
+    "recipe": "7d317c3d3a33b72c42942d81dc92428eb52b663c15fff334b78257b4b4c34603",
+    "seed": 8,
+    "text": "Something small."
+  },
+  "hero-moved_the_moon-moon_moved-always_moves": {
+    "likeness": 0.84,
+    "mp3_sha256": "362a22d8d4a27afb25003af356fbf222b05da2dff3a44f02376abb363678fb9e",
+    "raw_sha256": "379882542698940459a5b635b1acd96bb4d3c958744b490e59d3273992e9a2b9",
+    "recipe": "569eb6f57d006e7aebdf06ee0839d195a668a31852c1ce0bd97d9e9d4a2c1461",
+    "seed": 7,
+    "text": "The moon always moves."
+  },
+  "hero-moved_the_moon-moon_moved-who_would": {
+    "likeness": 0.77,
+    "mp3_sha256": "5407339bcae5b3930a5079d71a383d4cb3fc28468623baa3b14bea2f369176b4",
+    "raw_sha256": "93059d4ae60f5f5c54b65e7f416987da25603f76ed7a7ba361acaa55318c4a48",
+    "recipe": "62812a36284926d0be301a678150882bfafb11cf379562bd89f690b12c5114bc",
+    "seed": 9,
+    "text": "Who would do that?"
+  },
+  "hero-nobody_said_stop-guard_log_talk-let_it_in": {
+    "likeness": 0.75,
+    "mp3_sha256": "0c6eb5d95fe5c72691c5199bfe3a01d69f262eac590c1e2d934b54660624deca",
+    "raw_sha256": "6e1b06c53080780b5909236616f752228b4965d0f90c2265fb877832bfb45365",
+    "recipe": "8fa65174af97a92f1447318547d855099e50b3826fdecc284a646323b959df5f",
+    "seed": 11,
+    "text": "You let it in?"
+  },
+  "hero-nobody_said_stop-guard_log_talk-said_sorry": {
+    "likeness": 0.84,
+    "mp3_sha256": "79554f59fd22097794b667723f5c7d00915b22c66fb65db292bd9418d44cd322",
+    "raw_sha256": "bb35b3c7814960199512fd6f9549735b4b55968e248738fe467259df753e8ca7",
+    "recipe": "9af09b142589677c22c8dc9485bb9e96077edb773b4d97adecb45ef373e51d49",
+    "seed": 7,
+    "text": "It said sorry?"
+  },
+  "hero-nobody_said_stop-halt_talk-a_friend": {
+    "likeness": 0.79,
+    "mp3_sha256": "796cd2a1a9ed1a9d174e3e290201aa11aa2861d87396d48e9c6acc87aba91a7c",
+    "raw_sha256": "347c05c7fce50faa662cfc3aa3025e2b0ae11677a81c2f5a68946b14ecd0a9ba",
+    "recipe": "6c0efaa8b706f87d6f4c20f2a15272af71f74a1ac12861ae864c4b4af5b863a5",
+    "seed": 7,
+    "text": "A friend."
+  },
+  "hero-nobody_said_stop-halt_talk-only_me": {
+    "likeness": 0.78,
+    "mp3_sha256": "6067aed3217cc4352606a389448080c77852bec96c37e1b7f0237cbb51ed08d4",
+    "raw_sha256": "c10d0d719e2580c03f8e94638aa0bc66bc3eca1eeb4117171a2a85686679719d",
+    "recipe": "599a4f0581664807b3f3d89be907b90acd63cb7d9f57b913ff9ad0025ec4c778",
+    "seed": 7,
+    "text": "Only me."
+  },
+  "hero-nobody_said_stop-relieved_talk-as_you_like": {
+    "likeness": 0.76,
+    "mp3_sha256": "812dc3b1fb033564e095504026a1a8c537f8eb8c04ce9db855cdedf6059d2066",
+    "raw_sha256": "ff8958d82baf952e466661f5ae4002ee5cffe9715406fc66fe47bb975ad81e03",
+    "recipe": "0561a8a22991d6e363c5da841bebf8ff95e1f941d60326b4bbe21189f1a6572d",
+    "seed": 7,
+    "text": "Whatever you like."
+  },
+  "hero-nobody_said_stop-relieved_talk-sit_down": {
+    "likeness": 0.82,
+    "mp3_sha256": "b2032bda5ad6df549a994458165a3c039867868e5536f046834637a1c4d9936d",
+    "raw_sha256": "5b08f46c1f81c38a71a4a9994e154cf8d86ddd6b8e86a4bd6c1eb23c8d2f47d9",
+    "recipe": "651e85a918579ac1c4a33c11194c309028cbe451d8a0ff10774a51e535328eeb",
+    "seed": 7,
+    "text": "They sit down."
+  },
+  "hero-nobody_said_stop-sign_talk-may_stop": {
+    "likeness": 0.77,
+    "mp3_sha256": "c28b5f1490d874b35cf73ec09ed03b84181d8d1df59439f4ae5bc37914451c81",
+    "raw_sha256": "86d684f1cd6eb9917cbefbf2ce9b6365d069485322f37df7c590391eb4cfa5ad",
+    "recipe": "14aaf94610a365ee5125dac5d372cdd6d1b355350c79e0460083ca45130c6b15",
+    "seed": 7,
+    "text": "Tick: you may stop."
+  },
+  "hero-nobody_said_stop-sign_talk-smile": {
+    "likeness": 0.81,
+    "mp3_sha256": "fbdcade5ff790b207a947ba77dce483b6e055861d5d89ea4dab41abae3efb9eb",
+    "raw_sha256": "d9d88c71cbeb0ed63a4288084e3312978b8b87dc84dd6184fb395e31052d1c3f",
+    "recipe": "5d6f2deb91174113933b9f97fcb8632655e4463287b9182c9085238e281d10d4",
+    "seed": 7,
+    "text": "Tick, and a big smile."
+  },
+  "hero-nobody_said_stop-sign_talk-thank_you": {
+    "likeness": 0.87,
+    "mp3_sha256": "884abbcb2a9f35d61f322b88c72c1697bbf961f30dc0bedf5e06c3b09943b297",
+    "raw_sha256": "9c25dad8cf5eb94069e39fb9032f0aea1253aa8199ea8ced06221fded8e9f1f8",
+    "recipe": "6e07929b70b423166aafd9878f02669f9fffc430f6382b183a602f330dba5ff4",
+    "seed": 7,
+    "text": "Tick, and thank you."
+  },
+  "hero-one_boot-doormat-lovely": {
+    "likeness": 0.87,
+    "mp3_sha256": "d3a3c6d13fc80261e12bddacce678536170a2d0205b1530c5001eee4018de118",
+    "raw_sha256": "5484bc2bcf691e763c89fff2f5150f4d50b7320e974df457030c58b604890d21",
+    "recipe": "5a18d415af97aa8813bc05cd99dcc2734dd2fc7494a0b179b8c9bdf043a8392b",
+    "seed": 7,
+    "text": "What a lovely house!"
+  },
+  "hero-one_boot-doormat-somebodys": {
+    "likeness": 0.85,
+    "mp3_sha256": "9d6d80a0bd662709c86c68518f2dcd4e97afbb9a363466aefa9ebb74e5660179",
+    "raw_sha256": "55b53fccc6176620bca4f85781a08c609dea013a9c35044e63308be1353b9441",
+    "recipe": "02fa114cef195759b21b19661032edf78df70a869929756b9563f6969f6ea921",
+    "seed": 7,
+    "text": "Sorry, this is somebody's boot."
+  },
+  "hero-one_boot-one-how_many": {
+    "likeness": 0.92,
+    "mp3_sha256": "c613d66ca076fbb84b465b68f3f205d7715782fe080cc3e63a4d8628c73d3697",
+    "raw_sha256": "33fcaea9640d2ff3dbd56bc30151d64472168385399d07b322f9a0fec684e44d",
+    "recipe": "6bc27b817f144c4c658ed0b1f1a940ce251aced41b7b63a43501728ad252736a",
+    "seed": 7,
+    "text": "How many should there be?"
+  },
+  "hero-one_boot-one-under_bed": {
+    "likeness": 0.84,
+    "mp3_sha256": "062a332420c78a0e8b91dab4fb170f16683a038f01e6fa73e6dc3193bf5ca21c",
+    "raw_sha256": "3b9733e058c13cb05a904390303afa05cd128a2526ebfc95b0bce9719cf424cd",
+    "recipe": "703d8eb274675922d821b159e6d698da305d8dd068f5a82463adc95ef8692a5d",
+    "seed": 7,
+    "text": "Did you look under the bed?"
+  },
+  "hero-one_boot-two-one_boot": {
+    "likeness": 0.8,
+    "mp3_sha256": "4a92e8c756510a70669b84e90755d0b6d27b7f37b4b1ea7ad0bc604035840e50",
+    "raw_sha256": "6755922bac73b8f37418b16a93603a5ab05b051cfb74b3676ab19b4149acf818",
+    "recipe": "5873edcdc4f4a485d8f19e752e7d8c654dba833827bfa562ec8d00ddffa5ee7c",
+    "seed": 7,
+    "text": "So now you have one boot."
+  },
+  "hero-one_boot-two-this_morning": {
+    "likeness": 0.76,
+    "mp3_sha256": "91b36b0221bea16ced4554aa0e907046baa3b1a59b5a34fd397b62e144015de9",
+    "raw_sha256": "2dd14e789027599363f973d1ca7a3ed2933f9dbf4973fc3bf411429383801a21",
+    "recipe": "03441158afef3b290aba45ab8846f800f88cfb5a8bbff1bafc2001c3f4b499eb",
+    "seed": 7,
+    "text": "This morning?"
+  },
+  "hero-playhouse_please-picture-come_again": {
+    "likeness": 0.82,
+    "mp3_sha256": "ac921172d2c97c047afbfa45205762af1a46020ae48500863acf3bc3992f2608",
+    "raw_sha256": "7a097f1526db3a0ec14df1a8a22fe0bae4cba7b6dbc030ab2a61eb873ecfebb8",
+    "recipe": "e60fa80e1ef09f27bdf72e4ce8445a881d243947a8ee4f285c50bc55566cd416",
+    "seed": 7,
+    "text": "Will you come again?"
+  },
+  "hero-playhouse_please-picture-on_the_wall": {
+    "likeness": 0.83,
+    "mp3_sha256": "cf442971e1eb0a00dac99bf5b3ff4b087260768447e43052d32fcc7b626ef7d6",
+    "raw_sha256": "7b29ddb6d15bcdc7d23775369fb84ae7e6a777cfcb2feb1dcd4af0f0ad2b3743",
+    "recipe": "810368fe505f3a65d2c0a3becc99f508e2ba5b168698829924864a47d2e82f42",
+    "seed": 7,
+    "text": "I will put it on the wall."
+  },
+  "hero-playhouse_please-visitor-come_in": {
+    "likeness": 0.75,
+    "mp3_sha256": "f32ef5a8b579a19c601cdda2dc8eb53f683cc221634763089111aa8bd0e9c24c",
+    "raw_sha256": "eba15da0aed836d459ba1da1d8b38b911c5c2013429b462a0822914263c8bb9d",
+    "recipe": "a914e8d01f76856269b118068e855aac9ba6bf389a58e6fb8e35f1b307272371",
+    "seed": 12,
+    "text": "Come in!"
+  },
+  "hero-playhouse_please-visitor-wipe_your_feet": {
+    "likeness": 0.82,
+    "mp3_sha256": "b4b850a322855943a136192e0d847177b354aa1ffb34ab86b2b694029cb9487b",
+    "raw_sha256": "98a10c0410e369ad92180d2c31a7007ee54e0d3f97d5e356b66a98f6dab50203",
+    "recipe": "6ad592b0c968ee288d50e87b8e514546a6aecaac75dd5a58d8f1ae8175635d04",
+    "seed": 7,
+    "text": "Wipe your feet!"
+  },
+  "hero-polite_weeds-ask_nicely-stay": {
+    "likeness": 0.79,
+    "mp3_sha256": "8f461349e6690f40ce93af27a216cf6b42aab921f6c94969a67784ba0fdf07c1",
+    "raw_sha256": "71095d9ce5a01eaf57dff7c27adf19157a2291613e24ab5e1cd6234ca896d67b",
+    "recipe": "f9dd36911252f7f05ffa1e33428a3a9d38dbaa0b950faf6292650f12c6aa59d4",
+    "seed": 7,
+    "text": "You can stay."
+  },
+  "hero-polite_weeds-ask_nicely-tea": {
+    "likeness": 0.82,
+    "mp3_sha256": "b3e9093f9c29d4e0039e1c19a58e3d37fb140515296a314b96c2580b94378ea6",
+    "raw_sha256": "9a090e54d22dc86db912f096d442268ab19fff260f4be75cc05624304e17fe3c",
+    "recipe": "24b3e415eff037f7a457dee0a3b540ba673be6188ed73e2ef718348b905305a6",
+    "seed": 7,
+    "text": "Would you like some tea, please?"
+  },
+  "hero-polite_weeds-ask_nicely-wrong": {
+    "likeness": 0.75,
+    "mp3_sha256": "91475d43d6ee381452240def385cd7c84cfd5eca9423f73468ec5423783c1b14",
+    "raw_sha256": "e995900b907a3e1e9f2a8945b3b94fd68ea8b01a964873502f5a46598b696893",
+    "recipe": "5e37c33947591fe275a5cb7f0b59c36431d01c4db8e9c04a8282f7b592db82d9",
+    "seed": 11,
+    "text": "What is wrong?"
+  },
+  "hero-polite_weeds-blanket-happened": {
+    "likeness": 0.87,
+    "mp3_sha256": "5a49e05e4c9f876c792b1d347ef4555760946778ccec7e08ecc4540fe9b63b8e",
+    "raw_sha256": "a6732dabd7718c469bc098b643ce17f28808d731ee5224ca32d9819ecbce717e",
+    "recipe": "5216233df7a12c5fb00993dc07ff5921bb9de419d77fdbd8e62d71d03c226ee5",
+    "seed": 7,
+    "text": "What happened here, long ago?"
+  },
+  "hero-polite_weeds-blanket-hat": {
+    "likeness": 0.81,
+    "mp3_sha256": "55a1927f9c231b8c970ad57775c945aee9df005dfc6c2d0cdaa67cb1e7d68440",
+    "raw_sha256": "dba663352761c4ce1c06ca45784ea2d827fe4a8fed60471fe1193dbce4e3d4fb",
+    "recipe": "47a885e3a87d4ee36984f7a574fd3e3da6b0e62dea3f606fca7ecc4eaddcbd6c",
+    "seed": 7,
+    "text": "Is this your hat?"
+  },
+  "hero-polite_weeds-gossips-hello": {
+    "likeness": 0.7,
+    "mp3_sha256": "5edbaa4488261890f474abbade1065511c70e44ac8d728affc337ffd014ebcae",
+    "raw_sha256": "b41f399788b77de55f2b9159e1dfc6ad7d9fc949feca5b4bf15b7a9147a3fce0",
+    "recipe": "a3ea7caa78033f76fc580f7601f30190eb4d793c1b24fb0d34aba234447fc039",
+    "seed": 8,
+    "text": "(whisper) Hello."
+  },
+  "hero-polite_weeds-gossips-what": {
+    "likeness": 0.81,
+    "mp3_sha256": "b184cce775cca65ce51c8b50a918b3e68b2ae764c3c2ce88e8218a4c6701b9ec",
+    "raw_sha256": "67ac2fb9f42d30471e4e751b568d0e1138b0b9456abbbe6bee06a3cec3278d41",
+    "recipe": "dfdf28ae799d4d0d120c1b876160279deb2406b840157d7915695cff05c19228",
+    "seed": 7,
+    "text": "WHAT DO THEY SAY?"
+  },
+  "hero-polite_weeds-otters-others": {
+    "likeness": 0.85,
+    "mp3_sha256": "5d8ccb5847969e3f0660a19e52f321b40ac1791e42bfd54954a686a085da2d5b",
+    "raw_sha256": "666fbd7467428fa7f17172a681f56fb0fcf60d6a49fc570e6bb08fc1b9654e74",
+    "recipe": "b5c026b6f8c0d63b442966fad99049483cd46984dc8613c5bd254399686f1d69",
+    "seed": 7,
+    "text": "I think he said others."
+  },
+  "hero-polite_weeds-otters-where": {
+    "likeness": 0.83,
+    "mp3_sha256": "3ec0b052fe02dcd5c7e489e61a35f4c840ab34e16ffd387033481e0339b0d2b0",
+    "raw_sha256": "40ddbc5d7f9d4069584eef6925ca4cb2d45714fcab998970e2999aa3f9c1e01f",
+    "recipe": "67d53405e75935ade63aa7a0e28bf77ec8ba7dec7f7075cdf342f840722e1c7d",
+    "seed": 7,
+    "text": "Where are the otters?"
+  },
+  "hero-poorly_dummy-kind-gentle": {
+    "likeness": 0.84,
+    "mp3_sha256": "6ae182be7ccf7736a26919db75992c2c324bbd75f9b9d96d209e107ca14c1249",
+    "raw_sha256": "cf85f0475321b3e5bc77bc4057f6b9522d93c4813809d79ba30a6946d8473e39",
+    "recipe": "febf735d7158e4c22c3c73f2eb9ac254ff4f9e2315797eb17bf95fddb70018af",
+    "seed": 7,
+    "text": "I will be gentle."
+  },
+  "hero-poorly_dummy-kind-thanks": {
+    "likeness": 0.9,
+    "mp3_sha256": "4139b4868ead3f0b01c86d8c8ea1c8cc258c3b73285e1460c639ad0dceddb753",
+    "raw_sha256": "8d505676928248f2247e2c9f2b5d5407f733d6b7602b140d1bb6b7df5f7e21c8",
+    "recipe": "1f2f82b796511dde246a78a783b467c35d9809a60734e3cac7c1f37468bb79d5",
+    "seed": 7,
+    "text": "Thank you for helping us learn."
+  },
+  "hero-poorly_dummy-kind-well": {
+    "likeness": 0.82,
+    "mp3_sha256": "689c9566f5adab2c6632f8168ede191b51bd33f885d46aa418491be0d08ef479",
+    "raw_sha256": "743a9fbe369172cebef58ad965927f8852772f9901b4399ca86edf84957c6d62",
+    "recipe": "21a3e18aa01b2c62f3d7be0a9b9da56b56cb869e0e0fb0cd67745d3a137020b5",
+    "seed": 7,
+    "text": "You look very well."
+  },
+  "hero-poorly_dummy-shh-poor": {
+    "likeness": 0.8,
+    "mp3_sha256": "8d50bcaa2192ce7f9f6edfcab9e4b81833e84f1f6e4bf555c9bb9908ffaab353",
+    "raw_sha256": "d15e00e39f7b759c7262581c68ee9717cb7406ebaf237be87401028912e52a8a",
+    "recipe": "583128d86954d2d5dbef04e56cd2297d863ba7c9ca57e25f99bd65968e5c7a81",
+    "seed": 7,
+    "text": "Poor dummy."
+  },
+  "hero-poorly_dummy-shh-talk": {
+    "likeness": 0.83,
+    "mp3_sha256": "e7ceb6950711627600b9add6d7814303dfa8dfe0219415e2b05ec4237551bc9c",
+    "raw_sha256": "b5a11c4b5eb239300f6688a1455d4727da822eecc9a5da3c28b6e203a5cd9dd2",
+    "recipe": "49c9457b24846273b6ae0f93c36b2367eb19369c85e9015ce3a50241aca9d972",
+    "seed": 7,
+    "text": "Dummies cannot talk."
+  },
+  "hero-seat_at_the_table-ready-are_you_sure": {
+    "likeness": 0.76,
+    "mp3_sha256": "54e1a80d59c6bfac772956784b9f3679b7837892f7efbaf7145e5599ddd04739",
+    "raw_sha256": "c0d1b0447f7214acb3e72ba6b92489bf8dd25e4419726b1f7de51f0b7a63239e",
+    "recipe": "9ad37c40d6b454f70cc92aa365bd42cd5689984e2ef8ea98994a090bb12274a1",
+    "seed": 7,
+    "text": "Are you sure?"
+  },
+  "hero-seat_at_the_table-ready-three_hundred_years": {
+    "likeness": 0.86,
+    "mp3_sha256": "e038d13300ab01edf9237f704512c8dc9fcb4dcdb87640f5725e6f9efcba74b7",
+    "raw_sha256": "fd11bc7c92fd001a3bb444098e936ff393ee2c4b32ca6a33a30ac527aa01d159",
+    "recipe": "e7b82349fabc95529367fc89b7957107e29f0dd773c225b7d2fb99da4f16ffba",
+    "seed": 7,
+    "text": "After three hundred years!"
+  },
+  "hero-seat_at_the_table-soup-awful": {
+    "likeness": 0.84,
+    "mp3_sha256": "89d1ba351d4eb9dc863d71338eaca8e0469d4f1ca8f271d84cdc185da7510b6e",
+    "raw_sha256": "b8728265e8d99777d22ae36fcb77b531e22ad3f2c7cbea907518f477eff14899",
+    "recipe": "1e54432c2a0ddd2175c770a52e4f634ca835d8f933174ba5c76859bc80844116",
+    "seed": 7,
+    "text": "It is still awful."
+  },
+  "hero-seat_at_the_table-soup-bread": {
+    "likeness": 0.82,
+    "mp3_sha256": "a3454e8bd78437cd536f23ee8a8a747e3fb430f878af7152137478ac3b9fbc00",
+    "raw_sha256": "a359ce0df70151988bbcccad3b9b72bd3439259466ea6fe7c82953f3220e9980",
+    "recipe": "36ec665444cff2100dde5a0f011f14d98bd5ce58814a800f7bb43b2e32ad79e7",
+    "seed": 7,
+    "text": "Is there any bread?"
+  },
+  "hero-seat_at_the_table-soup-warm": {
+    "likeness": 0.81,
+    "mp3_sha256": "72bb29842d0de02a64f58f5e37aedb82204d7e6d7e92b0904f5712227203c471",
+    "raw_sha256": "062069cfaab2c9efe42a15ab6328567a84edb5947657b583d9607c574edaf1ba",
+    "recipe": "b50e1ee83474bdba164d7153c5b7043059d4e8ce86924b3ad2e06be0eeffd8f3",
+    "seed": 7,
+    "text": "It is warm."
+  },
+  "hero-slightly_overdue-fine_talk-no_mountain": {
+    "likeness": 0.88,
+    "mp3_sha256": "622341f9ff5981180063d803c9007479059240ef641d718178561d2d17a67ba6",
+    "raw_sha256": "17ffc3b11a4d918d7fd24fd7cc40b25db5a2f065c8f1539e3904837e3ca9b7c0",
+    "recipe": "f8b30d0b61459d25a8ef323569ca64329437af5272d79f10b705b240d6471d57",
+    "seed": 7,
+    "text": "I do not have a mountain."
+  },
+  "hero-slightly_overdue-fine_talk-which_mountain": {
+    "likeness": 0.82,
+    "mp3_sha256": "d54175d4b25d9508968a4c94c507675dde0816d9028d1908bfa0fe7cd8a87e3e",
+    "raw_sha256": "4f566a3d234825cb7cc5c11be5f29b2076874c8ef6f211cff80dd203dbc2788a",
+    "recipe": "a18b80d358e7d17b30f3d96367384977d7fec2670a014a3af11d0046276a7836",
+    "seed": 7,
+    "text": "Which mountain?"
+  },
+  "hero-slightly_overdue-on_time_talk-really": {
+    "likeness": 0.84,
+    "mp3_sha256": "5abdf4eb58b16e6afb80179bd5a3eadff0ce56c4d2fa4185a969301af1d72d6b",
+    "raw_sha256": "3d62b79f5dc5a7542c674a9b20718c569e1bdd6b7ede24d1e84c2f3525f74805",
+    "recipe": "d89c76a4b376ba03d5708fb76524e6f684a3943807b60ff71e00eeefcfddc349",
+    "seed": 8,
+    "text": "On time? Really?"
+  },
+  "hero-slightly_overdue-on_time_talk-who_is_d": {
+    "likeness": 0.76,
+    "mp3_sha256": "9368110f746d93c34e36f0eddfe42254576b28aabd71fbcd2654f33d32c26c8b",
+    "raw_sha256": "c4e5a9598088366052aa6f687895168413e188efab41cf37fd963ba1f8cdd803",
+    "recipe": "e2912c4af8c8156d9c274e51d06df4a35f06f47f2576916ba94ac726ebef7338",
+    "seed": 11,
+    "text": "Who is D?"
+  },
+  "hero-small_fire-army-save": {
+    "likeness": 0.79,
+    "mp3_sha256": "7ff52a3682ff6845db7c00b1d8d6a128aa45f8d9d7e4ea43e8fa965988c414f0",
+    "raw_sha256": "39206f60f6041c29e072f2252f46afe3514cfd40a0fcfe0354e648a7a05f2ab0",
+    "recipe": "e7e844cde3666be110a4097633f36508b72ad130797a1c4335b68a9acb42b033",
+    "seed": 7,
+    "text": "I will save you!"
+  },
+  "hero-small_fire-army-twig": {
+    "likeness": 0.84,
+    "mp3_sha256": "6477c52965cf374eb6113f9549883fa909ff414037f632993b43cd05d3a05ca3",
+    "raw_sha256": "18c70dfd2747473c9b7111a1142e83e6e32ce5db3bea6aeed6f83c67afc096d8",
+    "recipe": "93a4404a1e62988f5824f23157906226d23c5b491ec3c4b36d013b49603a50b2",
+    "seed": 7,
+    "text": "That is one twig."
+  },
+  "hero-small_fire-share-army": {
+    "likeness": 0.86,
+    "mp3_sha256": "e25da2b1a6e9ab450e2d1f75af70e8ea29befcfaedb19f0b0fa934dcc60067d6",
+    "raw_sha256": "f5aec51739850feb14231d573b32694ef452acd74cf2556ca14f9d273d4295aa",
+    "recipe": "94befd0a6764d38de4e8178c95bce475dd0b832503d8bea044c26ad77e356fa1",
+    "seed": 7,
+    "text": "You called them an army."
+  },
+  "hero-small_fire-share-shy": {
+    "likeness": 0.8,
+    "mp3_sha256": "9b1c9fe4dd2b59c7bbd5fa7b128c7568d7701a65f5de3150d6c3c49b879abc46",
+    "raw_sha256": "6d87ed2671d50c8a0fc7eed25c991bf3dc2bb9539f379db7ab460a520c912478",
+    "recipe": "07babae58c3f479bdedf1ef3c09b13ce599a156d0a93b15a656a38057ce36a00",
+    "seed": 7,
+    "text": "Maybe they were shy."
+  },
+  "hero-soup_of_the_century-empty_hook-note": {
+    "likeness": 0.84,
+    "mp3_sha256": "7ad13b58d4eb1a049abeec31cee94d63d574a110fcc5bbb4e1abc2091353b959",
+    "raw_sha256": "0c4f63c6ef3a48faab07892d88f01fdfcdb141995dc082f5d373693f309c2b7c",
+    "recipe": "5b0fbe1454f003c3100ff3c71329591a6d888cfbdb48ce919d9572ebd71c9896",
+    "seed": 8,
+    "text": "What did the note say?"
+  },
+  "hero-soup_of_the_century-empty_hook-smith": {
+    "likeness": 0.84,
+    "mp3_sha256": "36409671ba4fb252c8a85ffc72ece7e4c329c502c14b12000a9440d66057f484",
+    "raw_sha256": "5bbc619e2fb54ddbf663979a36b7d28da86cc4a1a79fab11c5073b5b964263c3",
+    "recipe": "4a1f7c202956a5ec45b9fc12ee3cfcd30d786a1323f4caa7761182ea299bae69",
+    "seed": 7,
+    "text": "The Smith left it out for somebody."
+  },
+  "hero-soup_of_the_century-empty_hook-who": {
+    "likeness": 0.72,
+    "mp3_sha256": "a534cd3775b6c569cbf57de52280c5197595adbd2b2dbce151d61920f2017370",
+    "raw_sha256": "a81358b8f2ed4870a3691962e858328ba6d788e32f063a3789ebfd9c75c6e8ae",
+    "recipe": "0a3ea355df813bcb140197b559d87c0e53098e5bec39d8cdf35a2c403f30ec53",
+    "seed": 8,
+    "text": "Who took it?"
+  },
+  "hero-soup_of_the_century-onion-happy": {
+    "likeness": 0.88,
+    "mp3_sha256": "b8d4648a6f886f9e2e52133a1cc138bb663213153a6e9138342f73412bffbf4d",
+    "raw_sha256": "4904bdae219dcb8e304777374a84ec3d9d4c921ef4ca4f347bf3df8c98906b31",
+    "recipe": "7b8c9188c8787b3cedb742c457397a2b77e79a59edc56f5182f759967323dd3f",
+    "seed": 7,
+    "text": "They are happy tears."
+  },
+  "hero-soup_of_the_century-onion-like": {
+    "likeness": 0.84,
+    "mp3_sha256": "7f536900faf7fd68091c85ccb1509ab65c97d2454d04c6c250253c260c799905",
+    "raw_sha256": "f155f96431d68d4d4069898fe4a7ce1edb8e62f7a6283b1d3c8f778aee346423",
+    "recipe": "90d8ca104899b16f7acf6bd37cdcce94e20aaacac275bb351aa47c09096c3bbe",
+    "seed": 7,
+    "text": "I like onions."
+  },
+  "hero-soup_of_the_century-onion-not_crying": {
+    "likeness": 0.87,
+    "mp3_sha256": "a86a70466a9509e4353d3294d0a2672f6ee19d6636dfb6950d3297eda2c34165",
+    "raw_sha256": "b39b165acaf613b01d643e3b1c3a030c224865854bb3d8b8a31093f0cf1448e5",
+    "recipe": "389d472f6d449b891cbc8c1f5bc6daad9d0a13332f5734735f804986418356b1",
+    "seed": 7,
+    "text": "I am not crying. You are."
+  },
+  "hero-soup_of_the_century-onion_happy-like": {
+    "likeness": 0.84,
+    "mp3_sha256": "7f536900faf7fd68091c85ccb1509ab65c97d2454d04c6c250253c260c799905",
+    "raw_sha256": "f155f96431d68d4d4069898fe4a7ce1edb8e62f7a6283b1d3c8f778aee346423",
+    "recipe": "90d8ca104899b16f7acf6bd37cdcce94e20aaacac275bb351aa47c09096c3bbe",
+    "seed": 7,
+    "text": "I like onions."
+  },
+  "hero-soup_of_the_century-onion_happy-not_crying": {
+    "likeness": 0.87,
+    "mp3_sha256": "a86a70466a9509e4353d3294d0a2672f6ee19d6636dfb6950d3297eda2c34165",
+    "raw_sha256": "b39b165acaf613b01d643e3b1c3a030c224865854bb3d8b8a31093f0cf1448e5",
+    "recipe": "389d472f6d449b891cbc8c1f5bc6daad9d0a13332f5734735f804986418356b1",
+    "seed": 7,
+    "text": "I am not crying. You are."
+  },
+  "hero-soup_of_the_century-onion_like-happy": {
+    "likeness": 0.88,
+    "mp3_sha256": "b8d4648a6f886f9e2e52133a1cc138bb663213153a6e9138342f73412bffbf4d",
+    "raw_sha256": "4904bdae219dcb8e304777374a84ec3d9d4c921ef4ca4f347bf3df8c98906b31",
+    "recipe": "7b8c9188c8787b3cedb742c457397a2b77e79a59edc56f5182f759967323dd3f",
+    "seed": 7,
+    "text": "They are happy tears."
+  },
+  "hero-soup_of_the_century-onion_like-not_crying": {
+    "likeness": 0.87,
+    "mp3_sha256": "a86a70466a9509e4353d3294d0a2672f6ee19d6636dfb6950d3297eda2c34165",
+    "raw_sha256": "b39b165acaf613b01d643e3b1c3a030c224865854bb3d8b8a31093f0cf1448e5",
+    "recipe": "389d472f6d449b891cbc8c1f5bc6daad9d0a13332f5734735f804986418356b1",
+    "seed": 7,
+    "text": "I am not crying. You are."
+  },
+  "hero-soup_of_the_century-onion_not_crying-happy": {
+    "likeness": 0.88,
+    "mp3_sha256": "b8d4648a6f886f9e2e52133a1cc138bb663213153a6e9138342f73412bffbf4d",
+    "raw_sha256": "4904bdae219dcb8e304777374a84ec3d9d4c921ef4ca4f347bf3df8c98906b31",
+    "recipe": "7b8c9188c8787b3cedb742c457397a2b77e79a59edc56f5182f759967323dd3f",
+    "seed": 7,
+    "text": "They are happy tears."
+  },
+  "hero-soup_of_the_century-onion_not_crying-like": {
+    "likeness": 0.84,
+    "mp3_sha256": "7f536900faf7fd68091c85ccb1509ab65c97d2454d04c6c250253c260c799905",
+    "raw_sha256": "f155f96431d68d4d4069898fe4a7ce1edb8e62f7a6283b1d3c8f778aee346423",
+    "recipe": "90d8ca104899b16f7acf6bd37cdcce94e20aaacac275bb351aa47c09096c3bbe",
+    "seed": 7,
+    "text": "I like onions."
+  },
+  "hero-soup_of_the_century-recipe-strong": {
+    "likeness": 0.83,
+    "mp3_sha256": "553b66a446a70f3ce8dbd622ce2846b7d58666ba9f83a246804c887cb6efc4dd",
+    "raw_sha256": "d2e24791790bb5a0de250731cef122537d55a246cf1b788cf3e0b5f501917b32",
+    "recipe": "19dd05e8ac5fadd0aa85de16476a9b1a09e364e0422e50253b0aaf87ec49948d",
+    "seed": 7,
+    "text": "It smells strong."
+  },
+  "hero-soup_of_the_century-recipe-what": {
+    "likeness": 0.74,
+    "mp3_sha256": "47b076737f95abbd09a6a5c7491b6e8c294cd15db7e2cf9ebb43fa2b49499050",
+    "raw_sha256": "4c442ea646ff86126bed039bb6386f13ef74bc03654611d15885021721ed13a2",
+    "recipe": "8ecfca9d2b25dc396927146c3c3ec883a76b319827f73a23fb5842afd40bd214",
+    "seed": 12,
+    "text": "What is in it?"
+  },
+  "hero-soup_of_the_century-taste-horrible": {
+    "likeness": 0.88,
+    "mp3_sha256": "41e0ca6c73fe99b998ed0dfb584e01411d632afb94fe948fbd04e0d7e4534b4f",
+    "raw_sha256": "0a3a7159bf4710e1fc654cb367aeea52f324df9104ff652d4660adef1868e677",
+    "recipe": "4638dbf5134428b3bf63b8adad412486bb9988a3b30a7afd22483934592325fc",
+    "seed": 7,
+    "text": "It is horrible, and I love you."
+  },
+  "hero-soup_of_the_century-taste-never_had": {
+    "likeness": 0.83,
+    "mp3_sha256": "bed2f13ee272aad24812598079aa6e1dc845cbececf2ba4651724343892439b3",
+    "raw_sha256": "4a9214e4ccc32406686c89449f6d48abcdbc86e57d48896e000ee6b7205c7120",
+    "recipe": "23470dde65475fec26a6fb12bec57cec96f65752867d840e9d7ef9c480278aa7",
+    "seed": 7,
+    "text": "I have never had soup like it."
+  },
+  "hero-soup_of_the_century-taste-worked_hard": {
+    "likeness": 0.86,
+    "mp3_sha256": "b68cd80e036ddd72a1a36515f4eb8a0f71afa77714c633957da1c719e0e43776",
+    "raw_sha256": "29541b2e6a08ea05ec4c45d7942a37400f7239fbcd1df79b3d592eefb2f240a1",
+    "recipe": "7ab5cbd497281d9120a00e6a4180d6df84b62f309b12ffa292251ec1ee36b927",
+    "seed": 7,
+    "text": "You worked so hard on this."
+  },
+  "hero-statue_blinked-eyes-closed": {
+    "likeness": 0.85,
+    "mp3_sha256": "5e9b2cb3a0a4557044eaf891d2015fdcc4a8baa4148949f293ab92e87615bddc",
+    "raw_sha256": "38d830611430703db5fd7d9afcc6a3e7928b74fc911ffb4be3bfcca1574c6d6b",
+    "recipe": "9a2617d5d88d2b0c88f1da713e8681a252935e8611437bf1ba51082729ab2ea3",
+    "seed": 7,
+    "text": "Your eyes are closed."
+  },
+  "hero-statue_blinked-eyes-winning": {
+    "likeness": 0.76,
+    "mp3_sha256": "f12bbd510040dc52f590a5a0decda0678e67c18d99bd54fa4af6773a2d4b754e",
+    "raw_sha256": "a7ca0742a6cf15ea2ca06c82a35404869e785963dbcb79673d09bef0010e0496",
+    "recipe": "afdd4241a05982c67bce9e69d0e5d6d1c94399f4a23847beb9c5eff6ada5f96e",
+    "seed": 7,
+    "text": "Who is winning?"
+  },
+  "hero-statue_blinked-joke-hat": {
+    "likeness": 0.86,
+    "mp3_sha256": "55086be54816d3d6f60363a331a6343d8d3627613e3f9c7081f78356cfcef1f2",
+    "raw_sha256": "036a33ccba0234cc3ddf12df7628e054066361f3b2a8384ca4e0ba871ff4d22e",
+    "recipe": "987fb442986c0afb5f2ec6e5335fee98eb62815213bc00ac7b7f6f16edf9701a",
+    "seed": 7,
+    "text": "Why did the giant wear a hat?"
+  },
+  "hero-statue_blinked-joke-knock": {
+    "likeness": 0.77,
+    "mp3_sha256": "0c5e47f1d6dea301460f708f3c1277227207c2b3f191a0155e21865e359e2c67",
+    "raw_sha256": "b389de280b35ac85e2e3edfd5d76dcf24a89e5d21cd65e0bc8e02d2988b3157e",
+    "recipe": "71d729558ad40aa5709eba99eee39de8d87152d83d0226cbb8f2950ba0dff843",
+    "seed": 7,
+    "text": "Knock, knock."
+  },
+  "hero-statue_blinked-joke-wall": {
+    "likeness": 0.8,
+    "mp3_sha256": "60073e7bd920e0f53723309bbcb84b386d5a9b52cd6c74a1a2ce8dd5a936bcae",
+    "raw_sha256": "028d74be872dd2cce2c04a89c5a9a5d3da95c79b39ddcd6aecadc32ec65c37a9",
+    "recipe": "97b45939514183f7a73b351a51e8ffae19883613f19c273b1890ba4f9efff044",
+    "seed": 7,
+    "text": "What did the wall say to the wall?"
+  },
+  "hero-statue_blinked-not_to_see-stop_it": {
+    "likeness": 0.84,
+    "mp3_sha256": "a352804240c35b1962c3bff96c53b3d9f1a824a9cde1c7ad5c95808a7ca304a2",
+    "raw_sha256": "8d6a6830ce7cc2eb2700bd6ef7b76bcc508abf0295d6a0d1ccda08f4c91bdc51",
+    "recipe": "4f2e369f6b830443e1a4b601e0a98e0f90831f1f810e4f9e800406391f88bb62",
+    "seed": 7,
+    "text": "Did you stop it?"
+  },
+  "hero-statue_blinked-not_to_see-you_saw": {
+    "likeness": 0.84,
+    "mp3_sha256": "960f7145c7d1a7a3308eed6196e8fc781241533fa87d184f33d109c5e9948157",
+    "raw_sha256": "1dc3d269f74d5842f2eab3f6e1616030f69d204331ee3d22d908e83e669461f2",
+    "recipe": "b33aaa6eb6a1594fcaf083c8e77b282a4709e9c936f67a7932064fd3631b18e8",
+    "seed": 7,
+    "text": "You saw the dragon?"
+  },
+  "hero-statue_blinked-psst-sorry": {
+    "likeness": 0.86,
+    "mp3_sha256": "3e66d84726165b36824e9d3b230fbc28cc797806d5dffbf4aa9b65f401c9346f",
+    "raw_sha256": "9d0f5d5d89544e9b48942f33a6b2d4de9f6a88f244a96791dcf77b6251d22a80",
+    "recipe": "c5ecde7face9ca2771ec13cf1aed6bb699983bda6674ab43a1ad1079745c2a8a",
+    "seed": 7,
+    "text": "Sorry, statue."
+  },
+  "hero-statue_blinked-psst-talking": {
+    "likeness": 0.77,
+    "mp3_sha256": "00b8a9d87572377e33c378069104a69a2963ac4a8bae26ba7d30b252667960a4",
+    "raw_sha256": "a2ee33dfff14252b3c1aedeb6d1ce087666c64306970685e24305208fba7996a",
+    "recipe": "c9c6e3d3b2a984fa84c0dfe7429f4e45e92379f8c2f485a05d5fbfbbcfa91409",
+    "seed": 7,
+    "text": "You are talking."
+  },
+  "hero-the_lullaby-hole_in_song-hum_it": {
+    "likeness": 0.87,
+    "mp3_sha256": "b7efa5166817c704d2cdc7c7d78c6597bbabf56d5d1ae810fe88952cfd63a4ce",
+    "raw_sha256": "739e560ada4e080f9f8db5fab04661eb95f6017b256558153fdefd6595ec31d2",
+    "recipe": "b64f5d16a78ae0298b7b7e9f9af2c17d75d8b08afe70437c86a699a0b6a56d7b",
+    "seed": 7,
+    "text": "Can't you just hum it?"
+  },
+  "hero-the_lullaby-hole_in_song-who_knows": {
+    "likeness": 0.84,
+    "mp3_sha256": "5be95fe4d6b91b77beec71749400d6a245c0bb77832be6af012cf35df48267ff",
+    "raw_sha256": "1e5ade4e6659d89365b13506108f98e3c1a565851253906841d36b163bc9a95c",
+    "recipe": "9af44d56eceac91ae4bd09a21b4f2f4e9b9f1e674eb90cf1c64593ac8be50f66",
+    "seed": 7,
+    "text": "Who knows the words?"
+  },
+  "hero-the_lullaby-last_line-what": {
+    "likeness": 0.86,
+    "mp3_sha256": "33d1cd60d782c008a78f55486f76bbf8703f0a5d30f5dcfa3b3215aa82487104",
+    "raw_sha256": "adfebb567c1a897b60d0066ce913efcc686afd98286f729df44b0490da8d80a3",
+    "recipe": "e877c8345c4c8103e38b28ac7efb6b4aa77cd2c85a3074ab15a9815ad3f39db2",
+    "seed": 7,
+    "text": "What does it mean?"
+  },
+  "hero-the_lullaby-last_line-who": {
+    "likeness": 0.82,
+    "mp3_sha256": "1f1ae32b3289d9c23264654a51ab9db1ccf76794d5141aa94fde5826740fba61",
+    "raw_sha256": "95e0cbc56fed2f999e68e45047da5e76a436a81feb21d221b0572a3614756a9f",
+    "recipe": "fabd8d81466a69abe5cd60b8dc982c3cc25a482ac61d47075a0acb3b82fabda5",
+    "seed": 7,
+    "text": "Who was singing?"
+  },
+  "hero-the_warm_thing-footprints-a_minute": {
+    "likeness": 0.85,
+    "mp3_sha256": "a15df7f9e4a6c4f69fba4a3606096a1fbf65c55bd8611e331177991f411fb719",
+    "raw_sha256": "c54857dd0c9814ee688e1f53c1e3be849f35fba0d97e650cba6587b92baaae14",
+    "recipe": "97ccd32b5c5425e2461cc013e7f234581f0c2ec14552a1fa735950f3e8af2cc6",
+    "seed": 7,
+    "text": "They will only be a minute."
+  },
+  "hero-the_warm_thing-footprints-go_after_them": {
+    "likeness": 0.82,
+    "mp3_sha256": "249f42bb7f25421cd365fcb604fa97bc0bea40ecfaaa59c3ea610d24bd0282e9",
+    "raw_sha256": "401567d18c5ca6d6b370e27d136da33501c461a816315d48a524ba93d1e37a52",
+    "recipe": "2b3dcdec9fb5290a2201bbb008b5223b6d90b7d9c54acf82486e0b2befd408e3",
+    "seed": 7,
+    "text": "Shall we go after them?"
+  },
+  "hero-the_warm_thing-going_down-careful": {
+    "likeness": 0.86,
+    "mp3_sha256": "b83b6b9c048950bed2df378be66e420b4922b5c7d85ffa959b562f376d1f0382",
+    "raw_sha256": "86c781a4fc3e1f5bad697b3bc8faafcbe72ec56fbcfb7098a458f70b40416b73",
+    "recipe": "16ae54061c288f7794d19b318dbca971ed30a4e47230355cfc66f70449f4b805",
+    "seed": 7,
+    "text": "I will be careful."
+  },
+  "hero-the_warm_thing-going_down-only_a_minute": {
+    "likeness": 0.86,
+    "mp3_sha256": "3a7119ea14bcf80875d5ddda563e68964b109efa481a1eb4ef7ba096419edace",
+    "raw_sha256": "ddfcb65adc84a8ec04c2755e777c107921c3a2f5ce51a630107f327cbf6b51a8",
+    "recipe": "2257c5c368c6f3b69c2babe64368117d726c1bb1e3a894b70bea5392bc80abac",
+    "seed": 7,
+    "text": "I will only be a minute."
+  },
+  "hero-the_warm_thing-think-could_have_asked": {
+    "likeness": 0.76,
+    "mp3_sha256": "6487d825b4b9c2341056b1b8cf6be635037e4ee51813abd2efa89e48f2dfc4f4",
+    "raw_sha256": "d546ead8ceb9bbd68a84c3cc0e6375a542341cda8340bce26ba7e0c5f942d722",
+    "recipe": "8bbd5b1a11456fdb1984ef159b85051e83bd97e3b1de4e737a37e517a41fd19a",
+    "seed": 7,
+    "text": "It could have asked."
+  },
+  "hero-the_warm_thing-think-do_not_know": {
+    "likeness": 0.82,
+    "mp3_sha256": "9e828fcb57dfa1642ef76ec4edabb31c86a3fbe5cdfd80f8fe56dfb5fb7f0866",
+    "raw_sha256": "bfdabe4d472588b6a2b8b7bb52869f38814de9691018acf833ba3a4a3f1c3f76",
+    "recipe": "b3e76d0edec28609ea709827a63b873609b186930379ecc1f23a2ac57c0a7936",
+    "seed": 7,
+    "text": "I do not know."
+  },
+  "hero-the_warm_thing-think-shy": {
+    "likeness": 0.86,
+    "mp3_sha256": "fa3bb22ea018e95103c377dd2c5a1789f48f7839ff1db9a7b59c3394a7a59f00",
+    "raw_sha256": "89ae7805ec90f6faf49346b951a379382a40e1ba11286a0d155faedb10f53c45",
+    "recipe": "0d255a5c3f1b9a6083f9232f2eeeecb7c6ed9e1c23aadddb24bff421831f1309",
+    "seed": 7,
+    "text": "Maybe it was shy."
+  },
+  "hero-the_warm_thing-think-we_could_have_asked": {
+    "likeness": 0.83,
+    "mp3_sha256": "e1be5e56cbbec5a02eb6ff8c6692424fbea22faf26ee32c548d762142fc81dea",
+    "raw_sha256": "c7dafcf9e60af0380750e3b6ca9818e8bafdf911917c0e41c909c29abcfb4341",
+    "recipe": "3000f22d9c0f5ad187e533d9a3fd537c13ca2d50327b93dd53d46f924698585d",
+    "seed": 7,
+    "text": "We could have asked, too."
+  },
+  "hero-the_warm_thing-tiptoe-beautiful": {
+    "likeness": 0.83,
+    "mp3_sha256": "7dd39275b8cd335b181fdd468ae3c5da41d36129116997aa7ca31d613d85204b",
+    "raw_sha256": "db523f1ed898bfccede82e9840ce8fab8898599d07680a223a5db33949ce4c7f",
+    "recipe": "b6e984a714dce1ee0d4ca598b2dc818b450450b1ec675ed99137a38d0e2f724e",
+    "seed": 7,
+    "text": "It is beautiful."
+  },
+  "hero-the_warm_thing-tiptoe-huge": {
+    "likeness": 0.8,
+    "mp3_sha256": "8ed75ee7a1a858c8d8dfd39ffd54d0b6738715cdeec397bcda433106f5c13cf3",
+    "raw_sha256": "727bd26da17585535b26b670208bd181819311c087df04ec4eb320f2a5c608d9",
+    "recipe": "51bf092d366ebcb8bbf1a111f177713e60caa3addbab4fe9276d6b05fb20e8a7",
+    "seed": 7,
+    "text": "It is huge."
+  },
+  "hero-the_warm_thing-tiptoe-shh": {
+    "likeness": 0.5,
+    "mp3_sha256": "72f6d17ae38321fd50a5e696d6f728244b0afb1732126b7bee10dda7c17a8dd0",
+    "raw_sha256": "6bedb97833c5b5864be4f5af4593e9167db486762c4af3bb5b20e5b909d22ea6",
+    "recipe": "7c693d6857a40f723e05f086294b6e0bfbb1b61b8bf809283139c3d4978116cb",
+    "seed": 11,
+    "text": "Shh!"
+  },
+  "hero-until_a_spoon-an_axe_talk-best_spoon": {
+    "likeness": 0.83,
+    "mp3_sha256": "1b4db9600e5a72246f364fdd2fa7d378dd3588f77219c43bd45952837fcb2720",
+    "raw_sha256": "02c2e4d9a389a63fffaa14cde94049feeea8683b4f43f996207e3192a659854c",
+    "recipe": "2d65f573be254a5221fbeed7e060563a99de8388a82b24eecaae100b6ce4ef70",
+    "seed": 7,
+    "text": "Best spoon I ever saw."
+  },
+  "hero-until_a_spoon-an_axe_talk-good_axe": {
+    "likeness": 0.87,
+    "mp3_sha256": "4912c7a76e623fbee3cb32c04226f581f3259c5103cd31a9347110982471d9e5",
+    "raw_sha256": "635720c897cdada5943961393b34adf76e5fa325b0d095ae56615fdf6ad92a4f",
+    "recipe": "9be04dd3687e6671376463a809a3769b54b5c27433f8ecc885c80ced991f8229",
+    "seed": 7,
+    "text": "It is a very good axe."
+  },
+  "hero-until_a_spoon-an_axe_talk-stir": {
+    "likeness": 0.83,
+    "mp3_sha256": "68738a86ae907cb86f79903a33ddaabd582d04b4680a1626585bf96f9b76ad9f",
+    "raw_sha256": "bbd4dd319a28983dc419aaff5a572b6ffee3f91f47a29b0394d45badddc2aabc",
+    "recipe": "c3fdc0c650e19c1d7ac2b833eac3594ef56bbf1f3a4beae08544101dce11940c",
+    "seed": 7,
+    "text": "I could stir something with it."
+  },
+  "hero-until_a_spoon-hello_talk-a_spoon": {
+    "likeness": 0.84,
+    "mp3_sha256": "9a31bf8f28c4e521ea4f12e431329b96e8478913f9e62a64aa65515b3259cede",
+    "raw_sha256": "c2b11594ab6cc694e52a75d2f70089465545fcd36f8a1f406323c1fa96054a44",
+    "recipe": "07ad66710e509e5ebfab36cf4cfe08ef3dc62be8a6323e488b8c66ae18f7446a",
+    "seed": 7,
+    "text": "Yes, please, a spoon."
+  },
+  "hero-until_a_spoon-hello_talk-an_axe": {
+    "likeness": 0.81,
+    "mp3_sha256": "5104047b1791feb05200052b40f7ffdeebb67b58de83a054c212f42f1c4d414d",
+    "raw_sha256": "cf834300b059c33b389366ab750e34b65380ca6658e264c9f2548b42e54d90f0",
+    "recipe": "578d2a6720d34667d80bc745b88221d335c618a4f953ac0ea107048a7ed53870",
+    "seed": 7,
+    "text": "Can you make an axe?"
+  },
+  "hero-until_a_spoon-order_talk-tell_the_cook": {
+    "likeness": 0.8,
+    "mp3_sha256": "20aabc197a33133aa2880c031e9c0909005e42b3f64d68055c2c1c909f2f7b07",
+    "raw_sha256": "224123eed183327fa82a969374269d7afbb8b242cf2be8514a11d160d13cc420",
+    "recipe": "e4c5330118999531b8f940cc370200693bfd5a5ef450b409b0bc6b68bab23c0d",
+    "seed": 7,
+    "text": "Did you tell the Cook?"
+  },
+  "hero-until_a_spoon-order_talk-who_wanted_it": {
+    "likeness": 0.76,
+    "mp3_sha256": "8f24f0bc43e0360d9091778689475b274db69072d53558c95017b6872944a430",
+    "raw_sha256": "ad689f91df115ebbc4084c3eb8d189b344b11ed043556da15e0ab7cb94fd6127",
+    "recipe": "98b3df87b6826a7aa821ba429df9cf5874834d23f0afab55a8b56d911feac1c3",
+    "seed": 8,
+    "text": "Who wanted it?"
+  },
+  "hero-wake-hello-good": {
+    "likeness": 0.79,
+    "mp3_sha256": "58ff891c95b4866f0d4acb90b1f9396ba1fcf955565e9a4442432a3950f7f2f9",
+    "raw_sha256": "6f0108623e792ab87965dcdcd0420af950adbe361fb5b861a91a20a94c88017c",
+    "recipe": "bd4057835a4d87293ebc86605fe75bd517886af19f59f82fb02ba3346c96f7c6",
+    "seed": 7,
+    "text": "I think so."
+  },
+  "hero-wake-hello-spark": {
+    "likeness": 0.78,
+    "mp3_sha256": "ea51f0909797d5c0ea0fc8a9b4a79d694158349ef30e2a29252b244448eb3bdb",
+    "raw_sha256": "c0867bbdd4df3feee67086fe39f93b86a5ee81e36152d52bd5e97859de829980",
+    "recipe": "f36ae28b60d9abf7e036d33623b3830d03a8389cff96861d94c24661e8ad9cff",
+    "seed": 7,
+    "text": "Are you a talking fire?"
+  },
+  "hero-wake-knows": {
+    "likeness": 0.81,
+    "mp3_sha256": "3051fd59dbe07990c0cf712fc586f4dc293b627041d705e6d7b097ed648a8e14",
+    "raw_sha256": "222f072dc24ce07b224c65d8b72ee5b02a72d7e79572877c5ab38d12d927f303",
+    "recipe": "1a501a1e4d9e4e3f3901d41999028cc075e6a090aee5735c27b781d7b104b408",
+    "seed": 7,
+    "text": "I know all this!"
+  },
+  "hero-who_took_blankets-forty-cold": {
+    "likeness": 0.83,
+    "mp3_sha256": "1f9307d2096d4da2c65d1f2e4db1afec8a019f3a81e638c27b5b2dccb2b997bb",
+    "raw_sha256": "c0994c402af3b12eb2f8b97abf04a9e2f67a04843c97ed5637a2db07b5bddee6",
+    "recipe": "6d4536a9db5b6ad9ee54a22e76d9209b2c7d66501373bf0def6354e4ee9c08ed",
+    "seed": 7,
+    "text": "Maybe somebody was cold."
+  },
+  "hero-who_took_blankets-forty-who": {
+    "likeness": 0.76,
+    "mp3_sha256": "5caae132d6f11c61ef80d61a501c6a2624dc74a1d7316ab81f8dfb1f1def59e0",
+    "raw_sha256": "2410f08ef397ba982661ee4603de1ab6f5f43f3f201c14f5a303ad5dc2f7ac1b",
+    "recipe": "876c23b6f528933f3aeb974c559ad7c70b7c069eef6b66641565966c44971b2b",
+    "seed": 8,
+    "text": "Who took them?"
+  },
+  "hero-who_took_blankets-report-cross": {
+    "likeness": 0.77,
+    "mp3_sha256": "9a468e0477c31a6f33e1fc7eb84c34e1993c7a4a746a1ddc2655f8951a45f6c3",
+    "raw_sha256": "a85f767a3dd309f2db53c94b5f3c5b1d66a1986943571579885f5e0ed8110afb",
+    "recipe": "e61ecbd11a432bae0689aa1caabbcada8026c2f0151b853dd72abc906706df42",
+    "seed": 7,
+    "text": "Are you cross?"
+  },
+  "hero-who_took_blankets-report-your_wool": {
+    "likeness": 0.77,
+    "mp3_sha256": "a936acc8017981250c8456c63b3f85f8e6a2ff5c9a827a6eaf949cacdc23f82b",
+    "raw_sha256": "42e231c4a573b4ba4062a0c27ec97ece8cbe5767b2d8a1eb96b1c1dd526b41e7",
+    "recipe": "937f6fb5425a61374827546f84870f70f6c4ca53e43a00589f8ee7060f2f2ba3",
+    "seed": 7,
+    "text": "Here is your wool."
+  },
+  "hero-who_took_blankets-thief-it_was_cold": {
+    "likeness": 0.81,
+    "mp3_sha256": "cf3d4d9b8541d4114d6c1d364a54f0369ed26c757c20bfe2120a6a89154262fa",
+    "raw_sha256": "0491a80f4fcd536108bbad43bd9adb49169c775f2f4c4c12393e3b9b544fb91c",
+    "recipe": "52276c36a7dd05e1d619cdd6618f821b7ab1550b72f44e1ae1bc5af3005b8a2e",
+    "seed": 8,
+    "text": "It was cold."
+  },
+  "hero-who_took_blankets-thief-the_dragon": {
+    "likeness": 0.85,
+    "mp3_sha256": "9327aa6292cd1ac6981f249291eed2aab556bd25317431a98a70dcc8f5a096b9",
+    "raw_sha256": "61c6f85ae04d0b14fc2cf42b430e5d8926efe631fc647592e17f9e8fe1e16499",
+    "recipe": "99e62ff0d878f93a26e78bb33f6c0be3db9bdd310320ce5de8fee72c3be4094e",
+    "seed": 7,
+    "text": "It was the dragon!"
+  },
+  "hero-who_took_blankets-thief-too_shy": {
+    "likeness": 0.85,
+    "mp3_sha256": "ce05062f67a705ef3329ff33a8bf08b37dbba93941af89224de6dbcdafd1d07d",
+    "raw_sha256": "8ebdd9883422a126a27529af1fa30d851c74bd6e1c62c16c19f352afb9a4566e",
+    "recipe": "b260f45cad850857d304da8f1e23dd341ffcfdae4e5393e2b1a71c73db48bd5f",
+    "seed": 7,
+    "text": "It was too shy to ask."
+  },
+  "hero-who_took_blankets-wind_up-no": {
+    "likeness": 0.69,
+    "mp3_sha256": "451bb333f156e4c740163532be6f5969caddd674f641ba3aebab4bc595c48e16",
+    "raw_sha256": "f12523f6d88f161ca02894caf9143913121a8647ff9c7e4fc8b7cd0e20c150cc",
+    "recipe": "3f3ad9813866ded4cb2325cff2f30e4967cd5be0da8e2c804e44f96473effede",
+    "seed": 9,
+    "text": "No."
+  },
+  "hero-who_took_blankets-wind_up-steve": {
+    "likeness": 0.68,
+    "mp3_sha256": "559f36f99f1cb740f84b67ab67b62821b04a36f30992b6fad5a3865847493623",
+    "raw_sha256": "ba8dcc7ac3a6b362e7aa04acdbeb13f60b0d5f3cef31893c382e79a80f16261b",
+    "recipe": "99670dcf8f6daa3bd82e5d78e231d9cb275da09ce60cf6b3418f0a080bac046c",
+    "seed": 8,
+    "text": "Steve."
+  },
+  "hero-who_took_blankets-wind_up-woolly": {
+    "likeness": 0.69,
+    "mp3_sha256": "e28fdc1926c71bc994d52fd6f3892f90dcc777eb3803485621ea1343f778a5e5",
+    "raw_sha256": "d0aa822a73dcc457a7f47de03fcab4ad2de9566e763d70cea9e4968483a2a320",
+    "recipe": "fd0217750c161224ba4247fe09ceb096e2f42b8207d7a5b569202431ecbb9464",
+    "seed": 8,
+    "text": "Woolly."
+  },
+  "hero-window_box_wars-hat-next_door": {
+    "likeness": 0.83,
+    "mp3_sha256": "0ff8ceeb336dc49e97b5bbbb824e03104deb431bff128b0a0608c7f2a93298dc",
+    "raw_sha256": "ba3e239dd2c19bda68db4156546dd9e28e40fedcd764c0a9de5c0b4e64457465",
+    "recipe": "cb35d77416448e0121872e4f39254fa65b14b6979586ed46f21928c3dbece310",
+    "seed": 7,
+    "text": "Did you tell next door that too?"
+  },
+  "hero-window_box_wars-hat-no_boxes": {
+    "likeness": 0.89,
+    "mp3_sha256": "a1f2ad2294b63b68f5e83ee8d18664e1a63039f3501d4c0e1b53aef9c1c0c0df",
+    "raw_sha256": "a9abc5ddcc5bd7b85b7b3cdba6f7cb5d148cc3284db4e57d77ddd4041192932f",
+    "recipe": "8cc3721a5de3daa71987cdb22b59a6cd3221019e64f8cacd4f6d8265c84bcd9c",
+    "seed": 7,
+    "text": "I have no window boxes."
+  },
+  "hero-window_box_wars-prize-did_next_door_win": {
+    "likeness": 0.87,
+    "mp3_sha256": "b2777266de420d3ff0f953878b834d3741cddd45aac7ae1aafd993d8cf0f2d45",
+    "raw_sha256": "315928eb944c6af2d6bdae2fb4622d343ce42187f4f0e606b223553faa6f3d1f",
+    "recipe": "4e1e20a9fa752ebc6b6bf6c85adda26894deccd66df2519a1f268e3f1a0c3115",
+    "seed": 7,
+    "text": "Did next door win too?"
+  },
+  "hero-window_box_wars-prize-thank_you": {
+    "likeness": 0.75,
+    "mp3_sha256": "d71aef520072c75862df1fd6bc2eccd22cc544a4ecd7dbd3b72b55994a3ed1bc",
+    "raw_sha256": "cde85a15fa0713b0522b594f11792eb39855d2f98f99fb4c1e22f5a62f72950f",
+    "recipe": "25db43f66facf16825517ba3d182cbd056053b6d54701796086e082529aab5ec",
+    "seed": 8,
+    "text": "Thank you!"
+  },
+  "hero-window_box_wars-prize-what_second": {
+    "likeness": 0.82,
+    "mp3_sha256": "409afda81f0ab7894f4366bb8b83f3bba9e852acb32b1cdf40deb722bad73817",
+    "raw_sha256": "bdedd21ce6a513af0a593919d3f638c9b336708935374669758ea0d42be7abe6",
+    "recipe": "3b282b18c2c0fb55b3d9f063d91ffc47094508af0824c4f6abdc81c6fa51db4a",
+    "seed": 7,
+    "text": "What was second?"
+  },
   "hide_and_seek-banner-nudge": {
     "likeness": 0.81,
     "mp3_sha256": "225c48608613ee8df7b4c84e3bade5bd051230358cc123993a8387eebde5cc47",

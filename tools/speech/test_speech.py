@@ -83,14 +83,15 @@ class SpeechTests(unittest.TestCase):
             quests.mkdir(), own.mkdir()
             (quests / "cast.json").write_text("{}")
             (quests / "tea.json").write_text(json.dumps({"id": "tea", "talks": [{"id": "two_cups", "lines": [
-                {"who": "pip", "text": "Tea!"}, {"who": "you", "text": "Yes."}, {"who": "smith", "text": "AAAH!"}]}],
+                {"who": "pip", "text": "Tea!"}, {"who": "you", "text": "Yes."}, {"who": "smith", "text": "AAAH!"}],
+                "choices": [{"id": "milk", "text": "Milk?"}]}],
                 "steps": [{"id": "pour", "hints": {"nudge": "Pour it.", "show": "Pour it here."}}]}))
             spoken.write_text(json.dumps({"lines": {"tea-two_cups-3": {"text": "AAAH!", "say": "Ah!"}}}))
             ls = speech.lines(own, quests, spoken)
-            self.assertEqual(["tea-two_cups-1", "tea-two_cups-3", "tea-pour-nudge", "tea-pour-show"], list(ls))
+            self.assertEqual(["tea-two_cups-1", "tea-two_cups-3", "hero-tea-two_cups-milk", "tea-pour-nudge", "tea-pour-show"], list(ls))
             self.assertEqual("Ah!", speech.said(ls["tea-two_cups-3"]))
             who = {"pip": {"ref_sha256": "x"}, "smith": {"ref_sha256": "y", "test": True}}
-            self.assertEqual({"smith": 1}, speech.waiting(who, ls))   # a test voice is no approved one
+            self.assertEqual({"smith": 1, "hero": 1}, speech.waiting(who, ls))   # a test voice is no approved one
             self.assertEqual([], [b for b in speech.problems({}, ls)])
             # How a line is said was written for its words: other words need another look.
             spoken.write_text(json.dumps({"lines": {"tea-two_cups-3": {"text": "OH!", "say": "Ah!"}}}))

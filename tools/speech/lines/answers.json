@@ -1,0 +1,13 @@
+{
+  "note": "The answers and pictures that the game itself has in a talk, as the Hero says them (docs/speech.md, Answers read aloud). TestTheGamesOwnAnswersAreTheOnesRecorded holds them and the game together.",
+  "lines": [
+    {"id": "hero-wake-hello-good", "who": "hero", "text": "I think so."},
+    {"id": "hero-wake-hello-spark", "who": "hero", "text": "Are you a talking fire?"},
+    {"id": "hero-wake-knows", "who": "hero", "text": "I know all this!"},
+    {"id": "hero-more", "who": "hero", "text": "Tell me more."},
+    {"id": "hero-lesson-sword_shield", "who": "hero", "text": "Sword and Shield."},
+    {"id": "hero-lesson-bow", "who": "hero", "text": "Bow."},
+    {"id": "hero-lesson-fire_staff", "who": "hero", "text": "Fire Staff."},
+    {"id": "hero-lesson-ember_censer", "who": "hero", "text": "Ember Censer."}
+  ]
+}

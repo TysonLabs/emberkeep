@@ -461,6 +461,9 @@ func showMenu(g *game, what string) {
 	case "sound":
 		g.choose(rowSettings)
 		g.menu.set.turnTo(pageSound)
+	case "reading":
+		g.choose(rowSettings)
+		g.menu.set.turnTo(pageReading)
 	case "pip":
 		g.choose(rowSettings)
 		g.menu.set.turnTo(pagePip)

@@ -29,6 +29,7 @@ type questTalk struct {
 	age  float64 // how long that line has shown
 	open float64 // how long the talk has
 	wake bool    // the game's own, as Pip wakes (quest_first.go)
+	mark int     // the answer that is pointed at, as drawn (audio_answers.go)
 }
 
 // talkGrace is how long a bubble shows before it takes a key or a click:
@@ -288,6 +289,9 @@ func planTalk(w, h float32, lines, buttons int, answers bool, widest float32) ta
 
 // drawTalk draws the talk that has the screen.
 func (s *scene) drawTalk(g *game) {
+	if t := g.quests.talk; t != nil {
+		t.mark = markNone
+	}
 	if !g.talkOpen() {
 		return
 	}
@@ -350,6 +354,8 @@ func (s *scene) drawTalk(g *game) {
 
 	press := func(r ui.Rect, key, words string, kind ui.Kind, do questKey) bool {
 		used := k.ButtonArt(r, words, ui.Heading, kind, true, 0, nil)
+		over, ring := k.Marked()
+		t.marks(do, over, ring)
 		cw := k.KeyCapWidth(key)
 		box := ui.Rect{X: r.X + 10, Y: r.Y + (r.H-24)/2, W: cw, H: 24}
 		k.Box(box, ui.CapFill, ui.CapFill, 0)

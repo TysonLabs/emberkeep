@@ -166,6 +166,86 @@
         "Aaaaah! Oh, I do beg your pardon.",
         "Argh! Oh, I do beg your pardon."
       ]
+    },
+    "hero-better_together-hello-wave": {
+      "text": "(Wave at him.)",
+      "say": "Wave at him."
+    },
+    "hero-polite_weeds-gossips-hello": {
+      "text": "(whisper) Hello.",
+      "say": "Hello.",
+      "seed": 8,
+      "alike": 0.69
+    },
+    "hero-polite_weeds-gossips-what": {
+      "text": "WHAT DO THEY SAY?",
+      "say": "What do they say?"
+    },
+    "hero-lesson-bow": {
+      "text": "Bow.",
+      "seed": 10,
+      "alike": 0.65
+    },
+    "hero-lesson-ember_censer": {
+      "text": "Ember Censer.",
+      "heard": [
+        "Ember Sensor."
+      ]
+    },
+    "hero-better_together-hello-hello": {
+      "text": "Hello!",
+      "seed": 7,
+      "alike": 0.7
+    },
+    "hero-forgotten_song-slightly_deaf_talk-hello": {
+      "text": "Hello!",
+      "seed": 7,
+      "alike": 0.7
+    },
+    "hero-last_brick-who_built-did_you": {
+      "text": "Did you?",
+      "seed": 11,
+      "alike": 0.69
+    },
+    "hero-moved_the_moon-holding-ball": {
+      "text": "A ball.",
+      "seed": 7,
+      "alike": 0.72
+    },
+    "hero-nobody_said_stop-guard_log_talk-let_it_in": {
+      "text": "You let it in?",
+      "seed": 11,
+      "alike": 0.74
+    },
+    "hero-soup_of_the_century-recipe-what": {
+      "text": "What is in it?",
+      "seed": 12,
+      "alike": 0.73
+    },
+    "hero-soup_of_the_century-empty_hook-who": {
+      "text": "Who took it?",
+      "seed": 8,
+      "alike": 0.71
+    },
+    "hero-the_warm_thing-tiptoe-shh": {
+      "text": "Shh!",
+      "seed": 11,
+      "alike": 0.49
+    },
+    "hero-who_took_blankets-wind_up-woolly": {
+      "text": "Woolly.",
+      "seed": 8,
+      "alike": 0.68
+    },
+    "hero-who_took_blankets-wind_up-steve": {
+      "text": "Steve.",
+      "seed": 8,
+      "alike": 0.67
+    },
+    "hero-who_took_blankets-wind_up-no": {
+      "text": "No.",
+      "seed": 9,
+      "alike": 0.68
     }
   }
 }

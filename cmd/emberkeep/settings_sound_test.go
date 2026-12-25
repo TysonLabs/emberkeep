@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,6 +29,7 @@ func onSound(t *testing.T) *game {
 
 func TestTheKeysTurnThePages(t *testing.T) {
 	g := onSound(t)
+	g.press(menuKeys{right: true})
 	g.press(menuKeys{right: true})
 	g.press(menuKeys{right: true}) // stays on the last page
 	if g.menu.set.page != pagePip {
@@ -205,9 +207,29 @@ func TestTheSoundWordsMatchTheGuide(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, r := range soundList {
+	for _, r := range slices.Concat(soundList, readingList) {
 		if !strings.Contains(string(doc), r.about) {
 			t.Errorf("docs/ui.md does not say %q of %s", r.about, r.name)
 		}
+	}
+}
+
+// Reading the answers is turned on on the Reading page, and kept.
+func TestReadingIsTurnedOnAndKept(t *testing.T) {
+	g := onSound(t)
+	g.press(menuKeys{right: true})
+	g.press(menuKeys{down: true})
+	if g.menu.set.page != pageReading || g.menu.set.row != setReader || g.chosen(setReader) != 0 {
+		t.Fatalf("page %d, row %d, choice %d; want Off on the Reading page", g.menu.set.page, g.menu.set.row, g.chosen(setReader))
+	}
+	for i, want := range []string{"hero", "hero"} {
+		g.press(menuKeys{right: true})
+		if got := loadSettings(g.keepAt).Sound; got.Reader != want || readerNames[got.reader()] != "On" {
+			t.Fatalf("Right %d times: kept %q", i+1, got.Reader)
+		}
+	}
+	g.press(menuKeys{choose: true}) // round to the first
+	if got := loadSettings(g.keepAt).Sound; got != (soundSettings{}) {
+		t.Errorf("Off: kept %+v", got)
 	}
 }
