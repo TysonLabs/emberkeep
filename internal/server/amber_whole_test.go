@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // The packs of the Whispering Amberwood (#576) on the land the generator
@@ -222,12 +223,18 @@ func TestTheWoodsPacksUseBothTheirAttacks(t *testing.T) {
 	}
 }
 
-// With the bog and the meadow beside it, and every site of all three wanting
-// to come out, each zone keeps to its own most and all together to the
-// game's. The wood's site nearest to a keeper is one of those out.
+// With the crags beside the wood, the bog and the meadow on the same land, and
+// every site of all four wanting to come out, each zone keeps to its own most
+// and all together to the game's. The wood's site nearest to a keeper is one
+// of those out.
 func TestTheWoodSharesTheMostAwake(t *testing.T) {
 	t.Parallel()
-	s := serverOn(t, meadowLand().WithAmberwood(amberHexes...))
+	land, err := worldgen.New(7, 1).WithZones(append(meadowLand().WithCrags(amberHexes...).Zones(),
+		zonefile.Placing{ID: amberwood.ZoneID, Hexes: [][2]int{{4, -4}, {5, -4}, {5, -5}}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := serverOn(t, land)
 	s.day = daytime.Built().Phase(12)
 	asked := 0
 	for _, z := range s.land.Zones() {
@@ -237,7 +244,7 @@ func TestTheWoodSharesTheMostAwake(t *testing.T) {
 		s.encounters = append(s.encounters, tune)
 	}
 	s.makePockets()
-	if len(s.encounters) != 3 || asked <= encounter.MaxAwake {
+	if len(s.encounters) != 4 || asked <= encounter.MaxAwake {
 		t.Fatalf("%d zones ask for %d", len(s.encounters), asked)
 	}
 	ann := join(t, s, "Ann")
@@ -256,7 +263,7 @@ func TestTheWoodSharesTheMostAwake(t *testing.T) {
 		}
 		most += n
 	}
-	if out(near) == 0 || most <= encounter.MaxAwake/2 {
+	if out(near) == 0 || most <= encounter.MaxAwake/2 || most > encounter.MaxAwake {
 		t.Errorf("%d are out in all, %d of them at the nearest site", most, out(near))
 	}
 }
