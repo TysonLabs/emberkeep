@@ -20,6 +20,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
@@ -169,6 +170,12 @@ uniform int meadowCount;
 // for the quarry, and how many there are, 0 for none.
 uniform vec3 cragsHex[%d];
 uniform int cragsCount;
+// The Whispering Amberwood (#576, amberwood.go): the middles of its hexagons
+// and how many there are, 0 for none, and the height of its ground, below
+// which mist lies in its hollows.
+uniform vec2 amberHex[%d];
+uniform int amberCount;
+uniform float amberY;
 // Dragon's Mountain Keep (#578, mountain.go): the middle of its hexagon, and
 // how many there are, 0 for none.
 uniform vec2 mountainHex[%d];
@@ -279,6 +286,12 @@ void main() {
         quarry += deep * cragsHex[i].z;
     }
     crags = clamp(2.0 * crags - 1.0, 0.0, 1.0);
+    float amber = 0.0; // the same of the Amberwood
+    for (int i = 0; i < amberCount; i++) {
+        vec2 d = abs(fragPlace - amberHex[i]);
+        amber += clamp(0.5 - (max(d.y, d.x * 0.8660254 + d.y * 0.5) - mist.x) / 28.0, 0.0, 1.0);
+    }
+    amber = clamp(2.0 * amber - 1.0, 0.0, 1.0);
     float mountain = 0.0; // the same of the mountain
     for (int i = 0; i < mountainCount; i++) {
         vec2 d = abs(fragPlace - mountainHex[i]);
@@ -290,9 +303,11 @@ void main() {
         // The fires' light is pale gold and the crystals' cyan: no lamp in the
         // crags makes their terracotta glow like a danger mark.
         lamps = mix(lamps, mix(vec3(0.86, 0.74, 0.48), vec3(0.20, 0.86, 1.00), min(quarry, 1.0)), crags);
+        // The lantern mushrooms' light is pale gold, never the orange of danger.
+        lamps = mix(lamps, vec3(0.92, 0.84, 0.50), amber);
         // The vents' light is amber-gold, yellower than a danger mark.
         lamps = mix(lamps, vec3(0.90, 0.74, 0.34), mountain);
-        baked = fragColor.b > 0.998 ? mix(faceCol, vec3(1.0), max(max(bog, meadow), max(crags, mountain))) * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lamps * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
+        baked = fragColor.b > 0.998 ? mix(faceCol, vec3(1.0), max(max(max(bog, meadow), max(crags, amber)), mountain)) * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lamps * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
         if (hall.z > 0.0 && fragColor.b <= 0.998) {
             // The great cavern is filled with the ember's warm light, so its
             // far walls and roof show, at every hour.
@@ -331,6 +346,10 @@ void main() {
     if (coded > 0.5 && crags > 0.0 && fragColor.b <= 0.998) {
         // The night over the crags is a cool dusk, never black.
         baked = min(baked + (1.0 - min(skyCol.g + sunCol.g, 1.0)) * mix(vec3(0.31, 0.33, 0.42), vec3(0.23, 0.34, 0.44), min(quarry, 1.0)) * crags * (0.45 + 0.55 * fragColor.r), vec3(1.0));
+    }
+    if (coded > 0.5 && amber > 0.0 && fragColor.b <= 0.998) {
+        // The night under the Amberwood's crowns is a soft violet dusk, never black.
+        baked = min(baked + (1.0 - min(skyCol.g + sunCol.g, 1.0)) * vec3(0.43, 0.41, 0.49) * amber * (0.50 + 0.50 * fragColor.r), vec3(1.0));
     }
     if (coded > 0.5 && mountain > 0.0 && fragColor.b <= 0.998) {
         // The night over the mountain is a cold dusk, never black.
@@ -410,6 +429,14 @@ void main() {
             fog = m;
         }
     }
+    if (amber > 0.0 && fragWorld.y < amberY - 0.6) {
+        // Mist fills the Amberwood's hollows, thicker with depth.
+        float m = amber * (0.12 + 0.30 * clamp((amberY - fragWorld.y) / %d.0, 0.0, 1.0)) * smoothstep(3.0, 30.0, fragDepth);
+        if (m > fog) {
+            haze = max(fogColor, vec3(0.20, 0.21, 0.27));
+            fog = m;
+        }
+    }
     if (chasm.w > 0.0 && fragWorld.y < chasmY.x) {
         // In the Chasm a blue-grey mist thickens with depth and darkens
         // towards the floor, so it reads as depth, not as snow; it thins
@@ -451,7 +478,7 @@ func blockFragment() string {
 	span := func(f float32) string { return strconv.FormatFloat(float64(f), 'f', -1, 32) }
 	row := atlas.Size / atlas.TileSize
 	flow := fmt.Sprintf(flowShader, row, row, world.TileFlowDown, row, row)
-	return strings.Replace(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, bog.MaxHexes, bogLampsMost, meadow.MaxHexes, crags.MaxHexes, mountain.MaxHexes, tendedMost, atlas.Size, bogLampsMost, span(u1-u0), span(v0-v1), atlas.MaxMipLevel, tendedMost, tendedReach-tendedFade, tendedReach, row, world.TileGrassTop), "// FLOW", flow, 1)
+	return strings.Replace(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, bog.MaxHexes, bogLampsMost, meadow.MaxHexes, crags.MaxHexes, amberwood.MaxHexes, mountain.MaxHexes, tendedMost, atlas.Size, bogLampsMost, span(u1-u0), span(v0-v1), atlas.MaxMipLevel, tendedMost, tendedReach-tendedFade, tendedReach, row, world.TileGrassTop, amberwood.HollowDeep), "// FLOW", flow, 1)
 }
 
 // drawn is one chunk on the graphics card. A mesh with no vertices is not
@@ -714,6 +741,9 @@ type scene struct {
 	// crags is the Goblin Crags (crags.go), nil in a land without.
 	crags    *cragsView
 	cragsLoc [2]int32 // the shader's cragsHex and cragsCount
+	// amber is the Whispering Amberwood (amberwood.go), nil in a land without.
+	amber    *amberView
+	amberLoc [3]int32 // the shader's amberHex, amberCount and amberY
 	// mountain is Dragon's Mountain Keep (mountain.go), nil in a land without.
 	mountain    *mountainView
 	mountainLoc [2]int32 // the shader's mountainHex and mountainCount
@@ -830,6 +860,7 @@ func newScene() (*scene, error) {
 		bogLoc:      [5]int32{rl.GetShaderLocation(shader, "bogHex"), rl.GetShaderLocation(shader, "bogCount"), rl.GetShaderLocation(shader, "bogY"), rl.GetShaderLocation(shader, "bogLamp"), rl.GetShaderLocation(shader, "bogMist")},
 		meadowLoc:   [2]int32{rl.GetShaderLocation(shader, "meadowHex"), rl.GetShaderLocation(shader, "meadowCount")},
 		cragsLoc:    [2]int32{rl.GetShaderLocation(shader, "cragsHex"), rl.GetShaderLocation(shader, "cragsCount")},
+		amberLoc:    [3]int32{rl.GetShaderLocation(shader, "amberHex"), rl.GetShaderLocation(shader, "amberCount"), rl.GetShaderLocation(shader, "amberY")},
 		mountainLoc: [2]int32{rl.GetShaderLocation(shader, "mountainHex"), rl.GetShaderLocation(shader, "mountainCount")},
 		tendedLoc:   [2]int32{rl.GetShaderLocation(shader, "tended"), rl.GetShaderLocation(shader, "turf")},
 		farFogLoc:   rl.GetShaderLocation(shader, "farFog"),
@@ -892,6 +923,7 @@ func (s *scene) setLand(l worldgen.Land) {
 	s.setBog(l)
 	s.setMeadow(l)
 	s.setCrags(l)
+	s.setAmberwood(l)
 	s.setMountain(l)
 	s.hearths = l.Hearths()
 	s.setFarZone(keepZone(l))
@@ -1440,6 +1472,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.bog.draw(s, lens, eye)
 		s.meadow.draw(s, lens, eye)
 		s.crags.draw(s, lens, eye)
+		s.amber.draw(s, lens, eye)
 		s.mountain.draw(s, lens, eye)
 		s.alive.drawSpray(lens, s.puff(), s.day.tint, rl.GetTime())
 		s.alive.drawDraughts(lens, s.glow(), eye, s.day.tint, rl.GetTime()) // #444

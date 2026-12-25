@@ -261,6 +261,8 @@ func (s *scene) noLand() {
 	s.meadowCount(0)
 	s.crags = nil
 	s.cragsCount(0)
+	s.amber = nil
+	s.amberCount(0)
 	s.mountain = nil
 	s.mountainCount(0)
 	s.hearths = nil

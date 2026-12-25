@@ -3,6 +3,7 @@ package worldgen
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -17,8 +18,8 @@ import (
 const MaxPlayers = 18
 
 // MaxPlaced is the most hexagons that are placed: the Heart's, every
-// player's, the bog's, the meadow's, the crags' and the mountain's.
-const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes + meadow.MaxHexes + crags.MaxHexes + mountain.MaxHexes
+// player's, the bog's, the meadow's, the crags', the Amberwood's and the mountain's.
+const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes + meadow.MaxHexes + crags.MaxHexes + amberwood.MaxHexes + mountain.MaxHexes
 
 // plotRings is the farthest ring that holds players' hexagons.
 var plotRings = hexgrid.Place(MaxPlayers).Ring()
@@ -71,6 +72,9 @@ const (
 	// Crags is a hexagon of the Goblin Crags (#575, crags.go), as open and
 	// as closed as the bog's.
 	Crags
+	// Amberwood is a hexagon of the Whispering Amberwood (#576,
+	// amberwood.go), as open and as closed as the bog's.
+	Amberwood
 	// Mountain is the hexagon of Dragon's Mountain Keep (#578, mountain.go),
 	// as open and as closed as the bog's.
 	Mountain
@@ -107,6 +111,7 @@ type Land struct {
 	bog      bogHexes
 	meadow   meadowHexes
 	crags    cragsHexes
+	amber    amberHexes
 	mountain mountainHexes
 	homes    bool // the players' hexagons are dressed, for a picture (homes.go)
 }
@@ -114,7 +119,7 @@ type Land struct {
 // New returns the land for a seed and a number of players. The number is
 // brought into the range from 0 to MaxPlayers.
 func New(seed uint32, players int) Land {
-	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog(), meadow: zoneMeadow(), crags: zoneCrags(), mountain: zoneMountain(), homes: previewHomes}
+	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog(), meadow: zoneMeadow(), crags: zoneCrags(), amber: zoneAmberwood(), mountain: zoneMountain(), homes: previewHomes}
 }
 
 // Grid returns the layout of the hexagons. The heart is in the middle of the
@@ -159,6 +164,8 @@ func (l Land) Kind(h hexgrid.Hex) Kind {
 		return Meadow
 	case l.inCrags(h):
 		return Crags
+	case l.inAmberwood(h):
+		return Amberwood
 	case l.inMountain(h):
 		return Mountain
 	}
@@ -417,6 +424,9 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	if l.inCrags(hex) {
 		return l.cragsColumn(fx, fz)
 	}
+	if l.inAmberwood(hex) {
+		return l.amberColumn(fx, fz)
+	}
 	if l.inMountain(hex) {
 		return l.mountainColumn(fx, fz)
 	}
@@ -482,7 +492,7 @@ func bounds(g hexgrid.Grid, hexes []hexgrid.Hex) (x0, z0, x1, z1 int) {
 }
 
 // Hexes lists every hexagon that exists: the Heart's, the players'
-// hexagons in the order they were placed, the bog's, the meadow's, the crags', the mountain's, then the fogged ones.
+// hexagons in the order they were placed, the bog's, the meadow's, the crags', the Amberwood's, the mountain's, then the fogged ones.
 func (l Land) Hexes() []hexgrid.Hex {
 	out := append(l.placedHexes(), l.zoneLand()...)
 	var fog []hexgrid.Hex
@@ -521,7 +531,7 @@ const RockChunks = Lift / world.ChunkSize
 // carved in the rock of the listed hexagons (caverns.go).
 func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	g := l.Grid()
-	plain := l.WithBog().WithMeadow().WithCrags().WithMountain() // the zones replace the ordinary land at the end
+	plain := l.WithBog().WithMeadow().WithCrags().WithAmberwood().WithMountain() // the zones replace the ordinary land at the end
 	caves, kinds, buf := l.caverns(), map[hexgrid.Hex]Kind{}, make([]uint8, world.WorldSizeY)
 	want := map[hexgrid.Hex]bool{}
 	for _, h := range hexes {
@@ -587,6 +597,7 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	l.replaceBog(w, want)
 	l.replaceMeadow(w, want)
 	l.replaceCrags(w, want)
+	l.replaceAmberwood(w, want)
 	l.replaceMountain(w, want)
 	for _, h := range hexes {
 		// The heart's own hearth stands in the Keep's Hearthyard

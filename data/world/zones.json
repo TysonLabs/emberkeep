@@ -63,6 +63,18 @@
       "secrets": []
     },
     {
+      "id": "whispering_amberwood",
+      "season": "spring",
+      "name": "Whispering Amberwood",
+      "hexes": [],
+      "levels": [7, 9],
+      "tint": "#e3c34a",
+      "icon": "lantern_mushroom",
+      "quests": [],
+      "dungeon": "",
+      "secrets": []
+    },
+    {
       "id": "elementals_terrace",
       "season": "spring",
       "name": "The Elemental's Terrace",
