@@ -1,5 +1,5 @@
 {
-  "note": "The answers and pictures that the game itself has in a talk, as the two readers say them (docs/speech.md, Answers read aloud). TestTheGamesOwnAnswersAreTheOnesRecorded holds them and the game together.",
+  "note": "The answers and pictures that the game itself has in a talk, as the Hero says them (docs/speech.md, Answers read aloud). TestTheGamesOwnAnswersAreTheOnesRecorded holds them and the game together.",
   "lines": [
     {"id": "hero-wake-hello-good", "who": "hero", "text": "I think so."},
     {"id": "hero-wake-hello-spark", "who": "hero", "text": "Are you a talking fire?"},
@@ -8,14 +8,6 @@
     {"id": "hero-lesson-sword_shield", "who": "hero", "text": "Sword and Shield."},
     {"id": "hero-lesson-bow", "who": "hero", "text": "Bow."},
     {"id": "hero-lesson-fire_staff", "who": "hero", "text": "Fire Staff."},
-    {"id": "hero-lesson-ember_censer", "who": "hero", "text": "Ember Censer."},
-    {"id": "narrator-wake-hello-good", "who": "narrator", "text": "I think so."},
-    {"id": "narrator-wake-hello-spark", "who": "narrator", "text": "Are you a talking fire?"},
-    {"id": "narrator-wake-knows", "who": "narrator", "text": "I know all this!"},
-    {"id": "narrator-more", "who": "narrator", "text": "Tell me more."},
-    {"id": "narrator-lesson-sword_shield", "who": "narrator", "text": "Sword and Shield."},
-    {"id": "narrator-lesson-bow", "who": "narrator", "text": "Bow."},
-    {"id": "narrator-lesson-fire_staff", "who": "narrator", "text": "Fire Staff."},
-    {"id": "narrator-lesson-ember_censer", "who": "narrator", "text": "Ember Censer."}
+    {"id": "hero-lesson-ember_censer", "who": "hero", "text": "Ember Censer."}
   ]
 }

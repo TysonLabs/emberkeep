@@ -214,17 +214,17 @@ func TestTheSoundWordsMatchTheGuide(t *testing.T) {
 	}
 }
 
-// The voice that reads the answers is picked on the Reading page, and kept.
-func TestTheReaderIsPickedAndKept(t *testing.T) {
+// Reading the answers is turned on on the Reading page, and kept.
+func TestReadingIsTurnedOnAndKept(t *testing.T) {
 	g := onSound(t)
 	g.press(menuKeys{right: true})
 	g.press(menuKeys{down: true})
 	if g.menu.set.page != pageReading || g.menu.set.row != setReader || g.chosen(setReader) != 0 {
 		t.Fatalf("page %d, row %d, choice %d; want Off on the Reading page", g.menu.set.page, g.menu.set.row, g.chosen(setReader))
 	}
-	for i, want := range []string{"hero", "narrator", "narrator"} {
+	for i, want := range []string{"hero", "hero"} {
 		g.press(menuKeys{right: true})
-		if got := loadSettings(g.keepAt).Sound; got.Reader != want || readerNames[got.reader()] != []string{"Hero", "Narrator", "Narrator"}[i] {
+		if got := loadSettings(g.keepAt).Sound; got.Reader != want || readerNames[got.reader()] != "On" {
 			t.Fatalf("Right %d times: kept %q", i+1, got.Reader)
 		}
 	}

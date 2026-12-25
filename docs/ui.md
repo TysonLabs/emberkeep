@@ -2932,11 +2932,11 @@ read: no "volume", "SFX" or "ambience".
 
 | Row | What it is | At first | Its dim line |
 |---|---|---|---|
-| **Read answers to me** | Off, Hero, Narrator | Off | "For players who are learning to read. In a talk, point at an answer to hear it. Sound must be on." |
+| **Read answers to me** | Off, On | Off | "For players who are learning to read. In a talk, point at an answer to hear it. Sound must be on." |
 
-- Hero reads as the player's own character would say it, and Narrator as someone with a picture book. What is read, and when: [Sound](audio.md#answers-read-aloud).
+- The Hero reads, as the player's own character would say it. What is read, and when: [Sound](audio.md#answers-read-aloud).
 - It is loud by the Voices slider. While Sound is Off the row is greyed.
-- It is kept in `sound` as `"reader":"hero"` or `"narrator"`, and left out for Off.
+- It is kept in `sound` as `"reader":"hero"`, and left out for Off.
 
 **The plan:**
 

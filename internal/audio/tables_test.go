@@ -35,15 +35,15 @@ func TestTheBuiltInTables(t *testing.T) {
 }
 
 // Every voice is one of the cast of the quests: tools/speech and the game
-// know them by the same ids (docs/speech.md). The two who read the answers
-// aloud are nobody in the world: quest.Readers.
+// know them by the same ids (docs/speech.md). The Hero, who reads the
+// answers aloud, is nobody in the world: quest.Readers.
 func TestVoicesAreInTheCast(t *testing.T) {
 	cast, err := data.Quests.ReadFile("quests/cast.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for n := range Built().Voices {
-		if who := strings.TrimPrefix(n, "voices."); who != "hero" && who != "narrator" && !strings.Contains(string(cast), `"id": "`+who+`"`) {
+		if who := strings.TrimPrefix(n, "voices."); who != "hero" && !strings.Contains(string(cast), `"id": "`+who+`"`) {
 			t.Errorf("%s: no such character in cast.json", n)
 		}
 	}

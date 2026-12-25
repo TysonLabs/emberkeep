@@ -147,6 +147,13 @@
       "speed": 1.0,
       "design_seed": 1002,
       "ref_sha256": "9dc4297e66d5553d1a81dbd7d60deb108e2b8ffe5d6d8df68badcfae758a9176"
+    },
+    "hero": {
+      "about": "A brave boy adventurer of fourteen. Clear, bright, confident young male voice, bold and determined, an American accent. Brave, eager and warm. Clear speech, for a children's adventure story.",
+      "ref_text": "I am not afraid of the dark. Follow me, the adventure starts now!",
+      "speed": 1.0,
+      "ref_sha256": "44662c4c00bda77b478b366589a97238921dcf0bef2dd43949d4d35da17876c6",
+      "design_seed": 3003
     }
   }
 }

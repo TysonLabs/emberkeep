@@ -226,7 +226,7 @@ the next over half an hour of the game (`Hours.Share`).
 
 ## Voices
 
-`data/audio/voices/voices.json`: `voices.<character>`, with the character's id in `data/quests/cast.json`, or `hero` or `narrator`, who read the answers: `gain`, `duck`, optional `distance` and
+`data/audio/voices/voices.json`: `voices.<character>`, with the character's id in `data/quests/cast.json`, or `hero`, who reads the answers: `gain`, `duck`, optional `distance` and
 `room` (its own echo: a ghost). The lines themselves are `data/speech/<character>/<id>.mp3`, made by [Spoken lines](speech.md). Creatures have recipes, not
 voices.
 
@@ -426,14 +426,15 @@ As a bubble of a talk opens, its line is heard (`audio_voices.go`). So are the s
 
 ### Answers read aloud
 
-For players who cannot read yet (`audio_answers.go`). It is off until a voice is picked on the Reading page of Settings: **Hero** or **Narrator**.
+For players who cannot read yet (`audio_answers.go`). It is off until "Read answers to me" is turned on, on the Reading page of Settings.
+The voice is the **Hero**, a brave boy: the player's own character says it.
 
 - **What is read:** the answers of a talk, "Tell me more", and the lesson pictures with "I know all this!". Next, Bye! and Skip are not read.
 - **When:** 0.2 s after the pointer comes to it, or the keyboard's ring. Going to another one stops it. Going back reads it again.
 - **One voice at a time.** Pointing at an answer stops whoever talks. But when the pointer already lies there as the bubble comes, where the
   button before it was, the line is said to its end first and then the answer.
 - An answer with no recording is silent and stops nobody.
-- It is heard everywhere, as a storyteller is: `voices.hero` and `voices.narrator` have no `distance`. It follows the voices slider.
+- It is heard everywhere, as a storyteller is: `voices.hero` has no `distance`. It follows the voices slider.
 - Only the player who points hears it.
 
 ## The director's rules

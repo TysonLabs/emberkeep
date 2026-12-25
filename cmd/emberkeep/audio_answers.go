@@ -7,8 +7,8 @@ import (
 
 // The answers of a talk, read aloud to a player who cannot read them yet
 // (docs/audio.md "Answers read aloud"): the one that is pointed at, or that
-// the keyboard's ring is on, in the voice picked on the Reading page. It is off
-// until somebody picks one.
+// the keyboard's ring is on. It is off until it is turned on, on the Reading
+// page of Settings.
 
 // readAfter is how long an answer is pointed at before it is read, in
 // seconds: a pointer on its way to another answer reads none.
@@ -135,7 +135,7 @@ func (g *game) readable() (out []spokenLine) {
 }
 
 // answerRead gives the recording of an answer of the bubble that shows, by
-// its number, in the voice that the player picked. The game's own answers are
+// its number, in the voice of the reader. The game's own answers are
 // in tools/speech/lines/answers.json.
 func (g *game) answerRead(mark int) spokenLine {
 	who, t := g.settings.Sound.Reader, g.quests.talk

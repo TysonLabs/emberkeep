@@ -215,9 +215,9 @@ func (g *game) setQuietAway(on bool) {
 	g.keepSettings()
 }
 
-// readerNames are the buttons of "Read answers to me": nobody, and then
-// quest.Readers in their order.
-var readerNames = []string{"Off", "Hero", "Narrator"}
+// readerNames are the buttons of "Read answers to me": nobody, or the
+// Hero, the one of quest.Readers.
+var readerNames = []string{"Off", "On"}
 
 // reader gives the button that is chosen: Off for one that is missing or
 // not known.

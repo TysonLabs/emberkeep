@@ -38,7 +38,7 @@ ALIKE = 0.75       # a line must be at least this like its character's voice
 APART = 0.75       # two characters should be less alike than this
 MAX_CHARS = 160
 MORE = 76           # the exit code of a render whose time was up
-READERS = ("hero", "narrator")   # who read the answers of a talk aloud: quest.Readers in the game
+READERS = ("hero",)               # who reads the answers of a talk aloud: quest.Readers in the game
 NAME = re.compile(r"[a-z0-9_]+(-[a-z0-9_]+)*\Z")
 
 

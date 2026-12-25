@@ -21,7 +21,6 @@
     "voices.gate_guardian_beard": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
     "voices.onion": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
     "voices.lamplighter": {"gain": 1, "distance": {"near": 10, "far": 60}, "duck": 0.55},
-    "voices.hero": {"gain": 1, "duck": 0.55},
-    "voices.narrator": {"gain": 1, "duck": 0.55}
+    "voices.hero": {"gain": 1, "duck": 0.55}
   }
 }

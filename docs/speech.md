@@ -51,15 +51,14 @@ twice. The tool and the game (`internal/quest/speech.go`) work out the same id f
 | The hints of its step `logs` | `<quest>-<step>-nudge`, `-show` | `small_fire-logs-nudge` |
 | Pip's jokes (`data/jokes/pip.json`, [Pip](pip.md)), and the answer of a riddle | `joke-<id>-1`, `-2` | `joke-riddle_stick-2` |
 | What the game itself has Pip say (`tools/speech/lines/wake.json`) | `wake-…` | `wake-hello-1` |
-| An answer of the talk `gossips` of `polite_weeds`, by each reader | `<reader>-<quest>-<talk>-<answer>` | `hero-polite_weeds-gossips-hello` |
-| The game's own answers and pictures (`tools/speech/lines/answers.json`), by each reader | `<reader>-…` | `narrator-lesson-bow` |
+| An answer of the talk `gossips` of `polite_weeds`, by the reader | `<reader>-<quest>-<talk>-<answer>` | `hero-polite_weeds-gossips-hello` |
+| The game's own answers and pictures (`tools/speech/lines/answers.json`), by the reader | `<reader>-…` | `hero-lesson-bow` |
 
 A line that moves in its talk gets another id. `render` then finds its recording by its words and voice, and does not make it again.
 
-**Answers read aloud.** Two readers, `hero` and `narrator`, say every answer, for players who cannot read yet
-([Sound](audio.md#answers-read-aloud)). See the [reader auditions](../tools/speech/auditions/auditions3.json) for both designs per reader.
-After the owner chooses each voice, `choose.py` adds it to `tools/speech/cast.json`. The readers stay outside the quest cast.
-For each new answer, `render` makes a recording for each approved reader.
+**Answers read aloud.** A reader, `hero`, says every answer, for players who cannot read yet
+([Sound](audio.md#answers-read-aloud)). He is in `tools/speech/cast.json` and not in the cast of the quests. A new answer needs his recording: `render` makes it.
+The owner chose his voice on 24 December 2026, though it is 0.76 like the rude weed's, a little over the 0.75 that two characters should stay under.
 
 **When a line is not said as it is written**, add it to `tools/speech/spoken.json`, by its id. `text` is the text it was written for: when the quest's words
 change, `check` fails until somebody has looked at it again.
@@ -85,7 +84,7 @@ The owner of the game approves each new voice by ear, from two designs on a page
 such as `The Captain: A`. Save it and run `choose.py` with it: it makes the kept voices again, puts them in `cast.json`, renews the test lines
 and makes every line of those characters. It may be stopped and run again.
 
-A character's name here is their id in `data/quests/cast.json`, except for the readers `hero` and `narrator`. `"test": true` in `cast.json` marks a voice that speaks only test lines, because nobody approved it.
+A character's name here is their id in `data/quests/cast.json`, except for the reader, `hero`. `"test": true` in `cast.json` marks a voice that speaks only test lines, because nobody approved it.
 
 By hand, without a page:
 

@@ -42,7 +42,7 @@ func (q *Quest) HintID(step string, show bool) string {
 // Readers are the voices that may read a talk's answers aloud to the player
 // (docs/speech.md, "Answers read aloud"). They are nobody in the world, so
 // they are not in the cast.
-var Readers = []string{"hero", "narrator"}
+var Readers = []string{"hero"}
 
 // AnswerID gives the id of the recording of an answer of one of the quest's
 // talks, as a reader says it.
