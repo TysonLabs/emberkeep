@@ -106,6 +106,9 @@ func (c *checker) places() {
 		if s.Marker != nil {
 			look(at+".marker", *s.Marker)
 		}
+		if s.Home != nil && s.Home.Marker != nil {
+			look(at+".home.marker", *s.Home.Marker)
+		}
 		for j, p := range s.People {
 			if p.At != nil {
 				look(fmt.Sprintf("%s.people[%d].at", at, j+1), *p.At)

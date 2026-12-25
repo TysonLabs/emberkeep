@@ -51,6 +51,7 @@ game design, the architecture decisions, and the roadmap.
   `-quest ID -quest-step N` starts on that step of that quest, with the quests before it done (`-quest-all`: every other one too; #465, `docs/quests.md`;
   with `-bench N -bench-still` it measures the step's set piece and how long that takes to load;
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
+  `-scene crystal_troll -scene-level 4 -scene-weapon bow` starts in a playtest scene, in a world that is not kept; F5 starts it again (#624, `docs/playtest-scenes.md`).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)

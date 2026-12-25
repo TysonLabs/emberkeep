@@ -632,6 +632,20 @@
       ]
     },
     {
+      "name": "quest_banner_pole_tall",
+      "voxels_per_block": 16,
+      "size": [
+        26,
+        81,
+        10
+      ],
+      "anchor": [
+        13,
+        0,
+        5
+      ]
+    },
+    {
       "name": "quest_chimney_wrong",
       "voxels_per_block": 16,
       "size": [

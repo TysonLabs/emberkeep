@@ -436,6 +436,12 @@ func (pk *pocket) joined(pos [3]float64) bool {
 	return pk.awake && pk.holds(pos, pk.zone.tune.Leash+pk.zone.tune.JoinReach)
 }
 
+// together says whether two places are at one site, so that a keeper at the
+// one can come and help a keeper who fell at the other.
+func (b *landPacks) together(p, o [3]float64) bool {
+	return slices.ContainsFunc(b.pockets, func(pk *pocket) bool { return pk.joined(p) && pk.joined(o) })
+}
+
 // zoneAt gives the zone a keeper is told they are in: that of the nearest
 // site they are at, or nil at none. Where two zones meet they stay in the one
 // they are in until a site of the other is nearer by zoneMargin, so that a
@@ -471,6 +477,7 @@ func (s *Server) packZones(r *run) {
 		}
 		p.packZone = z
 		p.out = append(p.out, proto.WardState{Name: z.name, Levels: z.levels})
+		s.tellFallen(r, p)
 	}
 }
 
@@ -849,10 +856,11 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 }
 
 // payPacks gives a keeper the XP of the packs' creatures beaten with them
-// there: a site's as it is cleared, and with no site all of it, as they leave
-// the packs' run, however they do. What is less than one XP stays for the next time; it is not saved.
+// there: a site's as it is cleared, and with no site all of it, as they fall
+// there, as they leave the packs' run, however they do, and as the server stops
+// (Settle). What is less than one XP stays for the next time; it is not saved.
 func (s *Server) payPacks(p *player, pk *pocket, at [3]float64) {
-	if pk == nil { // leaving the run settles every unfinished site
+	if pk == nil { // every unfinished site
 		for _, earned := range p.packXP {
 			p.packRemainder += earned
 		}
@@ -867,6 +875,15 @@ func (s *Server) payPacks(p *player, pk *pocket, at [3]float64) {
 	}
 	p.packRemainder -= float64(xp)
 	s.gained(p, p.char.Gain(s.tuning(), xp), xpFrom{proto.XPEnemy, at})
+}
+
+// Settle gives every keeper what they have earned and not been given yet: the
+// XP of packs they have not cleared. A host that stops calls it before its last
+// Snapshot, as nobody then leaves the game by themselves.
+func (s *Server) Settle() {
+	for _, p := range s.players {
+		s.payPacks(p, nil, p.pos)
+	}
 }
 
 // pocketKeep gives where a pocket's creature that wants to go to a place

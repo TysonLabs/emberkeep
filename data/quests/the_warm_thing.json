@@ -11,7 +11,7 @@
   "needs": {"quests": ["who_took_blankets", "careful_scratches", "the_lullaby"]},
   "props": [
     {"id": "root_curtain", "name": "the bark of the Root", "model": "root_curtain", "spots": [{"place": {"in": "keep", "at": [0, -148, -76.4]}}]},
-    {"id": "root_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "keep", "at": [0, -148, -65]}}]},
+    {"id": "root_song", "name": "the music box", "model": "music_box_outside", "spots": [{"place": {"in": "keep", "at": [0, -148, -65]}}]},
     {"id": "borrowed_pile", "name": "a tidy pile", "model": "borrowed_pile", "spots": [{"place": {"in": "scene", "at": [13, 16, 52]}}]},
     {"id": "dream_song", "name": "the music box", "model": "music_box", "spots": [{"place": {"in": "scene", "at": [74, 0, 68]}}]},
     {"id": "egg", "name": "the egg", "model": "egg_in_blankets", "spots": [{"place": {"in": "scene", "at": [73, 0, 50.2], "within": 5}}]},

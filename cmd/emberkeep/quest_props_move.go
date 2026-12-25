@@ -248,6 +248,7 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 			for a := range at {
 				at[a] += off[a]
 			}
+			at[1] = g.partFloor(p, t, base.at[1], at) + off[1]
 			still = append(still, setPiece{name: name, at: at, turn: turn})
 			continue
 		}
@@ -260,12 +261,23 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 		}
 		sin, cos := math.Sincos(b.turn)
 		b.at[0] += cos*off[0] + sin*off[2]
-		b.at[1] += off[1]
 		b.at[2] += cos*off[2] - sin*off[0]
+		b.at[1] = g.partFloor(p, t, base.at[1], b.at) + off[1]
 		b.turn -= float64(t.Turn) * math.Pi / 2
 		bodies = append(bodies, b)
 	}
 	return still, bodies, true
+}
+
+// partFloor gives the height a part of a thing counts from: the floor its
+// thing is on, or what it stands on in a Home world (questprop.Part.Floor).
+func (g *game) partFloor(p proto.QuestProp, t questprop.Part, floor float64, at [3]float64) float64 {
+	at[1] = floor
+	home := !g.land.HasKeep() && g.at.realm == proto.Land && p.State != proto.PropCarried
+	return t.Floor(g.valley, home, at, func(prop string) (float64, bool) {
+		o, ok := g.quests.props[questThing{p.Quest, prop, 1}]
+		return o.Pos[1], ok
+	})
 }
 
 // carryBody puts a thing where its keeper has it, and is false for one that

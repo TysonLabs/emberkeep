@@ -73,10 +73,10 @@ func (g *game) wardState(e proto.WardState) {
 
 // tellKeepRose shows the name of the Home Keep's new stage, once (#549). A
 // stage often comes as a dungeon is cleared, so it waits until the player is
-// on the land and the land is there. The stage a world has as they join it is
-// no news.
+// on the land and the land is there, with no menu over it. The stage a world
+// has as they join it is no news.
 func (g *game) tellKeepRose() {
-	if !g.keepRose || g.at.realm != proto.Land || g.at.arriving > 0 || g.dungeon != nil {
+	if !g.keepRose || g.at.realm != proto.Land || g.busy() || g.dungeon != nil || g.inMenu() {
 		return
 	}
 	g.keepRose = false

@@ -88,12 +88,12 @@ of the Keep has other words for such a world, beside the old ones:
 |---|---|
 | A line of a talk | `home`: the other text |
 | A prop | `home`: the other name |
-| A step | `home`: `objective`, `nudge` and `show`, each only when it is another |
+| A step | `home`: `objective`, `nudge`, `show` and `marker`, each only when it is another |
 
 They follow the same rules as the old words and may not be the same as them. A
 recorded line's Home words are a line of their own, with `-home` at the end of
 the id ([Spoken lines](speech.md)). The client picks by the world it is in
-(`Book.Home` in `internal/quest/home.go`); an older world never sees them. All of
+(`Book.Home` in `internal/quest/home.go`), and so does the server for the `marker`; an older world never sees them. All of
 them are in [one table](quests/home-words.md): add a new one there too.
 `TestAHomeWorldNamesNoGonePlace` fails when a text of a Home world names a place
 that is not there. A step in a set piece is passed: it brings its place along.
@@ -446,6 +446,15 @@ between the places the server tells. A part may say more:
 | `look` | It is this one of the looks of a thing that leads the way (`follow.prop`), from 1: the ball of wool as an apple, a pumpkin and a chin |
 | `times` | How many times as large it is; it is seen from farther then |
 | `fixed`, `ray` | It stays as the thing turns; the mirrors' ray starts here |
+| `layout` | It is there in worlds of this layout only: `old`, with the giant Keep, or `home` |
+| `stands` | What the height in `at` counts from in a Home world, where the ground is not level: `ground` is the ground right under the part, `top` the higher side of a ledge that a low part lies astride of, and the id of another thing of the quest is that thing's floor. Left out it is the thing's own floor, as always in an old world |
+
+A thing that is high on a wall of the Keep, or parts that lie far from their thing,
+hang in the air or are stuck in a hill of a Home world: give them `layout` or
+`stands`. `TestRobotsFinishEveryQuestAtHome` finds them, and a trail that does not
+end at what its step wants (`stand_test.go` and `reach_test.go` in
+`internal/questbot`, with what may be so and why). A model for a set piece has
+neither: those look the same in every world.
 
 And a model: `word`, what the key says before the thing's name ("Knock on");
 `held` with `behind`, for what slides after its keeper on a rope; `within`,
