@@ -196,11 +196,16 @@ func (l Land) Bog() *bog.Plan {
 		return p.(*bog.Plan)
 	}
 	hexes := slices.Clone(l.bog.at[:l.bog.n])
-	open := func(h hexgrid.Hex) bool {
-		return l.common(h)
+	// Design has locked the bog as it lies in the Old layout (#567): the ways in
+	// that it has there give its sites and its height in every layout. The Home
+	// layout has more open land beside it, whose ways in come after them.
+	old := New(l.Seed, 1)
+	var more func(hexgrid.Hex) bool
+	if l.Layout == hexgrid.Home {
+		more = func(h hexgrid.Hex) bool { return l.common(h) && !old.common(h) }
 	}
 	g := l.Grid()
-	p, _ := bogPlans.LoadOrStore(k, bog.New(l.Seed, g, hexes, open, func(x, z float64) float64 {
+	p, _ := bogPlans.LoadOrStore(k, bog.New(l.Seed, g, hexes, old.common, more, func(x, z float64) float64 {
 		// The Heart's Rise fades out before its border, so the land beside
 		// the bog is at its natural height wherever they meet.
 		return natural(l.Seed, x, z)
