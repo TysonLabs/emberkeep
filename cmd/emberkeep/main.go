@@ -2068,7 +2068,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	defer link.Close()
 	me = welcome.You
-	land, err := worldgen.Make(welcome.Seed, welcome.Players, welcome.Layout, welcome.KeepStage, welcome.Zones)
+	land, err := worldgen.Make(welcome.Seed, welcome.Players, hexgrid.Layout(welcome.Layout), welcome.KeepStage, welcome.Zones)
 	if err != nil {
 		return outside{fmt.Errorf("the server's welcome makes no sense: %w", err)}
 	}

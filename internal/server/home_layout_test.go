@@ -25,7 +25,7 @@ func homeServer(t *testing.T, capacity int) *Server {
 // homeGame makes the land as a game does: from the Welcome alone.
 func homeGame(t *testing.T, w proto.Welcome) worldgen.Land {
 	t.Helper()
-	l, err := worldgen.Make(w.Seed, w.Players, w.Layout, w.KeepStage, w.Zones)
+	l, err := worldgen.Make(w.Seed, w.Players, hexgrid.Layout(w.Layout), w.KeepStage, w.Zones)
 	if err != nil {
 		t.Fatal(err)
 	}
