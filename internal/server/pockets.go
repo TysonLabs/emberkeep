@@ -760,7 +760,7 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 
 // pocketDefeat is a pocket's creature beaten: each keeper at the pocket has
 // their drop, and its XP on their account. With the last of them the site is
-// cleared, and the keepers there are paid. One creature is worth less than
+// cleared, and everyone who earned some of it is paid. One creature is worth less than
 // one XP to some, so a pack's is paid together.
 func (s *Server) pocketDefeat(r *run, t *thing) {
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
@@ -776,8 +776,11 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 	}
 	for _, p := range there.players {
 		zone := d.pocket.zone
-		p.packXP += float64(s.tuning().Awards.Enemy) * d.kind.XPShare * zone.tune.XPFor(p.char.Level, zone.levels[1])
-		if d.kind.Loot != encounter.LootNone && (d.kind.LootChance == 0 || s.rand().Float64() < d.kind.LootChance) {
+		if p.packXP == nil {
+			p.packXP = make(map[*pocket]float64)
+		}
+		p.packXP[d.pocket] += float64(s.tuning().Awards.Enemy) * d.kind.XPShare * zone.tune.XPFor(p.char.Level, zone.levels[1])
+		if d.kind.Loot != encounter.LootNone && (d.kind.LootChance == nil || s.rand().Float64() < *d.kind.LootChance) {
 			s.wardDrop(p, t)
 		}
 	}
@@ -785,22 +788,31 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 	if pk := d.pocket; !slices.ContainsFunc(pk.slots, func(o *wardSlot) bool { return !o.den.beaten }) {
 		pk.cleared, pk.wait = true, pk.respawn
 		for _, p := range r.players {
-			if pk.joined(p.pos) { // also one who fought and stands back
-				s.payPacks(p, t.pos)
+			if p.packXP[pk] > 0 {
+				s.payPacks(p, pk, t.pos)
 			}
 		}
 	}
 }
 
 // payPacks gives a keeper the XP of the packs' creatures beaten with them
-// there: as a site is cleared, and as they leave the packs' run, however they
-// do. What is less than one XP stays for the next time; it is not saved.
-func (s *Server) payPacks(p *player, at [3]float64) {
-	xp := int(p.packXP + 1e-9)
+// there: a site's as it is cleared, and with no site all of it, as they leave
+// the packs' run, however they do. What is less than one XP stays for the next time; it is not saved.
+func (s *Server) payPacks(p *player, pk *pocket, at [3]float64) {
+	if pk == nil { // leaving the run settles every unfinished site
+		for _, earned := range p.packXP {
+			p.packRemainder += earned
+		}
+		clear(p.packXP)
+	} else {
+		p.packRemainder += p.packXP[pk]
+		delete(p.packXP, pk)
+	}
+	xp := int(p.packRemainder + 1e-9)
 	if xp <= 0 {
 		return
 	}
-	p.packXP -= float64(xp)
+	p.packRemainder -= float64(xp)
 	s.gained(p, p.char.Gain(s.tuning(), xp), xpFrom{proto.XPEnemy, at})
 }
 

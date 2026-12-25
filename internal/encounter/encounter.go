@@ -166,9 +166,9 @@ type Creature struct {
 	Harm       float64 `json:"harm"`        // times the kind's own
 	XPShare    float64 `json:"xp_share"`    // of an ordinary enemy's XP
 	Loot       string  `json:"loot"`
-	// LootChance is how often it drops its loot at all. 0, or left out, is
-	// always.
-	LootChance float64 `json:"loot_chance,omitempty"`
+	// LootChance is how often it drops its loot at all. Nil, or left out,
+	// is always.
+	LootChance *float64 `json:"loot_chance,omitempty"`
 	// Notice is how near, in blocks, a keeper must come before it stops
 	// waiting in its place (#578). 0, or left out, is as far as the leash.
 	Notice float64 `json:"notice,omitempty"`
@@ -373,10 +373,10 @@ func (t *Tuning) check(name string) (errs []error) {
 			if c.Loot != LootNone && c.Loot != LootCommon && c.Loot != LootStrong {
 				bad("%s: loot %q: want %q, %q or %q", at, c.Loot, LootNone, LootCommon, LootStrong)
 			}
-			if c.LootChance != 0 {
-				within(at+": loot_chance", c.LootChance, 0.01, 1)
+			if c.LootChance != nil {
+				within(at+": loot_chance", *c.LootChance, 0.01, 1)
 				if c.Loot == LootNone {
-					bad("%s: loot_chance %g: it has no loot", at, c.LootChance)
+					bad("%s: loot_chance %g: it has no loot", at, *c.LootChance)
 				}
 			}
 			if c.Share != "" {

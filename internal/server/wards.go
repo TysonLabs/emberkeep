@@ -373,7 +373,7 @@ func (s *Server) outOfWard(p *player, home bool) {
 			s.tellIn(p.in, nil, p.vitals())
 		}
 	}
-	s.payPacks(p, p.pos)
+	s.payPacks(p, nil, p.pos)
 }
 
 // wardSpawns brings out the creatures whose time has come, ward by ward,

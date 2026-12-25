@@ -205,8 +205,10 @@ type player struct {
 	// (pockets.go, #570).
 	packZone *packZone
 	// packXP is the XP of the packs' creatures beaten with them there that
-	// they do not have yet (payPacks).
-	packXP float64
+	// they do not have yet, site by site, and packRemainder what was less than
+	// one XP when they were paid (payPacks).
+	packXP        map[*pocket]float64
+	packRemainder float64
 }
 
 // onLand gives where a player stands on the land, or stood when they left

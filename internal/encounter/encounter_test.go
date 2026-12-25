@@ -222,6 +222,7 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`"each": 0.25`, `"each": 1.5`, "above_band: each"},
 		{`"least": 0.25`, `"least": -0.5`, "above_band: least"},
 		{`"loot_chance": 0.9`, `"loot_chance": 1.5`, "loot_chance"},
+		{`"loot_chance": 0.9`, `"loot_chance": 0`, "loot_chance"},
 		{`"loot": "common", "loot_chance"`, `"loot": "none", "loot_chance"`, "it has no loot"},
 		{`"pause"`, `"wait"`, "on_return"},
 		{`"most_awake": 60`, `"most_awake": 121`, "most_awake"},

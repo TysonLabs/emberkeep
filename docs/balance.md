@@ -195,47 +195,47 @@ alone about 7 hours from level 1 to 10, and a fast party of four no less than 3.
 
 | Zone | Who | Fighting | Nothing to fight | XP an hour | Hours, level 1 to 10 | Gear an hour (of it from bosses) | Materials an hour | Essence an hour |
 |---|---|---|---|---|---|---|---|---|
-| Mossy Meadowlands | one, casual | 48% → 66% | 18% → 0% | 1583 → 636 | 2.6 → 6.4 | 5.8 (1.8) → 5.6 (1.6) | 62 → 60 | 262 → 252 |
-| Mossy Meadowlands | one, fast | 26% → 49% | 35% → 0% | 1690 → 923 | 2.4 → 4.4 | 6.3 (1.9) → 8.1 (1.8) | 67 → 93 | 283 → 373 |
-| Mossy Meadowlands | four, casual | 32% → 56% | 31% → 0% | 1671 → 843 | 2.4 → 4.8 | 6.2 (1.9) → 7.5 (1.8) | 66 → 85 | 278 → 343 |
-| Mossy Meadowlands | four, fast | 17% → 33% | 44% → 2% | 1727 → 975 | 2.4 → 4.2 | 6.5 (2.0) → 8.6 (1.9) | 69 → 100 | 291 → 399 |
-| Goblin Crags | one, casual | 80% → 82% | 0% → 0% | 2018 → 488 | 2.0 → 8.3 | 13.0 (1.6) → 11.1 (0.0) | 168 → 154 | 612 → 555 |
-| Goblin Crags | one, fast | 60% → 68% | 1% → 0% | 3031 → 836 | 1.3 → 4.9 | 20.1 (3.3) → 19.0 (0.6) | 254 → 258 | 923 → 935 |
-| Goblin Crags | four, casual | 70% → 73% | 0% → 0% | 2793 → 725 | 1.5 → 5.6 | 18.5 (3.1) → 16.4 (0.8) | 233 → 221 | 847 → 797 |
-| Goblin Crags | four, fast | 41% → 57% | 9% → 0% | 3279 → 1147 | 1.2 → 3.5 | 21.6 (3.6) → 25.9 (2.1) | 272 → 343 | 993 → 1244 |
-| The Bubbling Bog | one, casual | 78% → 84% | 1% → 0% | 1887 → 521 | 2.2 → 7.8 | 10.9 (3.5) → 9.0 (1.1) | 67 → 55 | 458 → 423 |
-| The Bubbling Bog | one, fast | 45% → 67% | 24% → 0% | 2198 → 887 | 1.9 → 4.6 | 12.5 (3.9) → 15.6 (3.4) | 77 → 99 | 530 → 692 |
-| The Bubbling Bog | four, casual | 55% → 74% | 17% → 0% | 2133 → 774 | 1.9 → 5.3 | 12.1 (3.9) → 13.4 (2.8) | 75 → 86 | 509 → 600 |
-| The Bubbling Bog | four, fast | 29% → 55% | 38% → 0% | 2262 → 1134 | 1.8 → 3.6 | 12.7 (3.9) → 19.7 (3.9) | 81 → 126 | 539 → 886 |
-| Whispering Amberwood | one, casual | 84% → 84% | 0% → 0% | 1718 → 494 | 2.4 → 8.2 | 12.0 (3.0) → 11.0 (2.7) | 41 → 38 | 512 → 473 |
-| Whispering Amberwood | one, fast | 68% → 72% | 0% → 0% | 2793 → 815 | 1.5 → 5.0 | 19.6 (5.2) → 17.5 (3.1) | 67 → 57 | 829 → 782 |
-| Whispering Amberwood | four, casual | 74% → 77% | 0% → 0% | 2438 → 713 | 1.7 → 5.7 | 17.1 (4.5) → 15.7 (3.7) | 59 → 53 | 728 → 678 |
-| Whispering Amberwood | four, fast | 48% → 62% | 4% → 0% | 3152 → 1089 | 1.3 → 3.7 | 21.9 (5.7) → 22.9 (3.2) | 75 → 73 | 928 → 1049 |
-| Dragon's Mountain Keep | one, casual | 35% → 83% | 54% → 0% | 918 → 575 | 4.4 → 7.1 | 10.5 (6.2) → 10.4 (5.0) | 44 → 41 | 342 → 374 |
-| Dragon's Mountain Keep | one, fast | 18% → 68% | 71% → 0% | 935 → 897 | 4.4 → 4.5 | 10.7 (6.3) → 13.8 (6.3) | 45 → 54 | 352 → 508 |
-| Dragon's Mountain Keep | four, casual | 22% → 75% | 66% → 0% | 936 → 792 | 4.3 → 5.1 | 10.6 (6.4) → 12.7 (5.7) | 45 → 49 | 346 → 467 |
-| Dragon's Mountain Keep | four, fast | 11% → 52% | 77% → 1% | 965 → 1077 | 4.2 → 3.8 | 11.0 (6.4) → 16.4 (6.9) | 46 → 63 | 362 → 621 |
+| Mossy Meadowlands | one, casual | 49% → 66% | 17% → 0% | 1590 → 644 | 2.6 → 6.3 | 6.0 (1.9) → 5.7 (1.7) | 64 → 61 | 269 → 255 |
+| Mossy Meadowlands | one, fast | 26% → 50% | 36% → 0% | 1703 → 930 | 2.4 → 4.4 | 6.4 (2.0) → 8.1 (1.8) | 69 → 93 | 289 → 376 |
+| Mossy Meadowlands | four, casual | 32% → 56% | 29% → 0% | 1687 → 835 | 2.4 → 4.9 | 6.3 (1.9) → 7.4 (1.7) | 68 → 85 | 284 → 341 |
+| Mossy Meadowlands | four, fast | 17% → 34% | 43% → 2% | 1740 → 1019 | 2.3 → 4.0 | 6.4 (2.0) → 9.0 (1.9) | 68 → 105 | 289 → 418 |
+| Goblin Crags | one, casual | 81% → 82% | 0% → 0% | 2022 → 490 | 2.0 → 8.3 | 13.0 (1.5) → 11.3 (0.1) | 167 → 155 | 611 → 561 |
+| Goblin Crags | one, fast | 60% → 69% | 0% → 0% | 3025 → 834 | 1.3 → 4.9 | 19.9 (3.2) → 18.8 (0.5) | 252 → 257 | 915 → 928 |
+| Goblin Crags | four, casual | 70% → 73% | 0% → 0% | 2818 → 724 | 1.4 → 5.6 | 18.6 (3.0) → 16.4 (0.8) | 236 → 220 | 857 → 798 |
+| Goblin Crags | four, fast | 41% → 57% | 8% → 0% | 3284 → 1146 | 1.2 → 3.6 | 21.8 (3.6) → 25.7 (2.0) | 275 → 340 | 998 → 1236 |
+| The Bubbling Bog | one, casual | 79% → 84% | 1% → 0% | 1899 → 526 | 2.1 → 7.7 | 10.7 (3.6) → 9.1 (1.3) | 68 → 60 | 445 → 423 |
+| The Bubbling Bog | one, fast | 45% → 67% | 24% → 0% | 2182 → 875 | 1.9 → 4.7 | 12.2 (3.8) → 15.3 (3.1) | 76 → 97 | 517 → 686 |
+| The Bubbling Bog | four, casual | 55% → 75% | 18% → 0% | 2146 → 759 | 1.9 → 5.4 | 12.1 (3.7) → 12.9 (2.2) | 75 → 84 | 513 → 590 |
+| The Bubbling Bog | four, fast | 29% → 54% | 38% → 0% | 2253 → 1116 | 1.8 → 3.6 | 12.8 (4.0) → 19.3 (3.5) | 78 → 123 | 540 → 880 |
+| Whispering Amberwood | one, casual | 84% → 84% | 0% → 0% | 1717 → 495 | 2.4 → 8.2 | 12.0 (3.1) → 11.1 (2.8) | 41 → 38 | 514 → 473 |
+| Whispering Amberwood | one, fast | 68% → 72% | 0% → 0% | 2791 → 818 | 1.5 → 5.0 | 19.6 (5.2) → 17.6 (3.3) | 67 → 58 | 828 → 783 |
+| Whispering Amberwood | four, casual | 74% → 77% | 0% → 0% | 2440 → 717 | 1.7 → 5.7 | 17.3 (4.5) → 15.9 (3.9) | 59 → 54 | 736 → 682 |
+| Whispering Amberwood | four, fast | 49% → 62% | 5% → 0% | 3172 → 1093 | 1.3 → 3.7 | 22.3 (6.1) → 23.0 (3.3) | 77 → 73 | 936 → 1053 |
+| Dragon's Mountain Keep | one, casual | 35% → 84% | 54% → 0% | 922 → 575 | 4.4 → 7.1 | 10.2 (5.9) → 10.3 (5.0) | 42 → 41 | 338 → 369 |
+| Dragon's Mountain Keep | one, fast | 18% → 68% | 70% → 0% | 958 → 890 | 4.2 → 4.6 | 10.8 (6.2) → 13.6 (5.7) | 45 → 52 | 364 → 513 |
+| Dragon's Mountain Keep | four, casual | 23% → 75% | 66% → 0% | 955 → 798 | 4.3 → 5.1 | 10.8 (6.2) → 12.9 (6.0) | 45 → 51 | 359 → 471 |
+| Dragon's Mountain Keep | four, fast | 12% → 53% | 77% → 2% | 973 → 1079 | 4.2 → 3.8 | 11.0 (6.4) → 16.1 (6.5) | 46 → 61 | 365 → 620 |
 
 | All zones, each level in its own | Before | Now |
 |---|---|---|
-| One, casual | 2.5 h | 7.7 h |
+| One, casual | 2.5 h | 7.6 h |
 | One, fast | 1.9 h | 4.7 h |
-| Four, casual | 2.1 h | 5.4 h |
-| Four, fast | 1.8 h | 3.8 h |
+| Four, casual | 2.0 h | 5.4 h |
+| Four, fast | 1.8 h | 3.7 h |
 
 **Counted, not measured.** Nobody has played it. In the count keepers walk from the site they are at to the nearest that
-is ready and beat its creatures one after another, in 12 worlds for half an hour each. A fast keeper does the harm of the
+is ready and beat its creatures one after another, in 12 worlds for half an hour each, by day. A fast keeper does the harm of the
 robots' fights (12 a second in the meadow to 23 on the mountain), a casual one half. It leaves out sprinting, blows that hit several creatures,
 resting, and the harm lost against a higher level. A fast party that sprints everywhere is level 10 in 3.3 hours, and one
-that does twice the harm in 3.1: up to 1550 XP an hour in the crags. If a playtest shows that, lower `xp_share`. "From
+that does twice the harm in 3.0: up to 1550 XP an hour in the crags. If a playtest shows that, lower `xp_share`. "From
 bosses" is low for the slow, for they take the nearest site first and seldom reach the boss.
 
 - **What gives how much.** `xp_share` times 10: a common creature 0.4 to 0.6 XP, a leader 0.8 to 1.2, an elite 2.5 to 3,
-  a boss 15. A pack gives 3 to 7 XP and a vent 2 to 4, all of it as its last creature falls. A keeper who leaves
+  a boss 15. An ordinary pocket gives 3 to 7 XP and a vent 2 to 4, all of it as its last creature falls. A keeper who leaves
   sooner has the XP of those beaten while they were there.
 - **Above the zone.** In the meadow, the crags and the bog a keeper two levels above the zone's highest has 75% of its XP, three 50%, and
   four or more 25% (`above_band`). A friend with them has all of theirs.
-- **Bosses** still take 3 to 5 minutes (`boss_respawn_s`), so farming one pays what it did.
+- **Bosses** still take 3 to 5 minutes (`boss_respawn_s`), and give 15 XP each, down from 20.
 - **Loot.** The small creatures still drop nothing. Leaders and elites drop at 65% of their falls in the meadow, 90% in
   the crags, the bog and the wood, and 45% on the mountain (`loot_chance`); bosses always. That holds a casual keeper alone within 20% of
   what an hour gave before.

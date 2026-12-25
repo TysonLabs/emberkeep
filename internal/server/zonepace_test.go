@@ -88,7 +88,7 @@ func paceIn(t *testing.T, tune *encounter.Tuning, who paceWho) (mean pace) {
 		}
 		rng := rand.New(rand.NewPCG(uint64(seed), 549))
 		one := paceSpellIn(tune, sites, who, rng, func(c encounter.Creature, boss bool, add *pace) {
-			add.xp += 10 * c.XPShare
+			add.xp += float64((&Server{}).tuning().Awards.Enemy) * c.XPShare
 			if c.Loot == encounter.LootNone {
 				return
 			}
@@ -97,8 +97,8 @@ func paceIn(t *testing.T, tune *encounter.Tuning, who paceWho) (mean pace) {
 			if c.Loot == encounter.LootStrong {
 				w = band.StrongDrop
 			}
-			if c.LootChance > 0 {
-				chance = c.LootChance
+			if c.LootChance != nil {
+				chance = *c.LootChance
 			}
 			add.essence += chance * float64(w.Essence[0]+w.Essence[1]) / 2
 			add.materials += chance * w.Chance * float64(w.Count[0]+w.Count[1]) / 2
@@ -149,7 +149,7 @@ func paceSpellIn(tune *encounter.Tuning, sites []encounter.Site, who paceWho, rn
 				one := with[rng.IntN(len(with))]
 				kind, _ := openLandKind(one.ID)
 				c.has = append(c.has, one)
-				c.health += float64(foes[kind].health) * one.Health * tune.Party(who.keepers)
+				c.health += max(1, math.Round(float64(foes[kind].health)*one.Health*tune.Party(who.keepers)))
 			}
 		}
 	}
@@ -179,6 +179,18 @@ func paceSpellIn(tune *encounter.Tuning, sites []encounter.Site, who paceWho, rn
 			}
 		}
 	}
+	// Advance timers along the walk, including the part outside the
+	// previous site's clear reach. Sample at most one block apart.
+	walk := func(toX, toZ float64) {
+		dx, dz := toX-x, toZ-z
+		d := math.Hypot(dx, dz)
+		n := math.Ceil(d)
+		for range int(n) {
+			x, z = x+dx/n, z+dz/n
+			spend(d / n / paceWalk)
+		}
+		x, z = toX, toZ
+	}
 	for now < paceSpell {
 		var next, soon *camp
 		for _, c := range camps {
@@ -190,23 +202,23 @@ func paceSpellIn(tune *encounter.Tuning, sites []encounter.Site, who paceWho, rn
 			}
 		}
 		if next == nil { // none is ready: they wait past the reach of the soonest
-			if d := math.Hypot(soon.X-x, soon.Z-z); d < soon.Radius+tune.ClearReach+1 {
+			if d := math.Hypot(soon.X-x, soon.Z-z); d <= soon.Radius+tune.ClearReach {
 				far := soon.Radius + tune.ClearReach + 1
 				if d < 1e-9 {
-					x, z = soon.X+far, soon.Z
+					walk(soon.X+far, soon.Z)
 				} else {
-					x, z = soon.X+(x-soon.X)*far/d, soon.Z+(z-soon.Z)*far/d
+					walk(soon.X+(x-soon.X)*far/d, soon.Z+(z-soon.Z)*far/d)
 				}
+				continue
 			}
 			spend(1)
 			sum.empty++
 			continue
 		}
-		spend(away(next) / paceWalk)
-		x, z = next.X, next.Z
-		if next.wait > 0 {
-			continue
+		if d := math.Hypot(next.X-x, next.Z-z); d > next.Radius {
+			walk(next.X+(x-next.X)*next.Radius/d, next.Z+(z-next.Z)*next.Radius/d)
 		}
+		x, z = next.X, next.Z // finish the fight at the middle
 		fight := next.health / (paceHarm[tune.Zone] * who.harm * float64(who.keepers))
 		sum.fight += fight
 		for _, c := range next.has {
@@ -280,11 +292,11 @@ func TestZonePaceTable(t *testing.T) {
 // same way, when every site came back in 3 to 5 minutes and every creature
 // dropped its loot (main 623f57fd).
 var paceBefore = map[string]pace{
-	meadow.ZoneID:    {gear: 5.8, materials: 62, essence: 262},
-	crags.ZoneID:     {gear: 13.0, materials: 168, essence: 612},
-	bog.ZoneID:       {gear: 10.9, materials: 67, essence: 458},
-	amberwood.ZoneID: {gear: 12.0, materials: 41, essence: 512},
-	mountain.ZoneID:  {gear: 10.5, materials: 44, essence: 342},
+	meadow.ZoneID:    {gear: 6.0, materials: 64, essence: 269},
+	crags.ZoneID:     {gear: 13.0, materials: 167, essence: 611},
+	bog.ZoneID:       {gear: 10.7, materials: 68, essence: 445},
+	amberwood.ZoneID: {gear: 12.0, materials: 41, essence: 514},
+	mountain.ZoneID:  {gear: 10.2, materials: 42, essence: 338},
 }
 
 // The zones are full of fights, take a casual keeper about seven hours from
@@ -374,10 +386,10 @@ func TestAPacksXPComesWithItsLastCreature(t *testing.T) {
 	if a, b := s.at(ann.who).char.XP, s.at(bob.who).char.XP; a != b {
 		t.Errorf("Ann has %d XP and Bob %d", a, b)
 	}
-	if p := s.at(ann.who); math.Abs(p.packXP-(worth-float64(want))) > 1e-6 {
-		t.Errorf("%v XP is kept of %v", p.packXP, worth)
+	if p := s.at(ann.who); math.Abs(p.packRemainder-(worth-float64(want))) > 1e-6 {
+		t.Errorf("%v XP is kept of %v", p.packRemainder, worth)
 	}
-	if p := s.at(cat.who); p.char.XP != 0 || p.packXP != 0 {
+	if p := s.at(cat.who); p.char.XP != 0 || len(p.packXP) != 0 || p.packRemainder != 0 {
 		t.Error("Cat outside the pocket had XP")
 	}
 }
@@ -477,7 +489,10 @@ func TestACommonCreatureDropsNowAndThen(t *testing.T) {
 		approach(t, s, ann, pk)
 		stepTo(s, ann, offEdge(s, pk, 0))
 		pass(s, 0.05)
-		pk.slots[0].den.kind.LootChance = chance
+		pk.slots[0].den.kind.LootChance = nil
+		if chance > 0 {
+			pk.slots[0].den.kind.LootChance = &chance
+		}
 		drops, r, th := 0, s.packs.ward.run, first(pk)
 		for range n {
 			before := s.at(ann.who).kit.Essence
@@ -489,5 +504,52 @@ func TestACommonCreatureDropsNowAndThen(t *testing.T) {
 		if want := chance * n; chance == 0 && drops != n || chance > 0 && math.Abs(float64(drops)-want) > 50 {
 			t.Errorf("a chance of %v dropped %d times of %d", chance, drops, n)
 		}
+	}
+}
+
+// A keeper who goes on to the next pack is paid for each as it is cleared, no
+// sooner and no later.
+func TestPackXPStaysWithItsSite(t *testing.T) {
+	t.Parallel()
+	s := bogServerWith(t, 2, 48, 90, encounter.Pocket, encounter.Pocket)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	a, b := s.packs.pockets[0], s.packs.pockets[1]
+	approach(t, s, ann, a)
+	stepTo(s, ann, offEdge(s, a, 0))
+	approach(t, s, bob, b)
+	stepTo(s, bob, offEdge(s, a, 0))
+	pass(s, 0.1)
+	p := s.at(ann.who)
+	for range 2 {
+		s.defeat(first(a), s.now)
+	}
+	stepTo(s, ann, offEdge(s, b, 0))
+	pass(s, 0.1)
+	if p.inWard != s.packs.ward || p.char.XP != 0 {
+		t.Fatal("Ann left the packs")
+	}
+	for range 2 {
+		s.defeat(first(b), s.now)
+	}
+	clearOut(s, a)
+	if p.char.XP != 1 {
+		t.Errorf("Ann earned 1 XP at the first site, got %d", p.char.XP)
+	}
+	want := 1 + int(paceWorth(s, b))
+	clearOut(s, b)
+	if p.char.XP != want {
+		t.Errorf("after both sites Ann has %d XP, want %d", p.char.XP, want)
+	}
+}
+
+// With two sites a long walk apart, the first timer runs for most of
+// the walk out. The keeper never needs to wait for it on the way back.
+func TestPaceCountsTimeBeyondClearReach(t *testing.T) {
+	t.Parallel()
+	tune := bogTune()
+	sites := []encounter.Site{{Role: encounter.Roam, Radius: 12}, {Role: encounter.Roam, Radius: 12, X: 1000}}
+	p := paceSpellIn(tune, sites, paceFast, rand.New(rand.NewPCG(1, 2)), func(encounter.Creature, bool, *pace) {})
+	if p.empty != 0 {
+		t.Errorf("spent %.2f%% waiting despite a walk longer than respawn", 100*p.empty)
 	}
 }

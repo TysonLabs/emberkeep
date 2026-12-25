@@ -3285,7 +3285,7 @@ zone with hexagons and a creature the game does not have.
 - **XP and drops.** Each keeper at the site as a creature falls earns its
   `xp_share` of the enemy XP, less for one above the zone's levels
   (`Tuning.XPFor`). One creature is worth less than one XP, so the server adds it
-  up (`player.packXP`) and pays the whole part as the site is cleared, or as the
+  up for each site (`player.packXP`) and pays the whole part as the site is cleared, or as the
   keeper leaves the packs, falls or leaves the game (`payPacks`). What is left
   over counts for the next pack, and is not saved. Unless `loot` is `none` they
   roll their own drop for its level too, at its `loot_chance`. It counts on no
