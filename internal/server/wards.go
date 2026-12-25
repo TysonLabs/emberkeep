@@ -95,6 +95,9 @@ func (s *Server) makeWards() {
 		return
 	}
 	s.wardsMade = true
+	if !s.land.HasKeep() {
+		return // no wards, and no chests
+	}
 	rules := s.wardRules()
 	ox, oy, oz := s.land.KeepOrigin()
 	tier := s.tier()

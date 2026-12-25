@@ -107,7 +107,7 @@ func (k *keeper) hear() {
 	for _, e := range k.p.s.Events(k.who) {
 		switch e := e.(type) {
 		case proto.Welcome:
-			land, err := worldgen.New(e.Seed, e.Players).WithZones(e.Zones)
+			land, err := worldgen.Make(e.Seed, e.Players, e.Layout, e.KeepStage, e.Zones)
 			if err != nil {
 				panic(err) // the bot's own server, of the same build
 			}

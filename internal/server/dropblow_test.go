@@ -1,8 +1,9 @@
 package server
 
 import (
-	"github.com/TysonLabs/emberkeep/internal/combat"
 	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
