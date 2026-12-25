@@ -98,7 +98,8 @@ type lastingShown struct {
 }
 
 // The lamplighter's lit window beside his door, from the Keep's middle: over
-// its flower box, on the face of the wall to the north.
+// its flower box, on the face of the wall to the north. Where no Keep stands
+// there is no such wall, and they are not shown.
 var shadowsAt = [3]float64{-83.5, 2.4, 170}
 
 // The sproutling family by the teapot, from the Keep's middle, and who hops.
@@ -148,7 +149,7 @@ func (g *game) addLasting(out *questShown) {
 		at, ok := g.keepSpot(&p)
 		return at, ok && math.Hypot(at[0]-float64(g.cam.X), at[2]-float64(g.cam.Z)) < far
 	}
-	if at, ok := near(shadowsAt, questThingSeen); ok && g.opened(twoShadows) && g.night() {
+	if at, ok := near(shadowsAt, questThingSeen); ok && g.opened(twoShadows) && g.night() && g.land.HasKeep() {
 		l.window, l.shadows = at, true
 		if !out.still {
 			l.sway = 0.03 * math.Sin(out.t*0.9)

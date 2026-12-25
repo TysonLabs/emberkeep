@@ -183,18 +183,16 @@ func (g *game) placeOf(l quest.Place) (at [3]float64, ok bool) {
 		return g.bubbleAt(l.Near)
 	case l.At == nil:
 		return at, false
-	case l.In == quest.InKeep && !g.land.HasKeep():
-		return at, false
 	case l.In == quest.InKeep:
-		x, y, z := g.land.KeepOrigin()
-		at = [3]float64{float64(x) + l.At[0], float64(y) + l.At[1], float64(z) + l.At[2]}
 		if c := g.at.copy; g.at.realm == proto.Scene && c != nil && c.realm == proto.Land {
+			at, _ = c.plan.KeepPlace(*l.At)
 			for i := range at {
 				at[i] -= float64(c.from[i]) // a set piece that is a copy of it
 			}
 			return at, true
 		}
-		return at, g.at.realm == proto.Land
+		at, ok = g.land.KeepPlace(*l.At)
+		return at, ok && g.at.realm == proto.Land
 	case l.In == quest.InScene:
 		return *l.At, g.at.realm == proto.Scene
 	case l.In == quest.InGrounds:

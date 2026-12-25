@@ -217,3 +217,54 @@ func TestTheQuestsPlacesInTheHomeHexAreDry(t *testing.T) {
 		}
 	}
 }
+
+// A set piece that is a copy of a part of the Keep is the same, block for
+// block, in a Home land as in an Old one of the same seed.
+func TestTheSetPiecesOfAHomeLandAreTheKeeps(t *testing.T) {
+	t.Parallel()
+	var both [2]*Server
+	for i, l := range [...]hexgrid.Layout{hexgrid.Old, hexgrid.Home} {
+		s, err := New(Config{Seed: 3, Capacity: 1, Layout: l})
+		if err != nil {
+			t.Fatal(err)
+		}
+		both[i] = s
+	}
+	copies := 0
+	for _, st := range quest.Built().Stages {
+		a, b := both[0].stageWorld(st), both[1].stageWorld(st)
+		if st.Copy != nil && st.Copy.Of == quest.InKeep {
+			copies++
+		}
+		for x := range st.Size[0] {
+			for y := range st.Size[1] {
+				for z := range st.Size[2] {
+					if p, q := a.At(x, y, z), b.At(x, y, z); p != q {
+						t.Fatalf("%s: %d, %d, %d is %s in an Old land and %s in a Home land", st.ID, x, y, z, p, q)
+					}
+				}
+			}
+		}
+	}
+	if copies < 5 {
+		t.Errorf("only %d set pieces are copies of the Keep", copies)
+	}
+}
+
+// A Keep's key is a thing of the quest in a Home land, and the server lists
+// it; in an Old land it is the Keep's own.
+func TestAKeepsKeyIsAThingInAHomeLand(t *testing.T) {
+	t.Parallel()
+	for _, l := range [...]hexgrid.Layout{hexgrid.Old, hexgrid.Home} {
+		s, err := New(Config{Seed: 3, Capacity: 1, Layout: l})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := s.ofTheKeep(&quest.Prop{Keep: "key"}); got != (l == hexgrid.Old) {
+			t.Errorf("layout %v: a key is the Keep's own: %v", l, got)
+		}
+		if s.ofTheKeep(&quest.Prop{}) {
+			t.Errorf("layout %v: a plain thing is the Keep's own", l)
+		}
+	}
+}

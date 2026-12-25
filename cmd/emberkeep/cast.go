@@ -64,8 +64,8 @@ type castSpot struct {
 	// Veiled is one who is before something the keeper must see: it hides
 	// nothing that is drawn after it.
 	Veiled bool
-	// Carved is one who is a part of the Keep, as its statues are: here to
-	// talk to, and not drawn.
+	// Carved is one who is a part of the Keep that stands in this land, as its
+	// statues are: here to talk to, and not drawn.
 	Carved bool
 	// Scale is how many times its own size it is drawn; 0 is once.
 	Scale float64
@@ -460,7 +460,7 @@ func (g *game) castAt(e proto.CastAt) {
 	}
 	first := i < 0
 	if first {
-		s := castSpot{Key: e.Who, Who: who.Model, Rest: castmodel.Stand, Carved: who.Carved}
+		s := castSpot{Key: e.Who, Who: who.Model, Rest: castmodel.Stand, Carved: who.Carved && g.land.HasKeep()}
 		if e.Who == "old_keeper" {
 			s.Rest = castmodel.Sit
 		}
