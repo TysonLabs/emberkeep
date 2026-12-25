@@ -135,17 +135,20 @@ func TestTheShippedCragsAreTheEpics(t *testing.T) {
 }
 
 // The Amberwood's are its epic's (#576): 5 to 8 myconids of level 7, up to two
-// more by night, with a scarecrow of level 8 and a wisp of level 7 or 8, and so
-// 5 to 10 in all, by night too; a roaming treant of level 8 or 9; the owlbear
+// more by night, with 1 or 2 of scarecrows of level 8 and wisps of level 7 or 8
+// together, and so 6 to 10 in all, by night too; a roaming treant of level 8 or 9; the owlbear
 // of level 9; back in 3 to 5 minutes.
 func TestTheShippedAmberwoodIsTheEpics(t *testing.T) {
 	a := built(t, "whispering_amberwood")
 	for role, want := range map[string]string{
-		Pocket: "lantern_myconid 5-8 +2 at 7-7 hollow_scarecrow 1-1 +0 at 8-8 shrine_wisp 1-1 +0 at 7-8", Roam: "amber_treant 1-1 +0 at 8-9", Arena: "elder_owlbear 1-1 +0 at 9-9",
+		Pocket: "lantern_myconid 5-8 +2 at 7-7 hollow_scarecrow 1-2 +0 at 8-8 leader shrine_wisp 1-2 +0 at 7-8 leader", Roam: "amber_treant 1-1 +0 at 8-9", Arena: "elder_owlbear 1-1 +0 at 9-9",
 	} {
 		got := ""
 		for _, c := range a.Of(role) {
 			got += fmt.Sprintf(" %s %d-%d +%d at %d-%d", c.ID, c.Count[0], c.Count[1], c.NightExtra, c.Levels[0], c.Levels[1])
+			if c.Share != "" {
+				got += " " + c.Share
+			}
 		}
 		if got != " "+want {
 			t.Errorf("%s: %q, want %q", role, got, want)
@@ -275,6 +278,36 @@ func TestARoleMayBeLeftOut(t *testing.T) {
 		case c.want == "" && (len(errs) > 0 || len(all) != 1 || all[0].Of(Stream) == nil || all[0].Of(Pocket) != nil):
 			t.Errorf("%s: %v", what, errs)
 		case c.want != "" && (len(errs) != 1 || !strings.Contains(errs[0].Error(), c.want)):
+			t.Errorf("%s: %v, want %q", what, errs, c.want)
+		}
+	}
+}
+
+// Creatures with one share have one count: most_awake counts it once. A share
+// of one creature, of two counts or with a name of the wrong form is refused.
+func TestAShareHasOneCount(t *testing.T) {
+	const zone = `{"$schema_version": 2, "zones": [{"zone": "dry_bog", "clear_reach": 28, "wake_reach": 40, "sleep_after_s": 10, "heal_after_s": 10, "leash": 12,
+		"join_reach": 16, "respawn_s": [180, 300], "on_return": "pause", "most_awake": %d, "party_health": [1, 1.5, 2, 2.5],
+		"night_speed": 0.9, "stroll": {"speed": 0.5, "rest_s": [2, 5]}, "pocket": [%s]}]}`
+	one := func(id, share string, least, most, night int) string {
+		return fmt.Sprintf(`{"creature": %q, "share": %q, "count": [%d, %d], "night_extra": %d, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.3, "loot": "none"}`,
+			id, share, least, most, night)
+	}
+	for what, c := range map[string]struct {
+		awake int
+		list  []string
+		want  string
+	}{
+		"a share of three":     {3, []string{one("snake", "", 1, 1, 0), one("frog", "lead", 1, 2, 1), one("newt", "lead", 1, 2, 1), one("toad", "lead", 1, 2, 1)}, ""},
+		"one too many":         {2, []string{one("snake", "", 1, 1, 0), one("frog", "lead", 1, 2, 0), one("newt", "lead", 1, 2, 0)}, "pocket: up to 3 creatures"},
+		"two shares":           {3, []string{one("snake", "a", 1, 2, 0), one("frog", "b", 1, 2, 0), one("newt", "a", 1, 2, 0), one("toad", "b", 1, 2, 0)}, "pocket: up to 4 creatures"},
+		"alone":                {9, []string{one("snake", "", 1, 2, 0), one("frog", "lead", 1, 2, 0)}, `pocket[2] (frog): share "lead": no other creature`},
+		"another count":        {9, []string{one("snake", "lead", 1, 2, 0), one("frog", "lead", 1, 3, 0)}, `pocket[2] (frog): count [1, 3] and night_extra 0: want those of snake`},
+		"another night_extra":  {9, []string{one("snake", "lead", 1, 2, 0), one("frog", "lead", 1, 2, 1)}, `pocket[2] (frog): count [1, 2] and night_extra 1: want those of snake`},
+		"a name of wrong form": {9, []string{one("snake", "A Lead", 1, 2, 0), one("frog", "A Lead", 1, 2, 0)}, `pocket[1] (snake): share "A Lead"`},
+	} {
+		_, errs := Read("x.json", fmt.Appendf(nil, zone, c.awake, strings.Join(c.list, ", ")))
+		if c.want == "" && len(errs) > 0 || c.want != "" && (len(errs) == 0 || !strings.Contains(errs[0].Error(), c.want)) {
 			t.Errorf("%s: %v, want %q", what, errs, c.want)
 		}
 	}

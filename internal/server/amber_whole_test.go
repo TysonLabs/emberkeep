@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/amberwood"
@@ -50,8 +51,8 @@ func siteOf(s *Server, role string) (pk, next *pocket) {
 }
 
 // On a wood of one, two and three hexagons every site has all the creatures
-// of its role out, on open ground of its own: 5 to 8 myconids with a scarecrow
-// and a wisp, 10 at most in all, a treant, or the owlbear. The sites are far enough apart for the
+// of its role out, on open ground of its own: 5 to 8 myconids with 1 or 2 of
+// scarecrows and wisps together, 10 at most in all, a treant, or the owlbear. The sites are far enough apart for the
 // game's reaches.
 func TestEverySiteOfTheWoodIsFilled(t *testing.T) {
 	t.Parallel()
@@ -78,7 +79,8 @@ func TestEverySiteOfTheWoodIsFilled(t *testing.T) {
 			ok := false
 			switch pk.Role {
 			case encounter.Pocket:
-				ok = n["lantern_myconid"] >= 5 && n["lantern_myconid"] <= 8 && n["hollow_scarecrow"] == 1 && n["shrine_wisp"] == 1 && len(n) == 3 && len(pk.slots) <= 10
+				my, lead := n["lantern_myconid"], n["hollow_scarecrow"]+n["shrine_wisp"]
+				ok = my >= 5 && my <= 8 && lead >= 1 && lead <= 2 && my+lead == len(pk.slots)
 			case encounter.Roam:
 				ok = n["amber_treant"] == 1 && len(pk.slots) == 1
 			case encounter.Arena:
@@ -101,8 +103,7 @@ func TestEverySiteOfTheWoodIsFilled(t *testing.T) {
 }
 
 // By night a pocket has as many more myconids as the file says, and never
-// more than 10 creatures in all. Of any other creature it never has more than
-// its own most.
+// more than 10 creatures in all: 1 or 2 of them scarecrows or wisps, as by day.
 func TestTheWoodHasMoreMyconidsByNight(t *testing.T) {
 	t.Parallel()
 	s := wholeWood(t, 3)
@@ -119,6 +120,9 @@ func TestTheWoodHasMoreMyconidsByNight(t *testing.T) {
 			for _, sl := range pk.slots {
 				had[i][sl.kindID]++
 			}
+			if lead := had[i]["hollow_scarecrow"] + had[i]["shrine_wisp"]; pk.Role == encounter.Pocket && (lead < 1 || lead > 2) {
+				t.Errorf("%s has %d leaders at %v o'clock", pk.ID, lead, hour)
+			}
 			if len(pk.slots) > 10 {
 				t.Errorf("%s has %d creatures at %v o'clock", pk.ID, len(pk.slots), hour)
 			}
@@ -127,9 +131,6 @@ func TestTheWoodHasMoreMyconidsByNight(t *testing.T) {
 		for _, k := range pk.kind {
 			day, night := had[0][k.ID], had[1][k.ID]
 			if k.ID != "lantern_myconid" {
-				if night < k.Count[0] || night > k.Count[1] {
-					t.Errorf("%s has %d %s by night, want %v", pk.ID, night, k.ID, k.Count)
-				}
 				continue
 			}
 			if want := min(day+2, 8); night != want {
@@ -174,6 +175,10 @@ func TestASiteOfTheWoodComesBack(t *testing.T) {
 	}
 }
 
+func holds(pk *pocket, id string) bool {
+	return slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.kindID == id })
+}
+
 // Every kind of the wood uses its attack and its special where it lives. No
 // creature makes its special first, twice in a row or before its cooldown.
 func TestTheWoodsPacksUseBothTheirAttacks(t *testing.T) {
@@ -186,6 +191,11 @@ func TestTheWoodsPacksUseBothTheirAttacks(t *testing.T) {
 		pk, _ := siteOf(s, role)
 		stepTo(s, ann, offEdge(s, pk, 500))
 		pass(s, 0.1)
+		for role == encounter.Pocket && !(holds(pk, "hollow_scarecrow") && holds(pk, "shrine_wisp")) {
+			pk.slots = nil // a pack with one of each leader
+			pk.fills++
+			s.pocketFill(pk)
+		}
 		approach(t, s, ann, pk)
 		stepTo(s, ann, onGround(s, pk.X+3, pk.Z))
 		s.Events(ann.who)

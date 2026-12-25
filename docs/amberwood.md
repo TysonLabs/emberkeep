@@ -52,7 +52,7 @@ it shares with the other zones is in `internal/zoneplan`.
   |---|---|---|---|---|---|
   | `arena` | 18 | 1 | 1 | 1 | The owlbear's: old stones laid in a ring, in the hexagon farthest from the ways in |
   | `roam` | 12 | 1 | 2 | 3 | Where a treant walks about |
-  | `pocket` | 9 | 2 | 6 | 10 | Myconids, a scarecrow and a wisp |
+  | `pocket` | 9 | 2 | 6 | 10 | Myconids with scarecrows or wisps |
 
 - **Room between them.** The edges of any two sites are at least 41 blocks apart, in 12
   seeds on six sets of hexagons. A test holds more than the 28 blocks of `clear_reach`
@@ -60,7 +60,7 @@ it shares with the other zones is in `internal/zoneplan`.
   creatures at the next.
 - **Shrines** (`Plan.Shrines`): first the great ones, one in the middle of each hexagon
   where its paths meet, then a small one beside one pocket of each hexagon. `Site` is
-  that pocket's id: it is a wisp's home, though wisps live in every pocket.
+  that pocket's id: it is a wisp's home, though wisps may be in every pocket.
 - **Paths** (`Plan.Walks`) are earth, 5 blocks wide. They join every site, and one goes
   to each side where a player may come in: from the Heart, a player's hexagon, the bog
   or the crags. None leads to the meadow, which is for beginners. They never step more
@@ -95,7 +95,7 @@ Design's answers on #576; every other number is a first value for Design.
 
 | Role | Creatures | Levels |
 |---|---|---|
-| `pocket` | 5 to 8 Lantern-Cap Myconids, 1 Hollow-Gourd Scarecrow and 1 Shrine-Bound Will-o'-Wisp: 7 to 10 in all | 7, 8, 7 to 8 |
+| `pocket` | 5 to 8 Lantern-Cap Myconids and 1 or 2 leaders, each a Hollow-Gourd Scarecrow or a Shrine-Bound Will-o'-Wisp: 6 to 10 in all | 7, 8, 7 to 8 |
 | `roam` | 1 Amber Treant | 8 to 9 |
 | `arena` | The Elder Owlbear | 9 |
 
@@ -104,10 +104,10 @@ Design's answers on #576; every other number is a first value for Design.
   (`data/daytime/daytime.json`): the file has no setting for twilight alone. A pocket
   that is already filled keeps its creatures when night falls.
 - A cleared site comes back in 3 to 5 minutes, and sunrise fills them all.
-- Design asked for 1 or 2 of scarecrows and wisps together. The file counts each creature
-  on its own, and at least 1 of it, so a pocket has one of each.
-- A wisp may be in any pocket, with a shrine or without: every pocket has the same
-  creatures.
+- The leaders have one count between them (`share` in
+  [the file](tooling.md)): a pocket has one scarecrow, one wisp, two of either or one of each.
+- A wisp may be in any pocket, with a shrine or without: every pocket is filled by the
+  same rule.
 
 `amber_whole_test.go` in `internal/server` fills every site of a wood of one, two and
 three hexagons.

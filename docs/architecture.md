@@ -3260,7 +3260,8 @@ zone with hexagons and a creature the game does not have.
   beside it if another body stands there.
 - **What is in it** (`pocketFill`) comes from the land's seed, the site's id
   and how many times it was filled: counts, levels, places and the time it
-  will be empty. The hour adds `night_extra`. A place is on dry, open ground,
+  will be empty. The hour adds `night_extra`. Creatures with one `share` have one count,
+  and each of that number is one of them. A place is on dry, open ground,
   clear of every body on the land; never on a plot or the Heart's hexagon.
 - **Coming back** (`pocketCount`). When the last creature is beaten the site
   is cleared. Its time passes only while every keeper is past `clear_reach`,
