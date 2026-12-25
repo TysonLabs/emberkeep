@@ -1,0 +1,66 @@
+{
+  "$schema_version": 1,
+  "note": "The Spring leveling zones (#549). hexes is empty until the layout of the land is decided: the zone is then not on the map. quests and secrets are empty until content says which of the game's quests belong to a zone. The Bubbling Bog is a side zone; its dungeon is not decided.",
+  "zones": [
+    {
+      "id": "mossy_meadowlands",
+      "season": "spring",
+      "name": "Mossy Meadowlands",
+      "hexes": [],
+      "levels": [1, 3],
+      "tint": "#5fa85a",
+      "icon": "clover",
+      "quests": [],
+      "dungeon": "root_cellar",
+      "secrets": []
+    },
+    {
+      "id": "sunlit_glassgardens",
+      "season": "spring",
+      "name": "Sunlit Glassgardens",
+      "hexes": [],
+      "levels": [4, 6],
+      "tint": "#6fd0d8",
+      "icon": "glass_dome",
+      "quests": [],
+      "dungeon": "glasshouse",
+      "secrets": []
+    },
+    {
+      "id": "bubbling_bog",
+      "season": "spring",
+      "name": "The Bubbling Bog",
+      "hexes": [],
+      "levels": [5, 7],
+      "tint": "#d4e04a",
+      "icon": "bubbles",
+      "quests": [],
+      "dungeon": "",
+      "secrets": []
+    },
+    {
+      "id": "whispering_hollows",
+      "season": "spring",
+      "name": "Whispering Hollows",
+      "hexes": [],
+      "levels": [7, 9],
+      "tint": "#9b7fd4",
+      "icon": "glowing_mushroom",
+      "quests": [],
+      "dungeon": "old_tree_hollow",
+      "secrets": []
+    },
+    {
+      "id": "elementals_terrace",
+      "season": "spring",
+      "name": "The Elemental's Terrace",
+      "hexes": [],
+      "levels": [9, 10],
+      "tint": "#f2a7c3",
+      "icon": "blossom",
+      "quests": [],
+      "dungeon": "elementals_garden",
+      "secrets": []
+    }
+  ]
+}

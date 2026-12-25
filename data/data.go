@@ -160,3 +160,9 @@ var Echoes embed.FS
 //
 //go:embed jokes/*.json
 var Jokes embed.FS
+
+// World holds the leveling zones of the land (#549): world/zones.json, read
+// by internal/zones. See "world/zones.json" in docs/tooling.md.
+//
+//go:embed world/*.json
+var World embed.FS
