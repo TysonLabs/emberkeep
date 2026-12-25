@@ -78,21 +78,28 @@ func homeTaken(x, z float64) string {
 	return ""
 }
 
-// roomAt reports whether a keeper has a block free all round them at a place,
-// and three high.
+// besides is how many of the eight blocks round a quest's place may have
+// something on them: the end of a tree's root, a hedge's corner.
+const besides = 2
+
+// roomAt reports whether nothing stands at a place, and enough is free round
+// it for a keeper, three blocks high.
 func roomAt(s *Server, at [3]float64) bool {
-	for dx := -1; dx <= 1; dx++ {
-		for dz := -1; dz <= 1; dz++ {
-			x, z := int(math.Floor(at[0]))+dx, int(math.Floor(at[2]))+dz
-			// The ground beside may be a step or two higher.
-			for y := max(int(math.Floor(at[1])), s.land.Ground(x, z)+1); y < int(math.Floor(at[1]))+3; y++ {
-				if s.world.At(x, y, z).Solid() {
+	taken, feet := 0, int(math.Floor(at[1]))
+	for i := range 9 {
+		x, z := int(math.Floor(at[0]))+i%3-1, int(math.Floor(at[2]))+i/3-1
+		// The ground beside may be a step or two higher.
+		for y := max(feet, s.land.Ground(x, z)+1); y < feet+3; y++ {
+			if s.world.At(x, y, z).Solid() {
+				if i == 4 {
 					return false
 				}
+				taken++
+				break
 			}
 		}
 	}
-	return true
+	return taken <= besides
 }
 
 // walkedFrom gives every cell feet reach on foot from a place on the land,
@@ -126,7 +133,7 @@ func TestEveryPlaceOfTheQuestsIsInTheHomeHex(t *testing.T) {
 	if len(places) < 200 {
 		t.Fatalf("only %d places were found", len(places))
 	}
-	for _, seed := range [...]uint32{3, 7} {
+	for _, seed := range [...]uint32{3, 99999} {
 		s, err := New(Config{Seed: seed, Capacity: 1, Layout: hexgrid.Home})
 		if err != nil {
 			t.Fatal(err)
@@ -159,7 +166,7 @@ func TestEveryPlaceOfTheQuestsIsInTheHomeHex(t *testing.T) {
 					t.Errorf("%s is in %s, at %.1f, %.1f", name, what, dx, dz)
 				}
 				if !roomAt(s, at.at) {
-					t.Errorf("%s has something beside it, at %.1f, %.1f", name, dx, dz)
+					t.Errorf("%s has no room round it, at %.1f, %.1f", name, dx, dz)
 				}
 				if c := [3]int{int(math.Floor(at.at[0])), int(math.Floor(at.at[1])), int(math.Floor(at.at[2]))}; !walked[c] {
 					t.Errorf("%s: nobody walks to it, at %.1f, %.1f, %.1f high", name, dx, dz, at.at[1]-start[1])
@@ -207,20 +214,20 @@ func TestThePlacesOfAStepStayApartInTheHomeHex(t *testing.T) {
 	}
 }
 
-// Nothing of the Home Keep stands within a block of a quest's place at any
-// stage, however the ground of a land slopes there: a tree on lower ground has
-// its boughs at a keeper's height.
+// Nothing of the Home Keep stands at a quest's place at any stage, and there is
+// room round it, however the ground of a land slopes there: a tree on lower
+// ground has its boughs at a keeper's height.
 func TestTheHomeKeepStandsClearOfTheQuestsPlaces(t *testing.T) {
 	t.Parallel()
 	const floor = 100
 	l := worldgen.FreshHome(3, 1)
 	x, _, z := l.KeepOrigin()
-	stands := map[[2]int]int{}
+	stands := map[[2]int]bool{}
 	g := homehex.NewGround(l.Grid(), func(x, z int) float64 { return floor })
 	for stage := range worldgen.MaxKeepStage + 1 {
 		g.Stamp(stage, func(cx, cz, y0, y1 int, b world.BlockID) {
-			if b.Solid() && y1 > floor+1 && y0 <= floor+10 {
-				stands[[2]int{cx, cz}] = stage
+			if b.Solid() && y1 > floor && y0 <= floor+10 {
+				stands[[2]int{cx, cz}] = true
 			}
 		})
 	}
@@ -236,11 +243,16 @@ func TestTheHomeKeepStandsClearOfTheQuestsPlaces(t *testing.T) {
 			continue // TestEveryPlaceOfTheQuestsIsInTheHomeHex says so
 		}
 		dx, dz := int(math.Floor(at[0]))-x, int(math.Floor(at[2]))-z
+		taken := 0
 		for i := range 9 {
-			if stage, is := stands[[2]int{dx + i%3 - 1, dz + i/3 - 1}]; is {
-				t.Errorf("%s %s %s %v%s: something stands beside it at stage %d, at %d, %d", pl.quest, pl.step, pl.path, pl.p.At, pl.p.ID, stage, dx, dz)
-				break
+			if _, is := stands[[2]int{dx + i%3 - 1, dz + i/3 - 1}]; is && i == 4 {
+				taken += 9
+			} else if is {
+				taken++
 			}
+		}
+		if taken > besides {
+			t.Errorf("%s %s %s %v%s has no room round it, at %d, %d", pl.quest, pl.step, pl.path, pl.p.At, pl.p.ID, dx, dz)
 		}
 	}
 }

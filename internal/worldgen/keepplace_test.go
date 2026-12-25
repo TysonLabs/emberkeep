@@ -83,7 +83,7 @@ func TestTheKeepsPlacesInTheHomeLayout(t *testing.T) {
 			}
 		}
 	}
-	const want = "bc6ec25023c3d6fc"
+	const want = "f54b642cd5209d7a"
 	if got := fmt.Sprintf("%x", h.Sum64()); got != want {
 		t.Errorf("the places are %s, not %s: the same land on every computer", got, want)
 	}

@@ -48,13 +48,13 @@ var planSites = [...]planSite{
 	{lo: [3]float64{112, -9, -176}, hi: [3]float64{118, 9, -168}, from: [3]float64{115, 0, -172}, to: [2]float64{26, -63}, wide: 1, deep: 1, tall: 1},         // the smith's vault's lock
 	{lo: [3]float64{164, -9, 0}, hi: [3]float64{180, 9, 16}, from: [3]float64{171, 0, 10}, to: [2]float64{64, -13}, wide: 1, deep: 1, tall: 1},                // the barracks: the Captain, brazier and notes
 	{lo: [3]float64{158, -9, -42}, hi: [3]float64{180, 9, -18}, from: [3]float64{168, 0, -30}, to: [2]float64{73, 4}, wide: 0.5, deep: 0.5, tall: 1},          // the way of the pepper
-	{lo: [3]float64{181, -9, -2}, hi: [3]float64{202, 9, 20}, from: [3]float64{180, 0, 25}, to: [2]float64{51, 0}, wide: 0.3, deep: 0.3, tall: 1},             // the footprints and the boot house
-	{lo: [3]float64{158, -9, 17}, hi: [3]float64{180, 9, 55}, from: [3]float64{180, 0, 25}, to: [2]float64{51, 0}, wide: 0.3, deep: 0.3, tall: 1},             // the footprints and the boot house
+	{lo: [3]float64{181, -9, -2}, hi: [3]float64{202, 9, 20}, from: [3]float64{180, 0, 25}, to: [2]float64{52, 0}, wide: 0.3, deep: 0.3, tall: 1},             // the footprints and the boot house
+	{lo: [3]float64{158, -9, 17}, hi: [3]float64{180, 9, 55}, from: [3]float64{180, 0, 25}, to: [2]float64{52, 0}, wide: 0.3, deep: 0.3, tall: 1},             // the footprints and the boot house
 	{lo: [3]float64{125.5, -9, 92.5}, hi: [3]float64{161, 9, 112}, from: [3]float64{141, 0, 103}, to: [2]float64{62, 17}, wide: 0.6, deep: 0.6, tall: 1},      // the stores: the Quartermaster, brazier and labels
 	{lo: [3]float64{155, -9, 66}, hi: [3]float64{161, 9, 90}, from: [3]float64{158, 0, 79}, to: [2]float64{27, 55}, wide: 0.4, deep: 0.4, tall: 1},            // more footprints
 	{lo: [3]float64{124, -9, 76}, hi: [3]float64{139.5, 9, 92}, from: [3]float64{131, 0, 83}, to: [2]float64{-18, 67}, wide: 1, deep: 1, tall: 1},             // the song pictures by the well
 	{lo: [3]float64{85, -9, 85}, hi: [3]float64{105, 9, 112}, from: [3]float64{95, 0, 100}, to: [2]float64{44, 57}, wide: 0.3, deep: 0.3, tall: 1},            // the sproutlings' teapot
-	{lo: [3]float64{140, -147.5, 72}, hi: [3]float64{152, 9, 90}, from: [3]float64{146, 0, 82}, to: [2]float64{27, 38}, wide: 0.6, deep: 0.6, down: -0.13},    // the thread down the well, its spiral laid out on the ground
+	{lo: [3]float64{140, -147.5, 72}, hi: [3]float64{152, 9, 90}, from: [3]float64{146, 0, 82}, to: [2]float64{41, 43}, wide: 0.6, deep: 0.6, down: -0.13},    // the thread down the well, its spiral laid out on the ground
 	{lo: [3]float64{149, -150, 44}, hi: [3]float64{170, -147, 62}, from: [3]float64{159, -148, 52}, to: [2]float64{33, 61}, wide: 1, deep: 1, tall: 1},        // the thief and the letters in the cavern
 	{lo: [3]float64{158, -150, 18}, hi: [3]float64{178, -147, 31}, from: [3]float64{168, -148, 25}, to: [2]float64{65, 6}, wide: 0.5, deep: 0.5, tall: 1},     // the tangles in the cavern
 	{lo: [3]float64{-30, -50, 280}, hi: [3]float64{30, -10, 295}, from: [3]float64{0, -98, 290}, to: [2]float64{-29, 71}, wide: 0.32, deep: 1, tall: 0.25},    // the gate guardians' faces, over where they stand
@@ -84,7 +84,7 @@ var planSites = [...]planSite{
 // wall stands round them.
 var planRooms = map[string][2]float64{
 	"herb_nook":     {-65, -8},
-	"reading_nook":  {-26, -48},
+	"reading_nook":  {-25, -48},
 	"locked_stacks": {-35, -67},
 	"cold_furnace":  {35, -69},
 	"smiths_vault":  {31, -62},
