@@ -49,13 +49,19 @@ func TestCragsPreviewIsForPictures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Keep the meadow in the active preview only. Otherwise the file reader
+	// rejects the duplicate before CheckCrags can check the two previews.
+	cragsOnly := strings.Replace(string(data), "[[5, -4]]", "[]", 1)
 	for _, hexes := range []string{"[-2, 1], [-2, 0], [-3, 1]", "[4, -2], [1, 3]", "[4, -1]", "[5, -4]"} {
 		dir := t.TempDir()
 		if err := os.Mkdir(dir+"/world", 0755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(dir+"/world/zones.json", []byte(strings.Replace(string(data), "[4, -2], [4, -3], [5, -3]", hexes, 1)), 0644); err != nil {
+		if err := os.WriteFile(dir+"/world/zones.json", []byte(strings.Replace(cragsOnly, "[4, -2], [4, -3], [5, -3]", hexes, 1)), 0644); err != nil {
 			t.Fatal(err)
+		}
+		if _, err := previewZone(dir, true, "", "goblin_crags"); err != nil {
+			t.Fatalf("%s: invalid preview file: %v", hexes, err)
 		}
 		if err := previewCrags(dir, true, "", 1); err == nil {
 			t.Errorf("accepted %s", hexes)
