@@ -369,7 +369,7 @@ func TestWardHealthGrowsWithTheKeepersNear(t *testing.T) {
 // nor in one ward than most_in_ward, however many wards are awake.
 func TestTheWardCapsHold(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 6)
+	s := oldServer(t, 6)
 	rules := *s.wardRules()
 	rules.MostAwake, rules.MostInWard = 9, 4
 	s.wardsRules = &rules

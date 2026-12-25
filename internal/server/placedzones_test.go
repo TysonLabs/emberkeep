@@ -10,7 +10,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
-	"github.com/TysonLabs/emberkeep/internal/zones"
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
@@ -84,20 +83,19 @@ func TestAWorldFromBeforeTheBogHasNone(t *testing.T) {
 	}
 }
 
-// A world made now has the bog where the zones file has it, and says so.
-func TestANewWorldSaysWhereItsBogIs(t *testing.T) {
+// A world made now has all five zones where the world hex map has them, and says so.
+func TestANewWorldSaysWhereItsZonesAre(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 1)
-	var at [][2]int
-	for _, z := range zones.Built().All() {
-		if z.ID == "bubbling_bog" {
-			for _, h := range z.Hexes {
-				at = append(at, [2]int{h.Q, h.R})
-			}
-		}
+	// The one list of docs/world_hex_map.md, in the order of homeZones.
+	want := []zonefile.Placing{
+		{ID: "bubbling_bog", Hexes: [][2]int{{3, 1}, {4, 0}, {4, -1}}},
+		{ID: "mossy_meadowlands", Hexes: [][2]int{{0, 1}, {-1, 1}, {-1, 2}}},
+		{ID: "goblin_crags", Hexes: [][2]int{{-2, 1}, {-2, 0}, {-3, 1}}},
+		{ID: "whispering_amberwood", Hexes: [][2]int{{1, -3}, {2, -3}, {1, -4}}},
+		{ID: "dragons_mountain_keep", Hexes: [][2]int{{0, -5}}},
 	}
-	want := []zonefile.Placing{{ID: "bubbling_bog", Hexes: at}}
-	if len(at) == 0 || !reflect.DeepEqual(join(t, s, "Ann").welcome.Zones, want) {
+	if !reflect.DeepEqual(join(t, s, "Ann").welcome.Zones, want) {
 		t.Errorf("the Welcome does not say %v", want)
 	}
 	if again := savedAndGrown(t, s, 0); again.land != s.land || !again.world.Same(s.world) {

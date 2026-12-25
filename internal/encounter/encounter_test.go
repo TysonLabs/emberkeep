@@ -225,7 +225,7 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`"loot_chance": 0.9`, `"loot_chance": 0`, "loot_chance"},
 		{`"loot": "common", "loot_chance"`, `"loot": "none", "loot_chance"`, "it has no loot"},
 		{`"pause"`, `"wait"`, "on_return"},
-		{`"most_awake": 60`, `"most_awake": 121`, "most_awake"},
+		{`"most_awake": 60`, fmt.Sprintf(`"most_awake": %d`, MaxAwake+1), "most_awake"},
 		{`"most_awake": 60`, `"most_awake": 11`, "could never come out"},
 		{`[1, 1.5, 2, 2.5]`, `[1, 1.5, 1.2, 2.5]`, "party_health[2]"},
 		{`"night_speed": 0.9`, `"night_speed": 0`, "night_speed"},
@@ -261,7 +261,7 @@ func TestTheZonesMayAskForMoreThanAllTogether(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := strings.ReplaceAll(string(good), `"most_awake": 60`, `"most_awake": 120`)
+	b := strings.ReplaceAll(string(good), `"most_awake": 60`, fmt.Sprintf(`"most_awake": %d`, MaxAwake))
 	all, errs := Read("x.json", []byte(b))
 	if len(errs) > 0 || len(all) < 2 || all[0].MostAwake != MaxAwake || all[1].MostAwake != MaxAwake {
 		t.Errorf("%d zones, %v", len(all), errs)

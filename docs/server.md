@@ -49,11 +49,13 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-log <file>` | The file the log is kept in, as well as being printed. Default: `logs/server.log` in the world's folder. `none` keeps no file. See [Logs](logs.md) |
 | `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
 
-## The Bubbling Bog needs a new world
+## The zones need a new world
 
-The bog is in worlds made since it came into the game. A world from before opens as it
-was: its land, builds and keepers are the same, and it has no bog. To play in the bog,
-start a server in a new, empty folder (`-dir`). Keep the old folder: its world still
+Every new world has the Home Hex in the middle, the players' land round it, and five zones to
+explore: the Mossy Meadowlands, the Goblin Crags, the Bubbling Bog, the Whispering Amberwood and
+Dragon's Mountain Keep ([The world hex map](world_hex_map.md#the-home-layout-in-the-code)). A world
+from before opens as it was: its land, its Keep, builds and keepers are the same, and it gets no
+new zone. To play in the zones, start a server in a new, empty folder (`-dir`). Keep the old folder: its world still
 opens. Keepers, their levels and gear, and blueprints belong to a world, so they do not
 come along ([Which worlds have it](bog.md#which-worlds-have-it)).
 

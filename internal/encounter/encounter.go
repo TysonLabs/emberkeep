@@ -66,7 +66,7 @@ const (
 
 // The most the file may ask for: they bound the server's work.
 const (
-	MaxAwake = 120 // creatures awake at once, in one zone and in all of them together
+	MaxAwake = 160 // creatures awake at once, in one zone and in all of them together
 	MaxCount = 20  // of one creature in a site
 	MaxReach = 256 // blocks
 )

@@ -23,7 +23,7 @@ func codexIn(l worldgen.Land) *game {
 // it has can be found. An Old world's is the whole book, as it was.
 func TestTheCodexOfAHomeWorldCanBeFilled(t *testing.T) {
 	const secrets = "keep_secrets"
-	old := codexIn(worldgen.Fresh(7, 4))
+	old := codexIn(worldgen.FreshOld(7, 4))
 	if v := &old.menu.codex; v.shown() != codexBook || !slices.ContainsFunc(v.shown().Categories, func(c *codex.Category) bool { return c.ID == secrets && len(c.Entries) == 15 }) {
 		t.Error("an Old world's Codex is not the whole book")
 	}
@@ -83,7 +83,7 @@ func TestTheCodexOfAHomeWorldCanBeFilled(t *testing.T) {
 // The board's words in an Old world are as they were, and in a Home world
 // they name no place of the giant Keep.
 func TestTheBoardsWordsByLand(t *testing.T) {
-	groups, where := boardWords(worldgen.Fresh(7, 4))
+	groups, where := boardWords(worldgen.FreshOld(7, 4))
 	if !slices.Equal(groups, []string{"Near the Hearthyard", "The middle wards", "High in the Keep"}) ||
 		where != "Take and claim bounties at the quest board in the Keep's Hearthyard." {
 		t.Errorf("an Old world's board reads %q, %q", groups, where)

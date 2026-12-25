@@ -30,8 +30,9 @@ func TestMountainPreviewIsForPictures(t *testing.T) {
 		if err := previewMountain(c.dir, c.picture, c.join, 1); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.name, err)
 		}
-		if got := worldgen.Fresh(1, 1).Mountain() != nil; got != c.ok {
-			t.Errorf("%s: a new land has a mountain: %v", c.name, got)
+		// A new world of play has the zone in its own place (#549).
+		if l := worldgen.Fresh(1, 1); l.Mountain() == nil || (l != worldgen.FreshHome(1, 1)) != c.ok {
+			t.Errorf("%s: a new land is %+v", c.name, l)
 		}
 	}
 	h := worldgen.Fresh(1, 1).Mountain().Hexes[0]

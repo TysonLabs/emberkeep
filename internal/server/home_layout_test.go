@@ -64,15 +64,56 @@ func TestAHomeWorldKeepsItsLayout(t *testing.T) {
 	}
 }
 
-// New worlds and the worlds of every older form have the Old layout.
+// A world asked for with the Old layout, and the worlds of every older form,
+// have it. TestAWorldMadeNowHasTheHomeLayout is for a new one.
 func TestOtherWorldsKeepTheOldLayout(t *testing.T) {
 	t.Parallel()
-	if l := newServer(t, 1).land; l != worldgen.Fresh(7, 1) || l.Layout != hexgrid.Old || l.KeepStage != 0 {
-		t.Errorf("a new world's land is %+v", l)
+	if l := oldServer(t, 1).land; l != worldgen.FreshOld(7, 1) || l.Layout != hexgrid.Old || l.KeepStage != 0 {
+		t.Errorf("the land of a world made with the Old layout is %+v", l)
 	}
 	s := oldWorld(t, 22, 0)
 	if w := join(t, s, "Ann").welcome; s.land.Layout != hexgrid.Old || hexgrid.Layout(w.Layout) != hexgrid.Old || w.KeepStage != 0 {
 		t.Errorf("a form 22 world is %+v, and its Welcome %+v", s.land, w)
+	}
+}
+
+// A world of the last release, 2.7.0, opens with its own land and loses
+// nothing (#549): not the giant Keep, not a block on a plot, not a keeper's
+// things, not where the plots are, and no zone comes into it. That holds as it
+// is opened, as it is grown for more keepers, and saved and opened again.
+func TestAWorldOf270OpensAsItWas(t *testing.T) {
+	t.Parallel()
+	data, m := readFixture(t, 21) // the form 2.7.0 writes
+	was, err := decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, capacity := range []int{0, 6} {
+		s, err := Load(bytes.NewReader(data), capacity)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := worldgen.New(m.Seed, max(m.Hexes, capacity))
+		again := savedAndGrown(t, s, 0)
+		m := m
+		m.Hexes = want.Players
+		for when, s := range map[string]*Server{"opened": s, "opened again": again} {
+			if s.land != want || s.land.Layout != hexgrid.Old || !s.land.HasKeep() || s.land.Zones() != nil {
+				t.Fatalf("room for %d, %s: the land is %+v", capacity, when, s.land)
+			}
+			checkFixture(t, s, m, 21)
+			if at, ok := plotsSame(s.land, was.s.world, s.world); !ok {
+				t.Errorf("room for %d, %s: the block at %v is not as it was", capacity, when, at)
+			}
+			for i := range want.Players {
+				if h := hexgrid.Old.Place(i + 1); s.land.Kind(h) != worldgen.Plot {
+					t.Errorf("room for %d, %s: plot %d is not at %v", capacity, when, i+1, h)
+				}
+			}
+		}
+		if w := join(t, again, m.Players[0].Name).welcome; homeGame(t, w) != want {
+			t.Errorf("room for %d: the Welcome gives the game %+v", capacity, homeGame(t, w))
+		}
 	}
 }
 

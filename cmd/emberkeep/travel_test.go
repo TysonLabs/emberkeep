@@ -8,7 +8,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/combat"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -20,7 +19,19 @@ import (
 // copy of the world made from what the server sent.
 func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 	t.Helper()
-	s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true})
+	return joinedTo(t, server.Config{Seed: 3, Capacity: 1, Armed: true})
+}
+
+// joinedOld is joined in a world from before the Home layout (#549), which has
+// the giant Keep.
+func joinedOld(t *testing.T) (*game, *server.Server, proto.Welcome) {
+	t.Helper()
+	return joinedTo(t, server.Config{Seed: 3, Capacity: 1, Armed: true, OldLayout: true})
+}
+
+func joinedTo(t *testing.T, c server.Config) (*game, *server.Server, proto.Welcome) {
+	t.Helper()
+	s, err := server.New(c)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -353,7 +364,7 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	}
 	// Aim at the ground of her own land, away from the hearth, and stand
 	// near it.
-	cx, cz := g.land.Grid().Centre(hexgrid.Old.Place(me))
+	cx, cz := g.land.Grid().Centre(g.land.Layout.Place(me))
 	at := [3]int{int(cx) + 40, int(welcome.At[1]) + 20, int(cz) + 40}
 	for g.valley.At(at[0], at[1]-1, at[2]) == world.Air {
 		at[1]--

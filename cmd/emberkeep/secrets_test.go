@@ -33,7 +33,7 @@ func keepRoomOf(t *testing.T, g *game, id string) worldgen.KeepRoom {
 // world from the server's chunks, a toast says so, and the prompt goes.
 // Walking in finds the room: its Codex entry and the toast.
 func TestFPushesACrackedWallOpen(t *testing.T) {
-	g, _, _ := joined(t)
+	g, _, _ := joinedOld(t)
 	r := keepRoomOf(t, g, "herb_nook")
 	standAtSecret(g, r.Front)
 	if w := g.promptWord(); w != "Push the cracked stone" {
@@ -73,7 +73,7 @@ func TestFPushesACrackedWallOpen(t *testing.T) {
 // without the key the prompt says Locked and F tells which key; with it,
 // Unlock.
 func TestFTakesAKeyAndUnlocks(t *testing.T) {
-	g, _, _ := joined(t)
+	g, _, _ := joinedOld(t)
 	r := keepRoomOf(t, g, "captains_strongroom")
 	standAtSecret(g, r.Front)
 	if w := g.promptWord(); w != "Locked" {
@@ -123,7 +123,7 @@ func TestTheCodexFindsSecrets(t *testing.T) {
 // The Guide button opens the Guide even at a secret: only F
 // uses a secret, so a click never opens a door (Codex F2).
 func TestTheGuideButtonAtASecretOpensTheGuide(t *testing.T) {
-	g, _, _ := joined(t)
+	g, _, _ := joinedOld(t)
 	r := keepRoomOf(t, g, "herb_nook")
 	standAtSecret(g, r.Front)
 	g.useMicro(microGuide)
@@ -139,7 +139,7 @@ func TestTheGuideButtonAtASecretOpensTheGuide(t *testing.T) {
 // Tab switches from another menu to the Guide even at a secret: a world
 // action must not pass through Inventory (or another modal) behind it.
 func TestTabFromInventoryAtASecretOpensTheGuide(t *testing.T) {
-	g, _, _ := joined(t)
+	g, _, _ := joinedOld(t)
 	r := keepRoomOf(t, g, "herb_nook")
 	standAtSecret(g, r.Front)
 	g.openRPG(rpgInventory)

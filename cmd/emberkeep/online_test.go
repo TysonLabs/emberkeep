@@ -138,7 +138,7 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	// The other events are the time of day (#400), the new player's
 	// build bar (#311), their Season 1 progress (#322), their starting
 	// gear (#323), their dungeon deeds (#324), their Keep secrets (#444),
-	// the Keep's chests and their ledger of chests and bounties (#451),
+	// the Keep's chests (a new world has none, #549) and their ledger of chests and bounties (#451),
 	// their health and their party (#326), and then the quests: the
 	// journal and who of the cast is where (#462).
 	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) < 11 {
@@ -163,8 +163,8 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	if f, ok := rest[4].(proto.Secrets); !ok || len(f.Finds.Keys) != 0 || len(f.Finds.Found) != 0 {
 		t.Errorf("the fifth other event is %#v, want no secrets found", rest[4])
 	}
-	if c, ok := rest[5].(proto.KeepChests); !ok || len(c.Chests) == 0 {
-		t.Errorf("the sixth other event is %#v, want the Keep's chests", rest[5])
+	if c, ok := rest[5].(proto.KeepChests); !ok || len(c.Chests) != 0 {
+		t.Errorf("the sixth other event is %#v, want no chests, for a new world has no giant Keep", rest[5])
 	}
 	if l, ok := rest[6].(proto.KeepLedger); !ok || len(l.Offers) != 3 {
 		t.Errorf("the seventh other event is %#v, want the keeper's ledger", rest[6])
@@ -190,7 +190,7 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	}
 	g := newGame(l, valley, welcome.At[0], welcome.At[2])
 	g.link = link
-	x, z := l.Grid().Centre(hexgrid.Old.Place(1))
+	x, z := l.Grid().Centre(l.Layout.Place(1))
 	// A cell on her own land whose block above is inside one chunk, not on
 	// a chunk's border, so that putting it right sends that chunk alone.
 	inside := func(v int) bool { return v%world.ChunkSize != 0 && v%world.ChunkSize != world.ChunkSize-1 }

@@ -107,12 +107,13 @@ The day and night of the land (#400). Each name ends in its unit.
 
 The leveling zones of the land (#549): groups of 1 to 3 hexagons, each with
 a name and a level band, for the map to draw. They are data only: the plots,
-the quests and the dungeons do not change with them. The land does for five:
-hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#before-the-zone-gets-its-hexagons), those given to
-`mossy_meadowlands` [the Mossy Meadowlands](meadow.md#before-the-zone-gets-its-hexagons), those given to
-`goblin_crags` [the Goblin Crags](crags.md#before-the-zone-gets-its-hexagons), those given to
-`whispering_amberwood` [the Whispering Amberwood](amberwood.md#before-the-zone-gets-its-hexagons), and one given to
-`dragons_mountain_keep` [Dragon's Mountain Keep](mountain.md#before-the-zone-gets-its-hexagon). The game
+the quests and the dungeons do not change with them. The land does for five, in the Old
+layout, which only pictures and tests make anew (a new world's zones are in `homeZones`, [The world hex map](world_hex_map.md#the-home-layout-in-the-code)):
+hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#which-worlds-have-it), those given to
+`mossy_meadowlands` [the Mossy Meadowlands](meadow.md#which-worlds-have-it), those given to
+`goblin_crags` [the Goblin Crags](crags.md#which-worlds-have-it), those given to
+`whispering_amberwood` [the Whispering Amberwood](amberwood.md#which-worlds-have-it), and one given to
+`dragons_mountain_keep` [Dragon's Mountain Keep](mountain.md#which-worlds-have-it). The game
 reads them with `internal/zones` (`Built`, or `Load` for a folder; with no
 file there are no zones). `zones` is a list, in the order a list shows them.
 Every key is required.
@@ -162,14 +163,14 @@ are the same, and the meadow's too but for a `leash` of 10.
 | `boss_respawn_s` | Optional: the same for the zone's boss, in its `arena` or `court` (`[180, 300]`), so that nobody farms one boss. Left out, it is `respawn_s` |
 | `above_band` | Optional: less XP for a keeper above the zone's levels. `free` levels above the highest cost nothing (1), `each` level more takes this share off (0.25), and `least` is always left (0.25). It counts for each keeper alone: a friend within the levels has all of theirs. The Amberwood and the mountain have none, for no keeper is so far above them |
 | `on_return` | What a keeper who comes back within `clear_reach` does to that time: `pause` it, or `reset` it to the start (`pause`) |
-| `most_awake` | The most creatures out in the whole zone (60; the mountain's 50). 1 to 120. A site that would pass it waits. The zones may ask for more than 120 together, but no more than 120 creatures are ever out in all of them: see below |
-| `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`) |
+| `most_awake` | The most creatures out in the whole zone (60; the mountain's 50). 1 to 160. A site that would pass it waits. The zones may ask for more than 160 together, but no more than 160 creatures are ever out in all of them: see below |
+| `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`). In the Home layout, a keeper who is safe at home is not counted |
 | `night_speed` | Their speed by night, times that by day (0.9) |
 | `stroll` | With nobody to fight: `speed`, a share of their own, and `rest_s`, how long one that roams stands between two walks |
 | `pocket`, `roam`, `arena`, `conservatory`, `stream`, `bridge`, `vent`, `wall`, `court` | The creatures of a site of that role. Leave out a role the zone's land has no site of; an empty list is a mistake. Only the meadow has `conservatory` and `stream`, and only the mountain the last four |
 | `first_pockets` | Optional, the meadow's: the first `sites` pockets of the zone, the nearest to a way in, have the creatures of its own `pocket` in place of the others' |
 
-**Never more than 120 in all.** `encounter.MaxAwake` (120) is the most creatures out in
+**Never more than 160 in all.** `encounter.MaxAwake` (160) is the most creatures out in
 every zone together. When there is no room, a site waits whole; the waiting site nearest
 to a player comes out first. The limit is there for the data sent, not for the server's
 time: a player near any site that is awake is told of every creature that is out, in all

@@ -771,7 +771,8 @@ func (s *Server) pocketFight(pk *pocket) {
 	at, there := false, 0
 	for _, p := range r.players {
 		at = at || pk.fights(p.pos)
-		if pk.holds(p.pos, tune.Leash+tune.JoinReach) {
+		// One who is safe at home makes the pack no harder for the others.
+		if pk.holds(p.pos, tune.Leash+tune.JoinReach) && (pk.home == nil || !pk.home(p.pos)) {
 			there++
 		}
 	}

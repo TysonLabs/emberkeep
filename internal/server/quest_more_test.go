@@ -23,7 +23,7 @@ func stepsAt(t *testing.T, step string, names ...string) (*Server, []*robot) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := newServer(t, len(names))
+	s := oldServer(t, len(names)) // its places are the giant Keep's
 	s.quests = &quest.Book{Quests: []*quest.Quest{q}, Cast: quest.Built().Cast, Stages: quest.Built().Stages}
 	var out []*robot
 	for _, name := range names {
@@ -691,7 +691,10 @@ func TestWhatCameAlongWaitsWhereItGoes(t *testing.T) {
 		t.Fatal(err)
 	}
 	ann.enter(s)
-	pot := keepAt(s, *q.Steps[q.Step("in_they_go")].Match.Pairs[0].To.At)
+	pot, ok := s.land.KeepPlace(*q.Steps[q.Step("in_they_go")].Match.Pairs[0].To.At)
+	if !ok {
+		t.Fatal("the pot has no place in this land")
+	}
 	ann.walk(pot)
 	for i, prop := range []string{"carrot", "onion", "pepper"} {
 		settle(s, 0.3, ann)

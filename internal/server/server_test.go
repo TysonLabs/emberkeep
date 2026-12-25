@@ -260,7 +260,7 @@ func TestJoining(t *testing.T) {
 	}
 	// She stands on the ground of her own hexagon.
 	l := s.Land()
-	if at := ann.welcome.At; l.HexAt(int(at[0]), int(at[2])) != hexgrid.Old.Place(1) {
+	if at := ann.welcome.At; l.HexAt(int(at[0]), int(at[2])) != l.Layout.Place(1) {
 		t.Errorf("Ann starts at %v, which is not her own land", at)
 	}
 	// Joining makes no land: it was all there.

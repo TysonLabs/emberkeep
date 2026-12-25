@@ -12,9 +12,8 @@ picture elsewhere, `-meadow` puts it on land of the Old layout. Its sites fill w
 ([Encounter pockets](architecture.md#encounter-pockets-567-570-575-576-578)) and a Duck Family
 swims on each stream.
 
-Tyson decided on 25 December 2026 where it will lie: **`[0, 1]`, `[-1, 1]` and
-`[-1, 2]`**. Those are the Heart's land today, so it waits for #549 Phase 2, which
-shrinks the Heart to `[0, 0]`. See [below](#before-the-zone-gets-its-hexagons).
+Tyson decided on 25 December 2026 where it lies: **`[0, 1]`, `[-1, 1]` and
+`[-1, 2]`**. See [below](#which-worlds-have-it).
 
 ## Look at it
 
@@ -119,7 +118,7 @@ the other.
 |---|---|
 | Lighter, short grass within 21 blocks of each hearth, fading out by 26: no long grass, no molehills; flowers stay | **In the game.** `cmd/emberkeep/tended.go`. It is only drawn: no block changes, and a saved world stays as it is |
 | A flagstone plaza round the hearth, a paved path with lanterns, a timber fence and hedges | **Pictures only**, with `-meadow`: `internal/worldgen/homes.go`. A player's plot is theirs to build on, so the game adds nothing to it |
-| The Home Hex itself, in the middle, with paths to the family's plots | Waits for #549 Phase 2 |
+| The Home Hex itself, in the middle, with paths to the family's plots | **In every new world** ([The Home Keep](home-keep.md#the-home-hex)) |
 
 ## What it costs
 
@@ -141,22 +140,11 @@ The lawn at home was slower with this change in all four pairs of runs, by 0.1 t
 The last one is slow because of the Keep: 5.4 million faces are in view, against 1.2
 million from the other side of the same dome. It costs the same with Detail off.
 
-## Before the zone gets its hexagons
+## Which worlds have it
 
-Giving the zone its hexagons is a change of its own. It needs:
-
-1. **#549 Phase 2.** `[0, 1]`, `[-1, 1]` and `[-1, 2]` are the Heart's. The
-   generator never puts a meadow on the Heart. First the Heart must shrink to
-   `[0, 0]`, which moves the roads that cross those hexagons, the Rim Road, and the
-   Keep's land and all that stands on it.
-2. **A new protocol version**, as the chunks then hold blocks an older game does not
-   know ([server.md](server.md#update-it)).
-
-**Saved worlds are ready for it.** A world says itself which zones it has and where, in
-its save and to each game that joins, as it does for the bog
-([Which worlds have it](bog.md#which-worlds-have-it)). `worldgen.Fresh` gives the meadow
-to a world made after the zone has its hexagons. A world from before keeps its land and
-has none.
+Every new world, on the hexagons of `homeZones` (`internal/worldgen/home.go`). A world says itself which
+zones it has and where, in its save and to each game that joins
+([The Bubbling Bog](bog.md#which-worlds-have-it)). A world from before #549 Phase 2 keeps its land and never gets it.
 
 ## Numbers to tune
 

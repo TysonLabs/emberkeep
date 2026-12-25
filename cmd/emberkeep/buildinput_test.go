@@ -359,13 +359,13 @@ func TestAServerAgreesWithAnEditOffTheGrid(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer link.Close()
-	l := worldgen.New(5, 2)
+	l := worldgen.Fresh(5, 2)
 	g := newGame(l, valley, welcome.At[0], welcome.At[2])
 	g.link = link
 	old := me
 	me = welcome.You
 	defer func() { me = old }()
-	x, z := l.Grid().Centre(hexgrid.Old.Place(welcome.You))
+	x, z := l.Grid().Centre(l.Layout.Place(welcome.You))
 	cell := [3]int{int(x) + 41, 0, int(z) + 39} // odd: off the grid of 2 and 4
 	cell[1] = l.Ground(cell[0], cell[2]) | 1
 	for dx := -4; dx <= 4; dx++ {

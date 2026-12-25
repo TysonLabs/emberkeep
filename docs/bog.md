@@ -137,7 +137,7 @@ What the shader's new parts cost outside the bog is within what two runs differ 
 ## Which worlds have it
 
 A world says itself which zones have land in it, and on which hexagons. Nothing else
-may be asked: the zones file says only where a world made now gets the bog.
+may be asked: `homeZones` says only where a world made now gets the bog.
 
 | Where | What |
 |---|---|
@@ -151,7 +151,7 @@ So:
 
 - **An older world keeps its land,** block for block, also when it grows for more
   players (`TestAWorldFromBeforeTheBogHasNone`). The Map does not show the bog there.
-- **The bog can move.** Change the hexagons in `data/world/zones.json`. A world that has
+- **The bog can move.** Change its hexagons in `homeZones`. A world that has
   the bog keeps it where it was made (`TestAWorldKeepsItsBogWhereItWasMade`).
 - **How the bog is laid out may not change for a world that has one.** Only the
   hexagons are saved. The sites, and the way the ground is laid, are worked out again

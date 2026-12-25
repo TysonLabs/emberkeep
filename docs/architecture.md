@@ -105,13 +105,13 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/turntable` | The creation studio's turntable (#537): where the camera is and its limits, the views, the block turned over, and which pixel of which side the pointer is on (`Ray.Cube`) or went over (`Across`). Its sides lie as `internal/mesh` draws them, and a test holds the two together. No graphics library dependency. The painter uses it: see "The painter" in [ui.md](ui.md) |
 | `internal/encounter` | The encounter pockets' tuning (#567): reads `data/world/encounters.json` strictly (`Read`, `Built`, `CheckZone`), and what a site is (`Site`). The tools may import it. See "Encounter pockets" |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
-| `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/meadow` | The layout of the Mossy Meadowlands (#570, [The Mossy Meadowlands](meadow.md)): their encounter sites, trails, streams and landmarks from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/crags` | The layout of the Goblin Crags (#575, [The Goblin Crags](crags.md)): their encounter sites, paths, cliffs, camp and crystals from the seed and one to three hexagons, whose order names the parts. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. No hexagon has one yet |
+| `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/meadow` | The layout of the Mossy Meadowlands (#570, [The Mossy Meadowlands](meadow.md)): their encounter sites, trails, streams and landmarks from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/crags` | The layout of the Goblin Crags (#575, [The Goblin Crags](crags.md)): their encounter sites, paths, cliffs, camp and crystals from the seed and one to three hexagons, whose order names the parts. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
-| `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
+| `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/homekeep` | The Home Keep's rebuild stages (#549, [The Home Keep's stages](home-keep.md)): reads `data/world/home_keep.json` strictly (`Read`, `Built`), gives a world's stage from its keepers' deeds (`Reached`) and what is open at it (`Opens`, `At`) |
 | `internal/homehex` | The Home Hex of the Home layout (#549, [The Home Keep](home-keep.md#the-home-hex)): its ground (`NewGround`), and all that stands in it at each stage of the Home Keep (`Stamp`), with the places of the arches, the board and the pedestals. `internal/worldgen` puts it into the land (`homehex.go`) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
@@ -1098,7 +1098,7 @@ The way to see something big from far away, built for the Keep (see
 - **Cost.** Measured in [keep.md](keep.md) ("Measured (K4)"): about the
   same frame time in the usual flight, and less from a far plot, where
   the Keep's chunks are not drawn.
-- **`-bench 10 -bench-still -players 18 -x 940 -z 1540`** measures the
+- **`-old-land -bench 10 -bench-still -players 18 -x 940 -z 1540`** measures the
   frames from player 1's plot looking at the Keep; add `-hour 23` for
   the night.
 
@@ -3227,7 +3227,7 @@ The sites are those of the generated land (`Land.Bog`,
 `Land.Crags`, [The Goblin Crags](crags.md); `Land.Amberwood`,
 [The Whispering Amberwood](amberwood.md); `Land.Mountain`,
 [Dragon's Mountain Keep](mountain.md)).
-A world made before the bog was in the game has no bog, so it has no sites,
+A world from before the zones were in the game has none, so it has no sites,
 and nothing here runs in it ([Which worlds have it](bog.md#which-worlds-have-it)).
 The meadow, the crags, the Amberwood and the mountain have no hexagons in `data/world/zones.json` yet,
 so no world of the game has their sites. On this land the Sproutling and the Brambleback
@@ -3255,7 +3255,7 @@ zone with hexagons and a creature the game does not have.
   `wardsOnLand` gives it with the Keep's.
 - **Several zones.** Each site goes by its own zone's numbers (`packZone`).
   `most_awake` is each zone's own, so a full zone never holds up another. All
-  the zones together never have more than 120 creatures out
+  the zones together never have more than 160 creatures out
   (`encounter.MaxAwake`). A site comes out whole when there is room for it in
   both, and otherwise waits. The waiting site nearest to a keeper goes first,
   and those behind it do not take the room it waits for (`pocketsWake`). No

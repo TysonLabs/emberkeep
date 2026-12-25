@@ -9,10 +9,10 @@ drawn. The packs that live here are under "Creatures and packs"; how a pack work
 attacks. It is not the Heart's
 [Keep](keep.md).
 
-**The game has no mountain yet.** The zone's list of hexagons in
-`data/world/zones.json` is empty. While it is, the generator makes the same land as
-before, block for block (`TestLandAsBeforeTheBog`). The mountain is made only for a
-picture or a measurement, with `-mountain`.
+**Every new world has the mountain**, on `[0, -5]`, the farthest north of the Home Hex
+([The world hex map](world_hex_map.md)). A world from before #549 Phase 2 has none: its land is the
+same, block for block (`TestLandAsBeforeTheBog`). For a picture on land of the Old layout, there is
+`-mountain`.
 
 ## Look at it
 
@@ -20,7 +20,7 @@ picture or a measurement, with `-mountain`.
 
 `-mountain DIR` makes the land with the mountain on the hexagon
 `dragons_mountain_keep` has in `world/zones.json` in that folder.
-`cmd/emberkeep/testdata/mountain` has the one it is to get, `[0, -5]`. It works only
+`cmd/emberkeep/testdata/mountain` has the same one, `[0, -5]`. It works only
 with `-screenshot` or `-bench`, and not with `-join`: such a world is made in memory and
 never saved. Other places to stand:
 
@@ -182,11 +182,11 @@ with other work: 2.9 and 3.2 ms before the bridge, 2.3 ms in the courtyard and 4
 vent. A look over the Goblin Crags took 3.3 and 3.5 ms. The Heart, with no mountain, took
 the same time as before the change (9.0 and 9.5 ms against 9.3 and 9.5 ms).
 
-## Before the zone gets its hexagon
+## Which worlds have it
 
-Filling the list is a change of its own. It needs what
-[the bog's](bog.md#before-the-zone-gets-its-hexagons) does: a new protocol version, and a
-decision for saved worlds.
+Every new world, on the hexagons of `homeZones` (`internal/worldgen/home.go`). A world says itself which
+zones it has and where, in its save and to each game that joins
+([The Bubbling Bog](bog.md#which-worlds-have-it)). A world from before #549 Phase 2 keeps its land and never gets it.
 
 ## Numbers to tune
 

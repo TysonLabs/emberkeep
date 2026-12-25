@@ -1,5 +1,9 @@
 # The Keep
 
+**Which worlds have it.** Only worlds made before the Home layout (#549) have the giant Keep
+in their middle, and they keep it. A new world has the Home Keep there instead
+([The world hex map](world_hex_map.md)). To look at the giant Keep, add `-old-land`.
+
 **Status: parts K1 (#383), K2 (#419), K3 (#420), K4 (#431), K5 (#429),
 K6 (#430), K7 (#433), K8 (#444), K9 (#443), K10 (#451) and K11 (#432) built: the
 format, the tools, the structure of three climbing rings on the Crag, the

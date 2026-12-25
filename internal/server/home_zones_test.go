@@ -216,3 +216,55 @@ func TestPocketAttackStopsAtHome(t *testing.T) {
 	}
 	t.Fatal("no attack reached home")
 }
+
+// A friend who is safe at home beside a site makes its pack no harder for the
+// keeper who fights there; the same friend a step into the wild does.
+func TestAFriendAtHomeMakesNoPackHarder(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, worldgen.MaxPlayers)
+	ann, ben := join(t, s, "Ann"), join(t, s, "Ben")
+	s.at(ann.who).safeUntil, s.at(ben.who).safeUntil = math.Inf(1), math.Inf(1)
+	most := func(pk *pocket) int {
+		i := slices.IndexFunc(pk.slots, func(sl *wardSlot) bool { return sl.thing != nil })
+		if i < 0 {
+			t.Fatalf("%s did not wake", pk.ID)
+		}
+		return pk.slots[i].thing.most
+	}
+	near := 0
+	for _, pk := range s.packs.pockets {
+		tune := pk.zone.tune
+		at, _ := nearestHome(s, pk)
+		if !pk.holds(at, tune.Leash+tune.JoinReach) {
+			continue
+		}
+		near++
+		stepTo(s, ben, homeStand(s))
+		comeTo(t, s, ann, pk)
+		stepTo(s, ben, at)
+		own := most(pk)
+		stepTo(s, ann, pocketSpot(s, at, pk))
+		pass(s, 0.1)
+		if !pk.fought {
+			t.Fatalf("%s: no fight has begun", pk.ID)
+		}
+		if got := most(pk); got != own {
+			t.Errorf("%s: a friend at home makes a creature's health %d, not %d", pk.ID, got, own)
+		}
+	}
+	t.Logf("%d of %d sites are within the join reach of a home", near, len(s.packs.pockets))
+	if near == 0 {
+		t.Error("no site is near a home: the test shows nothing")
+	}
+	// With the friend in the wild too, the pack is stronger.
+	pk := s.packs.pockets[0]
+	stepTo(s, ben, homeStand(s))
+	comeTo(t, s, ann, pk)
+	own := most(pk)
+	stepTo(s, ben, pocketSpot(s, homeStand(s), pk))
+	stepTo(s, ann, pocketSpot(s, homeStand(s), pk))
+	pass(s, 0.1)
+	if got := most(pk); got <= own {
+		t.Errorf("%s: a friend in the wild leaves a creature's health at %d", pk.ID, got)
+	}
+}

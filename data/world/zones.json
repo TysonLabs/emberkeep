@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Spring leveling zones (#549). hexes is empty until the layout of the land is decided: the zone is then not on the map. quests and secrets are empty until content says which of the game's quests belong to a zone. The Bubbling Bog is a side zone; its dungeon is not decided. Its hexes are where a new world gets the bog: a saved world keeps the hexagons it was made with (docs/bog.md).",
+  "note": "The Spring leveling zones (#549). hexes is where a zone lies in the Old layout, for pictures and tests only: a new world has every zone where homeZones in internal/worldgen/home.go says (docs/world_hex_map.md). quests and secrets are empty until content says which of the game's quests belong to a zone. The Bubbling Bog is a side zone; its dungeon is not decided. A saved world keeps the hexagons it was made with (docs/bog.md).",
   "zones": [
     {
       "id": "mossy_meadowlands",

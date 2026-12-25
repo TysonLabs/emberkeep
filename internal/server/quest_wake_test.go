@@ -69,8 +69,10 @@ func TestTheGardenerWakesByTheBrazier(t *testing.T) {
 		t.Errorf("before it is lit she is %+v, and her brazier %+v", c, cold)
 	}
 	r.till("polite_weeds", "gardener")
-	if c := r.cast["gardener"]; !met() || !c.Shown || !c.Awake || math.Hypot(c.Pos[0]-cold.Pos[0], c.Pos[2]-cold.Pos[2]) < 8 {
-		t.Errorf("after it is lit she is %+v", c)
+	m, _ := s.questBook().Cast.Member("gardener")
+	home, ok := s.questPlace(p, nil, "", *m.Place)
+	if c := r.cast["gardener"]; !met() || !c.Shown || !c.Awake || !ok || dist(c.Pos, home.at) > 0.1 || dist(c.Pos, cold.Pos) < 3 {
+		t.Errorf("after it is lit she is %+v, her brazier is at %v and her place at %v", c, cold.Pos, home.at)
 	}
 	// One who is put past it, as a friend who joins there, has her awake.
 	b := s.questBook()

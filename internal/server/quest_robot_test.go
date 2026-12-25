@@ -42,6 +42,15 @@ func questServer(t *testing.T, capacity int) *Server {
 	return s
 }
 
+// oldQuestServer is questServer in a world from before the Home layout: the
+// places of the made quests played there are the giant Keep's.
+func oldQuestServer(t *testing.T, capacity int) *Server {
+	t.Helper()
+	s := oldServer(t, capacity)
+	s.quests = testBook(t)
+	return s
+}
+
 // again saves a server and reads it back, as a restart does. Nobody is on it.
 func again(t *testing.T, s *Server) *Server {
 	t.Helper()
@@ -92,6 +101,9 @@ func (r *robot) enter(s *Server) {
 	who, err := s.Join(hello(r.name))
 	if err != nil {
 		r.t.Fatal(err)
+	}
+	if s.planReady != nil {
+		<-s.planReady // a robot's minutes pass sooner than the set pieces' Keep is made
 	}
 	r.s, r.who = s, who
 	r.world(proto.Land)

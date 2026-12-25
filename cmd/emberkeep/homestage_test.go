@@ -22,7 +22,7 @@ func TestTheHomeKeepRisesRoundThePlayer(t *testing.T) {
 	}{
 		"on the land":    {land: worldgen.FreshHome(7, 1), realm: proto.Land, told: true},
 		"in a dungeon":   {land: worldgen.FreshHome(7, 1), realm: proto.Land + 1, stays: true, told: true},
-		"the Old layout": {land: worldgen.Fresh(7, 1), realm: proto.Land, stays: true},
+		"the Old layout": {land: worldgen.FreshOld(7, 1), realm: proto.Land, stays: true},
 	} {
 		w := &world.World{}
 		for y := range 7 {

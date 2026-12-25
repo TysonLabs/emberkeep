@@ -269,9 +269,10 @@ keeps itself current. Download it from the
 The world is made of hexagons of land, 1.25 acres each (see
 [the game design](docs/design.md)).
 
-- **The heart** is in the middle. It belongs to the server: nobody builds
-  there.
-- **Your land** is the hexagon next to it. You start at the hearth at its
+- **The Home Hex** is in the middle, with the ruined Home Keep. It belongs to the server: nobody
+  builds there. A world made before the Home layout has the heart there instead, with the giant
+  Keep: 37 hexagons ([The world hex map](docs/world_hex_map.md#the-home-layout-in-the-code)).
+- **Your land** is a hexagon near it. You start at the hearth at its
   middle. You can break, place and chip blocks anywhere on your own land,
   but for three things: the roads, the open air above a road, and your
   hearth.
@@ -280,10 +281,11 @@ The world is made of hexagons of land, 1.25 acres each (see
 - **Fogged land** lies round the edge: real land that nobody owns yet, seen
   through fog that thickens with distance. You can look at it and cannot
   walk into it or change it. Beyond it there is nothing.
-- **The Bubbling Bog** lies east of the heart, with packs of creatures, bears
-  and the Three-Headed Barf Hound. Anyone may walk there, and nobody may build. Only
-  a world made since the bog came into the game has it: start a new world to see it
-  ([The Bubbling Bog](docs/bog.md)). A pack gives its XP when its last creature falls,
+- **Five zones** lie round them, each with its own creatures: [the Mossy Meadowlands](docs/meadow.md),
+  [the Goblin Crags](docs/crags.md), [the Bubbling Bog](docs/bog.md) with its Three-Headed Barf Hound,
+  [the Whispering Amberwood](docs/amberwood.md) and [Dragon's Mountain Keep](docs/mountain.md). A trail
+  leads to each. Anyone may walk there, and nobody may build. A world made before keeps the land
+  it had: start a new world to see them. A pack gives its XP when its last creature falls,
   and is back a minute or so after you walk on. The Barf Hound takes 3 to 5 minutes.
 
 Animals live on the land: rabbits, squirrels and deer, frogs by the
