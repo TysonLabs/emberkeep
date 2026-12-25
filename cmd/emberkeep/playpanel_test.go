@@ -310,8 +310,9 @@ func TestPanelChangesTheKeeper(t *testing.T) {
 	p.setLevel(7)
 	p.pick(id, 0, 2)
 	q := p.plainPiece(gear.Head)
-	q.Quality = gear.EmberForged.ID()
+	q.Quality, q.Gild = gear.EmberForged.ID(), 3
 	p.wearPiece(q)
+	p.draft.Essence = 110
 	if !p.changed() {
 		t.Error("the panel does not say that it is changed")
 	}
@@ -323,6 +324,9 @@ func TestPanelChangesTheKeeper(t *testing.T) {
 	}
 	if c.Level != 7 || c.Hand.ID() != id || c.Weapons[c.Hand].Twists.Picks[0] != 2 {
 		t.Errorf("level %d, %s in hand, picks %v", c.Level, c.Hand.ID(), c.Weapons[c.Hand].Twists.Picks)
+	}
+	if head, ok := g.gear.last.Kit.WornIn(gear.Head); !ok || head.Quality != gear.EmberForged || head.Gild != 3 || g.gear.last.Kit.Essence != 110 {
+		t.Errorf("on the head %+v, essence %d", head, g.gear.last.Kit.Essence)
 	}
 	g.playtestKeys(func(k int32) bool { return k == levelUpKey })
 	g.hear(link.Events())
