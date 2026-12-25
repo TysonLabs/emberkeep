@@ -155,7 +155,7 @@ func TestSeveralStagesOfTheHomeKeepAtOnce(t *testing.T) {
 // A deed of a world with the Old layout raises nothing.
 func TestTheOldLayoutHasNoStages(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	ann := join(t, s, "Ann")
 	before := s.world.Clone()
 	homeClears(t, s, ann.who, "root_cellar")

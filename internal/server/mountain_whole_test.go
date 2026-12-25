@@ -27,7 +27,7 @@ var mountainHex = hexgrid.Hex{Q: 0, R: -5}
 // with the game's own tuning and creatures, by day.
 func wholeMountain(t *testing.T, seed uint32) *Server {
 	t.Helper()
-	s := serverOn(t, worldgen.Fresh(seed, 1).WithMountain(mountainHex))
+	s := serverOn(t, worldgen.FreshOld(seed, 1).WithMountain(mountainHex))
 	s.day = daytime.Built().Phase(12)
 	s.makePockets()
 	if s.packs == nil || len(sitesOf(s, mountain.ZoneID)) != 9 || len(s.land.Mountain().Sites) != 9 {

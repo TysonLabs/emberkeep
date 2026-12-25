@@ -282,8 +282,8 @@ func TestTheWoodSharesTheMostAwake(t *testing.T) {
 	}
 }
 
-// In the game as it is nothing of the wood is there: the zone has no
-// hexagons, so a new world has no site and no creature of it.
+// In the Old layout nothing of the wood is there: the zone has no hexagons,
+// so such a world has no site and no creature of it.
 func TestAWorldWithNoWoodHasNoneOfItsCreatures(t *testing.T) {
 	t.Parallel()
 	for _, z := range zones.Built().All() {
@@ -291,7 +291,7 @@ func TestAWorldWithNoWoodHasNoneOfItsCreatures(t *testing.T) {
 			t.Fatal("the wood has hexagons: that is a change of its own (docs/amberwood.md)")
 		}
 	}
-	s := serverOn(t, worldgen.Fresh(7, 1))
+	s := serverOn(t, worldgen.FreshOld(7, 1))
 	s.makePockets()
 	if s.land.Amberwood() != nil || len(s.encounterSites(amberwood.ZoneID)) != 0 || len(sitesOf(s, amberwood.ZoneID)) != 0 {
 		t.Errorf("sites %v", s.encounterSites(amberwood.ZoneID))
