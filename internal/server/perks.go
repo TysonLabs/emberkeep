@@ -70,7 +70,22 @@ func (s *Server) bigShove(p *player, t *thing, did int, at float64) {
 		dx, dz, d = math.Cos(p.yaw), math.Sin(p.yaw), 1
 	}
 	to, _ := s.leapTo(t, [3]float64{t.pos[0] + dx/d*n.Blocks, t.pos[1], t.pos[2] + dz/d*n.Blocks})
-	s.shift(t, to)
+	// It stops at the first body in its way: room made only where it ends
+	// could put it out on that body's far side. A body it is pushed away from,
+	// as the keeper who hit it from up close, does not stop it.
+	steps := int(math.Ceil(flat(t.pos, to) / solidStep))
+	last := t.pos
+	for i := 1; i <= steps; i++ {
+		u := float64(i) / float64(steps)
+		at := [3]float64{t.pos[0] + (to[0]-t.pos[0])*u, t.pos[1], t.pos[2] + (to[2]-t.pos[2])*u}
+		if r := s.room(t, at); (r[0]-at[0])*dx+(r[2]-at[2])*dz < -1e-9 {
+			break
+		}
+		last = at
+	}
+	if last != t.pos {
+		s.shift(t, last)
+	}
 }
 
 // warmSpark throws a spark from a creature that was hit to the nearest other

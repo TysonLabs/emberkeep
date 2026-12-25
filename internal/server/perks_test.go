@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/loot"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -527,5 +528,40 @@ func TestEveryPerkYouCanGetWorks(t *testing.T) {
 	// piece with it may be got before one is.
 	if got[loot.BreathBlocker] {
 		t.Error("a piece with Breath Blocker can be got, and no attack is Heartfire breath")
+	}
+}
+
+func TestBigShoveStopsBeforeAnotherKeeper(t *testing.T) {
+	t.Parallel()
+	s, ps, _, foes := perkFight(t, "Ann", "Bo")
+	f := foes[0]
+	for _, other := range foes[1:] {
+		other.pos[2] += 8
+	}
+	// Bo stands between the creature and the end of the shove.
+	ps[1].pos = f.pos
+	ps[1].pos[0] -= 1.4
+	was := f.pos
+	s.bigShove(ps[0], f, f.most/2, s.now)
+	if f.pos[0] >= was[0] || f.pos[0]-ps[1].pos[0] < f.girth+physics.HalfWidth-1e-9 {
+		t.Fatalf("shoved from %v toward Bo at %v to %v", was, ps[1].pos, f.pos)
+	}
+}
+
+// A keeper who stands right up against a creature is behind the shove, not in
+// its way.
+func TestBigShoveWorksUpClose(t *testing.T) {
+	t.Parallel()
+	s, ps, _, foes := perkFight(t, "Ann")
+	f := foes[0]
+	for _, other := range foes[1:] {
+		other.pos[2] += 8
+	}
+	ps[0].pos = f.pos
+	ps[0].pos[0] += 0.3 // pressed into it
+	was := f.pos
+	s.bigShove(ps[0], f, f.most/2, s.now)
+	if d, want := was[0]-f.pos[0], loot.Built().PerkNumbers.BigShove.Blocks; d < want-0.01 || d > want+0.01 {
+		t.Errorf("a creature hit from up close went %.2f blocks, not %.2f", d, want)
 	}
 }
