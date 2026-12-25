@@ -29,7 +29,8 @@ const (
 	rpgWeapons
 	rpgInventory
 	rpgTalents
-	rpgMap // the map of the whole land (worldmap.go)
+	rpgMap      // the map of the whole land (worldmap.go)
+	rpgPlaytest // the playtest panel, in a playtest world only (playpanel.go)
 	rpgPanes
 )
 
@@ -41,6 +42,7 @@ var rpgMenus = [rpgPanes]struct{ name, key string }{
 	rpgInventory: {"Inventory", "I"},
 	rpgTalents:   {"Talents & Abilities", "K"},
 	rpgMap:       {"Map", "M"},
+	rpgPlaytest:  {"Playtest", "F4"},
 }
 
 // rpgKeys are the keys that open the menus. No other key of the game is
@@ -90,10 +92,15 @@ func (g *game) rpgDraws() bool {
 	return true
 }
 
+// lookPressed says whether L changes the look: not while a scene's name is typed.
+func (g *game) lookPressed(pressed bool) bool {
+	return pressed && !(g.rpg.open == rpgPlaytest && g.panel.name.Typing())
+}
+
 // typing says a name is being typed in the Guide, or the block painter
 // has the keys: the game's letter keys do nothing then.
 func (g *game) typing() bool {
-	return g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil)
+	return g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil) || g.rpg.open == rpgPlaytest && g.panel.name.Typing()
 }
 
 // rpgKeysWork says whether the menus' keys work now: not while a name is
@@ -433,6 +440,8 @@ func (s *scene) drawRPG(g *game) {
 		s.drawTalents(g)
 	case rpgMap:
 		s.drawWorldMap(g)
+	case rpgPlaytest:
+		s.drawPlaytest(g)
 	}
 }
 

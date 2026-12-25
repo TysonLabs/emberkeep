@@ -52,10 +52,26 @@ func (s *Server) sampleGifts(q *quest.Quest, at [3]int) {
 	}
 }
 
+func sampleKey(who int, turn float64, wide int) [3]int { return [3]int{who, int(turn * 10), wide} }
+
+// sampleStands reports whether a playtest scene that started before built it:
+// it stays as the tester left it.
+func (s *Server) sampleStands(who int, turn float64, wide int) bool {
+	_, was := s.samples[sampleKey(who, turn, wide)]
+	return s.playtest && was
+}
+
+// sampleSet marks a cell that a sample changed, for a playtest scene to tell.
+func (s *Server) sampleSet(x, y, z int) {
+	if s.playtest {
+		s.sampled = append(s.sampled, [3]int{x, y, z})
+	}
+}
+
 // sampleSite finds a place of so many blocks each way on a keeper's land, far
 // apart for each kind, and the height of a floor on it.
 func (s *Server) sampleSite(who int, turn float64, wide, deep int) (x, y, z int, ok bool) {
-	key := [3]int{who, int(turn * 10), wide}
+	key := sampleKey(who, turn, wide)
 	if at, was := s.samples[key]; was {
 		return at[0], at[1], at[2], true
 	}
@@ -97,6 +113,9 @@ func (s *Server) sampleBox(b world.BlockID, x0, y0, z0, x1, y1, z1 int) {
 	for x := x0; x <= x1; x++ {
 		for z := z0; z <= z1; z++ {
 			for y := y0; y <= y1; y++ {
+				if s.world.At(x, y, z) != b {
+					s.sampleSet(x, y, z)
+				}
 				s.world.Set(x, y, z, b)
 			}
 		}
@@ -124,6 +143,7 @@ func (s *Server) sampleThing(piece string, cell, face [3]int) {
 	}
 	if home, f, ok := c.All()[i].Seat(s.world, voxel, face, 0, false); ok {
 		s.world.AddFitting(home[0], home[1], home[2], f)
+		s.sampleSet(home[0], home[1], home[2])
 	}
 }
 
@@ -131,12 +151,13 @@ func (s *Server) sampleThing(piece string, cell, face [3]int) {
 // flowers under its windows. It gives a cell of its floor, or its window.
 func (s *Server) sampleHouse(who int, flowers bool) [3]int {
 	const wide, deep, high = 13, 10, 6
+	stands := s.sampleStands(who, 2.6, wide)
 	x, y, z, ok := s.sampleSite(who, 2.6, wide, deep+3)
 	if !ok {
 		return [3]int{}
 	}
 	last, back := x+wide-1, z+deep-1
-	if s.world.At(x, y+2, z) != world.Timber {
+	if !stands && s.world.At(x, y+2, z) != world.Timber {
 		s.sampleBox(world.Air, x-1, y+1, z-1, last+1, y+high+10, back+3)
 		s.sampleBox(world.Brick, x, y-6, z, last, y-1, back)
 		s.sampleBox(world.Planks, x, y, z, last, y, back)
@@ -178,9 +199,14 @@ func (s *Server) sampleHouse(who int, flowers bool) [3]int {
 // sampleChair is a seat for a giant. It gives the middle of the seat, on it.
 func (s *Server) sampleChair(who int) [3]int {
 	const wide, deep, high = 12, 11, 8
+	stands := s.sampleStands(who, 4.2, wide)
 	x, y, z, ok := s.sampleSite(who, 4.2, wide, deep+8)
 	if !ok {
 		return [3]int{}
+	}
+	seat := [3]int{x + wide/2, y + high + 1, z + deep - 4}
+	if stands {
+		return seat
 	}
 	last, back := x+wide-1, z+2
 	s.sampleBox(world.Air, x, y+1, z, last, y+40, z+deep+6)
@@ -190,5 +216,5 @@ func (s *Server) sampleChair(who int) [3]int {
 	for _, ax := range [2]int{x, last} {
 		s.sampleBox(world.Timber, ax, y+high+1, back, ax, y+high+3, z+deep-1)
 	}
-	return [3]int{x + wide/2, y + high + 1, z + deep - 4}
+	return seat
 }

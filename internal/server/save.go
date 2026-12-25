@@ -205,6 +205,8 @@ type Snapshot struct {
 	at      [][3]int
 	chunks  [][]byte
 	waiting [][3]int // cells the water has still to look at
+
+	playtest bool // of a playtest world, which is never saved (#624)
 }
 
 // Changed reports whether anything has changed since the last Snapshot.
@@ -212,7 +214,7 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, zones: s.land.Zones(), layout: s.land.Layout, stage: s.land.KeepStage, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks()}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, zones: s.land.Zones(), layout: s.land.Layout, stage: s.land.KeepStage, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks(), playtest: s.playtest}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
@@ -231,6 +233,9 @@ func (s *Server) Snapshot() *Snapshot {
 
 // WriteTo writes the snapshot as a saved world.
 func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
+	if n.playtest {
+		return 0, errors.New("server: a playtest world is not saved")
+	}
 	count := &counter{w: w}
 	if _, err := io.WriteString(count, saveMagic); err != nil {
 		return count.n, err

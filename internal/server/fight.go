@@ -23,9 +23,9 @@ import (
 // body does one at a time; this only bounds what a strange game can ask.
 const maxBlows = 4
 
-// maxTick is the most time one Tick counts, in seconds. A server that
+// MaxTick is the most time one Tick counts, in seconds. A server that
 // stood still for longer does not make up the time.
-const maxTick = 1.0
+const MaxTick = 1.0
 
 // thing is something in the world that is not a player.
 type thing struct {
@@ -247,6 +247,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point,
 		Press: r.Press, Held: r.Held, Points: r.Points})
 	s.seesSkill(p, w.Kind, r.Skill) // #483
+	s.diaryBlow(p, skill)
 }
 
 // hitIn gives how long after its Strike a blow's hit lands, in seconds. A
@@ -313,8 +314,8 @@ func (s *Server) Tick(dt float64) {
 	if !(dt > 0) {
 		return
 	}
-	s.now += math.Min(dt, maxTick)
-	s.passDay(math.Min(dt, maxTick))
+	s.now += math.Min(dt, MaxTick)
+	s.passDay(math.Min(dt, MaxTick))
 	// Move timed phases on before resolving blows. A blow is judged at its
 	// planned landing time, so one due after a spawn cue must land in the
 	// fight even when this Tick is the first to notice both boundaries.
@@ -377,7 +378,8 @@ func (s *Server) Tick(dt float64) {
 	s.tellStands() // #604
 	s.tellBuilt()
 	s.tellCarving(s.carving.Tick(s.now))
-	s.waterTick(math.Min(dt, maxTick))
+	s.waterTick(math.Min(dt, MaxTick))
+	s.diaryTick() // #622
 }
 
 // hit works out what a blow lands on, from where the player stands now.

@@ -65,7 +65,7 @@ const worldTime = 3 * time.Minute
 // localServerConfig gives the in-process server's configuration. Picture
 // flags only alter dungeon runs when a starting dungeon was requested.
 func localServerConfig(seed uint32) server.Config {
-	cfg := server.Config{Seed: seed, Capacity: startPlayers, Armed: startArmed && startQuest == "", AllWeapons: allWeapons, Quests: startBook()}
+	cfg := server.Config{Seed: seed, Capacity: startPlayers, Armed: startArmed && startQuest == "" && !sceneAsked(), AllWeapons: allWeapons, Quests: startBook(), Playtest: sceneAsked()}
 	if startInArena && startInDungeon != "" {
 		cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
 	}
@@ -103,9 +103,13 @@ func enter(seed uint32, c *coming) (client.Link, proto.Welcome, *world.World, []
 		if err := skipToQuest(s, hello, startBook()); err != nil { // -quest (queststart.go)
 			return nil, none, nil, nil, err
 		}
+		if err := startScene(s, hello); err != nil { // -scene (scenestart.go)
+			return nil, none, nil, nil, err
+		}
 		if link, err = client.Local(s, hello); err != nil {
 			return nil, none, nil, nil, err
 		}
+		keepOwnJournal(s)
 	} else {
 		addr, err := client.Address(joinAddr)
 		if err != nil {
@@ -302,6 +306,14 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		differs bool
 		buf     []byte
 	)
+	if now := g.now(); g.ownServer {
+		// It ticks as it is asked, and lost what it did not count: the
+		// clock is learnt again from the next stamp.
+		if now-g.heardAt > server.MaxTick {
+			g.sclock.known = false
+		}
+		g.heardAt = now
+	}
 	for _, e := range events {
 		if t, ok := stampOf(e); ok {
 			g.sclock.hear(g.now(), t)

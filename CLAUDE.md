@@ -12,6 +12,7 @@ game design, the architecture decisions, and the roadmap.
 - `make test`: tests only. Packages under `internal/` need no window.
   Every test in `internal/server` starts with `t.Parallel()` and changes only its own server (docs/tooling.md, "The server's tests").
 - `make run`: start the client.
+- `make playtest SCENE="troll level=4 weapon=bow"`: start in a playtest scene (#624); with no SCENE it lists them all (`docs/playtesting.md`).
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
   and exit. Use it to check a rendering change. The window stays hidden, for `-bench` too; set `EMBERKEEP_SHOW_WINDOW=1` to see it.
   The sky follows the real clock, so give `-hour 12` when you compare two pictures or two benches.
@@ -50,6 +51,7 @@ game design, the architecture decisions, and the roadmap.
   `-quest ID -quest-step N` starts on that step of that quest, with the quests before it done (`-quest-all`: every other one too; #465, `docs/quests.md`;
   with `-bench N -bench-still` it measures the step's set piece and how long that takes to load;
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
+  `-scene crystal_troll -scene-level 4 -scene-weapon bow` starts in a playtest scene, in a world that is not kept; F5 starts it again (#624, `docs/playtest-scenes.md`).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
   `-stand-demo row|hall|screen` puts up dressed armour stands, 20 for `hall` with `-bench`, or opens the screen of one (#604; `docs/ui.md`, "Armour stands").
   `-loot-demo fountain|beams|card` puts loot on the ground before the start (#604; `fountain,1.2` is 1.2 s after the pop; also in play, with the chimes, and 20 pieces for fountain and beams with `-bench`; `docs/ui.md`, "Loot on the ground").
@@ -66,6 +68,7 @@ game design, the architecture decisions, and the roadmap.
   `-menu paperdoll` (and `paperdoll-pack`, `-hands`, `-empty`, `-busy`) and `-menu lootcraft` (and `lootcraft-weapon`, `-salvage`, `-sure`) draw the
   keeper's ten slots, making and salvage over made-up loot (`cmd/emberkeep/lootpane.go`, #604). P and I open them in play over the real kit (`keeperloot.go`): `-menu character`, `keeper-stats`, `inventory` and `salvage`.
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
+  `-scene crystal_troll -menu panel-keeper` (and more, see docs/ui.md) draws the playtest panel (`cmd/emberkeep/playpanel.go`);
   `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, in place of the game's own.
   `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).
   `-meadow cmd/emberkeep/testdata/meadow` makes the land with the Mossy Meadowlands and a dressed home; add `-bog` with the same folder for the bog beside them (docs/meadow.md).

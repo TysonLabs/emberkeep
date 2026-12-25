@@ -21,6 +21,7 @@ import (
 const (
 	rowResume = iota
 	rowSettings
+	rowPlaytest     // only in a playtest world (playpanel.go)
 	rowLeaveSpar    // only during a Sparring run
 	rowLeaveDungeon // only in a dungeon (#324)
 	rowExit
@@ -34,6 +35,7 @@ var menuRow = [menuRows]struct {
 }{
 	rowResume:       {"Resume", ui.IconPlay, true},
 	rowSettings:     {"Settings", ui.IconGear, true},
+	rowPlaytest:     {"Playtest", ui.IconTarget, true},
 	rowLeaveSpar:    {"Leave sparring", ui.IconHome, true},
 	rowLeaveDungeon: {"Leave the dungeon", ui.IconHome, true},
 	rowExit:         {"Save and Exit", ui.IconDoor, true},
@@ -97,8 +99,11 @@ func playingWhere(join string) where {
 
 // inMenu says whether a menu is open: the Guide, the game's, Character,
 // Inventory or Talents & Abilities, a Sparring screen or the Build
-// Library. The player's body stays while one is.
-func (g *game) inMenu() bool {
+// Library, or the box for a note. The player's body stays while one is.
+func (g *game) inMenu() bool { return g.otherMenu() || g.noteOpen() }
+
+// otherMenu says whether a menu besides the box for a note (marks.go) is.
+func (g *game) otherMenu() bool {
 	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.stands.pane.open || g.sparUI.open() || g.library.open || g.dungeonModal() || g.echoes.wheel || g.questModal()
 }
 
@@ -112,6 +117,8 @@ func (g *game) aimedSkill() bool {
 // the menu.
 func (g *game) escape() {
 	switch {
+	case g.noteOpen():
+		g.closeNote(false) // the mark is kept all the same (#622)
 	case g.menu.open && g.menu.pane == paneCodex:
 		g.codexBack()
 	case g.menu.open && (g.menu.pane == paneAchievements || g.menu.pane == paneChallenges):
@@ -239,6 +246,8 @@ func (g *game) press(k menuKeys) {
 // While the menu fades out, the rows stay as they were when it closed.
 func (g *game) rowShown(row int) bool {
 	switch row {
+	case rowPlaytest:
+		return playtesting()
 	case rowLeaveSpar:
 		if g.menu.closing {
 			return g.menu.sparRow
@@ -288,6 +297,9 @@ func (g *game) choose(row int) {
 		g.closeGameMenu()
 	case rowSettings:
 		g.openSettings()
+	case rowPlaytest:
+		g.closeGameMenu()
+		g.openPanel()
 	case rowLeaveSpar:
 		g.closeGameMenu() // first, so it fades out as it looked
 		g.sparLeave()     // no end screen

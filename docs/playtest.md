@@ -13,6 +13,9 @@ How playtesters report what they see, and what to try in the current build.
   are" in [Logs](logs.md).
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
+- To catch a moment as you play, turn on Playtest marks in Settings and press F9 (after
+  2.8.0): the game keeps a picture and your note on your computer. See
+  [the playtest journal](playtest-journal.md).
 
 ## What to try in the next build
 

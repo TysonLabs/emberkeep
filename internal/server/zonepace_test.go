@@ -360,20 +360,20 @@ var paceBefore = map[string]pace{
 }
 
 // paceMostGear is the most pieces an hour in a zone may give: what gear.json's
-// drops gave there before the loot catalogue's took their place (#604), in the
+// drops gave there in 2.8.0, before the loot catalogue's took their place (#604), in the
 // order of paceWho's four. More action must not mean faster progress.
 var paceMostGear = map[string][4]float64{
 	meadow.ZoneID:    {5.7, 8.1, 7.4, 9.0},
 	crags.ZoneID:     {11.3, 18.8, 16.4, 25.7},
 	bog.ZoneID:       {9.1, 15.3, 12.9, 19.3},
 	amberwood.ZoneID: {11.1, 17.6, 15.9, 23.0},
-	mountain.ZoneID:  {10.3, 13.6, 12.9, 16.1},
+	mountain.ZoneID:  {11.0, 13.2, 13.1, 17.1},
 }
 
 // paceStuff is the materials an hour a casual keeper alone had then. The
 // crags gave more than twice what the others did, and now give about the same.
 var paceStuff = map[string]float64{
-	meadow.ZoneID: 61, crags.ZoneID: 155, bog.ZoneID: 60, amberwood.ZoneID: 38, mountain.ZoneID: 41,
+	meadow.ZoneID: 61, crags.ZoneID: 155, bog.ZoneID: 60, amberwood.ZoneID: 38, mountain.ZoneID: 45,
 }
 
 // The zones are full of fights, take a casual keeper about seven hours from

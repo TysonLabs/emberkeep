@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"math"
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -19,38 +20,31 @@ import (
 // in the middle of a quest. It gives where they stand. Step 0 is just before
 // the quest: it can be taken and is not, and they stand where they stood.
 func (s *Server) SkipToStep(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
-	return s.skipToStep(who, book, id, n, false)
+	return s.skipAway(who, book, id, n, false)
 }
 
 // SkipToStepOfAll does it for a keeper who did every other quest too, but for
 // those that need this one: the feast of quest 25 has everybody then.
 func (s *Server) SkipToStepOfAll(who int, book *quest.Book, id string, n int) (at [3]float64, err error) {
-	return s.skipToStep(who, book, id, n, true)
+	return s.skipAway(who, book, id, n, true)
 }
 
-func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all bool) (at [3]float64, err error) {
+func (s *Server) skipAway(who int, book *quest.Book, id string, n int, all bool) (at [3]float64, err error) {
 	if who < 1 || who > len(s.players) || s.players[who-1].here {
 		return at, fmt.Errorf("server: keeper %d is not one who is away", who)
 	}
-	p, q := s.players[who-1], book.Quest(id)
+	return s.skipToStep(s.players[who-1], book, id, n, all, nil)
+}
+
+// skipToStep does it, with more quests that are done, for a keeper who hears
+// of nothing: a playtest scene (scene.go) tells them itself.
+func (s *Server) skipToStep(p *player, book *quest.Book, id string, n int, all bool, more []*quest.Quest) (at [3]float64, err error) {
+	who, q := p.number, book.Quest(id)
 	if q == nil {
 		return at, fmt.Errorf("server: there is no quest %q", id)
 	}
 	if n < 0 || n > len(q.Steps) {
 		return at, fmt.Errorf("server: %s has steps 1 to %d, and no %d", id, len(q.Steps), n)
-	}
-	j := quest.Journal{}
-	unlock := func(id string) {
-		t, ok := progress.TypeByID(id)
-		if !ok || !p.char.Unlock(t) {
-			return
-		}
-		// Its first weapon too, and in bare hands, as giveWeapon does (#466).
-		// Nothing is told: they are away.
-		p.kit, _ = p.kit.FirstWeapon(s.gearTuning(), t)
-		if !p.char.Hand.Built() {
-			p.char.Hand, p.kit = t, p.kit.HoldType(s.gearTuning(), t)
-		}
 	}
 	level := q.Needs.Level
 	before := book.Before(q)
@@ -71,28 +65,15 @@ func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all boo
 			}
 		}
 	}
-	for _, o := range before {
-		j = j.With(quest.Entry{ID: o.ID, Done: true, At: s.sampleHomes(who, o, len(o.Steps))})
-		for _, m := range o.Memories {
-			j, _ = j.Remember(m.ID)
+	for _, o := range more {
+		if o != q && !slices.Contains(before, o) {
+			before = append(before, o)
 		}
-		for _, id := range o.Rewards.Opens {
-			j, _ = j.Open(id)
-		}
-		j = j.Awake(o, len(o.Steps))
-		for k := range o.Steps {
-			j = meetAll(j, &o.Steps[k])
-		}
-		for _, id := range o.Rewards.Seats {
-			j, _ = j.Meet(id)
-		}
-		level = max(level, o.Needs.Level)
-		unlock(o.Needs.Weapon)
-		unlock(o.Rewards.Weapon)
-		p.kit, _, _ = p.kit.GiveKeepsake(s.gearTuning(), o.Rewards.Keepsake)
 	}
+	j, least := s.questsDone(p, before)
+	level = max(level, least)
 	p.char.Level = max(p.char.Level, min(level, progress.MaxLevel))
-	unlock(q.Needs.Weapon)
+	s.unlockUntold(p, q.Needs.Weapon)
 	if n > 1 {
 		j = j.Awake(q, n-1)
 		for k := range n - 1 {
@@ -118,7 +99,7 @@ func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all boo
 	}
 	if place, ok := q.StartsAt(n - 1); ok {
 		if place, ok = book.Cast.Settle(place); ok {
-			s.standAt(p, place)
+			s.standAt(p, q, place)
 		}
 	}
 	return p.pos, nil
@@ -127,7 +108,7 @@ func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all boo
 // standAt puts a keeper who is away at a place of the Keep or of their own
 // land, and for a set piece at their hearth, the way into it. Any other place
 // leaves them where they are.
-func (s *Server) standAt(p *player, at quest.Place) {
+func (s *Server) standAt(p *player, q *quest.Quest, at quest.Place) {
 	var pos [3]float64
 	switch {
 	case at.In == quest.InKeep && !s.land.HasKeep():
@@ -135,7 +116,28 @@ func (s *Server) standAt(p *player, at quest.Place) {
 		if !ok {
 			return
 		}
+		// Before what is there and facing it, where the quest's other things
+		// are farthest off: not in one of them.
 		pos = spot.at
+		best := -1.0
+		for k := range 8 {
+			a := float64(k) * math.Pi / 4
+			by := physics.Spawn(s.world, spot.at[0]+3*math.Cos(a), spot.at[2]+3*math.Sin(a)).Pos
+			if math.Abs(by[1]-spot.at[1]) > 1 {
+				continue
+			}
+			room := math.Inf(1)
+			for _, pr := range q.Props {
+				for _, sp := range pr.Spots {
+					if o, ok := s.questPlace(p, nil, "", sp.Place); ok {
+						room = min(room, math.Hypot(by[0]-o.at[0], by[2]-o.at[2]))
+					}
+				}
+			}
+			if room > best {
+				best, pos, p.yaw = room, by, math.Atan2(spot.at[2]-by[2], spot.at[0]-by[0])
+			}
+		}
 	case at.In == quest.InKeep && at.At != nil:
 		pos, _ = s.land.KeepPlace(*at.At)
 	case at.In == quest.InKeep:
@@ -174,6 +176,46 @@ func (s *Server) standAt(p *player, at quest.Place) {
 // for the robots, and for quests that are not offered yet. Call it before
 // anybody joins.
 func (s *Server) PlayBook(b *quest.Book) { s.quests = b }
+
+// questsDone gives the journal of a keeper who did some quests and no other,
+// and the least level they need for them. The weapons and the keepsakes are
+// given, and nothing is told.
+func (s *Server) questsDone(p *player, done []*quest.Quest) (j quest.Journal, level int) {
+	for _, o := range done {
+		j = j.With(quest.Entry{ID: o.ID, Done: true, At: s.sampleHomes(p.number, o, len(o.Steps))})
+		for _, m := range o.Memories {
+			j, _ = j.Remember(m.ID)
+		}
+		for _, id := range o.Rewards.Opens {
+			j, _ = j.Open(id)
+		}
+		j = j.Awake(o, len(o.Steps))
+		for k := range o.Steps {
+			j = meetAll(j, &o.Steps[k])
+		}
+		for _, id := range o.Rewards.Seats {
+			j, _ = j.Meet(id)
+		}
+		level = max(level, o.Needs.Level)
+		s.unlockUntold(p, o.Needs.Weapon)
+		s.unlockUntold(p, o.Rewards.Weapon)
+		p.kit, _, _ = p.kit.GiveKeepsake(s.gearTuning(), o.Rewards.Keepsake)
+	}
+	return j, level
+}
+
+// unlockUntold unlocks a weapon type by its id, with its first weapon, and in
+// bare hands takes it up, as giveWeapon does (#466).
+func (s *Server) unlockUntold(p *player, id string) {
+	t, ok := progress.TypeByID(id)
+	if !ok || !p.char.Unlock(t) {
+		return
+	}
+	p.kit, _ = p.kit.FirstWeapon(s.gearTuning(), t)
+	if !p.char.Hand.Built() {
+		p.char.Hand, p.kit = t, p.kit.HoldType(s.gearTuning(), t)
+	}
+}
 
 // WaitForStages waits until the set pieces of a land without a Keep are made
 // (quest_scene_plan.go). Only the robots need it: their minutes pass in less

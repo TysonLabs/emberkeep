@@ -562,6 +562,7 @@ type Field struct {
 	Max    int             // the most letters
 	Secret bool            // shown as dots
 	Allow  func(rune) bool // nil allows every letter the faces have
+	Keep   bool            // the keyboard stays in it: it is all there is to type in
 	on     bool            // the keyboard is in it
 }
 
@@ -586,6 +587,7 @@ func (k *Kit) Field(r Rect, f *Field) (entered bool) {
 	if focused && k.keys {
 		f.on = true
 	}
+	f.on = f.on || f.Keep
 	if f.on {
 		text := []rune(f.Text)
 		for _, r := range k.typed {

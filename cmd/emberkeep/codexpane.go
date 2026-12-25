@@ -339,6 +339,9 @@ func showMenu(g *game, what string) {
 	if showFine(g, what) {
 		return // #459 part 5
 	}
+	if showMark(g, what) {
+		return // #622
+	}
 	if what == "library" || what == "librarymine" {
 		// The Build Library over a mixed bar, at Blueprints with one
 		// clicked and waiting for a slot, or at My Blocks.
@@ -398,6 +401,9 @@ func showMenu(g *game, what string) {
 	if what == "levelup" {
 		showLevelUp(g)
 		return
+	}
+	if showPanel(g, what) {
+		return // #624
 	}
 	if showTwist(g, what) || showHints(g, what) {
 		return // #477, #483
@@ -483,6 +489,9 @@ func showMenu(g *game, what string) {
 	case "pip":
 		g.choose(rowSettings)
 		g.menu.set.turnTo(pagePip)
+	case "playtest":
+		g.choose(rowSettings)
+		g.menu.set.turnTo(pagePlaytest)
 	case "ask":
 		g.choose(rowExit)
 	case "leave-dungeon":

@@ -3,6 +3,7 @@ package server
 import (
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -289,6 +290,7 @@ func (s *Server) stepDone(p *player, v questView, e quest.Entry, who int) {
 	next := &v.q.Steps[i]
 	s.setJournal(p, meetAll(j.Awake(v.q, i), next))
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestStep, Quest: v.q.ID, Step: next.ID, Of: next.Of(), Who: who, At: s.now})
+	s.diaryQuest(p, v.q.ID, next.ID, journal.QuestStep) // #622
 	s.say(p, v.q, v.s.After, "")
 	if u := next.Use; u != nil && u.Hit != nil && u.Hit.Draw > 0 && p.q.drawn >= u.Hit.Draw {
 		return // they drew it all the way already: nothing "only wobbled"
@@ -314,6 +316,7 @@ func (s *Server) questDone(p *player, q *quest.Quest, e quest.Entry, who int) {
 	got := s.questGive(p, q)
 	s.prizeShown(p, q.ID)
 	s.setJournal(p, j)
+	s.diaryQuest(p, q.ID, "", journal.QuestDone) // #622
 	p.out = append(p.out, proto.QuestNote{Note: proto.NoteQuestDone, Quest: q.ID, Who: who, At: s.now}, got)
 	if followed && q.LeadsTo != "" {
 		s.takeQuest(p, q.LeadsTo)
@@ -401,6 +404,7 @@ func (s *Server) beginQuest(p *player, q *quest.Quest, e quest.Entry, note proto
 	p.stopHelping()
 	p.q.left = ""
 	s.setJournal(p, meetAll(j, st))
+	s.diaryQuest(p, q.ID, st.ID, journal.QuestTaken) // #622
 	p.out = append(p.out, note)
 	s.sayOpened(p, q, e, nil)
 }
@@ -598,9 +602,11 @@ func (s *Server) questHints(p *player, v questView, dt float64) {
 	switch {
 	case p.q.idle >= questShow && p.q.hinted < 2:
 		p.q.hinted, p.q.helped = 2, true
+		s.diaryQuest(p, v.q.ID, v.s.ID, journal.QuestShow) // #622
 		note.Note = proto.NoteQuestShow
 	case p.q.idle >= questNudge && p.q.hinted < 1:
 		p.q.hinted = 1
+		s.diaryQuest(p, v.q.ID, v.s.ID, journal.QuestNudge)
 		note.Note = proto.NoteQuestNudge
 	default:
 		return

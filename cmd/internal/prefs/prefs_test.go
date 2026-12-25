@@ -40,6 +40,17 @@ func TestTheRestOfTheFileIsLeftAlone(t *testing.T) {
 	}
 }
 
+func TestPlaytestIsOffUntilTheGameTurnsItOn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), File)
+	if Load(path).Playtest {
+		t.Error("on in a new game")
+	}
+	os.WriteFile(path, []byte(`{"playtest":true}`), 0o644)
+	if !Load(path).Playtest {
+		t.Error("the game's choice is not read")
+	}
+}
+
 func TestAFileThatIsMissingOrBroken(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "new", File)

@@ -31,8 +31,9 @@ func TestTheKeysTurnThePages(t *testing.T) {
 	g := onSound(t)
 	g.press(menuKeys{right: true})
 	g.press(menuKeys{right: true})
+	g.press(menuKeys{right: true})
 	g.press(menuKeys{right: true}) // stays on the last page
-	if g.menu.set.page != pagePip {
+	if g.menu.set.page != pagePlaytest {
 		t.Fatal("Right went past the last page")
 	}
 	g.press(menuKeys{choose: true})

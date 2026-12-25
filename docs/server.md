@@ -47,6 +47,7 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-save-every <time>` | How often the world is saved if it changed. Default `1m` |
 | `-day-minutes <n>` | How long a whole day and night takes on the land, in real minutes, from 2 to 240. Default 20. The night is about a quarter of it. Every player sees the same hour (#400) |
 | `-log <file>` | The file the log is kept in, as well as being printed. Default: `logs/server.log` in the world's folder. `none` keeps no file. See [Logs](logs.md) |
+| `-playtest` | Keep a [playtest journal](playtest-journal.md) of fights, falls, XP, loot and quests, in the folder `playtest` of the world's folder. Off by default. The environment variable `EMBERKEEP_PLAYTEST=1` does the same |
 | `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
 
 ## The zones need a new world
