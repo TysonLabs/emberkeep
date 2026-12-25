@@ -3,8 +3,10 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
@@ -29,8 +31,8 @@ func rectsMeet(a, b ui.Rect) bool {
 	return a.W > 0 && a.H > 0 && b.W > 0 && b.H > 0 && a.X < b.X+b.W && b.X < a.X+a.W && a.Y < b.Y+b.H && b.Y < a.Y+a.H
 }
 
-// Whatever a step shows, the tracker stays under the small map and clear of
-// all else, with its parts one under the other, on every screen.
+// Whatever a step shows, the quest line is two lines at most and stays clear of
+// all else, with what is under it one under the other, on every screen.
 func TestTheTrackerFitsEveryStep(t *testing.T) {
 	for _, q := range quest.Written().Quests {
 		for i := range q.Steps {
@@ -55,7 +57,7 @@ func TestTheTrackerFitsEveryStep(t *testing.T) {
 						t.Fatalf("%s: no objective", what)
 					}
 					last := p.main
-					for _, r := range []ui.Rect{p.build, p.also, p.hand, p.look, p.hint, p.news} {
+					for _, r := range []ui.Rect{p.edge, p.build, p.hand, p.look, p.hint, p.news} {
 						if r.H == 0 {
 							continue
 						}
@@ -64,18 +66,15 @@ func TestTheTrackerFitsEveryStep(t *testing.T) {
 						}
 						last = r
 					}
-					if p.r.X < 0 || p.r.X+p.r.W > w || len(p.lines) > 4 {
+					if p.r.X < 0 || p.r.X+p.r.W > w || len(p.lines) > 2 {
 						t.Errorf("%s: it is at %+v, with %d lines", what, p.r, len(p.lines))
 					}
 					row := ui.FightRow(6, w, h)
 					party := ui.Rect{X: hudMargin, Y: hudMargin, W: friendWide, H: partyBannerTall + 3*friendRowTall}
-					secrets := planSmallMap(w)
-					secrets.X, secrets.W, secrets.H = secrets.X-trackerGap-trackerWide, trackerWide, trackerTall
-					boss := ui.Rect{X: (w - bossBarWide) / 2, Y: 0, W: bossBarWide, H: bossBarDrop}
-					others := map[string]ui.Rect{"the small map": planSmallMap(w), "the secrets": secrets, "the party": party, "a boss's bar": boss,
+					others := map[string]ui.Rect{"the party": party,
 						"the bar": ui.FightBand(6, w, h), "the build bar": ui.BarPanel(barCells, w, h), "the last slot": row[len(row)-1]}
 					for _, m := range []mode{fighting, building} {
-						for n, b := range microBoxes(m, 6, false, w, h) {
+						for n, b := range microBoxes(m, w, h) {
 							others[fmt.Sprintf("button %d in mode %d", n, m)] = b
 						}
 					}
@@ -165,7 +164,7 @@ func TestTheTrackerSaysLookHereOnce(t *testing.T) {
 	news("a new quest")
 	g.lineBegins(quest.Line{Picture: "red_thread"}, -1, 1)
 	news("a small picture")
-	if g.planTrackerIn(1280, 720, asWide).main.H == 0 {
+	if g.planTrackerIn(1280, 720, asWide).edge.H == 0 {
 		t.Error("the picture has no place")
 	}
 }
@@ -235,5 +234,95 @@ func TestAnUntrackedQuestHasOnlyAStar(t *testing.T) {
 	g.hear([]proto.Event{following(q.ID, e)})
 	if g.passTrail(1); len(tr.stars) != 0 {
 		t.Error("a tracked quest has the star too")
+	}
+}
+
+// The line says what to do and how much of it is done, at the top right, and a
+// quest that only waits is there too.
+func TestTheQuestLineCounts(t *testing.T) {
+	g := inWritten(quest.Entry{ID: "playhouse_please", Step: "playhouse", Count: 1})
+	p := g.planTrackerIn(1280, 720, asWide)
+	if p.main.X+p.main.W != 1280-hudMargin || p.main.Y != hudMargin {
+		t.Errorf("the line is at %+v", p.main)
+	}
+	want := fmt.Sprintf("%s · %d / %d", strings.TrimSuffix(p.o.step.Objective, "."), p.o.count, p.o.of)
+	if got := strings.Join(p.lines, " ") + questDivide + p.count; p.o.of < 2 || strings.Join(strings.Fields(got), " ") != want {
+		t.Errorf("the line says %q, want %q", got, want)
+	}
+}
+
+// While a boss's bar shows the line is under it.
+func TestTheQuestLineIsUnderABossBar(t *testing.T) {
+	g := inWritten(quest.Entry{ID: "playhouse_please", Step: "playhouse", Count: 1})
+	g.dungeon = &delving{boss: &bossShown{id: 7}}
+	g.things = map[int]*seen{7: {beast: &beast{}}}
+	if p := g.planTrackerIn(1024, 600, asWide); p.main.H == 0 || p.main.Y < bossBarDrop {
+		t.Errorf("the line is at %+v", p.main)
+	}
+}
+
+// A pin low on the screen stands over the bar, the health and the buttons, and
+// one clear of them stays on its place.
+func TestAPinIsNeverOverTheFootOfTheHUD(t *testing.T) {
+	for _, m := range []mode{fighting, building} {
+		for _, size := range hudScreens {
+			g := &game{mode: m}
+			w, h := size[0], size[1]
+			boxes := g.footBoxes(w, h)
+			for x := float32(pinRoom); x <= w-pinRoom; x += 20 {
+				y := pinOver(x, h-40, boxes)
+				pin := ui.Rect{X: x - pinSide/2, Y: y - pinSide - 14, W: pinSide, H: pinSide + 14}
+				for _, b := range boxes {
+					if pin.X < b.X+b.W && b.X < pin.X+pin.W && pin.Y+pin.H > b.Y {
+						t.Fatalf("mode %v, %v: a pin at %+v is over %+v", m, size, pin, b)
+					}
+				}
+			}
+			if y := pinOver(w/2, h/2, boxes); y != h/2 {
+				t.Errorf("mode %v, %v: a pin in the middle went to %v", m, size, y)
+			}
+		}
+	}
+}
+
+// A pin at the edge of the screen is over nothing at the foot either, with its
+// point: when the way is behind and below, it stood behind the prompt.
+func TestAnEdgePinIsNeverOverTheFootOfTheHUD(t *testing.T) {
+	for _, m := range []mode{fighting, building} {
+		for _, size := range hudScreens {
+			g := &game{mode: m}
+			w, h := size[0], size[1]
+			boxes := g.footBoxes(w, h)
+			for a := 0.0; a < 2*math.Pi; a += 0.05 {
+				p := placePin(w/2, h/2, w, h, -10, 30*math.Cos(a), 30*math.Sin(a))
+				p.y = edgePinOver(p, boxes)
+				tip := pinPoint(p.dx, p.dy) + 4
+				for _, b := range boxes {
+					if x, y := p.x+p.dx*tip, p.y+p.dy*tip; b.Has(x, y) || b.Has(p.x, p.y+pinSide/2) {
+						t.Fatalf("mode %v, %v: the edge pin %+v is over %+v", m, size, p, b)
+					}
+				}
+			}
+		}
+	}
+}
+
+// Every other open step can be reached in the quest book, however low the
+// screen: The Lullaby opens six at once.
+func TestTheWheelReachesEveryOpenStep(t *testing.T) {
+	for _, tall := range []float32{20, 105, 400} {
+		seen := map[int]bool{}
+		for turn := range 8 {
+			from, to := alsoShown(5, tall, turn)
+			if from >= to || to > 5 {
+				t.Fatalf("%v high, turn %d: %d to %d", tall, turn, from, to)
+			}
+			for i := from; i < to; i++ {
+				seen[i] = true
+			}
+		}
+		if len(seen) != 5 {
+			t.Errorf("%v high: only %d of 5 can be seen", tall, len(seen))
+		}
 	}
 }

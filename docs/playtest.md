@@ -39,7 +39,7 @@ place, this one is right.
 - **Space goes on in a talk (#500).** Press it twice fast. Do you miss a line?
 - **Read slowly in a fight (#501).** Let a talk of a quest stay open. The creatures
   must wait for you.
-- **One place for a quest (#503).** All of it is at the right, under the small map. Does
+- **One place for a quest (#503).** All of it is at the top right: one line, and what it needs under it. Does
   a child look there without being told?
 - **The gold trail (#502).** It must stay while you follow a quest. Turn it off and on
   with the dot key, and track another quest in the Guide, Quests.
@@ -245,7 +245,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   in the ring past the players' land.
 - **Dig deep.** In your own hexagon, dig down: under 3 m of soil there is
   stone, about 96 m of it. Report anything odd at the bottom, at the
-  edge of the land, or on the small map.
+  edge of the land, or on the Map (M).
 - **Caverns.** Look for a wide hole with standing boulders by it in your
   hexagon, most often on the side away from the Heart, and walk down it. It leads to a great cavern
   with a lake, waterfalls and glowing ember ore. Report a way in you cannot
@@ -324,7 +324,7 @@ A taller world with smaller hexagons and a big Heart (#368).
   creatures drop Ember Essence, materials and now and then a piece, for
   every keeper in the ward. In the Hearthyard, stand at the quest board:
   "F Bounties" opens the day's three bounties. Take one ("Take it!"),
-  do it (its count shows at the right, under the quest tracker), and come back to press
+  do it (its count shows at the right, under the quest line), and come back to press
   "Claim!". With a friend in your party near you, their defeats count for
   you too. Check: a family can reach weapon level 8 or 9 and an uncommon
   weapon by doing the Keep for two or three days; a chest never gives
@@ -352,8 +352,8 @@ A taller world with smaller hexagons and a big Heart (#368).
   either side of the great stair and walk the dark gallery with its
   cells. Report a stair you cannot climb, a place you get stuck, or a
   lower frame rate inside.
-- **Secrets of the Keep (#444).** The Keep hides 12 rooms. In the Keep, a
-  panel beside the small map counts the ones you found. Look for the
+- **Secrets of the Keep (#444).** The Keep hides 12 rooms. A toast
+  counts each one you find. Look for the
   tells: a wall of cracked stone, a lever under a blue banner or near a
   plain door, iron bars with a gold lock, mist drifting out of a wall.
   Stand close and press F: push the stone, pull the lever, take a gold
@@ -421,7 +421,7 @@ and grinding feels worth it, with your keeper level and weapon.
   new keeper, then again later.
 - **See your XP.** Beat an enemy or open a chest in a dungeon: "+10 XP"
   rises from it, small. A clear's XP rises in the middle of the screen,
-  and the XP bar on the HUD strip (bottom left) fills while you watch.
+  and the gold XP line at the bottom left fills while you watch.
   Report a +XP you could not read, or one that got in the way of a fight.
 - **Level up.** At a new level, gold light bursts round your keeper (in
   first person, the screen's edges glow gold) with the banner. There is no
@@ -623,10 +623,10 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   and Save and Exit. Press Tab for the Guide: Statistics, the Codex,
   Achievements and Challenges are there now. Press P for Character, U
   for Weapons, I for Inventory and K for Talents & Abilities; press the
-  same key to close, or another to switch. Try the five buttons beside
-  the action bar (hold Left Alt in a captured view), and click the level
-  strip.
-- **Change weapons anywhere.** On Your Land, press U and press Hold it
+  same key to close, or another to switch. Try the five buttons at
+  the bottom right (hold Left Alt in a captured view), and click the level
+  at the bottom left.
+- **Change weapons anywhere.** On Your Land, press U and press Equip Weapon
   on another weapon (or Switch Weapon in Character). It should work away from the training grounds, and say "Not
   inside a dungeon!" in a dungeon.
 - **Wear gear in one click.** Press I and click Wear it (or Hold it)
@@ -751,8 +751,6 @@ too easy or unclear, with your keeper level and weapon.
   walk over it: you walk down in the dip, at the height of what is left.
   Build a few small cubes on the ground: you step over them. In the
   training grounds, blows carve the sand: you walk in the furrows.
-- **The small map in build mode.** Press B on your land: the map stays at
-  the top right.
 
 ## What to try in 0.8.0
 
@@ -844,20 +842,6 @@ screen.
 0.6.1 plays with 0.6.0 players and servers.
 
 ## What to try in 0.6.0
-
-**The small map** (#165). Go out on your land in fighting mode. A square
-map sits at the top right.
-
-- **North is up.** Walk and turn. Your gold arrow in the middle turns
-  with you, and the map slides under it.
-- **Your hearth** is an orange diamond. Walk far away from it: a mark on
-  the edge of the map points the way home.
-- **Friends** are dots. When they are far away, a mark on the edge points
-  to them.
-- **Hills and walls** show as lighter and darker steps. Build something
-  and look for it on the map.
-- The map hides in build mode, with the menu open and in the training
-  grounds.
 
 **World pictures** (#196). Open the launcher. Each card on Worlds, and
 the CONTINUE card on Home, shows that world from above. Make a new world

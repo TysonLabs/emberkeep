@@ -231,7 +231,7 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 		g.guide.party = ""
 		return
 	}
-	k.Label(x, y, "Your Party", ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, "Your Party", ui.Heading, ui.Strong, ui.Gold)
 	name := d.Name
 	k.Label(x+wide-k.Measure(name, ui.Body, ui.Strong), y+4, name, ui.Body, ui.Strong, ui.TextDim)
 	y += float32(ui.Heading) + 10
@@ -321,10 +321,19 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 		why = g.endWhy()
 	}
 	play := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconPlay, ink) }
-	if k.ButtonArt(start, "Start!", ui.Heading, ui.Primary, why == "" && !g.busy(), 20, play) {
+	if k.ButtonArt(start, "Start!", ui.Heading, startKind(len(g.party.Invites) > 0), why == "" && !g.busy(), 20, play) {
 		g.partyNote = partyNote{}
 		g.goDungeon(id)
 	}
+}
+
+// startKind gives the look of Start!: the way on, but quiet beside the Join
+// of a friend's party, so that one button is the main one (#542).
+func startKind(invited bool) ui.Kind {
+	if invited {
+		return ui.Quiet
+	}
+	return ui.Primary
 }
 
 // familyRefusal gives the words of a start refused for two weapons of one
@@ -385,7 +394,7 @@ const (
 // their weapon, name and health, and a friend's invitation; and, for a
 // keeper alone in a dungeon, the hearth embers left, over their own
 // health when it shows.
-func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
+func (s *scene) drawPartyHUD(g *game, embers bool) {
 	k := s.hud
 	x, y := float32(hudMargin), float32(hudMargin)
 	y += s.drawPartyBanner(g, x, y) // quest_banner.go
@@ -401,7 +410,7 @@ func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 		if f.down {
 			ink = ui.TextDim
 		}
-		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, fadedBy(ui.Panel, 0.8), fadedBy(ui.Border, 0.8), 1)
+		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, ui.Panel, ui.Border, ui.BorderWidth)
 		if m.Weapon.Built() {
 			drawWeaponIcon(k, x+8, y+6, 20, m.Weapon, ui.Gold)
 		}
@@ -422,13 +431,13 @@ func (s *scene) drawPartyHUD(g *game, health ui.Rect, embers bool) {
 	}
 	if len(g.party.Invites) > 0 && g.dungeon == nil {
 		inv := g.party.Invites[0]
-		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, fadedBy(ui.Panel, 0.8), ui.Gold, 1)
+		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, ui.Panel, ui.Gold, ui.BorderWidth)
 		k.Icon(x+8, y+8, 20, ui.IconFriends, ui.Gold)
 		k.Label(x+36, y+(friendRowTall-6-float32(ui.Body))/2, inv.Name+" · Join", ui.Body, ui.Strong, ui.Gold)
 	}
 	if d := g.dungeon; embers && d != nil && d.windsMost > 0 {
 		// The hearth embers left: an ember and its count, over the health.
-		ex, ey := health.X, health.Y-40
+		ex, ey := float32(hudMargin), g.vitalsAt(k.W(), k.H()).embers
 		drawHearthEmber(k.Scale(), ex, ey, 30, 1)
 		k.Outline(ex+34, ey+(30-float32(ui.Heading))/2, fmt.Sprintf("×%d", d.winds), ui.Heading, ui.Strong, ui.Cream, 2)
 	}
@@ -472,7 +481,7 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 	if wind {
 		words = "Hang on!"
 	}
-	tw := k.Measure(words, ui.Title, ui.Display)
+	tw := k.Measure(words, ui.Title, ui.Strong)
 	w := tw + 2*upPad + 56
 	_, y := frame0(k.W(), k.H())
 	r := ui.Rect{X: (k.W() - w) / 2, Y: y + upTop, W: w, H: upTall}
@@ -486,7 +495,7 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()))
 		}
 	}
-	k.Label(ix+56, r.Y+(upTall-float32(ui.Title))/2, words, ui.Title, ui.Display, fadedBy(ui.Cream, alpha))
+	k.Label(ix+56, r.Y+(upTall-float32(ui.Title))/2, words, ui.Title, ui.Strong, fadedBy(ui.Cream, alpha))
 }
 
 // drawKneeling draws a kneeling keeper, side across, in design units.

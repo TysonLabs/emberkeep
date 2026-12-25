@@ -436,14 +436,13 @@ const (
 	lanternTall = 78
 )
 
-// drawLantern draws the party's lantern beside the keeper's health, the
+// drawLantern draws the party's lantern over the keeper's health, the
 // words over the places of friends who may come in, and what the Old Keeper
 // says.
 func (s *scene) drawLantern(g *game, cam *flycam.Camera) {
 	k := s.hud
 	if g.lanternShown() && !g.dungeonModal() {
-		strip := g.stripAt(k, k.W(), k.H())
-		r := ui.Rect{X: max(hudMargin, strip.X-lanternWide-14), Y: strip.Y + strip.H + 44 - lanternTall, W: lanternWide, H: lanternTall}
+		r := ui.Rect{X: hudMargin + 4, Y: g.vitalsAt(k.W(), k.H()).top - 14 - lanternTall, W: lanternWide, H: lanternTall}
 		s.drawLanternAt(g, r)
 		if line, key := g.lanternWords(); line != "" {
 			wide := k.Measure(line, ui.Body, ui.Strong) + 2*barPad
@@ -476,8 +475,8 @@ func (s *scene) drawLantern(g *game, cam *flycam.Camera) {
 	}
 	says, called := g.giantSays()
 	if called != "" {
-		wide := k.Measure(called, ui.Title, ui.Display)
-		k.Outlined((k.W()-wide)/2, k.H()*0.14, called, ui.Title, ui.Display, ui.Gold)
+		wide := k.Measure(called, ui.Title, ui.Strong)
+		k.Outlined((k.W()-wide)/2, k.H()*0.14, called, ui.Title, ui.Strong, ui.Gold)
 	}
 	if says != "" {
 		const name = "The Old Keeper"
@@ -494,7 +493,7 @@ func (s *scene) drawLantern(g *game, cam *flycam.Camera) {
 func (s *scene) drawLanternAt(g *game, r ui.Rect) {
 	k := s.hud
 	l := &g.giant
-	brass, dark := ui.Gold, color.RGBA{R: 60, G: 42, B: 24, A: 255}
+	brass, dark := ui.Gold, ui.Panel
 	x := r.X + r.W/2
 	if l.full >= 1 {
 		much := float32(0.30)
@@ -516,13 +515,13 @@ func (s *scene) drawLanternAt(g *game, r ui.Rect) {
 		from := float64(i) / float64(len(l.lit))
 		share := float32(max(0, min(1, (l.full-from)*float64(len(l.lit)))))
 		p := ui.Rect{X: body.X + 4, Y: body.Y + body.H - 3 - pane*float32(i+1) + 1, W: body.W - 8, H: pane - 2}
-		k.Box(p, color.RGBA{R: 38, G: 32, B: 36, A: 255}, color.RGBA{}, 0)
+		k.Box(p, ui.Well, color.RGBA{}, 0)
 		if share <= 0 {
 			continue
 		}
-		light := color.RGBA{R: 232, G: 178, B: 84, A: 255}
+		light := ui.WarmGold
 		if share >= 1 {
-			light = color.RGBA{R: 255, G: 226, B: 150, A: 255}
+			light = ui.Cream
 			if age := g.now() - l.lit[i]; l.lit[i] > 0 && age < 0.6 {
 				k.Box(ui.Rect{X: p.X - 3, Y: p.Y - 3, W: p.W + 6, H: p.H + 6}, fadedBy(ui.Cream, float32(0.8*(1-age/0.6))), color.RGBA{}, 0)
 			}

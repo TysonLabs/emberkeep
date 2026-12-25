@@ -21,8 +21,8 @@ import (
 // The Keep's secrets (#444, docs/keep.md "Secrets"). The server owns them:
 // the game offers what the player stands at on the prompt (pull the
 // lever, push the cracked stone, unlock the door, take the key), asks the
-// server with UseSecret, and shows what it says: toasts and a banner, the
-// Codex entries found, and the tracker beside the small map in the Keep.
+// server with UseSecret, and shows what it says: toasts, and the Codex
+// entries found, which count them.
 // Whether a door is open or a lever pulled it reads from the world's own
 // blocks, which the server changes for everyone.
 
@@ -147,7 +147,7 @@ func (g *game) secretNote(e proto.SecretNote) {
 	switch e.Note {
 	case proto.SecretFound:
 		if mine {
-			g.gear.big, g.gear.bigAge = "Secret found! "+capital(roomName()), 0
+			toast(toastSecret, g.secretCount(e.ID), capital(roomName()))
 			return
 		}
 		toast(toastSecret, e.Name+" found "+roomName(), "")
@@ -180,55 +180,16 @@ func capital(s string) string {
 	return string(unicode.ToUpper(r)) + s[n:]
 }
 
-// inKeep says whether the player is on the Keep's Crag, or under it.
-func (g *game) inKeep() bool {
-	if g.at.realm != proto.Land {
-		return false
-	}
-	x, z, inner, _, _, _, ok := g.land.KeepMist()
-	return ok && math.Hypot(g.player.Pos[0]-float64(x), g.player.Pos[2]-float64(z)) < float64(inner)
-}
-
-// The secrets tracker's size, in design units (docs/ui.md "HUD").
-const (
-	trackerWide = 168
-	trackerTall = 64
-	trackerGap  = 8 // from the small map
-	trackerKey  = 18
-)
-
-// drawSecrets draws the secrets tracker beside the small map while the
-// player is in the Keep: how many hidden rooms they have found of all of
-// them, and a key for each of the Keep's keys, gold if they carry it.
-func (s *scene) drawSecrets(g *game) {
-	if !g.inKeep() {
-		return
-	}
-	sec := g.keepSecrets()
-	if len(sec.Rooms) == 0 {
-		return
-	}
-	k := s.hud
-	m := planSmallMap(k.W())
-	r := ui.Rect{X: m.X - trackerGap - trackerWide, Y: m.Y, W: trackerWide, H: trackerTall}
-	k.Panel(r)
-	found := 0
-	for _, room := range sec.Rooms {
-		if g.secrets.finds.HasFound(room.ID) {
+// secretCount gives the words of the hidden room just found, id: how many the
+// keeper has found of all the Keep's.
+func (g *game) secretCount(id string) string {
+	found, rooms := 0, g.keepSecrets().Rooms
+	for _, r := range rooms {
+		if r.ID == id || g.secrets.finds.HasFound(r.ID) {
 			found++
 		}
 	}
-	k.Icon(r.X+12, r.Y+10, 18, ui.IconSearch, ui.Gold)
-	k.Label(r.X+36, r.Y+10, fmt.Sprintf("Secrets %d / %d", found, len(sec.Rooms)), ui.Small, ui.Strong, ui.Text)
-	x := r.X + 12
-	for _, key := range sec.Keys {
-		ink := ui.TextDim
-		if g.secrets.finds.Has(key.ID) {
-			ink = ui.Gold
-		}
-		drawKey(k.Scale(), x, r.Y+36, trackerKey, ink)
-		x += trackerKey + 8
-	}
+	return fmt.Sprintf("Secret found · %d / %d", found, len(rooms))
 }
 
 // drawKey draws a key lying on its side: a ring, a shaft and two teeth, in

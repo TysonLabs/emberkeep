@@ -20,43 +20,52 @@ func BarPanel(n int, w, h float32) Rect {
 	return Rect{X: (w - width) / 2, Y: h - BarMargin - height, W: width, H: height}
 }
 
-// The fighting bar (action bar v2, 16 December 2026): a row of slots
-// centred at the bottom, with no panel behind it. Each slot has its key
-// cap half over its foot and its name under it. The mode pill is above
-// the row. Distances are from the top of the slots.
+// The fighting bar (#542): a row of tiles centred at the bottom, with no
+// panel behind it, each with its key inside at the foot, and the dodge as a
+// smaller pill after the last. The mode pill is above the row. A tile's name
+// is in its tooltip. Distances are from the top of the tiles.
 const (
-	FightFoot     = 104 // from the top of the slots to the bottom of the screen
-	FightCapDrop  = 54  // from the top of a slot to the top of its key cap
-	FightCapTall  = 20
-	FightNameDrop = 78 // from the top of a slot to the top of its name
-	FightNameFoot = 95 // to the foot of the names: 9 above the bottom at 720
-	FightNameTwo  = 76 // to the top of a name on two lines (NameLines)
-	FightNameStep = 12 // from its first line to its second
-	FightPillRise = 36 // from the top of the mode pill to the top of the slots
-	FightPillTall = 24
-	FightSide     = 40 // between the last slot and the group on the right
-	PromptGap     = 20 // between a prompt (T Leave) and the bar under it
+	FightFoot     = SlotSize + BarMargin // to the bottom of the screen
+	FightCapDrop  = 43                   // from the top of a tile to the top of its key cap
+	FightCapTall  = 18
+	FightPillRise = 30 // from the top of the mode pill to the top of the tiles
+	FightPillTall = 22
+	DodgeWide     = 68 // the dodge's pill
+	DodgeTall     = 28
+	PromptGap     = 14 // between a prompt (T Leave) and the bar under it
 )
 
-// FightRow gives the boxes of a fighting bar of n slots, centred on a
-// screen of w by h design units.
+// FightRow gives the boxes of a fighting bar of n slots on a screen of w by h
+// design units: the tiles, centred, and last the dodge's pill, at their foot.
+// With the dodge alone, it is in the middle.
 func FightRow(n int, w, h float32) []Rect {
-	width := float32(n*SlotSize + max(0, n-1)*BarGap)
+	if n < 1 {
+		return nil
+	}
+	tiles := n - 1
+	width := float32(tiles*(SlotSize+BarGap) - BarGap)
+	if tiles == 0 {
+		width = -DodgeWide - 2*BarGap
+	}
 	x, y := (w-width)/2, h-FightFoot
 	row := make([]Rect, n)
-	for i := range row {
+	for i := range tiles {
 		row[i] = Rect{X: x + float32(i*(SlotSize+BarGap)), Y: y, W: SlotSize, H: SlotSize}
 	}
+	row[tiles] = Rect{X: x + width + BarGap, Y: y + SlotSize - DodgeTall, W: DodgeWide, H: DodgeTall}
 	return row
 }
 
 // FightBand gives the part of the screen the fighting bar of n slots
 // takes: across the row, from the top of the mode pill to the foot of the
-// names.
+// tiles.
 func FightBand(n int, w, h float32) Rect {
-	width := float32(n*SlotSize + max(0, n-1)*BarGap)
-	top := h - FightFoot - FightPillRise
-	return Rect{X: (w - width) / 2, Y: top, W: width, H: FightPillRise + FightNameFoot}
+	r := Rect{X: w / 2, Y: h - FightFoot - FightPillRise, H: FightPillRise + SlotSize}
+	if row := FightRow(n, w, h); n > 0 {
+		last := row[n-1]
+		r.X, r.W = row[0].X, last.X+last.W-row[0].X
+	}
+	return r
 }
 
 // PromptAbove gives a prompt of a width centred above a bar, such as the

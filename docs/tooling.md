@@ -462,15 +462,9 @@ load the shipped files, and a test runs `-validate` on `data/`.
 
 ### The design branch
 
-`.github/workflows/design-data.yml` runs when a `design/**` branch is
-pushed. It builds main's playground and runs `-validate` on every folder
-named `tool-data` under `design/` on the branch: today
-`design/animation/tool-data` and `design/effects/tool-data`. A failure
-shows on design's push. main's checks (`build.yml`) never read a design
-branch, so a work-in-progress design file never blocks a merge to main.
-
-GitHub runs the copy of the workflow on the pushed branch: a design
-branch gets it when it merges main.
+GitHub does not check a `design/**` branch. Before its data files go to
+main, run the playground of main with `-validate` on each folder named
+`tool-data` under `design/`: `go run ./cmd/playground -validate FOLDER`.
 
 ## The server's tests
 
@@ -492,24 +486,22 @@ run side by side, so the package takes about a minute on a Mac, not about
 - A test changes only its own server: no package variables, environment
   or working folder, and files only in `t.TempDir()`.
 
-The CI jobs give `go test` 55 minutes and each job 75.
-
 ## The checks
 
-| When | What runs |
+GitHub runs no checks on a pull request or on main. They run on your own
+machine:
+
+| When | What to run |
 |---|---|
-| Before a pull request | `make gate`, on your own machine: all the tests |
-| On a pull request | `build.yml` vets and builds on Windows and Linux, with no tests |
-| On main, after each merge | `build.yml`: all the tests on Windows, Linux and a Mac |
-| On a version tag | `release.yml`: all the tests again, then the release |
+| Before a pull request | `make gate`: format, spoken lines, vet, all the tests, build |
+| On main, before a version is tagged | `make release-check`: every program of a release builds for the Mac, Windows and Linux |
+| On a version tag | `release.yml` builds, signs and publishes the release. It runs no tests |
 
-A failure that only Windows or Linux has shows on main, after the merge. Fix
-it before anything else merges, and never tag a version while main fails. When
-a change may work another way there (files, paths, the network, rounding of
-numbers), run all the tests on its branch first:
-`gh workflow run build.yml --ref BRANCH`.
+The tests run only on the machine of whoever changes the code, so a fault that
+only Windows or Linux has is not found before a release. When a change may work
+another way there (files, paths, the network), try the game on Windows before
+the tag. `GOARCH=amd64 go test` on a Mac shows a difference in the rounding of
+numbers.
 
-Before a release, run `make ci-mac` once on main, on a Mac. It
-runs `make gate` and the macOS 12 build on the pushed commit, in a clean
-checkout, and posts the "game (Mac, local)" status. Do not run it on each
-pull request: it takes 15 to 20 minutes and runs one at a time. See `scripts/ci-mac.sh`.
+`make release-check` needs an Apple Silicon Mac and `brew install mingw-w64`.
+See `scripts/release-check.sh`.

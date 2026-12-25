@@ -290,7 +290,7 @@ func (s *scene) drawGuide(g *game) {
 	x := p.X + codexEdge + codexListW + 48
 	wide := p.X + p.W - codexEdge - x
 	y = top
-	k.Label(x, y, guideRows[e].name, ui.Dialog, ui.Display, ui.Gold)
+	k.Label(x, y, guideRows[e].name, ui.Dialog, ui.Strong, ui.Gold)
 	y += 44
 	if intro := guideIntro(e, g.at.realm); intro != "" {
 		for _, line := range ui.Wrap(intro, wide, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) }) {

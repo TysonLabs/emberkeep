@@ -558,8 +558,7 @@ type scene struct {
 	sparRing  bool
 	// border is how far the land border's label has faded in, 0 to 1.
 	border float32
-	// small is the small map at the top right (smallmap.go).
-	small smallView
+	whole  wholeView // the Map (worldmap.go)
 
 	// others are the other players to draw this frame.
 	others []*figure.Figure
@@ -733,7 +732,7 @@ func (s *scene) unload() {
 	s.menuLayer.unload()
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
-	s.small.unload()
+	s.whole.unload()
 	s.hints.unload()
 }
 
@@ -887,7 +886,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 	}
 	before := s.again.waited // of the game's own settle, before the edit
 	s.settle()
-	s.small.m.Forget(chunks)
+	s.whole.m.Forget(chunks)
 	things := s.detail.makeFresh(fresh)
 	for m := range mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.builder()) {
 		s.put([3]int{m.CX, m.CY, m.CZ}, m.Mesh)

@@ -1232,8 +1232,8 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
   its blocks: a Keep made again (`Restamp`) lays every door closed, then
   the server opens the ones its save names. An id the plan no longer has
   is forgotten, so a removed room never breaks a save.
-- **The tracker**: in the Keep, a small panel beside the small map shows
-  "Secrets n / 12" and a key for each key, gold when the keeper has it.
+- **The count**: a room found shows a toast, "Secret found · 3 / 12", with the
+  room's name. The keys a keeper holds are in the Codex.
 - **The blocks**: Cracked Stone, Lever, Lever (pulled), Gold Key and Gold
   Lock, at the end of the block list.
 - The protocol is 26 (the new messages `UseSecret`, `Secrets` and
@@ -1244,7 +1244,7 @@ chunks of few kinds of block, in `internal/world`) is to win it back.
 
 ![The secrets before and after: a cracked wall, a lever under a banner, a locked door of iron bars, a door with mist](images/keep-k8-secrets.jpg)
 
-![Inside two hidden rooms, a key on its stone, and the tracker](images/keep-k8-inside.jpg)
+![Inside two hidden rooms, a key on its stone, and the count as it was before #542](images/keep-k8-inside.jpg)
 
 **Measured (K8)** (Apple M3 Max, the Keep stamped alone, 21 December
 2026): the secrets add 2.6 KB (+0.8%) to the Keep's chunk bytes sent on
@@ -1285,7 +1285,7 @@ keeper moves in the Heart.
   [Architecture](architecture.md).
 - **In the game:** each keeper's chests drawn shut and glowing or open,
   "F Open chest" beside one, "F Bounties" at the board, the board's
-  cards with Take it! and Claim!, and the tracker at the top left
+  cards with Take it! and Claim!, and the bounties taken at the top right
   ([UI](ui.md), "The Keep's chests and bounties").
 
 The numbers, by band of creature level (`loot.json`):

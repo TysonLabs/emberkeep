@@ -7,8 +7,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// Theme is the look the kit draws its parts in. The game has Hearth, the
-// values of tokens.go. The launcher has Slate (issue #540).
+// Theme is the look the kit draws its parts in. There is one, Slate: the
+// game (issue #542) and the launcher (issue #540) share it.
 type Theme struct {
 	Panel  color.RGBA // the body of a panel
 	Raised color.RGBA // a button, a field, a row inside a panel
@@ -28,15 +28,7 @@ type Theme struct {
 	Big Face // the face of the one large button
 }
 
-// Hearth is the game's look: the tokens of tokens.go.
-var Hearth = Theme{
-	Panel: Panel, Raised: PanelRaised, Active: PanelActive, Hover: SlotHover, Edge: Border,
-	Gold: Gold, Text: Text, Dim: TextDim, Well: Well, Ground: Ground, Radius: Radius,
-	PlayTop: Copper, PlayFoot: Copper, PlayEdge: Gold, PlayText: TextOnLight,
-	Big: Display,
-}
-
-// Slate is the launcher's look, approved on issue #540: clear dark slate
+// Slate is the look approved on issue #540: clear dark slate
 // over the campfire art, a one-pixel line of muted gold, 12 px corners and
 // a flat copper PLAY. The website and the README take their values from
 // here too: see "The slate look" in docs/ui.md.
@@ -60,12 +52,12 @@ var Slate = Theme{
 	Big:      Strong,
 }
 
-// Use sets the look the kit draws in. A kit that was told none has Hearth.
+// Use sets the look the kit draws in. A kit that was told none has Slate.
 func (k *Kit) Use(t *Theme) { k.theme = t }
 
 func (k *Kit) style() *Theme {
 	if k.theme == nil {
-		return &Hearth
+		return &Slate
 	}
 	return k.theme
 }
@@ -74,11 +66,11 @@ func (k *Kit) style() *Theme {
 func (k *Kit) buttonColours(kind Kind, s state) (body, edge, word color.RGBA) {
 	body, edge, word = buttonColours(kind, s)
 	t := k.style()
-	if t == &Hearth || kind == Destructive && s != disabled || kind == Positive && s != disabled {
+	if kind == Destructive && s != disabled {
 		return body, edge, word // a warning looks the same everywhere
 	}
 	body, edge, word = t.Raised, t.Edge, t.Text
-	if kind == Primary {
+	if kind == Primary || kind == Positive { // the way on is copper (#542)
 		body, edge, word = t.PlayFoot, t.PlayEdge, t.PlayText
 	}
 	switch s {
@@ -96,7 +88,7 @@ func (k *Kit) buttonColours(kind Kind, s state) (body, edge, word color.RGBA) {
 // a look that has two colours for it.
 func (k *Kit) body(r Rect, kind Kind, s state, c color.RGBA) {
 	t := k.style()
-	if kind != Primary || s == disabled || t.PlayTop == t.PlayFoot {
+	if kind != Primary && kind != Positive || s == disabled || t.PlayTop == t.PlayFoot {
 		k.fill(r, c)
 		return
 	}

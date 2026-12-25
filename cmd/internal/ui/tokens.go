@@ -16,33 +16,34 @@ import (
 	"math"
 )
 
-// The colours. See "Tokens" in docs/ui.md.
+// The colours. The ones of the look are Slate's (slate.go): the game, the
+// launcher and the website have one look. See "Tokens" in docs/ui.md.
 var (
-	Panel       = color.RGBA{0x1C, 0x18, 0x14, 0xDB} // the body of a panel, 86% opaque
-	PanelRaised = color.RGBA{0x2A, 0x24, 0x1E, 0xFF} // a slot, a field, a row
-	PanelActive = color.RGBA{0x3A, 0x2F, 0x1F, 0xFF} // a raised part that is selected
-	SlotHover   = color.RGBA{0x39, 0x32, 0x29, 0xFF} // a fighting bar slot under the pointer
-	SlotPressed = color.RGBA{0x21, 0x1C, 0x17, 0xFF} // a fighting bar slot held down
-	CapFill     = color.RGBA{0x14, 0x11, 0x0F, 0xF0} // under a slot's key cap, 94%
-	Border      = color.RGBA{0x6B, 0x5A, 0x3A, 0xFF}
-	Gold        = color.RGBA{0xD9, 0xA4, 0x41, 0xFF} // titles, the selected outline
-	Copper      = color.RGBA{0xC8, 0x74, 0x2C, 0xFF} // the primary button
+	Panel       = Slate.Panel                        // the body of a panel, 92% opaque
+	PanelRaised = Slate.Raised                       // a slot, a field, a row
+	PanelActive = Slate.Active                       // a raised part that is selected
+	SlotHover   = Slate.Hover                        // a fighting bar slot under the pointer
+	SlotPressed = color.RGBA{0x1A, 0x1C, 0x24, 0xFF} // a fighting bar slot held down
+	CapFill     = color.RGBA{0x14, 0x16, 0x1C, 0xF0} // under a slot's key cap, 94%
+	Border      = Slate.Edge
+	Gold        = Slate.Gold                         // titles, the selected outline
+	Copper      = Slate.PlayTop                      // the primary button
 	WarmGold    = color.RGBA{0xE6, 0xB8, 0x4C, 0xFF} // a positive button, as Again on Dungeon Clear (#338)
-	Ember       = color.RGBA{0xFF, 0x8A, 0x24, 0xFF} // the game's own orange
-	Text        = color.RGBA{0xEC, 0xE4, 0xD6, 0xFF}
+	Ember       = color.RGBA{0xFF, 0x8A, 0x24, 0xFF} // danger and warnings only
+	Text        = Slate.Text
 	White       = color.RGBA{0xFF, 0xFF, 0xFF, 0xFF} // the harm of a blow, over the world
-	TextDim     = color.RGBA{0xA6, 0x9E, 0x93, 0xFF} // secondary text and labels
+	TextDim     = Slate.Dim                          // secondary text and labels
 	TextOnLight = color.RGBA{0x1A, 0x12, 0x0A, 0xFF} // text on gold or copper
 	Danger      = color.RGBA{0xEB, 0x73, 0x65, 0xFF} // damage, an error; light enough to read on a panel over bright land
 	DangerPanel = color.RGBA{0x3A, 0x1B, 0x17, 0xFF} // the body of a destructive button
 	DangerText  = color.RGBA{0xF2, 0xB8, 0xAE, 0xFF}
 	Good        = color.RGBA{0x6C, 0xC4, 0x6C, 0xFF}
-	Ground      = color.RGBA{0x14, 0x11, 0x0F, 0xFF} // behind everything, where there is no world
+	Ground      = Slate.Ground                       // behind everything, where there is no world
 	Scrim       = color.RGBA{0x00, 0x00, 0x00, 0x73} // over the world behind a full-screen menu
-	Well        = color.RGBA{0x1A, 0x15, 0x12, 0xFF} // the empty part of a bar
+	Well        = Slate.Well                         // the empty part of a bar
 	Trail       = color.RGBA{0xF5, 0xE8, 0xC1, 0xFF} // the part of a bar just lost, before it eases out
 	CoolShade   = color.RGBA{0x00, 0x00, 0x00, 0xAB} // over what is left of a wait, 67%
-	Unknown     = color.RGBA{0x5A, 0x50, 0x46, 0xFF} // the ? of what the player has not found
+	Unknown     = color.RGBA{0x55, 0x59, 0x66, 0xFF} // the ? of what the player has not found
 	Cream       = color.RGBA{0xFF, 0xF4, 0xDC, 0xFF} // result words ("Wave clear!", "Up you get!") and a friend's mark over the world
 	// Uncommon is the colour of uncommon gear (#323), always beside the
 	// word "Uncommon": a stand-in until the quality colours are chosen
@@ -64,16 +65,10 @@ const (
 	Body    Size = 16
 	Small   Size = 13
 
-	// On the fighting bar (action bar v2): the mode pill's words and
-	// keys, a slot's name, a slot's key, the seconds of a wait, the
-	// player's health ("n / most"), and the clean-dodge count, and that
-	// count while it pops. Raised on 16 December 2026 (design answer on
-	// #162) so the game matches the mock-ups.
+	// On the fighting bar: the mode pill's words and keys, the seconds of
+	// a wait, and the clean-dodge count, and that count while it pops.
 	PillText   Size = 15
-	SlotName   Size = 16
-	SlotKey    Size = 19
 	WaitTime   Size = 33
-	HealthText Size = 21
 	TallyCount Size = 28
 	TallyPop   Size = 33
 
@@ -89,7 +84,8 @@ const TitleSpacing = 4
 
 // Shape, depth and space.
 const (
-	Radius      = 6 // every panel, slot, button and field
+	Radius      = 12 // every panel, slot, button and field
+	SmallRadius = 6  // a key cap, a chip: too small for Radius
 	BorderWidth = 1
 	SelectWidth = 2 // the border of what is selected or focused
 	Grid        = 4 // every padding and margin is a multiple of this

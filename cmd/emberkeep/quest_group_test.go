@@ -42,8 +42,9 @@ func TestStepsInAnyOrderAreAllThere(t *testing.T) {
 	if got := ids(); !slices.Equal(got, want) || len(got) < 2 {
 		t.Fatalf("open are %v, want %v", got, want)
 	}
-	if p := g.planTrackerIn(1280, 720, asWide); p.also.H != float32(len(want)-1)*questTrackAlso {
-		t.Errorf("the others have %v", p.also.H)
+	// The line has one of them, and the quest book the rest.
+	if p := g.planTrackerIn(1280, 720, asWide); !p.on || p.o.step.ID != want[0] {
+		t.Errorf("the line has %q", p.o.step.ID)
 	}
 	// The mouse belongs to the second of them.
 	p := g.player.Pos

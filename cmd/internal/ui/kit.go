@@ -63,9 +63,6 @@ type Kit struct {
 	// so that a part under it looks hovered. Nothing is used by it.
 	hovers bool
 	theme  *Theme // the look it draws in (slate.go); nil is Hearth
-	// frames are the panel frame's picture at each whole number of
-	// pixels it is drawn at, made when first wanted (frame.go).
-	frames [int(MaxScale) + 1]rl.Texture2D
 }
 
 type tip struct {
@@ -107,7 +104,6 @@ func (k *Kit) Unload() {
 	for _, f := range k.faces {
 		rl.UnloadFont(f)
 	}
-	k.unloadFrames()
 }
 
 // Scale gives the UI scale, and SetScale changes it.
@@ -228,6 +224,13 @@ func (k *Kit) line(r Rect, width float32, c color.RGBA) {
 	rl.DrawRectangleRoundedLinesEx(k.rec(in), k.round(in), 8, k.px(width), c)
 }
 
+// smallLine is line for a part too small for the kit's one radius, such as
+// a key cap: it would be a circle.
+func (k *Kit) smallLine(r Rect, width float32, c color.RGBA) {
+	in := r.Inset(width / 2)
+	rl.DrawRectangleRoundedLinesEx(k.rec(in), roundTo(in, SmallRadius), 8, k.px(width), c)
+}
+
 // shadow draws the one soft shadow every panel has.
 func (k *Kit) shadow(r Rect) {
 	for i := float32(ShadowReach); i >= 2; i -= 2 {
@@ -315,20 +318,12 @@ func (k *Kit) Fill(c color.RGBA) {
 	rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), c)
 }
 
-// Panel draws the body every screen is built on: the nine-slice frame,
-// with its gold corners, on a panel large enough for it (Framed), and the
-// plain body and edge on a smaller one. A menu, a question or a Sparring
-// screen is a Panel.
-func (k *Kit) Panel(r Rect) {
-	k.shadow(r)
-	if !k.frame(r) {
-		k.plain(r)
-	}
-}
+// Panel draws the body every screen is built on: clear dark slate with a
+// line of muted gold round it, over a soft shadow. A bar, a prompt and a
+// tooltip are the same.
+func (k *Kit) Panel(r Rect) { k.PlainPanel(r) }
 
-// PlainPanel draws a panel's body and edge with no frame: a bar or a
-// prompt on the HUD, whose parts sit closer to its edge than the frame's
-// corners reach, and a tooltip.
+// PlainPanel is Panel.
 func (k *Kit) PlainPanel(r Rect) {
 	k.shadow(r)
 	k.plain(r)
@@ -671,7 +666,7 @@ func (k *Kit) KeyCapIn(x, y float32, key string, size Size, off bool) float32 {
 	}
 	w := k.KeyCapWidthIn(key, size)
 	r := Rect{x, y, w, 6 * Grid}
-	k.line(r, BorderWidth, k.style().Edge)
+	k.smallLine(r, BorderWidth, k.style().Edge)
 	k.LabelIn(r, key, size, Strong, word)
 	return w
 }
@@ -694,14 +689,14 @@ func (k *Kit) Notice(x, y float32, text, key, hint string, share float32) Rect {
 		return r
 	}
 	k.fill(r, faded(Panel, share))
-	k.line(r, 2, faded(Gold, share))
+	k.line(r, BorderWidth, faded(Border, share))
 	at := r.X + 2*Grid
 	tw := k.Measure(text, Body, Strong)
 	k.LabelIn(Rect{at, y, tw, h}, text, Body, Strong, faded(Text, share))
 	at += tw + 2*Grid
 	kw := k.KeyCapWidth(key)
 	cap := Rect{at, y + Grid, kw, 6 * Grid}
-	k.line(cap, BorderWidth, faded(Border, share))
+	k.smallLine(cap, BorderWidth, faded(Border, share))
 	k.LabelIn(cap, key, Small, Strong, faded(Text, share))
 	at += kw + Grid
 	k.LabelIn(Rect{at, y, k.Measure(hint, Small, Plain), h}, hint, Small, Plain, faded(TextDim, share))
@@ -746,19 +741,10 @@ func clampShare(s float32) float32 {
 }
 
 // Frame draws the frame of a meter on the HUD, such as the player's
-// health: a dark body, a border, and gold marks on its corners.
+// health: the well of a bar, and its line.
 func (k *Kit) Frame(r Rect) {
-	k.fill(r, Panel)
-	k.line(r, BorderWidth, Border)
-	const arm, thick = 2 * Grid, 2
-	for _, c := range [4][2]float32{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
-		x := r.X + c[0]*(r.W-thick)
-		y := r.Y + c[1]*(r.H-thick)
-		ax := r.X + c[0]*(r.W-arm)
-		ay := r.Y + c[1]*(r.H-arm)
-		rl.DrawRectangleRec(k.rec(Rect{ax, y, arm, thick}), Gold)
-		rl.DrawRectangleRec(k.rec(Rect{x, ay, thick, arm}), Gold)
-	}
+	k.fill(r, k.style().Panel)
+	k.line(r, BorderWidth, k.style().Edge)
 }
 
 // Sweep darkens what is left of a wait over a square part, as a sector

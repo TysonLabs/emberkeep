@@ -40,24 +40,27 @@ func TestSlateKeepsDangerColoursForDanger(t *testing.T) {
 	}
 }
 
-// The game's kit draws as it did before there were looks, and a warning
-// looks the same in both.
-func TestTheGameKeepsItsLook(t *testing.T) {
-	game, launcher := &Kit{}, &Kit{theme: &Slate}
+// The game and the launcher draw in one look (#542): copper for the way on,
+// slate for the rest, and the kit's warning.
+func TestTheGameAndTheLauncherShareTheLook(t *testing.T) {
+	game, launcher := &Kit{}, &Kit{}
+	launcher.Use(&Slate)
 	for _, kind := range []Kind{Quiet, Primary, Destructive, Positive} {
 		for _, s := range []state{idle, hovered, pressed, disabled} {
-			b, e, w := buttonColours(kind, s)
-			if gb, ge, gw := game.buttonColours(kind, s); gb != b || ge != e || gw != w {
-				t.Errorf("the game's button %d in state %d changed", kind, s)
-			}
-			if lb, _, lw := launcher.buttonColours(kind, s); kind == Destructive && s != disabled && (lb != b || lw != w) {
-				t.Errorf("the launcher's warning button in state %d is not the kit's", s)
+			gb, ge, gw := game.buttonColours(kind, s)
+			if lb, le, lw := launcher.buttonColours(kind, s); gb != lb || ge != le || gw != lw {
+				t.Errorf("button %d in state %d differs", kind, s)
 			}
 		}
 	}
-	box := Rect{0, 0, 200, 48}
-	if game.round(box) != round(box) || launcher.round(box) != 0.5 {
-		t.Errorf("corners: game %v, launcher %v", game.round(box), launcher.round(box))
+	if b, _, _ := game.buttonColours(Positive, idle); b != Slate.PlayFoot {
+		t.Errorf("a positive button is %v, want copper", b)
+	}
+	if Panel != Slate.Panel || Gold != Slate.Gold || Border != Slate.Edge || Text != Slate.Text || Radius != Slate.Radius {
+		t.Error("the tokens are not the look's")
+	}
+	if box := (Rect{0, 0, 200, 48}); game.round(box) != 0.5 {
+		t.Errorf("corners: %v", game.round(box))
 	}
 }
 

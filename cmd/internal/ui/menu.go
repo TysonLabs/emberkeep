@@ -153,23 +153,8 @@ func (k *Kit) ChoiceIf(r Rect, label string, kind Kind, can, marked bool) bool {
 	return used
 }
 
-// TitleRule draws the line under a menu's title, centred on x, with a
-// small ember flame in its middle.
-func (k *Kit) TitleRule(x, y, w float32) {
-	const gap = 4 * Grid
-	half := w/2 - gap
-	k.Rule(x-w/2, y, half)
-	k.Rule(x+gap, y, half)
-	k.flame(x, y, 3*Grid)
-}
-
-// flame draws a small flame of a height, its middle at x, y.
-func (k *Kit) flame(x, y, tall float32) {
-	r := tall * 0.32
-	base := rl.NewVector2(k.px(x), k.px(y+tall/2-r))
-	rl.DrawCircleV(base, k.px(r), Ember)
-	rl.DrawTriangle(rl.NewVector2(k.px(x), k.px(y-tall/2)), rl.NewVector2(k.px(x-r), base.Y), rl.NewVector2(k.px(x+r), base.Y), Ember)
-}
+// TitleRule draws the line under a menu's title, centred on x.
+func (k *Kit) TitleRule(x, y, w float32) { k.Rule(x-w/2, y, w) }
 
 // Strip draws a dark strip with words at its left and at its right.
 func (k *Kit) Strip(r Rect, left, right string) {
@@ -198,7 +183,7 @@ const (
 func (k *Kit) ArrowCap(x, y float32, a Arrow) float32 {
 	w := float32(6 * Grid)
 	r := Rect{x, y, w, 6 * Grid}
-	k.line(r, BorderWidth, k.style().Edge)
+	k.smallLine(r, BorderWidth, k.style().Edge)
 	cx, cy, s := x+w/2, y+3*Grid, float32(Grid)+1
 	p := func(dx, dy float32) rl.Vector2 { return rl.NewVector2(k.px(cx+dx), k.px(cy+dy)) }
 	// The points go round anticlockwise on the screen, as raylib wants.
@@ -334,23 +319,9 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 	}
 }
 
-// SolidFrame draws a frame with a body nothing shows through: a menu over
-// the world, or a question over a menu. It is the panel's nine-slice frame
-// over a solid body, or, on a box too small for it, the meter's frame.
-func (k *Kit) SolidFrame(r Rect) {
-	k.shadow(r)
-	solid := Panel
-	solid.A = 0xFF
-	if Framed(r) {
-		// The body stays inside the frame's rounded edge.
-		k.fill(r.Inset(2), solid)
-		if k.frame(r) {
-			return
-		}
-	}
-	k.fill(r, solid)
-	k.Frame(r)
-}
+// SolidFrame draws the panel of a menu over the world, or of a question
+// over a menu.
+func (k *Kit) SolidFrame(r Rect) { k.Panel(r) }
 
 // Chip draws a small outlined label in a colour, and gives its width.
 func (k *Kit) Chip(x, y float32, text string, c color.RGBA) float32 {

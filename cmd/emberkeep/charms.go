@@ -498,24 +498,27 @@ func (s *scene) drawCharms(c charmsShown) {
 	rl.DrawRenderBatchActive()
 }
 
-// charmPill draws the button of the charm worn over the HUD strip r:
+// charmPill draws the button of the charm worn over the weapon in hand:
 // its words and its key, dim while it waits. A click uses it (hudClick).
-func (s *scene) charmPill(g *game, r ui.Rect) {
+func (s *scene) charmPill(g *game, p vitalsPlan) {
 	g.rpg.stripCharm = ui.Rect{}
 	c := g.charmUse()
 	if c == nil {
 		return
 	}
 	k := s.hud
-	words := c.Use.Button + "  [O]"
-	box := ui.Rect{X: r.X, Y: r.Y - r.H - 8, W: k.Measure(words, ui.Small, ui.Strong) + 20 + 2*stripPad, H: r.H}
-	k.Box(box, fadedBy(ui.Panel, 0.85), fadedBy(ui.Border, 0.8), 1)
-	in := ui.Rect{X: box.X + stripPad, Y: box.Y + (box.H-24)/2, W: box.W - 2*stripPad, H: 24}
-	if g.charmWaits(c) {
-		k.LabelIn(in, words, ui.Small, ui.Strong, ui.TextDim)
-	} else {
-		pill(k, in.X, in.Y, words, true)
+	const key = "O"
+	cap := k.KeyCapWidthIn(key, ui.Small)
+	words := fitIn(k, c.Use.Button, ui.Small, ui.Strong, p.room-cap-20)
+	box := p.charm
+	box.W = 8 + k.Measure(words, ui.Small, ui.Strong) + 6 + cap + 4
+	k.Box(box, fadedBy(ui.Panel, 0.7), ui.Border, ui.BorderWidth)
+	ink, waits := ui.Text, g.charmWaits(c)
+	if waits {
+		ink = ui.TextDim
 	}
+	k.Label(box.X+8, box.Y+(box.H-float32(ui.Small))/2-1, words, ui.Small, ui.Strong, ink)
+	k.KeyCapIn(box.X+box.W-cap-4, box.Y, key, ui.Small, waits)
 	g.rpg.stripCharm = box
 	if !g.inMenu() {
 		k.Tooltip(box, c.Name, c.Words)

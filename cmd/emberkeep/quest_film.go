@@ -108,7 +108,7 @@ var buildFlowers = [...]rl.Color{
 	rl.NewColor(0xF2, 0x8F, 0xB8, 255), rl.NewColor(0xA0, 0x6B, 0xD8, 255), rl.NewColor(0xF6, 0xF1, 0xE4, 255),
 }
 
-// drawBuildPictures draws them in a row of the tracker, r: what is there is
+// drawBuildPictures draws them in a row under the quest line, r: what is there is
 // bright and has a tick, what is not is a grey shape.
 func (s *scene) drawBuildPictures(g *game, o objective, r ui.Rect) {
 	k := s.hud

@@ -1,4 +1,4 @@
-.PHONY: run build test vet fmt-check speech-check gate ci-mac
+.PHONY: run build test vet fmt-check speech-check gate release-check
 
 run:
 	go run ./cmd/emberkeep
@@ -25,10 +25,10 @@ speech-check:
 	python3 tools/speech/speech.py check
 	python3 tools/speech/test_speech.py
 
-# The full check to run before a pull request: GitHub runs the tests only on main.
+# The full check to run before a pull request: GitHub runs no checks.
 gate: fmt-check speech-check vet test build
 
-# The Mac check before a release, on main: runs the gate and the macOS 12 build on the
-# pushed HEAD in a clean checkout, and posts "game (Mac, local)" on the commit.
-ci-mac:
-	bash scripts/ci-mac.sh
+# The check before a release, on main: every program of a release builds, for the Mac,
+# Windows and Linux, from a clean checkout of HEAD. It runs no tests.
+release-check:
+	bash scripts/release-check.sh
