@@ -74,6 +74,12 @@ hearth's T menu; T makes the brush smaller now. The Guide's Go buttons
 work from anywhere (protocol 9). The Guide is the home of dungeons and
 other content away from the open hex land.
 
+**The creation studio (#537).** What a player makes stands on a lit
+turntable, with the pointer free: the left button makes, the right button
+turns, the wheel zooms, and one click brings a lost view back. My Blocks is
+the first part to use it; Blueprints, weapons and creatures come later.
+Build Mode (B) stays as it is: the player walks and builds.
+
 **The workshop** (first step of the build workshop idea). Each player has
 a workshop of their own: a blank, private place with a stone floor 16 m
 on each side, marked every 2 m, and room to build 16 m high. The player
