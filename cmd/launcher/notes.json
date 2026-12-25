@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.9.0",
+    "date": "2026-12-25",
+    "title": "Loot! Shiny, shiny loot!",
+    "new": [
+      "Grown-ups first: every computer needs 2.9 to play together. Your worlds open with everything in them, and your old gear turns into the new kind.",
+      "Loot on the ground! Beat pack leaders and big bosses, and look for the lights. The brighter the light, the rarer the find. Press F to pick it up. Only you see your loot, so nobody can take it.",
+      "Wear ten pieces of gear: helm, chest, legs, boots, gloves, cape, amulet, ring, and one for each hand. Green arrows show you what is better.",
+      "Make your own gear! Each land has its own treasure, and it makes that land's set. Do not need a piece? Salvage it to get some treasure back.",
+      "Some rare pieces have a special power, called a perk. Read what it does on the piece.",
+      "Put an armour stand on your land and dress it. Your friends can see it too!"
+    ],
+    "better": [
+      "The Crystal Troll drags an enormous new mace. Watch out: it reaches farther now!",
+      "The goblins and trolls hold their weapons the right way round, and swing them properly."
+    ],
+    "grown_ups": "For grown-ups: worlds from 2.6 to 2.8 open in 2.9, and their gear is changed to the new kind. No piece is lost. After that a world does not open in 2.8 again; the game keeps a copy from before, next to the save. 2.9 and 2.8 cannot play together, so update every computer and any server you run by hand."
+  },
+  {
     "version": "2.8.1",
     "date": "2026-12-25",
     "title": "See the big swings coming!",
