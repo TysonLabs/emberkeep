@@ -13,7 +13,7 @@ import (
 // generator lays it out, with the game's own tuning and creatures (#567).
 func wholeBog(t *testing.T) *Server {
 	t.Helper()
-	s := newServer(t, 1)
+	s := oldServer(t, 1) // a new world has the other zones' sites too (#549)
 	s.day = daytime.Built().Phase(12)
 	s.land = s.land.WithBog(hexgrid.Hex{Q: 2, R: 2}, hexgrid.Hex{Q: 3, R: 1})
 	s.world = s.land.Generate()

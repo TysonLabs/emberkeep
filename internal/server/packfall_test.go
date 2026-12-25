@@ -172,7 +172,10 @@ func TestWakingAtHomeAfterAFallIsSaved(t *testing.T) {
 // The Keep's keys are found in the Keep's wards and chests alone.
 func TestNoPackDropsAKeyOfTheKeep(t *testing.T) {
 	t.Parallel()
-	old := bogServer(t, 1, encounter.Pocket)
+	old := oldServer(t, 1)
+	old.encounters = []*encounter.Tuning{bogTune()}
+	old.testSites = map[string][]encounter.Site{bogID: {wildSite(t, old, 0, 97, "p1", encounter.Pocket)}}
+	old.makePockets()
 	home := homeZonesServer(t, 7, 1)
 	for name, at := range map[string]struct {
 		s  *Server
