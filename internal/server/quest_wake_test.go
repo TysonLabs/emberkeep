@@ -13,7 +13,13 @@ import (
 // "" is just before the quest.
 func atStep(t *testing.T, id, step string) (*Server, *robot) {
 	t.Helper()
-	s, err := New(Config{Seed: 7, Capacity: 2})
+	return atStepOf(t, Config{Seed: 7, Capacity: 2}, id, step)
+}
+
+// atStepOf is atStep in the world of a config.
+func atStepOf(t *testing.T, c Config, id, step string) (*Server, *robot) {
+	t.Helper()
+	s, err := New(c)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +55,15 @@ func (r *robot) till(id, step string) {
 // does not wake her, and she is never awake beside a brazier that is cold.
 func TestTheGardenerWakesByTheBrazier(t *testing.T) {
 	t.Parallel()
-	s, r := atStep(t, "polite_weeds", "")
+	// How far her place is from the brazier, at least. In the Home Hex it is
+	// nearer than in the giant Keep.
+	t.Run("home", func(t *testing.T) { t.Parallel(); gardenerWakes(t, false, 3) })
+	t.Run("old", func(t *testing.T) { t.Parallel(); gardenerWakes(t, true, 8) })
+}
+
+func gardenerWakes(t *testing.T, old bool, apart float64) {
+	t.Helper()
+	s, r := atStepOf(t, Config{Seed: 7, Capacity: 2, OldLayout: old}, "polite_weeds", "")
 	p := r.p()
 	met := func() bool { return slices.Contains(p.journal.Met, "gardener") }
 	r.ask(proto.QuestAct{Act: proto.QuestTake, Quest: "polite_weeds"})
@@ -71,7 +85,7 @@ func TestTheGardenerWakesByTheBrazier(t *testing.T) {
 	r.till("polite_weeds", "gardener")
 	m, _ := s.questBook().Cast.Member("gardener")
 	home, ok := s.questPlace(p, nil, "", *m.Place)
-	if c := r.cast["gardener"]; !met() || !c.Shown || !c.Awake || !ok || dist(c.Pos, home.at) > 0.1 || dist(c.Pos, cold.Pos) < 3 {
+	if c := r.cast["gardener"]; !met() || !c.Shown || !c.Awake || !ok || dist(c.Pos, home.at) > 0.1 || math.Hypot(c.Pos[0]-cold.Pos[0], c.Pos[2]-cold.Pos[2]) < apart {
 		t.Errorf("after it is lit she is %+v, her brazier is at %v and her place at %v", c, cold.Pos, home.at)
 	}
 	// One who is put past it, as a friend who joins there, has her awake.

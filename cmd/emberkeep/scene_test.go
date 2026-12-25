@@ -169,7 +169,7 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 		cx, cz := grid.Centre(hexgrid.Old.Place(n))
 		x, z := int(cx)+40, int(cz)+40
 		if n == 1 {
-			hx, hz := home()
+			hx, hz := home(land)
 			x, z = int(hx), int(hz)
 		}
 		w := new(world.World)
