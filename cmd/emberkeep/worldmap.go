@@ -92,6 +92,10 @@ var mapWords = [mapKinds]string{
 	mapYou:      "You",
 }
 
+// mapReach is how far the largest mark reaches from its place, with its dark
+// edge: the back corners of the keeper's arrow, 11.6.
+const mapReach = 12
+
 // mapMark is a mark on the Map, at a place in blocks.
 type mapMark struct {
 	kind mapKind
@@ -135,7 +139,7 @@ func planWorldMap(room ui.Rect) (pic, list ui.Rect) {
 // pinned to the rim. A mark keeps inside the picture.
 func mapPlace(pic ui.Rect, cx, cz, half, x, z float64) (px, py float32, out bool) {
 	per := float64(pic.W) / 2 / half
-	dx, dz, out := smallmap.Place(x-cx, z-cz, half-smallPinReach/per)
+	dx, dz, out := smallmap.Place(x-cx, z-cz, half-mapReach/per)
 	return pic.X + pic.W/2 + float32(dx*per), pic.Y + pic.H/2 + float32(dz*per), out
 }
 

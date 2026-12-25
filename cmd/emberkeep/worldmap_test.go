@@ -28,6 +28,32 @@ func TestTheMapIsOfTheLand(t *testing.T) {
 	}
 }
 
+// A friend's dungeon takes a keeper who looks at the Map: it closes, as it
+// is of the land they left. The other menus stay as they did.
+func TestTheMapClosesOnTheWayToAnotherWorld(t *testing.T) {
+	for _, c := range []struct{ open, want rpgPane }{{rpgMap, rpgNone}, {rpgCharacter, rpgCharacter}} {
+		g := fighter()
+		g.openRPG(c.open)
+		if !g.enters(proto.Entered{World: proto.Dungeon, At: [3]float64{10, 40, 10}}) {
+			t.Fatal("did not enter")
+		}
+		if g.rpg.open != c.want {
+			t.Errorf("menu %d is %d in the dungeon", c.open, g.rpg.open)
+		}
+	}
+}
+
+// Off the land, M says why from another menu too, which stays open.
+func TestNoMapFromAnotherMenu(t *testing.T) {
+	g := fighter()
+	g.at.realm = proto.Workshop
+	g.openRPG(rpgInventory)
+	g.pressRPG(rpgMap)
+	if g.rpg.open != rpgInventory || g.said == "" {
+		t.Errorf("menu %d, said %q", g.rpg.open, g.said)
+	}
+}
+
 func TestTheMapFitsItsRoom(t *testing.T) {
 	for _, a := range [][2]float32{{1024, 600}, {1280, 720}, {1920, 1080}, {853, 480}} {
 		p := paneRect(a[0], a[1])
@@ -46,6 +72,12 @@ func TestMarksKeepOnTheMap(t *testing.T) {
 	pic := ui.Rect{X: 10, Y: 20, W: 400, H: 400}
 	if x, y, out := mapPlace(pic, 896, 896, 896, 896, 448); out || x != 210 || y != 120 {
 		t.Errorf("a mark halfway north is at %v %v (out %v)", x, y, out)
+	}
+	// The longest mark, a star of 10 or the arrow, stays inside at the edge.
+	for north := 0.0; north < 400; north++ {
+		if _, y, _ := mapPlace(pic, 896, 896, 224, 896, 896-north); y-pic.Y < 11.6 {
+			t.Fatalf("%v blocks north, a mark is %v from the edge", north, y-pic.Y)
+		}
 	}
 	if x, y, out := mapPlace(pic, 300, 300, 224, 1500, 300); !out || x <= 380 || x >= 410 || y != 220 {
 		t.Errorf("a mark far to the east is at %v %v (out %v)", x, y, out)

@@ -120,9 +120,7 @@ func (g *game) pressRPG(p rpgPane) {
 		return
 	}
 	if p == rpgMap && g.at.realm != proto.Land {
-		if !g.inMenu() {
-			g.say("There is no map of this place")
-		}
+		g.say("There is no map of this place")
 		return
 	}
 	g.openRPG(p)
