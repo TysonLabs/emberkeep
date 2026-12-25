@@ -170,6 +170,8 @@ func (s *Server) sceneLeaves(p *player) {
 		s.unwatch(p)
 	}
 	p.echo, p.charm, p.restAt = echoes{}, proto.CharmUsed{}, 0
+	p.charmAgain, p.helpAt = 0, 0
+	p.packXP, p.packRemainder = nil, 0 // the last scene's
 }
 
 // sceneKeeper makes a keeper as the scene has them. It gives where the quest's

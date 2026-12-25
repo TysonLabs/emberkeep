@@ -15,6 +15,8 @@ go run ./cmd/emberkeep -scene crystal_troll -scene-level 4 -scene-weapon bow
 | `-scene-weapon ID` | The weapon in hand |
 | F5 | Starts the scene again, from anywhere, also from a dungeon |
 
+The two flags keep the gear of the scene as it is. To dress the keeper anew for a level, use `make playtest` ([Playtesting](playtest.md)).
+
 A line over the fighting bar says what to do. A wrong flag stops the game before its window opens, and says why.
 `-screenshot` takes a picture of a scene. `-scene` does not go with `-join` or `-quest`.
 
