@@ -113,6 +113,8 @@ func whose(l worldgen.Land, me int, x, z float64) string {
 			return "your own land"
 		}
 		return "the land of player " + strconv.Itoa(l.Owner(h))
+	case worldgen.Bog:
+		return "the Bubbling Bog"
 	case worldgen.Fog:
 		return "fogged land"
 	}

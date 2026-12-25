@@ -3,6 +3,7 @@ package worldgen
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -12,9 +13,9 @@ import (
 // the last plots is room for the fogged land.
 const MaxPlayers = 18
 
-// MaxPlaced is the most hexagons that are placed: the Heart's and every
-// player's.
-const MaxPlaced = hexgrid.HeartHexes + MaxPlayers
+// MaxPlaced is the most hexagons that are placed: the Heart's, every
+// player's and the bog's.
+const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes
 
 // plotRings is the farthest ring that holds players' hexagons.
 var plotRings = hexgrid.Place(MaxPlayers).Ring()
@@ -58,6 +59,9 @@ const (
 	// Fog is generated land that nobody controls, next to a placed hexagon.
 	// It is seen through fog and cannot be entered or changed.
 	Fog
+	// Bog is a hexagon of the Bubbling Bog (#567, bog.go): anyone may walk
+	// there, and nobody may change it.
+	Bog
 )
 
 // Roads and hearths, in blocks.
@@ -88,12 +92,13 @@ const (
 type Land struct {
 	Seed    uint32
 	Players int // hexagons placed after the heart, at most MaxPlayers
+	bog     bogHexes
 }
 
 // New returns the land for a seed and a number of players. The number is
 // brought into the range from 0 to MaxPlayers.
 func New(seed uint32, players int) Land {
-	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers)}
+	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog()}
 }
 
 // Grid returns the layout of the hexagons. The heart is in the middle of the
@@ -132,9 +137,11 @@ func (l Land) Kind(h hexgrid.Hex) Kind {
 		return Heart
 	case l.placed(h):
 		return Plot
+	case l.inBog(h):
+		return Bog
 	}
 	for _, n := range h.Neighbours() {
-		if l.placed(n) {
+		if l.placed(n) || l.inBog(n) {
 			return Fog
 		}
 	}
@@ -379,6 +386,9 @@ func roadLine(ax, az, ux, uz, s, length float64) (x, z float64) {
 func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	fx, fz := float64(x)+0.5, float64(z)+0.5
 	hex := g.At(fx, fz)
+	if l.inBog(hex) {
+		return l.bogColumn(fx, fz)
+	}
 	h := l.eased(g, fx, fz)
 	c := column{height: int(h)}
 	c.top = surface(l.Seed, x, z, c.height)
@@ -441,9 +451,9 @@ func bounds(g hexgrid.Grid, hexes []hexgrid.Hex) (x0, z0, x1, z1 int) {
 }
 
 // Hexes lists every hexagon that exists: the Heart's, the players'
-// hexagons in the order they were placed, then the fogged ones.
+// hexagons in the order they were placed, the bog's, then the fogged ones.
 func (l Land) Hexes() []hexgrid.Hex {
-	out := l.placedHexes()
+	out := append(l.placedHexes(), l.bogLand()...)
 	var fog []hexgrid.Hex
 	seen := map[hexgrid.Hex]bool{}
 	for _, h := range out {
@@ -493,6 +503,10 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 				continue
 			}
 			reached[z/world.ChunkSize] = true
+			if l.inBog(g.At(float64(x)+0.5, float64(z)+0.5)) {
+				l.fillBog(w, x, z)
+				continue
+			}
 			c := l.columnAt(g, x, z)
 			for y := Lift; y < max(c.height, WaterLevel); y++ {
 				b := blockAt(c.top, c.height, y)
@@ -537,11 +551,12 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	}
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
-			if want[g.At(float64(x)+0.5, float64(z)+0.5)] && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z) {
+			if h := g.At(float64(x)+0.5, float64(z)+0.5); want[h] && !l.inBog(h) && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z) {
 				l.plantTree(w, x, z)
 			}
 		}
 	}
+	l.growBog(w, want)
 	for _, h := range hexes {
 		// The heart's own hearth stands in the Keep's Hearthyard
 		// (docs/keep.md), on the Crag.
@@ -585,6 +600,6 @@ func buildHearth(w *world.World, x, y, z int) {
 // from it; nothing that runs the world uses it.
 func (l Land) Top(g hexgrid.Grid, x, z int) (height int, top world.BlockID, tree bool) {
 	c := l.columnAt(g, x, z)
-	tree = c.top == world.Grass && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z)
+	tree = c.top == world.Grass && !l.inBog(g.At(float64(x)+0.5, float64(z)+0.5)) && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z)
 	return c.height, c.top, tree
 }
