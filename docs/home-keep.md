@@ -77,6 +77,7 @@ up:
   `KeepArches` answer for both layouts. Whoever asks need not know which one it is.
 - **All of it is on foot.** The ground is level for 48 blocks round the hearth, and no
   step on a way is higher than one block. Tests walk it on 40 seeds, at every stage.
+- **A paved path leads to each arch.** No fallen stone lies on it, at any stage.
 - **What stands does not move.** A stage adds to the ruin. The arches, the board and the
   ways are where they were.
 - **The numbers are whole**, so every machine makes the same blocks.

@@ -66,8 +66,30 @@ func broken(x, z, lo, hi int) int {
 	return lo + roll(fdiv(x, 2), fdiv(z, 2), 9, hi-lo+1)
 }
 
-// paving lays the ground: the ways out, the round by the hearth, and from
-// stage 2 the Workshop Plaza.
+// archPath says whether a column is within wide blocks of the middle of the
+// path that leads to an arch, on the grass between its face and the way or
+// the round it comes from.
+func archPath(x, z, wide int) bool {
+	if r, _, _, _ := polar(x, z); z < archFace || z >= 0 || r <= 2*hearthR {
+		return false
+	}
+	for _, a := range Arches() {
+		if x < a.At[0]-wide || x >= a.At[0]+wide {
+			continue
+		}
+		// The path ends at the first way between the arch and the hearth.
+		for i := archFace; i < z; i++ {
+			if _, _, _, off := polar(a.At[0], i); off <= 2*wayHalf {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// paving lays the ground: the ways out, the round by the hearth, the paths to
+// the arches, and from stage 2 the Workshop Plaza.
 func (b *build) paving() {
 	reach := b.ground.half * 3 / 5
 	for x := -reach; x < reach; x++ {
@@ -75,7 +97,7 @@ func (b *build) paving() {
 			r, _, _, off := polar(x, z)
 			dc := 2*(z-court) + 1
 			plaza := isqrt((2*x+1)*(2*x+1) + dc*dc)
-			hearth, way := r <= 2*hearthR, off <= 2*wayHalf
+			hearth, way := r <= 2*hearthR, off <= 2*wayHalf || archPath(x, z, 2)
 			yard := plaza <= 2*courtR
 			id := world.Flagstone
 			switch {
@@ -417,7 +439,7 @@ func (b *build) yard() {
 		for x := -26; x < 26; x++ {
 			for z := -22; z < 26; z++ {
 				r, _, _, off := polar(x, z)
-				if r < 30 || off < wayClear+2 || abs(x) > 23 && abs(z) < 6 {
+				if r < 30 || off < wayClear+2 || abs(x) > 23 && abs(z) < 6 || archPath(x, z, 4) {
 					continue
 				}
 				switch roll(x, z, 13, 60) {

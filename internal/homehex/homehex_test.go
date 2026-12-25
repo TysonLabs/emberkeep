@@ -310,3 +310,31 @@ func TestTheLayoutIsTheSameOnEveryMachine(t *testing.T) {
 	}
 	t.Logf("%x", h.Sum64())
 }
+
+// A path is paved to each arch from the ways, and nothing lies on it, so a
+// small child sees where to go at every stage.
+func TestAPathLeadsToEachArch(t *testing.T) {
+	for stage := range Stages {
+		g, l := raise(t, 7, stage)
+		y := g.Level()
+		for _, a := range Arches() {
+			paved, all := 0, 0
+			for z := archFace; ; z++ {
+				if _, _, _, off := polar(a.At[0], z); off <= 2*wayHalf {
+					break
+				}
+				for x := a.At[0] - 2; x < a.At[0]+2; x++ {
+					if all++; l.at(x, y-1, z) != world.Grass {
+						paved++
+					}
+					if !l.free(step{x, y, z}) {
+						t.Errorf("stage %d: something stands at %d,%d before the arch %s", stage, x, z, a.Name)
+					}
+				}
+			}
+			if all < 12 || paved < all/2 || stage > 0 && paved < all {
+				t.Errorf("stage %d: %d of %d columns before the arch %s are paved", stage, paved, all, a.Name)
+			}
+		}
+	}
+}
