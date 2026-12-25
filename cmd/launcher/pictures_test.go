@@ -225,14 +225,16 @@ func TestAPictureKeyTellsEveryZone(t *testing.T) {
 // they have one picture.
 func TestAPictureKeyTellsTheLayout(t *testing.T) {
 	home := func(stage uint8) worldgen.Land {
-		l, err := worldgen.Make(9, 1, hexgrid.Home, stage, nil)
+		l, err := worldgen.Make(9, 1, hexgrid.Home, stage, worldgen.FreshHome(9, 1).Zones())
 		if err != nil {
 			t.Fatal(err)
 		}
 		return l
 	}
 	first, last := home(0), home(worldgen.MaxKeepStage)
-	if key := pictureKey(first); key == pictureKey(worldgen.New(9, 1)) {
+	old := first
+	old.Layout = hexgrid.Old // with the same zones on the same hexagons
+	if key := pictureKey(first); key == pictureKey(old) {
 		t.Errorf("both layouts have the key %q", key)
 	}
 	if same := bytes.Equal(worldmap.Draw(first).Pix, worldmap.Draw(last).Pix); same != (pictureKey(first) == pictureKey(last)) {
