@@ -123,6 +123,9 @@ func (l Land) homeWays() *homeWays {
 				}
 			}
 		}
+		if len(t.by) == 2 { // its road is all in the Home Hex
+			w.lamps = append(w.lamps, gateLights(g, full.zoneWalks(t.by[1]), t.by[1], t.by[0])...)
+		}
 	}
 	got, _ := homeWaysOf.LoadOrStore(l.Seed, w)
 	return got.(*homeWays)
@@ -229,6 +232,23 @@ func (n homeLane) lights(g hexgrid.Grid) (out []homeLamp) {
 		out = append(out, homeLamp{int(x), int(z)})
 	}
 	return out
+}
+
+// gateLights places a lantern on each side of a zone's path, a little inside
+// its way in from out: whoever stands in the Home Hex sees where to go first.
+func gateLights(g hexgrid.Grid, walks []zoneplan.Walk, in, out hexgrid.Hex) (lamps []homeLamp) {
+	x, z, walk := zoneDoor(g, walks, in, out)
+	if walk == nil {
+		return nil
+	}
+	d := math.Hypot(walk.BX-x, walk.BZ-z)
+	ux, uz := (walk.BX-x)/d, (walk.BZ-z)/d
+	for _, side := range [2]float64{-trailRamp - 1, trailRamp + 1} {
+		if lx, lz := x+ux*4+uz*side, z+uz*4-ux*side; g.At(lx, lz) == in {
+			lamps = append(lamps, homeLamp{int(lx), int(lz)})
+		}
+	}
+	return lamps
 }
 
 // zoneWalks are the paths of the zone that a hexagon is of, or nil.

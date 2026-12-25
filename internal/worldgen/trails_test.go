@@ -127,6 +127,32 @@ func trailWalk(t *testing.T, l Land, g hexgrid.Grid, zone string, line [][2]floa
 	}
 }
 
+// Every trail has its lanterns, the meadow's at its way in, and none stands in
+// water or in the Home Hex.
+func TestTheTrailsAreLit(t *testing.T) {
+	t.Parallel()
+	for seed := range uint32(4) {
+		l := FreshHome(seed, 3)
+		g, w := l.Grid(), l.Generate()
+		lit := map[hexgrid.Hex]int{}
+		for _, p := range l.homeWays().lamps {
+			h := g.At(float64(p.x)+0.5, float64(p.z)+0.5)
+			lit[h]++
+			y := l.columnAt(g, p.x, p.z).height
+			if h == (hexgrid.Hex{}) || w.At(p.x, y+trailPost, p.z) != world.Lantern || !w.At(p.x, y-1, p.z).Solid() {
+				t.Errorf("seed %d: no lantern stands at %d, %d in %v", seed, p.x, p.z, h)
+			}
+		}
+		for _, tr := range homeTrails {
+			for i, h := range tr.by[1:] {
+				if (i < len(tr.by)-2 || len(tr.by) == 2) && lit[h] < 2 {
+					t.Errorf("seed %d: %d lanterns in %v on the way to %s", seed, lit[h], h, tr.zone)
+				}
+			}
+		}
+	}
+}
+
 // Nothing of a zone stands on or hangs over the Home Hex or a plot, and no
 // tree stands on a road.
 func TestNoZoneHangsOverAHome(t *testing.T) {
