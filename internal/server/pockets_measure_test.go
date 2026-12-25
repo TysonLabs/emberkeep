@@ -19,6 +19,7 @@ import (
 // with no creatures. It runs only with EMBERKEEP_POCKET_MEASURE=1
 // (docs/architecture.md, "Encounter pockets").
 func TestMeasurePockets(t *testing.T) {
+	t.Parallel() // as every test here; run it by itself to measure
 	if os.Getenv("EMBERKEEP_POCKET_MEASURE") == "" {
 		t.Skip("set EMBERKEEP_POCKET_MEASURE=1 to measure")
 	}
