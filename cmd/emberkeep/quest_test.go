@@ -778,7 +778,9 @@ func TestAQuestOnARealServer(t *testing.T) {
 		t.Fatal(errs)
 	}
 	start := func(step int) (g *game, turn func()) {
-		s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true, Quests: book})
+		// The guide's example stands in the giant Keep. Only the places of
+		// the game's own quests have a spot in the Home Hex (#549).
+		s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true, Quests: book, OldLayout: true})
 		if err != nil {
 			t.Fatal(err)
 		}
