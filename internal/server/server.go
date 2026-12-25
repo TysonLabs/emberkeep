@@ -883,10 +883,14 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.Stamp:
 		shape := p.clipboard
 		if r.Slot != build.Clipboard {
-			if r.Slot < 0 || r.Slot >= build.Slots {
+			switch free := keepplan.Free(r.Slot); {
+			case free != nil:
+				shape = free.Shape // one of the Keep's (#637)
+			case r.Slot < 0 || r.Slot >= build.Slots:
 				return 0
+			default:
+				shape = p.shapes[r.Slot]
 			}
-			shape = p.shapes[r.Slot]
 		}
 		if !building || shape == nil {
 			return 0

@@ -157,7 +157,7 @@ func TestTheBarNamesTheKeysOfWhatIsInHand(t *testing.T) {
 		{func() { g.paint = true }, "N Ctrl+Z "},
 		{func() { g.paint, g.chip = false, true }, "C Ctrl+Z "},
 		{func() { g.chip, g.bar[0] = false, proto.BarSlot{Kind: proto.BarBlueprint} }, "G Arrows Ctrl+Z J "},
-		{func() { g.bar[0] = proto.BarSlot{Kind: proto.BarFitting, Index: 3000} }, "G Ctrl+Z J Arrows "},
+		{func() { g.bar[0] = proto.BarSlot{Kind: proto.BarFitting, Index: 3000} }, "R Ctrl+Z J Arrows "},
 		{func() { g.pasting = true }, "G Arrows Ctrl+Z J "},
 	} {
 		if c.do(); keys(g) != c.want {

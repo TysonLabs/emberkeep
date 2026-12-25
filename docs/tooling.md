@@ -295,8 +295,8 @@ blueprint in chunk form 5 and prints its box; name it in `pieces[]`.
 It refuses a room with a player's own block (it needs that world's
 painted-block table) or a chipped block (a piece keeps whole blocks); the
 plan's reader refuses such a piece too.
-The Keep's own blocks are not in the Build Library, so a piece is built
-of the library's blocks; the first 20 pieces also use the Keep's.
+A piece may be built of any block of the Build Library, the Keep's own
+among them (#637).
 
 `go run ./cmd/keeptool plan -out keep.png` reads the game's plan (or
 `-file FILE`), checks it with the same reader, and draws it from above
@@ -429,8 +429,9 @@ each form (see "Saved worlds carry forward" in
 The small things players put on their builds, in the Build Library's order.
 Each entry of `fittings` has `id` (1 to 2999, or 3000 to 3999 for a piece
 that glows: `world.LitFitting`), `piece` (a file in `data/pieces`, at most
-64 voxels a side), `name` (at most 24 letters), `group` (its heading) and
-`mount`: `floor`, `wall`, `ceiling`, or `doorway` for a door, which goes to the
+64 voxels a side), `name` (at most 24 letters), `group` (its heading, which also
+picks its tab of the Library: Doors and Windows go to Doors & Windows, Garden to
+Meadow, every other to Furniture) and `mount`: `floor`, `wall`, `ceiling`, or `doorway` for a door, which goes to the
 middle of the opening it is put in. A wall piece has its back at z 0.
 `words` is optional: more words that find it in a search ("dog" for the
 Puppy), beside its name and its group. No two kinds have the same name.

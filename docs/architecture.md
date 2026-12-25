@@ -1608,7 +1608,8 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   `proto.StepAside`, while a small cube of it that is not there now would be
   in a body (`Shape.InTheWay`).
   `proto.Stamp{Slot, At, Turn, Mirror}` places a copy where the player may build:
-  the land or their workshop. After a stamp the server sends the asker
+  the land or their workshop. Slots from 100 are the Keep's free pieces
+  (`keep.Free`, #637), which the game and the server read from the same data. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
 - The saved world is form 7: each player's record has their blueprints

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -68,7 +69,8 @@ func TestABarThatIsNotOneChangesNothing(t *testing.T) {
 		{Kind: proto.BarBlock, Index: len(build.Palette)},
 		{Kind: proto.BarBlock, Index: -1},
 		{Kind: proto.BarMyBlock, Index: world.CustomSlots},
-		{Kind: proto.BarBlueprint, Index: build.Slots},
+		{Kind: proto.BarBlueprint, Index: -1},
+		{Kind: proto.BarBlueprint, Index: keepplan.FreeSlot + len(keepplan.FreePieces())},
 	} {
 		bar := proto.DefaultBar()
 		bar[0], bar[5] = proto.BarSlot{}, bad
@@ -179,7 +181,9 @@ func TestTheBarIsSavedAndToldOnJoining(t *testing.T) {
 	ann.hear()
 	saveBrick(s, ann.who, 9)
 	s.Handle(ann.who, proto.PaintBlock{Slot: 0, Block: lava()})
-	bar := [proto.BarSlots]proto.BarSlot{{Kind: proto.BarMyBlock}, {}, {Kind: proto.BarBlueprint, Index: 9}, {Kind: proto.BarBlock, Index: 7}}
+	last := keepplan.FreeSlot + len(keepplan.FreePieces()) - 1
+	bar := [proto.BarSlots]proto.BarSlot{{Kind: proto.BarMyBlock}, {}, {Kind: proto.BarBlueprint, Index: 9}, {Kind: proto.BarBlock, Index: 7},
+		{Kind: proto.BarBlock, Index: len(build.Palette) - 1}, {Kind: proto.BarBlueprint, Index: last}} // #637
 	s.Handle(ann.who, proto.SetBar{Seq: 1, Slots: bar})
 	var saved bytes.Buffer
 	if _, err := s.Snapshot().WriteTo(&saved); err != nil {

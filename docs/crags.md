@@ -114,7 +114,8 @@ hexagons. In `pockets_test.go`, `TestPocketHealthGrowsWithTheKeepersThere` and
 ## What it is built of
 
 Seventeen block types, `world.CragEarth` to `world.StakeTip`, at the end of the list.
-No menu offers them to a player. The palisades and towers are also of the game's own
+The Build Library's Crags tab offers the whole blocks (#637), not the shards, the scrub
+and the stake tips. The palisades and towers are also of the game's own
 logs, planks and lanterns.
 
 - The crystal, its veins and shards and the campfires' embers light the land round

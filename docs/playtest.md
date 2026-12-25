@@ -288,8 +288,8 @@ from then on.
 - **Mix materials in one block.** Take a small brush (T), build with planks,
   then put brick beside them in the same block. Look at it close and from
   far. Save it as a blueprint and stamp it turned.
-- **Put a lamp on your house.** Press X, open Small Things and click a
-  lantern. Point at a wall and right click. Try a sign over a door (G turns
+- **Put a lamp on your house.** Press X, open Furniture and click a
+  lantern. Point at a wall and right click. Try a sign over a door (R turns
   it), a barrel, and a lamp on the barrel. Left click takes one away: does
   the wall ever break? Can a 6-year-old do it with no help?
 - **Paint a wall.** Hold N and right click with brick in hand. Try the 1/8
@@ -659,8 +659,8 @@ Day and night (#400).
   birds come back.
 - **Other places stay light.** The workshop, the training grounds and
   the dungeons keep the day's light at any hour.
-- **Torches, lanterns and lit windows.** Press X for the Build Library.
-  Put a torch, a lantern and a lit window on your bar. Light up your plot
+- **Torches, lanterns and lit windows.** Press X for the Build Library and
+  open Building Blocks. Put a torch, a lantern and a lit window on your bar. Light up your plot
   before night falls. Check that the light goes round a wall and not
   through it, and that you can walk through a torch.
 - **Light a cave.** Take torches down a way in to a cavern. Put them on
@@ -788,8 +788,10 @@ too easy or unclear, with your keeper level and weapon.
   A blueprint slot has a little house in its corner; choose it and its
   ghost shows, then right-click to place a copy. G turns it.
 - **The Build Library.** Press X, or click Library at the end of the
-  bar. Try the three tabs. Put an item on the bar three ways: drag it
-  onto a slot; click it, then a slot; point at it and press 1 to 8.
+  bar. Try the tabs: the wheel shows more. Click a picture: it is in your
+  hand. Drag one onto a slot, or point at it and press 1 to 8. Star two
+  things and find them in Favorites, also after you leave and join.
+  Place a giant throne from the Keep tab.
   Reset bar puts back the 8 building blocks. X, Esc or a click outside
   closes it.
 - **Put on bar.** In your workshop, save a blueprint with the toolbar:

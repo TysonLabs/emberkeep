@@ -269,13 +269,47 @@ func sortChunks(chunks [][3]int) {
 	})
 }
 
-// Palette is the blocks a player can place, in the Build Library's order
-// (proto.BarSlot Index). A new player's bar holds the first 8; the lights
-// after them (#400) are put on the bar from the Library.
+// Palette is the blocks a player can place. A block's place in it is its
+// number on a build bar (proto.BarSlot Index), which is saved: add blocks at
+// the end, and never move one or take one out. A new player's bar holds the
+// first 8; the first Everyday are the plain blocks and the lights (#400), and
+// the rest are those of the Keep and the zones (#637). The Build Library puts
+// them under its tabs (cmd/emberkeep/libtabs.go).
+//
+// Not in it: water; the Keep's lever, gold key and gold lock, which only the
+// server moves; ember ore; and the plants and other small shapes, which are to
+// be small things and not blocks.
 var Palette = []world.BlockID{
 	world.Planks, world.Brick, world.Stone, world.Dirt, world.Grass, world.Sand, world.Log, world.Leaves,
 	world.Torch, world.Lantern, world.LitWindow,
+
+	// The Keep's.
+	world.KeepStone, world.KeepStonePale, world.KeepStoneDark, world.MossStone, world.CrackedStone, world.Ivy,
+	world.CragRock, world.CragRockDark, world.Flagstone, world.Slate, world.RoofTile, world.Plaster, world.Timber,
+	world.Crate, world.Barrel, world.Chest, world.Bookshelf, world.Iron, world.IronBars, world.IronBarsZ,
+	world.Banner, world.BannerBlue, world.StainedGlass, world.Embers,
+	// The Mossy Meadowlands'.
+	world.Clover, world.GlassAqua, world.GlassLavender, world.GlassGold,
+	// The Goblin Crags'.
+	world.CragEarth, world.Terracotta, world.TerracottaPale, world.TerracottaDark, world.CragScree,
+	world.QuarrySlate, world.QuarrySlateDark, world.CrystalVein, world.CyanCrystal, world.ScrapMetal,
+	world.ScrapPlate, world.TentHide, world.TentHideDark, world.GoblinEmbers,
+	// The Bubbling Bog's.
+	world.Peat, world.PeatMoss, world.SwampSlate, world.BogPool, world.CypressLog, world.CypressLeaves,
+	world.BogPlanks, world.BogLantern, world.GlowCapTeal, world.GlowCapLime, world.GlowStem,
+	// The Whispering Amberwood's.
+	world.AmberLitter, world.AmberMoss, world.AmberEarth, world.AmberBark, world.AmberLeavesGold,
+	world.AmberLeavesHoney, world.AmberLeavesRusset, world.ShrineStone, world.ShrineRune, world.BridgeStone,
+	world.LanternCap, world.LanternGill,
+	// The Dragon's Mountain Keep's.
+	world.Basalt, world.BasaltPale, world.AshEarth, world.MountainBrick, world.MountainBrickWorn,
+	world.CourtPaving, world.DragonScale, world.DragonHorn, world.DragonEye, world.EmberVent, world.EmberCrack,
+	world.FireBowl, world.SummitDoor,
 }
+
+// Everyday is how many blocks at the start of Palette are everyday ones: the
+// plain blocks and the lights.
+const Everyday = 11
 
 // DefaultSize is the brush a player starts with: 2 blocks, which is 1 m.
 const DefaultSize = 2

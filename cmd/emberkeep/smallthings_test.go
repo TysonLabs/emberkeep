@@ -386,29 +386,33 @@ func TestTheLibraryHasEverySmallThingUnderAHeading(t *testing.T) {
 	g, link := shopGame(t, false)
 	g.at.menu, g.mode = false, building
 	n := 0
-	for i := range groups {
-		for _, s := range groups[i].Kinds {
-			if s.Earned != "" && !g.opened(s.Earned) {
-				n++ // a gift that no quest gave yet: it is not shown
-			}
+	for tab := range libTabs {
+		if tab.own() || tab == libFavorites {
+			continue
 		}
-		g.library.group = i
-		items := g.libraryItems(libSmall)
-		n += len(items)
-		for _, it := range items {
-			if b := g.barItemFor(it); b.small == nil || b.name == "" || b.empty {
+		for _, it := range g.libraryItems(tab) {
+			b := g.barItemFor(it)
+			if b.name == "" || b.empty {
 				t.Errorf("%+v is drawn as %+v", it, b)
 			}
+			if b.small != nil {
+				n++
+			}
+		}
+	}
+	for _, s := range smallKinds().All() {
+		if s.Earned != "" && !g.opened(s.Earned) {
+			n++ // a gift that no quest gave yet: it is not shown
 		}
 	}
 	if n != len(smallKinds().All()) || n == 0 {
-		t.Errorf("%d things under the headings of %d", n, len(smallKinds().All()))
+		t.Errorf("%d things in the tabs of %d", n, len(smallKinds().All()))
 	}
 	// A click puts it in hand, and the Library is out of the way.
 	g.toggleLibrary()
-	g.library.tab = libSmall
+	g.library.tab = libFurniture
 	item := proto.BarSlot{Kind: proto.BarFitting, Index: testLantern}
-	g.chooseSmall(item)
+	g.choosePicture(item)
 	if g.library.open || g.bar[g.slot] != item || g.said != "Point at a wall and right click" {
 		t.Errorf("open %v, in hand %+v, said %q", g.library.open, g.bar[g.slot], g.said)
 	}
@@ -416,20 +420,41 @@ func TestTheLibraryHasEverySmallThingUnderAHeading(t *testing.T) {
 		t.Errorf("asked %#v", link.asked)
 	}
 	g.toggleLibrary()
-	if g.library.tab != libSmall {
+	if g.library.tab != libFurniture {
 		t.Error("the Library forgot its tab")
 	}
 }
 
-func TestTheSmallThingsFitTheLibrary(t *testing.T) {
+func TestThePicturesFitTheLibrary(t *testing.T) {
+	g, _ := shopGame(t, false)
 	for _, screen := range [][2]float32{{ui.MinWidth, ui.MinHeight}, {1920 / 1.75, 1080 / 1.75}, {1280, 720}, {1920, 1080}} {
 		p := planLibrary(screen[0], screen[1])
-		last := p.small[len(p.small)-1]
-		if last.X+last.W > p.panel.X+p.panel.W-barPad+1 || last.Y+last.H+float32(ui.Grid+ui.Small) > p.foot {
-			t.Errorf("on %v the pictures leave the panel: %v in %v, the line at %v", screen, last, p.panel, p.foot)
+		for tab := range libTabs {
+			if tab.own() {
+				continue
+			}
+			lines := libLines(g.librarySections(tab), smallCols)
+			shown := map[proto.BarSlot]bool{}
+			for first := 0; first <= libLast(lines, p.body.H); first++ {
+				cells, titles := p.pictures(p.body, lines, first)
+				for _, c := range cells {
+					shown[c.item] = true
+					if c.at.X < p.body.X || c.at.X+c.at.W > p.body.X+p.body.W || c.at.Y+c.at.H+float32(ui.Grid+ui.Small) > p.body.Y+p.body.H {
+						t.Errorf("on %v, %s from %d: a picture at %v leaves %v", screen, libTabNames[tab], first, c.at, p.body)
+					}
+				}
+				if len(lines) > 0 && len(titles) == 0 {
+					t.Errorf("on %v, %s from %d has no heading", screen, libTabNames[tab], first)
+				}
+			}
+			for _, it := range g.libraryItems(tab) {
+				if !shown[it] {
+					t.Errorf("on %v, %s: the wheel never shows %s", screen, libTabNames[tab], g.barItemFor(it).name)
+				}
+			}
 		}
-		if g := p.groups[len(p.groups)-1]; g.Y+g.H > p.small[0].Y || g.X+g.W > p.panel.X+p.panel.W-barPad+1 {
-			t.Errorf("on %v the headings are at %v, the first picture at %v", screen, g, p.small[0])
+		if q := p.quick[len(p.quick)-1]; q.Y < p.body.Y+p.body.H || q.Y+q.H > p.foot || q.X+q.W > p.body.X+p.body.W {
+			t.Errorf("on %v the strip ends at %v", screen, q)
 		}
 	}
 }
@@ -501,24 +526,15 @@ func TestTheSceneDrawsTheThingWhereTheClickPutsIt(t *testing.T) {
 	}
 }
 
-// The words of the Small Things tab fit where they are drawn, at the
+// The words of the Library fit where they are drawn, at the
 // smallest window and at the extra large UI size on a full HD screen.
-func TestTheWordsOfTheSmallThingsFit(t *testing.T) {
+func TestTheWordsOfTheLibraryFit(t *testing.T) {
 	for _, screen := range [][2]float32{{ui.MinWidth, ui.MinHeight}, {1920 / 1.75, 1080 / 1.75}} {
 		p := planLibrary(screen[0], screen[1])
-		for i, group := range smallKinds().Groups() {
-			name := group.Name
-			if w := wideText(name, ui.Heading, ui.Strong); w > p.groups[i].W-8 {
-				t.Errorf("on %v the heading %q is %v wide in %v", screen, name, w, p.groups[i].W)
-			}
-		}
 		for i, name := range libTabNames {
-			if w := wideText(name, ui.Heading, ui.Strong); w > p.tabs[i].W-8 {
+			if w := wideText(name, ui.Small, ui.Strong); w > p.tabs[i].W-libTabPictureSide-3*ui.Grid {
 				t.Errorf("on %v the tab %q is %v wide in %v", screen, name, w, p.tabs[i].W)
 			}
-		}
-		if last := p.tabs[len(p.tabs)-1]; last.X+last.W > p.reset.X {
-			t.Errorf("on %v the tabs end at %v, Reset bar starts at %v", screen, last.X+last.W, p.reset.X)
 		}
 		for _, line := range []string{libHint, libSmallHint} {
 			if w := wideText(line+libMore, ui.Body, ui.Strong); w > p.panel.W-2*barPad {
@@ -526,8 +542,8 @@ func TestTheWordsOfTheSmallThingsFit(t *testing.T) {
 			}
 		}
 		for _, s := range smallKinds().All() {
-			if w := wideText(s.Name, ui.Small, ui.Plain); w > p.smallPitch-2 {
-				t.Errorf("on %v the name %q is cut: %v in %v", screen, s.Name, w, p.smallPitch-2)
+			if w := wideText(s.Name, ui.Small, ui.Plain); w > p.pitch-2 {
+				t.Errorf("on %v the name %q is cut: %v in %v", screen, s.Name, w, p.pitch-2)
 			}
 		}
 	}

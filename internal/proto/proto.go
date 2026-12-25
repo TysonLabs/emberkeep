@@ -243,7 +243,7 @@ const (
 	BarEmpty     BarKind = iota // nothing
 	BarBlock                    // a built-in block: Index is its place in build.Palette
 	BarMyBlock                  // one of the player's own blocks: Index is its slot, 0 to world.CustomSlots-1
-	BarBlueprint                // one of the player's blueprints: Index is its slot, 0 to build.Slots-1
+	BarBlueprint                // one of the player's blueprints: Index is its slot, 0 to build.Slots-1; or a free piece of the Keep, by its number from keep.FreeSlot (#637)
 	BarFitting                  // a fitting: Index is its world.FittingID (protocol 28)
 )
 
@@ -355,7 +355,8 @@ type Undo struct{}
 // step forgets what could be done again.
 type Redo struct{}
 
-// Stamp asks to place a copy of the player's blueprint in Slot at At,
+// Stamp asks to place a copy of the player's blueprint in Slot, or of the
+// Keep's free piece with that number (keep.Free, #637), at At,
 // turned Turn quarter turns about the vertical (protocol 8), and flipped
 // west to east before that with Mirror (protocol 28): see build.Copy. It
 // fills only the empty cells the player may change, as Place does

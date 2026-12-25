@@ -68,6 +68,9 @@ type settings struct {
 	// Sound is the Sound page (settings_sound.go). What the player has
 	// not changed is left out of the file, and has its default.
 	Sound soundSettings `json:"sound,omitzero"`
+	// Library is the Build Library's Favorites (#637, libtabs.go), nil for
+	// none. What it points at never changes: a change points it at another.
+	Library *librarySettings `json:"library,omitempty"`
 	// Playtest turns on the playtest marks (#622, marks.go). It is off
 	// until it is turned on.
 	Playtest bool `json:"playtest,omitempty"`

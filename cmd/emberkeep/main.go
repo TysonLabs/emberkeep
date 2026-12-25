@@ -1557,9 +1557,9 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		g.turnBar(1)
 	}
 	// R makes the brush bigger and T smaller (B changes the mode). Either
-	// ends pasting a box copy.
+	// ends pasting a box copy. With a small thing in hand R turns it.
 	if rl.IsKeyPressed(rl.KeyR) {
-		g.brush, g.pasting = build.BiggerBrush(g.brush), false
+		g.brushOrTurn()
 	}
 	if rl.IsKeyPressed(rl.KeyT) {
 		g.brush, g.pasting = build.SmallerBrush(g.brush), false
@@ -1753,6 +1753,9 @@ func (g *game) stamp() build.Edit {
 	}
 	if e.Changed > 0 {
 		g.tell(proto.Stamp{Slot: slot, At: c.At, Turn: c.Turn, Mirror: c.Mirror})
+		if !g.pasting {
+			g.placedItem(g.bar[g.slot])
+		}
 		g.nudge = [3]int{}
 		g.counted = false
 		g.stats.placed++
@@ -1777,6 +1780,7 @@ func (g *game) pieceEdit(kind buildEdit) build.Edit {
 		if e = build.PlacePiecesIf(g.valley, p, g.brush, block, g.may, g.bodies()...); e.Changed > 0 {
 			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Size: g.brush, Block: block})
 			g.stats.placed++
+			g.placedItem(g.bar[g.slot])
 			g.meet(codex.PlaceBlock, block.String())
 			if g.valley.PartAt(p.Cell[0], p.Cell[1], p.Cell[2]).Mixed() {
 				g.meet(codex.PlaceBlock, codexMixed)
@@ -1829,6 +1833,7 @@ func (g *game) edit(kind buildEdit) build.Edit {
 	}
 	if kind == buildPlace {
 		g.stats.placed++
+		g.placedItem(g.bar[g.slot])
 		g.meet(codex.PlaceBlock, block.String())
 	} else {
 		g.stats.broken++
@@ -2746,7 +2751,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot != "" {
 			pictures = math.MaxInt // the picture is of one frame: all are in it
 		}
-		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...), pictures)
+		sc.prepareThumbs(append(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...), freeShapes()...), pictures)
 		sc.prepareHints(g, pictures) // #483: before the daylight is set
 		sc.prepareLoot(g)            // #604: before it too
 		sc.prepareStand(g)
@@ -2930,7 +2935,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			(wardWait <= 0 || g.ward != nil && g.now()-g.ward.since >= wardWait) && sc.detail.settled() && (sc.look != lit || sc.props.settled() && !(sc.life != nil && sc.life.waiting)) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
-				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {
+				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || strings.HasPrefix(menuDemo, "library") {
 					g.demoMyBlocks()
 				}
 			}
