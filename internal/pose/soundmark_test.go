@@ -92,3 +92,14 @@ func TestSoundsBetween(t *testing.T) {
 		}
 	}
 }
+
+func TestAPersonsClipHasNoEffectsAtBones(t *testing.T) {
+	for _, event := range []string{
+		`{"ms": 20, "vfx": "arrow", "bone": "head"}`, `{"ms": 20, "cue": "glint", "bone": "head"}`, `{"ms": 20, "sound": "hits.a", "bone": "head"}`,
+	} {
+		_, err := ReadClip("slash.json", []byte(strings.Replace(shippedSlash(t), `"keys"`, `"events": [`+event+`], "keys"`, 1)))
+		if err == nil || !strings.Contains(err.Error(), "slash.json") || !strings.Contains(err.Error(), "event 1: a person's clip has only sounds") {
+			t.Errorf("%s: %v", event, err)
+		}
+	}
+}

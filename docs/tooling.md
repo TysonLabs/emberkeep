@@ -449,6 +449,9 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
 - `audio/` is checked as a whole, because its files name each other (docs/audio.md):
   a folder has all of the sound files or none. The sound events that the
   folder's clips name are looked up in them, or in the built-in ones.
+- The `vfx` and `cue` names of creatures' clips are looked up in the
+  folder's effect files, or in the built-in ones (docs/animation.md,
+  "Effects and cues at a bone").
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.
