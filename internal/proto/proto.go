@@ -15,7 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
-	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // Version is the version of these messages. A client and a server must
@@ -549,7 +549,7 @@ type Welcome struct {
 	// Zones is the zones whose land this world was made with, and where
 	// (protocol 33): none in a world from before there were any. A game goes
 	// by it, and never by its own zones file, which is for worlds made now.
-	Zones []zones.Placing
+	Zones []zonefile.Placing
 	At    [3]float64 // where the player's feet are
 	// Chunks is how many Chunk events follow at once: the whole world as
 	// it is now. A game has the world when it has taken that many.

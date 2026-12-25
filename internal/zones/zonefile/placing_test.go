@@ -1,15 +1,13 @@
-package zones
+package zonefile
 
 import (
 	"errors"
 	"reflect"
 	"testing"
-
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 )
 
 func TestPlacingsGoToBytesAndBack(t *testing.T) {
-	for _, all := range [][]Placing{nil, {{ID: "bubbling_bog", Hexes: []hexgrid.Hex{{Q: 3, R: 1}, {Q: 2, R: 2}}}, {ID: "a", Hexes: []hexgrid.Hex{{Q: -maxAway, R: maxAway}}}}} {
+	for _, all := range [][]Placing{nil, {{ID: "bubbling_bog", Hexes: [][2]int{{3, 1}, {2, 2}}}, {ID: "a", Hexes: [][2]int{{-maxAway, maxAway}}}}} {
 		b := AppendPlacings([]byte{9}, all)
 		got, rest, err := ReadPlacings(append(b[1:], 7))
 		if err != nil || !reflect.DeepEqual(got, all) || len(rest) != 1 || rest[0] != 7 {

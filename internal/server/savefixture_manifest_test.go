@@ -8,7 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
-	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // fixtureManifest is what a saved world in testdata/saves holds, written
@@ -29,7 +29,7 @@ type fixtureManifest struct {
 	Firsts codex.Firsts `json:"firsts,omitempty"`
 	// Zones are the zones whose land the world has (form 22 on): none in an
 	// older one.
-	Zones []zones.Placing `json:"zones,omitempty"`
+	Zones []zonefile.Placing `json:"zones,omitempty"`
 	// Fine and Fittings are of form 18 on (#459): small cubes, each its
 	// block, its place in it and its type, and fittings with their blocks.
 	Fine     [][7]int         `json:"fine,omitempty"`

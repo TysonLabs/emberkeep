@@ -31,7 +31,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
-	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // The most bytes a message may have, by who sends it and when.
@@ -322,7 +322,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(append(dst, tMoved), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw, m.Aim, m.Rise), nil
 	case proto.Welcome:
 		dst = u(u(u(append(dst, tWelcome), zig(m.You)), uint64(m.Seed)), zig(m.Players))
-		dst = zones.AppendPlacings(dst, m.Zones)
+		dst = zonefile.AppendPlacings(dst, m.Zones)
 		return u(reals(dst, m.At[0], m.At[1], m.At[2]), zig(m.Chunks)), nil
 	case proto.Chunk:
 		dst = u(u(u(append(dst, tChunk), zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
@@ -707,8 +707,8 @@ func (r *reader) flag() bool {
 }
 
 // zones reads the zones a world has.
-func (r *reader) zones() []zones.Placing {
-	all, rest, err := zones.ReadPlacings(r.b)
+func (r *reader) zones() []zonefile.Placing {
+	all, rest, err := zonefile.ReadPlacings(r.b)
 	r.b, r.bad = rest, r.bad || err != nil
 	return all
 }

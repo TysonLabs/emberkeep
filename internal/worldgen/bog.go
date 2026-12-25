@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // The Bubbling Bog (#567, docs/bog.md) is the land of the zone
@@ -68,17 +69,21 @@ func CheckBog(players int, hexes []hexgrid.Hex) error {
 
 // Zones gives the zones whose land this land has, and where, for WithZones:
 // nil without any. A saved world and a server's Welcome have it.
-func (l Land) Zones() []zones.Placing {
+func (l Land) Zones() []zonefile.Placing {
 	if l.bog.n == 0 {
 		return nil
 	}
-	return []zones.Placing{{ID: bog.ZoneID, Hexes: l.BogHexes()}}
+	p := zonefile.Placing{ID: bog.ZoneID}
+	for _, h := range l.BogHexes() {
+		p.Hexes = append(p.Hexes, [2]int{h.Q, h.R})
+	}
+	return []zonefile.Placing{p}
 }
 
 // WithZones gives the land with those zones' land and no other. It says no to
 // what it cannot make: a zone that has no land in this game, one that is
 // there twice, or hexagons that are not right for it (CheckBog).
-func (l Land) WithZones(all []zones.Placing) (Land, error) {
+func (l Land) WithZones(all []zonefile.Placing) (Land, error) {
 	out := l.WithBog()
 	for _, p := range all {
 		switch {
@@ -87,10 +92,14 @@ func (l Land) WithZones(all []zones.Placing) (Land, error) {
 		case len(p.Hexes) == 0 || out.bog.n > 0:
 			return l, fmt.Errorf("the zone %q has no hexagons, or is there twice", p.ID)
 		}
-		if err := CheckBog(l.Players, p.Hexes); err != nil {
+		var hexes []hexgrid.Hex
+		for _, h := range p.Hexes {
+			hexes = append(hexes, hexgrid.Hex{Q: h[0], R: h[1]})
+		}
+		if err := CheckBog(l.Players, hexes); err != nil {
 			return l, err
 		}
-		out = out.WithBog(p.Hexes...)
+		out = out.WithBog(hexes...)
 	}
 	return out, nil
 }

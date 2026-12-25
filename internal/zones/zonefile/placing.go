@@ -1,19 +1,18 @@
-package zones
+package zonefile
 
 import (
 	"errors"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/record"
-	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // Placing is a zone's land in one world: the hexagons it was made on. The
 // zones file says where a world made now gets it, and it may move there; the
-// world, which has the blocks, keeps its own (#567).
+// world, which has the blocks, keeps its own (#567). It has no type of the
+// land's: proto has it, and the design tools reach proto (internal/boundary).
 type Placing struct {
 	ID    string
-	Hexes []hexgrid.Hex
+	Hexes [][2]int // axial [q, r]
 }
 
 const (
@@ -39,7 +38,7 @@ func AppendPlacings(dst []byte, all []Placing) []byte {
 	for _, p := range all {
 		dst = record.Num(record.Text(dst, p.ID), uint64(len(p.Hexes)))
 		for _, h := range p.Hexes {
-			dst = record.Num(dst, uint64(h.Q+maxAway), uint64(h.R+maxAway))
+			dst = record.Num(dst, uint64(h[0]+maxAway), uint64(h[1]+maxAway))
 		}
 	}
 	return dst
@@ -54,8 +53,8 @@ func ReadPlacings(b []byte) ([]Placing, []byte, error) {
 	var all []Placing
 	for i, n := uint64(0), r.Num(maxPlacings); i < n && r.Err == nil; i++ {
 		p := Placing{ID: r.ID(maxPlacingID, false)}
-		for k, n := uint64(0), r.Num(zonefile.MaxHexes); k < n && r.Err == nil; k++ {
-			p.Hexes = append(p.Hexes, hexgrid.Hex{Q: int(r.Num(2*maxAway)) - maxAway, R: int(r.Num(2*maxAway)) - maxAway})
+		for k, n := uint64(0), r.Num(MaxHexes); k < n && r.Err == nil; k++ {
+			p.Hexes = append(p.Hexes, [2]int{int(r.Num(2*maxAway)) - maxAway, int(r.Num(2*maxAway)) - maxAway})
 		}
 		all = append(all, p)
 	}

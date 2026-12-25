@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
 // serverOn is a server for one player whose world is that land.
@@ -87,13 +88,15 @@ func TestAWorldFromBeforeTheBogHasNone(t *testing.T) {
 func TestANewWorldSaysWhereItsBogIs(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 1)
-	var at []hexgrid.Hex
+	var at [][2]int
 	for _, z := range zones.Built().All() {
 		if z.ID == "bubbling_bog" {
-			at = z.Hexes
+			for _, h := range z.Hexes {
+				at = append(at, [2]int{h.Q, h.R})
+			}
 		}
 	}
-	want := []zones.Placing{{ID: "bubbling_bog", Hexes: at}}
+	want := []zonefile.Placing{{ID: "bubbling_bog", Hexes: at}}
 	if len(at) == 0 || !reflect.DeepEqual(join(t, s, "Ann").welcome.Zones, want) {
 		t.Errorf("the Welcome does not say %v", want)
 	}
@@ -151,16 +154,16 @@ func TestAWorldKeepsItsBogWhereItWasMade(t *testing.T) {
 // A file with zones that no world can have is refused, and not repaired.
 func TestZonesNoWorldHasAreRefused(t *testing.T) {
 	t.Parallel()
-	h := func(q, r int) hexgrid.Hex { return hexgrid.Hex{Q: q, R: r} }
+	later := hexgrid.Place(9)
 	small := serverOn(t, worldgen.New(7, 1))
-	for what, all := range map[string][]zones.Placing{
-		"a zone the game has not": {{ID: "dry_bog", Hexes: []hexgrid.Hex{h(2, 2)}}},
+	for what, all := range map[string][]zonefile.Placing{
+		"a zone the game has not": {{ID: "dry_bog", Hexes: [][2]int{{2, 2}}}},
 		"no hexagons":             {{ID: "bubbling_bog"}},
-		"the zone twice":          {{ID: "bubbling_bog", Hexes: []hexgrid.Hex{h(2, 2)}}, {ID: "bubbling_bog", Hexes: []hexgrid.Hex{h(4, 0)}}},
-		"the Heart":               {{ID: "bubbling_bog", Hexes: []hexgrid.Hex{h(0, 0)}}},
-		"a later player's land":   {{ID: "bubbling_bog", Hexes: []hexgrid.Hex{hexgrid.Place(9)}}},
-		"in two parts":            {{ID: "bubbling_bog", Hexes: []hexgrid.Hex{h(1, 3), h(4, -2)}}},
-		"far away":                {{ID: "bubbling_bog", Hexes: []hexgrid.Hex{h(900, 900)}}},
+		"the zone twice":          {{ID: "bubbling_bog", Hexes: [][2]int{{2, 2}}}, {ID: "bubbling_bog", Hexes: [][2]int{{4, 0}}}},
+		"the Heart":               {{ID: "bubbling_bog", Hexes: [][2]int{{0, 0}}}},
+		"a later player's land":   {{ID: "bubbling_bog", Hexes: [][2]int{{later.Q, later.R}}}},
+		"in two parts":            {{ID: "bubbling_bog", Hexes: [][2]int{{1, 3}, {4, -2}}}},
+		"far away":                {{ID: "bubbling_bog", Hexes: [][2]int{{900, 900}}}},
 	} {
 		n := small.Snapshot()
 		n.zones = all
