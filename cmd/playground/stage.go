@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -63,7 +64,8 @@ type stage struct {
 	floor    rl.Mesh
 	material rl.Material
 	sun      int32
-	ground   int32 // where the floor's colour goes in the shader
+	ground   int32         // where the floor's colour goes in the shader
+	soft     impact.Frames // the picture of a creature's halos
 }
 
 // paint sets the colour of the floor, as a share of full brightness for
@@ -86,6 +88,7 @@ func newStage() (*stage, error) {
 	s.sun = rl.GetShaderLocation(shader, "sun")
 	figure.UseShadow(&s.material)
 	glow.Use(shader)
+	s.soft = impact.LoadGlow()
 	return s, nil
 }
 
@@ -93,6 +96,8 @@ func newStage() (*stage, error) {
 type shown struct {
 	cast, draw func()
 	sun        float32
+	// halos, if set, gives the halos of a creature's glowing voxels.
+	halos func() []glow.Halo
 	// The ground a hit reaches, when the character is in an action that
 	// hits: how far, how wide to each side in radians or, for a
 	// rectangle, its whole width in blocks, and whether the hit lands at
@@ -149,7 +154,8 @@ func fan(reach, arc, wide float64, hit bool) {
 }
 
 func showFigure(f *figure.Figure) shown {
-	return shown{cast: func() { figure.CastShadow(f) }, draw: f.Draw, sun: f.Sun}
+	return shown{cast: func() { figure.CastShadow(f) }, draw: f.Draw, sun: f.Sun,
+		halos: func() []glow.Halo { return f.Halos(nil) }}
 }
 
 func showItem(d *figure.Display) shown {
@@ -274,7 +280,13 @@ func (s *stage) sceneThrough(who shown, l rl.Camera3D) {
 	if ground == nil {
 		ground = func() { rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity()) }
 	}
-	drawStageLayers(ground, who.draw, who.shimmer,
+	figures := func() {
+		who.draw()
+		if who.halos != nil {
+			impact.DrawHalos(l, &s.soft, who.halos())
+		}
+	}
+	drawStageLayers(ground, figures, who.shimmer,
 		func() { fan(who.reach, who.arc, who.wide, who.hit) },
 		func() {
 			if who.extra != nil {
@@ -285,7 +297,7 @@ func (s *stage) sceneThrough(who shown, l rl.Camera3D) {
 }
 
 // drawStageLayers keeps the playground in the game's world order: the
-// opaque ground and regrowing parts, the figures, the mend shimmer and
+// opaque ground and regrowing parts, the figures with their halos, the mend shimmer and
 // overlays, then ground shapes and the hit's decals and later effects.
 func drawStageLayers(ground, figures, shimmer, shape, effects func()) {
 	ground()
@@ -311,6 +323,7 @@ func lens(from, at [3]float32) rl.Camera3D {
 
 func (s *stage) unload() {
 	gpumesh.Free(&s.floor)
+	s.soft.Unload()
 	// The shadow's picture belongs to the figure package: it is taken out
 	// of the material so that it is not unloaded with it.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}

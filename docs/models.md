@@ -156,7 +156,8 @@ you started from. A finer character has more voxels in the same length: at
 
 - A part can have up to 255 colours.
 - To make voxels glow, give their colour the **Emit** material in the
-  editor. The game draws them at full brightness, in shade too.
+  editor. The game draws them at full brightness, in shade too. A
+  creature's can have a soft halo as well: see "Soft glow" below.
 - The sun, the shade of the land and the dark creases between voxels are
   added by the game. Paint the colours as they look in plain light.
 
@@ -272,6 +273,9 @@ parent.
 | `turns` | The axes the bone turns about, in the order the turns are made, at most three, each with its least and most in degrees from −180 to 180. `"spin"` in place of the limits lets it go round and round, as a rolling body does |
 | `mirror_of` | A left bone built from a right one, written with only its `name`. It has the same part, mirrored, its `at` across the body, and the same turns. It hangs from the mirror of the right bone's parent, if there is one: `fore_lower_l` hangs from `fore_upper_l` |
 
+`head`, `jaw` and `tail` are the only names that bring idle movement, and
+there is one of each. See "Chains of bones" for a creature with more.
+
 The axes and their signs are the same for every bone:
 
 | Axis | A positive turn |
@@ -283,6 +287,105 @@ The axes and their signs are the same for every bone:
 On a mirrored bone `yaw` and `roll` are flipped, so the same number on
 both sides is a mirror image: `"fore_upper_r.roll": 20` and
 `"fore_upper_l.roll": 20` splay both legs out.
+
+### Chains of bones
+
+A bone carries every bone that hangs from it, and all that hang from
+those: turn a neck, and its head and its jaw go with it. A chain can be as
+long as you like, within the 64 bones of a creature. The root and the bones
+with no part count too. A test (`internal/creature/chain_test.go`) reads
+the three shapes below from files and checks where every turn puts them.
+
+**More than one head.** Give each head its own neck and its own jaw. The
+numbers here are voxels, as in every `at`:
+
+```json
+{"name": "neck",   "parent": "body",   "at": [10, 4, 0],  "part": "neck.vox", "joint": [3, 12, 3], "turns": {"pitch": [-60, 60], "yaw": [-60, 60]}},
+{"name": "head",   "parent": "neck",   "at": [8, 0, 0],   "part": "head.vox", "joint": [5, 12, 4], "turns": {"pitch": [-40, 40], "yaw": [-50, 50]}},
+{"name": "jaw",    "parent": "head",   "at": [4, -2, 0],  "part": "jaw.vox",  "joint": [4, 8, 2],  "turns": {"pitch": [-45, 0]}},
+{"name": "neck_r", "parent": "body",   "at": [10, 4, 6],  "part": "neck.vox", "joint": [3, 12, 3], "turns": {"pitch": [-60, 60], "yaw": [-60, 60]}},
+{"name": "head_r", "parent": "neck_r", "at": [8, 0, 0],   "part": "head.vox", "joint": [5, 12, 4], "turns": {"pitch": [-40, 40], "yaw": [-50, 50]}},
+{"name": "jaw_r",  "parent": "head_r", "at": [4, -2, 0],  "part": "jaw.vox",  "joint": [4, 8, 2],  "turns": {"pitch": [-45, 0]}},
+{"name": "neck_l", "mirror_of": "neck_r"},
+{"name": "head_l", "mirror_of": "head_r"},
+{"name": "jaw_l",  "mirror_of": "jaw_r"}
+```
+
+- The game's own idle movement looks about with the one bone called `head`
+  and pants with the one called `jaw`. Give those names to the main head.
+- The other heads are still until a clip moves them. Give them a looping
+  clip (see "A creature's clips" in [animation.md](animation.md)), with
+  keys at different times, so that the heads do not move as one.
+- Bones that are to be moved apart from the rest can be a layer
+  (`layers`, above).
+
+**An arm that holds something.** Make a shoulder, a forearm and a hand,
+each hanging from the one before. Hang a bone with no `part` from the hand,
+where the grip is: a socket. Hang the thing held from the socket. The socket
+turns the thing in the hand, and the arm carries both:
+
+```json
+{"name": "shoulder_r", "parent": "body",       "at": [0, 8, 5],  "part": "upper_arm.vox", "joint": [2, 2, 8], "turns": {"pitch": [-90, 90], "roll": [-30, 60]}},
+{"name": "forearm_r",  "parent": "shoulder_r", "at": [0, -6, 0], "part": "forearm.vox",   "joint": [2, 2, 7], "turns": {"pitch": [0, 90]}},
+{"name": "hand_r",     "parent": "forearm_r",  "at": [0, -5, 0], "part": "hand.vox",      "joint": [2, 2, 3], "turns": {"pitch": [-45, 45]}},
+{"name": "socket_r",   "parent": "hand_r",     "at": [1, -1, 0], "turns": {"pitch": [-90, 90]}},
+{"name": "lantern",    "parent": "socket_r",   "at": [0, -3, 0], "part": "lantern.vox",   "joint": [3, 3, 6]}
+```
+
+**A long body or tail.** Name the bones `seg_1`, `seg_2` and so on, each
+the parent of the next, and each `at` the length of a segment behind it
+(`"at": [-3, 0, 0]`). A turn adds up along the chain: twelve segments
+turned 5 degrees each point the last one 60 degrees round, so small turns
+make a smooth curl. For a chain that sways by itself, call its first bone
+`tail`: the game then sways it and every bone in line behind it, up to the
+first bone that has two hanging from it.
+
+A clip turns bones. It does not slide a bone away from its parent.
+
+### Soft glow
+
+An **Emit** colour is drawn at full brightness. In a creature's parts it
+can also have a **halo**: a soft light round it, as the ability effects
+have, for eyes, embers, crystals and lanterns. You ask for one with the
+strength of the colour's Emit material, in MagicaVoxel:
+
+1. Open the part and go to the **Render** view.
+2. Choose the colour of the glowing voxels in the palette. Give them a
+   colour that nothing else in the part uses.
+3. In the **Matter** panel, set the type to **Emit**.
+4. Set **Emission** above 0. This is what turns the halo on. 100 is the
+   strongest, and about 25 a faint one.
+5. Set **Power** for more: at the lowest step the halo has 40 % of the
+   strength that Emission gives, and it has all of it from about the
+   highest step.
+6. Save the part as a `.vox` file. Look at it in the playground, in the
+   sun and with `-light shade`.
+
+- **With Emission at 0, or with no strength in the file, there is no halo.**
+  The voxels glow as they always did. The built-in creatures have no
+  strength in their files, so they look as they did before.
+- The strength changes only the halo. It does not change how the voxels, or
+  the voxels round them, are drawn, and a halo lights nothing round it.
+- The halo has the voxel's own colour. Voxels that touch share one halo,
+  so two eyes have one each. A long patch gets several, one for each 0.6
+  of a block or so.
+- A part has at most 8 halos and a creature at most 32. A part with more
+  patches has the nearest ones joined, and a creature with more halos keeps
+  the strongest. The game draws at most the 160 nearest at once.
+- Only voxels that can be seen count: one with a voxel on all six sides
+  adds nothing.
+- The bone carries the halo, a mirrored part has it mirrored, and it grows,
+  shrinks and fades with the creature. A wall, or the creature's own head,
+  hides it.
+- The halos follow the **Effects** setting: at Low and Off there are none,
+  and the voxels still glow. See it with `-quality low` in the playground.
+- Only creatures have halos. The parts of characters may hold a strength,
+  and it does nothing.
+
+The file holds the strength in the colour's `MATL` chunk, beside `_type`
+`_emit`: `_emit` is Emission from 0 to 1, and `_flux` is the step of Power.
+A value that is not a number, or is below 0, counts as 0, and never stops a
+file from being read.
 
 ### The gait
 

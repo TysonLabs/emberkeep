@@ -534,6 +534,7 @@ type scene struct {
 	// beasts are the creatures' bodies to draw this frame, and cues their
 	// stars and spawn rings.
 	beasts []*figure.Figure
+	halos  []glow.Halo // the beasts' halos, kept for their room
 	cues   []cue
 	// garden is what the Elemental's Garden draws in the world this frame
 	// (#325), and still says motion is reduced.
@@ -1217,6 +1218,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	if mark != nil {
 		mark.draw()
 	}
+	parts.run("halos", func() { s.drawHalos(lens) }) // #557
 	// The design's order (spec vfx_destruction_v1.md, section 4): the
 	// mend shimmer, the marks on the ground, the flash and the gold shape of the
 	// player's blow, then what the hits throw up, which writes no depth,

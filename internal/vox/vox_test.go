@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"image/color"
+	"math"
 	"reflect"
 	"testing"
 )
@@ -198,4 +199,66 @@ func FuzzDecode(f *testing.F) {
 			t.Fatalf("writing and reading again changed the file: %v", err)
 		}
 	})
+}
+
+// withMaterial adds a MATL chunk for a colour to an encoded file, as the
+// editor would write it: keys and values, in turn.
+func withMaterial(data []byte, index int, texts ...string) []byte {
+	var c []byte
+	for _, n := range []int{index, len(texts) / 2} {
+		c = binary.LittleEndian.AppendUint32(c, uint32(n))
+	}
+	for _, s := range texts {
+		c = append(binary.LittleEndian.AppendUint32(c, uint32(len(s))), s...)
+	}
+	out := append(bytes.Clone(data), "MATL"...)
+	out = binary.LittleEndian.AppendUint32(out, uint32(len(c)))
+	out = append(binary.LittleEndian.AppendUint32(out, 0), c...)
+	binary.LittleEndian.PutUint32(out[16:], uint32(len(out)-20))
+	return out
+}
+
+// How strongly a colour emits is read from the editor's own settings. A
+// file that says nothing, or nothing sensible, is read as it always was: the
+// colour emits, with no strength (#557).
+func TestTheStrengthOfAnEmittingColour(t *testing.T) {
+	plain := sample()
+	plain.Emit = [256]bool{}
+	data := encode(t, plain)
+	for _, c := range []struct {
+		name           string
+		texts          []string
+		emits          bool
+		emission, flux float32
+		glow           float32
+	}{
+		{"no strength", []string{"_type", "_emit"}, true, 0, 0, 0},
+		{"Emission only", []string{"_type", "_emit", "_emit", "0.5"}, true, 0.5, 0, 0.2},
+		{"Emission and Power", []string{"_type", "_emit", "_emit", "1", "_flux", "4"}, true, 1, 4, 1},
+		{"in another order, with other keys", []string{"_ldr", "0.3", "_flux", "2", "_emit", " 0.5 ", "_type", "_emit"}, true, 0.5, 2, 0.35},
+		{"Power only", []string{"_type", "_emit", "_flux", "4"}, true, 0, 4, 0},
+		{"more than all", []string{"_type", "_emit", "_emit", "7", "_flux", "90"}, true, 1, 90, 1},
+		{"below nothing", []string{"_type", "_emit", "_emit", "-1", "_flux", "-2"}, true, 0, 0, 0},
+		{"not a number", []string{"_type", "_emit", "_emit", "bright", "_flux", ""}, true, 0, 0, 0},
+		{"NaN and Inf", []string{"_type", "_emit", "_emit", "NaN", "_flux", "Inf"}, true, 0, 0, 0},
+		{"too large to hold", []string{"_type", "_emit", "_emit", "1e99"}, true, 0, 0, 0},
+		{"another material", []string{"_type", "_glass", "_emit", "0.5", "_flux", "4"}, false, 0, 0, 0},
+	} {
+		f, err := Decode(bytes.NewReader(withMaterial(data, 7, c.texts...)))
+		if err != nil {
+			t.Errorf("%s: %v", c.name, err)
+			continue
+		}
+		if f.Emit[7] != c.emits || f.Emission[7] != c.emission || f.Flux[7] != c.flux {
+			t.Errorf("%s: emits %v, Emission %v, Flux %v", c.name, f.Emit[7], f.Emission[7], f.Flux[7])
+		}
+		if got := f.Glow(7); math.Abs(float64(got-c.glow)) > 1e-6 {
+			t.Errorf("%s: glows %v, want %v", c.name, got, c.glow)
+		}
+		// Written and read again, it is the same.
+		again, err := Decode(bytes.NewReader(encode(t, f)))
+		if err != nil || !reflect.DeepEqual(again, f) {
+			t.Errorf("%s: does not come back as it was written: %v", c.name, err)
+		}
+	}
 }
