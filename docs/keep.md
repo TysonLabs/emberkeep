@@ -17,7 +17,7 @@ engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
 96 m of rock under it, and a Heart of 37 small hexagons (the centre and
-rings 1 to 3, hexagons of 1.25 acres, `hexgrid.HeartRings`). Players'
+rings 1 to 3, hexagons of 1.25 acres, `hexgrid.Old.HeartRings`). Players'
 plots are in ring 4; the farthest plot's far edge is about 690 blocks
 (345 m) from the centre. When #368 settles its numbers, the heights here move
 with the ground surface (every height below is "ground + n" first).

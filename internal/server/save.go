@@ -20,6 +20,7 @@ import (
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -677,6 +678,24 @@ func decode(r io.Reader) (*loaded, error) {
 	return &loaded{form: form, s: s, day: day, keepRev: keepRev, open: open, waiting: waiting}, nil
 }
 
+// offNewGround takes each keeper home who was saved where the land has been
+// made again for more players. In the Home layout a keeper can stand in the
+// wild, and it is somebody's plot now, with its hearth and its road. In the Old
+// layout that land was fog, where nobody stands.
+func (s *Server) offNewGround(before worldgen.Land) {
+	if s.land.Layout != hexgrid.Home || s.land.Players == before.Players {
+		return
+	}
+	for _, p := range s.players {
+		x, z := int(math.Floor(p.pos[0])), int(math.Floor(p.pos[2]))
+		if s.land.KindAt(x, z) == before.KindAt(x, z) && s.land.Ground(x, z) == before.Ground(x, z) {
+			continue
+		}
+		hx, hz := s.home(p.number)
+		p.pos = physics.Spawn(s.world, hx, hz).Pos
+	}
+}
+
 // finish makes the world, upgraded to the form written now, a running
 // server: the Heart is made again if the game's Keep is not the world's
 // (worldgen.Land.Restamp, which leaves players' land alone), the doors
@@ -699,6 +718,7 @@ func (l *loaded) finish(capacity int) *Server {
 	for _, p := range s.players {
 		p.finds = s.keptFinds(p.finds)
 	}
+	before := s.land
 	for s.land.Players < capacity {
 		next, ok := s.land.Join(s.world)
 		if !ok {
@@ -706,6 +726,7 @@ func (l *loaded) finish(capacity int) *Server {
 		}
 		s.land, s.dirty = next, true
 	}
+	s.offNewGround(before)
 	s.capacity = s.land.Players
 	// The grounds are not saved: they are made new whenever a server starts,
 	// whether the land was generated above or loaded from a save.

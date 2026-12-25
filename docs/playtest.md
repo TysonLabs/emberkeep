@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in the next build
 
-The next build is protocol 33: it does not play with 2.7.0. Every game and server must
+The next build is protocol 34: it does not play with 2.7.0. Every game and server must
 update. Worlds of 2.6.0 and 2.7.0 open in it.
 
 - **The Bubbling Bog (#567).** Make a **new** world: a world from before has no bog. Press

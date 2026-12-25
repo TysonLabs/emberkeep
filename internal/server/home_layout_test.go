@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -119,5 +120,36 @@ func TestAHomeWorldHasNoKeep(t *testing.T) {
 	}
 	if _, _, _, _, ok := s.land.KeepBoard(); ok {
 		t.Error("there is a quest board")
+	}
+}
+
+// A keeper can be saved in the wild, on land that is a plot of a grown world:
+// they come back beside their own hearth, not in the ground of the new plot.
+// One who stood where nothing changed comes back there.
+func TestAKeeperInTheWildIsNotLeftInANewPlot(t *testing.T) {
+	t.Parallel()
+	s := homeServer(t, 2)
+	ann, bob := join(t, s, "Ann").who, join(t, s, "Bob").who
+	g := s.land.Grid()
+	x, z := g.Centre(hexgrid.Home.Place(3))
+	if k := s.land.KindAt(int(x), int(z)); k != worldgen.Wild {
+		t.Fatalf("the next plot is %v", k)
+	}
+	s.players[ann-1].pos = physics.Spawn(s.world, x, z).Pos
+	stood := s.players[bob-1].pos
+	var file bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&file); err != nil {
+		t.Fatal(err)
+	}
+	grown, err := Load(&file, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hx, hz := grown.home(ann)
+	if got, want := grown.players[ann-1].pos, physics.Spawn(grown.world, hx, hz).Pos; got != want {
+		t.Errorf("Ann is at %v, not beside her hearth at %v", got, want)
+	}
+	if got := grown.players[bob-1].pos; got != stood {
+		t.Errorf("Bob was moved from %v to %v", stood, got)
 	}
 }

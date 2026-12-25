@@ -22,3 +22,25 @@ This document is the single source of truth for where all 5 v1 leveling zones an
 2. **Contiguous multi-hex zones:** Every multi-hex zone must form a touching cluster (adjacent axial neighbors) so players walk seamlessly across its sub-areas without hitting unrelated biomes.
 3. **Respect the `#549` Phase 2 Heart boundary:** Do not overwrite Rings 0–3 while today's Heart occupies them; wire inner-ring zones behind their zone IDs/previews until `#549` Phase 2 shrinks the Heart to `[0, 0]`.
 4. **Update this doc first** whenever a new zone locks its exact `[q, r]` coordinates.
+
+## The Home layout in the code
+
+There are two layouts of the hexagons (`hexgrid.Layout`). A world keeps the one it was made with.
+
+| Layout | The middle | Players' plots | Who has it |
+|---|---|---|---|
+| `hexgrid.Old` | The Heart, 37 hexagons, with the Keep ([The Keep](keep.md)) | From ring 4 outwards | Every world today, new ones too |
+| `hexgrid.Home` | The Home Hex, `[0, 0]` alone | The list below | Only previews and tests, until the last part of `#549` Phase 2 |
+
+- **Ask the land.** `Land.Layout` says which one, and its methods answer: `Place`, `Index`, `InHeart`, `Heart`. `Land.HasKeep` is false in the Home layout: it has no Keep, wards, caverns of the Keep, Rim Road or Chasm.
+- **The save (form 23) and `Welcome` (protocol 34)** hold the layout and the stage of the Home Keep, 0 to 4 (`Land.KeepStage`). An older world is `Old`, stage 0. A number this version does not know is refused. No part of the game changes the stage yet: the one that does must mark the world for saving.
+- **The Home Hex** is level grass, 42 blocks out from a hearth in its middle. Nobody changes a block there. What stands on it is made in one function, `worldgen.buildHomeHex`. Change `homeRev` with it, and a saved world's Home Hex is made again.
+- **The zones** are where the table above has them, in `homeZones` (`internal/worldgen/home.go`). `data/world/zones.json` still gives the Old layout's hexagons. `worldgen.FreshHome` makes a new Home land, with all five zones.
+- **Plots 1 to 18**, in the order players arrive (`homePlots` in `internal/hexgrid`): `[0,-1]` `[1,-1]` `[1,0]` `[2,-1]` `[2,0]` `[1,1]` `[0,2]` `[1,2]` `[0,3]` `[-1,3]` `[-2,3]` `[-3,3]` `[3,-2]` `[-1,-2]` `[-1,0]` `[-1,-1]` `[-2,2]` `[-2,-1]`. A saved world depends on the order, so it never changes. The first five lie side by side. The first 14 touch no zone but the Meadowlands. The last four touch the Goblin Crags as well.
+- **The wild** (`worldgen.Wild`) is every other hexagon of rings 1 to 4. Players may walk there, and nobody builds. It has no road or hearth of its own.
+- **A world made larger** turns the next wild hexagon into a plot, with its hearth and road. That happens only as a world is loaded, before anybody is in it, so no creature, wildlife or dropped thing is there: none of them is saved. A keeper who was saved where the ground changed comes back beside their own hearth.
+- **Ring 5 is fog**, but for the mountain at `[0, -5]`.
+- **Roads** go from each plot to the Home Hex, round every zone but the Meadowlands, where the zone's trails lead on.
+- **See it:** `go run ./cmd/emberkeep -home -players 4 -screenshot home.png -x 896 -z 930 -face 896,800`.
+
+**Not there yet:** the Home Keep and its dungeon arches and quest board (so the quests that send a keeper to the Keep have no place in a Home land), the ways into the zones and their borders, and the Map and travel.
