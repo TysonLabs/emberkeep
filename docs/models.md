@@ -185,7 +185,9 @@ built into the game and the server: the Sproutling and the Cinderhound,
 and for the Spring dungeons (#325) the Brambleback, the Mire Newt, the
 Bloom Spitter, the three mini-bosses (the Drowned Gardener, the
 Bloomwarden and the Old Rootmother), the Nature Elemental and its
-Seedling. The Sproutling and the Cinderhound hold the creatures exactly
+Seedling, and for the Bubbling Bog (#567) the Barf Blob, the Bog Goblin
+Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound. The
+Sproutling and the Cinderhound hold the creatures exactly
 as the code drew them before (#131); a test
 (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
 that they still draw so, until their files are changed. To change one,
@@ -208,6 +210,11 @@ change its files in the source and build again.
   `internal/creature/attack.go`, and every head sits at least half a
   block ahead of the body (`TestEveryCreatureIsSculpted`). The Seedling
   has no attack, and some have no head or foot bone.
+- The Bubbling Bog's four are Design's own files, byte for byte, from
+  `models/creatures` and `data/animation` on the branch
+  `design/ui-pass-1`. Each has the clips `attack` and `special`. Their
+  clips keep the order of fields Design wrote them in, which the
+  playground would change when it saves them.
 - A `creatures` folder in the folder of characters is not read as a
   character. The game reads only the built-in creatures for now.
 

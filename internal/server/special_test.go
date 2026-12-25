@@ -10,7 +10,7 @@ import (
 )
 
 // A creature for these tests alone, with a special beside its attack
-// (#567): no creature built in has one yet.
+// (#567).
 const specialKind = 9001
 
 var (

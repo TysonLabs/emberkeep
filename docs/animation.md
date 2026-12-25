@@ -934,9 +934,12 @@ server runs the attack, and the game draws it, from the same file
 clip is a creature's attack, and the attack's range, harm and cooldown,
 are in `internal/creature/attack.go`.
 
-- The hit is at the end of the wind-up: `hit_ms` is `windup_ms`.
-- The strike is the time the creature is open (the stars); the recovery
-  follows.
+- The hit is at `hit_ms`: the server's hit, and the moment the ground is
+  full. It is the end of the wind-up (`windup_ms`) or a little later,
+  inside the strike: the Bog Goblin Mage's Staff Bolt winds up for 650 ms
+  and hits at 760 (#567).
+- The creature is open (the stars) from the hit to the end of the strike;
+  the recovery follows.
 - `root.forward` is the travel: the server moves the creature along it.
   It moves at one speed between two keys, whatever their `ease`. It is 0
   until it starts, after 0 ms and before the hit, and it may go on a
@@ -1036,7 +1039,7 @@ in the folder, or the built-in ones, and lists the names there are.
 ### A creature's special
 
 A creature may have a second attack with a clip of its own, by habit
-`special.json` (#567). No creature built in has one yet. It takes three
+`special.json` (#567). The four of the Bubbling Bog have one. It takes three
 lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,

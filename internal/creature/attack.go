@@ -13,7 +13,8 @@ import (
 // numbers, which come from the creature's clip.
 //
 // Times are seconds from the start of the wind-up, when the ground is shown.
-// The hit is at WindUp, when the ground is full; its travel may go on a
+// The hit is at WindUp, when the ground is full (the clip's hit_ms, which
+// may be a little after its windup_ms: #567); its travel may go on a
 // little after it, as the Ember Lunge's skid does. Then the creature is open
 // (stars) until OpenEnd, recovers until RecoverEnd, and may start its next
 // wind-up Cooldown seconds after that. Lengths are in blocks.
@@ -253,6 +254,55 @@ var (
 		Range: 40, Harm: 12, Own: true, spring: true,
 		WindUp: 1.4, OpenEnd: 2.0, RecoverEnd: 2.4,
 	}
+
+	// The Bubbling Bog's (#567), for levels 5 to 7. Harm is the harm at
+	// the creature's own level: no level band is to be put on it.
+
+	// BounceSplat is the Barf Blob's: it bounces 1.8 blocks forward and
+	// splats (barf_blob/attack.json). It starts near its target, so that
+	// it lands by the circle.
+	BounceSplat = &Attack{ID: 15, Name: "Bounce-Splat", Range: 3, Harm: 8, Cooldown: 2.0}
+	// StaffBolt is the Bog Goblin Mage's: the bolt leaves the staff 110 ms
+	// after the wind-up's pose ends (bog_goblin_mage/attack.json).
+	StaffBolt = &Attack{ID: 16, Name: "Staff Bolt", Range: 6, Harm: 14, Cooldown: 2.5}
+	// ClawSwipe is the Swamp Bear's (swamp_bear/attack.json).
+	ClawSwipe = &Attack{ID: 17, Name: "Heavy Claw Swipe", Range: 4.5, Harm: 20, Cooldown: 2.5}
+	// TripleBite is the Barf Hound's (barf_hound/attack.json).
+	TripleBite = &Attack{ID: 18, Name: "Triple-Bite", Range: 5, Harm: 22, Cooldown: 2.5}
+
+	// Their specials. Each has a clip of its own, special.json, which
+	// attackClips does not name: a kind has one attack clip. Their ground
+	// and times are written here, and
+	// TestTheBogSpecialsAreTheirClips holds them to the clips.
+
+	// BlobSpit is the Barf Blob's Burp-Spit.
+	BlobSpit = &Attack{
+		ID: 19, Name: "Burp-Spit", Form: combat.Strip, Length: 5, Width: 1.5,
+		Range: 5, Harm: 10, Cooldown: 6,
+		WindUp: 1, Travel: 0.92, OpenEnd: 1.65, RecoverEnd: 2.35,
+		Path: []Step{{0.92, 0}, {1, 0.2}},
+	}
+	// BogHex is the Bog Goblin Mage's Bubbling Hex. It starts near its
+	// target, so that the staff that bubbles is in the circle.
+	BogHex = &Attack{
+		ID: 20, Name: "Bubbling Hex", Form: combat.Circle, Radius: 3,
+		Range: 3, Harm: 16, Cooldown: 8,
+		WindUp: 1.25, Travel: 1.1, OpenEnd: 1.75, RecoverEnd: 2.3,
+		Path: []Step{{1.1, 0}, {1.25, 0.15}},
+	}
+	// BogSlam is the Swamp Bear's.
+	BogSlam = &Attack{
+		ID: 21, Name: "Bog Slam", Form: combat.Circle, Radius: 3,
+		Range: 3.5, Harm: 24, Cooldown: 8,
+		WindUp: 1.15, OpenEnd: 1.8, RecoverEnd: 2.55,
+	}
+	// SlimeLob is the Barf Hound's.
+	SlimeLob = &Attack{
+		ID: 22, Name: "Slime-Lob", Form: combat.Circle, Radius: 2,
+		Range: 6, Harm: 20, Cooldown: 7,
+		WindUp: 1, Travel: 0.95, OpenEnd: 1.7, RecoverEnd: 2.3,
+		Path: []Step{{0.95, 0}, {1.05, 0.3}},
+	}
 )
 
 // attackClip is one attack and the clip it is played from.
@@ -273,34 +323,45 @@ var attackClips = []attackClip{
 	{ThornRing, "bloomwarden", "bloom"},
 	{RootSweep, "old_rootmother", "sweep"},
 	{ElementalSlam, "nature_elemental", "slam"},
+	{BounceSplat, "barf_blob", "attack"},
+	{StaffBolt, "bog_goblin_mage", "attack"},
+	{ClawSwipe, "swamp_bear", "attack"},
+	{TripleBite, "barf_hound", "attack"},
 }
 
 // specialClips names the clip each special is played from, as attackClips
 // does for each attack: the second attack of a creature that has a
-// special.json (#567). No creature built in has one yet.
-var specialClips = []attackClip{}
+// special.json (#567).
+var specialClips = []attackClip{
+	{BlobSpit, "barf_blob", "special"},
+	{BogHex, "bog_goblin_mage", "special"},
+	{BogSlam, "swamp_bear", "special"},
+	{SlimeLob, "barf_hound", "special"},
+}
 
 // fromClip gives an attack its ground, its times and its travel from a
-// clip: the hit ends the wind-up, the strike is the time the creature is
-// open, and its root.forward keys are its Path.
+// clip: the hit is the clip's hit_ms, the creature is open from it to the
+// end of the strike, and its root.forward keys are its Path. Its WindUp is
+// the hit, not windup_ms, so that the server's hit, the ground filling up
+// and the clip agree when the hit comes after the wind-up's pose (#567).
 func (a *Attack) fromClip(k *Kind, c *Clip) error {
 	switch {
 	case c.Loop || c.Area == nil:
 		return fmt.Errorf("%s is the clip of the attack %q, and it has no hit", c.Name, a.Name)
-	case c.Hit != c.WindUp:
-		return fmt.Errorf("%s: a creature's attack hits as its wind-up ends: hit_ms is windup_ms", c.Name)
 	}
-	a.Form, a.Radius, a.Length, a.Width = c.Area.Form, c.Area.Radius, c.Area.Length, c.Area.Width
-	a.Arc, a.Inner = c.Area.Arc, c.Area.Inner
-	a.WindUp, a.OpenEnd, a.RecoverEnd = c.WindUp, c.OpenEnd(), c.Length()
-	a.Path, a.Leap = c.travel(k), c.Leap
-	a.Travel = 0
-	if len(a.Path) > 0 {
-		a.Travel = a.Path[0].At
+	next := *a // a clip that is refused leaves the attack as it was
+	next.Form, next.Radius, next.Length, next.Width = c.Area.Form, c.Area.Radius, c.Area.Length, c.Area.Width
+	next.Arc, next.Inner = c.Area.Arc, c.Area.Inner
+	next.WindUp, next.OpenEnd, next.RecoverEnd = c.Hit, c.OpenEnd(), c.Length()
+	next.Path, next.Leap = c.travel(k), c.Leap
+	next.Travel = 0
+	if len(next.Path) > 0 {
+		next.Travel = next.Path[0].At
 	}
-	if err := a.Check(); err != nil {
+	if err := next.Check(); err != nil {
 		return fmt.Errorf("%s: %w (its travel is its root.forward keys: at 0, then moving, after 0 ms and before the hit)", c.Name, err)
 	}
+	*a = next
 	return nil
 }
 
@@ -309,6 +370,8 @@ var Attacks = []*Attack{
 	SeedlingHop, EmberLunge, BrambleRoll,
 	MudLob, ThornLob, Splash, ThornRing, RootSweep, RootSlam,
 	ElementalSlam, ElementalSweep, ThornWalls, BloomBlast, FallingPetals,
+	BounceSplat, StaffBolt, ClawSwipe, TripleBite,
+	BlobSpit, BogHex, BogSlam, SlimeLob,
 }
 
 // AttackNumbered gives the attack with a protocol number, or nil.

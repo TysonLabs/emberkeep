@@ -113,6 +113,8 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 		if math.Abs(body[1]-(2+k.Stand)) > 1e-9 {
 			t.Errorf("%s: body at %v", k.Name, body)
 		}
+		// The Barf Blob and the Bog Goblin Mage stand upright: their heads'
+		// joints are over their bodies' (#567).
 		// Its head is ahead of its body, or with no head its right foot is
 		// to its right. Turned to face +Z, it is turned with it.
 		// A creature with neither (#325: the Old Rootmother) has its right
@@ -125,6 +127,12 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 			}
 		}
 		if k.Folder == "seedling" {
+			continue
+		}
+		if k.Folder == "barf_blob" || k.Folder == "bog_goblin_mage" {
+			if at, ok := f.Where(probe); !ok || !(at[0] >= body[0]) || !(at[1] > body[1]) || at[2] != body[2] {
+				t.Errorf("%s: body at %v, %s at %v", k.Name, body, probe, at)
+			}
 			continue
 		}
 		at, ok := f.Where(probe)

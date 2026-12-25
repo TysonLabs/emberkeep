@@ -2018,7 +2018,7 @@ and the game cannot disagree:
   edge is in. A strip is judged as the shield slam's rectangle is.
 - `creature.Attack` is the timeline of each attack: the hit at `WindUp`,
   open until `OpenEnd`, recovered at `RecoverEnd`, and `Cooldown` after
-  that. `Forward(t)` is how far the creature's middle has moved; the
+  that. `WindUp` is the clip's `hit_ms`. `Forward(t)` is how far the creature's middle has moved; the
   travel starts inside the last part of the wind-up. It may finish after
   the hit, as the Ember Lunge's skid does.
 
@@ -2027,6 +2027,38 @@ and the game cannot disagree:
 | Seedling Hop | Sproutling | circle, radius 1.5 | 0.6–1.0 s, a leap onto the middle of the circle | 1.0 s | to 2.3 s | 2.7 s | 2.0 s |
 | Ember Lunge | Cinderhound | strip 6 × 1.5 | 0.55–0.8 s to 4 blocks, a skid to 4.5 by 1.0 s | 0.8 s | to 2.2 s | 2.6 s | 2.5 s |
 | Bramble Roll | Brambleback (bonus wave) | strip 8 × 2 | 0.6–1.0 s to the far end, speeding up | 1.0 s | to 3.0 s | 3.5 s | 3.0 s |
+| Bounce-Splat | Barf Blob | circle, radius 1.5 | 0.5–0.7 s to 1.8 blocks, to 2 by 0.88 s | 0.7 s | to 1.25 s | 1.75 s | 2.0 s |
+| Staff Bolt | Bog Goblin Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
+| Heavy Claw Swipe | Mossback Swamp Bear | strip 4.5 × 2.5 | 0.68–0.75 s to 0.45 blocks, to 0.6 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
+| Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.7 s to 2.6 blocks, to 3 by 0.9 s | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
+
+The last four are the Bubbling Bog's (#567). Their health and girth are in
+`foes` (`internal/server/spar.go`), and their speed and how near they come
+in `manners` (`internal/server/brain.go`):
+
+| Creature | Role | Level | Health | Girth | Speed | Comes as near as | Attack: range, harm |
+|---|---|---|---|---|---|---|---|
+| Barf Blob | swarm | 5 | 32 | 0.5 | 4 | 2.5 | 3, 8 |
+| Bog Goblin Mage | caster | 6 | 50 | 0.5 | 2.5 | 4.5 | 6, 14 |
+| Mossback Swamp Bear | elite | 6 | 140 | 1.1 | 3 | 3 | 4.5, 20 |
+| Three-Headed Barf Hound | mini-boss | 7 | 300 | 1.8 | 3.5 | 3.5 | 5, 22 |
+
+These are *estimates*, and the health and harm are those of the level
+shown: what brings one out puts no level band (`Tier.Band`) on them. The
+bear and the hound are `big`: they and any other creature keep both their
+girths between their middles, where the rest keep 1.2 blocks. Nothing
+brings the four out yet.
+
+Each also has a special with its own clip, `special.json`. The attacks are
+defined (`creature.BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`), and no
+creature starts one yet:
+
+| Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
+|---|---|---|---|---|---|---|---|
+| Burp-Spit | Barf Blob | strip 5 × 1.5 | 1.0 s | to 1.65 s | 2.35 s | 6 s | 5, 10 |
+| Bubbling Hex | Bog Goblin Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 3, 16 |
+| Bog Slam | Mossback Swamp Bear | circle, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
+| Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.0 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
 
 Hits on the Brambleback do no harm from the start of its wind-up to its
 hit: it is in its shell (`Attack.Shell`).
@@ -2041,11 +2073,11 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15 |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp` |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`) |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |

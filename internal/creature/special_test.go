@@ -10,7 +10,7 @@ import (
 )
 
 // howl is a special's clip for these tests: a burst round the hound, whose
-// jaw opens as it hits. No creature built in has a special yet.
+// jaw opens as it hits..
 const howl = `{
   "$schema_version": 1,
   "action": "howl",

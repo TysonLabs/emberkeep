@@ -183,6 +183,7 @@ func TestTheDirectorsNamesAreEvents(t *testing.T) {
 		if folder == "" || kind == proto.Seedling { // it only stands there
 			continue
 		}
+		folder = voiceOf(kind)
 		for _, m := range []string{"_spawn", "_hurt", "_defeat", "_windup", "_attack", "_dizzy"} {
 			if audio.Built().Events["creatures."+folder+m] == nil {
 				t.Errorf("creature %v: no event creatures.%s%s", kind, folder, m)

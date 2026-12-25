@@ -98,6 +98,13 @@ var foes = map[int]struct {
 	proto.OldRootmother:   {120, 1.2},
 	proto.NatureElemental: {1500, 2.2},
 	proto.Seedling:        {30, 0.4},
+	// The Bubbling Bog's (#567): health at their own level, with no level
+	// band to put on it. The blob and the mage are level 5 to 6, the bear 6
+	// and the hound 7.
+	proto.BarfBlob:      {32, 0.5},
+	proto.BogGoblinMage: {50, 0.5},
+	proto.SwampBear:     {140, 1.1},
+	proto.BarfHound:     {300, 1.8},
 }
 
 // arrival is a creature of a wave and the spawn point it is meant for.

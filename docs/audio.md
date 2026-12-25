@@ -88,6 +88,8 @@ file needs no code: the readers read every file there.
   (`laterStem` in `audio_later.go`; the moments are in [How to build a weapon](weapons.md), "The sounds").
 - A creature: `creatures.<creature>_<moment>`, with its folder's name in `models/creatures` and `spawn`, `idle`, `move`, `windup`,
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`. The two that lob a seed also have `splat`, for when it lands.
+  The Bubbling Bog's four (#567) have no sounds of their own yet and borrow another's: the Barf Blob the Mire Newt's, the Bog Goblin
+  Mage the Bloom Spitter's, the Swamp Bear the Brambleback's, the Barf Hound the Cinderhound's (`borrowedVoices` in `audio_fight.go`).
 - A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
   `bosses.blossom_mending_<start, loop or end>`, `bosses.fight_start` and `bosses.fight_won`. A boss's attack plays these instead of its
   creature's own `windup` and `attack`.

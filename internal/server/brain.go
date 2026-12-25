@@ -28,7 +28,7 @@ const (
 	switchGap = 2.0 // another player must be this much nearer to take a creature's eye
 	crowd     = 3.0 // in a dungeon, each other creature after a keeper makes them seem this much farther (#326)
 	recheck   = 1.0 // seconds between looks for a nearer player
-	apart     = 1.2 // creatures keep their middles this far apart
+	apart     = 1.2 // creatures keep their middles this far apart, a big one farther (manner.big)
 	houndNear = 5.0 // a Cinderhound circles its target no nearer than this
 	houndFar  = 7.0 // and no farther than this
 	closeIn   = 2.5 // a creature that walks to its target stops this near it
@@ -39,9 +39,13 @@ type manner struct {
 	attack *creature.Attack
 	speed  float64
 	circle bool // circles its target while its attack waits, as a Cinderhound does
-	// stand is the nearest a lobber walks to its target, in blocks: it
-	// throws from afar (#325). 0 walks in to closeIn.
+	// stand is the nearest it walks to its target, in blocks: a lobber
+	// throws from afar (#325), and a long body keeps its head out of its
+	// target (#567). 0 walks in to closeIn.
 	stand float64
+	// big is a creature wider than the others make room for: it and any
+	// other creature keep both their girths apart (#567).
+	big bool
 	// far is a second attack for a target out of reach of the first: the
 	// Old Rootmother's Root Slam (#325).
 	far *creature.Attack
@@ -64,6 +68,11 @@ var manners = map[int]manner{
 	proto.DrownedGardener: {attack: creature.Splash, speed: 2, stand: 6},
 	proto.Bloomwarden:     {attack: creature.ThornRing, speed: 2.5},
 	proto.OldRootmother:   {attack: creature.RootSweep, speed: 2, far: creature.RootSlam},
+	// The Bubbling Bog's (#567).
+	proto.BarfBlob:      {attack: creature.BounceSplat, special: creature.BlobSpit, speed: 4},
+	proto.BogGoblinMage: {attack: creature.StaffBolt, special: creature.BogHex, speed: 2.5, stand: 4.5},
+	proto.SwampBear:     {attack: creature.ClawSwipe, special: creature.BogSlam, speed: 3, stand: 3, big: true},
+	proto.BarfHound:     {attack: creature.TripleBite, special: creature.SlimeLob, speed: 3.5, stand: 3.5, big: true},
 }
 
 // splashGap is how far apart the middles of the Drowned Gardener's three
@@ -434,7 +443,7 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 	}
 	for _, o := range t.run.foes {
 		if o != t {
-			push(o.pos, apart)
+			push(o.pos, roomBetween(t, o))
 		}
 	}
 	for _, p := range s.players {
@@ -445,6 +454,14 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 		}
 	}
 	return s.keep(t, to)
+}
+
+// roomBetween is how far apart two creatures keep their middles.
+func roomBetween(t, o *thing) float64 {
+	if manners[t.kind].big || manners[o.kind].big {
+		return max(apart, t.girth+o.girth)
+	}
+	return apart
 }
 
 // keep puts a creature's place where its run keeps it: on the sand, or
