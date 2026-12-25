@@ -204,7 +204,9 @@ Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
 
 Every piece of the new loot (#604, [Loot and gear](loot_and_gear.md)): what
 it gives, what it costs to craft, what it gives back and what drops it. The
-game does not use it yet. The reader refuses an unknown or missing field, and
+game uses all of it but `drops` and what the perks do. A saved world names slots,
+rarities and tiers by their place in the lists, and perks, unique pieces and
+materials by `id`: never remove one, and add new ones at the end. The reader refuses an unknown or missing field, and
 a list that is not whole and in its order. No piece asks for a level, so the
 file has no field for one. Words are for a child of six: short and plain.
 
@@ -449,6 +451,7 @@ file from before them lacks the fields too:
 | `progress/progress.json` | 1 | `level_power.below_enemy` and `least_harm` | #367 part 2 |
 | `progress/progress.json` | 1 | `awards.daily_first_clear` | #367 part 4 |
 | `gear/gear.json` | 1 | `loot.end_boss.ember_forged_pity` | #367 part 4 |
+| `gear/gear.json` | 1 | The ten `slots`, the quality `epic` in place of `ember_forged`, and the `stats` of `helm`, `boots`, `gloves`, `amulet` (its `health`) and `main_hand`. `off_family` is gone. A file from before is refused | #604 |
 | `dungeons/spring.json` | 1 | Each dungeon's and the end's `foe_level` (a foe's `level` is optional) | #367 part 2 |
 | `movement/fluidity.json` | 1 | `combo.split_ms`, `step_ms`, `slash_back_hit_ms` and `finisher_hit_ms`; `step.finisher_blocks` and `finisher_start_ms`; `cancel.finisher_open_ms`; the `finisher` section | #243 |
 | `movement/fluidity.json` | 1 | The `relaxed` section | #270 |

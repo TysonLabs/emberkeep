@@ -19,7 +19,7 @@
 | [The timber houses](timber-houses.md) | How each of the Keep's 18 timber houses is its trade's at fine detail: badges, braces, dyes, roofs, what stands round it, how to change one, and what it costs |
 | [The pieces](pieces.md) | Every 3 cm model in `data/pieces` by place, with its size, anchor and faces, and what to use instead of the 48 that were taken out as doubles |
 | [The Bubbling Bog](bog.md) | The first leveling zone's land (#567): where it is and which worlds have it, how to look at it, its layout, encounter sites and boardwalks, its blocks and light |
-| [Loot and gear](loot_and_gear.md) | Design's locked rules for the ten slots, five rarities, six material tiers, drops and salvage (#604); `internal/loot` and `data/gear/catalogue.json` have their rules, not used in play yet, and the game still has the seven slots of #323 until its saved worlds are upgraded |
+| [Loot and gear](loot_and_gear.md) | Design's locked rules for the ten slots, five rarities, six material tiers, drops and salvage (#604); `internal/loot` and `data/gear/catalogue.json` have their rules, and what of them is in play |
 | [The world hex map](world_hex_map.md) | Design's authority on which hexagons each zone, side zone and landmark gets |
 | [The Mossy Meadowlands](meadow.md) | The first wild land beside home (#570), not placed yet: how to look at it, its layout, encounter sites, trails and streams, its blocks and light, the tended grass round a hearth, and what must be settled before it is placed |
 | [The Goblin Crags](crags.md) | The leveling zone for levels 4 to 6 (#575), not placed yet: how to look at it, its foothills, camp and quarry, encounter sites and paths, its creatures and packs, its blocks and light, and what must be settled before it is placed |

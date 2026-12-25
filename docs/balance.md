@@ -261,13 +261,13 @@ playtest.
 
 ## The new loot (#604)
 
-Not in the game yet, and every number is a placeholder in `data/gear/catalogue.json`. All of it is counted, not
+Every number is a placeholder in `data/gear/catalogue.json`. Its pieces are in the game; its drops are not yet. All of it is counted, not
 measured. `go test ./internal/loot -v -run 'Strength|Hour'` prints it again.
 
 **How strong a full set is**, in Power ([Architecture](architecture.md), "Season 1 gear"), without levels: a keeper with
 no gear has 100. Attack counts as a weapon's damage percent, defense as armour and health as health. The best gear of
-`gear.json` (every piece ember-forged, with its best rolls) has 284, and 350 fully gilded. At level 10, with the weapon at
-level 10, that is 700 and 843, and no gear is 280.
+`gear.json` (every piece Epic, with its best rolls) has 314, and 394 fully gilded. At level 10, with the weapon at
+level 10, that is 749 and 915, and no gear is 280.
 
 | Tier | Common | Uncommon (crafted) | Rare | Epic | Crafted, at level 10 | Crafted: attack, defense, health |
 |---|---|---|---|---|---|---|

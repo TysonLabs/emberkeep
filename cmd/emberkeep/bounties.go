@@ -340,7 +340,7 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 		words, uncommon := rewardWords(bt.Reward)
 		ink := ui.Gold
 		if uncommon {
-			ink = ui.Uncommon
+			ink = qualityInk(loot.Uncommon)
 		}
 		k.Label(r.X+16, r.Y+r.H-28, words, ui.Small, ui.Strong, ink)
 		// The count, and the button.

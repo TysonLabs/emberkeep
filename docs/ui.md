@@ -78,17 +78,13 @@ scrollwork, carved frames, wood or parchment.
 | `well` | `#0F1116` | The empty part of a bar |
 | `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
 | `white` | `#FFFFFF` | The harm of a blow, over the world |
-| `uncommon` | `#8FB8DE` | Uncommon gear (#323), always beside the word "Uncommon". A stand-in until the quality colours are chosen (Open decisions 5): common gear uses `text` and ember-forged gear `gold` |
 | `cream` | `#FFF4DC` | Result words in Sparring ("Wave clear!", "Up you get!"), and the heart and name over a friend who is down, always with a `ground` outline over the world |
 | `scrim` | black at 45% | Drawn over the world behind a full-screen menu |
 
 - Accents are warm gold or copper. Reds and earth tones are for damage,
   health and important states.
-- Quality colours for gear (common, uncommon, ember-forged) are not chosen:
-  see "Open decisions". Until they are, the game uses `text`, `uncommon`
-  and `gold`, always beside the quality's word. Orange and red are never
-  gear quality colours; they still mark danger and destructive actions,
-  including Break Down.
+- Orange and red are never gear colours; they still mark danger and
+  destructive actions, including Break Down.
 - A piece of loot's rarity (#604) has its own five locked colours, always
   beside its badge: see [Loot on the ground](#loot-on-the-ground).
 - Colour is never the only signal. A state also has a shape, an icon or a
@@ -1801,8 +1797,8 @@ Built from issue #337 (owner decision, 20 December 2026), from the My
 Gear pane of #323 and Skills & Perks of #322, after design's approved
 mock-ups (`design/ui/review/rpg_menu_{character,weapons,inventory,talents}.png`
 on `design/ui-pass-1` at 8bd1ef4). The mock-ups' Boots, Trinket and Rare
-are placeholders: the game shows its own slots (Hands, Charm) and
-qualities (Common, Uncommon, Ember-Forged). Code: `cmd/emberkeep/rpg.go`
+were placeholders. The game shows the ten slots and five rarities of
+[Loot and gear](loot_and_gear.md) (#604). Code: `cmd/emberkeep/rpg.go`
 (the keys, the bar of buttons, and the level at the bottom left),
 `rpgdraw.go` (Character, Weapons, Inventory), `levels.go` (Talents &
 Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
@@ -1832,19 +1828,19 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   `textDim` ("P / ESC Close · Click any gear slot to see what fits it in
   Inventory"). Each menu fits a 1024 by 600 window.
 - **Character** (P): the header has "Keeper Level 4" with what it gives
-  under it, "Gives +24 Health · +3% Damage" (#338, #367), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
-  Arms and Legs at the left of a plain figure in the grey of
-  what is not known yet, half see-through ("Keeper" under it; slimmer in a small window so the names fit); Hands,
-  Charm and Weapon at its right. A slot's tile has its picture, its name
-  in capitals, what is worn and its quality in the quality's colour (the
+  under it, "Gives +24 Health · +3% Damage" (#338, #367), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("10 slots", #604): Helm, Chest,
+  Legs, Boots and Gloves at the left of a plain figure in the grey of
+  what is not known yet, half see-through ("Keeper" under it; slimmer in a small window so the names fit); Cape,
+  Amulet, Ring, Main Hand and Off-Hand at its right. A slot's tile has its picture, its name
+  in capitals, what is worn and its rarity in the rarity's colour (the
   tile's edge too, but for a Common piece, whose edge is the panels' line:
-  `qualityEdge`). The Weapon tile says "Bow · Lv 6" and "In Hand", with
+  `qualityEdge`). The Main Hand tile says "Bow · Lv 6" and "In Hand", with
   a gold edge. An empty slot is dashed: "Empty", "Find in Spring
   dungeons!". A click on a slot opens Inventory with only that slot's
   pieces ("Show all" lists them all again). At the foot of EQUIPPED GEAR,
-  a card 36 high (#367 part 4): a gold flame and "Ember-Forged piece:
+  a card 36 high (#367 part 4): a gold flame and "Epic piece:
   sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in
-  gold, "Your next Nature Elemental win gives an Ember-Forged piece!"
+  gold, "Your next Nature Elemental win gives an Epic piece!"
   (`gear.Tuning.PityLeft`). At the right, KEEPER STATS:
   five columns with hairlines between them, from the levels and the gear worn with the weapon in hand,
   all from the server's own sum (`gear.Tuning.Might`): **Power** first, with a gold number (#367 part 4: harm times the harm the
@@ -2042,26 +2038,26 @@ Built from issue #323, with HearthKeeper's copy. Code:
   Common Bramble Hood", "Forged! …", "Gilded! +2", "Fully gilded! +5",
   "+3 Fragments", "+8 Ember Essence", "Need 4 more fragments", "Not
   while fighting!", "Your backpack is full!" or "Not enough yet.".
-- **Craft:** at the left, "Make a piece": the slot (Weapon, Head, Chest,
-  Arms, Hands, Legs, Charm) and the family (Melee, Ranged, Magic,
+- **Craft:** at the left, "Make a piece": the slot (those Spring gear has: Helm, Chest,
+  Legs, Boots, Gloves, Amulet and Main Hand) and the family (Melee, Ranged, Magic,
   Support), each chosen one gold; the piece's name with its quality; the
   cost ("4 Root Fibre · 5 Ember Essence") and "You have …"; "Make it!"
   (Primary). At the right, "Upgrade to Uncommon": "Pick a common piece to
-  upgrade.", the common pieces (not the cloth), the cost, and "Upgrade to
+  upgrade.", the common Spring pieces (not the cloth, and none of a tier), the cost, and "Upgrade to
   Uncommon". A button that cannot be paid for is dim.
-- **Forge:** [fragments] "Collect fragments to forge Ember-Forged gear!",
+- **Forge:** [fragments] "Collect fragments to forge Epic gear!",
   the row of 10 fragment icons (filled gold, or an outline for one still
   to collect) and "Fragments 6 / 10"; with enough, [glow] "Ready to
   forge!". The slot and family, the piece's name, "Forge it!", and "Need
   4 more fragments" while short.
-- **Gild:** [gold star] "Add gold to your Ember-Forged gear to make it
-  stronger and shinier!", the ember-forged pieces, and for the one
+- **Gild:** [gold star] "Add gold to your Epic gear to make it
+  stronger and shinier!", the Epic Spring pieces, and for the one
   chosen five stars, +1 to +5, filled and a little lighter gold each
   step, the cost and "Gild it!". At +5 it says "Fully gilded! +5". With
-  no ember-forged piece: "Only Ember-Forged gear can be gilded."
+  none: "Only Epic gear from Spring can be gilded."
 - **Break Down:** the Backpack's pieces, and for the one chosen what it
-  gives ("Gives +3 Fragments" for a second ember-forged piece of a slot
-  and family, else "Gives +8 Ember Essence") and "Break Down"
+  gives ("Gives +3 Fragments" for a second Epic Spring piece of a slot
+  and family, "Gives +4 Bog-Hide" for a piece of a tier, else "Gives +8 Ember Essence") and "Break Down"
   (Destructive), which asks "Break it down?" with Yes and No. A worn
   piece is not in the list.
 - **Upgrade Hearth** (#325): the Spring Ember (a green flame in a gold
@@ -2165,9 +2161,8 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
   toasts have "Press I for Inventory · Craft at the Hearth". A toast with
   a line is 58 high. Gear found also lights the Inventory button's gold
   dot until Inventory is opened (see "Gold dots").
-- A finished ember-forged piece is the big moment: a gold banner with a
-  gold glow under the level banners' place, "Ember-Forged! Ember-Forged
-  Bow", for 3.5 s.
+- An Epic or a Legendary piece is the big moment: a gold banner with a
+  gold glow under the level banners' place, "Epic! Bow", for 3.5 s.
 - With Reduced motion they do not fade. `-screenshot … -menu loot
   -demo` takes a picture.
 - Spring dungeon enemies drop materials and Ember Essence, and their
@@ -2239,7 +2234,7 @@ game only shows what it says.
   Keep"; Small Strong, `textDim`). A card has its words (Body Strong),
   once taken a bar with "n / N" (gold, green when done), the reward in a
   line ("+250 XP · 20 Ember Essence · 2 Bright Sap · a piece"; `gold`,
-  or `uncommon` when it is an Uncommon weapon), and one big button:
+  or Uncommon's own colour when it is an Uncommon weapon), and one big button:
   "Take it!" (Quiet: three equals), "Claim!" (Primary, and the card's edge gold)
   when done, "Keep going!" while counting, or "Claimed!" (`good`). Away
   from the board the buttons are dim. At the bottom: "New bounties every
@@ -3344,7 +3339,7 @@ only an example. A session must not build these parts from a picture:
 | Ranks on a skill ("Rank 2 / 3") | A weapon type has levels, and a mastery at level 10 makes one skill stronger | Show the weapon's level, and mark the mastered skill |
 | Level 24, level 12 | Levels are capped at 10 for now | The real level |
 | Gold coins, and a coin total | **There is no coin.** The currency is ember essence | An ember essence total |
-| Eight gear slots: head, torso, legs, feet, main hand, off hand, amulet, ring | **Seven slots:** weapon, head, chest, arms, hands, legs, charm. A sword and shield is one item. Legs and boots are one piece | The seven slots of the game design |
+| Eight gear slots: head, torso, legs, feet, main hand, off hand, amulet, ring | **Ten slots** (#604): helm, chest, legs, boots, gloves, cape, amulet, ring, main hand, off-hand | The ten slots of [Loot and gear](loot_and_gear.md) |
 | A weight limit on the inventory | Nothing about weight | No weight, unless it is decided |
 | Inventory tabs: Items, Tools, Materials, Quest | The standard asks for weapons, armour, consumables, materials | The standard's filters. Tools and quest items when they exist |
 | ATK and DEF numbers | Gear gives damage, armour and health. Traits are proposed | Stats as the game design has them when characters are built (roadmap 7) |
@@ -3381,9 +3376,7 @@ Tyson's to make. A session does not choose for him.
     a player changes weapon and picks the four skills in use.
 4. **The skills menu:** a tree, or a list in categories. The picture is a
    list in rows.
-5. **Quality colours** for common, uncommon and ember-forged gear. Until
-   chosen, the game uses `text`, `uncommon` (a pale blue stand-in) and
-   `gold` (#323).
+5. **Quality colours** for gear: chosen, the five rarity colours of #604.
 6. **Weight** in the inventory: yes or no.
 7. **A name for a recent host,** given by the player: yes or no.
 8. **Discord:** the invitation link.
@@ -3413,7 +3406,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | **Built:** the Map (M, #542, #546): hexagons, zones, whose land is whose, marks with filters, zoom and drag |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, and Display in the launcher's Settings. The Sound page is built |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
-| G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
+| G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the ten slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
 | G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, the four skill slots of the loadout (#371), Dodge and their waits are shown; the new skills are built in parts S1 to S4 of [Weapon skills](skills.md) (S1 to S4 built) |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |

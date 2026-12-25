@@ -4,7 +4,7 @@
 **Audience:** Engineering, Design and Content workers building gear, drops, crafting and the character pane.
 **Tracked by:** the GitHub Epic "Epic: Loot & Gear System (Borderlands Drops × RuneScape 10-Slot Progression)" on `TysonLabs/emberkeep`.
 
-> **Relationship to earlier gear design.** `docs/design.md` ("Gear") and `docs/ui.md` describe an earlier seven-slot model (weapon, head, chest, arms, hands, legs, charm) with three qualities (common, uncommon, ember-forged). **This document replaces those slot and quality rules** with the 10-slot paperdoll and five rarity tiers below. Where the two disagree, this document wins. Rules from the earlier design that this document does not mention (for example, ember essence as the currency, gear never wearing out, and looks kept apart from numbers) are not changed here.
+> **Relationship to earlier gear design.** `docs/design.md` ("Gear") records an earlier seven-slot model (weapon, head, chest, arms, hands, legs, charm) with three qualities (common, uncommon, ember-forged). **This document replaces those slot and quality rules** with the 10-slot paperdoll and five rarity tiers below. Where the two disagree, this document wins. Rules from the earlier design that this document does not mention (for example, ember essence as the currency, gear never wearing out, and looks kept apart from numbers) are not changed here.
 
 ---
 
@@ -121,7 +121,16 @@ What Design still needs to make for this system:
 - [ ] **UI:** the 1-second ground comparison card and the **10-slot paperdoll** character pane.
 - [ ] **Prop:** the **Home Keep Armor Stand**.
 
-What the game's code has of it (#604), shown by the playground and not in play yet:
+What is in play (#604):
+
+- A keeper has the ten slots, and old gear is converted with nothing lost ([Architecture](architecture.md), "Season 1
+  gear"). Gear from before the tiers is Spring gear: it has no tier, and no look of its own on the body.
+- The server crafts and salvages the tiers' pieces, and a win in a zone with a tier gives that tier's pieces. The
+  Hearth's screen crafts only Spring pieces so far.
+- A worn piece of a tier shows on the keeper, in first person and to friends.
+- Not yet: what the perks do, and the drops of `catalogue.json` (each keeper's own drops on the ground).
+
+The models and pictures there are:
 
 - Each tier's helm, chest, cape, sword and shield, the six boss pieces and the armour stand, from `models/gear` and
   `models/props` (see [Making a character](models.md), "The loot pieces"). Look at them with `-wear`
