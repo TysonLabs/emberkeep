@@ -235,11 +235,12 @@ func TestTheCreaturesEffects(t *testing.T) {
 // The wisp's spark leaves 120 ms before the hit, flies straight along the
 // strip that the telegraph shows, and bursts at the strip's end (6 blocks)
 // as the hit lands. Nothing of it leaves the strip, not even the burst. It
-// starts as in the wisp's clip: at its body, 0.27 behind its middle, tipped
-// a little up.
+// starts as in the wisp's clip: at its body, 0.27 behind its middle and 1.38
+// above the ground, tipped a little up. It arrives at the height of a
+// player's chest, not over the head (3.6 blocks).
 func TestTheEmberSparkArrivesWithTheHit(t *testing.T) {
 	useForTest(t, nil)
-	const strip, wide, behind = 6, 1.5, 0.27
+	const strip, wide, behind, up = 6, 1.5, 0.27, 1.38
 	at := [3]float64{3, 40, 4}
 	middle := at[0] + behind
 	for seed := range uint32(20) {
@@ -258,6 +259,9 @@ func TestTheEmberSparkArrivesWithTheHit(t *testing.T) {
 				if m.Kind == "ember" { // the burst where it arrives
 					if landed = true; !burst && math.Abs(far-strip) > 0.1 {
 						t.Errorf("seed %d: it bursts %.2f ahead", seed, far)
+					}
+					if high := m.Pos[1] - at[1] + up; !burst && (high < 1.5 || high > 2.5) {
+						t.Errorf("seed %d: it bursts %.2f above the ground", seed, high)
 					}
 				}
 			}
