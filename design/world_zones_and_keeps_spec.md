@@ -90,6 +90,17 @@ Content notes:
 
 ---
 
+## 2.1 Combat Zone Spawning, Respawn & Day/Night Rotation
+
+Direction from Tyson, 24 December 2026: every combat zone needs enough enemies to stay lively, a respawn mechanism, and possibly different enemy sets for day and night. Combat should feel like Diablo 4, Path of Exile and Minecraft Dungeons rather than one-on-one duels.
+
+- **ARPG pack density (1:5 to 1:10).** Combat is tuned around pack encounters: **5–10 fast-clearing pack creatures per encounter pocket**, optionally led by **1 chunkier elite**. Pockets are spaced with breathing room so a family of 1–4 always finds action without being swarmed. This makes wide sword cleaves, spin finishers, Shield Slam and AoE skills feel heroic and satisfying.
+- **Respawn mechanism.** Each cleared pocket has a **3–5 minute rolling respawn timer** that only starts once players have moved out of range, so enemies never pop in on top of a player. A clean **dawn refresh** also resets every combat zone each in-game morning.
+- **Day vs. night enemy sets.** Each leveling zone rotates between bright daytime packs (for example Sproutlings, Bramblebacks and Vine Lashes) and glowing nocturnal packs at dusk (for example Glasswing Moths around lanterns, Glowcap Sprites and Cinderhounds). Night stays exciting and readable, never pitch-black or punishing for ages 6+.
+- **Scope notes.** Exact pack sizes, timers and day/night rosters per zone are tuning values to confirm in playtests. This does not retune existing Spring dungeons, quests or the dragon scenes (see Stop conditions).
+
+---
+
 ## 3. Endgame: The Dragon's Mountain Keep (Lv 10+)
 
 **Idea.** The castle stays the **endgame**. The dragon lives in the **central mountainous tower/keep**: a towering, scorched mountainous tower/keep rising above the outer hexes, with the unmistakable silhouette of a castle on a crag, glowing with ember cracks and warm updrafts. It is the big destination the family builds up toward across the leveling zones, and the lookout path opened at Home Keep Stage 4 points toward it.
