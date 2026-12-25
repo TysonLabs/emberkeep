@@ -72,6 +72,11 @@ type fixturePlayer struct {
 	Kit  []fixturePiece `json:"kit,omitempty"`
 	Gear []gear.Piece   `json:"gear,omitempty"`
 	Worn []uint32       `json:"worn,omitempty"`
+	// Form 24 on (#604): the materials, the armour stands with gear on, and the
+	// end-boss defeats without an Epic piece.
+	Materials map[string]int `json:"materials,omitempty"`
+	Stands    []gear.Stand   `json:"stands,omitempty"`
+	Dry       int            `json:"dry,omitempty"`
 	// Form 19 on: the weapons' types and the keepsakes of Kit's pieces by
 	// their ids, the journal, what they know of the Codex, and the made
 	// looks as their record.
@@ -111,6 +116,11 @@ func (fp *fixturePlayer) carried(p *player) {
 	}
 	fp.Gear = slices.Clone(p.kit.Pieces)
 	fp.Worn = slices.Clone(p.kit.Worn[:])
+}
+
+// form24 fills what form 24 added.
+func (fp *fixturePlayer) form24(p *player) {
+	fp.Materials, fp.Stands, fp.Dry = p.kit.Materials, p.kit.Stands, p.kit.EndBossDry
 }
 
 // kept fills what form 19 added.

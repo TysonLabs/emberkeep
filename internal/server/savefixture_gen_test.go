@@ -40,7 +40,7 @@ func TestWriteSaveFixture(t *testing.T) {
 
 func writeSaveFixture(t *testing.T, more string, layout hexgrid.Layout) {
 	t.Parallel()
-	s := newServer(t, 2)
+	s := oldServer(t, 2)
 	if layout == hexgrid.Home {
 		s = homeServer(t, 2)
 		s.land.KeepStage = 2

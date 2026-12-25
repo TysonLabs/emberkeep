@@ -238,6 +238,7 @@ func TestJoining(t *testing.T) {
 		want error
 	}{
 		{proto.Hello{Version: proto.Version + 1, Name: "Ann", Key: key("ann")}, ErrVersion},
+		{proto.Hello{Version: proto.Version - 1, Name: "Ann", Key: key("ann")}, ErrVersion},
 		{proto.Hello{Version: proto.Version, Name: "a/b", Key: key("ann")}, ErrName},
 		{proto.Hello{Version: proto.Version, Name: "Ann"}, ErrKey},
 	} {

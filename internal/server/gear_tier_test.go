@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 
@@ -17,8 +18,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// keptStrength is what a saved keeper had before #604, as the build of
-// 3d057d9a, the last before gear record form 4, reckoned it.
+// keptStrength is what a saved keeper had before #604, as a build from before
+// gear record form 4 reckoned it: that of 3d057d9a for forms 18 to 22, and that
+// of 62ad0fda (2.8.0) for form 23, which gives the same for the others.
 type keptStrength struct {
 	Pieces int                   `json:"pieces"`
 	Swords int                   `json:"swords"` // Swords & Shields among them
@@ -47,6 +49,16 @@ var readStrength = sync.OnceValues(func() (all map[string]map[string]keptStrengt
 // hand, or has fewer pieces.
 func TestSavedKeepersAreNoWeaker(t *testing.T) {
 	t.Parallel()
+	files, err := filepath.Glob(filepath.Join("testdata", "saves", "form-*.emberkeep"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		world := strings.TrimSuffix(filepath.Base(f), ".emberkeep")
+		if savedStrength(t)[world] == nil && world < "form-24" {
+			t.Errorf("strength.json has no %s", world)
+		}
+	}
 	for world, keepers := range savedStrength(t) {
 		t.Run(world, func(t *testing.T) {
 			t.Parallel()

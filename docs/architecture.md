@@ -1962,7 +1962,9 @@ for every pull request:
   upgraded to 22 (#567): no zone has land of its own, so the world has no Bubbling
   Bog ([Which worlds have it](bog.md#which-worlds-have-it)). Form 22 is upgraded to 23
   (#549): the world has the Old layout of the hexagons, and its Home Keep is at stage 0
-  ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)).
+  ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)). Form 23 is upgraded to
+  24 (#604): the gear record in it is converted as it is read, by the table under
+  ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1981,8 +1983,8 @@ for every pull request:
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
   for block, that each player's blueprints, own blocks, build bar, levels,
-  gear, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
-  the form written now. A record inside the save with its own form
+  gear, materials, armour stands, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
+  the form written now (`TestAWorldSavedAgainIsTheSame`: byte for byte the same). A record inside the save with its own form
   (`progress`, `gear`, `dungeon.Deeds`, `keep.Finds`, `keep.Ledger`, the
   chunk forms)
   keeps reading its older forms the same way: the old saved worlds hold

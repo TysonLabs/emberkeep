@@ -55,7 +55,8 @@ import (
 //	its index (proto.BarSlot); how many bytes their Season 1 progress has
 //	(#322), then the record that progress.Character.Append writes, with
 //	its own form; how many bytes their gear has (#323), then the record
-//	that gear.Kit.Append writes; and how many bytes their dungeon deeds
+//	that gear.Kit.Append writes (from form 24 on, its form 4, #604), with
+//	what lay on the ground for them in it (Server.wholeKit); and how many bytes their dungeon deeds
 //	have (#324), then the record that dungeon.Deeds.Append writes; how
 //	many bytes their finds in the Keep have (#444), then the record that
 //	keep.Finds.Append writes; and how many bytes their ledger in the Keep
@@ -112,7 +113,13 @@ const (
 	// Form 23 (#549) has the land's layout, a number (hexgrid.Layout), and the
 	// Home Keep's stage, 0 to worldgen.MaxKeepStage. An older world has the Old
 	// layout and stage 0, and keeps them.
-	saveForm = 23
+	//
+	// Form 24 (#604) has form 4 of the gear record: ten slots, tiers, five
+	// rarities, perks, signature pieces, the zones' materials and what is on the
+	// armour stands. The record says its own form, and gear.ReadRecord converts
+	// an older one. Nothing else in the file is another way: a game of 2.8 says
+	// that the world is newer, not that it is broken.
+	saveForm = 24
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
@@ -417,6 +424,10 @@ var upgrades = []upgrade{
 	{22, "its land has the Old layout, with the Keep, and no Home Keep to rebuild", func(*loaded) {
 		// decode gives the Old layout and stage 0, and nothing here may change
 		// them: the world's chunks are that land.
+	}},
+	{23, "gear is in ten slots and five rarities, with a shield for each Sword & Shield; nothing is on an armour stand", func(*loaded) {
+		// gear.ReadRecord converts an older record as decode reads it
+		// (internal/gear/older.go, TestSavedKeepersAreNoWeaker).
 	}},
 }
 

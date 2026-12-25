@@ -14,6 +14,19 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in the next build
+
+The next build is protocol 35: it does not play with 2.8.0. Every game and server must
+update. Worlds of 2.6.0 to 2.8.0 open in it, but a world that was opened in it does not
+open in 2.8.0 again.
+
+- **Your old gear (#604).** Open a world of 2.8.0 and press P. Is every piece still
+  there, and is your Power no lower? Each Sword & Shield now has a shield of its own.
+- **Loot on the ground (#604).** Win a fight and pick up what drops. Leave one piece,
+  quit, and open the world again: the piece must be in your pack.
+- **Armour stands (#604).** Put one on your land and dress it. Does a friend see it, and
+  is it still dressed after you open the world again?
+
 ## What to try in 2.8.0
 
 2.8.0 is protocol 34: it does not play with 2.7.0. Every game and server must

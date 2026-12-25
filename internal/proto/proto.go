@@ -114,10 +114,18 @@ import (
 // Version 34 (#549) has the land's layout and the Home Keep's stage on Welcome,
 // and KeepStage, for a stage that comes while players are there.
 //
+// Version 35 (#604) is Loot & Gear. The gear record in Gear is its form 4, with
+// ten slots, tiers, five rarities, perks, signature pieces, the zones' materials
+// and armour stands; the pieces in Found and DungeonHaul have the same. Slot in
+// Craft and Forge is a loot.Slot, and Craft has Tier and Rarity. Outfit has
+// Gear, what each slot shows. New are LootDropped, TakeLoot and LootNote, for
+// loot on the ground; TakeOff, with ActTakeOff; and StandAct and Stand, with
+// ActStand and StandsFull, for the Armour Stand, a new fitting.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 34
+const Version = 35
 
 const (
 	// MaxName is the most characters a player's name may have.

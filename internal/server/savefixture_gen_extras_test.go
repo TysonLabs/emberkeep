@@ -66,7 +66,7 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 	p.char.Loadout[progress.Bow] = [progress.BarSlots]uint8{4, 1, 0, 6}
 	p.kit = p.kit.HoldType(s.gearTuning(), progress.Bow)
 	for _, g := range []gear.Piece{
-		{Slot: loot.MainHand, Rarity: loot.Epic, Line: gear.Magic, Gild: 2, Numbers: loot.Numbers{Attack: 31}},
+		{Slot: loot.MainHand, Rarity: loot.Epic, Line: gear.Magic, Type: progress.FireStaff, Gild: 2, Numbers: loot.Numbers{Attack: 31}},
 		{Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Support, Numbers: loot.Numbers{Defense: 6, Health: 4}},
 		{Slot: loot.Amulet, Rarity: loot.Common, Line: gear.Melee, Numbers: loot.Numbers{Health: 5}},
 	} {
@@ -80,6 +80,7 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 	form19(t, s, m)
 	form20(s)
 	form21(s)
+	form24(t, s, m)
 }
 
 // form19 is what form 19 added (#461).
@@ -144,9 +145,57 @@ func form21(s *Server) {
 	p.journal = p.journal.With(quest.Entry{ID: "first_lesson", Done: true, At: [3]int{1700, 260, 41}})
 }
 
+// form24 is what form 24 added (#604): gear of tiers, perks and signature
+// pieces, a shield as the conversion of an older Sword & Shield gives it, a
+// keepsake amulet, the zones' materials, and an armour stand with gear on.
+func form24(t *testing.T, s *Server, m *fixtureManifest) {
+	ann, bob := s.players[0].number, s.players[1].number
+	unique := func(id string) gear.Piece {
+		u, ok := loot.Built().Unique(id)
+		if !ok {
+			t.Fatalf("there is no %s", id)
+		}
+		return gear.PieceOf(u)
+	}
+	chest := tierPiece(t, loot.Chest, loot.HeartfireDragonscale, loot.Epic, 0)
+	chest.Perk = "second_wind"
+	ring := tierPiece(t, loot.Ring, loot.AshenObsidian, loot.Epic, 0)
+	ring.Perk = "warm_spark"
+	on := map[loot.Slot]uint32{
+		loot.Chest: give(s, ann, chest),
+		loot.Ring:  give(s, ann, ring),
+		loot.Cape:  give(s, ann, tierPiece(t, loot.Cape, loot.BogHide, loot.Uncommon, 0)),
+	}
+	give(s, ann, tierPiece(t, loot.MainHand, loot.AmberGilt, loot.Rare, progress.Bow))
+	give(s, ann, unique("crystal_troll_maul"))
+	p := s.players[0]
+	on[loot.Amulet], _ = s.giveKeepsake(p, "night_light")
+	for slot, id := range on {
+		p.kit.Worn[slot] = id
+	}
+	p.kit.Materials = map[string]int{"root_fibre": 7, "meadow_copper_ore": 5, "bog_hide_moss_iron": 41, "heartfire_dragon_scale": 2}
+	p.kit.EndBossDry = 3
+
+	// On the block Ann's bricks do not take, in a chunk column that is kept.
+	at := [3]int{m.Cells[0][0], m.Cells[0][1], m.Cells[0][2] + 1}
+	if at[2]/world.ChunkSize != m.Cells[0][2]/world.ChunkSize {
+		at[2] -= 2
+	}
+	stand := putStand(t, s, ann, at)
+	m.Fittings = append(m.Fittings, fixtureFitting{at, stand.Fitting})
+	dress(t, s, ann, stand, give(s, ann, bogHelm))
+	dress(t, s, ann, stand, give(s, ann, gear.Piece{Slot: loot.OffHand, Rarity: loot.Epic}))
+
+	q := s.players[1]
+	id := give(s, bob, unique("meadowthorn_buckler"))
+	q.kit.Worn[loot.OffHand] = id
+	q.kit.Materials = map[string]int{"crag_crystal_shard": 9}
+}
+
 func fixturePlayerExtras(p *player, fp *fixturePlayer) {
 	fp.Keys, fp.Found = p.finds.Keys, p.finds.Found
 	fp.Chests, fp.Bounties = ledgerIDs(p.ledger)
 	fp.carried(p)
 	fp.kept(p)
+	fp.form24(p)
 }

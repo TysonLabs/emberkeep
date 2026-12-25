@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 2.8.0, protocol 34
+emberkeep-server 2.8.0, protocol 35
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -63,7 +63,9 @@ come along ([Which worlds have it](bog.md#which-worlds-have-it)).
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of
+version is protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
+(`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
+`LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of
 its Home Keep (`Layout`, `KeepStage`, #549), and the message `KeepStage` tells of a later one. Protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`
 where this world has it (`Zones`). Protocol 32: where a shot is aimed (`Strike.Target`, `Moved.Rise`, #505). Protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
 quests that come after the Gardener's (#470). Protocol 29: what quests, new weapon types, Twists, keepsakes, made
@@ -268,14 +270,16 @@ The world is one file, `world.emberkeep`, in the server's folder.
   From form 19 (#461) it also holds each keeper's journal of the quests,
   what they found of the Codex and their made looks, and who in the world
   found each mix and Echo first ([Quests: the formats](quests.md#what-is-saved)).
-  The file is form 23: from it on (#549) it says which layout of the hexagons the world has,
+  The file is form 24: from it on (#604) a keeper's gear is in ten slots, with tiers, perks,
+  the zones' materials and what is on their armour stands; loot that lay on the ground is in their
+  pack. From form 23 (#549) it says which layout of the hexagons the world has,
   and the stage of its Home Keep ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)). From form 22 (#567) it says which zones have land in the world,
   and where ([The Bubbling Bog](bog.md#which-worlds-have-it)). From form 21 (#472) a journal says where a keeper built what a
   quest asked for. From form 20 (#469) a keeper's record has all sixteen weapon types. Form 18 (#459) brought the land in fine detail, with blocks of
   several materials and the small things players put on their builds, the
   water still to flow, the time of day, the Keep's Rev, its open secret
   doors, and each keeper's keys, finds and ledger.
-- **This server opens worlds of form 18 to 23, and every later version opens
+- **This server opens worlds of form 18 to 24, and every later version opens
   them too** (#441). It upgrades an older one as it loads, with everything
   in it kept, and first copies the file as it was to
   `world.emberkeep.bak-form18` (`19`, `20`) beside it, once.

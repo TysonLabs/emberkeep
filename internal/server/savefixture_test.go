@@ -115,8 +115,8 @@ func TestEverySavedFormLoads(t *testing.T) {
 	}
 	// The form 18 world of a keeper with perks, a mastery, a loadout and
 	// ember-forged gear, for the split of weapon types from families; and the
-	// form 23 world with the Home layout.
-	worlds := []saved{{18, "-picks"}, {23, "-home"}}
+	// worlds with the Home layout.
+	worlds := []saved{{18, "-picks"}, {23, "-home"}, {24, "-home"}}
 	for form := uint64(oldestForm); form <= saveForm; form++ {
 		worlds = append(worlds, saved{form, ""})
 	}
@@ -258,8 +258,38 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 				slices.Equal(got.Worn, want.Worn) && maps.Equal(got.Types, want.Types) && maps.Equal(got.Keepsakes, want.Keepsakes) &&
 				reflect.DeepEqual(got.Journal, want.Journal) && reflect.DeepEqual(got.Known, want.Known) && bytes.Equal(got.Looks, want.Looks)
 		}
+		if form >= 24 {
+			got.form24(p)
+			same = same && maps.Equal(got.Materials, want.Materials) && slices.Equal(got.Stands, want.Stands) && got.Dry == want.Dry
+		}
 		if !same {
 			t.Errorf("form %d: %s loaded as\n%+v\nnot as saved\n%+v", form, want.Name, got, want)
+		}
+	}
+}
+
+// A world of the form written now is byte for byte the same when it is saved,
+// loaded and saved again (#604).
+func TestAWorldSavedAgainIsTheSame(t *testing.T) {
+	t.Parallel()
+	for _, more := range []string{"", "-home"} {
+		data, _ := readWorld(t, saveForm, more)
+		var saved [2]bytes.Buffer
+		for i := range saved {
+			s, err := Load(bytes.NewReader(data), 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if s.UpgradedFrom() != 0 {
+				t.Errorf("a world of form %d%s was upgraded from %d", saveForm, more, s.UpgradedFrom())
+			}
+			if _, err := s.Snapshot().WriteTo(&saved[i]); err != nil {
+				t.Fatal(err)
+			}
+			data = saved[i].Bytes()
+		}
+		if !bytes.Equal(saved[0].Bytes(), saved[1].Bytes()) {
+			t.Errorf("form %d%s, saved, loaded and saved again, is not the same", saveForm, more)
 		}
 	}
 }
@@ -549,7 +579,7 @@ func TestAFormTwentyWorldIsUpgraded(t *testing.T) {
 // FuzzDecode: no file stops the reader of saved worlds. What is packed in
 // it is fuzzed, not the packing.
 func FuzzDecode(f *testing.F) {
-	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20", "form-21", "form-22", "form-23", "form-23-home"} {
+	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20", "form-21", "form-22", "form-23", "form-23-home", "form-24", "form-24-home"} {
 		file, err := os.ReadFile(filepath.Join("testdata", "saves", name+".emberkeep"))
 		if err != nil {
 			f.Fatal(err)
