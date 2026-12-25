@@ -221,3 +221,22 @@ func TestAZonesPlanStaysWhenPlayersCome(t *testing.T) {
 		}
 	}
 }
+
+func TestTrailGateLightsClearTheRamp(t *testing.T) {
+	l := FreshHome(0, 3)
+	g, ways := l.Grid(), l.homeWays()
+	for _, lamp := range ways.lamps {
+		x, z := float64(lamp.x)+0.5, float64(lamp.z)+0.5
+		h := g.At(x, z)
+		if !l.inMeadow(h) {
+			continue
+		}
+		for _, r := range ways.ramps[h] {
+			s := (x-r.ax)*r.ux + (z-r.az)*r.uz
+			side := (x-r.ax)*r.uz - (z-r.az)*r.ux
+			if s >= -roadHalfWidth && s <= float64(len(r.profile)-1) && math.Abs(side) <= r.half {
+				t.Errorf("gate light at %d,%d stands on the meadow ramp", lamp.x, lamp.z)
+			}
+		}
+	}
+}

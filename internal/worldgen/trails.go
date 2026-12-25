@@ -219,8 +219,7 @@ func (l Land) ramp(h, out hexgrid.Hex, x, z float64, walk *zoneplan.Walk) (*home
 	if out == (hexgrid.Hex{}) { // the Home Hex's way out is there already
 		high, good = l.homeSide(x, z), false
 		// The path may begin beside the middle of the side, where the way ends.
-		mx, mz := zoneplan.Middle(l.Grid(), out, h)
-		r.half += math.Hypot(x-mx, z-mz)
+		r.half = gateHalf(l.Grid(), h, out, x, z)
 	}
 	for i := 1; i < len(own); i++ {
 		good = good && own[i] >= dry && math.Abs(own[i]-own[i-1]) <= 1
@@ -262,6 +261,12 @@ func (n homeLane) lights(g hexgrid.Grid) (out []homeLamp) {
 	return out
 }
 
+// gateHalf includes the offset from the end of the Home Hex's way.
+func gateHalf(g hexgrid.Grid, in, out hexgrid.Hex, x, z float64) float64 {
+	mx, mz := zoneplan.Middle(g, out, in)
+	return trailRamp + math.Hypot(x-mx, z-mz)
+}
+
 // gateLights places a lantern on each side of a zone's path, a little inside
 // its way in from out: whoever stands in the Home Hex sees where to go first.
 func gateLights(g hexgrid.Grid, walks []zoneplan.Walk, in, out hexgrid.Hex) (lamps []homeLamp) {
@@ -271,8 +276,10 @@ func gateLights(g hexgrid.Grid, walks []zoneplan.Walk, in, out hexgrid.Hex) (lam
 	}
 	d := math.Hypot(walk.BX-x, walk.BZ-z)
 	ux, uz := (walk.BX-x)/d, (walk.BZ-z)/d
-	for _, side := range [2]float64{-trailRamp - 1, trailRamp + 1} {
-		if lx, lz := x+ux*4+uz*side, z+uz*4-ux*side; g.At(lx, lz) == in {
+	// Leave room for rounding to a column and keep both posts inside the zone.
+	offset := gateHalf(g, in, out, x, z) + 1
+	for _, side := range [2]float64{-offset, offset} {
+		if lx, lz := x+ux*offset+uz*side, z+uz*offset-ux*side; g.At(lx, lz) == in {
 			lamps = append(lamps, homeLamp{int(lx), int(lz)})
 		}
 	}
