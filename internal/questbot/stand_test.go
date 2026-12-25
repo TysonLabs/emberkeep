@@ -24,6 +24,22 @@ const voxels = 16 // a block
 // box is what is filled of a part, in voxels.
 type box struct{ lo, hi [3]float64 }
 
+func (f box) turned(turn int) box {
+	for range turn {
+		f.lo[0], f.hi[0], f.lo[2], f.hi[2] = -f.hi[2], -f.lo[2], f.lo[0], f.hi[0]
+	}
+	return f
+}
+
+func shelfTurnsAboutItsAnchor(t *testing.T) {
+	// The back of the shelf is at its anchor. After a half turn the
+	// whole shelf is north of it, on the other side of a possible ledge.
+	b := filled(t, "quest_shelf_pie").turned(2)
+	if b.lo[2] != -17 || b.hi[2] != 0 {
+		t.Errorf("turned shelf extends from %v to %v", b.lo[2], b.hi[2])
+	}
+}
+
 func (a box) meets(b box, by float64) bool {
 	for i := range a.lo {
 		if a.lo[i] > b.hi[i]+by || b.lo[i] > a.hi[i]+by {
@@ -75,6 +91,7 @@ func filled(t *testing.T, name string) (b box) {
 // and why that is right.
 var hangs = map[string]string{
 	"careful_scratches claw_card":   "the lit picture over a mark, to find it by",
+	"polite_weeds hopping_drop":     "hops along",
 	"hide_and_seek bucket_statue":   "a giggle: a word in the air",
 	"hide_and_seek feet_banner":     "a giggle: a word in the air",
 	"hide_and_seek giggle_barrel":   "a giggle: a word in the air",
@@ -118,6 +135,7 @@ func stands(t *testing.T, q *quest.Quest) func(worldgen.Land, int, []proto.Quest
 			looks, _ := questprop.Built().Looks(h, pr.Model, questprop.Now{Spot: p.Spot, Done: p.State == proto.PropDone, Step: step, Nth: 1, Look: p.Look})
 			for _, k := range looks {
 				f, times := filled(t, k.Piece), max(1, k.Times)
+				f = f.turned(k.Turn)
 				one := &part{prop: p.Prop, name: fmt.Sprintf("%s of %s %d at %.0f", k.Piece, p.Prop, p.Spot, p.Pos)}
 				for i := range one.lo {
 					at := p.Pos[i]*voxels + float64(k.At[i])
@@ -126,7 +144,7 @@ func stands(t *testing.T, q *quest.Quest) func(worldgen.Land, int, []proto.Quest
 					}
 					one.lo[i], one.hi[i] = at+f.lo[i]*times, at+f.hi[i]*times
 				}
-				columns, full := 0, 0
+				area, full := 0.0, 0.0
 				for x := math.Floor(one.lo[0] / voxels); x*voxels < one.hi[0]; x++ {
 					for z := math.Floor(one.lo[2] / voxels); z*voxels < one.hi[2]; z++ {
 						solid := func(y float64) bool { return w.At(int(x), int(y), int(z)).Solid() }
@@ -134,15 +152,19 @@ func stands(t *testing.T, q *quest.Quest) func(worldgen.Land, int, []proto.Quest
 						for y := math.Floor(one.lo[1] / voxels); y*voxels < max(one.hi[1]-2, one.lo[1]+0.1); y++ {
 							in = in && solid(y)
 						}
-						if columns++; in {
-							full++
+						// A slope may cover only the tip of a long, thin piece.
+						width := min(one.hi[0], (x+1)*voxels) - max(one.lo[0], x*voxels)
+						depth := min(one.hi[2], (z+1)*voxels) - max(one.lo[2], z*voxels)
+						area += width * depth
+						if in {
+							full += width * depth
 						}
 						for y := math.Floor((one.lo[1] - 2.1) / voxels); y*voxels < one.hi[1]; y++ {
 							one.on = one.on || solid(y)
 						}
 					}
 				}
-				if all = append(all, one); full*2 > columns {
+				if all = append(all, one); full*2 > area {
 					fault(one, "is stuck in the ground")
 				}
 			}

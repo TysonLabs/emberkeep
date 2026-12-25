@@ -447,7 +447,7 @@ between the places the server tells. A part may say more:
 | `times` | How many times as large it is; it is seen from farther then |
 | `fixed`, `ray` | It stays as the thing turns; the mirrors' ray starts here |
 | `layout` | It is there in worlds of this layout only: `old`, with the giant Keep, or `home` |
-| `stands` | What the height in `at` counts from in a Home world, where the ground is not level: `ground` is the ground right under the part, and the id of another thing of the quest is that thing's floor. Left out it is the thing's own floor, as always in an old world |
+| `stands` | What the height in `at` counts from in a Home world, where the ground is not level: `ground` is the ground right under the part, `top` the higher side of a ledge that a low part lies astride of, and the id of another thing of the quest is that thing's floor. Left out it is the thing's own floor, as always in an old world |
 
 A thing that is high on a wall of the Keep, or parts that lie far from their thing,
 hang in the air or are stuck in a hill of a Home world: give them `layout` or

@@ -199,7 +199,7 @@
     "brick_zigzag": {"here": [{"piece": "quest_brick_zigzag"}], "done": [{"piece": "quest_brick_zigzag", "at": [-52, 36, -4]}]},
     "brick_last": {"here": [{"piece": "quest_brick_last"}], "done": [{"piece": "quest_brick_last", "at": [0, 14, 0]}]},
     "claw_print": {"word": "Look at", "here": [{"piece": "quest_claw_mark"}]},
-    "mason_pocket": {"word": "Look in", "here": [{"piece": "quest_mason_pocket", "turn": 1}]},
+    "mason_pocket": {"word": "Look in", "here": [{"piece": "quest_mason_pocket", "turn": 1, "layout": "old"}, {"piece": "quest_mason_pocket", "at": [12, 0, 0], "turn": 1, "layout": "home"}]},
     "mirror": {
       "word": "Turn",
       "here": [
@@ -248,9 +248,10 @@
         {"piece": "quest_bread_bag"}
       ],
       "done": [
-        {"piece": "quest_bird_sit", "at": [-10, 0, 0]},
+        {"piece": "quest_bird_sit", "at": [-10, 0, 0], "stands": "ground"},
         {"piece": "quest_bird_tiptoe", "at": [12, 0, 6]},
-        {"piece": "quest_feather", "at": [-30, 4, 10], "spot": 3}
+        {"piece": "quest_feather", "at": [-30, 4, 10], "spot": 3, "layout": "old"},
+        {"piece": "quest_feather", "at": [-30, 0, 10], "spot": 3, "layout": "home", "stands": "top"}
       ]
     }
   }

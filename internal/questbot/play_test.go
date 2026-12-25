@@ -35,7 +35,7 @@ func TestRobotsFinishEveryQuest(t *testing.T) {
 			if testing.Short() && i > 0 {
 				t.Skip("-short plays the first quest only")
 			}
-			alone, _ := playIt(t, book, q.ID, hexgrid.Old, nil)
+			alone, _ := playIt(t, book, q.ID, hexgrid.Old, 3, nil)
 			if q.Chapter == quest.Chapters[0].ID && q.Rewards.Weapon != "" {
 				mu.Lock()
 				weapons += alone
@@ -48,8 +48,8 @@ func TestRobotsFinishEveryQuest(t *testing.T) {
 // playIt plays a quest alone and as four, on one server: one keeper has the
 // first piece of land, and the four the next ones. It gives childTime of the
 // one alone.
-func playIt(t *testing.T, book *quest.Book, id string, layout hexgrid.Layout, watch func(worldgen.Land, int, []proto.QuestProp)) (alone float64, reached []questbot.Reach) {
-	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: 3, Capacity: 5, OldLayout: layout == hexgrid.Old})
+func playIt(t *testing.T, book *quest.Book, id string, layout hexgrid.Layout, seed uint32, watch func(worldgen.Land, int, []proto.QuestProp)) (alone float64, reached []questbot.Reach) {
+	s, err := server.New(server.Config{Generate: questbot.MadeLand, Seed: seed, Capacity: 5, OldLayout: layout == hexgrid.Old})
 	if err != nil {
 		t.Fatal(err)
 	}

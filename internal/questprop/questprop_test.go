@@ -39,7 +39,7 @@ func TestTheModelsAreWhole(t *testing.T) {
 				if part.Spot > len(p.Spots) {
 					t.Errorf("%s: %s has no spot %d", q.ID, p.ID, part.Spot)
 				}
-				if _, there := q.Prop(part.Stands); part.Stands != "" && part.Stands != OnGround && !there {
+				if _, there := q.Prop(part.Stands); part.Stands != "" && part.Stands != OnGround && part.Stands != OnTop && !there {
 					t.Errorf("%s: %s: %s stands on %q, which is no thing of the quest", q.ID, p.Model, part.Piece, part.Stands)
 				}
 				// A set piece looks the same in every world.
@@ -176,6 +176,7 @@ func TestAPartHasItsPlaceInAHomeWorld(t *testing.T) {
 	// The ground is one block at 9 under the part, and falls away beside it.
 	w := new(world.World)
 	w.Set(4, 9, 4, world.Dirt)
+	w.Set(5, 8, 4, world.Dirt)
 	at := [3]float64{4.5, 13, 4.5}
 	other := func(prop string) (float64, bool) { return 21, prop == "anvil" }
 	for _, c := range []struct {
@@ -189,6 +190,10 @@ func TestAPartHasItsPlaceInAHomeWorld(t *testing.T) {
 		{OnGround, true, [3]float64{4.5, 6, 4.5}, 10},
 		{OnGround, true, [3]float64{8.5, 13, 8.5}, 13},
 		{OnGround, false, at, 13},
+		{OnTop, true, at, 10},
+		{OnTop, true, [3]float64{5.2, 9, 4.5}, 10},
+		{OnGround, true, [3]float64{5.2, 9, 4.5}, 9},
+		{OnTop, true, [3]float64{5.5, 9, 4.5}, 9},
 		{"anvil", true, at, 21},
 		{"anvil", false, at, 13},
 		{"gone", true, at, 13},

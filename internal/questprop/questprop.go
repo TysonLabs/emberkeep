@@ -56,14 +56,18 @@ type Part struct {
 	// with the giant Keep, or "home". "" is both.
 	Layout string `json:"layout,omitempty"`
 	// Stands says what At's height is over in a Home world, whose ground is
-	// not level: "ground" is the ground right under the part, and the id of
-	// another thing of the quest is that thing's floor. "" is the floor of
+	// not level: "ground" is the ground right under the part, "top" the
+	// higher side of a ledge it lies astride of, and the id of another thing of the quest is that thing's floor. "" is the floor of
 	// its own thing, as everywhere in the Old layout.
 	Stands string `json:"stands,omitempty"`
 }
 
-// OnGround is Stands for a part on the ground under it.
-const OnGround = "ground"
+// OnGround is Stands for a part on the ground under it, and OnTop for a low
+// one that a ledge would hide.
+const (
+	OnGround = "ground"
+	OnTop    = "top"
+)
 
 // layouts are what Layout may be.
 var layouts = []string{"", "old", "home"}

@@ -10,11 +10,24 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/server"
 )
 
+// steep are more worlds to see a quest's things in: ones whose ground had them
+// hang in the air or be stuck in a ledge.
+var steep = map[string][]uint32{
+	"forgotten_song":   {11},
+	"hide_and_seek":    {7, 11, 42},
+	"last_brick":       {7},
+	"polite_weeds":     {11},
+	"slightly_overdue": {42},
+	"statue_blinked":   {1, 7},
+	"the_warm_thing":   {1},
+}
+
 // Robots finish every quest of the game in a Home land too, where no Keep is
 // (#549), alone and as four. On the way every trail ends at what its step
 // wants (reach_test.go), and every thing stands on the ground (stand_test.go).
 func TestRobotsFinishEveryQuestAtHome(t *testing.T) {
 	t.Parallel()
+	t.Run("shelf turns about its anchor", shelfTurnsAboutItsAnchor)
 	book := quest.Built()
 	for i, q := range book.Quests {
 		t.Run(q.ID, func(t *testing.T) {
@@ -22,7 +35,10 @@ func TestRobotsFinishEveryQuestAtHome(t *testing.T) {
 			if testing.Short() && i > 0 {
 				t.Skip("-short plays the first quest only")
 			}
-			_, reached := playIt(t, book, q.ID, hexgrid.Home, stands(t, q))
+			_, reached := playIt(t, book, q.ID, hexgrid.Home, 3, stands(t, q))
+			for _, seed := range steep[q.ID] {
+				playIt(t, book, q.ID, hexgrid.Home, seed, stands(t, q))
+			}
 			marked(t, q, reached)
 		})
 	}
