@@ -32,6 +32,7 @@ var (
 // Older forms' worlds were written by the same test at the commit that
 // brought in their form, and are never written again.
 func TestWriteSaveFixture(t *testing.T) {
+	t.Parallel()
 	for more, layout := range map[string]hexgrid.Layout{"": hexgrid.Old, "-home": hexgrid.Home} {
 		t.Run("form"+more, func(t *testing.T) { writeSaveFixture(t, more, layout) })
 	}

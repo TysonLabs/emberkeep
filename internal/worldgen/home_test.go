@@ -266,11 +266,26 @@ func TestHomeJoinTakesTheWild(t *testing.T) {
 	px, pz := outward(g, hexgrid.Home.Place(4), 0.45)
 	y := l.Ground(int(px), int(pz))
 	w.Set(int(px), y, int(pz), world.Brick)
+	// Plot 5's road will cross plot 3. A player can already build above it.
+	ax, az := g.Centre(h)
+	bx, bz := g.Centre(hexgrid.Home.Place(3))
+	d := math.Hypot(bx-ax, bz-az)
+	rx, rz := roadLine(ax, az, (bx-ax)/d, (bz-az)/d, d-40, d)
+	x, z := int(rx), int(rz)
+	top := l.Ground(x, z) + 20
+	if !l.MayEdit(3, x, top, z) {
+		t.Fatal("expected an editable plot")
+	}
+	w.Set(x, top, z, world.Brick)
 	next, ok := l.Join(w)
 	if !ok || next != FreshHome(testSeed, 5) || next.Kind(h) != Plot || next.Owner(h) != 5 {
 		t.Fatalf("Join gave %+v, %v", next, ok)
 	}
+	if next.MayEdit(3, x, next.Ground(x, z), z) {
+		t.Fatal("missing new road")
+	}
 	want := next.Generate()
+	want.Set(x, top, z, world.Brick)
 	want.Set(int(px), y, int(pz), world.Brick)
 	if !w.Same(want) {
 		t.Error("after Join the world is not the new land's with the player's changes")
@@ -326,6 +341,30 @@ func TestMakeRefusesWhatItDoesNotKnow(t *testing.T) {
 		}
 		if c.good && (l.Layout != c.layout || l.KeepStage != c.stage || len(l.Zones()) != len(c.zones)) {
 			t.Errorf("%s gave %+v", name, l)
+		}
+	}
+}
+
+func TestMakeRefusesImpossibleHomeZones(t *testing.T) {
+	for _, zones := range [][]zonefile.Placing{nil, homeZones[:4], {{ID: mountain.ZoneID, Hexes: [][2]int{{1, -1}}}}} {
+		if _, err := Make(7, 1, hexgrid.Home, 0, zones); err == nil {
+			t.Errorf("accepted %v", zones)
+		}
+	}
+}
+
+func TestHomeLevelIncludesRoadShoulders(t *testing.T) {
+	l := FreshHome(0, MaxPlayers)
+	cx, cz := l.Grid().Centre(hexgrid.Hex{})
+	want := l.Ground(int(cx), int(cz))
+	for dx := -42; dx <= 41; dx++ {
+		for dz := -42; dz <= 41; dz++ {
+			if math.Hypot(float64(dx)+0.5, float64(dz)+0.5) > homeLevel {
+				continue
+			}
+			if got := l.Ground(int(cx)+dx, int(cz)+dz); got != want {
+				t.Fatalf("%d,%d height %d want %d", dx, dz, got, want)
+			}
 		}
 	}
 }

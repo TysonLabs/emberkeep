@@ -493,7 +493,7 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	}
 	// The level ground round a hearth stays level: there a road is only a
 	// change of surface.
-	level := fromHearth <= hearthFlat
+	level := fromHearth <= hearthFlat || l.Layout == hexgrid.Home && l.Layout.InHeart(hex) && fromHearth <= homeLevel
 	if d, road := l.road(g, hex, fx, fz); d <= roadHalfWidth {
 		c.top = world.Dirt
 		if l.onRim(g, hex, fx, fz) {
