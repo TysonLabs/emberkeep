@@ -215,7 +215,7 @@ func TestAnAttack(t *testing.T) {
 		}
 		last := 0.0
 		if p := k.Attack.Path; len(p) > 0 {
-			for _, s := range p { // the snake and the vine draw back again
+			for _, s := range p { // the snake, the vine and the scavenger draw back again
 				last = math.Max(last, s.Forward)
 			}
 		}

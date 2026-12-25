@@ -204,6 +204,15 @@ level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's crea
 snakes and vines drop nothing. No kind comes only by night, and there are no more of any by night. All of it is counted,
 not measured.
 
+## The crags' pockets (#575)
+
+Not in the game yet, and every number is a first value for Design. The zone is for levels 4 to 6: a Goblin Scavenger
+gives 2 XP, a Goblin Sapper 4, a Goblin Shaman 5, a Crag Troll 10 and the Crystal Troll Boss 20. A pack of 5 to 10
+goblins is 15 to 27 XP. Level 5 takes 400 from level 4, so about 19 packs, or a little more than one dungeon run of about
+350. A keeper who beats a pack every two minutes gets about 630 XP an hour, near the bog's 700. Scavengers drop nothing.
+A keeper of level 4 does 15% less harm to a Sapper or a Shaman of level 5, and 30% less to the boss of level 6. All of it
+is counted, not measured: no robot has fought a whole pack, so how hard ten goblins are for one keeper is for a playtest.
+
 ## Not measured
 
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.

@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -82,7 +83,7 @@ func (l Land) Zones() (all []zonefile.Placing) {
 	for _, z := range []struct {
 		id    string
 		hexes []hexgrid.Hex
-	}{{bog.ZoneID, l.BogHexes()}, {meadow.ZoneID, l.MeadowHexes()}} {
+	}{{bog.ZoneID, l.BogHexes()}, {meadow.ZoneID, l.MeadowHexes()}, {crags.ZoneID, l.CragsHexes()}} {
 		if len(z.hexes) == 0 {
 			continue
 		}
@@ -97,12 +98,13 @@ func (l Land) Zones() (all []zonefile.Placing) {
 
 // WithZones gives the land with those zones' land and no other. It says no to
 // what it cannot make: a zone that has no land in this game, one that is
-// there twice, or hexagons that are not right for it (CheckBog, CheckMeadow).
+// there twice, or hexagons that are not right for it (CheckBog, CheckMeadow,
+// CheckCrags).
 func (l Land) WithZones(all []zonefile.Placing) (Land, error) {
 	at := map[string][]hexgrid.Hex{}
 	for _, p := range all {
 		switch {
-		case p.ID != bog.ZoneID && p.ID != meadow.ZoneID:
+		case p.ID != bog.ZoneID && p.ID != meadow.ZoneID && p.ID != crags.ZoneID:
 			return l, fmt.Errorf("this game has no land for a zone %q", p.ID)
 		case len(p.Hexes) == 0 || at[p.ID] != nil:
 			return l, fmt.Errorf("the zone %q has no hexagons, or is there twice", p.ID)
@@ -111,14 +113,17 @@ func (l Land) WithZones(all []zonefile.Placing) (Land, error) {
 			at[p.ID] = append(at[p.ID], hexgrid.Hex{Q: h[0], R: h[1]})
 		}
 	}
-	bogs, meadows := at[bog.ZoneID], at[meadow.ZoneID]
+	bogs, meadows, cragged := at[bog.ZoneID], at[meadow.ZoneID], at[crags.ZoneID]
 	if err := CheckBog(l.Players, bogs); err != nil {
 		return l, err
 	}
 	if err := CheckMeadow(l.Players, bogs, meadows); err != nil {
 		return l, err
 	}
-	return l.WithBog(bogs...).WithMeadow(meadows...), nil
+	if err := CheckCrags(l.Players, slices.Concat(bogs, meadows), cragged); err != nil {
+		return l, err
+	}
+	return l.WithBog(bogs...).WithMeadow(meadows...).WithCrags(cragged...), nil
 }
 
 var previewBog []hexgrid.Hex
