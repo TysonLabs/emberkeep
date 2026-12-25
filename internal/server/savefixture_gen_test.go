@@ -32,10 +32,20 @@ var (
 // Older forms' worlds were written by the same test at the commit that
 // brought in their form, and are never written again.
 func TestWriteSaveFixture(t *testing.T) {
+	for more, layout := range map[string]hexgrid.Layout{"": hexgrid.Old, "-home": hexgrid.Home} {
+		t.Run("form"+more, func(t *testing.T) { writeSaveFixture(t, more, layout) })
+	}
+}
+
+func writeSaveFixture(t *testing.T, more string, layout hexgrid.Layout) {
 	t.Parallel()
 	s := newServer(t, 2)
+	if layout == hexgrid.Home {
+		s = homeServer(t, 2)
+		s.land.KeepStage = 2
+	}
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	m := fixtureManifest{Commit: *fixtureCommit, Seed: s.land.Seed, Hexes: s.land.Players, Zones: s.land.Zones()}
+	m := fixtureManifest{Commit: *fixtureCommit, Seed: s.land.Seed, Hexes: s.land.Players, Zones: s.land.Zones(), Layout: s.land.Layout, KeepStage: s.land.KeepStage}
 
 	// Ann: a blueprint and a workshop build, an own block, placed on her
 	// land with bricks under it.
@@ -124,7 +134,7 @@ func TestWriteSaveFixture(t *testing.T) {
 	if _, err := Load(bytes.NewReader(buf.Bytes()), 0); err != nil {
 		t.Fatalf("the saved world does not load in the build that saved it: %v", err)
 	}
-	name := filepath.Join(*fixtureOut, fmt.Sprintf("form-%02d", m.Form))
+	name := filepath.Join(*fixtureOut, fmt.Sprintf("form-%02d%s", m.Form, more))
 	if err := os.WriteFile(name+".emberkeep", buf.Bytes(), 0o644); err != nil {
 		t.Fatal(err)
 	}

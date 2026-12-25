@@ -11,6 +11,7 @@ package proto
 import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -110,10 +111,12 @@ import (
 // world.LilyPad) in chunks and its creatures on the land, which an older game
 // does not know; and Zones on Welcome, which says where this world has it.
 //
+// Version 34 (#549) has the land's layout and the Home Keep's stage on Welcome.
+//
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
 // field kept its name. New messages call it Type.
-const Version = 33
+const Version = 34
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -550,7 +553,12 @@ type Welcome struct {
 	// (protocol 33): none in a world from before there were any. A game goes
 	// by it, and never by its own zones file, which is for worlds made now.
 	Zones []zonefile.Placing
-	At    [3]float64 // where the player's feet are
+	// Layout is the land's layout, and KeepStage how far the Home Keep is
+	// rebuilt (protocol 34). A game makes its land from all of these with
+	// worldgen.Make, and never from a default of its own.
+	Layout    hexgrid.Layout
+	KeepStage uint8
+	At        [3]float64 // where the player's feet are
 	// Chunks is how many Chunk events follow at once: the whole world as
 	// it is now. A game has the world when it has taken that many.
 	Chunks int

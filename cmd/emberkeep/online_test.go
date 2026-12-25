@@ -184,7 +184,7 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	}
 	// What the game builds in its copy, the server builds too, and has
 	// nothing to put right.
-	l, err := worldgen.New(welcome.Seed, welcome.Players).WithZones(welcome.Zones)
+	l, err := worldgen.Make(welcome.Seed, welcome.Players, welcome.Layout, welcome.KeepStage, welcome.Zones)
 	if err != nil || l != worldgen.Fresh(5, 2) {
 		t.Fatalf("the welcome's land is %+v, %v", l, err)
 	}
