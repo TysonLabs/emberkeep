@@ -218,7 +218,10 @@ func (p *clipPlay) figure(model *figure.Model, t float64) *figure.Figure {
 // events gives the playing of the clip's effects and cues (#557): none for
 // a movement with no clip.
 func (p *clipPlay) events() eventPlay {
-	return eventPlay{kind: p.kind, motion: gaitUnder(p.clip, p.name), clip: p.clip}
+	return eventPlay{kind: p.kind, clip: p.clip, pose: func(t float64) *creature.Animator {
+		a, _ := p.at(t) // as it is drawn: its breath keeps the loop's own pace
+		return a
+	}}
 }
 
 // eventClock gives the time to show the events at, t seconds into the

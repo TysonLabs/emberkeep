@@ -31,6 +31,9 @@ type eventPlay struct {
 	kind   *creature.Kind
 	motion creature.Motion // the gait under it
 	clip   *creature.Clip
+	// pose, if set, gives the creature at a time on the play's clock, in
+	// place of the clip shown afresh each time round.
+	pose func(at float64) *creature.Animator
 }
 
 // firedMark is a bone mark that started: when, on the play's clock, and
@@ -67,7 +70,7 @@ func (p eventPlay) fired(now float64, seed uint32) []firedMark {
 			if at > now+nearly || at < now-eventsLast {
 				continue
 			}
-			where, to, ok := p.boneAt(m)
+			where, to, ok := p.boneAt(m, at)
 			if !ok {
 				continue
 			}
@@ -82,10 +85,15 @@ func (p eventPlay) fired(now float64, seed uint32) []firedMark {
 }
 
 // boneAt gives where a mark's bone is as the mark starts, and the way it
-// points: the creature in the middle of the stage, facing +X.
-func (p eventPlay) boneAt(m creature.BoneMark) (at, to [3]float64, ok bool) {
-	a := creature.Animator{Kind: p.kind}
-	a.Show(p.motion, p.clip, m.At)
+// points: the creature in the middle of the stage, facing +X. now is when
+// it starts on the play's clock.
+func (p eventPlay) boneAt(m creature.BoneMark, now float64) (at, to [3]float64, ok bool) {
+	a := &creature.Animator{Kind: p.kind}
+	if p.pose != nil {
+		a = p.pose(now)
+	} else {
+		a.Show(p.motion, p.clip, m.At)
+	}
 	stance, lift := a.Stance(nil)
 	bone, ok := beastFigure(p.kind, stance, lift, a.Shift(), a.Side(), a.Squash()).Bone(m.Bone)
 	at, to = bone.Origin(), bone.Apply([3]float64{1, 0, 0})

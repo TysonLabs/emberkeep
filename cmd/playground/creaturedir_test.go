@@ -607,6 +607,41 @@ func TestCreatureFolderEffects(t *testing.T) {
 	if e.stamp() == was {
 		t.Error("a save of the effects does not show")
 	}
+
+	// A mistake keeps the effects and the creature that were good.
+	keeps := func(what, want string) {
+		t.Helper()
+		good := e.kind
+		if err := e.read(); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v", what, err)
+		}
+		if e.kind != good || impact.BurstLife("vfx", "barf_lob") <= 0 {
+			t.Errorf("%s: the last good creature or its effects are gone", what)
+		}
+	}
+	file := filepath.Join(own, "effects", "abilities.json")
+	addEvents(t, filepath.Join(dir, clipFolder, "special.json"), map[string]any{"ms": 300, "cue": "glint", "bone": "jaw"})
+	cues := f["cues"].(map[string]any)
+	f["cues"] = map[string]any{"flare": cues["flare"]}
+	fewer, err := json.Marshal(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeAt(t, file, fewer)
+	keeps("a cue with no look", `no look for the cue "glint": flare`)
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(own, "gone.json"), file); err != nil {
+		t.Skip("no links here:", err)
+	}
+	keeps("a link to nothing", "abilities.json")
+	writeAt(t, filepath.Join(own, "gone.json"), b)
+	// Only abilities.json is used, so another file's mistake is no matter.
+	writeAt(t, filepath.Join(own, "effects", "weapons", "crossbow.json"), []byte("{"))
+	if err := e.read(); err != nil {
+		t.Errorf("mended: %v", err)
+	}
 }
 
 // TestExportShowsTheClipsEvents checks that a saved clip has its events at
@@ -646,5 +681,26 @@ func TestExportShowsTheClipsEvents(t *testing.T) {
 	}
 	if p := newClipPlay(k, turntable, "stand"); len(p.events().fired(p.eventClock(1), 0)) != 0 {
 		t.Error("a turntable has events")
+	}
+}
+
+// TestExportEventsAreAtTheDrawnBone checks that an event of a saved clip is
+// where its bone is drawn, each time round: the tail sways with the breath,
+// which a loop paces for itself (#557).
+func TestExportEventsAreAtTheDrawnBone(t *testing.T) {
+	dir := draftCreature(t, nil, nil, []string{"idle"})
+	addEvents(t, filepath.Join(dir, clipFolder, "idle.json"), map[string]any{"ms": 300, "cue": "glint", "bone": "tail_tip"})
+	k := openDraft(t, dir, "").kind
+	p := newClipPlay(k, "idle", "stand")
+	model := &figure.Model{Kind: k, Rig: k.Rig}
+	marks := p.events().fired(p.eventClock(p.length), 0)
+	if len(marks) < 2 {
+		t.Fatalf("%d events", len(marks))
+	}
+	for _, m := range marks {
+		at, ok := p.figure(model, m.at).Where("tail_tip")
+		if !ok || math.Abs(at[0]-m.where[0])+math.Abs(at[1]-m.where[1])+math.Abs(at[2]-m.where[2]) > 1e-6 {
+			t.Errorf("the event at %v s is at %v, its bone at %v", m.at, m.where, at)
+		}
 	}
 }

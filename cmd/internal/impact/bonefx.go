@@ -140,6 +140,12 @@ func ReadClipEffects(dir fs.FS) (ClipEffects, error) {
 	if err != nil {
 		return ClipEffects{}, err
 	}
+	return ClipEffectsOf(f, read)
+}
+
+// ClipEffectsOf gives the names that an abilities.json and the weapons' own
+// effect files have. weapon reads one of those, by its built-in name.
+func ClipEffectsOf(f AbilitiesFile, weapon func(name string) ([]byte, error)) (ClipEffects, error) {
 	all := maps.Clone(f.Abilities)
 	if all == nil {
 		all = map[string]AbilityFile{}
@@ -149,7 +155,7 @@ func ReadClipEffects(dir fs.FS) (ClipEffects, error) {
 		return ClipEffects{}, err
 	}
 	for _, name := range weapons {
-		b, err := read(name)
+		b, err := weapon(name)
 		if err != nil {
 			return ClipEffects{}, err
 		}

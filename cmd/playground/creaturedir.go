@@ -131,32 +131,41 @@ const abilitiesFile = "effects/abilities.json"
 // effects reads the effects that the clips' events name (#557): those of
 // the -data folder's abilities.json when it has one, else the built-in
 // ones. use puts them in use. An event that names an effect there is not
-// is refused, as it would show nothing.
+// is refused, as it would show nothing, and so is a cue with no look.
 func (e *external) effects(k *creature.Kind, from string) (use func(), err error) {
-	var files fs.FS = data.Effects
+	f, err := impact.BuiltInAbilities()
+	if err != nil {
+		return nil, err
+	}
 	use = func() {}
 	if e.data != "" {
-		files = os.DirFS(e.data)
-		f, err := impact.BuiltInAbilities()
 		path := filepath.Join(e.data, filepath.FromSlash(abilitiesFile))
-		if b, readErr := os.ReadFile(path); readErr == nil {
-			f, err = impact.ReadAbilities(path, b)
-		} else if !errors.Is(readErr, fs.ErrNotExist) {
-			err = readErr
-		}
-		if err != nil {
+		// A link to nothing is a mistake, not a file left out.
+		if _, err := os.Lstat(path); err == nil {
+			b, err := os.ReadFile(path)
+			if err != nil {
+				return nil, err
+			}
+			if f, err = impact.ReadAbilities(path, b); err != nil {
+				return nil, err
+			}
+		} else if !errors.Is(err, fs.ErrNotExist) {
 			return nil, err
 		}
 		use = func() { impact.UseAbilities(f) }
 	}
-	names, err := impact.ReadClipEffects(files)
+	names, err := impact.ClipEffectsOf(f, data.Effects.ReadFile)
 	if err != nil {
 		return nil, err
 	}
 	for _, clip := range slices.Sorted(maps.Keys(k.Clips)) {
 		for _, m := range k.Clips[clip].Marks {
-			if m.VFX != "" && !slices.Contains(names.VFX, m.VFX) { // the clip's reader knows the cues
-				return nil, fmt.Errorf("%s: the event at %d ms: there is no effect %q: %s", filepath.Join(from, clip+".json"), int(math.Round(m.At*1000)), m.VFX, strings.Join(names.VFX, ", "))
+			what, name, have := "effect", m.VFX, names.VFX
+			if m.Cue != "" {
+				what, name, have = "look for the cue", m.Cue, names.Cues
+			}
+			if !slices.Contains(have, name) {
+				return nil, fmt.Errorf("%s: the event at %d ms: there is no %s %q: %s", filepath.Join(from, clip+".json"), int(math.Round(m.At*1000)), what, name, strings.Join(have, ", "))
 			}
 		}
 	}
