@@ -240,8 +240,8 @@ played:
   each creature the hit reaches and does not beat that far away from the
   user (`Server.knock`), less what the creature resists. Bosses and rooted
   creatures stand. It goes past other bodies and stops at the first wall or edge
-  ([Pushes and poise](architecture.md#pushes-and-poise-639)). Mighty
-  Shield Slam's push is the larger of the two.
+  ([Pushes and poise](architecture.md#pushes-and-poise-639)). Shield
+  Charge pushes. Shield Slam and the Sword & Shield combo do not.
 - `pin_s` on a shot (Snare Arrow): the creature it hits and does not beat
   cannot walk for that long; a rooted creature or a boss walks at half
   speed (`combat.PinBoss`). It still attacks. The server tells every

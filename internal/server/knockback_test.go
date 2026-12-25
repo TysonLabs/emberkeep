@@ -400,3 +400,41 @@ func TestALateKeeperIsToldOfAStagger(t *testing.T) {
 		t.Errorf("told %v", what)
 	}
 }
+
+// A creature that Boo scares does not run while it is staggered.
+func TestPoiseStopsFlightFromBoo(t *testing.T) {
+	t.Parallel()
+	s, p, f := pushAlone(t)
+	poiseOn(s)
+	f.loot = gear.FromStrongEnemy
+	if !s.drainPoise(f, 1000, s.now) {
+		t.Fatal("no stagger")
+	}
+	was := f.pos
+	f.brain.at = s.now
+	s.now += .05
+	s.runsFrom(f, flight{from: p.pos, until: s.now + 1})
+	if was != f.pos {
+		t.Fatal("ran away while staggered")
+	}
+}
+
+// The Twin Daggers' second cut pushes too, when only it hits.
+func TestBasicAttackSecondCutPushes(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.TwinDaggers)
+	r.foe.pos = r.by(-5, 0)
+	r.Handle(r.ann.number, proto.Strike{Skill: 0, Yaw: 0})
+	for end := r.now + 1; len(r.parts.dues) == 0 && r.now < end; {
+		r.Tick(.02)
+	}
+	r.foe.pos = r.by(2, 0)
+	was := r.foe.pos
+	pass(r.Server, .2)
+	if hurtBy(r.foe) == 0 {
+		t.Fatal("second cut missed")
+	}
+	if d := flat(was, r.foe.pos); math.Abs(d-.1) > .001 {
+		t.Fatalf("second cut pushed %g blocks", d)
+	}
+}

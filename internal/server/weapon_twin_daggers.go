@@ -131,7 +131,9 @@ func (s *Server) cutTwice(p *player, b blow) bool {
 			return
 		}
 		area := combat.Area{Form: combat.Sector, At: p.pos, Radius: b.skill.Fan.Reach, Arc: b.skill.Fan.Arc, Facing: b.yaw}
-		s.strikeArea(p, area, c.Harm, when, proto.CauseBlow, nil)
+		s.strikeArea(p, area, c.Harm, when, proto.CauseBlow, func(t *thing) {
+			s.basicPush(t, b.family, b.n, p.pos, when)
+		})
 	}})
 	return false
 }
@@ -465,7 +467,7 @@ const booShown = 0.8
 // runsFrom moves a startled creature on away from what startled it, at its
 // own speed.
 func (s *Server) runsFrom(t *thing, f flight) {
-	if dt := s.now - t.brain.at; dt > 0 && s.now >= t.parts.airUntil {
+	if dt := s.now - t.brain.at; dt > 0 && s.now >= t.parts.airUntil && !t.staggered(s.now) {
 		s.putOut(t, f.from, s.pace(t)*min(dt, 0.2))
 	}
 }
