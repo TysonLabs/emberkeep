@@ -378,7 +378,7 @@ func TestTheTrailIsInTheWorldsOfQuests(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer link.Close()
-			g := &game{link: link, valley: valley, land: worldgen.New(w.Seed, w.Players)}
+			g := &game{link: link, valley: valley, land: worldgen.Fresh(w.Seed, w.Players)}
 			g.player.Pos = w.At
 			g.hear(early)
 			for i := 0; i < 400 && (g.at.realm == proto.Land || g.busy() || len(g.quests.marker.Marks) == 0); i++ {

@@ -1921,7 +1921,9 @@ for every pull request:
   keeper has the four basic weapon types, their old perks each leave a free
   Twist pick, and their journal, Codex and made looks start empty. Form 19 is
   upgraded to 20 (#469): the weapon types built since are locked and at level 1. Form 20 is
-  upgraded to 21 (#472): no quest says where what was built for it is.
+  upgraded to 21 (#472): no quest says where what was built for it is. Form 21 is
+  upgraded to 22 (#567): no zone has land of its own, so the world has no Bubbling
+  Bog ([Which worlds have it](bog.md#which-worlds-have-it)).
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1946,6 +1948,8 @@ for every pull request:
   chunk forms)
   keeps reading its older forms the same way: the old saved worlds hold
   them, so dropping one fails the test.
+- **A zone's land is for new worlds.** The save says which zones the world was made
+  with and on which hexagons, and the game never adds one to a saved world.
 - **A world generation change touches only the Heart.** Every chunk of a
   saved world is in the file, so a change to how land is made never
   reaches a saved world's players' land. The Heart is the server's own:
@@ -3069,9 +3073,10 @@ Packs of creatures on the open land of The Bubbling Bog, that come back
 (`internal/server/pockets.go`). The numbers are in
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
-**Not in the game yet.** The bog has no hexagons in `data/world/zones.json`,
-so it has no sites, and nothing here runs. With hexagons the sites are those
-of the generated land (`Land.Bog`, [The Bubbling Bog](bog.md)). A creature
+The sites are those of the generated land (`Land.Bog`,
+[The Bubbling Bog](bog.md)). A world made before the bog was in the game has
+no bog, so it has no sites, and nothing here runs in it
+([Which worlds have it](bog.md#which-worlds-have-it)). A creature
 with no row in `kindNumbers`, `foes` or `manners` is left out, and a site
 with none is not placed.
 
