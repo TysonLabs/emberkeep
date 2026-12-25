@@ -1,6 +1,8 @@
 package worldgen
 
 import (
+	"fmt"
+	"hash/fnv"
 	"math"
 	"slices"
 	"sync"
@@ -13,12 +15,18 @@ import (
 )
 
 // amberPreviewAt is the preview's wood: three hexagons that all touch, none
-// of which can ever be a plot. It touches previewCragsAt.
-var amberPreviewAt = []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+// of which can ever be a plot. amberCragsAt touches it. The two after that
+// are apart from both.
+var (
+	amberPreviewAt = []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+	amberCragsAt   = []hexgrid.Hex{{Q: 1, R: 3}, {Q: 2, R: 2}, {Q: 2, R: 3}}
+	amberMeadowAt  = hexgrid.Hex{Q: 4, R: -2}
+	amberBogAt     = hexgrid.Hex{Q: 5, R: -3}
+)
 
 var amberLands = []Land{
 	New(testSeed, 1).WithAmberwood(amberPreviewAt...),
-	New(1, 2).WithCrags(previewCragsAt...).WithAmberwood(amberPreviewAt...),
+	New(1, 2).WithCrags(amberCragsAt...).WithAmberwood(amberPreviewAt...),
 	New(7, 3).WithAmberwood(hexgrid.Place(4), hexgrid.Place(5)), // beside a plot
 	New(5, 1).WithAmberwood(hexgrid.Hex{Q: 4, R: -2}),
 }
@@ -60,8 +68,8 @@ func TestNoAmberwoodYet(t *testing.T) {
 	if l := l.WithAmberwood(final...); l.Amberwood() != nil || !slices.Equal(l.Hexes(), New(1, 18).Hexes()) {
 		t.Error("the wood lies over the Heart or a plot")
 	}
-	l = New(1, 4).WithBog(bogNextDoor[1:]...).WithMeadow(meadowNextDoor...).WithCrags(previewCragsAt[0])
-	for _, h := range []hexgrid.Hex{hexgrid.Place(1), bogNextDoor[1], meadowNextDoor[0], previewCragsAt[0]} {
+	l = New(1, 4).WithBog(amberBogAt).WithMeadow(amberMeadowAt).WithCrags(amberCragsAt[0])
+	for _, h := range []hexgrid.Hex{hexgrid.Place(1), amberBogAt, amberMeadowAt, amberCragsAt[0]} {
 		if l := l.WithAmberwood(h); l.Kind(h) == Amberwood {
 			t.Errorf("the wood lies on %v, which is another's", h)
 		}
@@ -224,7 +232,7 @@ func TestAmberwoodPathsAreClear(t *testing.T) {
 // it was.
 func TestAmberwoodStayWhenAPlayerJoins(t *testing.T) {
 	t.Parallel()
-	l := New(3, 1).WithCrags(previewCragsAt...).WithAmberwood(amberPreviewAt...)
+	l := New(3, 1).WithCrags(amberCragsAt...).WithAmberwood(amberPreviewAt...)
 	w := l.Generate()
 	next, ok := l.Join(w)
 	if !ok || next.Amberwood() != l.Amberwood() || next.Crags() != l.Crags() {
@@ -326,5 +334,112 @@ func TestAmberwoodHeightsAreWhole(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// amberPlansOf are the woods of one seed: the preview's three hexagons, two
+// beside a plot, one, and the three where the zone is to lie, which only a
+// plan can have before #549 makes the Heart smaller.
+func amberPlansOf(seed uint32) []*amberwood.Plan {
+	l := New(seed, 1)
+	final := []hexgrid.Hex{{Q: 1, R: -3}, {Q: 2, R: -3}, {Q: 1, R: -4}}
+	return []*amberwood.Plan{
+		l.WithAmberwood(amberPreviewAt...).Amberwood(),
+		New(seed, 3).WithAmberwood(hexgrid.Place(4), hexgrid.Place(5)).Amberwood(),
+		l.WithAmberwood(amberMeadowAt).Amberwood(),
+		amberwood.New(seed, l.Grid(), final, func(h hexgrid.Hex) bool { return h.Ring() < 3 }, func(x, z float64) float64 {
+			return natural(seed, x, z)
+		}, WaterLevel+beachHeight+amberwood.HollowDeep+2),
+	}
+}
+
+// TestAmberwoodSteps: on the generator's own hills no path steps more than
+// one block, along it, onto a site, over a bridge or at the border. The land
+// beside the wood has a few steps of two of its own, so one of the five
+// columns of a way in may have one.
+func TestAmberwoodSteps(t *testing.T) {
+	t.Parallel()
+	for seed := range uint32(40) {
+		for i, p := range amberPlansOf(seed) {
+			amberSteps(t, seed, i, p)
+		}
+	}
+}
+
+func amberSteps(t *testing.T, seed uint32, which int, p *amberwood.Plan) {
+	t.Helper()
+	type at = [2]int
+	step := func(a, b int) bool { return a-b > 1 || b-a > 1 }
+	ground := func(k at) (y int, on, in bool) {
+		x, z := float64(k[0])+0.5, float64(k[1])+0.5
+		if !p.In(x, z) {
+			return Height(seed, k[0], k[1]), true, false
+		}
+		c := p.At(x, z)
+		return c.Ground, c.Path || p.SiteDist(x, z) <= 0, true
+	}
+	seen := map[at]bool{}
+	for _, w := range p.Walks {
+		across := map[at]bool{}
+		for s := 0.0; s < w.Length; s++ {
+			x, z := w.At(s)
+			for dx := -3; dx <= 3; dx++ {
+				for dz := -3; dz <= 3; dz++ {
+					k := at{int(x) + dx, int(z) + dz}
+					if seen[k] {
+						continue
+					}
+					seen[k] = true
+					y, on, in := ground(k)
+					if !on || !in {
+						continue
+					}
+					for _, d := range []at{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+						n, also, inside := ground(at{k[0] + d[0], k[1] + d[1]})
+						if also && step(y, n) {
+							if !inside {
+								across[k] = true
+								continue
+							}
+							t.Errorf("seed %d, wood %d: a path steps from %d to %d at %v", seed, which, y, n, k)
+						}
+					}
+				}
+			}
+		}
+		if len(across) > 1 {
+			t.Errorf("seed %d, wood %d: a way in steps two blocks at the border: %v", seed, which, across)
+		}
+	}
+}
+
+// TestAmberwoodOnEveryMachine: the digest of the woods of 40 seeds, the same
+// with GOARCH=arm64 and amd64, so that all players get one land. A change to
+// the layout changes it: run the test on both before you write the new one.
+func TestAmberwoodOnEveryMachine(t *testing.T) {
+	t.Parallel()
+	const want = "6a134fa2f1deea1f"
+	h := fnv.New64a()
+	for seed := range uint32(40) {
+		for _, p := range amberPlansOf(seed) {
+			for _, w := range p.Walks {
+				for s := 0.0; s < w.Length; s += 3 {
+					x, z := w.At(s)
+					fmt.Fprint(h, int(x), int(z), " ")
+					if p.In(x, z) {
+						fmt.Fprint(h, p.At(math.Floor(x)+0.5, math.Floor(z)+0.5).Ground, " ")
+					}
+				}
+			}
+			for _, a := range p.Trees {
+				fmt.Fprint(h, int(a.X), int(a.Z), a.Clear, a.Colour, " ")
+			}
+			for _, a := range p.Lamps {
+				fmt.Fprint(h, int(a.X), a.Y, int(a.Z), a.Drop, " ")
+			}
+		}
+	}
+	if got := fmt.Sprintf("%x", h.Sum64()); got != want {
+		t.Errorf("the woods have the digest %s, want %s", got, want)
 	}
 }

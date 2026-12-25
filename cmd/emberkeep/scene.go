@@ -436,6 +436,11 @@ void main() {
         }
     }
     finalColor = vec4(mix(color.rgb, haze, fog), color.a);
+    // Sunset can turn even golden leaves orange. Keep bright, saturated
+    // gold above the danger hue of 33 degrees, allowing for byte rounding.
+    if (amber > 0.0 && finalColor.r >= 0.7 && finalColor.b <= 0.5 * finalColor.r) {
+        finalColor.g = max(finalColor.g, mix(finalColor.b, finalColor.r, 33.0 / 60.0) + 2.0 / 255.0);
+    }
 }
 `
 

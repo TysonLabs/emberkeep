@@ -137,6 +137,7 @@ type Plan struct {
 	// under a site, a path or a shrine.
 	Base int
 
+	steps   map[[2]int]int // the height of each column of the paths
 	seed    uint32
 	grid    hexgrid.Grid
 	outside []hexgrid.Hex // the hexagons round the wood
@@ -164,7 +165,9 @@ func New(seed uint32, g hexgrid.Grid, hexes []hexgrid.Hex, open func(hexgrid.Hex
 		stops = append(stops, [2]float64{s.X, s.Z})
 	}
 	p.Walks = zoneplan.Join(g, seed, stops, doors, len(hexes), walkSway, natural, float64(p.Base))
+	p.easeWays()
 	p.homes()
+	p.easeSteps()
 	p.plant()
 	return p
 }
@@ -211,6 +214,18 @@ func (p *Plan) den(doors [][2]hexgrid.Hex) int {
 	return at
 }
 
+// snap rounds a planned position to a binary fraction of a block. arm64 and
+// amd64 round a multiply-add differently: without it two paths of one length
+// change places in zoneplan.Join, which bends the paths and picks the loops
+// by their order, and players on two machines get two lands.
+func snap(x float64) float64 { return math.Round(x*65536) / 65536 }
+
+// centre is the middle of a hexagon.
+func (p *Plan) centre(h hexgrid.Hex) (x, z float64) {
+	x, z = p.grid.Centre(h)
+	return snap(x), snap(z)
+}
+
 // place chooses the sites, the great shrines and the hollows. Each hexagon
 // is turned so that its sites lie as far as they can from its neighbours',
 // and the arena far from the ways in.
@@ -230,12 +245,12 @@ func (p *Plan) place(doors [][2]hexgrid.Hex) {
 		if i != den {
 			order = append(order, i)
 		}
-		x, z := p.grid.Centre(h)
+		x, z := p.centre(h)
 		p.Shrines = append(p.Shrines, Shrine{X: x, Z: z, Radius: ShrineRadius, DX: 1})
 	}
 	for _, i := range order {
 		h := p.Hexes[i]
-		cx, cz := p.grid.Centre(h)
+		cx, cz := p.centre(h)
 		roles := ring(i == den)
 		lay := func(turn, way float64) (sites []Site) {
 			for k, role := range roles {
@@ -244,7 +259,7 @@ func (p *Plan) place(doors [][2]hexgrid.Hex) {
 					r = arenaRing
 				}
 				a := turn + 2*math.Pi*way*float64(k)/float64(len(roles))
-				sites = append(sites, Site{Role: role, X: cx + r*math.Cos(a), Z: cz + r*math.Sin(a), Radius: radius(role)})
+				sites = append(sites, Site{Role: role, X: snap(cx + r*math.Cos(a)), Z: snap(cz + r*math.Sin(a)), Radius: radius(role)})
 			}
 			return sites
 		}
@@ -296,7 +311,7 @@ func (p *Plan) homes() {
 				a := start + 2*math.Pi*float64(k)/40
 				dx, dz := math.Cos(a), math.Sin(a)
 				away := s.Radius + smallShrine + 2.5
-				x, z := s.X+away*dx, s.Z+away*dz
+				x, z := snap(s.X+away*dx), snap(s.Z+away*dz)
 				if !p.free(x, z, smallShrine) {
 					continue
 				}
@@ -333,6 +348,7 @@ func (p *Plan) free(x, z, r float64) bool {
 // a crown.
 func (p *Plan) plant() {
 	add := func(x, z, own, hue float64) {
+		x, z = snap(x), snap(z)
 		size := 0.35 + 0.65*own
 		// A crown keeps inside the wood, so a tree at the border is small.
 		crown := min(6+5.5*size, p.Inside(x, z)-1)
@@ -504,9 +520,141 @@ func (p *Plan) path(w Walk, s float64) float64 {
 	return level + (float64(p.Base)-level)*t
 }
 
+// easeWays moves a way in that has no room to climb at one block a step: on
+// a mountainside, with a site close behind the border. It takes the nearest
+// other place on the same side of the hexagon, or the nearest other stop,
+// that has the room, and else the one that lacks the least.
+func (p *Plan) easeWays() {
+	const spare = 3                  // for the width of the path
+	enters := func(w Walk) float64 { // where on it the border is
+		s := 0.5
+		for ; s < w.Length; s += 0.5 {
+			if x, z := w.At(s); p.In(x, z) {
+				break
+			}
+		}
+		return s
+	}
+	lacks := func(w Walk) float64 {
+		border := enters(w)
+		x, z := w.At(border)
+		climb := math.Abs(p.natural(x, z) - float64(p.Base))
+		s := border
+		for ; s < w.Length && p.SiteDist(x, z) > 0; s += 0.5 {
+			x, z = w.At(s)
+		}
+		return max(climb+spare-(s-border), 0)
+	}
+	for i, w := range p.Walks {
+		if p.In(w.AX, w.AZ) || lacks(w) == 0 {
+			continue
+		}
+		x, z := w.At(enters(w))
+		in, out := p.grid.At(x, z), p.grid.At(w.AX, w.AZ)
+		a, b := zoneplan.Side(p.grid, in, out)
+		mx, mz := zoneplan.Middle(p.grid, in, out)
+		cx, cz := p.grid.Centre(out)
+		n := math.Hypot(cx-mx, cz-mz)
+		least, moved := lacks(w), math.Inf(1)
+		for k := 3; k <= 17; k++ {
+			t := float64(k) / 20
+			x, z := snap(a[0]+(b[0]-a[0])*t+(cx-mx)/n*3), snap(a[1]+(b[1]-a[1])*t+(cz-mz)/n*3)
+			for _, s := range p.Sites {
+				o := Walk{AX: x, AZ: z, BX: s.X, BZ: s.Z, Length: math.Hypot(s.X-x, s.Z-z)}
+				if p.grid.At(s.X, s.Z) != in {
+					continue
+				}
+				far := math.Round(o.Length + math.Hypot(x-w.AX, z-w.AZ))
+				if l := lacks(o); l < least || l == least && far < moved {
+					least, moved, p.Walks[i] = l, far, o
+				}
+			}
+		}
+	}
+}
+
+// easeSteps makes every step of a path one block at most. On a steep
+// hillside the land's own slope and the climb to Base add up to more, and so
+// they do across the border, where the land beside the wood stays as it is.
+func (p *Plan) easeSteps() {
+	type cell = [2]int
+	sides := [...]cell{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+	heights, path := map[cell]int{}, []cell{}
+	for _, w := range p.Walks {
+		for s := 0.; s <= w.Length; s++ {
+			x, z := w.At(s)
+			// Include the path width and the gap between successive samples.
+			r := int(math.Ceil(WalkHalf + 1))
+			for i := int(x) - r; i <= int(x)+r; i++ {
+				for j := int(z) - r; j <= int(z)+r; j++ {
+					k := cell{i, j}
+					fx, fz := float64(i)+.5, float64(j)+.5
+					if _, ok := heights[k]; ok || !p.In(fx, fz) {
+						continue
+					}
+					if d, _, _ := w.Near(fx, fz); d > WalkHalf {
+						continue
+					}
+					if c := p.column(fx, fz); c.Path || p.SiteDist(fx, fz) <= 0 {
+						heights[k] = c.Ground
+						path = append(path, k)
+					}
+				}
+			}
+		}
+	}
+	// spread takes a rule from cell to cell until nothing changes. The rule
+	// gives the new value of a cell from its own and a neighbour's.
+	spread := func(at map[cell]int, queue []cell, rule func(own, next int) int) {
+		for ; len(queue) > 0; queue = queue[1:] {
+			for _, d := range sides {
+				n := cell{queue[0][0] + d[0], queue[0][1] + d[1]}
+				if own, ok := at[n]; ok {
+					if v := rule(own, at[queue[0]]); v != own {
+						at[n] = v
+						queue = append(queue, n)
+					}
+				}
+			}
+		}
+	}
+	// First the higher or lower of two cells moves towards Base.
+	spread(heights, slices.Clone(path), func(own, next int) int {
+		return min(max(own, min(p.Base, next-1)), max(p.Base, next+1))
+	})
+	// Then each keeps within as many blocks of the land beside the wood as it
+	// is steps from it. Both leave every step at one block.
+	low, high := map[cell]int{}, map[cell]int{}
+	for _, k := range path {
+		low[k], high[k] = math.MinInt32, math.MaxInt32
+		for _, d := range sides {
+			if x, z := float64(k[0]+d[0])+.5, float64(k[1]+d[1])+.5; !p.In(x, z) {
+				y := int(p.natural(x, z))
+				low[k], high[k] = max(low[k], y-1), min(high[k], y+1)
+			}
+		}
+	}
+	spread(low, slices.Clone(path), func(own, next int) int { return max(own, next-1) })
+	spread(high, slices.Clone(path), func(own, next int) int { return min(own, next+1) })
+	p.steps = map[[2]int]int{}
+	for _, k := range path {
+		p.steps[k] = min(max(heights[k], low[k]), high[k])
+	}
+}
+
 // At works out the column that holds the point (x, z), which must be in the
 // wood.
 func (p *Plan) At(x, z float64) Column {
+	c := p.column(x, z)
+	if c.Path {
+		if y, ok := p.steps[[2]int{int(x), int(z)}]; ok {
+			c.Ground = y
+		}
+	}
+	return c
+}
+
+func (p *Plan) column(x, z float64) Column {
 	site, t := p.SiteDist(x, z), p.blend(x, z)
 	dist, w, along := p.WalkDist(x, z)
 	mid, end := p.hollow(x, z)

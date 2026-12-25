@@ -13,7 +13,7 @@ made only for a picture or a measurement, with `-amberwood`.
 
 ## Look at it
 
-    go run ./cmd/emberkeep -amberwood cmd/emberkeep/testdata/amberwood -screenshot wood.png -x 1340 -z 1290 -face 1310,1240 -pitch 8 -hour 13
+    go run ./cmd/emberkeep -amberwood cmd/emberkeep/testdata/amberwood -screenshot wood.png -x 1336 -z 1282 -y 196 -face 1310,1240 -pitch 6 -hour 13
 
 `-amberwood DIR` makes the land with the wood on the hexagons `whispering_amberwood`
 has in `world/zones.json` in that folder. `cmd/emberkeep/testdata/amberwood` has three
@@ -62,7 +62,13 @@ it shares with the other zones is in `internal/zoneplan`.
 - **Paths** (`Plan.Walks`) are earth, 5 blocks wide. They join every site, and one goes
   to each side where a player may come in: from the Heart, a player's hexagon, the bog
   or the crags. None leads to the meadow, which is for beginners. They never step more
-  than one block, over the bridges too, and have open air over them.
+  than one block, over the bridges too, and have open air over them
+  (`TestAmberwoodSteps`, 40 seeds). A way in that has no room to climb a mountainside so
+  is moved along its side of the hexagon, or to another site. Where the land beside the
+  wood itself steps two blocks, one column of the five may too.
+- **The same on every machine.** Positions are rounded to a small fraction of a block, as
+  arm64 and amd64 round differently. `TestAmberwoodOnEveryMachine` holds one digest for
+  both: after a change to the layout run it with `GOARCH=arm64` and with `GOARCH=amd64`.
 - **Hollows** (`Plan.Hollows`) curl round the middle of each hexagon, 4 blocks deep, with
   a brook one block deep and mist. Paths cross them on arched bridges. A keeper who
   drops in walks out over the banks.
@@ -97,11 +103,22 @@ recipe in [fine detail](detail.md): at every quality they are drawn as their til
 - **Danger colours.** The oranges `#FF8A24` and `#FF5A1F` belong to danger telegraphs.
   The wood is golden yellow, honey and dark russet instead.
   `TestAmberwoodIsNoDangerColour` checks every pixel of its tiles, its leaves and its
-  glow with the rule of `cmd/internal/impact`.
+  glow with the rule of `cmd/internal/impact`. The low sun would turn gold into orange, so
+  the block shader keeps bright gold in the wood out of the danger hues.
 
 ## What it costs
 
-Not measured yet.
+Milliseconds a frame on an Apple silicon Mac, 1280 by 720, `-bench 8 -bench-still`, two
+runs, with other heavy work on the machine: compare the rows, do not read them alone.
+
+| View | ms a frame |
+|---|---|
+| The Heart, in a land without the wood | 9.7, 10.7 |
+| The Heart, in a land with it | 9.7, 11.1 |
+| Under the crowns with the Keep behind, by day | 11.3, 12.8 |
+| The same, by night | 11.5, 13.3 |
+| In the wood, facing away from the Keep, by night | 3.5, 3.7 |
+| A bridge from the hollow | 3.5, 3.2 |
 
 ## Before the zone gets its hexagons
 
