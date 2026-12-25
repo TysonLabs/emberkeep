@@ -98,6 +98,7 @@ func (s *Server) gained(p *player, g progress.Gains, from xpFrom) {
 		return
 	}
 	s.dirty = true
+	s.diaryXP(p, g, from.what) // #622
 	p.out = append(p.out, proto.Progress{Character: p.char, XP: g.XP, Family: p.char.Hand, For: from.what, At: from.at})
 	if p.char.Level != g.KeeperFrom {
 		s.levelHealth(p)

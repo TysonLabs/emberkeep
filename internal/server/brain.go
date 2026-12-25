@@ -371,6 +371,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 	b := t.brain
 	b.landed = true
 	s.tellThing(t, proto.Landed{ID: t.id, At: at})
+	s.diaryAttack(t) // #622
 	for _, p := range t.run.players {
 		if !t.run.up(p) || !sameFloor(t, p) {
 			continue
@@ -396,6 +397,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 		for _, q := range b.in {
 			if q == p {
 				p.dodges++
+				s.diaryDodge(p, t)             // #622
 				s.lanternAdds(p, lanternDodge) // #485
 				s.tellThing(t, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
 				s.echoDodged(p, t, at) // #486

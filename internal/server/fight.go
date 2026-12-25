@@ -247,6 +247,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point,
 		Press: r.Press, Held: r.Held, Points: r.Points})
 	s.seesSkill(p, w.Kind, r.Skill) // #483
+	s.diaryBlow(p, skill)
 }
 
 // hitIn gives how long after its Strike a blow's hit lands, in seconds. A
@@ -376,6 +377,7 @@ func (s *Server) Tick(dt float64) {
 	s.tellBuilt()
 	s.tellCarving(s.carving.Tick(s.now))
 	s.waterTick(math.Min(dt, maxTick))
+	s.diaryTick() // #622
 }
 
 // hit works out what a blow lands on, from where the player stands now.

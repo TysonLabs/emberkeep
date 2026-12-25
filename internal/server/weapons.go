@@ -305,6 +305,7 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 	}
 	t.health -= harm
 	if foe && harm > 0 {
+		s.diaryHit(p, t, harm)           // #622
 		s.friendHit(p, t, at)            // #469
 		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
 	}

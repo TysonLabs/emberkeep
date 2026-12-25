@@ -2,7 +2,6 @@ package main
 
 import (
 	"math"
-	"strconv"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -104,32 +103,8 @@ func (p *plot) draw() {
 // whose says whose land a place is, for the overlay. me is the player's
 // number.
 func whose(l worldgen.Land, me int, x, z float64) string {
-	h := l.Grid().At(x, z)
-	switch l.Kind(h) {
-	case worldgen.Heart:
-		if l.Layout == hexgrid.Home {
-			return "the Home Hex"
-		}
-		return "the heart"
-	case worldgen.Plot:
-		if l.Owner(h) == me {
-			return "your own land"
-		}
-		return "the land of player " + strconv.Itoa(l.Owner(h))
-	case worldgen.Bog:
-		return "the Bubbling Bog"
-	case worldgen.Meadow:
-		return "the Mossy Meadowlands"
-	case worldgen.Crags:
-		return "the Goblin Crags"
-	case worldgen.Amberwood:
-		return "the Whispering Amberwood"
-	case worldgen.Mountain:
-		return "Dragon's Mountain Keep"
-	case worldgen.Wild:
-		return "the wild"
-	case worldgen.Fog:
-		return "fogged land"
+	if h := l.Grid().At(x, z); l.Kind(h) == worldgen.Plot && l.Owner(h) == me {
+		return "your own land"
 	}
-	return "no land"
+	return l.PlaceName(x, z)
 }

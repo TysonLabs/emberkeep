@@ -3,7 +3,6 @@ package main
 import (
 	"image"
 	"math"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -28,7 +27,7 @@ import (
 // F12 is the graphics library's own picture key.
 const markKey = rl.KeyF9
 
-const playtestDescription = "Press F9 to mark a moment: it keeps a picture and a note you type. All of it stays on this computer, in the folder playtest."
+const playtestDescription = "Press F9 to mark a moment, with a picture and a note. A world you open also writes down its fights and quests, from its next start. It all stays on this computer."
 
 // playtestList is the rows of the Playtest page of the Settings pane: Game
 // has no room for one more in a small window.
@@ -243,16 +242,6 @@ func (g *game) endMarks() {
 	g.marks.out.Close(3 * time.Second)
 }
 
-// marksPath gives the file of the player's marks, or "" if there is no
-// folder for it.
-func marksPath() string {
-	p := settingsPath()
-	if p == "" {
-		return ""
-	}
-	return filepath.Join(filepath.Dir(p), journal.Folder, journal.MarksFile)
-}
-
 // letterDown says whether a key is down that writes a letter, or Enter.
 func letterDown() bool {
 	for k := int32(rl.KeySpace); k <= rl.KeyGrave; k++ {
@@ -273,6 +262,7 @@ func (g *game) snapMark() {
 	grab := rl.LoadImageFromScreen()
 	shot := grab.ToImage()
 	rl.UnloadImage(grab)
+	g.slow.pass(0, false) // the frame is long because of the picture
 	before := len(g.marks.waiting)
 	g.takeMark(shot, int(rl.GetFPS()))
 	if len(g.marks.waiting) > before {

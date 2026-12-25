@@ -38,6 +38,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -593,6 +594,7 @@ type game struct {
 	quests   questTold // the quests and their screens (#464, quest_*.go)
 	jokes    pipJokes  // Pip's jokes (pip_jokes.go)
 	marks    marks     // the moments the player marked (marks.go, #622)
+	slow     slowWatch // the moments the game was slow (slow.go)
 	// wardWaitFrom is when a -ward-wait picture started waiting for a
 	// ward (wardWaitOver).
 	wardWaitFrom float64
@@ -2077,6 +2079,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
 		kept = loadSettings(settingsPath())
+		if kept.Playtest {
+			ownJournal = playtestFile(journal.WorldFile) // #622
+		}
 		win.Restore(winkeep.GamePath(), !kept.Windowed)
 		defer func() {
 			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
@@ -2111,6 +2116,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		return err
 	}
+	defer func() { ownJournalEnd() }() // after the link is closed
 	defer link.Close()
 	me = welcome.You
 	land, err := worldgen.Make(welcome.Seed, welcome.Players, hexgrid.Layout(welcome.Layout), welcome.KeepStage, welcome.Zones)
@@ -2132,8 +2138,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if resizable {
 		g.keepAt = settingsPath()
 		g.settings = kept
-		g.marks.path = marksPath()
+		g.marks.path, g.slow.path = playtestFile(journal.MarksFile), playtestFile(journal.MomentsFile)
 		defer g.endMarks()
+		defer g.endSlow()
 		g.snd = startSound() // before the land is ready, for the theme
 		defer g.snd.stop()
 		impact.SetQuality(g.settings.quality())
@@ -2470,6 +2477,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.pipWakes() // #467
 			g.passJokes(sc.wild.seen)
 			g.stats.played += float64(rl.GetFrameTime())
+		}
+		if screenshot == "" {
+			g.passSlow(float64(rl.GetFrameTime()), loading.done() && !g.coming.covered() && !g.busy() && rl.IsWindowFocused())
 		}
 		g.aim()
 		// A click on the bar of buttons, or on the level or the weapon,

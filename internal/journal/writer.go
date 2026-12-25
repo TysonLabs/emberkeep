@@ -26,6 +26,10 @@ const (
 	// Folder is the folder of a journal, in a world's folder or in the
 	// player's own Emberkeep folder.
 	Folder = "playtest"
+	// ServerEnv is the environment variable that has a server keep the
+	// journal of its world: "1" for on. A launcher sets it, as an older
+	// server does not start with a flag it does not know.
+	ServerEnv = "EMBERKEEP_PLAYTEST"
 	// MostBytes is how large a journal file gets. It then becomes the older
 	// one, and the older one from before is gone.
 	MostBytes = 8 << 20

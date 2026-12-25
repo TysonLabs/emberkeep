@@ -29,6 +29,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/homecheck"
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
@@ -352,6 +353,8 @@ type Server struct {
 	encounters  []*encounter.Tuning
 	testSites   map[string][]encounter.Site
 	testKinds   map[string]int
+
+	diary *diary // the playtest journal (diary.go, #622), nil for none
 }
 
 // Errors that Join gives.
@@ -517,6 +520,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
+	s.diaryHere(p, journal.EventJoin)
 	return p.number, nil
 }
 
@@ -540,6 +544,7 @@ func (s *Server) Leave(who int) {
 	if p == nil {
 		return
 	}
+	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
 	p.landSteps = landHistory{}

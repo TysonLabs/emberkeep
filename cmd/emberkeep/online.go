@@ -104,6 +104,7 @@ func enter(seed uint32, c *coming) (client.Link, proto.Welcome, *world.World, []
 		if link, err = client.Local(s, hello); err != nil {
 			return nil, none, nil, nil, err
 		}
+		keepOwnJournal(s)
 	} else {
 		addr, err := client.Address(joinAddr)
 		if err != nil {

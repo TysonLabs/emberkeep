@@ -4,6 +4,9 @@ For tuning a fight or a quest we need to know what happened, and where. The game
 that, on your own computers (#622). It is off until you turn it on. Nothing is sent
 anywhere. There is no chat, no voice, no password and no key in it.
 
+There are three parts: the marks, which a player makes; the slow moments, which their game
+writes; and the world's journal, which its server writes.
+
 ## Marks
 
 Turn on **Playtest marks**: Esc, Settings, Playtest. Then press **F9** when something is worth
@@ -40,3 +43,53 @@ to 8 MB, then becomes `marks.older.jsonl`, and a new one starts.
 
 A goroutine of its own writes (`internal/journal`): the game never waits for the disk. When
 the disk refuses, the game says so and goes on.
+
+## Slow moments
+
+With Playtest marks on, the game also looks at every 5 seconds of play. It writes one line
+to `moments.jsonl`, beside the marks, when they had a frame of 100 ms or more, or fewer than
+30 frames a second: the place, the frames a second and the longest frame. The first 5 seconds
+in a world, or after the window was behind another, do not count.
+
+## The world's journal
+
+The server of a world writes it, in the folder `playtest` of the world's folder, as
+`journal.jsonl`. To turn it on:
+
+- **A world the launcher opens:** turn on Playtest marks in the game. The launcher tells the
+  server at the world's next start.
+- **A server started by hand:** `emberkeep-server -playtest`, or `EMBERKEEP_PLAYTEST=1`.
+- **The game alone, with no server** (`go run ./cmd/emberkeep`): with Playtest marks on when
+  it starts. Such a world has no folder, so the journal is beside the marks.
+
+A friend's server keeps one only if its host turned it on. To delete it, delete the folder
+while the server is stopped.
+
+Each line has `event`, the time `at`, and `t`, the server's clock in seconds since it started:
+
+| `event` | What it tells |
+|---|---|
+| `start`, `stop` | The server opened or closed the world: seed, version, places |
+| `join`, `leave` | A keeper came or went |
+| `fight` | A fight that is over: the place, how long it was, how it ended (`won`, `fell`, `left`), each keeper and each kind of creature |
+| `fall` | A keeper's health was gone: what did it, its level, where |
+| `xp` | XP, what it was for, and whether it brought a level |
+| `loot` | What a keeper got |
+| `quest` | A step: where they were when they came (`on`), a quest taken, a step begun, a hint (`nudge`, `show`), a quest done |
+
+**What is one fight:** a keeper and a creature that hit or dodge one another are in a fight
+together, and everybody who joins in is in the same one. It is over after 8 seconds with no
+hit, dodge or attack, or 3 seconds after the last creature is beaten. Its length is from the
+first of them to the last.
+
+For each keeper a fight has the health they took and lost, their lowest health, the hits both
+ways, dodges, blocks and falls, the skills they started, and how far from the creature and how
+far above it they stood on average when they hit it. That tells of a fight won from a rock.
+For each kind of creature it has the level, the number, the number beaten, the health left,
+and how many attacks landed on somebody. The training dummies are no creatures.
+
+The file has the same limit as the marks: 8 MB, and one older file. The server never waits
+for the disk: when the disk refuses, it says so once in its log, and the game goes on.
+
+The code: `internal/journal` has the lines and the writer, `internal/server/diary.go` what the
+server notes, and `cmd/emberkeep/slow.go` and `marks.go` what the game does.

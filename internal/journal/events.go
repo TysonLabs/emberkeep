@@ -6,7 +6,176 @@ import "time"
 const (
 	EventMark = "mark" // a player pressed the mark key
 	EventNote = "note" // what they typed about it, afterwards
+	EventSlow = "slow" // the game was slow on a player's computer
+
+	// The world's own, written by its server.
+	EventStart = "start" // the server opened the world
+	EventStop  = "stop"  // and closed it
+	EventJoin  = "join"
+	EventLeave = "leave"
+	EventFight = "fight" // written when it is over
+	EventFall  = "fall"
+	EventXP    = "xp"
+	EventLoot  = "loot"
+	EventQuest = "quest"
 )
+
+// WorldFile is the server's file, in Folder of the world's folder.
+const WorldFile = "journal.jsonl"
+
+// Head is what every line of the world's journal starts with: the word for
+// it, when it was, and the server's own clock in seconds since it started.
+type Head struct {
+	Event string    `json:"event"`
+	At    time.Time `json:"at"`
+	T     float64   `json:"t"`
+}
+
+// Session is EventStart, and EventStop with the Head alone.
+type Session struct {
+	Head
+	Seed     uint32 `json:"seed,omitempty"`
+	Version  string `json:"version,omitempty"`
+	Capacity int    `json:"capacity,omitempty"`
+}
+
+// Who is a keeper as they were at a line.
+type Who struct {
+	Keeper string `json:"keeper"`
+	Level  int    `json:"level"`
+	Weapon string `json:"weapon"`
+	// WeaponLevel is their level with that weapon.
+	WeaponLevel int `json:"weapon_level,omitempty"`
+}
+
+// Where is a place of the world.
+type Where struct {
+	Place string     `json:"place"`
+	Pos   [3]float64 `json:"pos"`
+}
+
+// Presence is EventJoin and EventLeave.
+type Presence struct {
+	Head
+	Who
+}
+
+// How a fight ended.
+const (
+	EndWon  = "won"  // every creature in it was beaten
+	EndFell = "fell" // every keeper in it was down
+	EndLeft = "left" // it stopped with creatures and keepers still up
+)
+
+// Fight is EventFight: the keepers and the creatures that hit one another, to
+// the last blow of it. T and At are when it was over.
+type Fight struct {
+	Head
+	Where
+	Secs    float64   `json:"secs"`
+	End     string    `json:"end"`
+	Keepers []Fighter `json:"keepers"`
+	Foes    []Foe     `json:"foes"`
+}
+
+// Fighter is a keeper's part in a fight.
+type Fighter struct {
+	Who
+	Gave   int `json:"gave"`   // the health they took from the creatures
+	Took   int `json:"took"`   // the health they lost
+	Lowest int `json:"lowest"` // the least health they had
+	Most   int `json:"most"`   // and the most they can have
+	Hits   int `json:"hits"`   // the hits they landed
+	Struck int `json:"struck"` // the hits that landed on them
+	Dodges int `json:"dodges"`
+	Blocks int `json:"blocks"`
+	Falls  int `json:"falls"`
+	// Away and Above are how far from the creature they stood when their
+	// hits landed, and how far over it, both in blocks and on average.
+	Away  float64 `json:"away"`
+	Above float64 `json:"above"`
+	// Skills counts the blows they started, by the skill's name.
+	Skills map[string]int `json:"skills,omitempty"`
+}
+
+// Foe is the creatures of one kind and level in a fight.
+type Foe struct {
+	Name    string `json:"name"`
+	Level   int    `json:"level"`
+	Count   int    `json:"count"`
+	Beaten  int    `json:"beaten"`
+	Health  int    `json:"health"` // of all of them, when whole
+	Left    int    `json:"left"`   // of all of them, at the end
+	Attacks int    `json:"attacks"`
+	Landed  int    `json:"landed"` // how often an attack hit a keeper
+}
+
+// Fall is EventFall: a keeper's health was gone.
+type Fall struct {
+	Head
+	Who
+	Where
+	By      string `json:"by"`
+	ByLevel int    `json:"by_level"`
+	Harm    int    `json:"harm"` // of the last hit
+}
+
+// XP is EventXP, with the level after it.
+type XP struct {
+	Head
+	Who
+	Place string `json:"place"`
+	XP    int    `json:"xp"`
+	For   string `json:"for"`
+	// Up says that it brought a level.
+	Up bool `json:"up,omitempty"`
+}
+
+// Loot is EventLoot.
+type Loot struct {
+	Head
+	Who
+	Place string   `json:"place"`
+	Items []string `json:"items"`
+}
+
+// What became of a quest's step.
+const (
+	QuestOn    = "on"    // the step they were at when they joined
+	QuestTaken = "taken" // the quest began, at this step
+	QuestStep  = "step"  // the step before is done, and this one began
+	QuestDone  = "done"  // the quest ended
+	QuestNudge = "nudge" // the first hint of the step showed
+	QuestShow  = "show"  // the last hint showed
+)
+
+// Quest is EventQuest.
+type Quest struct {
+	Head
+	Who
+	Quest string `json:"quest"`
+	Step  string `json:"step,omitempty"`
+	Act   string `json:"act"`
+}
+
+// MomentsFile is where a player's game writes its slow moments, apart from
+// the marks, so that many of them never push a mark out.
+const MomentsFile = "moments.jsonl"
+
+// Slow is EventSlow: a few seconds in which the game was slow.
+type Slow struct {
+	Event   string     `json:"event"`
+	At      time.Time  `json:"at"`
+	Seed    uint32     `json:"seed"`
+	Server  float64    `json:"server,omitempty"`
+	Keeper  string     `json:"keeper"`
+	Realm   string     `json:"realm"`
+	Place   string     `json:"place"`
+	Pos     [3]float64 `json:"pos"`
+	Secs    float64    `json:"secs"`     // how long was looked at
+	FPS     int        `json:"fps"`      // on average
+	WorstMS int        `json:"worst_ms"` // the longest frame
+}
 
 // The files of the player's own computer, in Folder of the Emberkeep folder.
 const MarksFile = "marks.jsonl"

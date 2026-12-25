@@ -2971,8 +2971,8 @@ of the game menu, with five pages: **Game**, with six settings (Detail is
   `pip_jokes`: `some` or `off`, and left out for Lots. [Pip's jokes](pip.md)
   has the times. Game has no room for one more row in a window of 1024 by 600.
 - **Playtest** has one row, under the heading PLAYTEST: **Playtest marks**, Off and
-  On, off by default (#622). Its dim line: "Press F9 to mark a moment: it keeps a picture and a note you type. All of it stays on this computer, in the folder playtest."
-  It is kept as `playtest`. See "The box for a note".
+  On, off by default (#622). Its dim line: "Press F9 to mark a moment, with a picture and a note. A world you open also writes down its fights and quests, from its next start. It all stays on this computer."
+  It is kept as `playtest`; the launcher reads it when it starts a world. See "The box for a note".
 - Below the rows of Game: "More settings are coming.", when there is room for it
   above the pane's foot.
 - **Keys:** Up, Down and Tab move between settings, and to the buttons
