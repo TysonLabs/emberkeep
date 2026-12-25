@@ -350,7 +350,7 @@ func (s *scene) drawLootPack(p *lootPane, v *keeperLoot, r ui.Rect) (over *lootP
 		}
 		pressed := k.ButtonArt(wear, "Wear", ui.Body, kind, v.Why == "" && v.Equip != nil, 0, nil)
 		wearOver, wearRing := k.Marked()
-		if on || ringed || wearOver || wearRing {
+		if lootPreview(k.Keys(), on || wearOver, ringed || wearRing) {
 			over = it
 		}
 		if pressed {
@@ -555,15 +555,19 @@ func (s *scene) drawLootBreak(p *lootPane, v *keeperLoot, l lootBreakLayout) {
 		k.Lines(in.X, in.Y+8, in.W, "Nothing to salvage. What you wear and your keepsakes stay safe.", ui.Body, ui.Plain, ui.TextDim)
 	}
 	rows, pages := lootRows(in, l.cols, len(all))
-	p.breakAt = min(p.breakAt, pages-1)
 	per, worn := rows*l.cols, v.worn()
+	p.breakAt = p.salvagePage(all, per, pages)
 	for i, it := range all[p.breakAt*per : min(len(all), (p.breakAt+1)*per)] {
 		r := lootRowAt(in, l.cols, i)
 		if s.lootChoice(r, it.ID == p.broken, true, func(color.RGBA) { s.lootRowWords(it, r, gainOf(worn.Change(it.Item))) }) {
 			p.broken, p.asking = it.ID, false
 		}
 	}
-	s.lootPager(&p.breakAt, pages, in)
+	page := p.breakAt
+	s.lootPager(&page, pages, in)
+	if page != p.breakAt {
+		p.changeSalvagePage(page)
+	}
 	s.lootSays(v, in)
 	it := v.packed(p.broken)
 	stuff, ok := v.gives(it)

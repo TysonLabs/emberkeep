@@ -321,3 +321,46 @@ func TestTheLootPaneDoesNotKnowTheKit(t *testing.T) {
 		}
 	}
 }
+
+func TestLootSalvagePageShowsSelection(t *testing.T) {
+	for _, picture := range []string{"lootcraft-salvage", "lootcraft-sure"} {
+		g := new(game)
+		showLootPane(g, picture)
+		p := &g.lootPane
+		v := p.view()
+		all := v.breakable()
+		everyScreen(func(name string, room ui.Rect) {
+			l := layLootBreak(room)
+			rows, pages := lootRows(sectionRoom(l.list.W, l.list.H), l.cols, len(all))
+			per := rows * l.cols
+			page := p.salvagePage(all, per, pages)
+			if !slices.ContainsFunc(all[page*per:min(len(all), (page+1)*per)], func(it *lootPiece) bool { return it.ID == p.broken }) {
+				t.Fatalf("%s %s: selected piece %q missing from page %d", picture, name, p.broken, page)
+			}
+		})
+	}
+}
+
+func TestLootPagingCancelsSalvage(t *testing.T) {
+	g := new(game)
+	showLootPane(g, "lootcraft-sure")
+	p := &g.lootPane
+	v := p.view()
+	p.breakAt = p.salvagePage(v.breakable(), 10, 2)
+	if p.breakAt != 1 || !p.asking {
+		t.Fatal("expected a confirmation on the second page")
+	}
+	p.changeSalvagePage(0)
+	if p.asking || p.broken != "" {
+		t.Fatal("the previous page's piece is still offered for salvage")
+	}
+}
+
+func TestLootPackPreviewFollowsKeyboard(t *testing.T) {
+	if !lootPreview(true, false, true) || lootPreview(true, true, false) {
+		t.Fatal("a pointer left on a later row overrides the keyboard's choice")
+	}
+	if !lootPreview(false, true, false) {
+		t.Fatal("moving the pointer back to a row should preview it")
+	}
+}

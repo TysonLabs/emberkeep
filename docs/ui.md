@@ -2177,7 +2177,8 @@ cross is for the pointer, and Esc closes the pane. Everything that is pressed is
   with the arrow, and its Wear button is the copper one. One press on Wear puts
   a piece on.
 - **The card** is the ground's (`lootCard.draw`): one look for both. It shows the
-  piece the pointer or the keyboard is on, else the one chosen, else the one
+  piece under keyboard focus while using Tab, or under the pointer while using
+  the mouse, else the one chosen, else the one
   worn, which says "You wear this". A keepsake says "Keepsake" for its rarity.
 - **An empty slot** says what goes there. With a weapon for both hands the
   off-hand's tile says "Both hands", and its card names the weapon and says that
@@ -2188,7 +2189,8 @@ cross is for the pointer, and Esc closes the pane. Everything that is pressed is
   the keeper has and, when that is too little, how much more to find and where.
 - **Salvage** lists the pack's pieces, the weakest first in each slot. It says
   what a piece gives before it is pressed. A Rare piece or above asks once more,
-  and says it can not come back. What is worn and keepsakes are not listed, and
+  and says it can not come back. Paging through the list clears the choice
+  and cancels the question. What is worn and keepsakes are not listed, and
   neither is a piece from before the tiers, which gives nothing.
 - Nothing speaks of a level: a keeper may wear and make anything.
 - The Salvage button and the question's Yes have the danger look, as every

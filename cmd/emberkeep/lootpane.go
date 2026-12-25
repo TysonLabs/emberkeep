@@ -365,3 +365,24 @@ func (v *keeperLoot) lookOf() (l figure.Look) {
 	}
 	return l
 }
+
+func lootPreview(keys, over, ringed bool) bool {
+	return ringed || (!keys && over)
+}
+
+func (p *lootPane) salvagePage(all []*lootPiece, per, pages int) int {
+	// Keep the selected row in view even when the window changes size.
+	if p.broken != "" {
+		for i, it := range all {
+			if it.ID == p.broken {
+				return i / per
+			}
+		}
+		p.broken, p.asking = "", false
+	}
+	return min(p.breakAt, pages-1)
+}
+
+func (p *lootPane) changeSalvagePage(page int) {
+	p.breakAt, p.broken, p.asking = page, "", false
+}
