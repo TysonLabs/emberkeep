@@ -49,7 +49,15 @@ func count(p *Plan, role string) (n int) {
 // while keepers are at the next, and a way on foot to every one.
 func TestPlan(t *testing.T) {
 	t.Parallel()
-	apart := encounter.Built().ClearReach
+	apart := 0.0
+	for _, tune := range encounter.Built() {
+		if tune.Zone == ZoneID {
+			apart = tune.ClearReach
+		}
+	}
+	if apart == 0 {
+		t.Fatal("the crags have no pockets")
+	}
 	for i, l := range layouts {
 		nearest := math.Inf(1)
 		for seed := uint32(1); seed <= 12; seed++ {

@@ -3068,16 +3068,17 @@ open world" in [The Keep](keep.md).
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
 
-## Encounter pockets (#567, #570)
+## Encounter pockets (#567, #570, #575)
 
-Packs of creatures on the open land of The Bubbling Bog and the Mossy
-Meadowlands, that come back (`internal/server/pockets.go`). The numbers are in
+Packs of creatures on the open land of The Bubbling Bog, the Mossy
+Meadowlands and the Goblin Crags, that come back (`internal/server/pockets.go`). The numbers are in
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
-**Not in the game yet.** The bog has no hexagons in `data/world/zones.json`,
-so it has no sites, and nothing here runs. With hexagons the sites are those
-of the generated land (`Land.Bog`, [The Bubbling Bog](bog.md)). The meadow has
-no hexagons either, and `encounterSites` does not know its land yet: only its
+**Not in the game yet.** The bog and the crags have no hexagons in
+`data/world/zones.json`, so they have no sites, and nothing here runs. With
+hexagons the sites are those of the generated land (`Land.Bog`, [The Bubbling
+Bog](bog.md); `Land.Crags`, [The Goblin Crags](crags.md)). The meadow has no
+hexagons either, and `encounterSites` does not know its land yet: only its
 numbers are here.
 
 A site needs every creature of its role to have a row in `kindNumbers`, `foes`
@@ -3088,7 +3089,7 @@ zone with hexagons and a creature the game does not have.
 - **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
   pack; `roam`, the round of an elite; `arena`, the mini-boss's;
   `conservatory`, the creatures of the meadow's glass house; `stream`, those of
-  a stream's bank. The bog has none of the last two. They are placed once, on
+  a stream's bank. The bog and the crags have none of the last two. They are placed once, on
   the first tick (`makePockets`), zone by zone. The land gives each zone's
   sites with the nearest to a way in first, so the zone's `first_pockets`
   are the first ones a new keeper comes to.

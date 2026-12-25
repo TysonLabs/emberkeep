@@ -135,19 +135,19 @@ no dungeon.
 
 ### world/encounters.json
 
-The encounter pockets of The Bubbling Bog (#567) and the Mossy Meadowlands
-(#570): which creatures come out at a zone's sites, and when. `zones` is a list
+The encounter pockets of The Bubbling Bog (#567), the Mossy Meadowlands
+(#570) and the Goblin Crags (#575): which creatures come out at a zone's sites, and when. `zones` is a list
 with one entry for each zone, never two for the same one. Where the sites are
 is the land's, not this file's. Lengths are in blocks (0.5 m), across the ground and from the edge of
 a site's circle; times are in seconds. Every key of an entry but `note`,
 `first_pockets` and the roles is required, and every number is a first value
-for Design. The numbers in the table are the bog's; the meadow's are the same
-but for a `leash` of 10.
+for Design. The numbers in the table are the bog's. The crags' are the same, and
+the meadow's too but for a `leash` of 10.
 
 | Key | What it is |
 |---|---|
 | `zone` | The id of the zone in `zones.json`. Its name and levels are what a keeper is told as they come to a site |
-| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle, and the meadow's 30 or more from edge to edge |
+| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle, the meadow's 30 or more from edge to edge, and the crags' 37 or more |
 | `wake_reach` | A site wakes for a keeper this near (40), at least 8 more than `clear_reach` |
 | `sleep_after_s` | A site sleeps this long after the last keeper left its wake reach (10) |
 | `leash` | How far its creatures go from it, and from where they can be hurt (12) |
@@ -159,7 +159,7 @@ but for a `leash` of 10.
 | `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`) |
 | `night_speed` | Their speed by night, times that by day (0.9) |
 | `stroll` | With nobody to fight: `speed`, a share of their own, and `rest_s`, how long one that roams stands between two walks |
-| `pocket`, `roam`, `arena`, `conservatory`, `stream` | The creatures of a site of that role. Leave out a role the zone's land has no site of; an empty list is a mistake. The bog has the first three |
+| `pocket`, `roam`, `arena`, `conservatory`, `stream` | The creatures of a site of that role. Leave out a role the zone's land has no site of; an empty list is a mistake. The bog and the crags have the first three |
 | `first_pockets` | Optional, the meadow's: the first `sites` pockets of the zone, the nearest to a way in, have the creatures of its own `pocket` in place of the others' |
 
 Each creature has `creature` (its id), `count` (`[least, most]`, at most 20),

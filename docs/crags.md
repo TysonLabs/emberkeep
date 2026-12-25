@@ -3,8 +3,9 @@
 The land of the leveling zone `goblin_crags` (#575, #549), for levels 4 to 6: banded
 terracotta and slate cliffs with scrap heaps, a goblin camp behind a palisade, and a
 dark quarry of glowing cyan crystal where the boss waits. This page is about the land:
-where it is, how it is laid out, what it is built of and how it is drawn. Creatures,
-encounters and effects have their own pages.
+where it is, how it is laid out, what it is built of and how it is drawn. The packs
+that live here are under "Creatures and packs"; how a pack works is in
+[Architecture](architecture.md#encounter-pockets-567-570-575).
 
 **The game has no crags yet.** The zone's list of hexagons in `data/world/zones.json`
 is empty. Its place is decided, `[-2, 1]`, `[-2, 0]` and `[-3, 1]`, but today those are
@@ -77,6 +78,35 @@ hexagons alone, so it is the same for every player and stays the same when one j
 blocks wide, for several seeds and places. `crags_test.go` in `internal/crags` checks
 the plan on the zone's own three hexagons too, where no world can be made yet.
 
+## Creatures and packs
+
+Each site has creatures that come back. The numbers are the entry `goblin_crags` of
+`data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)), and
+`encounterSites` in `internal/server/pockets.go` takes the sites from `Land.Crags()`.
+With no hexagons there are no sites, so no goblin is in the game
+(`TestAWorldWithNoCragsHasNoGoblins`). Every number is a first value for Design.
+
+| Site | Creatures | Level |
+|---|---|---|
+| `pocket` | 5 to 10 goblins: 3 to 7 Goblin Scavengers, one more by night (never over 7) | 4 |
+| | 1 or 2 Goblin Sappers | 5 |
+| | exactly 1 Goblin Shaman | 5 |
+| `roam` | 1 Crag Troll, who walks from place to place in his round | 5 or 6 |
+| `arena` | 1 Crystal Troll Boss, in the quarry | 6 |
+
+- **Coming back.** A cleared site is full again after 3 to 5 minutes, counted only while
+  every keeper is more than 28 blocks from its edge. A keeper in the next site does not
+  hold it up. Sunrise fills every site that was fought in, once nobody is that near.
+- **A party.** Two keepers at a site as the fight starts make its creatures 1.5 times as
+  healthy, three 2 times and four or more 2.5 times.
+- **By night** they walk at 0.9 of their speed.
+- **Specials.** A creature never opens with its special, never makes two in a row, waits
+  for the special's own cooldown, and makes it only with its target in reach
+  (`TestTheCragsPacksKeepTheRuleForSpecials`).
+
+`crags_whole_test.go` in `internal/server` checks all of it on the generated land of the
+preview's hexagons, and the distances between sites on the zone's own three.
+
 ## What it is built of
 
 Seventeen block types, `world.CragEarth` to `world.StakeTip`, at the end of the list.
@@ -131,6 +161,7 @@ Filling the list is a change of its own. It needs:
 
 | What | Where | Now |
 |---|---|---|
+| Packs: who, how many, levels, XP, when they come back | `data/world/encounters.json` | "Creatures and packs" |
 | Sizes of sites, width of the paths, the edge, height of a ledge | the constants at the top of `internal/crags/crags.go` | above |
 | Cliffs of each part: how tall, how much of the land | `cliffs` in the same file | 21, 13 and 27 blocks |
 | Radius of the camp and of its palisade | `CampRadius`, `PalisadeRadius` | 30; 26 |
