@@ -9,6 +9,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -41,7 +42,7 @@ var lineWords = [gear.Cloth]string{"Melee", "Ranged", "Magic", "Support"}
 type hearthView struct {
 	open bool
 	tab  hearthTab
-	slot gear.Slot // the slot to craft or forge
+	slot loot.Slot // the slot to craft or forge
 	line gear.Line // the line to craft or forge
 	sel  uint32    // the piece chosen in a list, 0 for none
 	page int
@@ -59,19 +60,32 @@ func (g *game) openHearth() {
 	// An Upgrade Hearth answer can arrive after the keeper backed out of
 	// the Hearth. Keep its one-shot completion screen for the next open.
 	season := g.guide.hearth.season
-	g.guide.hearth = hearthView{open: true, slot: gear.Head, line: min(gear.LineOf(max(0, g.inHand())), gear.Support), season: season}
+	g.guide.hearth = hearthView{open: true, slot: loot.Helm, line: min(gear.LineOf(max(0, g.inHand())), gear.Support), season: season}
 	g.gear.said = ""
 }
 
 // closeHearth goes back to the Guide's page.
 func (g *game) closeHearth() { g.guide.hearth = hearthView{} }
 
+// materialIDs gives the ids of the materials, in the order they are shown: the
+// Spring dungeons', then each tier's (#604).
+func materialIDs(t *gear.Tuning) []string {
+	var out []string
+	for _, m := range t.Materials {
+		out = append(out, m.ID)
+	}
+	for _, tier := range loot.Built().TierList {
+		out = append(out, tier.Material.ID)
+	}
+	return out
+}
+
 // costWords gives a cost in words: "4 Root Fibre · 5 Ember Essence".
 func costWords(t *gear.Tuning, c gear.Cost) string {
 	var parts []string
-	for _, m := range t.Materials {
-		if n := c.Materials[m.ID]; n > 0 {
-			parts = append(parts, fmt.Sprintf("%d %s", n, m.Name))
+	for _, id := range materialIDs(t) {
+		if n := c.Materials[id]; n > 0 {
+			parts = append(parts, fmt.Sprintf("%d %s", n, t.MaterialName(id)))
 		}
 	}
 	if c.Essence > 0 {
@@ -84,9 +98,9 @@ func costWords(t *gear.Tuning, c gear.Cost) string {
 // Root Fibre · 46 Ember Essence".
 func haveWords(t *gear.Tuning, k gear.Kit, c gear.Cost) string {
 	var parts []string
-	for _, m := range t.Materials {
-		if c.Materials[m.ID] > 0 {
-			parts = append(parts, fmt.Sprintf("%d %s", k.Materials[m.ID], m.Name))
+	for _, id := range materialIDs(t) {
+		if c.Materials[id] > 0 {
+			parts = append(parts, fmt.Sprintf("%d %s", k.Materials[id], t.MaterialName(id)))
 		}
 	}
 	if c.Essence > 0 {
@@ -95,24 +109,24 @@ func haveWords(t *gear.Tuning, k gear.Kit, c gear.Cost) string {
 	return "You have " + strings.Join(parts, " · ")
 }
 
-// upgradable gives the pieces that can be made uncommon: common pieces of
-// a family's line, and keepsakes a new tier has better numbers for (#466),
+// upgradable gives the pieces that can be made uncommon: common Spring
+// pieces of a family's line, and keepsakes a new tier has better numbers for (#466),
 // worn or not.
 func upgradable(t *gear.Tuning, k gear.Kit) []gear.Piece {
 	var out []gear.Piece
 	for _, p := range k.Pieces {
-		if p.Quality == gear.Common && p.Line != gear.Cloth || t.Renewable(p) {
+		if p.Rarity == loot.Common && p.Tier == loot.NoTier && gear.Spring(p.Slot) && p.Line != gear.Cloth && p.Keepsake == "" || t.Renewable(p) {
 			out = append(out, p)
 		}
 	}
 	return out
 }
 
-// emberForged gives the ember-forged pieces, worn or not.
-func emberForged(k gear.Kit) []gear.Piece {
+// gildable gives the pieces that can be gilded, worn or not.
+func gildable(k gear.Kit) []gear.Piece {
 	var out []gear.Piece
 	for _, p := range k.Pieces {
-		if p.Quality == gear.EmberForged {
+		if gear.Gildable(p) {
 			out = append(out, p)
 		}
 	}
@@ -228,11 +242,16 @@ func (s *scene) pickChips(g *game, t *gear.Tuning, x, y, wide float32) float32 {
 	y += 20
 	perRow := 4
 	cw := (wide - float32(perRow-1)*6) / float32(perRow)
-	for sl := gear.Slot(0); sl < gear.Slots; sl++ {
-		r := ui.Rect{X: x + float32(int(sl)%perRow)*(cw+6), Y: y + float32(int(sl)/perRow)*34, W: cw, H: 28}
+	n := 0
+	for sl := range loot.Slots {
+		if !gear.Spring(sl) {
+			continue // no Spring piece goes there
+		}
+		r := ui.Rect{X: x + float32(n%perRow)*(cw+6), Y: y + float32(n/perRow)*34, W: cw, H: 28}
 		if s.packTab(r, t.SlotList[sl].Name, v.slot == sl) {
 			v.slot = sl
 		}
+		n++
 	}
 	y += 2*34 + 6
 	k.Label(x, y, "Family", ui.Small, ui.Strong, ui.TextDim)
@@ -256,7 +275,7 @@ func (s *scene) drawCraft(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 	// Make a piece.
 	k.Label(x, y, "Make a piece", ui.Heading, ui.Strong, ui.Gold)
 	cy := s.pickChips(g, t, x, y+32, half)
-	s.drawNamed(x, cy, "", t, gear.Piece{Slot: v.slot, Quality: gear.Common, Line: v.line}, ui.Body, ui.Strong)
+	s.drawNamed(x, cy, "", t, gear.Piece{Slot: v.slot, Rarity: loot.Common, Line: v.line}, ui.Body, ui.Strong)
 	cy += 26
 	k.Label(x, cy, costWords(t, t.Craft.Common), ui.Small, ui.Strong, ui.Text)
 	k.Label(x, cy+18, haveWords(t, kit, t.Craft.Common), ui.Small, ui.Plain, ui.TextDim)
@@ -320,7 +339,7 @@ func (s *scene) drawForge(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide floa
 	v := &g.guide.hearth
 	drawFragment(k.Scale(), x, y, 18, ui.Gold)
 	drawFragment(k.Scale(), x+12, y+4, 18, ui.Gold)
-	k.Label(x+40, y, "Collect fragments to forge Ember-Forged gear!", ui.Body, ui.Plain, ui.Text)
+	k.Label(x+40, y, "Collect fragments to forge Epic gear!", ui.Body, ui.Plain, ui.Text)
 	y += 36
 	s.drawFragmentRow(x, y, kit.Fragments, t.ForgeFragments)
 	ready := kit.Fragments >= t.ForgeFragments
@@ -335,7 +354,7 @@ func (s *scene) drawForge(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide floa
 	y += 64
 	half := (wide - 32) / 2
 	cy := s.pickChips(g, t, x, y, half)
-	s.drawNamed(x, cy, "", t, gear.Piece{Slot: v.slot, Quality: gear.EmberForged, Line: v.line}, ui.Body, ui.Strong)
+	s.drawNamed(x, cy, "", t, gear.Piece{Slot: v.slot, Rarity: loot.Epic, Line: v.line}, ui.Body, ui.Strong)
 	bx := x + half + 32
 	why := g.gearWhy()
 	if k.Button(ui.Rect{X: bx, Y: y + 20, W: 220, H: ui.ButtonHeight}, "Forge it!", ui.Primary, why == "" && ready && !lockedMake(g.progress.Character, v.slot, v.line) && len(kit.Pack()) < t.PackSize) {
@@ -348,17 +367,17 @@ func (s *scene) drawForge(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide floa
 	}
 }
 
-// drawGildTab draws Gild: the ember-forged pieces at the left, and the one
+// drawGildTab draws Gild: the Epic pieces at the left, and the one
 // chosen with its gild steps and Gild it! at the right.
 func (s *scene) drawGildTab(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bottom float32) {
 	k := s.hud
 	v := &g.guide.hearth
 	drawStar(k.Scale(), x+10, y+9, 10, ui.Gold)
-	k.Label(x+28, y, "Add gold to your Ember-Forged gear to make it stronger and shinier!", ui.Body, ui.Plain, ui.Text)
+	k.Label(x+28, y, "Add gold to your Epic gear to make it stronger and shinier!", ui.Body, ui.Plain, ui.Text)
 	y += 36
-	pieces := emberForged(kit)
+	pieces := gildable(kit)
 	if len(pieces) == 0 {
-		k.Label(x, y+8, "Only Ember-Forged gear can be gilded.", ui.Body, ui.Strong, ui.TextDim)
+		k.Label(x, y+8, "Only Epic gear from Spring can be gilded.", ui.Body, ui.Strong, ui.TextDim)
 		return
 	}
 	half := (wide - 32) / 2
@@ -414,7 +433,10 @@ func (s *scene) drawBreak(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 	s.drawNamed(rx, y, "", t, p, ui.Body, ui.Strong)
 	got := t.BreakDownGives(kit, p)
 	gives := fmt.Sprintf("+%d Ember Essence", got.Essence)
-	if got.Fragments > 0 {
+	switch {
+	case got.Stuff.Count > 0:
+		gives = fmt.Sprintf("+%d %s", got.Stuff.Count, t.MaterialName(got.Stuff.Material))
+	case got.Fragments > 0:
 		gives = fragments(got.Fragments)
 	}
 	k.Label(rx, y+30, "Gives "+gives, ui.Body, ui.Plain, ui.Text)

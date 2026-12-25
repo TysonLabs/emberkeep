@@ -102,7 +102,7 @@ func TestATiersPieceIsCraftedWornAndSaved(t *testing.T) {
 		t.Fatalf("with no Bog-Hide: %+v", g)
 	}
 	kit := p.kit
-	kit.Materials = map[string]int{"bog_hide": 100}
+	kit.Materials = map[string]int{"bog_hide_moss_iron": 100}
 	p.kit = kit
 	for _, r := range []proto.Craft{
 		{Slot: loot.Cape, Tier: loot.BogHide, Rarity: loot.Epic},
@@ -129,13 +129,13 @@ func TestATiersPieceIsCraftedWornAndSaved(t *testing.T) {
 		return got
 	}
 	worn, other := made(), made()
-	left := p.kit.Materials["bog_hide"]
+	left := p.kit.Materials["bog_hide_moss_iron"]
 	s.Handle(ann.who, proto.Equip{Piece: worn.ID})
 	if want := playerMost + worn.Health; !p.kit.IsWorn(worn.ID) || p.vitals().Most != want {
 		t.Errorf("a cape of %+v gives %+v, want %d", worn, p.vitals(), want)
 	}
 	s.Handle(ann.who, proto.BreakDown{Piece: other.ID})
-	if got := p.kit.Materials["bog_hide"]; got <= left || got >= 100 {
+	if got := p.kit.Materials["bog_hide_moss_iron"]; got <= left || got >= 100 {
 		t.Errorf("salvage left %d Bog-Hide, had %d", got, left)
 	}
 	if l := saveAndLoad(t, s); !l.players[0].kit.Equal(p.kit) {

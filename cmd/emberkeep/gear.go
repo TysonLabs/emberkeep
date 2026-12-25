@@ -7,8 +7,11 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -25,7 +28,7 @@ const (
 	toastsShown   = 5    // the most toasts shown at once; the rest wait
 	toastTall     = 40   // a toast's height
 	toastHint     = 18   // more height for its hint line (#338)
-	bigToastTime  = 3.5  // seconds the Ember-Forged banner shows
+	bigToastTime  = 3.5  // seconds the banner of an Epic piece shows
 	gearSaidTime  = 2.5  // seconds a Hearth or Inventory answer shows
 	fragmentsWide = 10.0 // fragment icons in the Forge tab's row
 )
@@ -37,7 +40,7 @@ type gearTold struct {
 	said    string
 	saidAge float64
 	// toasts are the loot toasts waiting or showing: the first
-	// toastsShown show. big is the Ember-Forged banner, "" for none.
+	// toastsShown show. big is the banner of an Epic or Legendary piece, "" for none.
 	toasts []toast
 	fit    int // how many had room when they were drawn last; 0 before that
 	big    string
@@ -144,6 +147,11 @@ func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
 		if n := e.Kit.Fragments - old.Fragments; n > 0 {
 			return fragments(n)
 		}
+		for _, id := range materialIDs(t) {
+			if n := e.Kit.Materials[id] - old.Materials[id]; n > 0 {
+				return fmt.Sprintf("+%d %s", n, t.MaterialName(id))
+			}
+		}
 		return fmt.Sprintf("+%d Ember Essence", e.Kit.Essence-old.Essence)
 	}
 	return ""
@@ -171,7 +179,7 @@ func fragments(n int) string {
 }
 
 // learnFound takes the server's Found: a toast for each thing found, and
-// the banner for a finished ember-forged piece.
+// the banner for an Epic or Legendary piece.
 func (g *game) learnFound(e proto.Found) {
 	ts, big := toastsFor(gear.Built(), e.Found)
 	g.gear.toasts = append(g.gear.toasts, ts...)
@@ -184,11 +192,11 @@ func (g *game) learnFound(e proto.Found) {
 }
 
 // toastsFor gives the toasts of what a win gave, in the copy's words, and
-// the Ember-Forged banner's words for a finished ember-forged piece.
+// the banner's words for an Epic or Legendary piece.
 func toastsFor(t *gear.Tuning, f gear.Found) (out []toast, big string) {
 	for _, p := range f.Pieces {
-		if p.Quality == gear.EmberForged {
-			big = "Ember-Forged! " + t.Name(p)
+		if p.Rarity >= loot.Epic {
+			big = p.Rarity.Name() + "! " + t.Plain(p)
 			continue
 		}
 		out = append(out, toast{kind: toastPiece, words: "Found! ", piece: p, hint: gearHint})
@@ -196,9 +204,9 @@ func toastsFor(t *gear.Tuning, f gear.Found) (out []toast, big string) {
 	if f.Essence > 0 {
 		out = append(out, toast{kind: toastEssence, words: fmt.Sprintf("+%d Ember Essence", f.Essence), hint: materialHint})
 	}
-	for _, m := range t.Materials { // in the data's order, not the map's
-		if n := f.Materials[m.ID]; n > 0 {
-			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, m.Name), hint: materialHint})
+	for _, id := range materialIDs(t) { // in the data's order, not the map's
+		if n := f.Materials[id]; n > 0 {
+			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, t.MaterialName(id)), hint: materialHint})
 		}
 	}
 	if f.Fragments > 0 {
@@ -239,27 +247,19 @@ func (gt *gearTold) pass(dt float64) {
 	}
 }
 
-// qualityInk is the colour of a quality. It is never shown alone: the
-// quality's word is always beside it.
-func qualityInk(q gear.Quality) color.RGBA {
-	switch q {
-	case gear.Uncommon:
-		return ui.Uncommon
-	case gear.EmberForged:
-		return ui.Gold
-	}
-	return ui.Text
-}
+// qualityInk is the colour of a rarity (#604). It is never shown alone: the
+// rarity's word is always beside it.
+func qualityInk(r loot.Rarity) color.RGBA { return impact.LootColour(r) }
 
-// drawNamed draws words, then a piece's quality word in its colour, then
+// drawNamed draws words, then a piece's rarity's word in its colour, then
 // the rest of its name, from x, y; it gives the width.
 func (s *scene) drawNamed(x, y float32, words string, t *gear.Tuning, p gear.Piece, size ui.Size, face ui.Face) float32 {
 	k := s.hud
-	q := t.Qualities[max(0, min(p.Quality, gear.Qualities-1))].Name
+	q := p.Rarity.Name()
 	rest := " " + t.Plain(p)
 	k.Label(x, y, words, size, face, ui.Text)
 	w := k.Measure(words, size, face)
-	k.Label(x+w, y, q, size, face, qualityInk(p.Quality))
+	k.Label(x+w, y, q, size, face, qualityInk(p.Rarity))
 	w += k.Measure(q, size, face)
 	k.Label(x+w, y, rest, size, face, ui.Text)
 	return w + k.Measure(rest, size, face)
@@ -267,12 +267,12 @@ func (s *scene) drawNamed(x, y float32, words string, t *gear.Tuning, p gear.Pie
 
 // namedWidth gives the width drawNamed takes.
 func (s *scene) namedWidth(words string, t *gear.Tuning, p gear.Piece, size ui.Size, face ui.Face) float32 {
-	return s.hud.Measure(words+t.Name(p), size, face)
+	return s.hud.Measure(words+p.Rarity.Name()+" "+t.Plain(p), size, face)
 }
 
 // drawToasts draws the loot toasts at the right, under the quest tracker and
 // the bounties, and
-// the Ember-Forged banner at the top middle.
+// the banner at the top middle.
 func (s *scene) drawToasts(g *game, still bool) {
 	k, gt := s.hud, &g.gear
 	t := gear.Built()
@@ -301,7 +301,7 @@ func (s *scene) drawToasts(g *game, still bool) {
 		y += ts.tall() + 8
 		body, edge := ui.Panel, ui.Border
 		if ts.kind == toastPiece {
-			edge = qualityInk(ts.piece.Quality)
+			edge = qualityInk(ts.piece.Rarity)
 		}
 		body.A, edge.A = uint8(float64(body.A)*alpha), uint8(255*alpha)
 		k.Box(r, body, edge, ui.BorderWidth)
@@ -405,9 +405,8 @@ func drawMaterial(scale, x, y, d float32, c color.RGBA) {
 }
 
 // drawSlotIcon draws the picture of a slot inside r: a weapon, a hood, a
-// vest, sleeves, gloves, boots for the legs (the copy's choice) and a
-// charm's ring.
-func (s *scene) drawSlotIcon(slot gear.Slot, r ui.Rect, piece gear.Piece, c color.RGBA) {
+// vest, trousers, boots, gloves, a cape, an amulet, a ring and a shield.
+func (s *scene) drawSlotIcon(slot loot.Slot, r ui.Rect, piece gear.Piece, c color.RGBA) {
 	k := s.hud
 	if piece.Keepsake != "" && drawQuestPainted(k, piece.Keepsake, r.X-2, r.Y-2, r.W+4, 1, 1) {
 		return // a keepsake has a picture of its own (#466)
@@ -418,33 +417,45 @@ func (s *scene) drawSlotIcon(slot gear.Slot, r ui.Rect, piece gear.Piece, c colo
 		rl.DrawRectangleRounded(rl.NewRectangle((r.X+fx*r.W)*sc, (r.Y+fy*r.H)*sc, fw*r.W*sc, fh*r.H*sc), 0.35, 6, c)
 	}
 	switch slot {
-	case gear.Weapon:
+	case loot.MainHand:
 		f, _ := piece.WeaponType()
 		drawWeaponIcon(k, r.X+r.W*0.15, r.Y+r.H*0.15, r.W*0.7, f, c)
-	case gear.Head:
+	case loot.Helm:
 		rl.DrawCircleV(p(0.5, 0.55), 0.3*r.W*sc, c)
 		rl.DrawTriangle(p(0.5, 0.12), p(0.2, 0.5), p(0.8, 0.5), c)
 		face := ui.PanelRaised
 		rl.DrawCircleV(p(0.5, 0.62), 0.15*r.W*sc, face)
-	case gear.Chest:
+	case loot.Chest:
 		rl.DrawTriangle(p(0.25, 0.2), p(0.2, 0.85), p(0.8, 0.85), c)
 		rl.DrawTriangle(p(0.25, 0.2), p(0.8, 0.85), p(0.75, 0.2), c)
 		rl.DrawTriangle(p(0.4, 0.2), p(0.5, 0.38), p(0.6, 0.2), ui.PanelRaised)
-	case gear.Arms:
-		box(0.15, 0.2, 0.22, 0.62)
-		box(0.63, 0.2, 0.22, 0.62)
-	case gear.Hands:
+	case loot.Gloves:
 		box(0.28, 0.35, 0.44, 0.45)
 		box(0.12, 0.42, 0.18, 0.22)
 		box(0.28, 0.18, 0.12, 0.25)
 		box(0.43, 0.14, 0.12, 0.28)
 		box(0.58, 0.18, 0.12, 0.25)
-	case gear.Legs:
+	case loot.Legs:
+		box(0.2, 0.12, 0.6, 0.26)
+		box(0.2, 0.2, 0.24, 0.66)
+		box(0.56, 0.2, 0.24, 0.66)
+	case loot.Boots:
 		box(0.2, 0.15, 0.2, 0.6)
 		box(0.2, 0.62, 0.32, 0.18)
 		box(0.58, 0.15, 0.2, 0.6)
 		box(0.58, 0.62, 0.32, 0.18)
-	case gear.Charm:
+	case loot.Cape:
+		rl.DrawTriangle(p(0.36, 0.14), p(0.16, 0.86), p(0.84, 0.86), c)
+		rl.DrawTriangle(p(0.36, 0.14), p(0.84, 0.86), p(0.64, 0.14), c)
+		rl.DrawCircleV(p(0.5, 0.2), 0.08*r.W*sc, ui.PanelRaised)
+	case loot.Ring:
+		rl.DrawRing(p(0.5, 0.6), 0.2*r.W*sc, 0.3*r.W*sc, 0, 360, 24, c)
+		box(0.4, 0.16, 0.2, 0.18)
+	case loot.OffHand:
+		box(0.18, 0.14, 0.64, 0.42)
+		rl.DrawTriangle(p(0.18, 0.46), p(0.5, 0.9), p(0.82, 0.46), c)
+		rl.DrawCircleV(p(0.5, 0.42), 0.1*r.W*sc, ui.PanelRaised)
+	case loot.Amulet:
 		rl.DrawRing(p(0.5, 0.58), 0.18*r.W*sc, 0.28*r.W*sc, 0, 360, 24, c)
 		drawFragment(sc, r.X+r.W*0.38, r.Y+r.H*0.08, r.W*0.24, c)
 	}
@@ -484,15 +495,19 @@ func sampleKit() gear.Kit {
 		k.Pieces = append(k.Pieces, p)
 		return p.ID
 	}
-	k.EndBossDry = 8 // Character's Ember-Forged card says "within 3" (#367 part 4)
-	k.Worn[gear.Head] = add(gear.Piece{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged, Armour: 5, Health: 3})
-	k.Worn[gear.Chest] = add(gear.Piece{Slot: gear.Chest, Quality: gear.Common, Line: gear.Ranged, Armour: 4, Health: 5})
-	add(gear.Piece{Slot: gear.Chest, Quality: gear.Uncommon, Line: gear.Melee, Armour: 11, Health: 9})
-	add(gear.Piece{Slot: gear.Legs, Quality: gear.Common, Line: gear.Ranged, Armour: 3, Health: 2})
-	k.Worn[gear.Charm] = add(gear.Piece{Slot: gear.Charm, Quality: gear.Common, Line: gear.Support, Essence: 5})
-	add(gear.Piece{Slot: gear.Hands, Quality: gear.EmberForged, Line: gear.Ranged, Armour: 7, Health: 4, Gild: 2})
-	add(gear.Piece{Slot: gear.Weapon, Quality: gear.Uncommon, Line: gear.Ranged, Damage: 12})
-	k.Materials = map[string]int{"root_fibre": 7, "bright_sap": 3}
+	k.EndBossDry = 8 // Character's Epic card says "within 3" (#367 part 4)
+	k.Worn[loot.Helm] = add(gear.Piece{Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Ranged, Numbers: loot.Numbers{Defense: 5, Health: 3}})
+	k.Worn[loot.Chest] = add(gear.Piece{Slot: loot.Chest, Rarity: loot.Common, Line: gear.Ranged, Numbers: loot.Numbers{Defense: 4, Health: 5}})
+	add(gear.Piece{Slot: loot.Chest, Rarity: loot.Uncommon, Line: gear.Melee, Numbers: loot.Numbers{Defense: 11, Health: 9}})
+	add(gear.Piece{Slot: loot.Legs, Rarity: loot.Common, Line: gear.Ranged, Numbers: loot.Numbers{Defense: 3, Health: 2}})
+	for _, slot := range []loot.Slot{loot.Cape, loot.Ring} { // of a tier (#604)
+		it, _ := loot.Built().Piece(slot, loot.MeadowCopper, loot.Rare, progress.NoWeapon)
+		k.Worn[slot] = add(gear.PieceOf(it))
+	}
+	k.Worn[loot.Amulet] = add(gear.Piece{Slot: loot.Amulet, Rarity: loot.Common, Line: gear.Support, Numbers: loot.Numbers{Health: 5}})
+	add(gear.Piece{Slot: loot.Gloves, Rarity: loot.Epic, Line: gear.Ranged, Numbers: loot.Numbers{Defense: 7, Health: 4}, Gild: 2})
+	add(gear.Piece{Slot: loot.MainHand, Rarity: loot.Uncommon, Line: gear.Ranged, Numbers: loot.Numbers{Attack: 12}})
+	k.Materials = map[string]int{"root_fibre": 7, "bright_sap": 3, "meadow_copper_ore": 12}
 	k.Essence, k.Fragments, k.Embers = 46, 6, 0
 	return k
 }

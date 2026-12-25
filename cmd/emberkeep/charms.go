@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -100,7 +101,7 @@ func (g *game) keepsakesOf(who int) (out []*gear.Keepsake) {
 		return out
 	}
 	kit := g.kit()
-	for slot := range gear.Slots {
+	for slot := range loot.Slots {
 		if p, ok := kit.WornIn(slot); ok && p.Keepsake != "" {
 			if k, ok := gear.KeepsakeOf(p.Keepsake); ok {
 				out = append(out, k)

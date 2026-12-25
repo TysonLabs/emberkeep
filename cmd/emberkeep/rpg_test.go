@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -219,7 +220,7 @@ func TestTheGoldDots(t *testing.T) {
 	if g.gearNew {
 		t.Error("essence alone lit the Inventory dot")
 	}
-	g.learnFound(proto.Found{Found: gear.Found{Pieces: []gear.Piece{{ID: 5, Slot: gear.Head}}}})
+	g.learnFound(proto.Found{Found: gear.Found{Pieces: []gear.Piece{{ID: 5, Slot: loot.Helm}}}})
 	if !g.gearNew {
 		t.Fatal("new gear did not light the Inventory dot")
 	}
@@ -339,12 +340,12 @@ func TestInventoryFindsAndComparesGear(t *testing.T) {
 	if len(all) != len(kit.Pack()) {
 		t.Fatalf("%d of %d pieces", len(all), len(kit.Pack()))
 	}
-	chests := found(kit, gearView{only: true, slot: gear.Chest})
+	chests := found(kit, gearView{only: true, slot: loot.Chest})
 	if len(chests) == 0 {
 		t.Fatal("no chest in the sample pack")
 	}
 	for _, p := range chests {
-		if p.Slot != gear.Chest {
+		if p.Slot != loot.Chest {
 			t.Errorf("a %v among the chests", p.Slot)
 		}
 	}
@@ -359,7 +360,7 @@ func TestInventoryFindsAndComparesGear(t *testing.T) {
 	if !better {
 		t.Error("the sample's spare vest is not better than the worn one")
 	}
-	if worn, ok := kit.WornIn(gear.Chest); ok {
+	if worn, ok := kit.WornIn(loot.Chest); ok {
 		if words, more := gainWords(tu, kit, worn, progress.Bow); more {
 			t.Errorf("the worn piece gains %q over itself", words)
 		}

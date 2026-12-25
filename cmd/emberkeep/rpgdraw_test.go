@@ -3,8 +3,10 @@ package main
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -66,7 +68,7 @@ func TestTheMenusRowsFit(t *testing.T) {
 
 // A common piece has the panels' own line; a better one has its colour.
 func TestABetterPieceStandsOut(t *testing.T) {
-	if qualityEdge(gear.Common) != ui.Border || qualityEdge(gear.Uncommon) != ui.Uncommon || qualityEdge(gear.EmberForged) != ui.Gold {
+	if qualityEdge(loot.Common) != ui.Border || qualityEdge(loot.Uncommon) != impact.LootColour(loot.Uncommon) || qualityEdge(loot.Epic) != impact.LootColour(loot.Epic) {
 		t.Error("the lines round the qualities are not told apart")
 	}
 }

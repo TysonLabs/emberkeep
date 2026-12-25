@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -81,8 +82,8 @@ const lockedMakeWords = "Find this weapon first!"
 
 // lockedMake says whether the hearth would make a weapon of a type the
 // keeper has not found.
-func lockedMake(c progress.Character, slot gear.Slot, l gear.Line) bool {
-	return slot == gear.Weapon && madeType(c, l) == progress.NoWeapon
+func lockedMake(c progress.Character, slot loot.Slot, l gear.Line) bool {
+	return slot == loot.MainHand && madeType(c, l) == progress.NoWeapon
 }
 
 // firstWeaponQuest gives the quest that gives the first weapon, or nil while

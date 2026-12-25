@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -33,7 +34,7 @@ func TestDungeonClearPointsToTheLoot(t *testing.T) {
 			t.Errorf("the pointer does not name %q", want)
 		}
 	}
-	hood := gear.Piece{ID: 7, Slot: gear.Head, Quality: gear.Uncommon}
+	hood := gear.Piece{ID: 7, Slot: loot.Helm, Rarity: loot.Uncommon}
 	for _, c := range []struct {
 		f    gear.Found
 		want []clearGo
@@ -69,7 +70,7 @@ func TestDungeonClearSaysCharacterShowsEquippedGear(t *testing.T) {
 // At supported window sizes, Open Inventory overlaps Inventory's next-page
 // control; the release that opens the menu must not turn that page too.
 func TestDungeonClearMenuWaitsOutItsOpeningRelease(t *testing.T) {
-	hood := gear.Piece{ID: 7, Slot: gear.Head, Quality: gear.Uncommon}
+	hood := gear.Piece{ID: 7, Slot: loot.Helm, Rarity: loot.Uncommon}
 	g, _ := cleared(t, gear.Found{Pieces: []gear.Piece{hood}})
 	g.useClearGo(goInventory)
 	if g.rpgDraws() {
@@ -83,10 +84,10 @@ func TestDungeonClearMenuWaitsOutItsOpeningRelease(t *testing.T) {
 // Open Inventory (on the loot) and Open Character open over Dungeon Clear;
 // their keys and Esc close them, back to the screen, whose Enter waits.
 func TestDungeonClearOpensTheMenusOnTheLoot(t *testing.T) {
-	hood := gear.Piece{ID: 7, Slot: gear.Head, Quality: gear.Uncommon}
+	hood := gear.Piece{ID: 7, Slot: loot.Helm, Rarity: loot.Uncommon}
 	g, link := cleared(t, gear.Found{Essence: 14, Pieces: []gear.Piece{hood}})
 	g.useClearGo(goInventory)
-	if g.rpg.open != rpgInventory || !g.rpg.gear.only || g.rpg.gear.slot != gear.Head {
+	if g.rpg.open != rpgInventory || !g.rpg.gear.only || g.rpg.gear.slot != loot.Helm {
 		t.Fatalf("Inventory %d at %+v", g.rpg.open, g.rpg.gear)
 	}
 	if g.gearWhy() == "" || g.gearWhy() == "Not inside a dungeon!" {
@@ -114,7 +115,7 @@ func TestDungeonClearOpensTheMenusOnTheLoot(t *testing.T) {
 	if v := lootView(gear.Found{Essence: 3}); v.only {
 		t.Errorf("materials only: %+v", v)
 	}
-	if v := lootView(gear.Found{Pieces: []gear.Piece{{ID: 9, Slot: gear.Weapon}}}); !v.only || v.slot != gear.Weapon {
+	if v := lootView(gear.Found{Pieces: []gear.Piece{{ID: 9, Slot: loot.MainHand}}}); !v.only || v.slot != loot.MainHand {
 		t.Errorf("a weapon: %+v", v)
 	}
 }
@@ -146,7 +147,7 @@ func TestVisitHearthOpensTheHearthAtHome(t *testing.T) {
 // Loot toasts say where the loot went (#338).
 func TestLootToastsPointToTheInventory(t *testing.T) {
 	f := gear.Found{Essence: 5, Fragments: 1, Materials: map[string]int{"root_fibre": 2},
-		Pieces: []gear.Piece{{ID: 1, Slot: gear.Head, Quality: gear.Uncommon}}}
+		Pieces: []gear.Piece{{ID: 1, Slot: loot.Helm, Rarity: loot.Uncommon}}}
 	got, _ := toastsFor(gear.Built(), f)
 	for _, ts := range got {
 		want := materialHint

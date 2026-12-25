@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -526,7 +527,7 @@ func showKeepLoot(g *game, what string) bool {
 		}
 	case "keepdrop":
 		f := gear.Found{Essence: 5, Materials: map[string]int{"bright_sap": 1},
-			Pieces: []gear.Piece{{ID: 30, Slot: gear.Hands, Quality: gear.Uncommon, Line: gear.Melee, Armour: 4, Health: 2}}}
+			Pieces: []gear.Piece{{ID: 30, Slot: loot.Gloves, Rarity: loot.Uncommon, Line: gear.Melee, Numbers: loot.Numbers{Defense: 4, Health: 2}}}}
 		ts, _ := toastsFor(gear.Built(), f)
 		g.gear.toasts = ts
 		// The tracker: the Garden's bounty done, and the chests' on its way.

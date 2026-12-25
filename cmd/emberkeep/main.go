@@ -925,7 +925,8 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 	if !g.weaponOut() {
 		return g.buildHand(cam) // the empty hand (#280)
 	}
-	main, off := arms(&models[g.model], g.inHand())
+	own := g.ownModel()
+	main, off := arms(own, g.inHand())
 	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
 	reduced := g.settings.ReducedMotion
 	view := viewmodel.Tuned()
@@ -933,14 +934,15 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 	if reduced {
 		p, moved = g.anim.FirstPersonTravel(view.Motion.ReducedTravel)
 	}
-	made, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim) // #469
-	if own {
+	made, later := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim) // #469
+	if later {
 		main, off = made.main, made.off
 	}
+	main, off = inHands(own, main, off)
 	return &figure.FirstPerson{
 		Worn:  made.worn,
 		Prop:  made.prop,
-		Model: &models[g.model],
+		Model: own,
 		Pose:  p,
 		Sun:   g.sun,
 		Main:  main,
@@ -968,17 +970,19 @@ func (g *game) ownBody() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	main, off := held(&models[g.model], g.weaponOut() && !g.echoing(me), g.inHand())
+	model := g.ownModel()
+	main, off := held(model, g.weaponOut() && !g.echoing(me), g.inHand())
 	var made weaponMade
 	if m, own := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim); own && (main != nil || off != nil) {
 		made, main, off = m, m.main, m.off // #469
 	}
+	main, off = inHands(model, main, off)
 	cape, lift := g.capeOf(me, math.Hypot(g.player.Vel[0], g.player.Vel[2])) // quest_cape.go
 	return &figure.Figure{
 		Cape: cape, CapeLift: lift,
 		Worn:  made.worn,
 		Prop:  made.prop,
-		Model: &models[g.model],
+		Model: model,
 		X:     float32(g.eye[0]),
 		Y:     float32(feet),
 		Z:     float32(g.eye[2]),

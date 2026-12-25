@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -274,12 +275,12 @@ func (d *director) found(f gear.Found) {
 	var say []string
 	best := -1
 	for _, p := range f.Pieces {
-		best = max(best, int(p.Quality))
+		best = max(best, int(p.Rarity))
 	}
 	switch {
-	case best >= int(gear.EmberForged):
+	case best >= int(loot.Epic):
 		say = append(say, "loot_ember_forged")
-	case best >= int(gear.Uncommon):
+	case best >= int(loot.Uncommon):
 		say = append(say, "loot_uncommon")
 	case best >= 0:
 		say = append(say, "loot_common")

@@ -125,8 +125,8 @@ func TestTheStripFills(t *testing.T) {
 }
 
 // Character's Power is the server's sum's (gear.Tuning.Might), and the
-// Ember-Forged card counts down to a sure one (#367 part 4).
-func TestPowerAndTheEmberForgedCard(t *testing.T) {
+// Epic card counts down to a sure one (#367 part 4).
+func TestPowerAndTheEpicCard(t *testing.T) {
 	tu, pt := gear.Built(), progress.Built()
 	c := progress.New()
 	if p := powerOf(tu, pt, gear.Kit{}, c, progress.Bow); p != 100 {
@@ -138,11 +138,11 @@ func TestPowerAndTheEmberForgedCard(t *testing.T) {
 	}
 	var k gear.Kit
 	n := tu.Loot.EndBoss.EmberForgedPity
-	if w, want := pityWords(tu, k), fmt.Sprintf("Ember-Forged piece: sure within %d Nature Elemental wins", n+1); w != want {
+	if w, want := pityWords(tu, k), fmt.Sprintf("Epic piece: sure within %d Nature Elemental wins", n+1); w != want {
 		t.Errorf("a new keeper: %q", w)
 	}
 	k.EndBossDry = n
-	if w := pityWords(tu, k); w != "Your next Nature Elemental win gives an Ember-Forged piece!" {
+	if w := pityWords(tu, k); w != "Your next Nature Elemental win gives an Epic piece!" {
 		t.Errorf("a sure one: %q", w)
 	}
 }

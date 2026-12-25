@@ -7,6 +7,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 )
@@ -256,11 +257,11 @@ func showMenu(g *game, what string) {
 	}
 	if what == "loot" {
 		// The toasts of a chest's piece, a boss's essence and sap, a
-		// fragment, and the banner of a rare ember-forged piece.
+		// fragment, and the banner of an Epic piece.
 		f := gear.Found{Essence: 5, Fragments: 1, Materials: map[string]int{"root_fibre": 2},
 			Pieces: []gear.Piece{
-				{ID: 20, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged, Armour: 5, Health: 3},
-				{ID: 21, Slot: gear.Weapon, Quality: gear.EmberForged, Line: gear.Ranged, Damage: 27},
+				{ID: 20, Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Ranged, Numbers: loot.Numbers{Defense: 5, Health: 3}},
+				{ID: 21, Slot: loot.MainHand, Rarity: loot.Epic, Line: gear.Ranged, Numbers: loot.Numbers{Attack: 27}},
 			}}
 		g.gear.toasts, g.gear.big = toastsFor(gear.Built(), f)
 		g.gear.bigAge = 1 // faded in
@@ -521,7 +522,7 @@ var hearthPictures = map[string]hearthTab{
 
 // showHearth opens the Hearth at a tab, with sampleKit's gear, for a
 // picture: Craft with a common piece chosen to upgrade, Gild on the
-// gilded ember-forged gloves, Break Down asking about a spare chest.
+// gilded Epic gloves, Break Down asking about a spare chest.
 func showHearth(g *game, tab hearthTab, what string) {
 	g.progress.Character = sampleKeeper()
 	g.wield(g.progress.Character.Hand)
@@ -533,9 +534,9 @@ func showHearth(g *game, tab hearthTab, what string) {
 	v.tab = tab
 	for _, p := range g.kit().Pieces {
 		switch {
-		case tab == tabCraft && p.Slot == gear.Legs && p.Quality == gear.Common && p.Line != gear.Cloth,
-			tab == tabGild && p.Quality == gear.EmberForged,
-			tab == tabBreak && p.Slot == gear.Chest && !g.kit().IsWorn(p.ID):
+		case tab == tabCraft && p.Slot == loot.Legs && p.Rarity == loot.Common && p.Line != gear.Cloth,
+			tab == tabGild && gear.Gildable(p),
+			tab == tabBreak && p.Slot == loot.Chest && !g.kit().IsWorn(p.ID):
 			v.sel = p.ID
 		}
 	}

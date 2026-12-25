@@ -103,7 +103,7 @@ func (g *game) buildHand(cam flycam.Camera) *figure.FirstPerson {
 		p, moved = g.hand.FirstPersonTravel(view.Motion.ReducedTravel)
 	}
 	return &figure.FirstPerson{
-		Model: &models[g.model],
+		Model: g.ownModel(),
 		Pose:  p,
 		Sun:   g.sun,
 		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
