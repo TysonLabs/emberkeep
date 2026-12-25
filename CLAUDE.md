@@ -68,6 +68,7 @@ game design, the architecture decisions, and the roadmap.
   `-crags cmd/emberkeep/testdata/crags` makes the land with the Goblin Crags; add `-meadow` with the same folder for the meadow beside them (docs/crags.md).
   `-amberwood cmd/emberkeep/testdata/amberwood`, with `-bog` and the same folder, makes the land with the Whispering Amberwood (docs/amberwood.md).
   `-mountain cmd/emberkeep/testdata/mountain` makes the land with Dragon's Mountain Keep (docs/mountain.md).
+  `-home` makes the land in the Home layout, with all five zones (docs/world_hex_map.md); add `-players 4` for four plots.
   Add `-workshop` to start in the player's workshop (with `-demo` to save two demo blueprints, a tower and a tower with a wall, and show the Game Guide at the workshop with their pictures; add `-menu toolbar` for no menu, to see the workshop's toolbar, `-menu box` for it with a box chosen and the top layers hidden, `-menu ghost` for the ghost of the tower-and-wall blueprint being placed, `-menu myblocks` to paint four own blocks, build with them and show the bar's first My Blocks page, `-menu myblockspage` for the Guide's My Blocks page with them, or `-menu painter` for the block painter open on one).
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring

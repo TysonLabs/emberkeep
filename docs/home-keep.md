@@ -1,11 +1,12 @@
-# The Home Keep's stages
+# The Home Keep
 
 The Home Keep is the ruined keep in the middle of the family's land, which the
-family rebuilds (#549). This page is about its rules: `internal/homekeep` and
-`data/world/home_keep.json`.
+family rebuilds (#549). This page has its stages (`internal/homekeep` and
+`data/world/home_keep.json`), the Home Hex it stands in (`internal/homehex`), and how
+a stage comes in the game (`internal/server/homestage.go`).
 
-**Nothing in the game uses this yet.** No world has a Home Keep, and the save, the
-messages and the land do not know its stage.
+**Only a world with the Home layout has one.** New worlds still have the Old layout, so
+today it is in previews and tests ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)).
 
 ## The stages
 
@@ -42,7 +43,67 @@ always name one next thing to do. Going straight to the highest dungeon's stage 
 open places whose own dungeon nobody has cleared. Counting dungeons in any order would
 let the Hollow bring the stage that belongs to the Root Cellar.
 
-## For the code that will use it
+## The Home Hex
+
+The Home Hex is `[0, 0]`, one hexagon of 1.25 acres, 153 blocks across. It is the one
+safe hexagon in the middle: nothing fights there, and nobody changes a block. North is
+up:
+
+```
+              [arches: garden, cellar, glasshouse, hollow]
+                             way out
+        way out                                   way out
+     trophy hall            Central              feast hall
+      (stage 3)             Hearth               (stage 4)
+        way out        board   landing            way out
+                        Workshop Plaza (stage 2)
+                             way out
+```
+
+| Thing | Where, from the hearth (east, south) | Stage |
+|---|---|---|
+| Central Hearth | 0, 0 | 0 |
+| The landing: where the game puts a keeper | 0, 12 | 0 |
+| The four dungeon arches, facing south | north side, `z` -26 | 0 |
+| The quest board | -11, 17 | 0 as a camp post, 1 with a roof |
+| A free place for Pip | 8, 14 | 0 |
+| Six ways out with lamps, one on each side | | 0 |
+| Workshop Plaza, with four pedestals and two stalls | south | 2 |
+| Trophy & Keepsake Hall, with eight pedestals | west | 3 |
+| Feast Hall, with tables, benches and a fire | east | 4 |
+| The lookout path | beside the way north | 4 |
+
+- **One source for each place.** `Land.KeepHearth`, `KeepLanding`, `KeepBoard` and
+  `KeepArches` answer for both layouts. Whoever asks need not know which one it is.
+- **All of it is on foot.** The ground is level for 48 blocks round the hearth, and no
+  step on a way is higher than one block. Tests walk it on 40 seeds, at every stage.
+- **What stands does not move.** A stage adds to the ruin. The arches, the board and the
+  ways are where they were.
+- **The numbers are whole**, so every machine makes the same blocks.
+- **To change it**, change `internal/homehex`. `Land.KeepRev` is made from its blocks, so
+  a saved world gets the new Home Hex when it is loaded.
+
+**See it:** `go run ./cmd/emberkeep -home -home-stage 4 -players 4 -screenshot home.png -x 896 -z 930 -face 896,860`.
+
+## In the game
+
+The server looks at the deeds of all the world's keepers when a dungeon is cleared, when
+a Spring Ember goes into a hearth, and when a world is loaded (`Server.raiseHome`). At a
+later stage:
+
+1. The Home Hex is made again. No block outside it changes.
+2. Those on the land get the chunks that changed. Those in a dungeon, a workshop or the
+   grounds get the whole land when they come back.
+3. Everybody gets `proto.KeepStage` with the new stage (protocol 34).
+4. A keeper whose place is in a new block now is put on the landing, unhurt. Everybody
+   else stays where they are. A test tries every place there is to stand.
+
+The stage is saved with the world (`Land.KeepStage`, form 23) and is in `Welcome`.
+
+**Not there yet:** a word or a celebration as a stage comes, the family's real trophies
+and My Blocks on the pedestals, chairs to sit on, and people of the Keep.
+
+## For the code that uses it
 
 - `Built().Reached(before, keepers)` gives the stage from the stage before and the
   deeds of **all** the world's keepers, those who are away too.

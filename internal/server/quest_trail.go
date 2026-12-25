@@ -191,7 +191,7 @@ func (s *Server) onFoot(p *player) bool {
 // of the two lanterns. It is a way of light: no block changes, so nobody
 // else's way is another one.
 func (s *Server) useHighLantern(p *player) bool {
-	if p.in != proto.Land || p.settling || s.questFightOf(p) != nil {
+	if p.in != proto.Land || !s.land.HasKeep() || p.settling || s.questFightOf(p) != nil {
 		return false
 	}
 	x, y, z := s.land.KeepOrigin()

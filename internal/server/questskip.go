@@ -130,6 +130,8 @@ func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all boo
 func (s *Server) standAt(p *player, at quest.Place) {
 	var pos [3]float64
 	switch {
+	case at.In == quest.InKeep && !s.land.HasKeep():
+		return
 	case at.In == quest.InKeep && at.At != nil:
 		x, y, z := s.land.KeepOrigin()
 		pos = [3]float64{float64(x) + at.At[0], float64(y) + at.At[1], float64(z) + at.At[2]}

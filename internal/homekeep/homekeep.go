@@ -1,7 +1,7 @@
 // Package homekeep is the rules of the Home Keep's rebuild (#549): its
 // stages, 0 to 4, what a world's keepers do to reach each, and the places
-// that open. The stages come from data/world/home_keep.json. Nothing in the
-// game uses it yet. See docs/home-keep.md.
+// that open. The stages come from data/world/home_keep.json. The server
+// raises the Home Hex by them. See docs/home-keep.md.
 //
 // It does not use the graphics library.
 package homekeep

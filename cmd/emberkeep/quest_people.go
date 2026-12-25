@@ -183,6 +183,8 @@ func (g *game) placeOf(l quest.Place) (at [3]float64, ok bool) {
 		return g.bubbleAt(l.Near)
 	case l.At == nil:
 		return at, false
+	case l.In == quest.InKeep && !g.land.HasKeep():
+		return at, false
 	case l.In == quest.InKeep:
 		x, y, z := g.land.KeepOrigin()
 		at = [3]float64{float64(x) + l.At[0], float64(y) + l.At[1], float64(z) + l.At[2]}

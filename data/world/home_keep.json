@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Home Keep's rebuild stages (#549), from section 1 of Design's world_zones_and_keeps_spec.md. Nothing in the game uses them yet (docs/home-keep.md). needs is what a keeper of the world must have done: clear a solo dungeon, or bring_ember from the end dungeon and put it in their hearth. opens is a place that a stage builds, and upgrades one that is there already and looks better; no stage locks anything. changes and the lines are Design's words or Tyson's answers, not lines the game shows.",
+  "note": "The Home Keep's rebuild stages (#549), from section 1 of Design's world_zones_and_keeps_spec.md. docs/home-keep.md says how the game uses them. needs is what a keeper of the world must have done: clear a solo dungeon, or bring_ember from the end dungeon and put it in their hearth. opens is a place that a stage builds, and upgrades one that is there already and looks better; no stage locks anything. changes and the lines are Design's words or Tyson's answers, not lines the game shows.",
   "stages": [
     {
       "stage": 0,
