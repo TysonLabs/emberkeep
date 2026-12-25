@@ -8,12 +8,12 @@
 package bog
 
 import (
-	"cmp"
 	"fmt"
 	"math"
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/zoneplan"
 )
 
 // ZoneID is the id of the bog's zone in data/world/zones.json.
@@ -29,12 +29,11 @@ const (
 	Arena  = "arena"  // the mini-boss's clearing
 )
 
-// Site is one place for an encounter, as plain data: its middle and its
-// radius in blocks. All of it is walkable ground, open to the sky.
-type Site struct {
-	ID, Role     string
-	X, Z, Radius float64
-}
+// Site is one place for an encounter: walkable ground, open to the sky.
+type Site = zoneplan.Site
+
+// Walk is one boardwalk: a line from A to B that sways to each side.
+type Walk = zoneplan.Walk
 
 // The sizes of the bog, in blocks. They are tuning values (docs/bog.md).
 const (
@@ -56,29 +55,6 @@ const (
 	// eased to it.
 	trailEase = 9.0
 )
-
-// Walk is one boardwalk: a line from A to B that sways to each side.
-type Walk struct {
-	AX, AZ, BX, BZ float64
-	Length, sway   float64
-}
-
-// At is the point s blocks along the walk.
-func (w Walk) At(s float64) (x, z float64) {
-	ux, uz := (w.BX-w.AX)/w.Length, (w.BZ-w.AZ)/w.Length
-	side := w.sway * math.Sin(2*math.Pi*s/w.Length)
-	return w.AX + ux*s + uz*side, w.AZ + uz*s - ux*side
-}
-
-// near gives how far a point is from the walk's middle line, and how far
-// along the walk that is.
-func (w Walk) near(x, z float64) (dist, s, side float64) {
-	ux, uz := (w.BX-w.AX)/w.Length, (w.BZ-w.AZ)/w.Length
-	s = min(max((x-w.AX)*ux+(z-w.AZ)*uz, 0), w.Length)
-	px, pz := w.At(s)
-	dx, dz := x-px, z-pz
-	return math.Hypot(dx, dz), s, dx*uz - dz*ux
-}
 
 // Plan is a bog laid out. It is never changed after New.
 type Plan struct {
@@ -113,46 +89,18 @@ func New(seed uint32, g hexgrid.Grid, hexes []hexgrid.Hex, open func(hexgrid.Hex
 	if len(hexes) == 0 {
 		return p
 	}
-	var doors [][2]hexgrid.Hex
-	for _, h := range hexes {
-		for _, n := range h.Neighbours() {
-			if slices.Contains(hexes, n) {
-				continue
-			}
-			if !slices.Contains(p.outside, n) {
-				p.outside = append(p.outside, n)
-			}
-			if open(n) {
-				doors = append(doors, [2]hexgrid.Hex{h, n})
-			}
-		}
-	}
+	doors, outside := zoneplan.Doors(hexes, open)
+	p.outside = outside
 	// The pools lie at the height the land has where the bog is entered, or
 	// round the whole border when nothing opens to it yet.
-	sum, n := 0.0, 0.0
-	for _, h := range hexes {
-		for _, o := range h.Neighbours() {
-			if slices.Contains(hexes, o) || len(doors) > 0 && !open(o) {
-				continue
-			}
-			mx, mz := middle(g, h, o)
-			sum, n = sum+natural(mx, mz), n+1
-		}
-	}
-	if n == 0 {
-		n = 1
-	}
-	p.Base = max(lowest, int(sum/n)-Island)
+	p.Base = max(lowest, int(zoneplan.Level(g, hexes, doors, natural))-Island)
 	p.place(doors)
-	p.join(doors)
+	var stops [][2]float64
+	for _, s := range slices.Concat(p.Sites, p.Ruin) {
+		stops = append(stops, [2]float64{s.X, s.Z})
+	}
+	p.Walks = zoneplan.Join(g, seed, stops, doors, len(hexes), walkSway, natural, float64(p.Base+Deck))
 	return p
-}
-
-// middle is the middle of the side two neighbours share.
-func middle(g hexgrid.Grid, a, b hexgrid.Hex) (x, z float64) {
-	ax, az := g.Centre(a)
-	bx, bz := g.Centre(b)
-	return (ax + bx) / 2, (az + bz) / 2
 }
 
 // place chooses the sites: the arena in the hexagon farthest from the ways
@@ -164,7 +112,7 @@ func (p *Plan) place(doors [][2]hexgrid.Hex) {
 		x, z := p.grid.Centre(h)
 		d := math.Inf(1)
 		for _, e := range doors {
-			mx, mz := middle(p.grid, e[0], e[1])
+			mx, mz := zoneplan.Middle(p.grid, e[0], e[1])
 			d = min(d, math.Hypot(mx-x, mz-z))
 		}
 		if math.IsInf(d, 1) {
@@ -192,9 +140,9 @@ func (p *Plan) place(doors [][2]hexgrid.Hex) {
 		} else {
 			add(Pocket, i, cx, cz, pocketRadius)
 		}
-		turn := 2 * math.Pi * hash(h.Q, h.R, p.seed+1)
+		turn := 2 * math.Pi * zoneplan.Hash(h.Q, h.R, p.seed+1)
 		for k, role := range roles {
-			a := turn + 2*math.Pi*(float64(k)+0.16*(hash(h.Q*8+k, h.R, p.seed+2)-0.5))/float64(len(roles))
+			a := turn + 2*math.Pi*(float64(k)+0.16*(zoneplan.Hash(h.Q*8+k, h.R, p.seed+2)-0.5))/float64(len(roles))
 			x, z := cx+ringRadius*math.Cos(a), cz+ringRadius*math.Sin(a)
 			switch role {
 			case Pocket:
@@ -206,103 +154,6 @@ func (p *Plan) place(doors [][2]hexgrid.Hex) {
 			}
 		}
 	}
-}
-
-// join lays the boardwalks: the shortest set that reaches every site, ruin
-// and way in, and a few more that close loops, so nobody has to turn back.
-func (p *Plan) join(doors [][2]hexgrid.Hex) {
-	type stop struct{ x, z float64 }
-	var stops []stop
-	for _, s := range slices.Concat(p.Sites, p.Ruin) {
-		stops = append(stops, stop{s.X, s.Z})
-	}
-	inner := len(stops)
-	type link struct {
-		a, b int
-		d    float64
-	}
-	var links []link
-	for a := range stops {
-		for b := a + 1; b < len(stops); b++ {
-			links = append(links, link{a, b, math.Hypot(stops[a].x-stops[b].x, stops[a].z-stops[b].z)})
-		}
-	}
-	slices.SortStableFunc(links, func(a, b link) int { return cmp.Compare(a.d, b.d) })
-	group := make([]int, len(stops))
-	for i := range group {
-		group[i] = i
-	}
-	clear := func(l link) bool { // passes no other site on its way
-		for i, s := range stops[:inner] {
-			if i == l.a || i == l.b {
-				continue
-			}
-			w := Walk{AX: stops[l.a].x, AZ: stops[l.a].z, BX: stops[l.b].x, BZ: stops[l.b].z, Length: l.d}
-			if d, _, _ := w.near(s.x, s.z); d < 18 {
-				return false
-			}
-		}
-		return true
-	}
-	walk := func(a, b stop, sway float64) {
-		p.Walks = append(p.Walks, Walk{AX: a.x, AZ: a.z, BX: b.x, BZ: b.z, Length: math.Hypot(a.x-b.x, a.z-b.z), sway: sway})
-	}
-	sway := func(i int) float64 { return math.Copysign(walkSway, hash(i, len(stops), p.seed+3)-0.5) }
-	loops := len(p.Hexes)
-	var left []link
-	for i, l := range links {
-		if group[l.a] == group[l.b] {
-			left = append(left, l)
-			continue
-		}
-		old := group[l.a]
-		for k := range group {
-			if group[k] == old {
-				group[k] = group[l.b]
-			}
-		}
-		walk(stops[l.a], stops[l.b], sway(i))
-	}
-	for i, l := range left {
-		if loops > 0 && l.d < 75 && clear(l) {
-			walk(stops[l.a], stops[l.b], sway(i+len(links)))
-			loops--
-		}
-	}
-	for _, e := range doors {
-		// It comes in where the land beside the bog is nearest to the bog's
-		// own height, straight, to the nearest site.
-		a, b := p.side(e[0], e[1])
-		best, at := math.Inf(1), stop{}
-		for k := 3; k <= 7; k++ {
-			t := float64(k) / 10
-			x, z := a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t
-			if off := math.Abs(p.natural(x, z)-float64(p.Base+Deck)) + math.Abs(t-0.5); off < best {
-				best, at = off, stop{x, z}
-			}
-		}
-		to, d := stops[0], math.Inf(1)
-		for _, s := range stops[:inner] {
-			if n := math.Hypot(s.x-at.x, s.z-at.z); n < d {
-				to, d = s, n
-			}
-		}
-		// It starts a little outside, so it is whole at the border.
-		cx, cz := p.grid.Centre(e[0])
-		ox, oz := p.grid.Centre(e[1])
-		n := math.Hypot(ox-cx, oz-cz)
-		walk(stop{at.x + (ox-cx)/n*3, at.z + (oz-cz)/n*3}, to, 0)
-	}
-}
-
-// side gives the two ends of the side between two neighbours.
-func (p *Plan) side(in, out hexgrid.Hex) (a, b [2]float64) {
-	mx, mz := middle(p.grid, in, out)
-	c := p.grid.Corners(in)
-	slices.SortFunc(c[:], func(a, b [2]float64) int {
-		return cmp.Compare(math.Hypot(a[0]-mx, a[1]-mz), math.Hypot(b[0]-mx, b[1]-mz))
-	})
-	return c[0], c[1]
 }
 
 // In says whether a point is in the bog.
@@ -321,7 +172,7 @@ func (p *Plan) Inside(x, z float64) float64 {
 
 // blend is how much of the ground is the bog's, 0 at its border and 1 from
 // edge blocks inside it.
-func (p *Plan) blend(x, z float64) float64 { return smooth(0, edge, p.Inside(x, z)) }
+func (p *Plan) blend(x, z float64) float64 { return zoneplan.Smooth(0, edge, p.Inside(x, z)) }
 
 // Wet is what a column of the bog has on its bed.
 type Wet uint8
@@ -364,7 +215,7 @@ func (p *Plan) SiteDist(x, z float64) float64 {
 func (p *Plan) WalkDist(x, z float64) (dist float64, w int, along, side float64) {
 	dist, w = math.Inf(1), -1
 	for i := range p.Walks {
-		if d, s, o := p.Walks[i].near(x, z); d < dist {
+		if d, s, o := p.Walks[i].Near(x, z); d < dist {
 			dist, w, along, side = d, i, s, o
 		}
 	}
@@ -383,7 +234,7 @@ func (p *Plan) trail(w Walk, s float64) float64 {
 	t := p.blend(x, z)
 	// Right at the border it is the land's own ground, not the average.
 	own := p.natural(x, z)
-	level := own + (sum/n-own)*smooth(0, 8, p.Inside(x, z))
+	level := own + (sum/n-own)*zoneplan.Smooth(0, 8, p.Inside(x, z))
 	return level + (float64(p.Base+Deck)-level)*t
 }
 
@@ -395,14 +246,14 @@ func (p *Plan) At(x, z float64) Column {
 		return Column{Ground: p.Base + Island, Blend: 1, Isle: shore - site}
 	}
 	// An island is whole bog, however near the border it lies.
-	t := max(p.blend(x, z), 1-smooth(shore+2, shore+16, site))
-	wobble := 3 * (noise(x/9, z/9, p.seed+5) - 0.5)
+	t := max(p.blend(x, z), 1-zoneplan.Smooth(shore+2, shore+16, site))
+	wobble := 3 * (zoneplan.Noise(x/9, z/9, p.seed+5) - 0.5)
 	isle := shore + wobble - site
 	// Small islets between the islands.
-	islet := 9 * (noise(x/19, z/19, p.seed+6) - 0.66)
+	islet := 9 * (zoneplan.Noise(x/19, z/19, p.seed+6) - 0.66)
 	isle = max(isle, islet)
 	c := Column{Blend: t, Isle: isle}
-	pools := noise(x/15, z/15, p.seed+7)*0.7 + noise(x/6, z/6, p.seed+8)*0.3
+	pools := zoneplan.Noise(x/15, z/15, p.seed+7)*0.7 + zoneplan.Noise(x/6, z/6, p.seed+8)*0.3
 	height := float64(p.Base + Mud)
 	dist, w, along, side := p.WalkDist(x, z)
 	rock := 0.0
@@ -414,9 +265,9 @@ func (p *Plan) At(x, z float64) Column {
 	}
 	if d := site; d > 3 && dist > WalkHalf+3 && t > 0.7 {
 		// Swamp-slate stands out of the mud in broken steps.
-		rock = 16 * (noise(x/7, z/7, p.seed+9) - 0.7) * smooth(3, 7, min(d, dist))
+		rock = 16 * (zoneplan.Noise(x/7, z/7, p.seed+9) - 0.7) * zoneplan.Smooth(3, 7, min(d, dist))
 		if rock > 0.8 {
-			height, c.Is = float64(p.Base+Mud)+rock+1.5*hash(int(x)/2, int(z)/2, p.seed+10), Outcrop
+			height, c.Is = float64(p.Base+Mud)+rock+1.5*zoneplan.Hash(int(x)/2, int(z)/2, p.seed+10), Outcrop
 		}
 	}
 	ground := height
@@ -428,7 +279,7 @@ func (p *Plan) At(x, z float64) Column {
 		level := p.trail(p.Walks[w], along)
 		if t < 1 {
 			// The slope at the border is eased to the walk, a block under it.
-			ground = level - t + (ground-level+t)*smooth(WalkHalf, WalkHalf+trailEase, dist)
+			ground = level - t + (ground-level+t)*zoneplan.Smooth(WalkHalf, WalkHalf+trailEase, dist)
 		}
 		if dist <= WalkHalf {
 			c.Along, c.Side = along, side
@@ -445,26 +296,5 @@ func (p *Plan) At(x, z float64) Column {
 	return c
 }
 
-func smooth(e0, e1, x float64) float64 {
-	t := min(max((x-e0)/(e1-e0), 0), 1)
-	return t * t * (3 - 2*t)
-}
-
-// Hash gives a number in [0, 1) from two whole numbers and a seed.
-func Hash(x, y int, seed uint32) float64 { return hash(x, y, seed) }
-
-func hash(x, y int, seed uint32) float64 {
-	n := uint32(x)*374761393 + uint32(y)*668265263 + (seed+0xB06)*2246822519
-	n = (n ^ (n >> 13)) * 1274126177
-	n ^= n >> 16
-	return float64(n&0xffffff) / 16777216
-}
-
-func noise(x, y float64, seed uint32) float64 {
-	xi, yi := math.Floor(x), math.Floor(y)
-	fx, fy := smooth(0, 1, x-xi), smooth(0, 1, y-yi)
-	ix, iy := int(xi), int(yi)
-	a, b := hash(ix, iy, seed), hash(ix+1, iy, seed)
-	c, d := hash(ix, iy+1, seed), hash(ix+1, iy+1, seed)
-	return (a*(1-fx)+b*fx)*(1-fy) + (c*(1-fx)+d*fx)*fy
-}
+// Hash gives a repeatable number from 0 to 1 for a place.
+func Hash(x, y int, seed uint32) float64 { return zoneplan.Hash(x, y, seed) }

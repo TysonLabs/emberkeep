@@ -980,7 +980,7 @@ In the client:
     the mipmap level itself and stops at `atlas.MaxMipLevel`, where each tile
     is one pixel.
 - Unused cells of the atlas are a muted ground colour.
-- The atlas is 74 tiles a side (2368 pixels): the built-in tiles, then
+- The atlas is 75 tiles a side (2400 pixels): the built-in tiles, then
   three for each custom block (My Blocks, #297), which show a pale canvas
   until painted. See "Custom blocks".
 - Distant blocks fade into the sky colour. The fade starts 45 m away and

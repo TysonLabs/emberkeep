@@ -17,7 +17,7 @@ const (
 	TileSize = 32
 	// tilesPerRow is the number of tiles along each side of the atlas:
 	// enough for world.TileTotal, the custom blocks' tiles included (#297).
-	tilesPerRow = 74
+	tilesPerRow = 75
 	// Size is the width and height of the atlas image, in pixels.
 	Size = TileSize * tilesPerRow
 	// inset pulls texture coordinates in from the tile edge, in pixels, so a
@@ -676,6 +676,20 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileGlowStem:      glowStem,
 	world.TileGlowShrooms:   glowShrooms,
 	world.TileLilyPad:       lilyPad,
+
+	world.TileClover:        clover,
+	world.TileCloverSide:    cloverSide,
+	world.TileMeadowGrass:   meadowGrass,
+	world.TileFlowerGold:    wildflower(rgb{0.98, 0.86, 0.36}, 8),
+	world.TileFlowerGoldTop: wildflower(rgb{0.98, 0.86, 0.36}, TileSize),
+	world.TileFlowerPink:    wildflower(rgb{0.96, 0.55, 0.76}, 4),
+	world.TileFlowerPinkTop: wildflower(rgb{0.96, 0.55, 0.76}, TileSize),
+	world.TileFlowerBlue:    wildflower(rgb{0.50, 0.62, 0.98}, 12),
+	world.TileFlowerBlueTop: wildflower(rgb{0.50, 0.62, 0.98}, TileSize),
+	world.TileReeds:         reeds,
+	world.TileGlassAqua:     paleGlass(rgb{0.50, 0.88, 0.90}),
+	world.TileGlassLavender: paleGlass(rgb{0.76, 0.66, 0.96}),
+	world.TileGlassGold:     paleGlass(rgb{0.98, 0.92, 0.62}),
 }
 
 func channel(v float64) uint8 {

@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -14,8 +15,8 @@ import (
 const MaxPlayers = 18
 
 // MaxPlaced is the most hexagons that are placed: the Heart's, every
-// player's and the bog's.
-const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes
+// player's, the bog's and the meadow's.
+const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes + meadow.MaxHexes
 
 // plotRings is the farthest ring that holds players' hexagons.
 var plotRings = hexgrid.Place(MaxPlayers).Ring()
@@ -62,6 +63,9 @@ const (
 	// Bog is a hexagon of the Bubbling Bog (#567, bog.go): anyone may walk
 	// there, and nobody may change it.
 	Bog
+	// Meadow is a hexagon of the Mossy Meadowlands (#570, meadow.go), as
+	// open and as closed as the bog's.
+	Meadow
 )
 
 // Roads and hearths, in blocks.
@@ -93,12 +97,13 @@ type Land struct {
 	Seed    uint32
 	Players int // hexagons placed after the heart, at most MaxPlayers
 	bog     bogHexes
+	meadow  meadowHexes
 }
 
 // New returns the land for a seed and a number of players. The number is
 // brought into the range from 0 to MaxPlayers.
 func New(seed uint32, players int) Land {
-	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog()}
+	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), bog: zoneBog(), meadow: zoneMeadow()}
 }
 
 // Grid returns the layout of the hexagons. The heart is in the middle of the
@@ -139,9 +144,11 @@ func (l Land) Kind(h hexgrid.Hex) Kind {
 		return Plot
 	case l.inBog(h):
 		return Bog
+	case l.inMeadow(h):
+		return Meadow
 	}
 	for _, n := range h.Neighbours() {
-		if l.placed(n) || l.inBog(n) {
+		if l.placed(n) || l.inBog(n) || l.inMeadow(n) {
 			return Fog
 		}
 	}
@@ -389,6 +396,9 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	if l.inBog(hex) {
 		return l.bogColumn(fx, fz)
 	}
+	if l.inMeadow(hex) {
+		return l.meadowColumn(fx, fz)
+	}
 	h := l.eased(g, fx, fz)
 	c := column{height: int(h)}
 	c.top = surface(l.Seed, x, z, c.height)
@@ -451,9 +461,9 @@ func bounds(g hexgrid.Grid, hexes []hexgrid.Hex) (x0, z0, x1, z1 int) {
 }
 
 // Hexes lists every hexagon that exists: the Heart's, the players'
-// hexagons in the order they were placed, the bog's, then the fogged ones.
+// hexagons in the order they were placed, the bog's, the meadow's, then the fogged ones.
 func (l Land) Hexes() []hexgrid.Hex {
-	out := append(l.placedHexes(), l.bogLand()...)
+	out := append(l.placedHexes(), l.zoneLand()...)
 	var fog []hexgrid.Hex
 	seen := map[hexgrid.Hex]bool{}
 	for _, h := range out {
@@ -490,7 +500,7 @@ const RockChunks = Lift / world.ChunkSize
 // carved in the rock of the listed hexagons (caverns.go).
 func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	g := l.Grid()
-	plain := l.WithBog() // the bog replaces the ordinary land at the end
+	plain := l.WithBog().WithMeadow() // the zones replace the ordinary land at the end
 	caves, kinds, buf := l.caverns(), map[hexgrid.Hex]Kind{}, make([]uint8, world.WorldSizeY)
 	want := map[hexgrid.Hex]bool{}
 	for _, h := range hexes {
@@ -554,6 +564,7 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 		}
 	}
 	l.replaceBog(w, want)
+	l.replaceMeadow(w, want)
 	for _, h := range hexes {
 		// The heart's own hearth stands in the Keep's Hearthyard
 		// (docs/keep.md), on the Crag.
@@ -597,6 +608,6 @@ func buildHearth(w *world.World, x, y, z int) {
 // from it; nothing that runs the world uses it.
 func (l Land) Top(g hexgrid.Grid, x, z int) (height int, top world.BlockID, tree bool) {
 	c := l.columnAt(g, x, z)
-	tree = c.top == world.Grass && !l.inBog(g.At(float64(x)+0.5, float64(z)+0.5)) && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z)
+	tree = c.top == world.Grass && !l.inZone(g.At(float64(x)+0.5, float64(z)+0.5)) && hash(x-landShift, z-landShift, l.Seed+saltTree) < l.treeChanceAt(g, x, z)
 	return c.height, c.top, tree
 }
