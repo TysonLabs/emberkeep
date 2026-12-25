@@ -130,6 +130,13 @@ func TestLootAndBountiesMistakesAreRefused(t *testing.T) {
 		{"loot", `"ward": "Garden Ward", "chance": 0.03`, `"ward": "Rose Ward", "chance": 0.03`, "keys[1].ward"},
 		{"loot", `"ward": "Garden Ward", "chance": 0.03`, `"ward": "Garden Ward", "chance": 0`, "keys[1].chance"},
 		{"bounties", `"xp": 150, "essence": [10, 10]`, `"xp": 150, "essence": [10, 5]`, "bounties[0].reward.essence"},
+		{"bounties", `"id": "meadow_sweep"`, `"id": "garden_sweep"`, "home_bounties[0].id"},
+		{"bounties", `"id": "meadow_sweep", "group": 1`, `"id": "meadow_sweep", "group": 4`, "home_bounties[0].group"},
+		{"bounties", `"zone": "mossy_meadowlands", "count": 10`, `"zone": "rose_garden", "count": 10`, "home_bounties[0].goal.zone"},
+		{"bounties", `"zone": "mossy_meadowlands", "count": 10`, `"zone": "mossy_meadowlands", "ward": "Garden Ward", "count": 10`, "home_bounties[0].goal.ward"},
+		{"bounties", `"kind": "defeat", "zone": "mossy_meadowlands", "count": 10`, `"kind": "chest", "count": 3`, "home_bounties[0].goal.kind"},
+		{"bounties", `"zone": "mossy_meadowlands", "creature": "sproutling"`, `"zone": "mossy_meadowlands", "creature": "barf_blob"`, "home_bounties[1].goal.creature"},
+		{"bounties", `"ward": "Garden Ward", "count": 8`, `"ward": "Garden Ward", "zone": "goblin_crags", "count": 8`, "bounties[0].goal.zone"},
 	} {
 		src := loot
 		read := func(b []byte) error { _, err := ReadLoot(LootFile, b, w, gear.Built(), MustShipped()); return err }

@@ -40,6 +40,7 @@ There are two layouts of the hexagons (`hexgrid.Layout`). A world keeps the one 
 - **The wild** (`worldgen.Wild`) is every other hexagon of rings 1 to 4. Players may walk there, and nobody builds. It has no road or hearth of its own.
 - **A world made larger** turns the next wild hexagon into a plot, with its hearth and road. That happens only as a world is loaded, before anybody is in it, so no creature, wildlife or dropped thing is there: none of them is saved. A keeper who was saved where the ground changed comes back beside their own hearth.
 - **Ring 5 is fog**, but for the mountain at `[0, -5]`.
+- **Daily bounties** are of the zones' creatures (`home_bounties` in `data/keep/bounties.json`), and the Codex leaves out "Secrets of the Keep". See [Daily bounties](keep.md#daily-bounties).
 - **Roads** go from each plot to the Home Hex, round every zone but the Meadowlands, where the zone's trails lead on.
 - **See it:** `go run ./cmd/emberkeep -home -players 4 -screenshot home.png -x 896 -z 930 -face 896,800`.
 

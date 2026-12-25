@@ -327,6 +327,7 @@ type Server struct {
 	keepChests  []*keepChest
 	lootRules   *keepplan.Loot
 	bountyRules *keepplan.Bounties
+	testBoard   *[3]float64 // a test's quest board, in a land that has none
 	keepDayTold int64
 	keepDaySeen bool
 	keepDayAt   float64

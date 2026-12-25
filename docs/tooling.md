@@ -76,7 +76,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
 | `keep/wards.json` | 1 | `internal/keep` (`wards.go`); its kinds are checked against `dungeons/spring.json` (the folder's, else the built-in one) | "The Keep's wards" below, and "The Keep's wards" in [Architecture](architecture.md) |
 | `keep/loot.json` | 1 | `internal/keep` (`loot.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | "The Keep's loot and bounties" below, and in [Architecture](architecture.md) |
-| `keep/bounties.json` | 1 | `internal/keep` (`bounty.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones) | The same |
+| `keep/bounties.json` | 1 | `internal/keep` (`bounty.go`); checked against `keep/wards.json` and `gear/gear.json` (the folder's, else the built-in ones), and the built-in `world/encounters.json` | The same |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
@@ -341,6 +341,7 @@ the keeper and the weapon in hand.
 | `board_reach_blocks` | How near the board a keeper takes or claims a bounty (2 to 32) |
 | `share_reach_blocks` | How near a friend in a keeper's party counts with them (0 to 128) |
 | `bounties[]` | At most 64. `id` (as a chest's), `group` (1 to `groups`; every group has one), `text` (the board's line, at most 48 letters), `goal` and `reward`. A `goal` is a `kind`: `defeat` (`count` creatures in `ward`, of `creature`'s kind if named, which must be one of the ward's), `chest` (open `count` of the Keep's chests; no ward) or `reach` (come into `ward`; `count` 1); `count` is 1 to 100 |
+| `home_bounties[]` | The board's bounties in a world with no giant Keep (`#549`), in the same form. A `goal` is only `defeat`: `count` creatures in `zone` (a zone's id in `world/encounters.json`), of `creature`'s kind if named, which must be one of the zone's. No id is in both lists, and the two together are at most 64. With none, that board is empty |
 
 Each group's bounties come in turn, a day each, from the group's own
 place, so a day gives the same offers on every server with the same

@@ -2167,7 +2167,8 @@ game only shows what it says.
   Esc shut it). Under the title: "Take a bounty, do it, then come back
   and claim your reward!", then the day's three bounties as cards, one
   for each group ("Near the Hearthyard", "The middle wards", "High in the
-  Keep"; Small Strong, `textDim`). A card has its words (Body Strong),
+  Keep"; in a world with no giant Keep "The meadow", "The crags and the
+  bog", "The amberwood and the mountain"; Small Strong, `textDim`). A card has its words (Body Strong),
   once taken a bar with "n / N" (gold, green when done), the reward in a
   line ("+250 XP · 20 Ember Essence · 2 Bright Sap · a piece"; `gold`,
   or `uncommon` when it is an Uncommon weapon), and one big button:
@@ -2177,7 +2178,7 @@ game only shows what it says.
   day at 4:00. Friends in your party near you count with you."
 - **The bounties taken** stand at the right under the [quest line](#the-quest-tracker),
   with no panel, until they are claimed. A small line for each, with a gold flag: the goal in a few words ("Sproutlings", "Garden",
-  "Chests", "Reach Middle Ward") and "n / N", or "Claim!" in gold when it
+  "Chests", "Reach Middle Ward", or the zone or creature of a bounty in a zone) and "n / N", or "Claim!" in gold when it
   is done. A line that just counted shows in `cream` for 0.4 s. On a low
   screen it shows as many as there is room for, and it waits while a talk is open.
 - Its toasts, [scroll]: "Bounty taken!" with its words; done, the gold
