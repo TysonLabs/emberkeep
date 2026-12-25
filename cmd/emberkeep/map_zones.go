@@ -2,7 +2,6 @@ package main
 
 import (
 	"cmp"
-	"fmt"
 	"image/color"
 	"math"
 	"os"
@@ -15,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -186,9 +186,10 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 	return out
 }
 
-// homeKeepStage says how far the Home Keep is rebuilt.
+// homeKeepStage is the name of a stage of the Home Keep, which says how far it
+// is rebuilt.
 func homeKeepStage(stage uint8) string {
-	return fmt.Sprintf("Stage %d of %d", stage+1, worldgen.MaxKeepStage+1)
+	return homekeep.Built().Stages[min(stage, worldgen.MaxKeepStage)].Name
 }
 
 // landLabel is words at a place of the land, in blocks.

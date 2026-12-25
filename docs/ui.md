@@ -1550,7 +1550,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   mark and no other word: a zone's or a plot's name goes to another place of its
   land when the first is taken.
 - **A world with the Home layout** ([the world's hexagons](world_hex_map.md)) has the
-  Home Keep in place of the Keep: its name with its stage under it, and its hearth.
+  Home Keep in place of the Keep: its name with the name of its stage under it, and its hearth.
   The land nobody has yet says "The wild", once, where there is room. The plots lie
   one under the other there, so a friend's name goes outside its hexagon only over
   the wild. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
@@ -2742,6 +2742,9 @@ never "wipe".
   Woken in the Hearthyard after a fall: the banner [hearth ember] "You
   woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
   `-x` and `-z` in a ward.
+- **The Home Keep's new stage** (#549): the same banner with the stage's name, and
+  "The Home Keep" under it, once, when the player is on the land. Picture:
+  `-home -home-stage 2 -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
   by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.

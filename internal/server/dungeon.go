@@ -382,6 +382,7 @@ var kindNumbers = map[string]int{
 	"goblin_shaman": proto.GoblinShaman, "crag_troll": proto.CragTroll,
 	"crystal_troll_boss": proto.CrystalTrollBoss,
 	"lantern_myconid":    proto.LanternMyconid, "hollow_scarecrow": proto.HollowScarecrow,
+	"shrine_wisp":      proto.ShrineWisp,
 	"amber_treant":     proto.AmberTreant,
 	"elder_owlbear":    proto.ElderOwlbear,
 	"skeleton_warrior": proto.SkeletonWarrior, "skeleton_mage": proto.SkeletonMage,
@@ -562,6 +563,7 @@ func (s *Server) dungeonWon(r *run, at float64) {
 			p.out = append(p.out, proto.DungeonNote{Note: proto.NoteChallenge, Challenge: c, At: at})
 		}
 	}
+	s.raiseHome() // #549
 	s.clearSeedlings(r)
 	s.enterPhase(r, proto.DungeonWon, dv.room, at, at+dungeonWon)
 	s.giantFeast(r) // #485

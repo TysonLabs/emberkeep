@@ -688,7 +688,10 @@ func (s *Server) offNewGround(before worldgen.Land) {
 	}
 	for _, p := range s.players {
 		x, z := int(math.Floor(p.pos[0])), int(math.Floor(p.pos[2]))
-		if s.land.KindAt(x, z) == before.KindAt(x, z) && s.land.Ground(x, z) == before.Ground(x, z) {
+		// A road can rise into the side of a keeper on an unchanged column.
+		body := physics.Player{Pos: p.pos}
+		body.Free(s.world)
+		if body.Pos == p.pos && s.land.KindAt(x, z) == before.KindAt(x, z) && s.land.Ground(x, z) == before.Ground(x, z) {
 			continue
 		}
 		hx, hz := s.home(p.number)
@@ -706,6 +709,7 @@ func (l *loaded) finish(capacity int) *Server {
 	if l.keepRev != s.land.KeepRev() {
 		s.restampKeep()
 	}
+	s.raiseHome() // its deeds may bring more than when it was saved (#549)
 	// The doors open again by their rooms' ids, whether the Keep was made
 	// again or not; ids the Keep no longer has are forgotten.
 	for _, id := range l.open {

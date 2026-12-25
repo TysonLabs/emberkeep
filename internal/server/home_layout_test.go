@@ -38,6 +38,7 @@ func TestAHomeWorldKeepsItsLayout(t *testing.T) {
 	t.Parallel()
 	s := homeServer(t, 2)
 	s.land.KeepStage = 3
+	s.restampKeep()
 	ann := join(t, s, "Ann")
 	if got := homeGame(t, ann.welcome); got != s.land {
 		t.Fatalf("a game makes the land %+v, not %+v", got, s.land)
@@ -104,8 +105,8 @@ func TestAnUnknownLayoutIsRefused(t *testing.T) {
 	}
 }
 
-// Where the Keep would stand there is nothing of it: no wards, no chests, no
-// arches, no rooms and no board, and a day goes by without them.
+// Where the Keep would stand is the Home Hex, with nothing to fight in it: no
+// wards, no chests and no rooms, and a day goes by without them.
 func TestAHomeWorldHasNoKeep(t *testing.T) {
 	t.Parallel()
 	s := homeServer(t, 1)
@@ -115,11 +116,8 @@ func TestAHomeWorldHasNoKeep(t *testing.T) {
 		s.Tick(0.05)
 	}
 	s.makeWards()
-	if len(s.keepWards) != 0 || len(s.keepChests) != 0 || len(s.land.KeepArches()) != 0 || len(s.land.KeepSecrets().Rooms) != 0 {
-		t.Errorf("there are %d wards, %d chests and %d arches", len(s.keepWards), len(s.keepChests), len(s.land.KeepArches()))
-	}
-	if _, _, _, _, ok := s.land.KeepBoard(); ok {
-		t.Error("there is a quest board")
+	if len(s.keepWards) != 0 || len(s.keepChests) != 0 || len(s.land.KeepSecrets().Rooms) != 0 {
+		t.Errorf("there are %d wards, %d chests and %d rooms", len(s.keepWards), len(s.keepChests), len(s.land.KeepSecrets().Rooms))
 	}
 }
 
@@ -151,5 +149,24 @@ func TestAKeeperInTheWildIsNotLeftInANewPlot(t *testing.T) {
 	}
 	if got := grown.players[bob-1].pos; got != stood {
 		t.Errorf("Bob was moved from %v to %v", stood, got)
+	}
+}
+
+func TestHomeGrowthClearsTheWholeBody(t *testing.T) {
+	t.Parallel()
+	before, after := worldgen.FreshHome(7, 2), worldgen.FreshHome(7, 3)
+	// The road to plot 3 raises column 944, but not 943 under Ann's centre.
+	pos := [3]float64{943.75, 192, 920.5}
+	if before.Ground(943, 920) != 192 || before.Ground(944, 920) > 192 || after.Ground(943, 920) != 192 || after.Ground(944, 920) <= 192 {
+		t.Fatal("road has moved")
+	}
+	p := &player{number: 1, pos: pos}
+	s := &Server{land: after, world: after.Generate(), players: []*player{p}}
+	if !s.world.At(944, 192, 920).Solid() {
+		t.Fatal("the road does not reach Ann")
+	}
+	s.offNewGround(before)
+	if p.pos == pos {
+		t.Fatal("Ann still overlaps the road")
 	}
 }

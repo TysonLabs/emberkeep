@@ -979,13 +979,7 @@ type ArchWay struct {
 func (p *Plan) ArchWays() []ArchWay {
 	var out []ArchWay
 	for _, a := range p.Arches {
-		x0, z0 := place(a.At, a.Facing, -a.Width/2, 0)
-		x1, z1 := place(a.At, a.Facing, a.Width/2-1, -a.Depth)
-		out = append(out, ArchWay{
-			Name: a.Name, Dungeon: a.Dungeon, Sealed: a.Sealed,
-			X0: min(x0, x1), Z0: min(z0, z1), X1: max(x0, x1) + 1, Z1: max(z0, z1) + 1,
-			Y0: a.Base, Y1: a.Base + a.Height,
-		})
+		out = append(out, a.Way())
 	}
 	return out
 }

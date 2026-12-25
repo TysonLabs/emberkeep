@@ -168,6 +168,8 @@ const (
 	tPaint        = 110
 	tCell         = 111
 	tStepAside    = 112
+	// 113 to 159 are in later.go. The Home Keep's next stage (#549).
+	tKeepStage = 160
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -523,6 +525,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(u(u(append(dst, tVitals), zig(m.Who)), zig(m.Health)), zig(m.Most)), nil
 	case proto.Clock:
 		return reals(append(dst, tClock), m.Phase, m.Length), nil
+	case proto.KeepStage:
+		return append(append(dst, tKeepStage), m.Stage), nil
 	case proto.Dodged:
 		return reals(u(u(u(append(dst, tDodged), zig(m.Who)), zig(m.ID)), zig(m.Count)), m.At), nil
 	case proto.Embers:
@@ -1057,6 +1061,8 @@ func Parse(b []byte) (any, error) {
 		m = proto.Vitals{Who: r.int(), Health: r.int(), Most: r.int()}
 	case tClock:
 		m = proto.Clock{Phase: r.real(), Length: r.real()}
+	case tKeepStage:
+		m = proto.KeepStage{Stage: r.byte()}
 	case tDodged:
 		m = proto.Dodged{Who: r.int(), ID: r.int(), Count: r.int(), At: r.real()}
 	case tEmbers:

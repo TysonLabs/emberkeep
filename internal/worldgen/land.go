@@ -140,7 +140,9 @@ func New(seed uint32, players int) Land {
 // zone that is not.
 func Fresh(seed uint32, players int) Land {
 	if previewHome {
-		return FreshHome(seed, players)
+		l := FreshHome(seed, players)
+		l.KeepStage = previewKeepStage
+		return l
 	}
 	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...).WithCrags(zoneCrags()...).WithAmberwood(zoneAmberwood()...).WithMountain(zoneMountain()...)
 }
@@ -238,7 +240,7 @@ func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 	hex := g.At(fx, fz)
 	if l.Layout.InHeart(hex) {
 		if l.Layout == hexgrid.Home {
-			return l.homeGround(g, h, fx, fz)
+			return float64(l.homeColumn(int(math.Floor(fx)), int(math.Floor(fz))).height)
 		}
 		h += l.rise(g, fx, fz)
 	}
@@ -282,7 +284,7 @@ func (l Land) treeChanceAt(g hexgrid.Grid, x, z int) float64 {
 		return treeChance
 	}
 	if l.Layout == hexgrid.Home {
-		return 0 // the Home Hex is part P3's to plant
+		return 0 // the Home Hex has its own trees (package homehex)
 	}
 	hx, hz := g.Centre(hexgrid.Hex{})
 	if math.Hypot(fx-hx, fz-hz) < riseCrest+treesBack {
@@ -479,6 +481,9 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	}
 	if l.inMountain(hex) {
 		return l.mountainColumn(fx, fz)
+	}
+	if l.Layout == hexgrid.Home && l.Layout.InHeart(hex) {
+		return l.homeColumn(x, z)
 	}
 	h := l.eased(g, fx, fz)
 	c := column{height: int(h)}

@@ -196,6 +196,49 @@ func TestTheHomeKeepsNameIsBesideNoPlot(t *testing.T) {
 	}
 }
 
+// A new stage of the Home Keep is told once, on the land: not while the player
+// is in a dungeon or the land still arrives, not for the stage it has as they
+// join, and never in an Old world.
+func TestANewStageOfTheHomeKeepIsToldOnce(t *testing.T) {
+	g := keeperOnTheLand(t)
+	told := func() []dungeonBanner {
+		g.tellKeepRose()
+		out := g.wardBanners
+		g.wardBanners = nil
+		return out
+	}
+	g.land = guidesHome(t, 1, 1)
+	g.hear([]proto.Event{proto.KeepStage{Stage: 1}})
+	if b := told(); len(b) != 0 {
+		t.Errorf("the stage it had is told: %+v", b)
+	}
+	g.hear([]proto.Event{proto.KeepStage{Stage: 2}})
+	if b := told(); len(b) != 1 || b[0].kind != homeKeepRose || b[0].say != "The Workshop Plaza" || b[0].line != "The Home Keep" {
+		t.Errorf("stage 2 is told as %+v", b)
+	}
+	if b := told(); len(b) != 0 {
+		t.Errorf("it is told again: %+v", b)
+	}
+	g.at.realm = proto.Dungeon
+	g.hear([]proto.Event{proto.KeepStage{Stage: 3}})
+	if b := told(); len(b) != 0 {
+		t.Errorf("it is told in a dungeon: %+v", b)
+	}
+	g.hear([]proto.Event{proto.Entered{World: proto.Land, Chunks: 3}})
+	if b := told(); len(b) != 0 {
+		t.Errorf("it is told as the land arrives: %+v", b)
+	}
+	g.at.arriving = 0
+	if b := told(); len(b) != 1 || b[0].say != "The Trophy & Keepsake Hall" {
+		t.Errorf("back on the land it is told as %+v", b)
+	}
+	g.land = worldgen.New(7, 1)
+	g.hear([]proto.Event{proto.KeepStage{Stage: 4}})
+	if b := told(); len(b) != 0 {
+		t.Errorf("an Old world tells %+v", b)
+	}
+}
+
 // Every -menu picture of the Map is made in both layouts.
 func TestTheMapsPicturesInBothLayouts(t *testing.T) {
 	for name, pane := range rpgPictures {
