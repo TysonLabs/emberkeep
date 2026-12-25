@@ -143,7 +143,7 @@ and your hexagon, and cross ponds on plank bridges.
 | K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start |
-| F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it |
+| F11, or Alt+Enter | Full screen, and back. The game starts in full screen, or the way you left it. The window can also be resized and maximised; the HUD grows with it |
 | Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger; its Sound page sets how loud everything, effects, voices, music and places are, turns the sound off, and keeps the game quiet while you use another window; its Pip page sets how often Pip tells a joke: Lots, Some or Off), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits |
 
 By default, the game starts in first person; the Camera view setting changes
@@ -248,7 +248,7 @@ See [The playground](docs/playground.md).
 
 A small program that gets the newest version of the game, checks that it is
 the real one, and starts it: alone (PLAY), on a server it starts on
-this computer (HOST A GAME), or on someone else's (JOIN A FRIEND). It also
+this computer (HOST A GAME), or on someone else's (JOIN). It also
 keeps itself current. Download it from the
 [newest release](https://github.com/TysonLabs/emberkeep/releases/latest). See
 [The launcher and releases](docs/launcher.md).

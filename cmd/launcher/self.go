@@ -12,8 +12,9 @@ import (
 )
 
 // swappedEnv is set for a launcher that was started by an older one that
-// had just put it in its own place. Such a launcher does not swap again:
-// if something is wrong, the two do not start each other for ever.
+// had just put it in its own place. The first check of such a launcher does
+// not swap again: if something is wrong, the two do not start each other
+// for ever. A later check, which the player asks for, may.
 const swappedEnv = "EMBERKEEP_LAUNCHER_SWAPPED"
 
 // oldName is the name a launcher is given while a newer one takes its

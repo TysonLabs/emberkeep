@@ -25,10 +25,17 @@ var portBusy = func(addr string) bool {
 	return true
 }
 
-// alone starts a game for one player.
+// alone starts a game for one player, or gets the newer version that is out.
 func (u *ui) alone() {
 	s := u.f.status()
-	if _, ok := u.player(); s.stage != ready || !ok || u.game != nil || u.waiting {
+	if _, ok := u.player(); !ok || u.game != nil || u.waiting {
+		return
+	}
+	if s.newer != "" && !u.busy() {
+		u.update()
+		return
+	}
+	if s.stage != ready {
 		return
 	}
 	switch {
@@ -45,7 +52,7 @@ func (u *ui) alone() {
 		}
 		return
 	case portBusy(local()):
-		u.say("A server is already running on this computer. Stop it, or press JOIN A GAME and join "+local()+".", true)
+		u.say("Another game is already open on this computer. Close it first, then press PLAY.", true)
 		return
 	}
 	if !u.serve("", loopback()) {
@@ -81,7 +88,7 @@ func (u *ui) watchSolo() {
 			}
 		} else if time.Since(u.waitFrom) > soloWait {
 			u.endSolo()
-			u.say("Your world could not be opened in time. The LOGS button shows the server's log.", true)
+			u.say("Your world could not be opened in time. A grown-up can look in Settings, Grown-ups, OPEN LOGS.", true)
 		}
 	case u.game == nil:
 		// The game was closed: the world is saved and the server stops.

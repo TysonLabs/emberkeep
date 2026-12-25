@@ -24,12 +24,21 @@ type settings struct {
 	// is chosen. With none, there is the first world only.
 	Worlds []world `json:"worlds,omitempty"`
 	World  string  `json:"world,omitempty"`
+	// SeenNews is the version whose What's New was opened last. Launchers
+	// from before #540 do not know it, and leave it out when they save.
+	SeenNews string `json:"seen_news,omitempty"`
+	// Avatar is the player's picture in the launcher, one of avatars. It is
+	// as new as SeenNews.
+	Avatar string `json:"avatar,omitempty"`
 }
 
 // recent is a server the player has joined.
 type recent struct {
 	Addr string `json:"addr"` // as the player typed it
-	At   int64  `json:"at"`   // when it was last joined, in seconds since 1970
+	At   int64  `json:"at"`   // when it was last joined, in seconds since 1970; 0 if it never was
+	// Name is what a grown-up called it, such as "Dad's game". Launchers
+	// from before #540 have none, and leave it out when they save.
+	Name string `json:"name,omitempty"`
 }
 
 const (
@@ -47,6 +56,9 @@ func addRecent(list []recent, addr string, now time.Time) []recent {
 	}
 	out := []recent{{Addr: addr, At: now.Unix()}}
 	for _, r := range list {
+		if strings.EqualFold(r.Addr, addr) {
+			out[0].Name = r.Name
+		}
 		if len(out) < recentKept && r.Addr != "" && !strings.EqualFold(r.Addr, addr) {
 			out = append(out, r)
 		}
@@ -54,12 +66,51 @@ func addRecent(list []recent, addr string, now time.Time) []recent {
 	return out
 }
 
+// nameGames gives each game with no name of its own a name, such as
+// "Friend's game 2", so that a child can tell the cards apart. The name is
+// kept like one that was typed: it stays when the order changes, and a
+// grown-up sees it and can change it. An address is not a name.
+func nameGames(list []recent) []recent {
+	out := append([]recent(nil), list...)
+	taken := map[string]bool{}
+	for i, r := range out {
+		if strings.EqualFold(r.Name, r.Addr) || anAddress.MatchString(r.Name) {
+			out[i].Name = ""
+		}
+		taken[strings.ToLower(out[i].Name)] = true
+	}
+	n := 1
+	for i := range out {
+		for out[i].Name == "" {
+			if name := fmt.Sprintf("Friend's game %d", n); !taken[strings.ToLower(name)] {
+				out[i].Name = name
+			}
+			n++
+		}
+	}
+	return out
+}
+
+// keepRecent gives the list with a server named. One that is in it stays in
+// its place; one that is not is put first, as never joined.
+func keepRecent(list []recent, addr, name string) []recent {
+	addr, name = clip(strings.TrimSpace(addr), addrMax), strings.TrimSpace(clip(name, nameMax))
+	out := append([]recent(nil), list...)
+	for i := range out {
+		if strings.EqualFold(out[i].Addr, addr) {
+			out[i].Name = name
+			return out
+		}
+	}
+	return tidy(append([]recent{{Addr: addr, Name: name}}, out...))
+}
+
 // tidy gives a list read from a file as addRecent would have made it:
 // what a field can hold, each server once, no more than are kept.
 func tidy(list []recent) []recent {
 	var out []recent
 	for _, r := range list {
-		r.Addr = clip(strings.TrimSpace(r.Addr), addrMax)
+		r.Addr, r.Name = clip(strings.TrimSpace(r.Addr), addrMax), strings.TrimSpace(clip(r.Name, nameMax))
 		again := false
 		for _, o := range out {
 			again = again || strings.EqualFold(o.Addr, r.Addr)
@@ -97,17 +148,24 @@ const settingsFile = "launcher.json"
 // loadSettings reads what the launcher remembered. A file that is not
 // there, or cannot be read, gives empty settings: nothing in it is needed.
 func loadSettings(dir string) settings {
+	s, _ := loadSettingsAndWorlds(dir)
+	return s
+}
+
+// An explicit list can contain only "My world", even before its first save.
+func loadSettingsAndWorlds(dir string) (settings, bool) {
 	var s settings
 	f, err := os.Open(filepath.Join(dir, settingsFile))
 	if err != nil {
-		return s
+		return s, false
 	}
 	defer f.Close()
 	b, err := io.ReadAll(io.LimitReader(f, 64<<10))
 	if err != nil || json.Unmarshal(b, &s) != nil {
-		return settings{}
+		return settings{}, false
 	}
 	s.Name, s.Join, s.Recent = clip(s.Name, nameMax), clip(s.Join, addrMax), tidy(s.Recent)
+	listed := len(s.Worlds) > 0
 	s.Worlds = tidyWorlds(s.Worlds)
 	s.World = chosenWorld(s.Worlds, s.World)
 	if !filepath.IsAbs(s.Files) || len(s.Files) > 4*pathMax {
@@ -117,7 +175,7 @@ func loadSettings(dir string) settings {
 	if s.Files == "." {
 		s.Files = ""
 	}
-	return s
+	return s, listed
 }
 
 // save keeps the settings. The file is replaced in one step.

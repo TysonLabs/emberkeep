@@ -24,6 +24,12 @@ const (
 	restarting               // a newer launcher is in this one's place: start it
 )
 
+// What status.behind says when the version played may not be the newest.
+const (
+	offline      = "Offline"       // there was no newest version to be had
+	updateFailed = "Update failed" // it was found, and could not be installed
+)
+
 // status is what the window shows.
 type status struct {
 	stage    stage
@@ -33,6 +39,7 @@ type status struct {
 	path     string // where that game is
 	server   string // where the server program is; empty if there is none
 	rejected string // a newer version that did not start here, and is held back
+	newer    string // a version that came out since, and is not installed yet: see live.go
 	behind   string // why the version played may not be the newest, in two words: "" when it is
 }
 
@@ -48,6 +55,9 @@ type flow struct {
 	// the launcher never changes itself for another.
 	launcher string
 	swap     func(newer string) error
+	// swapped says an older launcher just started this one in its place:
+	// the first check does not swap again. A later one may.
+	swapped bool
 
 	// ctx is what a check started later runs under. With none, only the
 	// first check is ever run.
@@ -57,6 +67,12 @@ type flow struct {
 	st      status
 	running bool // a check is under way
 	rerun   bool // another check was asked for while it was under way
+
+	discardLook bool      // a full check superseded the outstanding look
+	looking     bool      // a look for a newer version is under way
+	owed        bool      // the player asked for it
+	told        *answer   // what it found, until the window has said it
+	lookedAt    time.Time // when the last look or check ended
 }
 
 func (f *flow) status() status {
@@ -88,9 +104,9 @@ func (f *flow) serverPath() string {
 
 // fallBack ends a check that could not get the newest release: the game
 // on disk is played if there is one.
-func (f *flow) fallBack(why string) {
+func (f *flow) fallBack(behind, why string) {
 	if v, path, ok := f.installed(); ok {
-		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), behind: "Offline", note: why + " Playing version " + v + ", which is installed."})
+		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), behind: behind, note: why + " Playing version " + v + ", which is installed."})
 		return
 	}
 	f.set(status{stage: failed, note: why})
@@ -108,9 +124,9 @@ func (f *flow) newest(s status) {
 // notGot says, for the player, why a download did not end.
 func notGot(err error) string {
 	if errors.Is(err, update.ErrSpace) {
-		return "There is not enough room on the disk for the new version. Free some room, then start the launcher again."
+		return "There is not enough room on the disk for the new version. Free some room, then press CHECK FOR UPDATES in Settings."
 	}
-	return "The new version could not be downloaded. What came is kept, and the download goes on from there next time."
+	return "The new version could not be downloaded. What came is kept, and the download goes on from there: press CHECK FOR UPDATES in Settings."
 }
 
 // repair fetches again the files of the version in use that are not as
@@ -137,7 +153,7 @@ func (f *flow) repair(ctx context.Context, m *update.Manifest, wrong []update.Fi
 			// player try. Nothing is run that the launcher did not check
 			// when it was downloaded.
 			if _, path, ok := f.installed(); ok {
-				f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), behind: "Damaged files", note: why + " Close the game and any server, then start the launcher again."})
+				f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), behind: "Damaged files", note: why + " Close the game and any server, then press CHECK FILES in Settings."})
 			} else {
 				f.set(status{stage: failed, note: why})
 			}
@@ -159,10 +175,15 @@ func (f *flow) run(ctx context.Context) {
 		return
 	}
 	f.running = true
+	f.discardLook, f.owed, f.told = f.looking, false, nil
+	swap := f.swap
+	if f.swapped {
+		swap = nil
+	}
 	f.mu.Unlock()
 	defer func() {
 		f.mu.Lock()
-		f.running = false
+		f.running, f.swapped, f.lookedAt = false, false, time.Now()
 		rerun, next := f.rerun, f.ctx
 		f.rerun = false
 		f.mu.Unlock()
@@ -175,29 +196,29 @@ func (f *flow) run(ctx context.Context) {
 	}
 	f.set(status{stage: checking, note: "Looking for the newest version..."})
 	if len(f.keys) == 0 {
-		f.fallBack("This launcher was built with no release key, so it cannot check a download.")
+		f.fallBack(offline, "This launcher was built with no release key, so it cannot check a download.")
 		return
 	}
 	m, err := f.source.Latest(ctx, f.keys)
 	switch {
 	case errors.Is(err, update.ErrSignature):
-		f.fallBack("The newest release is not signed by the makers of the game. It was not installed.")
+		f.fallBack(updateFailed, "The newest release is not signed by the makers of the game. It was not installed.")
 		return
 	case errors.Is(err, update.ErrManifest):
-		f.fallBack("The newest release is not put together rightly. It was not installed.")
+		f.fallBack(updateFailed, "The newest release is not put together rightly. It was not installed.")
 		return
 	case err != nil:
-		f.fallBack("The newest version could not be looked for. Is this computer online?")
+		f.fallBack(offline, "The newest version could not be looked for. Is this computer online?")
 		return
 	}
 	// A newer launcher comes first: it may know things this one does not.
-	if self, ok := m.For(update.Launcher, f.os, f.arch); ok && f.swap != nil {
+	if self, ok := m.For(update.Launcher, f.os, f.arch); ok && swap != nil {
 		if c, err := update.Compare(m.Version, f.launcher); err == nil && c > 0 {
 			f.set(status{stage: downloading, version: m.Version, of: self.Size, note: "Getting a newer launcher..."})
 			path, err := f.source.Fetch(ctx, self, filepath.Join(f.store.Dir, "launcher", m.Version), func(done, of int64) {
 				f.set(status{stage: downloading, version: m.Version, done: done, of: of, note: "Getting a newer launcher..."})
 			})
-			if err == nil && f.swap(path) == nil {
+			if err == nil && swap(path) == nil {
 				f.set(status{stage: restarting, version: m.Version, note: "Starting the newer launcher..."})
 				return
 			}
@@ -214,7 +235,7 @@ func (f *flow) run(ctx context.Context) {
 	}
 	file, ok := m.For(update.Client, f.os, f.arch)
 	if !ok {
-		f.fallBack(fmt.Sprintf("Version %s has no game for this kind of computer (%s, %s).", m.Version, f.os, f.arch))
+		f.fallBack(updateFailed, fmt.Sprintf("Version %s has no game for this kind of computer (%s, %s).", m.Version, f.os, f.arch))
 		return
 	}
 	host, hosts := m.For(update.Server, f.os, f.arch)
@@ -247,7 +268,7 @@ func (f *flow) run(ctx context.Context) {
 		if _, err := f.source.Fetch(ctx, host, f.store.VersionDir(m.Version), func(done, of int64) {
 			f.set(status{stage: downloading, version: m.Version, done: done, of: total, note: note})
 		}); err != nil {
-			f.fallBack(notGot(err))
+			f.fallBack(updateFailed, notGot(err))
 			return
 		}
 		before = host.Size
@@ -263,11 +284,11 @@ func (f *flow) run(ctx context.Context) {
 	})
 	switch {
 	case errors.Is(err, update.ErrOlder):
-		f.fallBack("The release on offer is older than the game that is installed. It was not installed.")
+		f.fallBack(offline, "The release on offer is older than the game that is installed. It was not installed.")
 	case errors.Is(err, update.ErrFile):
-		f.fallBack("The download was not the file the release lists. It was not kept.")
+		f.fallBack(updateFailed, "The download was not the file the release lists. It was not kept.")
 	case err != nil:
-		f.fallBack(notGot(err))
+		f.fallBack(updateFailed, notGot(err))
 	default:
 		f.newest(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: "Version " + m.Version + " is installed."})
 	}

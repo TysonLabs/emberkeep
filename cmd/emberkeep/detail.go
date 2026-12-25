@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	_ "github.com/TysonLabs/emberkeep/internal/detail/dress" // the recipes register themselves
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -130,7 +131,7 @@ const detailDescription = "How finely the world is drawn. Ultra is for a fast co
 
 // detailNames are the Detail setting's buttons, left to right: the finest
 // first, as Effects has them.
-var detailNames = []string{"Ultra", "High", "Medium", "Low", "Off"}
+var detailNames = prefs.DetailNames
 
 // detailChoice gives the button of a quality, and detailOf the quality of
 // a button.
