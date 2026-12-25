@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -83,12 +84,12 @@ func TestEquipOutsideAFight(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
-	hood := give(s, ann.who, gear.Piece{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Melee, Armour: 5, Health: 3})
+	hood := give(s, ann.who, gear.Piece{Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Melee, Numbers: loot.Numbers{Defense: 5, Health: 3}})
 	s.Handle(ann.who, proto.Stance{Fighting: true})
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
 	s.Events(ann.who)
 	s.Handle(ann.who, proto.Equip{Piece: hood})
-	if g := lastGear(t, s, ann.who); g.Refused != proto.NotFighting || g.Act != proto.ActEquip || g.Kit.Worn[gear.Head] == hood {
+	if g := lastGear(t, s, ann.who); g.Refused != proto.NotFighting || g.Act != proto.ActEquip || g.Kit.Worn[loot.Helm] == hood {
 		t.Fatalf("an equip during a blow: %+v", g)
 	}
 	pass(s, combat.SwordAndShield.Skills[0].Act.HitTime()+0.05)
@@ -96,7 +97,7 @@ func TestEquipOutsideAFight(t *testing.T) {
 	s.Snapshot()
 	s.Handle(ann.who, proto.Equip{Piece: hood})
 	events := s.Events(ann.who)
-	if g := gearIn(events); len(g) != 1 || g[0].Refused != proto.Kept || g[0].Kit.Worn[gear.Head] != hood || !s.Changed() {
+	if g := gearIn(events); len(g) != 1 || g[0].Refused != proto.Kept || g[0].Kit.Worn[loot.Helm] != hood || !s.Changed() {
 		t.Fatalf("an equip outside a fight: %+v, saved %v", g, s.Changed())
 	}
 	var vitals []proto.Vitals
@@ -140,18 +141,18 @@ func TestTheHearth(t *testing.T) {
 	s.rolls = rand.New(rand.NewPCG(1, 2))
 	ann := join(t, s, "Ann")
 	ann.hear()
-	s.Handle(ann.who, proto.Craft{Slot: gear.Head, Line: gear.Ranged})
+	s.Handle(ann.who, proto.Craft{Slot: loot.Helm, Line: gear.Ranged})
 	if g := lastGear(t, s, ann.who); g.Refused != proto.NotEnough || g.Act != proto.ActCraft || len(g.Kit.Pieces) != 9 {
 		t.Fatalf("crafting with nothing: %+v", g)
 	}
 	rich(s, ann.who)
-	s.Handle(ann.who, proto.Craft{Slot: gear.Head, Line: gear.Ranged})
+	s.Handle(ann.who, proto.Craft{Slot: loot.Helm, Line: gear.Ranged})
 	g := lastGear(t, s, ann.who)
 	made, ok := g.Kit.Piece(g.Piece)
-	if g.Refused != proto.Kept || !ok || made.Quality != gear.Common || made.Line != gear.Ranged || made.Slot != gear.Head {
+	if g.Refused != proto.Kept || !ok || made.Rarity != loot.Common || made.Line != gear.Ranged || made.Slot != loot.Helm {
 		t.Fatalf("crafting: %+v", g)
 	}
-	s.Handle(ann.who, proto.Craft{Slot: gear.Head, Line: gear.Cloth})
+	s.Handle(ann.who, proto.Craft{Slot: loot.Helm, Line: gear.Cloth})
 	if g := lastGear(t, s, ann.who); g.Refused != proto.NotThat {
 		t.Errorf("crafting cloth: %+v", g)
 	}
@@ -159,10 +160,10 @@ func TestTheHearth(t *testing.T) {
 	if g := lastGear(t, s, ann.who); g.Refused != proto.Kept || g.Act != proto.ActUpgrade {
 		t.Errorf("upgrading: %+v", g)
 	}
-	s.Handle(ann.who, proto.Forge{Slot: gear.Weapon, Line: gear.Ranged})
+	s.Handle(ann.who, proto.Forge{Slot: loot.MainHand, Line: gear.Ranged})
 	g = lastGear(t, s, ann.who)
 	bow, _ := g.Kit.Piece(g.Piece)
-	if g.Refused != proto.Kept || bow.Quality != gear.EmberForged {
+	if g.Refused != proto.Kept || bow.Rarity != loot.Epic {
 		t.Fatalf("forging: %+v", g)
 	}
 	s.Handle(ann.who, proto.Gild{Piece: bow.ID})
@@ -176,7 +177,7 @@ func TestTheHearth(t *testing.T) {
 	if _, ok := s.at(ann.who).kit.Piece(bow.ID); ok {
 		t.Error("the bow is still there")
 	}
-	s.Handle(ann.who, proto.BreakDown{Piece: s.at(ann.who).kit.Worn[gear.Chest]})
+	s.Handle(ann.who, proto.BreakDown{Piece: s.at(ann.who).kit.Worn[loot.Chest]})
 	if g := lastGear(t, s, ann.who); g.Refused != proto.NotThat {
 		t.Errorf("breaking down a worn piece: %+v", g)
 	}
@@ -191,9 +192,9 @@ func TestGearInPlay(t *testing.T) {
 	p := s.players[ann-1]
 	k := p.kit
 	k.Pieces = append(append([]gear.Piece(nil), k.Pieces...),
-		gear.Piece{ID: k.Next, Slot: gear.Chest, Quality: gear.EmberForged, Line: gear.Melee, Armour: 100, Health: 20},
-		gear.Piece{ID: k.Next + 1, Slot: gear.Weapon, Quality: gear.EmberForged, Line: gear.Melee, Damage: 50})
-	k.Worn[gear.Chest], k.Worn[gear.Weapon] = k.Next, k.Next+1
+		gear.Piece{ID: k.Next, Slot: loot.Chest, Rarity: loot.Epic, Line: gear.Melee, Numbers: loot.Numbers{Defense: 100, Health: 20}},
+		gear.Piece{ID: k.Next + 1, Slot: loot.MainHand, Rarity: loot.Epic, Line: gear.Melee, Numbers: loot.Numbers{Attack: 50}})
+	k.Worn[loot.Chest], k.Worn[loot.MainHand] = k.Next, k.Next+1
 	k.Next += 2
 	p.kit = k
 	s.refit(p)
@@ -231,7 +232,7 @@ func TestGearIsSaved(t *testing.T) {
 	ann := join(t, s, "Ann")
 	ann.hear()
 	rich(s, ann.who)
-	s.Handle(ann.who, proto.Forge{Slot: gear.Legs, Line: gear.Magic})
+	s.Handle(ann.who, proto.Forge{Slot: loot.Legs, Line: gear.Magic})
 	want := s.at(ann.who).kit
 	loaded := saveAndLoad(t, s)
 	if !loaded.players[0].kit.Equal(want) {
@@ -243,7 +244,7 @@ func TestGearIsSaved(t *testing.T) {
 
 	// Gear that is not one stops the world from loading.
 	bad := s.at(ann.who).kit
-	bad.Worn[gear.Charm] = 999
+	bad.Worn[loot.Amulet] = 999
 	s.at(ann.who).kit = bad
 	var saved bytes.Buffer
 	if _, err := s.Snapshot().WriteTo(&saved); err != nil {
@@ -261,7 +262,7 @@ func TestSavedHealthGearIsToldOnJoiningAgain(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
-	hood := give(s, ann.who, gear.Piece{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Melee, Health: 7})
+	hood := give(s, ann.who, gear.Piece{Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Melee, Numbers: loot.Numbers{Health: 7}})
 	s.Handle(ann.who, proto.Equip{Piece: hood})
 	s.Events(ann.who)
 	s.Leave(ann.who)
@@ -285,10 +286,10 @@ func TestSetWeaponHoldsTheBestOfTheFamily(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	ann.hear()
-	best := give(s, ann.who, gear.Piece{Slot: gear.Weapon, Quality: gear.Uncommon, Line: gear.Magic, Damage: 12})
+	best := give(s, ann.who, gear.Piece{Slot: loot.MainHand, Rarity: loot.Uncommon, Line: gear.Magic, Numbers: loot.Numbers{Attack: 12}})
 	s.Handle(ann.who, proto.SetWeapon{Family: progress.FireStaff})
-	if g := lastGear(t, s, ann.who); g.Kit.Worn[gear.Weapon] != best {
-		t.Errorf("holds %d, want the uncommon staff %d", g.Kit.Worn[gear.Weapon], best)
+	if g := lastGear(t, s, ann.who); g.Kit.Worn[loot.MainHand] != best {
+		t.Errorf("holds %d, want the uncommon staff %d", g.Kit.Worn[loot.MainHand], best)
 	}
 }
 

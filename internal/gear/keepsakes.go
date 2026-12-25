@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
@@ -22,7 +23,6 @@ type Keepsake struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	// SlotID and LineID are where it is worn and the line it is drawn as.
-	// A keepsake is never off its family (OffFamily).
 	SlotID string `json:"slot"`
 	LineID string `json:"line"`
 	// Words say what it does, on its card.
@@ -31,8 +31,8 @@ type Keepsake struct {
 	Use     *Use     `json:"use,omitempty"`
 	Effects []Effect `json:"effects"`
 
-	Slot Slot `json:"-"`
-	Line Line `json:"-"`
+	Slot loot.Slot `json:"-"`
+	Line Line      `json:"-"`
 }
 
 // Use is how a keepsake is used: for Seconds, and again after Wait more.
@@ -125,7 +125,8 @@ func ReadKeepsakes(name string, b []byte) ([]Keepsake, error) {
 // check checks a keepsake, and finds its slot and line. Its errors begin
 // with the field's name.
 func (k *Keepsake) check() error {
-	k.Slot, k.Line = Slot(slices.Index(slotIDs[:], k.SlotID)), Line(slices.Index(lineIDs[:], k.LineID))
+	slot, ok := loot.SlotByID(k.SlotID)
+	k.Slot, k.Line = slot, Line(slices.Index(lineIDs[:], k.LineID))
 	switch {
 	case !KeepsakeOK(k.ID):
 		return fmt.Errorf(".id: %q is not an id", k.ID)
@@ -133,8 +134,8 @@ func (k *Keepsake) check() error {
 		return fmt.Errorf(".name: 1 to 32 letters are needed")
 	case k.Words == "" || len(k.Words) > 60:
 		return fmt.Errorf(".words: 1 to 60 letters are needed")
-	case !k.Slot.Armour() && k.Slot != Charm:
-		return fmt.Errorf(".slot: %q is not a slot for armour or a charm", k.SlotID)
+	case !ok || !Armour(k.Slot) && k.Slot != loot.Amulet:
+		return fmt.Errorf(".slot: %q is not a slot for armour or an amulet", k.SlotID)
 	case k.Line < Melee || k.Line > Support:
 		return fmt.Errorf(".line: %q is not a family's line", k.LineID)
 	case len(k.Effects) == 0:
@@ -142,8 +143,8 @@ func (k *Keepsake) check() error {
 	}
 	if u := k.Use; u != nil {
 		switch {
-		case k.Slot != Charm:
-			return fmt.Errorf(".use: only a charm is used")
+		case k.Slot != loot.Amulet:
+			return fmt.Errorf(".use: only an amulet is used")
 		case u.Button == "" || len(u.Button) > 12:
 			return fmt.Errorf(".use.button: 1 to 12 letters are needed")
 		case !(u.Seconds > 0) || u.Seconds > maxSeconds:
@@ -264,14 +265,14 @@ func (k Kit) GiveKeepsake(t *Tuning, id string) (Kit, Piece, bool) {
 		return k, p, true
 	}
 	n := k.clone()
-	p := n.add(t.numbers(Piece{Slot: ks.Slot, Quality: Uncommon, Line: ks.Line, Keepsake: id}, 0))
+	p := n.add(t.numbers(Piece{Slot: ks.Slot, Rarity: loot.Uncommon, Line: ks.Line, Keepsake: id}, 0))
 	return n, p, true
 }
 
 // numbers gives p with the numbers of an uncommon piece of its slot: the
 // lowest there are (end 0) or the highest (end 1).
 func (t *Tuning) numbers(p Piece, end int) Piece {
-	if p.Slot < 0 || p.Slot >= Slots {
+	if p.Slot < 0 || p.Slot >= loot.Slots {
 		return p
 	}
 	st := t.stats[p.Slot]
@@ -279,9 +280,9 @@ func (t *Tuning) numbers(p Piece, end int) Piece {
 		if b == nil {
 			return 0
 		}
-		return b[Uncommon][end]
+		return b[quality(loot.Uncommon)][end]
 	}
-	p.Damage, p.Armour, p.Health, p.Essence = of(st.Damage), of(st.Armour), of(st.Health), of(st.Essence)
+	p.Attack, p.Defense, p.Health = of(st.Damage), of(st.Armour), of(st.Health)
 	return p
 }
 
@@ -289,9 +290,8 @@ func (t *Tuning) numbers(p Piece, end int) Piece {
 // No number of it goes down.
 func (t *Tuning) renewed(p Piece) Piece {
 	best := t.numbers(p, 1)
-	best.Quality = max(p.Quality, Uncommon)
-	best.Damage, best.Armour = max(best.Damage, p.Damage), max(best.Armour, p.Armour)
-	best.Health, best.Essence = max(best.Health, p.Health), max(best.Essence, p.Essence)
+	best.Rarity = max(p.Rarity, loot.Uncommon)
+	best.Attack, best.Defense, best.Health = max(best.Attack, p.Attack), max(best.Defense, p.Defense), max(best.Health, p.Health)
 	return best
 }
 

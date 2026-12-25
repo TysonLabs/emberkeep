@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -118,6 +119,11 @@ var later = kinds(
 		c.small(&m.Twists.Mastery)
 		list(c, &m.Keepsakes, proto.MaxKeepsakes, 1, func(s *string) { c.id(s) })
 		c.piece(&m.Look)
+		for i := range m.Gear {
+			tier := int(m.Gear[i].Tier)
+			c.int(&tier).id(&m.Gear[i].Unique)
+			m.Gear[i].Tier = loot.Tier(tier)
+		}
 	}),
 	kind(tUseCharm, func(c *codec, m *proto.UseCharm) { c.id(&m.Keepsake).place(&m.At) }),
 	kind(tCharmUsed, func(c *codec, m *proto.CharmUsed) {

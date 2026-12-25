@@ -6,16 +6,16 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/record"
 )
 
-// Record form. A Kit is saved and sent as these bytes, after the form. A
-// later form reads the earlier ones as it reads its own. Form 2 (#367
-// part 4) adds EndBossDry at the end; a form 1 record is read with it 0.
-// Form 3 (#461) adds each weapon's type and each piece's keepsake id; a
-// weapon of an earlier form is its line's basic type.
-const recordForm = 3
+// Record form. A Kit is saved and sent as these bytes, after the form. Form
+// 4 (#604) has the ten slots, the rarities and the tiers of package loot. An
+// earlier form had seven slots: it is read as it was and then converted
+// (older.go).
+const recordForm = 4
 
 // maxKeepsake is the most bytes of a keepsake's id.
 const maxKeepsake = record.MaxID
@@ -23,26 +23,28 @@ const maxKeepsake = record.MaxID
 // KeepsakeOK says whether id may be a keepsake's (record.IDOK).
 func KeepsakeOK(id string) bool { return record.Fits(id, maxKeepsake) }
 
-// maxPieces is the most pieces a record may hold: far more than a pack.
-const maxPieces = 1000
+// maxPieces is the most pieces a record may hold: far more than a pack, and
+// twice what an earlier form may, as each of its Swords & Shields becomes two.
+const maxPieces = 2 * olderPieces
 
 // Append adds the kit's record to dst:
 //
 //	the form, the next id, the essence, fragments and embers, how many
 //	materials, then each: its id's length, its id and its count (sorted
 //	by id); how many pieces, then each (piece below); how many slots,
-//	then the id worn in each, 0 for none; then (form 2) EndBossDry
+//	then the id worn in each, 0 for none; then EndBossDry
 //
-// A piece is its id, slot, quality, line, damage, armour, health,
-// essence and gild, and (form 3) for a weapon its type, then its keepsake
-// id's length, 0 for none, and the id. Numbers are unsigned varints.
+// A piece is its id, slot, rarity and tier; its line if the tier is NoTier;
+// its attack, defense, health and gild; its weapon type if it is a main-hand
+// piece; then its perk, its unique and its keepsake, each as its id's length,
+// 0 for none, and the id. Numbers are unsigned varints.
 func (k Kit) Append(dst []byte) []byte {
 	u := binary.AppendUvarint
 	dst = u(dst, recordForm)
 	dst = u(u(u(u(dst, uint64(k.Next)), uint64(k.Essence)), uint64(k.Fragments)), uint64(k.Embers))
 	dst = appendMaterials(dst, k.Materials)
 	dst = appendPieces(dst, k.Pieces)
-	dst = u(dst, uint64(Slots))
+	dst = u(dst, uint64(loot.Slots))
 	for _, id := range k.Worn {
 		dst = u(dst, uint64(id))
 	}
@@ -70,13 +72,18 @@ func appendPieces(dst []byte, ps []Piece) []byte {
 	u := binary.AppendUvarint
 	dst = u(dst, uint64(len(ps)))
 	for _, p := range ps {
-		dst = u(u(u(u(dst, uint64(p.ID)), uint64(p.Slot)), uint64(p.Quality)), uint64(p.Line))
-		dst = u(u(u(u(u(dst, uint64(p.Damage)), uint64(p.Armour)), uint64(p.Health)), uint64(p.Essence)), uint64(p.Gild))
-		if p.Slot == Weapon {
+		dst = u(u(u(u(dst, uint64(p.ID)), uint64(p.Slot)), uint64(p.Rarity)), uint64(p.Tier))
+		if p.Tier == loot.NoTier {
+			dst = u(dst, uint64(p.Line))
+		}
+		dst = u(u(u(u(dst, uint64(p.Attack)), uint64(p.Defense)), uint64(p.Health)), uint64(p.Gild))
+		if p.Slot == loot.MainHand {
 			w, _ := p.WeaponType()
 			dst = u(dst, uint64(w))
 		}
-		dst = append(u(dst, uint64(len(p.Keepsake))), p.Keepsake...)
+		for _, id := range []string{p.Perk, p.Unique, p.Keepsake} {
+			dst = append(u(dst, uint64(len(id))), id...)
+		}
 	}
 	return dst
 }
@@ -106,11 +113,15 @@ func (r *reader) num(most uint64) uint64 {
 	return v
 }
 
-// materials reads materials: each must be a material of t, once, in
-// order, with a count above 0.
-func (r *reader) materials(t *Tuning) map[string]int {
+// materials reads materials: each must be a material of t, or of a tier when
+// tiers is set, once, in order, with a count above 0.
+func (r *reader) materials(t *Tuning, tiers bool) map[string]int {
 	m := map[string]int{}
-	n := int(r.num(uint64(len(t.Materials))))
+	most := len(t.Materials)
+	if tiers {
+		most += len(loot.Built().TierList)
+	}
+	n := int(r.num(uint64(most)))
 	last := ""
 	for i := 0; i < n && r.failed == nil; i++ {
 		size := int(r.num(32))
@@ -123,7 +134,7 @@ func (r *reader) materials(t *Tuning) map[string]int {
 		count := int(r.num(maxCount))
 		switch {
 		case r.failed != nil:
-		case t.Material(id) < 0:
+		case t.Material(id) < 0 && !(tiers && zoneMaterial(id) != ""):
 			r.fail("material %q is not one", id)
 		case id <= last:
 			r.fail("material %q is out of order or twice", id)
@@ -135,46 +146,34 @@ func (r *reader) materials(t *Tuning) map[string]int {
 	return m
 }
 
-// pieces reads pieces, each one that can be: a known slot, quality and
-// line; a weapon or a charm of a family's line, cloth common armour; a
-// gild only on an ember-forged piece; a type of the line's family; ids not
-// 0, once and below next; a keepsake once. form is the record's.
-func (r *reader) pieces(next uint32, form uint64) []Piece {
+// pieces reads pieces, each one that can be (Piece.fault): ids not 0, once and
+// below next, and a keepsake once.
+func (r *reader) pieces(next uint32) []Piece {
 	n := int(r.num(maxPieces))
 	var ps []Piece
-	seen := map[uint32]bool{}
-	kept := map[string]bool{}
+	seen, kept := map[uint32]bool{}, map[string]bool{}
 	for i := 0; i < n && r.failed == nil; i++ {
 		p := Piece{ID: uint32(r.num(uint64(next)))}
-		p.Slot, p.Quality, p.Line = Slot(r.num(uint64(Slots-1))), Quality(r.num(uint64(Qualities-1))), Line(r.num(uint64(Lines-1)))
-		p.Damage, p.Armour, p.Health, p.Essence = int(r.num(maxStat)), int(r.num(maxStat)), int(r.num(maxStat)), int(r.num(maxStat))
+		p.Slot, p.Rarity, p.Tier = loot.Slot(r.num(uint64(loot.Slots-1))), loot.Rarity(r.num(uint64(loot.Rarities-1))), loot.Tier(r.num(uint64(loot.Tiers-1)))
+		if p.Tier == loot.NoTier {
+			p.Line = Line(r.num(uint64(Lines - 1)))
+		}
+		p.Attack, p.Defense, p.Health = int(r.num(maxStat)), int(r.num(maxStat)), int(r.num(maxStat))
 		p.Gild = int(r.num(MaxGild))
-		if p.Slot == Weapon {
-			p.Type = 0
-			f, ok := p.Line.Family()
-			if ok {
-				p.Type = f.Basic()
-			}
-			if form >= 3 {
-				p.Type = progress.Type(r.num(uint64(progress.Types - 1)))
-				if of, _ := p.Type.Family(); ok && of != f {
-					r.fail("piece %d is a %s, not of the %s line", i+1, p.Type.ID(), f.ID())
-				}
-			}
+		if p.Slot == loot.MainHand {
+			p.Type = progress.Type(r.num(uint64(progress.Types - 1)))
 		}
-		if form >= 3 {
-			p.Keepsake = r.keepsake()
+		p.Perk, p.Unique, p.Keepsake = r.id("a perk"), r.id("a signature piece"), r.id("a keepsake")
+		if r.failed != nil {
+			break
 		}
-		switch {
-		case r.failed != nil:
+		switch why := p.fault(); {
+		case why != "":
+			r.fail("piece %d %s", i+1, why)
 		case p.Keepsake != "" && kept[p.Keepsake]:
 			r.fail("keepsake %q is there twice", p.Keepsake)
 		case p.ID == 0 || p.ID >= next || seen[p.ID]:
 			r.fail("piece %d has id %d: 0, twice or not below %d", i+1, p.ID, next)
-		case p.Line == Cloth && (!p.Slot.Armour() || p.Quality != Common):
-			r.fail("piece %d is cloth but not common armour", i+1)
-		case p.Gild > 0 && p.Quality != EmberForged:
-			r.fail("piece %d is gilded but not ember-forged", i+1)
 		}
 		seen[p.ID], kept[p.Keepsake] = true, true
 		ps = append(ps, p)
@@ -182,14 +181,50 @@ func (r *reader) pieces(next uint32, form uint64) []Piece {
 	return ps
 }
 
-// keepsake reads a piece's keepsake id, "" for none.
-func (r *reader) keepsake() string {
+// fault says why there can be no such piece, "" when there can. The numbers of
+// a tier's piece are not held to the catalogue's: Design tunes those, and a
+// saved world must load after it. So the ids of perks and signature pieces are
+// for good, as the numbers of slots, rarities and tiers are.
+func (p Piece) fault() string {
+	_, isPerk := loot.Built().Perk(p.Perk)
+	unique, isUnique := loot.Built().Unique(p.Unique)
+	f, weapon := p.WeaponType()
+	switch {
+	case p.Slot == loot.MainHand && !weapon:
+		return "is a weapon of no type"
+	case weapon && f != p.Type:
+		return "is a " + p.Type.ID() + ", which is not of its line"
+	case p.Gild > 0 && !Gildable(p):
+		return "is gilded, and only an Epic Spring piece can be"
+	case p.Perk != "" && (!isPerk || !p.Rarity.HasPerk()):
+		return fmt.Sprintf("has the perk %q, which a %s piece cannot have", p.Perk, p.Rarity.ID())
+	case (p.Unique != "") != (p.Rarity == loot.Legendary) || p.Unique != "" && (!isUnique || unique.Slot != p.Slot):
+		return fmt.Sprintf("is the signature piece %q, a %s %s, which there is not", p.Unique, p.Rarity.ID(), p.Slot.ID())
+	case p.Tier != loot.NoTier && p.Keepsake != "":
+		return "is a keepsake of a tier"
+	case p.Tier != loot.NoTier:
+		return ""
+	// A Spring piece.
+	case p.Rarity == loot.Rare || p.Rarity == loot.Legendary || p.Perk != "":
+		return "is a Spring piece, " + p.Rarity.ID() + " or with a perk"
+	case p.Slot == loot.Cape || p.Slot == loot.Ring:
+		return "is a Spring " + p.Slot.ID()
+	case p.Line == Cloth && (!Armour(p.Slot) || p.Rarity != loot.Common):
+		return "is cloth but not common armour"
+	case p.Attack > 0 && !weapon, p.Defense > 0 && !Armour(p.Slot), p.Health > 0 && !Armour(p.Slot) && p.Slot != loot.Amulet:
+		return "has a number that a Spring " + p.Slot.ID() + " piece does not"
+	}
+	return ""
+}
+
+// id reads an id, "" for none.
+func (r *reader) id(what string) string {
 	n := int(r.num(maxKeepsake))
 	if r.failed != nil || n == 0 {
 		return ""
 	}
 	if len(r.b) < n || !KeepsakeOK(string(r.b[:n])) {
-		r.fail("a keepsake's id is cut short or not one")
+		r.fail("%s's id is cut short or not one", what)
 		return ""
 	}
 	id := string(r.b[:n])
@@ -198,9 +233,10 @@ func (r *reader) keepsake() string {
 }
 
 // ReadRecord reads a record that Append wrote, against the materials of
-// t. It trusts nothing in it: numbers out of range, a material t does not
-// have, a piece that cannot be, a worn id it does not hold or in the wrong
-// slot, a short record and bytes after it are refused.
+// t, or one of an earlier form, which it converts (older.go). It trusts nothing
+// in it: numbers out of range, a material t does not have, a piece that cannot
+// be, a worn id it does not hold or in the wrong slot, a short record and bytes
+// after it are refused.
 func ReadRecord(b []byte, t *Tuning) (Kit, error) {
 	r := &reader{b: b}
 	form := r.num(1 << 20)
@@ -208,29 +244,10 @@ func ReadRecord(b []byte, t *Tuning) (Kit, error) {
 		return Kit{}, fmt.Errorf("%w: it is form %d, and this reads forms 1 to %d", ErrRecord, form, recordForm)
 	}
 	var k Kit
-	k.Next = uint32(r.num(1 << 31))
-	k.Essence, k.Fragments, k.Embers = int(r.num(maxCount)), int(r.num(maxCount)), int(r.num(maxCount))
-	k.Materials = r.materials(t)
-	k.Pieces = r.pieces(k.Next, form)
-	if n := r.num(1 << 10); r.failed == nil && n != uint64(Slots) {
-		r.fail("it has %d slots, want %d", n, Slots)
-	}
-	for s := range k.Worn {
-		id := uint32(r.num(1 << 31))
-		if id == 0 || r.failed != nil {
-			continue
-		}
-		p, ok := k.Piece(id)
-		switch {
-		case !ok:
-			r.fail("slot %s wears piece %d, which it does not have", slotIDs[s], id)
-		case p.Slot != Slot(s):
-			r.fail("slot %s wears piece %d, a %s piece", slotIDs[s], id, slotIDs[p.Slot])
-		}
-		k.Worn[s] = id
-	}
-	if form >= 2 {
-		k.EndBossDry = int(r.num(maxCount))
+	if form < 4 {
+		k = r.older(t, form)
+	} else {
+		k = r.kit(t)
 	}
 	if r.failed == nil && len(r.b) != 0 {
 		r.fail("it has %d bytes after its end", len(r.b))
@@ -240,6 +257,47 @@ func ReadRecord(b []byte, t *Tuning) (Kit, error) {
 	}
 	return k, nil
 }
+
+// kit reads what follows the form in a record of the form written now.
+func (r *reader) kit(t *Tuning) Kit {
+	k := r.counts(t, true)
+	k.Pieces = r.pieces(k.Next)
+	if n := r.num(1 << 10); r.failed == nil && n != uint64(loot.Slots) {
+		r.fail("it has %d slots, want %d", n, loot.Slots)
+	}
+	for s := range k.Worn {
+		id := uint32(r.num(1 << 31))
+		if id == 0 || r.failed != nil {
+			continue
+		}
+		p, ok := k.Piece(id)
+		switch {
+		case !ok:
+			r.fail("slot %s wears piece %d, which it does not have", loot.Slot(s).ID(), id)
+		case p.Slot != loot.Slot(s):
+			r.fail("slot %s wears piece %d, a %s piece", loot.Slot(s).ID(), id, p.Slot.ID())
+		}
+		k.Worn[s] = id
+	}
+	// Which weapons take both hands is the catalogue's, and may change after a
+	// world was saved: the off-hand piece is then in the pack.
+	if w, ok := k.WornIn(loot.MainHand); ok && w.TwoHanded() {
+		k.Worn[loot.OffHand] = 0
+	}
+	k.EndBossDry = int(r.num(maxCount))
+	return k
+}
+
+// counts reads what every form begins with.
+func (r *reader) counts(t *Tuning, tiers bool) (k Kit) {
+	k.Next = uint32(r.num(maxNext))
+	k.Essence, k.Fragments, k.Embers = int(r.num(maxCount)), int(r.num(maxCount)), int(r.num(maxCount))
+	k.Materials = r.materials(t, tiers)
+	return k
+}
+
+// maxNext is the most a kit's Next may be.
+const maxNext = 1 << 31
 
 // Append adds what a win gave to dst, for a message: the essence,
 // fragments and embers, the materials and the pieces, as a record has
@@ -256,11 +314,11 @@ func ReadFound(b []byte, t *Tuning) (Found, []byte, error) {
 	r := &reader{b: b}
 	var f Found
 	f.Essence, f.Fragments, f.Embers = int(r.num(maxCount)), int(r.num(maxCount)), int(r.num(maxCount))
-	f.Materials = r.materials(t)
+	f.Materials = r.materials(t, true)
 	if len(f.Materials) == 0 {
 		f.Materials = nil
 	}
-	f.Pieces = r.pieces(1<<31, recordForm)
+	f.Pieces = r.pieces(maxNext)
 	if r.failed != nil {
 		return Found{}, nil, fmt.Errorf("%w: %v", ErrRecord, r.failed)
 	}

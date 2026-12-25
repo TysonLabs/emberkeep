@@ -23,15 +23,19 @@ func (g *game) wearsCape(who int) bool {
 	return slices.Contains(g.charms.worn[who], quest.BlanketCape)
 }
 
-// capeOf gives the cape a keeper has on, or nil, and how far it flies at a
-// speed in blocks a second.
+// capeOf gives the blanket cape a keeper has on, or nil, and how far a cape of
+// theirs flies at a speed in blocks a second.
 func (g *game) capeOf(who int, speed float64) (*figure.Cape, float64) {
-	if !g.wearsCape(who) || len(models) == 0 {
+	if len(models) == 0 {
 		return nil, 0
+	}
+	lift := figure.CapeLift(speed, g.quests.age+float64(who), g.settings.ReducedMotion)
+	if !g.wearsCape(who) {
+		return nil, lift // for the cape of their gear, which is their model's (#604)
 	}
 	n := ((who % figure.CapeButtons) + figure.CapeButtons) % figure.CapeButtons
 	if capesMade[n] == nil {
 		capesMade[n] = figure.BlanketCape(n, true)
 	}
-	return capesMade[n], figure.CapeLift(speed, g.quests.age+float64(who), g.settings.ReducedMotion)
+	return capesMade[n], lift
 }

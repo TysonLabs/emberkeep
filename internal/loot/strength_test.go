@@ -38,7 +38,7 @@ func fullSet(t *testing.T, tier Tier, r Rarity, weapon progress.Type) (w Worn) {
 	return w
 }
 
-// bestToday gives the best kit of gear.json: every piece ember-forged with
+// bestToday gives the best kit of gear.json: every piece Epic with
 // its best roll, gilded so often.
 func bestToday(gild int) gear.Kit {
 	k := gear.Kit{}
@@ -47,12 +47,15 @@ func bestToday(gild int) gear.Kit {
 		if r == nil {
 			return 0
 		}
-		return r[gear.EmberForged][1]
+		return r[gear.Qualities-1][1]
 	}
-	for s := range gear.Slots {
-		st := tu.Ranges[tu.SlotList[s].ID]
-		p := gear.Piece{ID: uint32(s) + 1, Slot: s, Quality: gear.EmberForged, Line: gear.Melee, Gild: gild,
-			Damage: most(st.Damage), Armour: most(st.Armour), Health: most(st.Health), Essence: most(st.Essence)}
+	for s := range Slots {
+		st, ok := tu.Ranges[s.ID()]
+		if !ok {
+			continue
+		}
+		p := gear.Piece{ID: uint32(s) + 1, Slot: s, Rarity: Epic, Line: gear.Melee, Type: map[bool]progress.Type{true: progress.SwordShield}[s == MainHand], Gild: gild,
+			Numbers: Numbers{Attack: most(st.Damage), Defense: most(st.Armour), Health: most(st.Health)}}
 		k.Pieces = append(k.Pieces, p)
 		k.Worn[s] = p.ID
 	}
@@ -68,7 +71,7 @@ func TestAFullSetsStrength(t *testing.T) {
 		return gear.Built().Might(k, c, progress.SwordShield, progress.Built()).Power()
 	}
 	plain, gilded := power(bestToday(0), 1), power(bestToday(gear.MaxGild), 1)
-	t.Logf("today: no gear %d, ember-forged %d, fully gilded %d; at level 10: %d, %d, %d",
+	t.Logf("today: no gear %d, all Epic %d, fully gilded %d; at level 10: %d, %d, %d",
 		power(gear.Kit{}, 1), plain, gilded, power(gear.Kit{}, 10), power(bestToday(0), 10), power(bestToday(gear.MaxGild), 10))
 	crafted := map[Tier]int{}
 	for tier := MeadowCopper; tier < Tiers; tier++ {

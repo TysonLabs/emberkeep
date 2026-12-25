@@ -497,23 +497,24 @@ change. The game starts in build mode.
   bar fills as you gain. "+10 XP" rises from each enemy and chest you
   beat; a level bursts gold light round you. Each dungeon's first clear
   of the day gives 100 XP more.
-- **Gear.** You wear gear in seven slots: Weapon, Head, Chest, Arms,
-  Hands, Legs and Charm. Each piece is Common, Uncommon or Ember-Forged.
+- **Gear.** You wear gear in ten slots: Helm, Chest, Legs, Boots, Gloves,
+  Cape, Amulet, Ring, Main Hand and Off-Hand. Each piece is Common, Uncommon,
+  Rare, Epic or Legendary. Only a sword leaves a hand free for a shield. Gear
+  from the zones shows on you, and your friends see it.
   You start in a cloth set. Pip's Lessons give you a common weapon of each
   of the four kinds. A better weapon makes your blows hit harder, armour takes less
-  harm, and health adds to your most health. Armour of another weapon's
-  family still fits, but is a bit weaker. Press P for
+  harm, and health adds to your most health. Press P for
   Character to see what you wear and your Power, one number for how
   strong your levels and gear make you. The Nature Elemental gives an
-  Ember-Forged piece now and then, and always after 10 wins in a row
+  Epic piece now and then, and always after 10 wins in a row
   without one: Character counts down. Press I for Inventory to see the gear
   you found, what each piece gives over yours ("+2 Health, +4 Armour"),
   and wear it with one click. Not while fighting.
 - **The Hearth.** Press F beside your hearth (it has a signpost), or
   Visit Hearth in Inventory (I), or Tab for the Game Guide, then Your land,
   then Hearth. Craft a common piece from materials and ember essence, upgrade
-  a common piece to Uncommon, forge an Ember-Forged piece from 10
-  fragments, gild an Ember-Forged piece up to +5, or break gear down.
+  a common piece to Uncommon, forge an Epic piece from 10
+  fragments, gild that Epic piece up to +5, or break gear down.
   Upgrade Hearth places the Spring Ember in your hearth, once: "Your
   hearth burns brighter!", and Season 1 is complete. The Spring dungeons
   give materials and ember essence, and their chests can give pieces.

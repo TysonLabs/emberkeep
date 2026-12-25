@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -85,7 +86,7 @@ func (s *Server) tickCharms() {
 				s.stopCharm(p)
 			}
 		}
-		for slot := range gear.Slots {
+		for slot := range loot.Slots {
 			g, _ := p.kit.WornIn(slot)
 			k, ok := gear.KeepsakeOf(g.Keepsake)
 			if !ok {

@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -26,13 +27,13 @@ type gearView struct {
 	page int
 	// only shows the pieces for slot alone: a slot clicked on Character.
 	only bool
-	slot gear.Slot
+	slot loot.Slot
 }
 
 // equipWords gives the button that puts a piece on: "Hold it" for a
 // weapon, "Wear it" for the rest.
 func equipWords(p gear.Piece) string {
-	if p.Slot == gear.Weapon {
+	if p.Slot == loot.MainHand {
 		return "Hold it"
 	}
 	return "Wear it"
@@ -69,16 +70,11 @@ func compare(t *gear.Tuning, k gear.Kit, p gear.Piece, hand progress.Type) []com
 		}
 		return c
 	}
-	switch {
-	case p.Slot == gear.Weapon:
-		return []compared{row("Damage", fmt.Sprintf("+%.0f%%", mine.Damage), mine.Damage, was.Damage)}
-	case p.Slot.Armour():
-		return []compared{
-			row("Armour", fmt.Sprintf("%.0f", mine.Armour), mine.Armour, was.Armour),
-			row("Health", fmt.Sprintf("+%.0f", mine.Health), mine.Health, was.Health),
-		}
+	return []compared{
+		row("Damage", fmt.Sprintf("+%.0f%%", mine.Damage), mine.Damage, was.Damage),
+		row("Armour", fmt.Sprintf("%.0f", mine.Armour), mine.Armour, was.Armour),
+		row("Health", fmt.Sprintf("+%.0f", mine.Health), mine.Health, was.Health),
 	}
-	return []compared{row("Ember Essence", fmt.Sprintf("+%.0f%%", mine.Essence), mine.Essence, was.Essence)}
 }
 
 // gearWhy says why gear cannot be changed now, or "".
@@ -125,7 +121,7 @@ func (s *scene) pieceRow(r ui.Rect, t *gear.Tuning, p gear.Piece, on bool) bool 
 		width = ui.SelectWidth
 	}
 	k.Box(r, body, edge, width)
-	s.drawSlotIcon(p.Slot, ui.Rect{X: r.X + 6, Y: r.Y + 5, W: r.H - 10, H: r.H - 10}, p, qualityInk(p.Quality))
+	s.drawSlotIcon(p.Slot, ui.Rect{X: r.X + 6, Y: r.Y + 5, W: r.H - 10, H: r.H - 10}, p, qualityInk(p.Rarity))
 	w := s.drawNamed(r.X+r.H+4, r.Y+(r.H-float32(ui.Small))/2-1, "", t, p, ui.Small, ui.Strong)
 	s.drawGild(r.X+r.H+4+w+6, r.Y+(r.H-float32(ui.Small))/2-1, p.Gild)
 	return used

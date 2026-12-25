@@ -3,8 +3,10 @@ package main
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -66,7 +68,40 @@ func TestTheMenusRowsFit(t *testing.T) {
 
 // A common piece has the panels' own line; a better one has its colour.
 func TestABetterPieceStandsOut(t *testing.T) {
-	if qualityEdge(gear.Common) != ui.Border || qualityEdge(gear.Uncommon) != ui.Uncommon || qualityEdge(gear.EmberForged) != ui.Gold {
+	if qualityEdge(loot.Common) != ui.Border || qualityEdge(loot.Uncommon) != impact.LootColour(loot.Uncommon) || qualityEdge(loot.Epic) != impact.LootColour(loot.Epic) {
 		t.Error("the lines round the qualities are not told apart")
+	}
+}
+
+// An empty slot names a place that gives pieces for it.
+func TestEmptySlotPointsToItsLootSource(t *testing.T) {
+	for slot := range loot.Slots {
+		want := "Find in dungeons!"
+		if slot == loot.Cape || slot == loot.Ring || slot == loot.OffHand {
+			want = "Find in a zone!"
+		}
+		if got := slotHint(slot); got != want {
+			t.Errorf("%s: got %q, want %q", slot.ID(), got, want)
+		}
+	}
+}
+
+func TestInventoryShowsShieldGainWithBowInHand(t *testing.T) {
+	tu := gear.Built()
+	k := gear.Start(tu, progress.Bow)
+	it, ok := loot.Built().Piece(loot.OffHand, loot.MeadowCopper, loot.Common, progress.NoWeapon)
+	if !ok {
+		t.Fatal("missing Copper Shield")
+	}
+	p := gear.PieceOf(it)
+	p.ID = k.Next
+	k.Next++
+	k.Pieces = append(k.Pieces, p)
+	after, err := k.Equip(p.ID)
+	if err != nil || after.Worn[loot.MainHand] != 0 || tu.Stats(after, progress.NoWeapon).Armour-tu.Stats(k, progress.Bow).Armour != 3 {
+		t.Fatal("expected the shield to remove the bow and add three armour")
+	}
+	if got, more := gainWords(tu, k, p, progress.Bow); !more || got != "+3 Armour" {
+		t.Errorf("shield preview: %q, more %v", got, more)
 	}
 }

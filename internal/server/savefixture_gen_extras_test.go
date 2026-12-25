@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -63,14 +64,14 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 	p.char.Loadout[progress.Bow] = [progress.BarSlots]uint8{4, 1, 0, 6}
 	p.kit = p.kit.HoldType(s.gearTuning(), progress.Bow)
 	for _, g := range []gear.Piece{
-		{Slot: gear.Weapon, Quality: gear.EmberForged, Line: gear.Magic, Damage: 31, Gild: 2},
-		{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Support, Armour: 6, Health: 4},
-		{Slot: gear.Charm, Quality: gear.Common, Line: gear.Melee, Essence: 5},
+		{Slot: loot.MainHand, Rarity: loot.Epic, Line: gear.Magic, Gild: 2, Numbers: loot.Numbers{Attack: 31}},
+		{Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Support, Numbers: loot.Numbers{Defense: 6, Health: 4}},
+		{Slot: loot.Amulet, Rarity: loot.Common, Line: gear.Melee, Numbers: loot.Numbers{Health: 5}},
 	} {
 		g.ID = p.kit.Next
 		p.kit.Next++
 		p.kit.Pieces = append(p.kit.Pieces, g)
-		if g.Slot != gear.Weapon {
+		if g.Slot != loot.MainHand {
 			p.kit.Worn[g.Slot] = g.ID
 		}
 	}
@@ -83,10 +84,10 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 func form19(t *testing.T, s *Server, m *fixtureManifest) {
 	p, q := s.players[0], s.players[1]
 	p.char.Weapons[progress.SwordShield].Twists = progress.Twists{Picks: [progress.Perks]uint8{2, 0, 1}, Mastery: 1}
-	boots := gear.Piece{ID: p.kit.Next, Slot: gear.Legs, Line: gear.Support, Armour: 3, Keepsake: "gardeners_boots"}
+	boots := gear.Piece{ID: p.kit.Next, Slot: loot.Legs, Line: gear.Support, Keepsake: "gardeners_boots", Numbers: loot.Numbers{Defense: 3}}
 	p.kit.Next++
 	p.kit.Pieces = append(p.kit.Pieces, boots)
-	p.kit.Worn[gear.Legs] = boots.ID
+	p.kit.Worn[loot.Legs] = boots.ID
 	j := quest.Journal{Following: "late_book"}.With(quest.Entry{ID: "late_book", Step: "bring", Count: 1, Marks: []string{"book_1"}, Choices: []string{"which"}})
 	j = j.With(quest.Entry{ID: "first_lesson", Done: true})
 	j, _ = j.Remember("the_fine")

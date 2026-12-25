@@ -53,14 +53,13 @@ func (s *Server) blocksOf(in int) *world.World {
 	return nil
 }
 
-// setWeapon keeps a SetWeapon when the player may change weapons and has
-// unlocked the type (#466), and
-// tells them their progress either way.
+// setWeapon keeps a SetWeapon when the player may change weapons and may
+// hold the type (mayHold), and tells them their progress either way.
 func (s *Server) setWeapon(p *player, f progress.Type) {
 	if s.mayPick(p) && s.tryOut(p, f) {
 		return // lent, and told (#469)
 	}
-	if s.mayPick(p) && p.char.Has(f) && !p.lent && f != p.char.Hand {
+	if s.mayPick(p) && p.mayHold(f) && !p.lent && f != p.char.Hand {
 		p.char.Hand = f
 		s.dirty = true
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})

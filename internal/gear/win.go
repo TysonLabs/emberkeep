@@ -2,8 +2,8 @@ package gear
 
 import (
 	"fmt"
-	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -21,7 +21,14 @@ type Win struct {
 	UncommonShare float64 `json:"uncommon_share,omitempty"`
 	// Slot is the piece's slot: "weapon", or "" for any slot.
 	Slot string `json:"slot,omitempty"`
+	// Tier is that of the zone it was won in, which its piece is of. The
+	// server sets it; a file does not have it. The Keep's own wins are of no
+	// zone, and give Spring pieces (loot.NoTier).
+	Tier loot.Tier `json:"-"`
 }
+
+// winWeapon is the Slot that asks for a weapon.
+const winWeapon = "weapon"
 
 // CheckWin checks a win against the tuning: essence 0 to 1000000, least
 // first; a material that is one of the materials, with a chance and a
@@ -47,17 +54,16 @@ func (t *Tuning) CheckWin(at string, w Win) error {
 	if err := chance(at+".uncommon_share", w.UncommonShare); err != nil {
 		return err
 	}
-	if w.Slot != "" && w.Slot != slotIDs[Weapon] {
-		return fmt.Errorf("%s.slot: %q is not \"\" or %q", at, w.Slot, slotIDs[Weapon])
+	if w.Slot != "" && w.Slot != winWeapon {
+		return fmt.Errorf("%s.slot: %q is not \"\" or %q", at, w.Slot, winWeapon)
 	}
 	return nil
 }
 
 // Reward rolls a win for one keeper with a weapon of hand in their hands,
-// and gives it to them, as Loot does: each keeper's own, a piece of the
-// hand's line, essence more by the worn charm's Essence, and a piece that
-// finds the pack full broken down at once. A win CheckWin refuses gives
-// nothing.
+// and gives it to them, as Loot does: each keeper's own, a piece for the hand
+// and of the win's tier, and a piece that finds the pack full broken down at
+// once. A win CheckWin refuses gives nothing.
 func (k Kit) Reward(t *Tuning, w Win, hand progress.Type, r Rand) (Kit, Found) {
 	if t.CheckWin("win", w) != nil {
 		return k, Found{}
@@ -65,34 +71,17 @@ func (k Kit) Reward(t *Tuning, w Win, hand progress.Type, r Rand) (Kit, Found) {
 	bare := !hand.Built()
 	hand = dropsFor(hand)
 	n := k.clone()
-	var f Found
-	more := 1 + t.Stats(k, hand).Essence/100
-	f.Essence = int(math.Round(float64(between(r, w.Essence)) * more))
+	f := Found{Essence: between(r, w.Essence)}
 	if w.Material != "" && r.Float64() < w.Chance {
 		f.Materials = map[string]int{w.Material: between(r, w.Count)}
 	}
 	if r.Float64() < w.PieceChance {
-		q := Common
+		q := loot.Common
 		if r.Float64() < w.UncommonShare {
-			q = Uncommon
+			q = loot.Uncommon
 		}
-		s := Weapon
-		if w.Slot == "" || bare {
-			s = dropSlot(bare, r)
-		}
-		p := t.roll(s, q, LineOf(hand), hand, r)
-		if n.packFull(t) {
-			b := t.BreakDownGives(n, p)
-			f.Essence += b.Essence
-			f.Fragments += b.Fragments
-		} else {
-			f.Pieces = append(f.Pieces, n.add(p))
-		}
+		f.add(n.drop(t, w.Tier, q, hand, bare, w.Slot == winWeapon, r))
 	}
-	n.Essence = min(maxCount, n.Essence+f.Essence)
-	n.Fragments = min(maxCount, n.Fragments+f.Fragments)
-	for id, c := range f.Materials {
-		n.Materials[id] = min(maxCount, n.Materials[id]+c)
-	}
+	n.keep(f)
 	return n, f
 }

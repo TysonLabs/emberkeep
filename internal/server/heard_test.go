@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -135,8 +136,8 @@ func TestTheOthersSeeTwistsAndKeepsakes(t *testing.T) {
 		t.Error("a Twist was not picked, or is not saved")
 	}
 	kit := p.kit
-	kit.Pieces = append(slices.Clone(kit.Pieces), gear.Piece{ID: kit.Next, Slot: gear.Charm, Line: gear.Support, Keepsake: "night_light"})
-	kit.Worn[gear.Charm] = kit.Next
+	kit.Pieces = append(slices.Clone(kit.Pieces), gear.Piece{ID: kit.Next, Slot: loot.Amulet, Line: gear.Support, Keepsake: "night_light"})
+	kit.Worn[loot.Amulet] = kit.Next
 	kit.Next++
 	p.kit = kit
 	s.Tick(0.05)
@@ -156,6 +157,40 @@ func TestTheOthersSeeTwistsAndKeepsakes(t *testing.T) {
 	if len(got) != 1 || !sameOutfit(got[0], want) {
 		t.Errorf("as he joins Bob is told %+v", got)
 	}
+}
+
+// The others see the tier of a piece worn (#604), as it is put on and as they
+// first meet the keeper; a piece in the pack is nobody's to see.
+func TestTheOthersSeeTheTiersWorn(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	p := s.at(ann.who)
+	kit := p.kit
+	cape := tierPiece(t, loot.Cape, loot.BogHide, loot.Rare, progress.NoWeapon)
+	cape.ID = kit.Next
+	kit.Next++
+	kit.Pieces = append(slices.Clone(kit.Pieces), cape)
+	p.kit = kit
+	s.Tick(0.05)
+	if got := events[proto.Outfit](s, bob.who); len(got) != 0 {
+		t.Errorf("a cape in the pack is seen: %+v", got)
+	}
+	s.Handle(ann.who, proto.Equip{Piece: cape.ID})
+	s.Tick(0.05)
+	s.Tick(0.05)
+	want := proto.Outfit{Who: ann.who}
+	want.Gear[loot.Cape].Tier = loot.BogHide
+	if got := events[proto.Outfit](s, bob.who); len(got) != 1 || !sameOutfit(got[0], want) {
+		t.Errorf("Bob was told %+v", got)
+	}
+	s.Leave(bob.who)
+	for _, e := range joinEvents(t, s, "Bob") {
+		if o, ok := e.(proto.Outfit); ok && sameOutfit(o, want) {
+			return
+		}
+	}
+	t.Error("as he joins Bob is not told of the cape")
 }
 
 // A keeper who joins is told their own records.

@@ -97,7 +97,7 @@ hexagons of 1.25 acres, a Heart of 37 of them and players' land round it
 (#368), so a game and a server that disagree on the world's layout cannot
 play together. Protocol 16 added `For` and `At` on `Progress` (#367 part
 4): what gave the XP and where, so "+XP" rises from it; the gear record
-form 2 (the end boss's Ember-Forged count) in `Gear`; and the deeds record
+form 2 (the end boss's Ember-Forged count) in `Gear` (the gear record is form 4 since #604); and the deeds record
 form 3 (the day's dungeon clears) in `Deeds`. It also adds `PickLoadout` (#371): the skills on a keeper's
 fighting bar, kept with their progress (`Progress` carries them, in
 character record form 2); the server refuses a skill that is not

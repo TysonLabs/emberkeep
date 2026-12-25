@@ -3,6 +3,7 @@ package gear
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -18,7 +19,7 @@ func TestAWin(t *testing.T) {
 		t.Fatalf("found %+v", f)
 	}
 	p := f.Pieces[0]
-	if p.Slot != Weapon || p.Quality != Uncommon || p.Line != Ranged {
+	if p.Slot != loot.MainHand || p.Rarity != loot.Uncommon || p.Line != Ranged {
 		t.Errorf("the piece is %+v, want an uncommon Bramble weapon", p)
 	}
 	if n.Essence != k.Essence+5 || n.Materials["bright_sap"] != 2 || len(n.Pieces) != len(k.Pieces)+1 {
@@ -29,7 +30,7 @@ func TestAWin(t *testing.T) {
 	}
 	// Under the chances: essence only, and a common piece of any slot.
 	_, f = k.Reward(tu, Win{Essence: Range{1, 1}, Material: "root_fibre", Chance: 0.4, Count: Range{1, 1}, PieceChance: 0.6, UncommonShare: 0.4}, progress.Bow, fixed(0.5))
-	if f.Essence != 1 || len(f.Materials) != 0 || len(f.Pieces) != 1 || f.Pieces[0].Quality != Common {
+	if f.Essence != 1 || len(f.Materials) != 0 || len(f.Pieces) != 1 || f.Pieces[0].Rarity != loot.Common {
 		t.Errorf("found %+v", f)
 	}
 	// A win the tuning refuses gives nothing.
@@ -46,7 +47,7 @@ func TestAWinWithAFullPack(t *testing.T) {
 		k, _ = k.Reward(tu, Win{PieceChance: 1}, progress.SwordShield, seeded(uint64(len(k.Pieces))))
 	}
 	n, f := k.Reward(tu, Win{PieceChance: 1, UncommonShare: 1}, progress.SwordShield, fixed(0.5))
-	if len(f.Pieces) != 0 || f.Essence != tu.BreakDown.Essence[Uncommon] || len(n.Pieces) != len(k.Pieces) {
+	if len(f.Pieces) != 0 || f.Essence != tu.BreakDown.Essence[quality(loot.Uncommon)] || len(n.Pieces) != len(k.Pieces) {
 		t.Errorf("a full pack: found %+v", f)
 	}
 }

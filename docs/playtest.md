@@ -461,8 +461,8 @@ and grinding feels worth it, with your keeper level and weapon.
 - **Power.** Press P: the first stat is Power, one number for how strong
   you are. It grows with your Keeper Level, your weapon's level and
   better gear. Report whether it moved when you expected it to.
-- **A sure Ember-Forged piece.** The Nature Elemental gives an
-  Ember-Forged piece 1 time in 20, and always on the 11th win in a row
+- **A sure Epic piece.** The Nature Elemental gives an
+  Epic piece 1 time in 20, and always on the 11th win in a row
   without one. The card at the bottom of Character's gear counts down.
 - **First clear of the day.** Each dungeon's first clear of the day gives
   +100 XP more ("First clear today!"). Clear it again: no bonus until the

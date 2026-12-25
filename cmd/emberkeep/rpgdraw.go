@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -339,17 +340,17 @@ func activeTwists(t *progress.Tuning, c progress.Character, f progress.Type) [][
 	return out
 }
 
-// The paper doll's columns: Head, Chest, Arms and Legs at the left of the
-// figure; Hands, Charm and the Weapon at its right.
-var dollLeft = [...]gear.Slot{gear.Head, gear.Chest, gear.Arms, gear.Legs}
-var dollRight = [...]gear.Slot{gear.Hands, gear.Charm, gear.Weapon}
+// The paper doll's columns (#604): the armour at the left of the figure; the
+// Cape, the Amulet, the Ring and what the hands hold at its right.
+var dollLeft = [...]loot.Slot{loot.Helm, loot.Chest, loot.Legs, loot.Boots, loot.Gloves}
+var dollRight = [...]loot.Slot{loot.Cape, loot.Amulet, loot.Ring, loot.MainHand, loot.OffHand}
 
 // drawWornGear draws "Equipped Gear": a tile for each slot round a plain
 // figure. A click on a slot opens Inventory at what fits it.
 func (s *scene) drawWornGear(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 	k := s.hud
-	in := s.section(r, "EQUIPPED GEAR", "", fmt.Sprintf("%d slots", gear.Slots))
-	// The end boss's Ember-Forged piece (#367 part 4): how many wins, at
+	in := s.section(r, "EQUIPPED GEAR", "", fmt.Sprintf("%d slots", loot.Slots))
+	// The end boss's Epic piece (#367 part 4): how many wins, at
 	// most, until it is sure. Its card is at the bottom; the tiles make
 	// room for it.
 	hint := ui.Rect{X: in.X, Y: in.Y + in.H - pityHintH, W: in.W, H: pityHintH}
@@ -361,13 +362,14 @@ func (s *scene) drawWornGear(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 		figW = in.W * 0.17
 	}
 	tileW := (in.W - figW - 16) / 2
-	tileH := min(84, (in.H-3*8)/4)
+	const rows = float32(len(dollLeft))
+	tileH := min(84, (in.H-(rows-1)*8)/rows)
 	// The figure, plain, in the middle of the columns' height with its
 	// name under it.
 	cx := in.X + tileW + 8 + figW/2
 	sc := k.Scale()
 	shade := fadedBy(ui.Unknown, 0.55)
-	tall := 4*tileH + 3*8
+	tall := rows*tileH + (rows-1)*8
 	u := min((tall-24)/16, figW/6.4)
 	top := in.Y + (tall-16*u-24)/2
 	rl.DrawCircleV(rl.NewVector2(cx*sc, (top+1.6*u)*sc), 1.5*u*sc, shade)
@@ -383,9 +385,18 @@ func (s *scene) drawWornGear(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 	}
 }
 
+// slotHint says where a piece for an empty slot is found: Spring's dungeons
+// give no cape, ring or off-hand piece. It fits a tile in one line.
+func slotHint(slot loot.Slot) string {
+	if gear.Spring(slot) {
+		return "Find in dungeons!"
+	}
+	return "Find in a zone!"
+}
+
 // slotTile draws a slot of the doll: its picture, its name, what is worn
 // and its quality; an empty slot is dashed, with where to find gear.
-func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, r ui.Rect) {
+func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot loot.Slot, r ui.Rect) {
 	k := s.hud
 	worn, ok := kit.WornIn(slot)
 	used, over := k.Pressed(r, true)
@@ -405,7 +416,7 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 		}
 		dashed(k, r, edge)
 		s.drawSlotIcon(slot, icon.Inset(2), gear.Piece{}, fadedBy(ui.TextDim, 0.5))
-		const find = "Find in Spring dungeons!"
+		find := slotHint(slot)
 		if k.Measure(find, ui.Small, ui.Plain) > wide {
 			ty = r.Y + 6 // it takes two lines
 		}
@@ -413,8 +424,8 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 		k.Label(x, ty+14, "Empty", ui.Body, ui.Strong, ui.TextDim)
 		k.Lines(x, ty+32, wide, find, ui.Small, ui.Plain, ui.TextDim)
 	} else {
-		edge, width := qualityEdge(worn.Quality), float32(ui.BorderWidth)
-		hand := slot == gear.Weapon
+		edge, width := qualityEdge(worn.Rarity), float32(ui.BorderWidth)
+		hand := slot == loot.MainHand
 		if hand {
 			edge = ui.Gold
 		}
@@ -422,10 +433,10 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 			edge, width = ui.Gold, ui.SelectWidth
 		}
 		k.Box(r, ui.PanelRaised, edge, width)
-		s.drawSlotIcon(slot, icon.Inset(2), worn, qualityInk(worn.Quality))
+		s.drawSlotIcon(slot, icon.Inset(2), worn, qualityInk(worn.Rarity))
 		s.drawGild(icon.X+icon.W-16, icon.Y+1, worn.Gild)
 		k.Label(x, ty, name, ui.Small, ui.Strong, ui.TextDim)
-		item, sub, subInk := t.Plain(worn), t.Qualities[worn.Quality].Name, qualityInk(worn.Quality)
+		item, sub, subInk := t.Plain(worn), worn.Rarity.Name(), qualityInk(worn.Rarity)
 		if hand {
 			f := g.inHand()
 			item = handWords(g.progress.Character, f)
@@ -440,10 +451,10 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 	}
 }
 
-// qualityEdge is the line round a piece of a quality: its colour, or the
+// qualityEdge is the line round a piece of a rarity: its colour, or the
 // panels' own line for a common one.
-func qualityEdge(q gear.Quality) color.RGBA {
-	if q == gear.Common {
+func qualityEdge(q loot.Rarity) color.RGBA {
+	if q == loot.Common {
 		return ui.Border
 	}
 	return qualityInk(q)
@@ -479,6 +490,10 @@ func gainWords(t *gear.Tuning, kit gear.Kit, p gear.Piece, hand progress.Type) (
 		return t.Of(q, hand)
 	}
 	now := of(p)
+	if p.Slot == loot.OffHand {
+		// Equip puts a two-handed weapon away, so the shield will count.
+		now = t.Of(p, progress.NoWeapon)
+	}
 	was := gear.Stats{}
 	if worn, ok := kit.WornIn(p.Slot); ok {
 		was = of(worn)
@@ -492,7 +507,6 @@ func gainWords(t *gear.Tuning, kit gear.Kit, p gear.Piece, hand progress.Type) (
 	add(now.Health-was.Health, "+%.0f Health")
 	add(now.Armour-was.Armour, "+%.0f Armour")
 	add(now.Damage-was.Damage, "+%.0f%% Damage")
-	add(now.Essence-was.Essence, "+%.0f%% Ember Essence")
 	if len(parts) == 0 {
 		return "Not better than yours", false
 	}
@@ -564,8 +578,8 @@ func (s *scene) drawInventory(g *game) {
 // slot, what it gives over the piece worn, and Wear it or Hold it.
 func (s *scene) foundCard(g *game, t *gear.Tuning, kit gear.Kit, p gear.Piece, r ui.Rect, why string) {
 	k := s.hud
-	ink := qualityInk(p.Quality)
-	k.Box(r, ui.PanelRaised, qualityEdge(p.Quality), ui.BorderWidth)
+	ink := qualityInk(p.Rarity)
+	k.Box(r, ui.PanelRaised, qualityEdge(p.Rarity), ui.BorderWidth)
 	side := min(r.H-24, 56)
 	icon := ui.Rect{X: r.X + 14, Y: r.Y + 14, W: side, H: side}
 	s.drawSlotIcon(p.Slot, icon.Inset(3), p, ink)
@@ -574,7 +588,7 @@ func (s *scene) foundCard(g *game, t *gear.Tuning, kit gear.Kit, p gear.Piece, r
 	wide := r.X + r.W - 12 - x
 	k.Label(x, r.Y+12, fitIn(k, t.Name(p), ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
 	cx := x
-	cx += k.Chip(cx, r.Y+36, t.Qualities[p.Quality].Name, ink) + 6
+	cx += k.Chip(cx, r.Y+36, p.Rarity.Name(), ink) + 6
 	k.Chip(cx, r.Y+36, t.SlotList[p.Slot].Name, ui.TextDim)
 	gain, more := gainWords(t, kit, p, g.inHand())
 	if words := keepsakeWords(p); words != "" {
@@ -610,9 +624,12 @@ func (s *scene) drawMaterials(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) 
 		have  bool
 	}
 	tiles := []tile{{toastEssence, "Ember Essence", fmt.Sprintf("×%d", kit.Essence), kit.Essence > 0}}
-	for _, m := range t.Materials {
-		n := kit.Materials[m.ID]
-		tiles = append(tiles, tile{toastMaterial, m.Name, fmt.Sprintf("×%d", n), n > 0})
+	for _, id := range materialIDs(t) {
+		n := kit.Materials[id]
+		if n == 0 && t.Material(id) < 0 {
+			continue // a tier's material shows once some is found
+		}
+		tiles = append(tiles, tile{toastMaterial, t.MaterialName(id), fmt.Sprintf("×%d", n), n > 0})
 	}
 	tiles = append(tiles, tile{toastFragment, "Fragments", fmt.Sprintf("%d / %d", kit.Fragments, t.ForgeFragments), kit.Fragments > 0})
 	if kit.Embers > 0 {

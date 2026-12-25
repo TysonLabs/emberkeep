@@ -27,6 +27,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -370,7 +371,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Equip:
 		return u(append(dst, tEquip), uint64(m.Piece)), nil
 	case proto.Craft:
-		return u(u(u(append(dst, tCraft), zig(int(m.Slot))), zig(int(m.Line))), zig(int(m.Weapon))), nil
+		dst = u(u(u(append(dst, tCraft), zig(int(m.Slot))), zig(int(m.Tier))), zig(int(m.Rarity)))
+		return u(u(dst, zig(int(m.Weapon))), zig(int(m.Line))), nil
 	case proto.UpgradePiece:
 		return u(append(dst, tUpgradePiece), uint64(m.Piece)), nil
 	case proto.Forge:
@@ -877,11 +879,11 @@ func Parse(b []byte) (any, error) {
 	case tEquip:
 		m = proto.Equip{Piece: r.piece()}
 	case tCraft:
-		m = proto.Craft{Slot: gear.Slot(r.int()), Line: gear.Line(r.int()), Weapon: progress.Type(r.int())}
+		m = proto.Craft{Slot: loot.Slot(r.int()), Tier: loot.Tier(r.int()), Rarity: loot.Rarity(r.int()), Weapon: progress.Type(r.int()), Line: gear.Line(r.int())}
 	case tUpgradePiece:
 		m = proto.UpgradePiece{Piece: r.piece()}
 	case tForge:
-		m = proto.Forge{Slot: gear.Slot(r.int()), Line: gear.Line(r.int()), Weapon: progress.Type(r.int())}
+		m = proto.Forge{Slot: loot.Slot(r.int()), Line: gear.Line(r.int()), Weapon: progress.Type(r.int())}
 	case tBreakDown:
 		m = proto.BreakDown{Piece: r.piece()}
 	case tGild:

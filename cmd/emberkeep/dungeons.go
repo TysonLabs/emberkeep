@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -991,7 +992,7 @@ func showDungeon(g *game, name string) {
 	case "clear":
 		g.hear([]proto.Event{proto.DungeonHaul{XP: 295, Found: gear.Found{
 			Essence: 14, Materials: map[string]int{"root_fibre": 3, "bright_sap": 1},
-			Pieces: []gear.Piece{{ID: 30, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Melee, Armour: 4, Health: 2}},
+			Pieces: []gear.Piece{{ID: 30, Slot: loot.Helm, Rarity: loot.Uncommon, Line: gear.Melee, Numbers: loot.Numbers{Defense: 4, Health: 2}}},
 		}}})
 		state(proto.DungeonClear)
 	case "down":

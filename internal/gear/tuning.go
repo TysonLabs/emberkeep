@@ -1,10 +1,14 @@
-// Package gear is a keeper's Season 1 gear (#323): the pieces they wear in
-// seven slots, the pieces in their backpack, their materials, ember
-// essence, fragments and embers, and the hearth's rules for making and
-// changing them. The numbers come from data/gear/gear.json (File): stat
-// ranges, costs, drop chances and the pack size. Design tunes them
-// without code; the playground's -validate checks the file. The format
-// is in docs/architecture.md, "Season 1 gear".
+// Package gear is what a keeper owns of gear (#323, #604): the pieces they
+// wear in the ten slots of package loot, the pieces in their backpack, their
+// materials, ember essence, fragments and embers, and the hearth's rules for
+// making and changing them.
+//
+// There are two kinds of piece. A piece of a tier is package loot's: its
+// numbers, its cost and what it gives back are the catalogue's. A Spring
+// piece (loot.NoTier) is from before the tiers, and its numbers come from
+// data/gear/gear.json (File): stat ranges, costs, drop chances and the pack
+// size. Design tunes them without code; the playground's -validate checks the
+// file. The format is in docs/architecture.md, "Season 1 gear".
 //
 // Every change is a pure function on a Kit that gives a new Kit, so the
 // server can keep, send and save a keeper's Kit without copying it. Rolls
@@ -19,6 +23,7 @@ import (
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
@@ -29,40 +34,37 @@ const File = "gear/gear.json"
 // version is the version of gear.json this code reads.
 const version = 1
 
-// Slot is where a piece is worn. Its number is saved: add new slots at
-// the end.
-type Slot int
+// Armour says whether a slot's Spring pieces are armour: they give defense
+// and health.
+func Armour(s loot.Slot) bool { return s >= loot.Helm && s <= loot.Gloves }
 
-const (
-	Weapon Slot = iota
-	Head
-	Chest
-	Arms
-	Hands
-	Legs
-	Charm
-	// Slots is how many there are.
-	Slots
-)
+// Spring says whether there are Spring pieces of a slot to craft, forge and
+// find. A cape and a ring came with the tiers. A Spring shield is only what an
+// older Sword & Shield became (shieldOf), and has no numbers.
+func Spring(s loot.Slot) bool { return Armour(s) || s == loot.Amulet || s == loot.MainHand }
 
-// Armour says whether a slot's pieces are armour: they give armour and
-// health.
-func (s Slot) Armour() bool { return s >= Head && s <= Legs }
+// Qualities is how many rarities a Spring piece may have: Common, Uncommon
+// and Epic, which was called Ember-Forged.
+const Qualities = 3
 
-// Quality is how good a piece is. Its number is saved.
-type Quality int
+var qualities = [Qualities]loot.Rarity{loot.Common, loot.Uncommon, loot.Epic}
 
-const (
-	Common Quality = iota
-	Uncommon
-	EmberForged
-	// Qualities is how many there are.
-	Qualities
-)
+// quality gives the place of a rarity in what gear.json lists by quality: the
+// best of them that is not above it.
+func quality(r loot.Rarity) int {
+	switch {
+	case r >= loot.Epic:
+		return 2
+	case r >= loot.Uncommon:
+		return 1
+	}
+	return 0
+}
 
-// Line is the family a piece belongs to: the four weapon families' lines,
-// in progress.Family order, then the starting cloth, which belongs to no
-// family. Its number is saved.
+// Line is the look of a Spring piece: the four weapon families' lines, in
+// progress.Family order, then the starting cloth, which belongs to no family.
+// A weapon's line is its type's family. A piece of a tier has none: its Line
+// is 0 and means nothing. Its number is saved.
 type Line int
 
 const (
@@ -93,11 +95,7 @@ func (l Line) Family() (progress.Family, bool) {
 	return progress.Family(l), true
 }
 
-var (
-	slotIDs    = [Slots]string{"weapon", "head", "chest", "arms", "hands", "legs", "charm"}
-	qualityIDs = [Qualities]string{"common", "uncommon", "ember_forged"}
-	lineIDs    = [Lines]string{"melee", "ranged", "magic", "support", "cloth"}
-)
+var lineIDs = [Lines]string{"melee", "ranged", "magic", "support", "cloth"}
 
 // Range is the least and the most of a roll, both kept.
 type Range [2]int
@@ -105,20 +103,20 @@ type Range [2]int
 // ByQuality is a stat's range for each quality, in Quality order.
 type ByQuality [Qualities]Range
 
-// SlotStats are the ranges of the stats a slot's pieces roll. A weapon
-// rolls damage; armour rolls armour and health; a charm rolls essence.
+// SlotStats are the ranges of the numbers a slot's Spring pieces roll. A
+// weapon rolls damage (loot.Numbers.Attack); armour rolls armour (Defense)
+// and health; an amulet rolls health.
 type SlotStats struct {
-	Damage  *ByQuality `json:"damage,omitempty"`
-	Armour  *ByQuality `json:"armour,omitempty"`
-	Health  *ByQuality `json:"health,omitempty"`
-	Essence *ByQuality `json:"essence,omitempty"`
+	Damage *ByQuality `json:"damage,omitempty"`
+	Armour *ByQuality `json:"armour,omitempty"`
+	Health *ByQuality `json:"health,omitempty"`
 }
 
 // Tuning is a gear.json as it is read. It is never changed once read.
 type Tuning struct {
 	Version   int                  `json:"$schema_version"`
 	Note      string               `json:"note,omitempty"`
-	SlotList  [Slots]SlotName      `json:"slots"`
+	SlotList  [loot.Slots]SlotName `json:"slots"`
 	Qualities [Qualities]Named     `json:"qualities"`
 	LineList  [Lines]LineName      `json:"lines"`
 	Ranges    map[string]SlotStats `json:"stats"`
@@ -127,10 +125,7 @@ type Tuning struct {
 		Armour Range `json:"armour"`
 		Health Range `json:"health"`
 	} `json:"cloth"`
-	// OffFamily is the share of its armour and health a piece of another
-	// family's line gives.
-	OffFamily float64 `json:"off_family"`
-	Gild      struct {
+	Gild struct {
 		// Step is what each gild level adds, as a share of the piece's
 		// stats: 0.05 is 5% more a level.
 		Step        float64      `json:"step"`
@@ -142,10 +137,10 @@ type Tuning struct {
 		Common   Cost `json:"common"`
 		Uncommon Cost `json:"uncommon"`
 	} `json:"craft"`
-	// ForgeFragments is how many fragments forge an ember-forged piece.
+	// ForgeFragments is how many fragments forge an Epic piece.
 	ForgeFragments int `json:"forge_fragments"`
 	BreakDown      struct {
-		// Fragments is what a second ember-forged piece breaks into.
+		// Fragments is what a second Epic piece breaks into.
 		Fragments int `json:"fragments"`
 		// Essence is what another piece breaks into, by quality.
 		Essence [Qualities]int `json:"essence"`
@@ -155,7 +150,7 @@ type Tuning struct {
 	Loot     Loot `json:"loot"`
 
 	// stats are Ranges by slot, once read.
-	stats [Slots]SlotStats
+	stats [loot.Slots]SlotStats
 }
 
 // SlotName is a slot's id, its name on screen and the noun in its
@@ -218,7 +213,7 @@ type ChestDrop struct {
 }
 
 // EndBossDrop is the end boss's drop for each keeper: essence and the
-// tier's ember always, and either a rare finished ember-forged piece or
+// tier's ember always, and either a rare finished Epic piece or
 // fragments. EmberForgedPity is the most end-boss defeats in a row a
 // keeper goes without the piece (#367 part 4): the next one always gives
 // it (Kit.EndBossDry counts them).
@@ -266,16 +261,16 @@ func read(b []byte) (*Tuning, error) {
 // check checks what a type cannot: ids, ranges and what each slot rolls.
 func (t *Tuning) check() error {
 	for i, s := range t.SlotList {
-		if s.ID != slotIDs[i] || s.Name == "" {
-			return fmt.Errorf("slots[%d]: id %q, want %q with a name: the slots are in the order %v", i+1, s.ID, slotIDs[i], slotIDs)
+		if want := loot.Slot(i).ID(); s.ID != want || s.Name == "" {
+			return fmt.Errorf("slots[%d]: id %q, want %q with a name: the slots are in package loot's order", i+1, s.ID, want)
 		}
-		if (Slot(i) == Weapon) != (s.Noun == "") {
+		if (loot.Slot(i) == loot.MainHand) != (s.Noun == "") {
 			return fmt.Errorf("slots[%d]: a weapon has no noun (its family names it), and every other slot has one", i+1)
 		}
 	}
 	for i, q := range t.Qualities {
-		if q.ID != qualityIDs[i] || q.Name == "" {
-			return fmt.Errorf("qualities[%d]: id %q, want %q with a name: the qualities are in the order %v", i+1, q.ID, qualityIDs[i], qualityIDs)
+		if r := qualities[i]; q.ID != r.ID() || q.Name != r.Name() {
+			return fmt.Errorf("qualities[%d]: %q, %q, want %q, %q", i+1, q.ID, q.Name, r.ID(), r.Name())
 		}
 	}
 	for i, l := range t.LineList {
@@ -283,23 +278,21 @@ func (t *Tuning) check() error {
 			return fmt.Errorf("lines[%d]: id %q, want %q with a word: the lines are in the order %v", i+1, l.ID, lineIDs[i], lineIDs)
 		}
 	}
-	if len(t.Ranges) != int(Slots) {
-		return fmt.Errorf("stats: has %d slots, want one for each of %v", len(t.Ranges), slotIDs)
-	}
-	for s := Slot(0); s < Slots; s++ {
-		st, ok := t.Ranges[slotIDs[s]]
-		if !ok {
-			return fmt.Errorf("stats: no %q", slotIDs[s])
+	for s := range loot.Slots {
+		id := s.ID()
+		st, ok := t.Ranges[id]
+		if ok != Spring(s) {
+			return fmt.Errorf("stats: %q is there: %v, want %v", id, ok, Spring(s))
 		}
-		want := [4]bool{s == Weapon, s.Armour(), s.Armour(), s == Charm}
-		for i, r := range []*ByQuality{st.Damage, st.Armour, st.Health, st.Essence} {
-			name := [4]string{"damage", "armour", "health", "essence"}[i]
-			at := fmt.Sprintf("stats.%s.%s", slotIDs[s], name)
+		want := [3]bool{s == loot.MainHand, Armour(s), Armour(s) || s == loot.Amulet}
+		for i, r := range []*ByQuality{st.Damage, st.Armour, st.Health} {
+			name := [3]string{"damage", "armour", "health"}[i]
+			at := fmt.Sprintf("stats.%s.%s", id, name)
 			switch {
 			case want[i] && r == nil:
 				return fmt.Errorf("%s: missing", at)
 			case !want[i] && r != nil:
-				return fmt.Errorf("%s: a %s piece has no %s", at, slotIDs[s], name)
+				return fmt.Errorf("%s: a %s piece has no %s", at, id, name)
 			case r == nil:
 				continue
 			}
@@ -314,6 +307,11 @@ func (t *Tuning) check() error {
 		}
 		t.stats[s] = st
 	}
+	for id := range t.Ranges {
+		if _, ok := loot.SlotByID(id); !ok {
+			return fmt.Errorf("stats: %q is not a slot", id)
+		}
+	}
 	if err := t.Cloth.Armour.check("cloth.armour", 0, maxStat); err != nil {
 		return err
 	}
@@ -321,8 +319,6 @@ func (t *Tuning) check() error {
 		return err
 	}
 	switch {
-	case !(t.OffFamily > 0 && t.OffFamily <= 1):
-		return fmt.Errorf("off_family: %v is not above 0 and at most 1", t.OffFamily)
 	case !(t.Gild.Step > 0 && t.Gild.Step <= 1):
 		return fmt.Errorf("gild.step: %v is not above 0 and at most 1", t.Gild.Step)
 	case t.Gild.UnitEssence < 1 || t.Gild.UnitEssence > 1e6:
@@ -344,7 +340,9 @@ func (t *Tuning) check() error {
 			return fmt.Errorf("%s: needs an id (a to z, 0 to 9 and _) and a name", at)
 		case seen[m.ID]:
 			return fmt.Errorf("%s: %q twice", at, m.ID)
-		case m.Quality != qualityIDs[Common] && m.Quality != qualityIDs[Uncommon]:
+		case zoneMaterial(m.ID) != "":
+			return fmt.Errorf("%s: %q is a tier's material", at, m.ID)
+		case m.Quality != loot.Common.ID() && m.Quality != loot.Uncommon.ID():
 			return fmt.Errorf("%s: quality %q is not common or uncommon", at, m.Quality)
 		}
 		seen[m.ID] = true
@@ -470,12 +468,26 @@ func (t *Tuning) Material(id string) int {
 	return -1
 }
 
-// MaterialName gives a material's name on screen, or its id.
+// MaterialName gives a material's name on screen, a tier's too, or its id.
 func (t *Tuning) MaterialName(id string) string {
 	if i := t.Material(id); i >= 0 {
 		return t.Materials[i].Name
 	}
+	if name := zoneMaterial(id); name != "" {
+		return name
+	}
 	return id
+}
+
+// zoneMaterial gives the name of a tier's material (loot.TierInfo), and ""
+// for an id that is none's.
+func zoneMaterial(id string) string {
+	for _, tier := range loot.Built().TierList {
+		if tier.Material.ID == id {
+			return tier.Material.Name
+		}
+	}
+	return ""
 }
 
 // GildCost gives the essence the next gild level of a piece at level

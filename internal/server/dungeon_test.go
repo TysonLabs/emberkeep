@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -227,11 +228,11 @@ func TestGearIsRefusedInsideADungeon(t *testing.T) {
 	s := newServer(t, 1)
 	ann := join(t, s, "Ann")
 	rich(s, ann.who)
-	id := give(s, ann.who, gear.Piece{Slot: gear.Head, Quality: gear.Common, Line: gear.Melee, Armour: 2})
+	id := give(s, ann.who, gear.Piece{Slot: loot.Helm, Rarity: loot.Common, Line: gear.Melee, Numbers: loot.Numbers{Defense: 2}})
 	goDungeon(t, s, ann.who, "root_cellar")
 	s.Events(ann.who)
 	kit := s.at(ann.who).kit
-	for _, req := range []proto.Request{proto.Equip{Piece: id}, proto.Craft{Slot: gear.Legs, Line: gear.Melee}, proto.BreakDown{Piece: id}} {
+	for _, req := range []proto.Request{proto.Equip{Piece: id}, proto.Craft{Slot: loot.Legs, Line: gear.Melee}, proto.BreakDown{Piece: id}} {
 		s.Handle(ann.who, req)
 		if g := lastGear(t, s, ann.who); g.Refused != proto.NotDungeon {
 			t.Errorf("%T was answered %d, want NotDungeon", req, g.Refused)

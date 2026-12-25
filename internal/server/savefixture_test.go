@@ -58,6 +58,7 @@ func readWorld(t *testing.T, form uint64, more string) ([]byte, fixtureManifest)
 	if err := json.Unmarshal(js, &m); err != nil {
 		t.Fatal(err)
 	}
+	m.world = strings.TrimSuffix(filepath.Base(manifest), ".json")
 	return data, m
 }
 
@@ -221,6 +222,9 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 			Room: s.workshops[p.number] != nil, Pieces: len(p.kit.Pieces), Essence: p.kit.Essence, Fragments: p.kit.Fragments,
 			Embers: p.kit.Embers, Cleared: p.deeds.Cleared, Hearth: p.deeds.Hearth, Keys: p.finds.Keys, Found: p.finds.Found}
 		got.Chests, got.Bounties = ledgerIDs(p.ledger)
+		if want.Gear == nil { // from before #604: a shield more for each Sword & Shield
+			want.Pieces += savedStrength(t)[m.world][want.Name].Swords
+		}
 		for slot, data := range p.blueprints {
 			if data != nil {
 				got.Blueprints[slot] = p.names[slot]
@@ -246,7 +250,7 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 				got.kept(p)
 			}
 			want = want.sinceBuilt(got)
-			same = same && got.Hand == want.Hand && reflect.DeepEqual(got.Weapons, want.Weapons) && slices.Equal(got.Kit, want.Kit) &&
+			same = same && got.Hand == want.Hand && reflect.DeepEqual(got.Weapons, want.Weapons) && slices.Equal(got.Gear, want.Gear) &&
 				slices.Equal(got.Worn, want.Worn) && maps.Equal(got.Types, want.Types) && maps.Equal(got.Keepsakes, want.Keepsakes) &&
 				reflect.DeepEqual(got.Journal, want.Journal) && reflect.DeepEqual(got.Known, want.Known) && bytes.Equal(got.Looks, want.Looks)
 		}

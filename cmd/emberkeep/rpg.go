@@ -426,7 +426,6 @@ func keeperStats(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.C
 		{"Health", fmt.Sprint(m.Health)},
 		{"Damage", fmt.Sprintf("+%d%%", percent(m.Harm-1))},
 		{"Armour", fmt.Sprintf("%.0f", m.Armour)},
-		{"Essence find", fmt.Sprintf("+%.0f%%", m.Essence)},
 	}
 }
 
