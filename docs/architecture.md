@@ -1624,8 +1624,10 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   no blueprints.
 - The build bar (#311, protocol 11, `internal/server/bar.go`): the server
   keeps each player's 8 slots (`proto.BarSlot`): empty, a built-in block
-  (`build.Palette` index), one of their own blocks (slot) or one of their
-  blueprints (slot). A new player has `proto.DefaultBar`, the 8 built-in
+  (`build.Palette` index), one of their own blocks (slot), one of their
+  blueprints (slot) or one of the Keep's free pieces (from 100, #637). The blocks after
+  the first 11 and the pieces are of save form 25 and protocol 36
+  ([Saved worlds carry forward](#saved-worlds-carry-forward-441)). A new player has `proto.DefaultBar`, the 8 built-in
   blocks. `proto.SetBar{Seq, Slots}` keeps a bar, from any world; a slot
   that is not one refuses the whole request, and a slot naming an empty
   blueprint or own block slot is kept empty. When the server keeps
@@ -1968,7 +1970,8 @@ for every pull request:
   24 (#604): the gear record in it is converted as it is read, by the table under
   ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed. Form 24 is
   upgraded to 25 (#609, #633, #635, #637): no waystone is lit, there are no best times, every
-  keeper has arrived (so nobody who played before sees the arrival), and every door is shut.
+  keeper has arrived (so nobody who played before sees the arrival), and every door is shut. A build
+  bar is kept as it is.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1993,6 +1996,13 @@ for every pull request:
   chunk forms)
   keeps reading its older forms the same way: the old saved worlds hold
   them, so dropping one fails the test.
+- **A new number on the build bar needs a save form that no release has.** A bar is saved
+  as kinds and numbers, and a game refuses a whole world, as a broken file, when a bar
+  holds a number it does not know: a block added to `build.Palette`, a piece added to
+  `keep.FreePieces`, a new small thing. In a newer form it says instead that the world is
+  newer. The blocks and Keep pieces of #637 belong to form 25 and protocol 36, so **they must
+  ship in the same release as form 25**. If a release has form 25 without them, 2.9.0's
+  problem comes back: that release calls a world with one of them on a bar broken.
 - **A zone's land is for new worlds.** The save says which zones the world was made
   with and on which hexagons, and the game never adds one to a saved world.
 - **A world generation change touches only the Heart.** Every chunk of a

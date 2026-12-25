@@ -1330,7 +1330,9 @@ forge and so on. `internal/keep/free.go` lists them.
 
 - A piece has a number, which follows the player's own 100 blueprint slots:
   100 is the first. A build bar and `proto.Stamp` name it by that number. The
-  number is saved, so add a piece at the end and never take one out.
+  number is saved, so add a piece at the end and never take one out. These 19 must ship
+  in the same release as save form 25, and a later one needs a form that no release has
+  ([Saved worlds carry forward](architecture.md#saved-worlds-carry-forward-441)).
 - The game and the server read the pieces from the same data. No message
   carries one.
 - The server holds a piece to the rules of any stamp: the player's own plot

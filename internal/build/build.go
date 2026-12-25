@@ -271,7 +271,8 @@ func sortChunks(chunks [][3]int) {
 
 // Palette is the blocks a player can place. A block's place in it is its
 // number on a build bar (proto.BarSlot Index), which is saved: add blocks at
-// the end, and never move one or take one out. A new player's bar holds the
+// the end, with a save form that no release has (docs/architecture.md, "Saved
+// worlds carry forward"), and never move one or take one out. A new player's bar holds the
 // first 8; the first Everyday are the plain blocks and the lights (#400), and
 // the rest are those of the Keep and the zones (#637). The Build Library puts
 // them under its tabs (cmd/emberkeep/libtabs.go).

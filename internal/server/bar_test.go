@@ -202,6 +202,29 @@ func TestTheBarIsSavedAndToldOnJoining(t *testing.T) {
 	}
 }
 
+// A bar of a form 24 world, which 2.9.0 wrote, is the same after the upgrade.
+func TestTheBarOfAFormTwentyFourWorldIsKept(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	saveBrick(s, ann.who, 9)
+	bar := [proto.BarSlots]proto.BarSlot{{Kind: proto.BarBlock, Index: 10}, {}, {Kind: proto.BarBlueprint, Index: 9}, {Kind: proto.BarFitting, Index: 1}, {Kind: proto.BarBlock}}
+	s.Handle(ann.who, proto.SetBar{Seq: 1, Slots: bar})
+	n := s.Snapshot()
+	n.form = 24
+	var saved bytes.Buffer
+	if _, err := n.WriteTo(&saved); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(&saved, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.players[0].bar != bar {
+		t.Errorf("the bar loaded as %+v", loaded.players[0].bar)
+	}
+}
+
 func TestASavedBarThatIsNotOneIsRefused(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 1)

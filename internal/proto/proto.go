@@ -130,7 +130,8 @@ import (
 // Version 36 is the shared base of #633, #635, #637, #639 and #609: the messages
 // of feats.go, Crit on Hurt, Keeper on PlayerHurt, StatusStaggered and
 // StatusCounter; and a fitting in a chunk or a Cell may be an open door
-// (world.Fitting.Open), which an older game cannot read.
+// (world.Fitting.Open), which an older game cannot read. A BarSlot and a Stamp
+// may name the Keep's free pieces, and a BarSlot the blocks of #637.
 const Version = 36
 
 const (

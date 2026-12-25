@@ -24,7 +24,10 @@ and server must update. Worlds of 2.6.0 to 2.9.0 open in it, but a world that wa
 in it does not open in 2.9.0 again. Try a copy of a world.
 
 - **Your world is as you left it.** Open a world of 2.9.0. Are your builds, your keeper and
-  your gear all there? Nothing else is new yet: this build only prepares the next features.
+  your gear all there, and is your build bar as it was?
+- **The Build Library (#637).** On your own land press B, then X. Place a giant throne from the Keep tab and a
+  glowing cap from the Bog tab, and turn a chair with R. One click on a picture puts the thing in your hand
+  and closes the Library: is that good, or in the way?
 
 ## What to try in 2.9.0
 
