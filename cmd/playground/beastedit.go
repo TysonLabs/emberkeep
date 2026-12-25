@@ -116,6 +116,9 @@ func beastCycle(c *creature.Clip, t float64) (start, into float64) {
 
 // showBeast puts the creature where the clock is in its clip.
 func (v *viewer) showBeast() {
+	if spinning {
+		return
+	}
 	c := v.beastClip()
 	if c == nil {
 		return

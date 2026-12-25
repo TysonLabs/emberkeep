@@ -60,7 +60,7 @@ var (
 	withExport    = []string{"anim", "out-gif", "out-mp4", "creature-dir", "data", "model", "models", "pose", "light", "cell", "cam", "angle", "fps", "slow"}
 	// notOutside do not go with a creature from a folder: they choose
 	// another model, or are for a character or the built-in files.
-	notOutside = []string{"model", "item", "lineup", "new", "clip", "vfx", "move", "vfx-sheet", "telegraphs", "silhouettes", "compare", "compare-data",
+	notOutside = []string{"model", "hands", "base", "then", "item", "lineup", "new", "clip", "vfx", "move", "vfx-sheet", "telegraphs", "silhouettes", "compare", "compare-data",
 		"set-key", "add-key", "move-key", "delete-key", "ease", "curve"}
 )
 
@@ -125,6 +125,9 @@ func (o *previewOptions) check(given []string) error {
 		return nil
 	}
 	if o.anim != "" {
+		if has("pose") && o.anim != turntable {
+			return errors.New("-pose with -anim is only for turntable")
+		}
 		if has("motion") {
 			return errors.New("-anim and -motion both say what to show: give one")
 		}
@@ -370,6 +373,38 @@ func listModelAnims(dir string, asked bool, model string) error {
 	return nil
 }
 
+// Count only frames that will actually be rendered. In particular, a
+// missing ffmpeg must not impose the video frame limit on the GIF.
+func (e *exportAsk) frameCounts(length float64) (video, gif int, err error) {
+	if e.ffmpeg != "" {
+		video, err = loopFrames(length, e.fps)
+		if err != nil {
+			return
+		}
+	}
+	if e.gif != "" {
+		gif, err = gifFrames(length, e.fps)
+	}
+	return
+}
+
+// A short movement may fall between video frames but on a GIF frame.
+func (e *exportAsk) cameraFor(p *clipPlay, model *figure.Model, n, g int) sight {
+	angle, rise := e.angle, homeCamera.rise
+	if e.cam != nil {
+		angle, rise = e.cam.angle, e.cam.rise
+	}
+	points := p.points(model, n)
+	if g > 0 && g != n {
+		points = append(points, p.points(model, g)...)
+	}
+	see := fit(points, angle, rise, float64(e.cellW)/float64(e.cellH))
+	if e.cam != nil && e.cam.dist > 0 {
+		see.dist = e.cam.dist
+	}
+	return see
+}
+
 // export draws the clip and saves it.
 func (e *exportAsk) export() error {
 	models, names, done, err := hiddenModels(e.models, e.modelsAsk)
@@ -387,7 +422,7 @@ func (e *exportAsk) export() error {
 		return err
 	}
 	length := p.length * float64(e.slow)
-	n, err := loopFrames(length, e.fps)
+	n, g, err := e.frameCounts(length)
 	if err != nil {
 		return err
 	}
@@ -408,14 +443,7 @@ func (e *exportAsk) export() error {
 		return errors.New("the graphics card could not make a picture to draw the clip in")
 	}
 
-	angle, rise := e.angle, homeCamera.rise
-	if e.cam != nil {
-		angle, rise = e.cam.angle, e.cam.rise
-	}
-	see := fit(p.points(model, n), angle, rise, float64(e.cellW)/float64(e.cellH))
-	if e.cam != nil && e.cam.dist > 0 {
-		see.dist = e.cam.dist
-	}
+	see := e.cameraFor(p, model, n, g)
 	from, at := see.eye()
 	frame := func(t float64) (*image.RGBA, error) {
 		who := p.figure(model, t)
@@ -439,18 +467,14 @@ func (e *exportAsk) export() error {
 		fmt.Printf("%s: %s, %s, %.2f s%s, %d frames, %dx%d\n", path, model.Name, e.anim, length, slowed, n, e.cellW, e.cellH)
 	}
 	if e.gif != "" {
-		n, err := gifFrames(length, e.fps)
-		if err != nil {
-			return err
-		}
-		b, err := loopGIF(length, n, frames(n))
+		b, err := loopGIF(length, g, frames(g))
 		if err != nil {
 			return err
 		}
 		if err := os.WriteFile(e.gif, b, 0o644); err != nil {
 			return fmt.Errorf("-out-gif: %w", err)
 		}
-		say(e.gif, n)
+		say(e.gif, g)
 	}
 	if e.ffmpeg != "" {
 		if err := loopVideo(e.ffmpeg, e.mp4, length, n, frames(n)); err != nil {

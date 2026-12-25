@@ -83,7 +83,9 @@ func (e *external) clipsFrom() (string, error) {
 		try = slices.Insert(try, 0, filepath.Join(e.data, "animation", filepath.Base(e.dir)))
 	}
 	for _, dir := range try {
-		if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		// Only an absent entry permits fallback. A dangling link is a
+		// broken clip folder, which isFolder reports by following it.
+		if _, err := os.Lstat(dir); errors.Is(err, fs.ErrNotExist) {
 			continue
 		}
 		if err := isFolder(dir); err != nil {
@@ -125,12 +127,16 @@ func (e *external) stamp() string {
 			}
 			if info, err := os.Stat(filepath.Join(dir, f.Name())); err == nil {
 				fmt.Fprintf(h, "%s\x00%d\x00%d\n", f.Name(), info.Size(), info.ModTime().UnixNano())
+			} else {
+				fmt.Fprintf(h, "%s: %v\n", f.Name(), err)
 			}
 		}
 	}
 	add(e.dir, creature.File)
 	add(e.dir, ".vox")
-	if from, err := e.clipsFrom(); err == nil && from != "" {
+	if from, err := e.clipsFrom(); err != nil {
+		fmt.Fprintf(h, "clips error %v", err)
+	} else if from != "" {
 		fmt.Fprintf(h, "clips\x00%s\n", from)
 		add(from, ".json")
 	}

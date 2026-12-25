@@ -1491,8 +1491,8 @@ a sparring run (see "Creature cues" in [ui.md](ui.md)).
 ## A creature from a folder
 
 `-creature-dir DIR` shows a creature that is not in the game yet (#556).
-Nothing is built in, no code changes, and nothing in the folder is
-written.
+Nothing is built in and no code changes. The playground does not change the
+creature's files.
 
 ```sh
 ./bin/playground --creature-dir DIR --list-anims

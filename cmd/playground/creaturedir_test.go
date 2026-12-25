@@ -425,6 +425,9 @@ func TestPreviewFiles(t *testing.T) {
 		said, err := exec.Command(tool, append([]string{"--creature-dir", dir}, args...)...).CombinedOutput()
 		return string(said), err
 	}
+	if said, err := run("-data=", "-list-anims"); err == nil || !strings.Contains(said, "-data") {
+		t.Errorf("empty data folder: %v %s", err, said)
+	}
 	sheet, clip := filepath.Join(out, "sheet.png"), filepath.Join(out, "idle.gif")
 	if said, err := run("--out-sheet", sheet, "-cell", "160x120"); err != nil {
 		if strings.Contains(said, "could not open a window") {
@@ -456,5 +459,93 @@ func TestPreviewFiles(t *testing.T) {
 	}
 	if said, err := run("--anim", "bogus", "--out-gif", clip); err == nil || !strings.Contains(said, "idle") {
 		t.Errorf("an unknown clip: %v %s", err, said)
+	}
+}
+
+func TestWindowTurntableHoldsAttack(t *testing.T) {
+	k := openDraft(t, draftCreature(t, []string{"snap"}, nil, nil), "").kind
+	spinning = true
+	defer func() { spinning = false }()
+	v := viewer{models: []figure.Model{{Kind: k}}, motions: []string{"attack"}}
+	v.start()
+	for range 5 {
+		if v.beast.Shift() != 1.5 {
+			t.Fatalf("at %v s, shift %v, want the hit at 1.5", v.clock, v.beast.Shift())
+		}
+		v.advance(0.1)
+	}
+	if v.clock != 0.5 {
+		t.Fatal(v.clock)
+	}
+}
+
+func TestRejectIgnoredPreviewOptions(t *testing.T) {
+	for _, flag := range []string{"pose", "hands", "base", "then", "list"} {
+		o := previewOptions{creatureDir: t.TempDir(), anim: "walk"}
+		if err := o.check([]string{"anim", "creature-dir", flag}); err == nil || !strings.Contains(err.Error(), "-"+flag) {
+			t.Errorf("-%s ignored: %v", flag, err)
+		}
+	}
+}
+
+func TestBrokenAnimationFolderReload(t *testing.T) {
+	dir := draftCreature(t, nil, nil, nil)
+	e := openDraft(t, dir, "")
+	good := e.kind
+	writeAt(t, filepath.Join(dir, clipFolder), []byte("file"))
+	v := &viewer{}
+	e.look(v)
+	e.look(v)
+	if v.dataTrouble == "" || e.kind != good {
+		t.Fatal("missing error for animation file in place of folder")
+	}
+}
+
+func TestExportCameraIncludesGIFSamples(t *testing.T) {
+	dir := draftCreature(t, nil, nil, nil)
+	writeAt(t, filepath.Join(dir, clipFolder, "hop.json"), []byte(`{"$schema_version":1,"action":"hop","layer":"full",
+	"phases":{"windup_ms":400,"strike_ms":200,"recover_ms":237},"hit_ms":400,
+	"keys":[{"ms":0,"ease":"linear","joints":{"root.forward":0}},
+	{"ms":19,"ease":"linear","joints":{"root.forward":0}},
+	{"ms":20,"ease":"linear","joints":{"root.forward":8}},
+	{"ms":21,"ease":"linear","joints":{"root.forward":0}},
+	{"ms":837,"joints":{"root.forward":0}}]}`))
+	k := openDraft(t, dir, "").kind
+	model := &figure.Model{Kind: k, Rig: k.Rig}
+	p := newClipPlay(k, "hop", "stand")
+	e := exportAsk{previewOptions: previewOptions{gif: "hop.gif", mp4: "hop.mp4"}, fps: 60, slow: 1, angle: 90, cellW: 480, cellH: 480, ffmpeg: "ffmpeg"}
+	n, _ := loopFrames(p.length, e.fps)
+	g, _ := gifFrames(p.length, e.fps)
+	from, at := e.cameraFor(p, model, n, g).eye()
+	for _, point := range p.points(model, g) {
+		x, y := project(from, at, point)
+		if math.Abs(x) > 1 || math.Abs(y) > 1 {
+			t.Fatalf("GIF clipped at %v, %v", x, y)
+		}
+	}
+}
+
+func TestGIFOnlyUsesGIFFrameLimit(t *testing.T) {
+	e := exportAsk{previewOptions: previewOptions{gif: "turn.gif", mp4: "turn.mp4"}, fps: 120, slow: 16}
+	video, gif, err := e.frameCounts(turnTime * float64(e.slow))
+	if err != nil || video != 0 || gif != 3200 {
+		t.Fatalf("video %d GIF %d: %v", video, gif, err)
+	}
+}
+
+func TestBrokenAnimationLinkKeepsLastGood(t *testing.T) {
+	dir := draftCreature(t, nil, nil, nil)
+	clips := t.TempDir()
+	draftClip(t, clips, "snap", true, false)
+	if err := os.Symlink(clips, filepath.Join(dir, clipFolder)); err != nil {
+		t.Skip(err)
+	}
+	e := openDraft(t, dir, "")
+	good := e.kind
+	if err := os.Rename(clips, filepath.Join(filepath.Dir(clips), "moved")); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.read(); err == nil || e.kind != good {
+		t.Fatal("dangling animation link silently removed all clips")
 	}
 }

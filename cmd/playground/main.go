@@ -137,6 +137,15 @@ func main() {
 		os.Exit(runValidate(*validateDir, given, flag.NArg()))
 	}
 	startCounts = *counts
+	if see.creatureDir != "" || see.list || see.anim != "" || see.sheet != "" || see.exports() {
+		// An explicitly empty option must not silently select a default.
+		for _, name := range given {
+			if value, ok := flag.Lookup(name).Value.(flag.Getter); ok && value.Get() == "" {
+				fmt.Fprintf(os.Stderr, "playground: -%s is empty\n", name)
+				os.Exit(1)
+			}
+		}
+	}
 	if err := see.check(given); err != nil {
 		fmt.Fprintln(os.Stderr, "playground:", err)
 		os.Exit(1)
