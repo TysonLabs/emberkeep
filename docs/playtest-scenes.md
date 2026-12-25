@@ -15,6 +15,8 @@ go run ./cmd/emberkeep -scene crystal_troll -scene-level 4 -scene-weapon bow
 | `-scene-weapon ID` | The weapon in hand |
 | F5 | Starts the scene again, from anywhere, also from a dungeon |
 
+The two flags keep the gear of the scene as it is. To dress the keeper anew for a level, use `make playtest` ([Playtesting](playtest.md)).
+
 A line over the fighting bar says what to do. A wrong flag stops the game before its window opens, and says why.
 `-screenshot` takes a picture of a scene. `-scene` does not go with `-join` or `-quest`.
 
@@ -43,6 +45,8 @@ A line over the fighting bar says what to do. A wrong flag stops the game before
 | `quest`, `step`, `done`, `all_quests` | A quest with those before it done, or quests that are done |
 | `home_stage` | The stage of the Home Keep, 0 to 4 |
 
+A quest's own conditions still count: a `done` quest that makes the story skip the `step` starts the next one.
+
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 
 ## What applying one does
@@ -53,4 +57,4 @@ Then it makes the keeper anew, and every encounter site as in a new world.
 A keeper starts on open ground just outside the clear reach of the site, facing it.
 So its creatures come out at once, and none is on top of the tester.
 
-What was built or dug in the world stays when a scene starts again. A friend in the same scene is not supported.
+What was built or dug in the world stays when a scene starts again, also on the house or chair that a quest scene puts up. A friend in the same scene is not supported.

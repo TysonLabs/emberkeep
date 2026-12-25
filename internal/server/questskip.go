@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"math"
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -115,7 +116,16 @@ func (s *Server) standAt(p *player, at quest.Place) {
 		if !ok {
 			return
 		}
+		// Before what is there, not in it, and facing it.
 		pos = spot.at
+		for k := range 8 {
+			a := float64(k) * math.Pi / 4
+			by := physics.Spawn(s.world, spot.at[0]+3*math.Cos(a), spot.at[2]+3*math.Sin(a)).Pos
+			if math.Abs(by[1]-spot.at[1]) <= 1 {
+				pos, p.yaw = by, math.Atan2(spot.at[2]-by[2], spot.at[0]-by[0])
+				break
+			}
+		}
 	case at.In == quest.InKeep && at.At != nil:
 		pos, _ = s.land.KeepPlace(*at.At)
 	case at.In == quest.InKeep:
