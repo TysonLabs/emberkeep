@@ -37,7 +37,7 @@ func testBook(t *testing.T) *quest.Book {
 
 func questServer(t *testing.T, capacity int) *Server {
 	t.Helper()
-	s := newServer(t, capacity)
+	s := oldServer(t, capacity)
 	s.quests = testBook(t)
 	return s
 }

@@ -271,7 +271,7 @@ func TestAFullZoneLeavesTheOtherItsRoom(t *testing.T) {
 // zones that ask for 280 awake together, and a keeper in reach of them all.
 func crowdedLand(t *testing.T) (*Server, *client) {
 	t.Helper()
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	s.day = daytime.Built().Phase(12)
 	s.testSites = map[string][]encounter.Site{}
 	var all []encounter.Site
