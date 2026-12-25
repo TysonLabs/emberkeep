@@ -383,8 +383,8 @@ func (s *scene) drawLootSlot(v *keeperLoot, slot loot.Slot, r ui.Rect, chosen bo
 		s.lootTile(piece, r)
 	case slot == loot.OffHand && full != nil:
 		// The weapon for both hands is here too.
+		// The words alone: a picture behind them makes them hard to read.
 		dashed(k, r, ui.Border)
-		s.itemIcon(full, r.Inset(r.W*0.1), fadedBy(ui.White, 0.25))
 		k.LabelIn(ui.Rect{X: r.X, Y: r.Y, W: r.W, H: r.H/2 + 2}, "Both", ui.Small, ui.Strong, ui.Text)
 		k.LabelIn(ui.Rect{X: r.X, Y: r.Y + r.H/2 - 4, W: r.W, H: r.H / 2}, "hands", ui.Small, ui.Strong, ui.Text)
 	default:

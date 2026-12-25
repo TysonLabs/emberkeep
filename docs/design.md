@@ -606,13 +606,13 @@ Open:
 | Slot | What goes in it | What it gives |
 |---|---|---|
 | Main Hand | One weapon type, held in one or both hands | Damage, and the weapon's skills |
-| Off-Hand | A shield, beside a sword only: every other weapon takes both hands | Armour and health |
-| Helm | A hood, cap or helm | Armour and health |
-| Chest | A tunic, coat or breastplate | Armour and health, the most of any piece |
-| Legs | Trousers or greaves | Armour and health |
-| Boots | Boots or shoes | Armour and health |
-| Gloves | Gloves or gauntlets | Armour and health |
-| Cape | A cape or cloak | Armour and health |
+| Off-Hand | A shield, beside a sword only: every other weapon takes both hands | Defense and health |
+| Helm | A hood, cap or helm | Defense and health |
+| Chest | A tunic, coat or breastplate | Defense and health, the most of any piece |
+| Legs | Trousers or greaves | Defense and health |
+| Boots | Boots or shoes | Defense and health |
+| Gloves | Gloves or gauntlets | Defense and health |
+| Cape | A cape or cloak | Defense and health |
 | Amulet | One small thing round the neck, or a keepsake | Health |
 | Ring | A ring | Damage |
 

@@ -307,6 +307,7 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 		s.diaryHit(p, t, harm)           // #622
 		s.friendHit(p, t, at)            // #469
 		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
+		s.perksHit(p, t, raw, harm, at, cause)
 	}
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
 	if foe && harm > 0 {
@@ -793,6 +794,7 @@ func (s *Server) has(t *thing) bool {
 // what the shared parts keep of them (#480).
 func (s *Server) dropOwn(p *player) {
 	s.dropParts(p)
+	s.perkHits = keepIf(s.perkHits, func(h perkHit) bool { return h.by != p }) // #604
 	shots := s.shots[:0]
 	for _, f := range s.shots {
 		if f.by != p {

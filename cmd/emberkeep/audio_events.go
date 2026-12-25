@@ -125,6 +125,10 @@ func (d *director) hurt(g *game, e proto.Hurt) {
 		d.cue("hits.shell", at)
 		return
 	}
+	if ofPerk(e.Cause) {
+		d.out.Cue(audio.Cue{Event: "hits.light", Pos: at, Gain: hitShare}) // a small knock, and none of a weapon's sounds
+		return
+	}
 	now := g.sclock.server(g.now())
 	name, how := d.howHit(g, e, t, now)
 	if how == "burn" {

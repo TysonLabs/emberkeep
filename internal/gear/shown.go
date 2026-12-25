@@ -24,6 +24,18 @@ func (k Kit) Shown(hand progress.Type) (out [loot.Slots]Shown) {
 	return out
 }
 
+// HasPerk says whether a keeper with a weapon type in hand has a perk now: they
+// wear a piece with it that counts (active). It is the one rule of every perk
+// (#604): it works once, however many worn pieces have it.
+func (k Kit) HasPerk(perk string, hand progress.Type) bool {
+	for s := range loot.Slots {
+		if p, ok := k.WornIn(s); ok && p.Perk == perk && p.active(hand) {
+			return true
+		}
+	}
+	return false
+}
+
 // active says whether a worn piece applies with the weapon actually in hand.
 func (p Piece) active(hand progress.Type) bool {
 	switch p.Slot {

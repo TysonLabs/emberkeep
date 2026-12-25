@@ -7,7 +7,6 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
-	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/lootdrop"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -77,8 +76,7 @@ func (g *game) takeLoot() bool {
 
 // sureFeet makes water and muck no slower for one who wears Bog-Walker (#604).
 func (g *game) sureFeet(in physics.Input) physics.Input {
-	k := g.kit()
-	in.Sure = slices.ContainsFunc(k.Pieces, func(p gear.Piece) bool { return p.Perk == loot.MuckWalker && k.IsWorn(p.ID) })
+	in.Sure = g.kit().HasPerk(loot.MuckWalker, g.inHand())
 	return in
 }
 

@@ -243,30 +243,41 @@ func activeTwists(t *progress.Tuning, c progress.Character, f progress.Type) [][
 	return out
 }
 
+// materialTile is a row of Crafting Materials.
+type materialTile struct {
+	kind  toastKind
+	zone  string // a zone's material, which has a picture of its own, or ""
+	name  string
+	count string
+	have  bool
+}
+
+func materialTiles(t *gear.Tuning, kit gear.Kit) []materialTile {
+	tiles := []materialTile{{kind: toastEssence, name: "Ember Essence", count: fmt.Sprintf("×%d", kit.Essence), have: kit.Essence > 0}}
+	for _, id := range materialIDs(t) {
+		n, zone := kit.Materials[id], ""
+		if t.Material(id) < 0 {
+			if n == 0 {
+				continue // a tier's material shows once some is found
+			}
+			zone = id
+		}
+		tiles = append(tiles, materialTile{toastMaterial, zone, t.MaterialName(id), fmt.Sprintf("×%d", n), n > 0})
+	}
+	tiles = append(tiles, materialTile{kind: toastFragment, name: "Fragments", count: fmt.Sprintf("%d / %d", kit.Fragments, t.ForgeFragments), have: kit.Fragments > 0})
+	if kit.Embers > 0 {
+		tiles = append(tiles, materialTile{kind: toastEmber, name: "Spring Ember", count: fmt.Sprintf("×%d", kit.Embers), have: true})
+	}
+	return tiles
+}
+
 // drawMaterials draws "Crafting Materials": a row for Ember Essence and
 // each material, the fragments, and a Spring Ember once found; a line
 // about the Hearth; and Visit Hearth.
 func (s *scene) drawMaterials(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 	k := s.hud
 	in := s.section(r, "CRAFTING MATERIALS", "", "")
-	type tile struct {
-		kind  toastKind
-		name  string
-		count string
-		have  bool
-	}
-	tiles := []tile{{toastEssence, "Ember Essence", fmt.Sprintf("×%d", kit.Essence), kit.Essence > 0}}
-	for _, id := range materialIDs(t) {
-		n := kit.Materials[id]
-		if n == 0 && t.Material(id) < 0 {
-			continue // a tier's material shows once some is found
-		}
-		tiles = append(tiles, tile{toastMaterial, t.MaterialName(id), fmt.Sprintf("×%d", n), n > 0})
-	}
-	tiles = append(tiles, tile{toastFragment, "Fragments", fmt.Sprintf("%d / %d", kit.Fragments, t.ForgeFragments), kit.Fragments > 0})
-	if kit.Embers > 0 {
-		tiles = append(tiles, tile{toastEmber, "Spring Ember", fmt.Sprintf("×%d", kit.Embers), true})
-	}
+	tiles := materialTiles(t, kit)
 	const hearthH = 48
 	for i, tl := range tiles {
 		b := materialRow(in, i, len(tiles), hearthH+56)
@@ -278,7 +289,11 @@ func (s *scene) drawMaterials(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) 
 			alpha, ink = 0.45, ui.TextDim
 		}
 		is := min(24, b.H-8)
-		s.drawLootIcon(tl.kind, b.X+4, b.Y+(b.H-is)/2, is, alpha)
+		if tl.zone != "" {
+			s.materialIcon(tl.zone, ui.Rect{X: b.X + 4, Y: b.Y + (b.H-is)/2, W: is, H: is}, fadedBy(ui.White, float32(alpha)))
+		} else {
+			s.drawLootIcon(tl.kind, b.X+4, b.Y+(b.H-is)/2, is, alpha)
+		}
 		y := b.Y + (b.H-float32(ui.Body))/2
 		k.Label(b.X+42, y, tl.name, ui.Body, ui.Strong, ink)
 		k.Label(b.X+b.W-4-k.Measure(tl.count, ui.Body, ui.Strong), y, tl.count, ui.Body, ui.Strong, ink)

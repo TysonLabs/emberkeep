@@ -2786,8 +2786,8 @@ the rules of what is worn are those of `internal/loot` (#604,
   weapon: there is no penalty for another family (#604). Only an off-hand
   piece gives nothing while a lent weapon takes both hands. Each gild level adds
   `gild.step` (5%) of the piece's numbers.
-- **Perks do nothing yet.** A piece keeps its perk's id, and no perk has an
-  effect in play.
+- **Perks.** A piece keeps its perk's id. `Kit.HasPerk` is the one question the
+  server and the games ask ([below](#loot-on-the-ground-604), "Perks").
 - **In play.** The server scales a blow's harm, and a shot's burn, by the
   worn weapon's damage (`combat.Stronger`, as the blow
   starts; healing is not scaled). A hit on a keeper takes
@@ -3002,10 +3002,16 @@ What a zone's leaders and bosses and a dungeon's bosses drop of
   (`gear.Kit.Take`). The record holds up to 2048 pieces to allow for quest gifts.
 - **After the last boss** the clear screen waits up to 8 seconds more while
   pieces lie, and then has them all in the haul.
-- **Two perks work.** Second Wind gives 5% of the most health for each enemy
-  that falls in the keeper's fight (`secondWind`). Bog-Walker makes shallow water
-  no slower: the game moves its own body, so it is `physics.Input.Sure`. The others
-  do nothing yet.
+- **Perks** ([what each does](loot_and_gear.md#perks)) are `internal/server/perks.go`.
+  `hurtBy` asks for Big Shove and Warm Spark after a hit (`perksHit`), and `harm`
+  for Thorn Bounce and Good Friend. A spark and a thorn wait in `Server.perkHits`
+  and land in `tickPerks`, through `hurtBy`, so that they earn what a blow earns.
+  Their `proto.Hurt` has the cause `CauseSpark` or `CauseThorns`, which sets off no
+  perk. `proto.PerkSpark` tells the games of a spark on its way.
+  Two are the games' own: Muck Walker makes shallow water no slower
+  (`physics.Input.Sure`), and Lantern Light is a lamp of `charmLamps`, for a friend
+  by `proto.Outfit.Lantern`. The lamps share the four lights of a frame
+  (`glow.Most`) with the hits, the nearest keeper first.
 
 ## Dungeon runs (protocol 12, #324)
 

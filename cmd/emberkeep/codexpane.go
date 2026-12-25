@@ -412,6 +412,10 @@ func showMenu(g *game, what string) {
 		demoCharm(g, id) // no menu: a keepsake at work (#466)
 		return
 	}
+	if what == "perk-warm_spark" {
+		demoSpark(g) // no menu: the perk at work (#604)
+		return
+	}
 	if demoEcho(g, what) {
 		return // #486
 	}

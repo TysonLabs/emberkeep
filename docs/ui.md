@@ -1901,7 +1901,7 @@ were placeholders. The game shows the ten slots and five rarities of
   keeper can take, 100 for a new keeper; its tooltip says so), Health
   (100, the keeper level's and the gear's, in green), Damage "+n%" (the
   levels' and the gear's together, as the server multiplies them,
-  #367), Armour and Essence find "+n%". Then
+  #367), Defense (the word of the pieces' cards) and Essence find "+n%". Then
   a card 36 high (#367 part 4): a gold flame and "Epic piece:
   sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in
   gold, "Your next Nature Elemental win gives an Epic piece!"
@@ -1981,7 +1981,7 @@ were placeholders. The game shows the ten slots and five rarities of
   answer shows at the foot of the list ("Not while fighting!", "Not
   inside a dungeon!"). At the right, CRAFTING MATERIALS: a row for Ember
   Essence, each material (a zone's once some is found), the fragments ("6 / 10") and, once found, the
-  Spring Ember; each its picture, name and "×n", dim at none. Under
+  Spring Ember; each its picture (a zone's material the one Make shows), name and "×n", dim at none. Under
   them "Gild and upgrade at the Hearth. Use a zone's stuff in Make."
   and **Visit Hearth** (Primary, full width), which closes the menu and
   opens the Hearth station in the Guide at Your land; in a dungeon it
@@ -2060,7 +2060,13 @@ were placeholders. The game shows the ten slots and five rarities of
   (`seen_weapons_cue` in settings.json, as the Sparring card is kept).
 - `-screenshot … -menu character`, `keeper-stats`, `weapons`, `inventory`,
   `salvage` or `talents` takes a picture with a sample keeper and kit.
-- **Not built:** giving gear to a friend and applying perk effects.
+- `-menu perk-warm_spark` shows a Warm Spark between two creatures.
+- **Perks in the picture** (#604): a Warm Spark is four small cubes, cream and
+  then gold, that fly in a low arc from one creature to the next. Never orange:
+  that is danger's. Harm of a spark or a thorn shows its number, and neither
+  shakes the picture nor sounds like the weapon. Lantern Light is a warm lamp at
+  the keeper, as a keepsake's is, and it also shines by day in a cave.
+- **Not built:** giving gear to a friend.
 
 ### Hearth
 
@@ -2238,7 +2244,7 @@ cross is for the pointer, and Esc closes the pane. Everything that is pressed is
   when that is full. A weapon taken off leaves the hands bare, as with no weapon
   of the type in hand left.
 - **An empty slot** says what goes there. With a weapon for both hands the
-  off-hand's tile says "Both hands", and its card names the weapon and says that
+  off-hand's tile says "Both hands", with no picture behind the words, and its card names the weapon and says that
   a shield puts it back in the pack.
 - **Make.** First the tier, each with its material, where that is found and how
   much the keeper has; then the slot, and for the main hand the weapon type. The
