@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"fmt"
 	"image/color"
 	"math"
 	"os"
@@ -110,9 +111,14 @@ func overlaps(a, b ui.Rect) bool {
 }
 
 // landLabels gives the words of the land itself, the most needed first: the
-// keeper's own land, the zones, the Keep, and whose each other plot is.
+// keeper's own land, the Home Keep, the zones, the Keep, whose each other plot
+// is, and the wild.
 func (g *game) landLabels(level mapLevel) (out []landLabel) {
-	grid := g.land.Grid()
+	grid, home := g.land.Grid(), !g.land.HasKeep()
+	if home { // its marks leave it few places, so it comes before the zones
+		x, z := grid.Centre(hexgrid.Hex{})
+		out = append(out, landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: "The Home Keep", more: homeKeepStage(g.land.KeepStage), ink: ui.Gold, plot: true, beside: true})
+	}
 	for _, z := range mapZones(g.land).All() {
 		if !z.Placed() {
 			continue
@@ -147,13 +153,35 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 		x, z := grid.Centre(h)
 		l := landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: g.plotName(n), ink: ui.Text, plot: true}
 		if n == me {
-			l.ink = ui.Gold
+			l.ink, l.beside = ui.Gold, home
 			out = slices.Insert(out, 0, l)
 			continue
 		}
+		if home {
+			// Plots lie one under the other here: a name under or over its own
+			// would be on somebody else's.
+			free := func(dz float64) bool { return g.land.Kind(grid.At(x, z+dz*grid.Side)) == worldgen.Wild }
+			l.notUnder, l.notOver = !free(math.Sqrt(3)), !free(-math.Sqrt(3))
+		}
 		out = append(out, l)
 	}
+	// The wild is one word, where there is room for it.
+	wild := landLabel{text: "The wild", ink: ui.TextDim}
+	for _, h := range g.land.Hexes() {
+		if g.land.Kind(h) == worldgen.Wild {
+			x, z := grid.Centre(h)
+			wild.at = append(wild.at, [2]float64{x, z})
+		}
+	}
+	if len(wild.at) > 0 {
+		out = append(out, wild)
+	}
 	return out
+}
+
+// homeKeepStage says how far the Home Keep is rebuilt.
+func homeKeepStage(stage uint8) string {
+	return fmt.Sprintf("Stage %d of %d", stage+1, worldgen.MaxKeepStage+1)
 }
 
 // landLabel is words at a place of the land, in blocks.
@@ -162,6 +190,9 @@ type landLabel struct {
 	text, more string
 	ink        color.RGBA
 	plot       bool // it keeps inside its hexagon, or goes right under or over it
+
+	notUnder, notOver bool // a plot's that may not go there
+	beside            bool // a plot's that may go beside it too, when all else is taken
 }
 
 // places gives where the middle of a label w wide may be, from the middle of
@@ -178,9 +209,20 @@ func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32
 			out = append(out, [2]float32{float32(x), float32(up)})
 		}
 		if l.plot {
+			h := (mapLabel{more: l.more}).rect([2]float32{}).H
 			_, under := v.at(p[0], p[1]+side*(0.87-mapAside))
 			_, over := v.at(p[0], p[1]-side*(0.87+mapAside))
-			out = append(out, [2]float32{float32(x), float32(under) + mapLabelH/2 + 2}, [2]float32{float32(x), float32(over) - mapLabelH/2 - 2})
+			if !l.notUnder {
+				out = append(out, [2]float32{float32(x), float32(under) + h/2 + 2})
+			}
+			if !l.notOver {
+				out = append(out, [2]float32{float32(x), float32(over) - h/2 - 2})
+			}
+		}
+		if l.beside {
+			_, mid := v.at(p[0], p[1]-side*mapAside)
+			off := float32(side*v.per) + w/2 + 6
+			out = append(out, [2]float32{float32(x) - off, float32(mid)}, [2]float32{float32(x) + off, float32(mid)})
 		}
 	}
 	return out

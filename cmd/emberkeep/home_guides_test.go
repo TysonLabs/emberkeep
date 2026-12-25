@@ -1,0 +1,320 @@
+package main
+
+import (
+	"math"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// What tells and sends a player, in a world with the Home layout (#549): it
+// has no giant Keep, so nothing here may name a place of it, and in an Old
+// world everything is as it was.
+
+// guidesHome is a Home land with its Home Keep at a stage.
+func guidesHome(t *testing.T, players int, stage uint8) worldgen.Land {
+	t.Helper()
+	l, err := worldgen.Make(7, players, hexgrid.Home, stage, worldgen.FreshHome(7, players).Zones())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return l
+}
+
+// guidesKeeper is a keeper in a land who has found every secret of the Keep
+// and knows every key's door.
+func guidesKeeper(l worldgen.Land) *game {
+	g := fighter()
+	g.land = l
+	for _, r := range keep.MustShipped().Secrets.Rooms {
+		g.secrets.finds.Found = append(g.secrets.finds.Found, r.ID)
+		if r.Key != "" {
+			g.quests.journal.Opens = append(g.quests.journal.Opens, mapKey+r.Key)
+		}
+	}
+	slices.Sort(g.secrets.finds.Found)
+	return g
+}
+
+// oldKeepWords is a place of the old Keep in words. "The Home Keep" and
+// "Dragon's Mountain Keep" are none.
+var oldKeepWords = regexp.MustCompile(`(?i)\b(wards?|spire|chasm|crag|caverns?|causeway|hearthyard|heartfire|rim road|the keep|keep's)\b`)
+
+func namesTheOldKeep(words string) bool {
+	return oldKeepWords.MatchString(strings.ReplaceAll(words, "Home Keep's", ""))
+}
+
+func TestAHomeMapHasNoMarkOfTheOldKeep(t *testing.T) {
+	for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
+		l := guidesHome(t, 4, stage)
+		hearth, arches := 0, 0
+		for _, m := range guidesKeeper(l).mapMarks() {
+			switch m.kind {
+			case mapWard, mapFound, mapDoorMark:
+				t.Errorf("stage %d: %q is marked", stage, m.title())
+			case mapArch:
+				arches++
+			case mapKeep:
+				hearth++
+				if h := l.Hearths()[0]; math.Hypot(m.x-h[0], m.z-h[1]) > 1 {
+					t.Errorf("stage %d: the middle's hearth is marked at %v %v, and is at %v", stage, m.x, m.z, h)
+				}
+			}
+			if words := m.title() + ". " + m.line; namesTheOldKeep(words) {
+				t.Errorf("stage %d: a mark says %q", stage, words)
+			}
+		}
+		if hearth != 1 || arches != len(l.KeepArches()) {
+			t.Errorf("stage %d: %d hearths and %d arches of %d", stage, hearth, arches, len(l.KeepArches()))
+		}
+	}
+	for kind := mapKind(0); kind < mapKinds; kind++ {
+		if words := kind.words(guidesHome(t, 1, 0)); kind != mapWard && namesTheOldKeep(words) {
+			t.Errorf("the list says %q", words)
+		}
+	}
+}
+
+// The marks of an Old land, as they were before there was a Home layout.
+func TestAnOldMapsMarksStay(t *testing.T) {
+	l := worldgen.New(7, 4)
+	n := map[mapKind]int{}
+	for _, m := range guidesKeeper(l).mapMarks() {
+		n[m.kind]++
+		if x, _, z, _ := l.KeepHearth(); m.kind == mapKeep && (m.name != "The Central Hearth" || m.line != "The warm middle of the Keep." || m.x != float64(x)+0.5 || m.z != float64(z)+0.5) {
+			t.Errorf("the hearth's mark is %+v", m)
+		}
+	}
+	rooms, keys := keep.MustShipped().Secrets.Rooms, 0
+	for _, r := range rooms {
+		if r.Key != "" {
+			keys++
+		}
+	}
+	for kind, want := range map[mapKind]int{mapKeep: 1, mapWard: 6, mapFound: len(rooms), mapDoorMark: keys, mapArch: len(l.KeepArches()), mapHome: 1, mapYou: 1} {
+		if n[kind] != want || want == 0 {
+			t.Errorf("%q is marked %d times, want %d", mapKindOf[kind].words, n[kind], want)
+		}
+	}
+	if got := mapKeep.words(l); got != "The Keep's hearth" {
+		t.Errorf("the list says %q", got)
+	}
+}
+
+func TestAHomeMapsWords(t *testing.T) {
+	for _, level := range []mapLevel{mapWorld, mapLocal} {
+		for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
+			l := guidesHome(t, 4, stage)
+			g, grid := guidesKeeper(l), l.Grid()
+			said := map[string]landLabel{}
+			for _, w := range g.landLabels(level) {
+				said[w.text] = w
+				if namesTheOldKeep(w.text + ". " + w.more) {
+					t.Errorf("the land says %q %q", w.text, w.more)
+				}
+			}
+			for _, want := range []string{"Your land", "A friend's land", "The Home Keep", "The wild", "The Bubbling Bog", "Mossy Meadowlands", "Goblin Crags", "Whispering Amberwood", "Dragon's Mountain Keep"} {
+				if len(said[want].at) == 0 {
+					t.Errorf("stage %d: %q is not named", stage, want)
+				}
+			}
+			at := said["The Home Keep"]
+			if h := grid.At(at.at[0][0], at.at[0][1]); h != (hexgrid.Hex{}) || at.more != homeKeepStage(stage) {
+				t.Errorf("stage %d: the Home Keep is named at %v with %q", stage, h, at.more)
+			}
+			for _, p := range said["The wild"].at {
+				if k := l.Kind(grid.At(p[0], p[1])); k != worldgen.Wild {
+					t.Errorf("the wild is named on land of kind %v", k)
+				}
+			}
+		}
+	}
+}
+
+// An Old land's words are what they were: no Home Keep, no wild, and a plot's
+// name has the places it had.
+func TestAnOldMapsWordsStay(t *testing.T) {
+	var words []string
+	for _, l := range guidesKeeper(worldgen.New(7, 3)).landLabels(mapWorld) {
+		words = append(words, l.text)
+		if l.beside || l.notUnder || l.notOver {
+			t.Errorf("%q has other places than it had", l.text)
+		}
+	}
+	if want := []string{"Your land", "The Keep", "A friend's land", "A friend's land"}; !slices.Equal(words, want) {
+		t.Errorf("the words are %q, want %q", words, want)
+	}
+}
+
+// Seen from so far that a friend's name does not fit in their hexagon, it is
+// on no other keeper's, no zone's and not on the Home Hex.
+func TestAFriendsNameIsOnNobodyElsesLand(t *testing.T) {
+	l := guidesHome(t, worldgen.MaxPlayers, 0)
+	g, grid := guidesKeeper(l), l.Grid()
+	v := aMap(896, 896)
+	named := 0
+	for _, w := range g.landLabels(mapWorld) {
+		if !w.plot || w.beside {
+			continue
+		}
+		own := grid.At(w.at[0][0], w.at[0][1])
+		for _, p := range w.places(grid.Side, 5000, v) {
+			named++
+			x, z := v.block(float64(p[0]), float64(p[1]))
+			if h := grid.At(x, z); h != own && l.Kind(h) != worldgen.Wild {
+				t.Errorf("%q of %v may be on %v", w.text, own, h)
+			}
+		}
+	}
+	if named == 0 {
+		t.Error("no friend's land is named from far away")
+	}
+}
+
+// Every -menu picture of the Map is made in both layouts.
+func TestTheMapsPicturesInBothLayouts(t *testing.T) {
+	for name, pane := range rpgPictures {
+		if pane != rpgMap {
+			continue
+		}
+		for _, l := range []worldgen.Land{worldgen.New(7, 4), guidesHome(t, 4, 2)} {
+			g := fighter()
+			g.land = l
+			demoMap(g, name)
+			for _, m := range g.mapMarks() {
+				if h := l.Grid().At(m.x, m.z); l.Layout == hexgrid.Home && m.kind == mapNew && h != (hexgrid.Hex{}) && math.Hypot(m.x-g.player.Pos[0], m.z-g.player.Pos[2]) > 20 {
+					t.Errorf("%s: %q is on %v", name, m.title(), h)
+				}
+			}
+		}
+	}
+}
+
+// No sound's place and no zone of the sounds in a Home land is the old Keep's.
+func TestAHomeLandSoundsLikeNoKeep(t *testing.T) {
+	hear := func(l worldgen.Land) (*placesHeard, map[string]bool) {
+		g := fighter()
+		g.land, g.valley = l, new(world.World)
+		p := new(placesHeard)
+		p.make(g)
+		zones := map[string]bool{}
+		ox, oy, oz := l.KeepOrigin()
+		for x := -300; x <= 300; x += 12 {
+			for z := -300; z <= 300; z += 12 {
+				for _, y := range []int{-140, -60, 2, 12, 40, 80} {
+					for _, zone := range p.zonesNow(g, [3]float64{float64(ox + x), float64(oy + y), float64(oz + z)}) {
+						zones[zone] = true
+					}
+				}
+			}
+		}
+		return p, zones
+	}
+	const arch = "keep.arch_hum"
+	for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
+		p, zones := hear(guidesHome(t, 4, stage))
+		for _, f := range p.fixed {
+			if f.event != arch {
+				t.Errorf("stage %d: %s is heard at %v", stage, f.event, f.pos)
+			}
+		}
+		if len(p.falls) != 0 || p.inKeep {
+			t.Errorf("stage %d: %d falls, in the Keep %v", stage, len(p.falls), p.inKeep)
+		}
+		for z := range zones {
+			if z != "land" && z != "friend" && z != "hearth" {
+				t.Errorf("stage %d: it sounds like %q", stage, z)
+			}
+		}
+	}
+	p, zones := hear(worldgen.New(7, 4))
+	if len(p.fixed) < len(keepThings) || len(p.falls) != len(keep.MustShipped().Falls()) || !p.inKeep {
+		t.Errorf("an Old land has %d things and %d falls", len(p.fixed), len(p.falls))
+	}
+	for _, want := range []string{"keep", "great_hall", "great_cavern", "garden_ward", "barracks_ward", "library_ward", "forge_ward", "middle_ward", "spire_court"} {
+		if !zones[want] {
+			t.Errorf("an Old land has no zone %q", want)
+		}
+	}
+}
+
+// Nothing of the Keep is drawn far away, lit, alive or to be used in a Home
+// land, and an Old one has it all.
+func TestAHomeLandShowsNoKeep(t *testing.T) {
+	parts := func(l worldgen.Land) map[string]bool {
+		_, _, _, _, far := l.KeepFar()
+		_, _, _, _, _, _, mist := l.KeepMist()
+		_, _, _, fire := l.KeepHeartfire()
+		_, _, _, _, _, hidden := l.KeepHidden()
+		_, _, _, _, _, hall := l.KeepHall()
+		g := fighter()
+		g.land = l
+		return map[string]bool{
+			"the far view": far, "the mist": mist, "the Heartfire": fire, "hidden rock": hidden, "the great cavern": hall,
+			"the light": keepLightOf(l) != keepLight{}, "the signs of life": keepSiteOf(l) != nil,
+			"the wards' life": newKeepAlive(l, new(world.World)) != nil,
+			"secret rooms":    len(g.keepSecrets().Rooms) > 0, "the set": l.HasKeep(),
+		}
+	}
+	for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
+		for what, there := range parts(guidesHome(t, 1, stage)) {
+			if there {
+				t.Errorf("stage %d has %s", stage, what)
+			}
+		}
+	}
+	for what, there := range parts(worldgen.New(7, 1)) {
+		if !there {
+			t.Errorf("an Old land has not %s", what)
+		}
+	}
+}
+
+// No key can be found in a Home land, whose toast speaks of the Keep's doors.
+func TestNoSecretToUseInAHomeLand(t *testing.T) {
+	old := worldgen.New(7, 1).KeepSecrets()
+	g := fighter()
+	g.at.realm, g.land = proto.Land, guidesHome(t, 1, 0)
+	for _, r := range old.Rooms {
+		g.player.Pos = [3]float64{float64(r.Front[0]) + 0.5, float64(r.Front[1]), float64(r.Front[2]) + 0.5}
+		if id, word, ok := g.secretAt(); ok {
+			t.Errorf("at %s one may %q %s", r.ID, word, id)
+		}
+	}
+}
+
+// The tips, the ideas and the Guide speak to every world, so they name no
+// place of the old Keep.
+func TestTheGeneralWordsNameNoKeepPlace(t *testing.T) {
+	words := slices.Concat(loadTips, guideText[:])
+	for _, i := range ideas {
+		words = append(words, i.title, i.text)
+	}
+	for _, w := range words {
+		if namesTheOldKeep(w) {
+			t.Errorf("%q", w)
+		}
+	}
+	for w, want := range map[string]bool{"The Keep": true, "The warm middle of the Keep.": true, "Forge Ward": true, "The warm middle of the Home Keep.": false, "The Home Keep's hearth": false, "Dragon's Mountain Keep": false} {
+		if namesTheOldKeep(w) != want {
+			t.Errorf("%q names the old Keep: %v", w, !want)
+		}
+	}
+}
+
+func TestWhoseLandInAHomeWorld(t *testing.T) {
+	l := guidesHome(t, 2, 0)
+	for h, want := range map[hexgrid.Hex]string{{}: "the Home Hex", {R: -1}: "your own land", {Q: 1, R: -1}: "the land of player 2", {Q: -1}: "the wild", {R: -5}: "Dragon's Mountain Keep"} {
+		x, z := l.Grid().Centre(h)
+		if got := whose(l, 1, x, z); got != want {
+			t.Errorf("%v is %q, want %q", h, got, want)
+		}
+	}
+}

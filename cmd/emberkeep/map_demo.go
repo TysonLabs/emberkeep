@@ -28,7 +28,8 @@ func demoMap(g *game, what string) {
 	journal.Met = []string{"bell_ringer", "gardener", "librarian", "smith"}
 	journal.Opens = []string{mapKey + "librarians_key", mapKey + "smiths_key"}
 	g.progress.Character.Level = 10
-	for _, r := range g.keepSecrets().Rooms[:2] {
+	rooms := g.keepSecrets().Rooms
+	for _, r := range rooms[:min(2, len(rooms))] { // the Home layout has none
 		g.secrets.finds.Found = append(g.secrets.finds.Found, r.ID)
 	}
 	slices.Sort(g.secrets.finds.Found)
@@ -36,7 +37,11 @@ func demoMap(g *game, what string) {
 		if _, ok := g.folkAt(m.ID); ok || m.Place == nil || m.Place.At == nil || m.Place.In != quest.InKeep {
 			continue
 		}
-		at := m.Place.At
+		at := *m.Place.At
+		if !g.land.HasKeep() {
+			// Only for the picture: somewhere in the Home Hex.
+			at[0], at[2] = at[0]/8, at[2]/8
+		}
 		g.folk = append(g.folk, castSpot{Key: m.ID, Who: m.ID, At: [3]float64{float64(kx) + at[0], at[1], float64(kz) + at[2]}})
 	}
 	keep := func(blocks float64) { shot.x, shot.z, shot.blocks = float64(kx), float64(kz), blocks }
