@@ -73,14 +73,15 @@ func (s *scene) closeButton(r ui.Rect) bool {
 	return used
 }
 
-// section draws a section's box and its gold title, with words after the
+// section draws a section's box and its gold title (Cinzel is for the
+// menu's own title only, #542), with words after the
 // title and words at its right; it gives the room inside, under the title.
 func (s *scene) section(r ui.Rect, title, after, right string) ui.Rect {
 	k := s.hud
 	k.Box(r, fadedBy(ui.PanelRaised, 0.6), ui.Border, ui.BorderWidth)
-	k.Label(r.X+rpgSecPad, r.Y+(rpgSecHead-float32(ui.Body))/2+2, title, ui.Body, ui.Display, ui.Gold)
+	k.Label(r.X+rpgSecPad, r.Y+(rpgSecHead-float32(ui.Body))/2+2, title, ui.Body, ui.Strong, ui.Gold)
 	if after != "" {
-		x := r.X + rpgSecPad + k.Measure(title, ui.Body, ui.Display) + 12
+		x := r.X + rpgSecPad + k.Measure(title, ui.Body, ui.Strong) + 12
 		k.Label(x, r.Y+(rpgSecHead-float32(ui.Small))/2+2, after, ui.Small, ui.Plain, ui.TextDim)
 	}
 	if right != "" {

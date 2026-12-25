@@ -37,6 +37,8 @@ const (
 	IconHome
 	IconFriends
 	IconSatchel // the Herb Satchel: a bag with a leaf (#468)
+	IconBell    // what is new
+	IconArrow   // on to the next place
 )
 
 // iconNames are the names data files give icons by.
@@ -46,6 +48,7 @@ var iconNames = map[string]Icon{
 	"shield": IconShield, "skull": IconSkull, "target": IconTarget, "block": IconBlock,
 	"hexagon": IconHexagon, "flame": IconFlame, "map": IconMap, "lock": IconLock,
 	"search": IconSearch, "home": IconHome, "friends": IconFriends, "satchel": IconSatchel,
+	"bell": IconBell, "arrow": IconArrow,
 }
 
 // IconNamed gives the icon a data file names, or NoIcon.
@@ -137,11 +140,11 @@ func (k *Kit) Choice(r Rect, label string, kind Kind, marked bool) bool {
 // draws it disabled, and the pointer cannot use it.
 func (k *Kit) ChoiceIf(r Rect, label string, kind Kind, can, marked bool) bool {
 	s, used := k.pointed(r, can)
-	body, edge, word := buttonColours(kind, s)
+	body, edge, word := k.buttonColours(kind, s)
 	if s == pressed {
 		r.Y++
 	}
-	k.fill(r, body)
+	k.body(r, kind, s, body)
 	k.line(r, BorderWidth, edge)
 	k.LabelIn(r, label, Heading, Strong, word)
 	if marked {
@@ -150,23 +153,8 @@ func (k *Kit) ChoiceIf(r Rect, label string, kind Kind, can, marked bool) bool {
 	return used
 }
 
-// TitleRule draws the line under a menu's title, centred on x, with a
-// small ember flame in its middle.
-func (k *Kit) TitleRule(x, y, w float32) {
-	const gap = 4 * Grid
-	half := w/2 - gap
-	k.Rule(x-w/2, y, half)
-	k.Rule(x+gap, y, half)
-	k.flame(x, y, 3*Grid)
-}
-
-// flame draws a small flame of a height, its middle at x, y.
-func (k *Kit) flame(x, y, tall float32) {
-	r := tall * 0.32
-	base := rl.NewVector2(k.px(x), k.px(y+tall/2-r))
-	rl.DrawCircleV(base, k.px(r), Ember)
-	rl.DrawTriangle(rl.NewVector2(k.px(x), k.px(y-tall/2)), rl.NewVector2(k.px(x-r), base.Y), rl.NewVector2(k.px(x+r), base.Y), Ember)
-}
+// TitleRule draws the line under a menu's title, centred on x.
+func (k *Kit) TitleRule(x, y, w float32) { k.Rule(x-w/2, y, w) }
 
 // Strip draws a dark strip with words at its left and at its right.
 func (k *Kit) Strip(r Rect, left, right string) {
@@ -195,19 +183,19 @@ const (
 func (k *Kit) ArrowCap(x, y float32, a Arrow) float32 {
 	w := float32(6 * Grid)
 	r := Rect{x, y, w, 6 * Grid}
-	k.line(r, BorderWidth, Border)
+	k.smallLine(r, BorderWidth, k.style().Edge)
 	cx, cy, s := x+w/2, y+3*Grid, float32(Grid)+1
 	p := func(dx, dy float32) rl.Vector2 { return rl.NewVector2(k.px(cx+dx), k.px(cy+dy)) }
 	// The points go round anticlockwise on the screen, as raylib wants.
 	switch a {
 	case ArrowUp:
-		rl.DrawTriangle(p(0, -s), p(-s, s*0.7), p(s, s*0.7), Text)
+		rl.DrawTriangle(p(0, -s), p(-s, s*0.7), p(s, s*0.7), k.style().Text)
 	case ArrowDown:
-		rl.DrawTriangle(p(0, s), p(s, -s*0.7), p(-s, -s*0.7), Text)
+		rl.DrawTriangle(p(0, s), p(s, -s*0.7), p(-s, -s*0.7), k.style().Text)
 	case ArrowLeft:
-		rl.DrawTriangle(p(-s, 0), p(s*0.7, s), p(s*0.7, -s), Text)
+		rl.DrawTriangle(p(-s, 0), p(s*0.7, s), p(s*0.7, -s), k.style().Text)
 	case ArrowRight:
-		rl.DrawTriangle(p(s, 0), p(-s*0.7, -s), p(-s*0.7, s), Text)
+		rl.DrawTriangle(p(s, 0), p(-s*0.7, -s), p(-s*0.7, s), k.style().Text)
 	}
 	return w
 }
@@ -223,6 +211,7 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 	outline := func(u, v, w, h float32) {
 		rl.DrawRectangleLinesEx(k.rec(Rect{x + u*side, y + v*side, w * side, h * side}), thick, c)
 	}
+	hole := k.style().Raised // what shows through an icon's holes
 	switch i {
 	case IconPlay:
 		rl.DrawTriangle(p(0.25, 0.15), p(0.25, 0.85), p(0.85, 0.5), c)
@@ -250,7 +239,7 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 			rl.DrawLineEx(mid, rl.NewVector2(mid.X+dx*k.px(side*0.46), mid.Y+dy*k.px(side*0.46)), k.px(side*0.16), c)
 		}
 		rl.DrawCircleV(mid, k.px(side*0.32), c)
-		rl.DrawCircleV(mid, k.px(side*0.13), PanelRaised)
+		rl.DrawCircleV(mid, k.px(side*0.13), hole)
 	case IconSword:
 		rl.DrawLineEx(p(0.22, 0.78), p(0.84, 0.16), k.px(side*0.1), c)
 		rl.DrawLineEx(p(0.14, 0.58), p(0.42, 0.86), k.px(side*0.08), c)
@@ -264,8 +253,8 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 	case IconSkull:
 		rl.DrawCircleV(p(0.5, 0.42), k.px(side*0.32), c)
 		box(0.32, 0.6, 0.36, 0.24)
-		rl.DrawCircleV(p(0.38, 0.44), k.px(side*0.08), PanelRaised)
-		rl.DrawCircleV(p(0.62, 0.44), k.px(side*0.08), PanelRaised)
+		rl.DrawCircleV(p(0.38, 0.44), k.px(side*0.08), hole)
+		rl.DrawCircleV(p(0.62, 0.44), k.px(side*0.08), hole)
 	case IconTarget:
 		rl.DrawRing(p(0.5, 0.5), k.px(side*0.32), k.px(side*0.42), 0, 360, 32, c)
 		rl.DrawRing(p(0.5, 0.5), k.px(side*0.12), k.px(side*0.2), 0, 360, 24, c)
@@ -286,7 +275,7 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 	case IconMap:
 		rl.DrawCircleV(p(0.5, 0.38), k.px(side*0.26), c)
 		rl.DrawTriangle(p(0.26, 0.46), p(0.5, 0.92), p(0.74, 0.46), c)
-		rl.DrawCircleV(p(0.5, 0.38), k.px(side*0.1), PanelRaised)
+		rl.DrawCircleV(p(0.5, 0.38), k.px(side*0.1), hole)
 	case IconLock:
 		rl.DrawRing(p(0.5, 0.4), k.px(side*0.16), k.px(side*0.24), 180, 360, 16, c)
 		box(0.22, 0.42, 0.56, 0.46)
@@ -298,19 +287,31 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 		box(0.2, 0.46, 0.6, 0.44)
 		box(0.42, 0.62, 0.16, 0.28)
 		if c.A > 0 {
-			rl.DrawRectangleRec(k.rec(Rect{x + 0.42*side, y + 0.62*side, 0.16 * side, 0.28 * side}), PanelRaised)
+			rl.DrawRectangleRec(k.rec(Rect{x + 0.42*side, y + 0.62*side, 0.16 * side, 0.28 * side}), hole)
 		}
 	case IconSatchel:
 		rl.DrawRing(p(0.5, 0.42), k.px(side*0.26), k.px(side*0.34), 180, 360, 20, c)
 		box(0.12, 0.42, 0.76, 0.46)
-		rl.DrawRing(p(0.5, 0.56), k.px(side*0.2), k.px(side*0.26), 20, 160, 16, PanelRaised)
-		rl.DrawCircleV(p(0.5, 0.72), k.px(side*0.06), PanelRaised)
+		rl.DrawRing(p(0.5, 0.56), k.px(side*0.2), k.px(side*0.26), 20, 160, 16, hole)
+		rl.DrawCircleV(p(0.5, 0.72), k.px(side*0.06), hole)
 	case IconFriends:
 		rl.DrawCircleV(p(0.32, 0.3), k.px(side*0.15), c)
 		rl.DrawCircleV(p(0.68, 0.3), k.px(side*0.15), c)
 		rl.DrawEllipse(int32(p(0.32, 0.78).X), int32(p(0.32, 0.78).Y), k.px(side*0.24), k.px(side*0.24), c)
 		rl.DrawEllipse(int32(p(0.68, 0.78).X), int32(p(0.68, 0.78).Y), k.px(side*0.24), k.px(side*0.24), c)
 		box(0.04, 0.78, 0.92, 0.14)
+	case IconBell:
+		rl.DrawCircleV(p(0.5, 0.14), k.px(side*0.07), c)
+		rl.DrawCircleSector(p(0.5, 0.44), k.px(side*0.28), 180, 360, 24, c)
+		box(0.22, 0.43, 0.56, 0.25)
+		rl.DrawTriangle(p(0.22, 0.6), p(0.1, 0.76), p(0.22, 0.76), c)
+		rl.DrawTriangle(p(0.78, 0.6), p(0.78, 0.76), p(0.9, 0.76), c)
+		box(0.22, 0.67, 0.56, 0.09)
+		rl.DrawCircleSector(p(0.5, 0.8), k.px(side*0.11), 0, 180, 16, c)
+	case IconArrow:
+		rl.DrawLineEx(p(0.12, 0.5), p(0.84, 0.5), thick, c)
+		rl.DrawLineEx(p(0.58, 0.24), p(0.86, 0.52), thick, c)
+		rl.DrawLineEx(p(0.58, 0.76), p(0.86, 0.48), thick, c)
 	case IconDoor:
 		outline(0.12, 0.1, 0.45, 0.8)
 		box(0.4, 0.46, 0.42, 0.08)
@@ -318,23 +319,9 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 	}
 }
 
-// SolidFrame draws a frame with a body nothing shows through: a menu over
-// the world, or a question over a menu. It is the panel's nine-slice frame
-// over a solid body, or, on a box too small for it, the meter's frame.
-func (k *Kit) SolidFrame(r Rect) {
-	k.shadow(r)
-	solid := Panel
-	solid.A = 0xFF
-	if Framed(r) {
-		// The body stays inside the frame's rounded edge.
-		k.fill(r.Inset(2), solid)
-		if k.frame(r) {
-			return
-		}
-	}
-	k.fill(r, solid)
-	k.Frame(r)
-}
+// SolidFrame draws the panel of a menu over the world, or of a question
+// over a menu.
+func (k *Kit) SolidFrame(r Rect) { k.Panel(r) }
 
 // Chip draws a small outlined label in a colour, and gives its width.
 func (k *Kit) Chip(x, y float32, text string, c color.RGBA) float32 {
@@ -445,29 +432,29 @@ func (k *Kit) DropFocus() {
 // it was used. A long label is drawn smaller so that it fits.
 func (k *Kit) BigButton(r Rect, label string, icon Icon, can bool) bool {
 	s, focused, used := k.part(r, can)
-	body, edge, word := buttonColours(Primary, s)
+	body, edge, word := k.buttonColours(Primary, s)
 	if s == pressed {
 		r.Y++
 	}
-	k.fill(r, body)
+	k.body(r, Primary, s, body)
 	k.line(r, BorderWidth, edge)
 	size := Harm // 36
 	for _, smaller := range []Size{Title, Dialog, Heading} {
-		if k.Measure(label, size, Display)+2*float32(size) <= r.W-8*Grid {
+		if k.Measure(label, size, k.style().Big)+2*float32(size) <= r.W-8*Grid {
 			break
 		}
 		size = smaller
 	}
 	side := float32(size) * 0.8
-	w := side + 3*Grid + k.Measure(label, size, Display)
+	w := side + 3*Grid + k.Measure(label, size, k.style().Big)
 	x := r.X + (r.W-w)/2
 	if icon != NoIcon {
 		k.Icon(x, r.Y+(r.H-side)/2, side, icon, word)
 		x += side + 3*Grid
 	} else {
-		x = r.X + (r.W-k.Measure(label, size, Display))/2
+		x = r.X + (r.W-k.Measure(label, size, k.style().Big))/2
 	}
-	k.Label(x, r.Y+(r.H-float32(size))/2-2, label, size, Display, word)
+	k.Label(x, r.Y+(r.H-float32(size))/2-2, label, size, k.style().Big, word)
 	if focused {
 		k.ring(r)
 	}

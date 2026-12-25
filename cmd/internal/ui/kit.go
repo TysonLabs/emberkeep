@@ -62,9 +62,7 @@ type Kit struct {
 	// hovers says that a kit that only shows still follows the pointer,
 	// so that a part under it looks hovered. Nothing is used by it.
 	hovers bool
-	// frames are the panel frame's picture at each whole number of
-	// pixels it is drawn at, made when first wanted (frame.go).
-	frames [int(MaxScale) + 1]rl.Texture2D
+	theme  *Theme // the look it draws in (slate.go); nil is Hearth
 }
 
 type tip struct {
@@ -106,7 +104,6 @@ func (k *Kit) Unload() {
 	for _, f := range k.faces {
 		rl.UnloadFont(f)
 	}
-	k.unloadFrames()
 }
 
 // Scale gives the UI scale, and SetScale changes it.
@@ -198,7 +195,12 @@ func (k *Kit) rec(r Rect) rl.Rectangle {
 
 // round gives the roundness the graphics library wants for the kit's one
 // radius on a box.
-func round(r Rect) float32 {
+func round(r Rect) float32 { return roundTo(r, Radius) }
+
+// round gives it for the radius of the look the kit draws in.
+func (k *Kit) round(r Rect) float32 { return roundTo(r, k.style().Radius) }
+
+func roundTo(r Rect, radius float32) float32 {
 	short := r.W
 	if r.H < short {
 		short = r.H
@@ -206,7 +208,7 @@ func round(r Rect) float32 {
 	if short <= 0 {
 		return 0
 	}
-	v := 2 * Radius / short
+	v := 2 * radius / short
 	if v > 1 {
 		v = 1
 	}
@@ -214,19 +216,26 @@ func round(r Rect) float32 {
 }
 
 func (k *Kit) fill(r Rect, c color.RGBA) {
-	rl.DrawRectangleRounded(k.rec(r), round(r), 8, c)
+	rl.DrawRectangleRounded(k.rec(r), k.round(r), 8, c)
 }
 
 func (k *Kit) line(r Rect, width float32, c color.RGBA) {
 	in := r.Inset(width / 2)
-	rl.DrawRectangleRoundedLinesEx(k.rec(in), round(in), 8, k.px(width), c)
+	rl.DrawRectangleRoundedLinesEx(k.rec(in), k.round(in), 8, k.px(width), c)
+}
+
+// smallLine is line for a part too small for the kit's one radius, such as
+// a key cap: it would be a circle.
+func (k *Kit) smallLine(r Rect, width float32, c color.RGBA) {
+	in := r.Inset(width / 2)
+	rl.DrawRectangleRoundedLinesEx(k.rec(in), roundTo(in, SmallRadius), 8, k.px(width), c)
 }
 
 // shadow draws the one soft shadow every panel has.
 func (k *Kit) shadow(r Rect) {
 	for i := float32(ShadowReach); i >= 2; i -= 2 {
 		box := Rect{r.X - i/2, r.Y + Grid - i/2, r.W + i, r.H + i}
-		rl.DrawRectangleRounded(k.rec(box), round(box), 8, color.RGBA{0, 0, 0, 26})
+		rl.DrawRectangleRounded(k.rec(box), k.round(box), 8, color.RGBA{0, 0, 0, 26})
 	}
 }
 
@@ -309,33 +318,25 @@ func (k *Kit) Fill(c color.RGBA) {
 	rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), c)
 }
 
-// Panel draws the body every screen is built on: the nine-slice frame,
-// with its gold corners, on a panel large enough for it (Framed), and the
-// plain body and edge on a smaller one. A menu, a question or a Sparring
-// screen is a Panel.
-func (k *Kit) Panel(r Rect) {
-	k.shadow(r)
-	if !k.frame(r) {
-		k.plain(r)
-	}
-}
+// Panel draws the body every screen is built on: clear dark slate with a
+// line of muted gold round it, over a soft shadow. A bar, a prompt and a
+// tooltip are the same.
+func (k *Kit) Panel(r Rect) { k.PlainPanel(r) }
 
-// PlainPanel draws a panel's body and edge with no frame: a bar or a
-// prompt on the HUD, whose parts sit closer to its edge than the frame's
-// corners reach, and a tooltip.
+// PlainPanel is Panel.
 func (k *Kit) PlainPanel(r Rect) {
 	k.shadow(r)
 	k.plain(r)
 }
 
 func (k *Kit) plain(r Rect) {
-	k.fill(r, Panel)
-	k.line(r, BorderWidth, Border)
+	k.fill(r, k.style().Panel)
+	k.line(r, BorderWidth, k.style().Edge)
 }
 
 // Rule draws a thin line across a panel.
 func (k *Kit) Rule(x, y, w float32) {
-	rl.DrawRectangleRec(k.rec(Rect{x, y, w, 1}), Border)
+	rl.DrawRectangleRec(k.rec(Rect{x, y, w, 1}), k.style().Edge)
 }
 
 // part works out how a part that can be pressed looks, and whether it was
@@ -361,7 +362,7 @@ func (k *Kit) part(r Rect, can bool) (s state, focused, used bool) {
 
 // ring draws the mark of the part the keyboard is on.
 func (k *Kit) ring(r Rect) {
-	k.line(Rect{r.X - 3, r.Y - 3, r.W + 6, r.H + 6}, SelectWidth, Gold)
+	k.line(Rect{r.X - 3, r.Y - 3, r.W + 6, r.H + 6}, SelectWidth, k.style().Gold)
 }
 
 // Kind is the weight of a button.
@@ -414,12 +415,12 @@ func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
 // together. It reports whether the button was used.
 func (k *Kit) ButtonArt(r Rect, label string, size Size, kind Kind, can bool, side float32, art func(box Rect, ink color.RGBA)) bool {
 	s, focused, used := k.part(r, can)
-	body, edge, word := buttonColours(kind, s)
+	body, edge, word := k.buttonColours(kind, s)
 	switch s {
 	case pressed:
 		r.Y++
 	}
-	k.fill(r, body)
+	k.body(r, kind, s, body)
 	k.line(r, BorderWidth, edge)
 	if art == nil || side <= 0 {
 		k.LabelIn(r, label, size, Strong, word)
@@ -444,14 +445,14 @@ func (k *Kit) ButtonArt(r Rect, label string, size Size, kind Kind, can bool, si
 // and the keyboard's ring use. It reports whether it was used.
 func (k *Kit) TextButton(r Rect, label string, size Size, can bool) bool {
 	s, focused, used := k.part(r, can)
-	ink := Gold
+	ink := k.style().Gold
 	switch s {
 	case hovered:
-		ink = lit(Gold, 0.14)
+		ink = lit(k.style().Gold, 0.14)
 	case pressed:
 		r.Y++
 	case disabled:
-		ink = TextDim
+		ink = k.style().Dim
 	}
 	w := k.Measure(label, size, Strong)
 	x, y := r.X+(r.W-w)/2, r.Y+(r.H-float32(size))/2
@@ -485,7 +486,7 @@ func (k *Kit) Slot(r Rect, s Slot) (used, over bool) {
 	}
 	if s.Selected {
 		glow := Rect{r.X - 3, r.Y - 3, r.W + 6, r.H + 6}
-		rl.DrawRectangleRounded(k.rec(glow), round(glow), 8, faded(Gold, 0.28))
+		rl.DrawRectangleRounded(k.rec(glow), k.round(glow), 8, faded(Gold, 0.28))
 	}
 	body := PanelRaised
 	if st == hovered || st == pressed {
@@ -597,13 +598,13 @@ func (k *Kit) Field(r Rect, f *Field) (entered bool) {
 
 // drawField draws a field as it is.
 func (k *Kit) drawField(r Rect, f *Field, over bool) {
-	k.Label(r.X, r.Y-float32(Small)-2*Grid+2, f.Label, Small, Strong, TextDim)
-	k.fill(r, PanelRaised)
-	edge := Border
+	k.Label(r.X, r.Y-float32(Small)-2*Grid+2, f.Label, Small, Strong, k.style().Dim)
+	k.fill(r, k.style().Raised)
+	edge := k.style().Edge
 	if f.on {
-		edge = Gold
+		edge = k.style().Gold
 	} else if over {
-		edge = lit(Border, 0.3)
+		edge = lit(k.style().Edge, 0.3)
 	}
 	k.line(r, BorderWidth, edge)
 	shown := f.Text
@@ -619,10 +620,10 @@ func (k *Kit) drawField(r Rect, f *Field, over bool) {
 		_, size := utf8.DecodeRuneInString(shown)
 		shown = shown[size:]
 	}
-	k.Label(tx, ty, shown, Heading, Plain, Text)
+	k.Label(tx, ty, shown, Heading, Plain, k.style().Text)
 	if f.on && int(k.caretT*2)%2 == 0 {
 		cx := tx + k.Measure(shown, Heading, Plain) + 2
-		rl.DrawRectangleRec(k.rec(Rect{cx, ty, 2, float32(Heading)}), Gold)
+		rl.DrawRectangleRec(k.rec(Rect{cx, ty, 2, float32(Heading)}), k.style().Gold)
 	}
 }
 
@@ -659,13 +660,13 @@ func (k *Kit) KeyCapWidthIn(key string, size Size) float32 {
 // does nothing here, and gives its width. The fighting bar's mode pill
 // uses it; other screens use KeyCap.
 func (k *Kit) KeyCapIn(x, y float32, key string, size Size, off bool) float32 {
-	word := Text
+	word := k.style().Text
 	if off {
-		word = TextDim
+		word = k.style().Dim
 	}
 	w := k.KeyCapWidthIn(key, size)
 	r := Rect{x, y, w, 6 * Grid}
-	k.line(r, BorderWidth, Border)
+	k.smallLine(r, BorderWidth, k.style().Edge)
 	k.LabelIn(r, key, size, Strong, word)
 	return w
 }
@@ -688,14 +689,14 @@ func (k *Kit) Notice(x, y float32, text, key, hint string, share float32) Rect {
 		return r
 	}
 	k.fill(r, faded(Panel, share))
-	k.line(r, 2, faded(Gold, share))
+	k.line(r, BorderWidth, faded(Border, share))
 	at := r.X + 2*Grid
 	tw := k.Measure(text, Body, Strong)
 	k.LabelIn(Rect{at, y, tw, h}, text, Body, Strong, faded(Text, share))
 	at += tw + 2*Grid
 	kw := k.KeyCapWidth(key)
 	cap := Rect{at, y + Grid, kw, 6 * Grid}
-	k.line(cap, BorderWidth, faded(Border, share))
+	k.smallLine(cap, BorderWidth, faded(Border, share))
 	k.LabelIn(cap, key, Small, Strong, faded(Text, share))
 	at += kw + Grid
 	k.LabelIn(Rect{at, y, k.Measure(hint, Small, Plain), h}, hint, Small, Plain, faded(TextDim, share))
@@ -713,7 +714,7 @@ func (k *Kit) Bar(r Rect, share float32, c color.RGBA) {
 // is not drawn.
 func (k *Kit) BarTrail(r Rect, share, trail float32, c color.RGBA) {
 	share, trail = clampShare(share), clampShare(trail)
-	k.fill(r, Well)
+	k.fill(r, k.style().Well)
 	in := r.Inset(1)
 	if trail > share {
 		t := in
@@ -728,7 +729,7 @@ func (k *Kit) BarTrail(r Rect, share, trail float32, c color.RGBA) {
 			k.fill(in, c)
 		}
 	}
-	k.line(r, BorderWidth, Border)
+	k.line(r, BorderWidth, k.style().Edge)
 }
 
 // clampShare keeps a share of a bar between 0 and 1. Not a number is 0.
@@ -740,19 +741,10 @@ func clampShare(s float32) float32 {
 }
 
 // Frame draws the frame of a meter on the HUD, such as the player's
-// health: a dark body, a border, and gold marks on its corners.
+// health: the well of a bar, and its line.
 func (k *Kit) Frame(r Rect) {
-	k.fill(r, Panel)
-	k.line(r, BorderWidth, Border)
-	const arm, thick = 2 * Grid, 2
-	for _, c := range [4][2]float32{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
-		x := r.X + c[0]*(r.W-thick)
-		y := r.Y + c[1]*(r.H-thick)
-		ax := r.X + c[0]*(r.W-arm)
-		ay := r.Y + c[1]*(r.H-arm)
-		rl.DrawRectangleRec(k.rec(Rect{ax, y, arm, thick}), Gold)
-		rl.DrawRectangleRec(k.rec(Rect{x, ay, thick, arm}), Gold)
-	}
+	k.fill(r, k.style().Panel)
+	k.line(r, BorderWidth, k.style().Edge)
 }
 
 // Sweep darkens what is left of a wait over a square part, as a sector
@@ -801,9 +793,9 @@ func (k *Kit) drawTip(t tip) {
 	}
 	r := TooltipPlace(t.anchor, width, h, k.W(), k.H())
 	k.PlainPanel(r)
-	k.Label(r.X+pad, r.Y+pad, t.title, Body, Strong, Gold)
+	k.Label(r.X+pad, r.Y+pad, t.title, Body, Strong, k.style().Gold)
 	if t.body != "" {
-		k.Lines(r.X+pad, r.Y+pad+float32(Body)*1.35+Grid, inner, t.body, Small, Plain, TextDim)
+		k.Lines(r.X+pad, r.Y+pad+float32(Body)*1.35+Grid, inner, t.body, Small, Plain, k.style().Dim)
 	}
 }
 

@@ -44,34 +44,36 @@ A refined fantasy HUD that could sit in a voxel world.
 
 ## Tokens
 
-One set of values for the game and the launcher. They are **starting
-values**, read off the reference pictures and the launcher of today; they
-change here, in one place.
+One set of values for the game, the launcher and the website: the slate look,
+approved on #540 and brought into the game by #542. In the code they are
+`ui.Slate` (`cmd/internal/ui/slate.go`), and the names below read from it
+(`tokens.go`). They change there and here, in one place. **No** corner marks,
+scrollwork, carved frames, wood or parchment.
 
 ### Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `panel` | `#1C1814` at 86% opacity | The body of every panel. Dark warm brown to charcoal |
-| `panelRaised` | `#2A241E` | A slot, a field, a row inside a panel |
-| `panelActive` | `#3A2F1F` | A raised part that is selected |
-| `slotHover` | `#393229` | A fighting bar slot under the pointer |
-| `slotPressed` | `#211C17` | A fighting bar slot held down |
-| `capFill` | `#14110F` at 94% | Under a fighting bar slot's key cap |
-| `border` | `#6B5A3A` | The line round a panel or a slot |
-| `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
-| `copper` | `#C8742C` | A second accent, for the primary button and active states |
-| `warmGold` | `#E6B84C` | The positive button (`Positive`, dark words, cream edge on hover): a good next step such as Wear it, Hold it, Pick, Visit Hearth or Again on Dungeon Clear, so orange stays for enemy danger (#337, #338) |
-| `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
-| `text` | `#ECE4D6` | Primary text: warm off-white |
-| `textDim` | `#A69E93` | Secondary text and labels |
+| `panel` | `#161820` at 92% opacity | The body of every panel. Clear dark slate |
+| `panelRaised` | `#20232C` | A slot, a field, a row inside a panel |
+| `panelActive` | `#2E2A26` | A raised part that is selected |
+| `slotHover` | `#242731` | A fighting bar slot under the pointer |
+| `slotPressed` | `#1A1C24` | A fighting bar slot held down |
+| `capFill` | `#14161C` at 94% | Under a fighting bar slot's key cap |
+| `border` | `#7A633E` | The 1 px line of muted gold round a panel or a slot |
+| `gold` | `#D9A962` | A menu's title, small headings, the selected outline |
+| `copper` | `#B87235` to `#965522` from top to foot, edge `gold`, words `#FFFAF2` | The primary button, and `Positive`: a good next step such as Wear it, Hold it, Pick or Again |
+| `warmGold` | `#E6B84C` | Gold over the world: stars, the trail, a dot that something waits |
+| `ember` | `#FF8A24` | Danger and warnings only (#540, #542), as reds are. Never decoration |
+| `text` | `#F5F2EC` | Primary text |
+| `textDim` | `#A9ABB3` | Secondary text and labels |
 | `textOnLight` | `#1A120A` | Text on gold, copper or ember |
 | `danger` | `#EB7365` | Damage, low health, an error. Light enough to read on a panel over bright land |
 | `dangerPanel` | `#3A1B17` | The body of a destructive button |
 | `dangerText` | `#F2B8AE` | The words on a destructive button |
 | `good` | `#6CC46C` | Up to date, learned, online |
-| `ground` | `#14110F` | Behind everything, where there is no world |
-| `well` | `#1A1512` | The empty part of a bar |
+| `ground` | `#14161C` | Behind everything, where there is no world |
+| `well` | `#0F1116` | The empty part of a bar |
 | `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
 | `white` | `#FFFFFF` | The harm of a blow, over the world |
 | `uncommon` | `#8FB8DE` | Uncommon gear (#323), always beside the word "Uncommon". A stand-in until the quality colours are chosen (Open decisions 5): common gear uses `text` and ember-forged gear `gold` |
@@ -94,8 +96,8 @@ change here, in one place.
   that reads well at small sizes. **No decorative face for working text.**
 - **The pixel font goes.** The launcher and the game use the graphics
   library's built-in pixel font today. Both move to the chosen faces.
-- A serif display face for titles only (EMBERKEEP, SKILLS, CHARACTER), as
-  the pictures show.
+- A serif display face, in gold, for the title of a menu only (EMBERKEEP,
+  CHARACTER). A heading inside a menu is the sans-serif (#542).
 - The faces are not chosen: see "Open decisions". A face must have a
   licence that lets it ship inside the game (such as the SIL Open Font
   License), and its licence file goes in the repository beside it.
@@ -119,29 +121,14 @@ change here, in one place.
 
 | Token | Value | Rule |
 |---|---|---|
-| `radius` | 6 px | **Every** panel, slot, button and field. One value |
+| `radius` | 12 px | **Every** panel, slot, button and field. A key cap and a chip are too small for it: 6 px (`ui.SmallRadius`) |
 | `borderWidth` | 1 px, 2 px when selected | One weight for all panels |
 | `shadow` | soft, 8 px, black at 40% | Under every panel. Or a very slight inner bevel. One style |
 | `grid` | 4 px | Every padding and margin is a multiple of 4. Prefer 8, 16, 24 |
 | `texture` | optional | A very light noise or paper grain on panels, so they are not dead flat |
-| `panelFrame` | the nine-slice picture `cmd/internal/ui/art/panel_frame_9slice.png`, 96 by 96, cut 20 in from each side | The body, edge and gold corner brackets of a menu, a question, the Game Guide and a Sparring screen (#88, #168). See "The panel frame" below |
 
-**The panel frame** (built for #168, from `design/panel_frame_9slice.png`
-on the `design/ui-pass-1` branch). The kit's `Panel` draws it on any
-panel at least 56 design units on each side (`ui.FrameLeast`); a smaller
-panel keeps the plain body and 1 px edge, as two corners would not fit.
-The four 20 by 20 corners hold the brackets and are drawn as they are;
-the edges and the middle are plain and stretch. To stay sharp, the
-picture is drawn at a whole number of screen pixels per picture pixel:
-the UI scale rounded (`ui.FramePixels`: 1 at 100% and 125%, 2 from 150%
-to 225%, 3 from 250%). So at a scale between whole numbers the corners are
-a little smaller or larger than 20 design units (16 at 125%, about 27 at
-150%). The pieces are placed on whole pixels and drawn without smoothing.
-The game menu, its question, the Codex, the Game Guide and Progress
-(`SolidFrame`) lay it over a solid body. `PlainPanel` is the plain body and edge with no frame:
-the build bar, the prompts on the HUD ("Tab Guide", the line said to the
-player, "Going home") and tooltips use it, because their parts sit closer
-to the edge than the corners reach.
+**A panel** is its body and one 1 px line (`Panel`, and `SolidFrame` for a menu).
+The nine-slice frame with gold corner brackets of #88 and #168 is gone (#542).
 
 ### Icons
 
@@ -1593,8 +1580,7 @@ in `cmd/internal/ui/menu.go`.
   Esc during the fade opens the menu again from where the fade is. If the
   Game Guide or a Sparring screen opens during the fade, the fade ends
   at once.
-- **Hub:** 640 wide and solid, centred, in the panel frame (see "The
-  panel frame"). The title MENU, Cinzel Bold 32, gold, 4 px between its
+- **Hub:** 640 wide, centred, a panel. The title MENU, Cinzel Bold 32, gold, 4 px between its
   letters, with a rule and a small flame, a strip with the player's name
   and where they play, and three rows: Resume, Settings and Save and
   Exit, in danger colours, 16 more below. **Esc is for system options
@@ -3245,7 +3231,7 @@ Not chosen: see "Open decisions".
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
 | Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is built in a basic form. The character's geared body remains | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `worldmap.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |

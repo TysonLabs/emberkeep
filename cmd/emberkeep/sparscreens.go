@@ -953,7 +953,7 @@ func (s *scene) drawBanner(sp *sparring, now float64, still bool) {
 	k.Label(x, r.Y+(bannerTall-float32(bannerTitle))/2, title, bannerTitle, ui.Display, fadedBy(ink, alpha))
 	if tag != "" {
 		t := ui.Rect{X: x + tw + 12, Y: r.Y + (bannerTall-tagTall)/2, W: tagWide, H: tagTall}
-		k.Box(t, fadedBy(ui.Ember, alpha), fadedBy(ui.Ember, alpha), ui.BorderWidth)
+		k.Box(t, fadedBy(ui.Copper, alpha), fadedBy(ui.Copper, alpha), ui.BorderWidth)
 		k.LabelIn(t, tag, ui.Heading, ui.Strong, fadedBy(ui.TextOnLight, alpha))
 	}
 }

@@ -205,7 +205,7 @@ func (s *scene) drawWorldMap(g *game) {
 func mapInk(kind mapKind) color.RGBA {
 	switch kind {
 	case mapHome:
-		return ui.Ember
+		return ui.Copper
 	case mapFriend:
 		return ui.Cream
 	case mapGiver, mapQuest:

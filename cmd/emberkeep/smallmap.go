@@ -116,9 +116,9 @@ func (s *scene) drawSmallMap(g *game, dt float64) {
 	// The hearth, then friends, then the player over them.
 	hx, hz := g.land.Grid().Centre(hexgrid.Place(me))
 	if px, py, out := smallPlace(pic, hx-x, hz-z); out {
-		smallPinMark(sc, px, py, hx-x, hz-z, ui.Ember)
+		smallPinMark(sc, px, py, hx-x, hz-z, ui.Copper)
 	} else {
-		smallDiamond(sc, px, py, ui.Ember)
+		smallDiamond(sc, px, py, ui.Copper)
 	}
 	for _, o := range g.others {
 		dx, dz := o.shown[0]-x, o.shown[2]-z

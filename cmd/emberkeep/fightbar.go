@@ -190,7 +190,7 @@ func pillClear(r, strip ui.Rect) float32 {
 // how to put it away, and the mode key is left out.
 func (s *scene) drawModePill(g *game, y float32) {
 	k := s.hud
-	title, dot := "Fighting mode", ui.Ember
+	title, dot := "Fighting mode", ui.Copper
 	parts := []pillPart{{modeKey, "Build mode"}}
 	if _, aimed := g.fight.Aimed(); aimed > 0 {
 		title, dot = "Aiming", ui.Gold
