@@ -116,18 +116,56 @@ func TestWhatsNewOpensAtTheNewestAndKeysMove(t *testing.T) {
 
 func TestTheHomePillSaysTheNewestVersion(t *testing.T) {
 	notes := threeNotes()
-	if got := pillText(notes, "0.0.0"); got != "Coming next • Soon" {
+	if got := pillText(notes, "0.0.0", "Soon"); got != "Coming next • Soon" {
 		t.Errorf("a dev build: %q", got)
 	}
-	if got := pillText(notes[1:], "0.3.0"); got != "New in 0.2 • A new look" {
+	if got := pillText(notes[1:], "0.3.0", "A new look"); got != "New in 0.2 • A new look" {
 		t.Errorf("a release: %q", got)
 	}
-	if got := pillText(nil, ""); got != "" {
+	if got := pillText(nil, "", ""); got != "" {
 		t.Errorf("no notes: %q", got)
 	}
 	for v, want := range map[string]string{"2.6.0": "2.6", "2.6.1": "2.6.1", "1.0.0": "1.0"} {
 		if got := shortVersion(v); got != want {
 			t.Errorf("%s is said %q, want %q", v, got, want)
 		}
+	}
+}
+
+func TestTheOlderVersionsAreAskedFor(t *testing.T) {
+	u := readyUI(t, false)
+	if len(u.notes) <= newsNewest {
+		t.Skip("no older versions")
+	}
+	u.openNews()
+	if u.newsTab != newsKids || u.newsShown() != newsNewest {
+		t.Fatalf("What's New opens at tab %d with %d versions", u.newsTab, u.newsShown())
+	}
+	for range u.notes {
+		u.moveNews(1)
+	}
+	if u.newsAt != newsNewest-1 {
+		t.Errorf("the keys reached version %d of a closed list", u.newsAt)
+	}
+	u.newsOlder = true
+	for range u.notes {
+		u.moveNews(1)
+	}
+	if u.newsAt != len(u.notes)-1 {
+		t.Errorf("the keys stopped at version %d of %d", u.newsAt, len(u.notes))
+	}
+}
+
+func TestTheNewsDotGoesAwayAndStaysAway(t *testing.T) {
+	u := readyUI(t, false)
+	if !u.newsUnseen() {
+		t.Fatal("news nobody opened is not marked")
+	}
+	u.openNews()
+	if u.newsUnseen() {
+		t.Fatal("the mark is still there after the news was opened")
+	}
+	if again := newUI(u.f, u.dir); again.newsUnseen() {
+		t.Error("the mark came back with the next start")
 	}
 }

@@ -24,6 +24,9 @@ type settings struct {
 	// is chosen. With none, there is the first world only.
 	Worlds []world `json:"worlds,omitempty"`
 	World  string  `json:"world,omitempty"`
+	// SeenNews is the version whose What's New was opened last. Launchers
+	// from before #540 do not know it, and leave it out when they save.
+	SeenNews string `json:"seen_news,omitempty"`
 }
 
 // recent is a server the player has joined.

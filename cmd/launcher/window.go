@@ -106,11 +106,15 @@ type ui struct {
 	begun    bool              // a first world was named in this run
 	starting bool              // the name screen names the first world
 
-	notes      []note  // What's new, newest first
-	build      string  // this launcher's version, which a "next" note is shown as
-	newsAt     int     // the note What's new shows
-	newsScroll float32 // how far its notes are scrolled
-	newsTall   float32 // how tall its notes were when last drawn
+	notes      []note     // What's new, newest first
+	build      string     // this launcher's version, which a "next" note is shown as
+	high       highlights // the pictures of the newest version
+	newsTab    int        // the open tab of What's New
+	newsOlder  bool       // the list shows the older versions too
+	seenNews   string     // the version whose news was opened last
+	newsAt     int        // the note What's new shows
+	newsScroll float32    // how far its notes are scrolled
+	newsTall   float32    // how tall its notes were when last drawn
 }
 
 func newUI(f *flow, dir string) *ui {
@@ -133,8 +137,9 @@ func newUI(f *flow, dir string) *ui {
 	u.firstRun = firstRun
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
-	u.recent = set.Recent
+	u.recent, u.seenNews = set.Recent, set.SeenNews
 	u.notes, u.build = loadNotes(), version.Version
+	u.high = highlightsOf(u.notes, u.build)
 	return u
 }
 
@@ -156,7 +161,7 @@ func (u *ui) remember() bool {
 // save writes the settings as they are now.
 func (u *ui) save() error {
 	name, _ := u.player()
-	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world}).save(u.dir)
+	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world, SeenNews: u.seenNews}).save(u.dir)
 }
 
 // join starts the game on the server whose address is typed. The server
@@ -496,6 +501,9 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.drawer, u.removing = true, true
 			case "news":
 				u.openNews()
+			case "news-grownups":
+				u.openNews()
+				u.newsTab = newsGrown
 			case "hosting":
 				u.host("")
 			case "name":

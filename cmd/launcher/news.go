@@ -15,8 +15,8 @@ import (
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 )
 
-// What's new: the notes of each version, and the card on Home (issue #92
-// phase 6; see "What's new" in docs/launcher.md and docs/ui.md).
+// What's new: the notes of each version, and the card on Home (issues #92 and
+// #540; see "What's new" in docs/launcher.md and docs/ui.md).
 //
 // The notes are a file in the launcher, not a file of the release: the
 // launcher is signed and updates itself every release, so its notes are
@@ -142,11 +142,39 @@ func noteDate(n note, build string, long bool) string {
 	return ""
 }
 
-// openNews opens What's new at the newest note.
+// openNews opens What's New at the highlights of the newest version. Its
+// dot in the sidebar goes away: it was seen.
 func (u *ui) openNews() {
 	u.say("", false)
-	u.newsAt, u.newsScroll = 0, 0
+	u.newsAt, u.newsScroll, u.newsTab, u.newsOlder = 0, 0, newsKids, false
 	u.show(atNews)
+	if u.newsUnseen() {
+		u.seenNews = noteVersion(u.notes[0], u.build)
+		u.remember()
+	}
+}
+
+// newsUnseen says whether the newest version's news was not opened yet.
+func (u *ui) newsUnseen() bool {
+	return len(u.notes) > 0 && noteVersion(u.notes[0], u.build) != "" && noteVersion(u.notes[0], u.build) != u.seenNews
+}
+
+// The tabs of What's New.
+const (
+	newsKids = iota
+	newsGrown
+)
+
+// newsNewest is how many versions the grown-ups' list shows before the
+// older ones are asked for.
+const newsNewest = 3
+
+// newsShown gives how many versions the list holds now.
+func (u *ui) newsShown() int {
+	if u.newsOlder {
+		return len(u.notes)
+	}
+	return min(newsNewest, len(u.notes))
 }
 
 // moveNews chooses the note so many above or below the chosen one.
@@ -156,34 +184,57 @@ func (u *ui) moveNews(by int) {
 
 // chooseNews chooses a note, and shows its top.
 func (u *ui) chooseNews(i int) {
-	i = min(max(i, 0), len(u.notes)-1)
+	i = min(max(i, 0), u.newsShown()-1)
 	if i != u.newsAt {
 		u.newsAt, u.newsScroll = i, 0
 	}
 }
 
-// The sizes of What's new, in design units, from the design.
+// The sizes of What's New, in design units.
 const (
-	newsTop    = 132
-	newsListW  = 280
-	newsGap    = 24
+	newsListW  = 232
+	newsGap    = 16
 	newsRowH   = 56
-	newsRowGap = 8
-	newsPad    = 28
+	newsRowGap = 6
+	newsPad    = 26
 	newsStep   = 48 // how far a turn of the wheel scrolls the notes
 	noteHead   = kit.Size(28)
 )
 
-// drawNews draws What's new: the versions on the left, the chosen one's
-// notes on the right.
+// drawNews draws What's New: the highlights of the newest version in
+// pictures, and on the grown-ups' tab the notes of every version.
 func (u *ui) drawNews(s status) {
 	k := u.kit
 	x, w := u.content()
-	u.pageHead(x, w, "What's new", "What changed in each version of Emberkeep.")
+	names := []string{"Highlights", "Grown-ups"}
+	tw := u.tabsWidth(names)
+	line := "Coming next!"
+	if len(u.notes) > 0 {
+		if v := noteVersion(u.notes[0], u.build); v != "" {
+			line = "Version " + shortVersion(v) + " is full of surprises."
+		}
+	}
+	if u.newsTab == newsGrown {
+		line = "Every change, and what to know before you update."
+	}
+	u.pageHead(x, w-tw-20, "New in Emberkeep!", line)
 	if len(u.notes) == 0 {
-		k.Lines(x, newsTop, w, "This launcher has no notes.", kit.Body, kit.Plain, slate.Dim)
+		k.Lines(x, bodyTop, w, "This launcher has no notes.", kit.Body, kit.Plain, slate.Dim)
 		return
 	}
+	u.newsTab = u.tabs(x+w-tw, pageTop+2, names, u.newsTab)
+	box := kit.Rect{X: x, Y: bodyTop, W: w, H: k.H() - bodyTop - pageFoot}
+	if u.newsTab == newsKids {
+		u.drawHighlights(box)
+		return
+	}
+	u.drawNotes(box, s)
+}
+
+// drawNotes draws the grown-ups' tab: the versions at the left, the chosen
+// one's notes at the right.
+func (u *ui) drawNotes(box kit.Rect, s status) {
+	k := u.kit
 	switch {
 	case rl.IsKeyPressed(rl.KeyUp) || rl.IsKeyPressed(rl.KeyLeft):
 		k.DropFocus()
@@ -192,22 +243,32 @@ func (u *ui) drawNews(s status) {
 		k.DropFocus()
 		u.moveNews(1)
 	}
-	h := max(k.H()-newsTop-56, 300)
 
-	// The versions.
-	list := kit.Rect{X: x, Y: newsTop, W: newsListW, H: h}
-	k.Box(list, slate.Panel, slate.Edge, kit.BorderWidth)
-	k.Label(list.X+24, list.Y+24, "VERSIONS", kit.Small, kit.Strong, slate.Gold)
-	fits := max(1, int((list.H-52-16+newsRowGap)/(newsRowH+newsRowGap)))
-	first := listStart(u.newsAt, fits, len(u.notes))
-	for i := first; i < len(u.notes) && i < first+fits; i++ {
-		r := kit.Rect{X: list.X + 16, Y: list.Y + 52 + float32(i-first)*(newsRowH+newsRowGap), W: list.W - 32, H: newsRowH}
+	// The versions: the newest, and the older ones when they are asked for.
+	list := kit.Rect{X: box.X, Y: box.Y, W: newsListW, H: box.H}
+	k.Card(list)
+	const foot = 52
+	rows := list.H - 14 - foot + newsRowGap
+	fits := max(1, int(rows/(newsRowH+newsRowGap)))
+	first := listStart(u.newsAt, fits, u.newsShown())
+	for i := first; i < u.newsShown() && i < first+fits; i++ {
+		r := kit.Rect{X: list.X + 12, Y: list.Y + 14 + float32(i-first)*(newsRowH+newsRowGap), W: list.W - 24, H: newsRowH}
 		u.newsRow(r, i, s)
+	}
+	if len(u.notes) > newsNewest {
+		word := "Older versions ›"
+		if u.newsOlder {
+			word = "Only the newest ›"
+		}
+		if u.link(list.X+24, list.Y+list.H-foot+18, word) {
+			u.newsOlder = !u.newsOlder
+			u.newsAt, u.newsScroll = 0, 0
+		}
 	}
 
 	// The chosen note.
-	p := kit.Rect{X: x + newsListW + newsGap, Y: newsTop, W: w - newsListW - newsGap, H: h}
-	k.Box(p, slate.Panel, slate.Edge, kit.BorderWidth)
+	p := kit.Rect{X: box.X + newsListW + newsGap, Y: box.Y, W: box.W - newsListW - newsGap, H: box.H}
+	k.Card(p)
 	view := p.H - 2*24
 	_, over := k.Pressed(p, true)
 	if over {
@@ -221,11 +282,11 @@ func (u *ui) drawNews(s status) {
 	}
 	u.newsScroll = min(max(u.newsScroll, 0), max(u.newsTall-view, 0))
 	sc := k.Scale()
-	rl.BeginScissorMode(int32(p.X*sc), int32((p.Y+1)*sc), int32(p.W*sc), int32((p.H-2)*sc))
+	rl.BeginScissorMode(int32(p.X*sc), int32((p.Y+8)*sc), int32(p.W*sc), int32((p.H-16)*sc))
 	u.newsTall = u.noteBody(p.X+newsPad, p.Y+24-u.newsScroll, p.W-2*newsPad-8, u.notes[u.newsAt])
 	rl.EndScissorMode()
 	if u.newsTall > view { // a bar shows how much is above and below
-		track := kit.Rect{X: p.X + p.W - 12, Y: p.Y + 24, W: 4, H: view}
+		track := kit.Rect{X: p.X + p.W - 14, Y: p.Y + 24, W: 4, H: view}
 		k.Box(track, slate.Well, slate.Well, 0)
 		thumb := max(view*view/u.newsTall, 24)
 		at := (view - thumb) * u.newsScroll / (u.newsTall - view)
@@ -273,6 +334,16 @@ func (u *ui) noteBody(x, y, w float32, n note) float32 {
 		y += 24
 	}
 	y += k.Lines(x, y, w, n.Title, kit.Heading, kit.Strong, slate.Text) + 8
+	if n.GrownUps != "" { // first: this is the tab for grown-ups
+		y += 12
+		u.caps(x, y, "FOR GROWN-UPS")
+		y += 24
+		note := strings.TrimSpace(strings.TrimPrefix(n.GrownUps, "For grown-ups:"))
+		if r := []rune(note); len(r) > 0 {
+			note = strings.ToUpper(string(r[:1])) + string(r[1:])
+		}
+		y += k.Lines(x, y, w, note, kit.Body, kit.Plain, slate.Text) + 8
+	}
 	for _, part := range []struct {
 		name  string
 		items []string
@@ -281,16 +352,12 @@ func (u *ui) noteBody(x, y, w float32, n note) float32 {
 			continue
 		}
 		y += 12
-		k.Label(x, y, part.name, kit.Small, kit.Strong, slate.Gold)
+		u.caps(x, y, part.name)
 		y += 24
 		for _, item := range part.items {
 			k.Box(kit.Rect{X: x, Y: y + 7, W: 6, H: 6}, slate.Gold, slate.Gold, 0)
 			y += k.Lines(x+20, y, w-20, item, kit.Body, kit.Plain, slate.Text) + 6
 		}
-	}
-	if n.GrownUps != "" {
-		y += 16
-		y += k.Lines(x, y, w, n.GrownUps, kit.Small, kit.Plain, slate.Dim)
 	}
 	return y - top
 }
@@ -298,7 +365,7 @@ func (u *ui) noteBody(x, y, w float32, n note) float32 {
 // newsPill draws the small button on Home that opens What's New, as wide
 // as its words: "New in 2.6 • ... →".
 func (u *ui) newsPill(r kit.Rect) {
-	line := pillText(u.notes, u.build)
+	line := pillText(u.notes, u.build, u.high.Short)
 	if line == "" {
 		return
 	}
@@ -323,16 +390,15 @@ func (u *ui) newsPill(r kit.Rect) {
 }
 
 // pillText gives the words of Home's news button: the newest version and
-// its title. A version such as 2.6.0 is said "2.6".
-func pillText(notes []note, build string) string {
+// what is new in short. A version such as 2.6.0 is said "2.6".
+func pillText(notes []note, build, short string) string {
 	if len(notes) == 0 {
 		return ""
 	}
-	n := notes[0]
-	if v := noteVersion(n, build); v != "" {
-		return "New in " + shortVersion(v) + " • " + n.Title
+	if v := noteVersion(notes[0], build); v != "" {
+		return "New in " + shortVersion(v) + " • " + short
 	}
-	return "Coming next • " + n.Title
+	return "Coming next • " + short
 }
 
 // shortVersion gives a version as a child says it: 2.6.0 is 2.6.

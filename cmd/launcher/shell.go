@@ -216,6 +216,9 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 		}
 		k.Icon(r.X+18, r.Y+(r.H-26)/2, 26, spotIcons[p], icon)
 		k.Label(r.X+62, r.Y+(r.H-float32(kit.Heading))/2, spotNames[p], kit.Heading, kit.Plain, ink)
+		if p == spotNews && u.newsUnseen() {
+			rl.DrawCircleV(rl.NewVector2((r.X+r.W-22)*sc, (r.Y+r.H/2)*sc), 4*sc, slate.Gold)
+		}
 		if ringed {
 			k.Ring(r)
 		}
@@ -354,6 +357,15 @@ func (u *ui) tabs(x, y float32, names []string, open int) int {
 		x += r.W + 10
 	}
 	return open
+}
+
+// tabsWidth gives how wide a page's tabs are together.
+func (u *ui) tabsWidth(names []string) float32 {
+	w := float32(-10)
+	for _, name := range names {
+		w += u.kit.Measure(name, kit.Heading, kit.Strong) + 40 + 10
+	}
+	return w
 }
 
 // snapSize reads a window size such as 1024x600, for a picture.

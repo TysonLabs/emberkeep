@@ -25,15 +25,21 @@ const (
 // second row from the fourth. The list holds six at most, so every world
 // is always in view.
 func worldRects(box kit.Rect, n int) []kit.Rect {
-	rows := (n + worldColumn - 1) / worldColumn
+	return gridRects(box, n, worldColumn, worldTall)
+}
+
+// gridRects places n cards in a box, in rows of so many, each at most so
+// tall.
+func gridRects(box kit.Rect, n, cols int, tall float32) []kit.Rect {
+	rows := (n + cols - 1) / cols
 	if rows == 0 {
 		return nil
 	}
-	w := (box.W - (worldColumn-1)*worldGap) / worldColumn
-	h := min(worldTall, (box.H-float32(rows-1)*worldGap)/float32(rows))
+	w := (box.W - float32(cols-1)*worldGap) / float32(cols)
+	h := min(tall, (box.H-float32(rows-1)*worldGap)/float32(rows))
 	out := make([]kit.Rect, n)
 	for i := range out {
-		out[i] = kit.Rect{X: box.X + float32(i%worldColumn)*(w+worldGap), Y: box.Y + float32(i/worldColumn)*(h+worldGap), W: w, H: h}
+		out[i] = kit.Rect{X: box.X + float32(i%cols)*(w+worldGap), Y: box.Y + float32(i/cols)*(h+worldGap), W: w, H: h}
 	}
 	return out
 }
