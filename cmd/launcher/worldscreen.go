@@ -115,6 +115,12 @@ func (u *ui) drawWorlds(s status, enter bool) {
 	case len(u.worlds) >= worldsMax:
 		line = "All 6 places are used. A grown-up can remove a world."
 	}
+	label, can := u.playLabel(s)
+	if label == updateLabel {
+		line = u.outNow(s.newer)
+	} else {
+		label = "PLAY" // the longer words do not fit
+	}
 	const newW, grownW = 176, 130
 	u.pageHead(x, w-newW-grownW-32, "Your worlds", line)
 	free := !u.drawer // the cards rest while the drawer is open
@@ -134,10 +140,9 @@ func (u *ui) drawWorlds(s status, enter bool) {
 			}
 		}
 	}
-	_, can := u.playLabel(s)
 	now := time.Now()
 	for i, r := range worldRects(kit.Rect{X: x, Y: bodyTop, W: w, H: k.H() - bodyTop - pageFoot}, len(u.worlds)) {
-		if u.worldCardAt(r, u.worlds[i], now, free && !open, free && can) {
+		if u.worldCardAt(r, u.worlds[i], now, label, free && !open, free && can) {
 			return
 		}
 	}
@@ -149,9 +154,10 @@ func (u *ui) drawWorlds(s status, enter bool) {
 	}
 }
 
-// worldCardAt draws a world's card, and reports whether its PLAY was used.
+// worldCardAt draws a world's card, and reports whether its PLAY, which
+// label names, was used.
 // A press on the rest of the card chooses the world.
-func (u *ui) worldCardAt(r kit.Rect, w world, now time.Time, choose, can bool) bool {
+func (u *ui) worldCardAt(r kit.Rect, w world, now time.Time, label string, choose, can bool) bool {
 	k := u.kit
 	chosen := w.ID == u.world
 	play := kit.Rect{X: r.X + r.W - 14 - 92, Y: r.Y + r.H - 14 - 46, W: 92, H: 46}
@@ -173,7 +179,7 @@ func (u *ui) worldCardAt(r kit.Rect, w world, now time.Time, choose, can bool) b
 	if chosen {
 		kind = kit.Primary
 	}
-	if k.Button(play, "PLAY", kind, can) {
+	if k.Button(play, label, kind, can) {
 		u.playWorld(w.ID)
 		return true
 	}

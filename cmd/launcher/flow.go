@@ -24,6 +24,9 @@ const (
 	restarting               // a newer launcher is in this one's place: start it
 )
 
+// offline is what status.behind says when the newest version could not be had.
+const offline = "Offline"
+
 // status is what the window shows.
 type status struct {
 	stage    stage
@@ -33,6 +36,7 @@ type status struct {
 	path     string // where that game is
 	server   string // where the server program is; empty if there is none
 	rejected string // a newer version that did not start here, and is held back
+	newer    string // a version that came out since, and is not installed yet: see live.go
 	behind   string // why the version played may not be the newest, in two words: "" when it is
 }
 
@@ -48,6 +52,9 @@ type flow struct {
 	// the launcher never changes itself for another.
 	launcher string
 	swap     func(newer string) error
+	// swapped says an older launcher just started this one in its place:
+	// the first check does not swap again. A later one may.
+	swapped bool
 
 	// ctx is what a check started later runs under. With none, only the
 	// first check is ever run.
@@ -57,6 +64,12 @@ type flow struct {
 	st      status
 	running bool // a check is under way
 	rerun   bool // another check was asked for while it was under way
+
+	discardLook bool      // a full check superseded the outstanding look
+	looking     bool      // a look for a newer version is under way
+	owed        bool      // the player asked for it
+	told        *answer   // what it found, until the window has said it
+	lookedAt    time.Time // when the last look or check ended
 }
 
 func (f *flow) status() status {
@@ -108,9 +121,9 @@ func (f *flow) newest(s status) {
 // notGot says, for the player, why a download did not end.
 func notGot(err error) string {
 	if errors.Is(err, update.ErrSpace) {
-		return "There is not enough room on the disk for the new version. Free some room, then start the launcher again."
+		return "There is not enough room on the disk for the new version. Free some room, then press CHECK FOR UPDATES in Settings."
 	}
-	return "The new version could not be downloaded. What came is kept, and the download goes on from there next time."
+	return "The new version could not be downloaded. What came is kept, and the download goes on from there: press CHECK FOR UPDATES in Settings."
 }
 
 // repair fetches again the files of the version in use that are not as
@@ -137,7 +150,7 @@ func (f *flow) repair(ctx context.Context, m *update.Manifest, wrong []update.Fi
 			// player try. Nothing is run that the launcher did not check
 			// when it was downloaded.
 			if _, path, ok := f.installed(); ok {
-				f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), behind: "Damaged files", note: why + " Close the game and any server, then start the launcher again."})
+				f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), behind: "Damaged files", note: why + " Close the game and any server, then press CHECK FILES in Settings."})
 			} else {
 				f.set(status{stage: failed, note: why})
 			}
@@ -159,10 +172,15 @@ func (f *flow) run(ctx context.Context) {
 		return
 	}
 	f.running = true
+	f.discardLook, f.owed, f.told = f.looking, false, nil
+	swap := f.swap
+	if f.swapped {
+		swap = nil
+	}
 	f.mu.Unlock()
 	defer func() {
 		f.mu.Lock()
-		f.running = false
+		f.running, f.swapped, f.lookedAt = false, false, time.Now()
 		rerun, next := f.rerun, f.ctx
 		f.rerun = false
 		f.mu.Unlock()
@@ -191,13 +209,13 @@ func (f *flow) run(ctx context.Context) {
 		return
 	}
 	// A newer launcher comes first: it may know things this one does not.
-	if self, ok := m.For(update.Launcher, f.os, f.arch); ok && f.swap != nil {
+	if self, ok := m.For(update.Launcher, f.os, f.arch); ok && swap != nil {
 		if c, err := update.Compare(m.Version, f.launcher); err == nil && c > 0 {
 			f.set(status{stage: downloading, version: m.Version, of: self.Size, note: "Getting a newer launcher..."})
 			path, err := f.source.Fetch(ctx, self, filepath.Join(f.store.Dir, "launcher", m.Version), func(done, of int64) {
 				f.set(status{stage: downloading, version: m.Version, done: done, of: of, note: "Getting a newer launcher..."})
 			})
-			if err == nil && f.swap(path) == nil {
+			if err == nil && swap(path) == nil {
 				f.set(status{stage: restarting, version: m.Version, note: "Starting the newer launcher..."})
 				return
 			}

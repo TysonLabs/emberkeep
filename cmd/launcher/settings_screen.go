@@ -329,13 +329,16 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	}
 	k.Rule(x, row+14, p.W-48)
 	row += 34
-	u.caps(x, row, "CHECK THE FILES")
-	k.Label(x, row+24, "Compares the game with the release and fetches again what is damaged.", kit.Small, kit.Plain, slate.Dim)
+	u.caps(x, row, "UPDATES AND REPAIR")
+	k.Label(x, row+24, "Looks for a newer version, or repairs damaged files.", kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: row - 4, W: 172, H: kit.ButtonHeight}, "CHECK FILES", kit.Quiet, idle) {
 		llog.Printf("a check of the files was asked for")
 		u.f.again()
 		u.goTo(spotHome) // Home shows how the check goes
 		return
+	}
+	if k.Button(kit.Rect{X: bx - 172 - 12 - 220, Y: row - 4, W: 220, H: kit.ButtonHeight}, "CHECK FOR UPDATES", kit.Quiet, s.stage == ready || s.stage == failed) {
+		u.checkNow()
 	}
 	k.Rule(x, row+70, p.W-48)
 	row += 92

@@ -20,8 +20,8 @@ const (
 	nameCardH = 414
 )
 
-// offline is what a status says it is behind for when there is no network.
-const offline = "Offline"
+// updateLabel is what PLAY reads when a newer version is out.
+const updateLabel = "UPDATE"
 
 // playLabel gives PLAY's words, and whether it can be pressed.
 func (u *ui) playLabel(s status) (string, bool) {
@@ -35,6 +35,8 @@ func (u *ui) playLabel(s status) (string, bool) {
 		return "GETTING THE UPDATE…", false
 	case s.stage == checking:
 		return "LOOKING FOR UPDATES…", false
+	case (s.stage == ready || s.stage == failed) && s.newer != "" && !u.busy():
+		return updateLabel, named
 	}
 	return "PLAY", s.stage == ready && named
 }
@@ -93,12 +95,14 @@ func (u *ui) noWorld() bool {
 
 var anAddress = regexp.MustCompile(`\[[^\]\s]*:[^\]\s]*\](:\d+)?|\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b|\b[\w.-]+:\d{4,5}\b`)
 
-// homeLine gives what Home has to say, or "": what last happened, or why
-// there is no newest version. It never holds an address.
+// homeLine gives what Home has to say, or "": what last happened, that a
+// newer version is out, or why there is no newest version. It never holds an address.
 func (u *ui) homeLine(s status) (line string, bad bool) {
 	switch {
 	case u.msg != "":
 		line, bad = u.msg, u.msgBad
+	case s.newer != "":
+		line = u.outNow(s.newer)
 	case s.stage == failed || s.rejected != "" || (s.behind != "" && s.behind != offline):
 		line = s.note
 	}
@@ -166,7 +170,7 @@ func (u *ui) drawHome(s status, enter bool) {
 	k.Label(z.left, z.played, when, kit.Heading, kit.Plain, slate.Dim)
 
 	label, can := u.playLabel(s)
-	if none && can {
+	if none && can && label != updateLabel {
 		if u.bigButton(z.play, "New world", kit.Primary, true) || (enter && !k.Keys()) {
 			u.newWorld()
 			return

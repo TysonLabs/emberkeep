@@ -149,7 +149,7 @@ func contentOf(window float32) (x, w float32) {
 }
 
 // versionLine gives the version status: its words, their colour, and
-// whether a press tries again.
+// whether the button over the player tries again, or updates.
 func versionLine(s status, nothingRuns bool) (words string, ink color.RGBA, retry bool) {
 	switch {
 	case s.stage == checking || s.stage == restarting:
@@ -159,6 +159,8 @@ func versionLine(s status, nothingRuns bool) (words string, ink color.RGBA, retr
 			return fmt.Sprintf("Getting v%s · %d%%", s.version, s.done*100/s.of), slate.Gold, false
 		}
 		return "Getting v" + s.version, slate.Gold, false
+	case s.newer != "":
+		return "v" + s.newer + " is out", slate.Gold, nothingRuns
 	case s.stage == failed || s.rejected != "":
 		return "Update failed", kit.Danger, nothingRuns
 	case s.behind != "":
@@ -294,7 +296,11 @@ func (u *ui) keyHints() [][2]string {
 		if u.drawer {
 			return nil // the drawer covers them
 		}
-		return [][2]string{{"Enter", "Play"}, {"arrows", "Choose"}, {"Esc", "Home"}}
+		enter := "Play"
+		if label, _ := u.playLabel(u.f.status()); label == updateLabel {
+			enter = "Update"
+		}
+		return [][2]string{{"Enter", enter}, {"arrows", "Choose"}, {"Esc", "Home"}}
 	case atWorldName:
 		if u.firstFromHome {
 			return [][2]string{{"Enter", "OK"}, {"Esc", "Home"}}
@@ -438,7 +444,7 @@ func snapSize(s string) (w, h int, ok bool) {
 
 // playerChip draws the player at the foot of the sidebar: the picture, the
 // name, and the version under it. A press opens the name card. An update
-// that failed has Try again over the chip.
+// that failed has Try again over the chip, and a version that is out Update.
 func (u *ui) playerChip(s status, nothingRuns bool, w float32) {
 	k := u.kit
 	words, ink, retry := versionLine(s, nothingRuns)
@@ -468,16 +474,24 @@ func (u *ui) playerChip(s status, nothingRuns bool, w float32) {
 	if used && u.at != atName {
 		u.openName()
 	}
-	if retry && k.Button(kit.Rect{X: 18, Y: k.H() - 112 - 12 - 44, W: w - 36, H: 44}, "Try again", kit.Quiet, true) {
+	label := "Try again"
+	if s.newer != "" {
+		label = "Update"
+	}
+	if retry && k.Button(kit.Rect{X: 18, Y: k.H() - 112 - 12 - 44, W: w - 36, H: 44}, label, kit.Quiet, true) {
 		u.tryUpdate(s)
 	}
 }
 
-// tryUpdate looks for the newest version again after an update failed.
+// tryUpdate gets the version that is out, or looks for the newest version
+// again after an update failed.
 func (u *ui) tryUpdate(s status) {
-	if s.stage == failed {
+	switch {
+	case s.newer != "":
+		u.update()
+	case s.stage == failed:
 		u.f.again()
-	} else {
+	default:
 		u.tryAgain()
 	}
 }

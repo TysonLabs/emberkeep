@@ -81,8 +81,9 @@ type ui struct {
 
 	// solo says the server is for a game played alone; waiting, that the
 	// game starts when that server has opened the world.
-	solo, waiting bool
-	waitFrom      time.Time
+	solo, waiting       bool
+	waitFrom            time.Time
+	wasBusy, wasPlaying bool // something ran when keepUp last looked
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
@@ -390,6 +391,7 @@ func (u *ui) selectRecent(addr string) {
 func (u *ui) frame() {
 	u.pics.take()
 	u.watch()
+	u.keepUp(time.Now())
 	u.chosen()
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		u.escape()
@@ -429,7 +431,7 @@ func (u *ui) frame() {
 	// The sidebar is drawn last, so that Tab goes to the page first. A page
 	// that opened another one this frame is drawn next frame.
 	if !(u.firstRun && u.at == atName) {
-		u.sidebar(s, u.game == nil && u.srv == nil)
+		u.sidebar(s, !u.busy())
 	}
 	u.hints()
 	k.End()
@@ -535,6 +537,11 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.startMove()
 			case "backups":
 				u.showBackups(u.world)
+			case "update":
+				// Home as it looks when a newer version is out.
+				u.f.mu.Lock()
+				u.f.st.newer = "99.0.0"
+				u.f.mu.Unlock()
 			case "failed":
 				// Home as it looks after an update that failed.
 				st := u.f.status()

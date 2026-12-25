@@ -2978,8 +2978,9 @@ Code: `cmd/launcher/shell.go`, `art.go`, `avatar.go`.
   is opened.
 - **Player chip** at its foot: the picture (56), the name, and "v2.6.0 ·
   Ready". The status also reads "Checking…", "Getting v2.6.1 · 62%" with a
-  bar, "v2.6.0 · Offline", or in red "Update failed", with **Try again**
-  over the chip when nothing runs. A press on the chip opens the name card.
+  bar, "v2.6.0 · Offline", in gold "v2.7.0 is out", with **Update** over
+  the chip when nothing runs, or in red "Update failed", with **Try again**
+  there. A press on the chip opens the name card.
 - **The picture** is a keeper of the game or the first letter of the name.
   There is no way to give a photo.
 - **Keys:** Tab goes to the page's parts first, then the sidebar. Enter
@@ -3000,7 +3001,8 @@ Code: `cmd/launcher/home.go`.
 - **No world yet:** WELCOME, "Make your first world", and **New world** in
   place of PLAY. It names the first world of the list.
 - **PLAY** says why it cannot be used: "GETTING THE UPDATE…", "OPENING YOUR
-  WORLD…", "PLAYING…".
+  WORLD…", "PLAYING…". When a newer version is out and nothing runs it reads
+  "UPDATE" and gets it, also in place of New world.
 - **News button:** "New in 2.6 • 25 quests & 16 weapons →".
 - **A strip over the card** says what last happened, if something did. An
   address in it is replaced with "that game". Home never leads with a
@@ -3044,6 +3046,8 @@ Code: `cmd/launcher/worldscreen.go`.
 - **+ New world** and **Grown-ups** are at the top right, always in view.
 - PLAY on a card never opens another world: while a world is open, the
   others' PLAY rests.
+- When a newer version is out and nothing runs, each card's PLAY reads
+  UPDATE, and the line under the title says so.
 - **The Grown-ups drawer** (348 wide, at the right) has the chosen world,
   ‹ and ›, RENAME, BACKUPS, and under a rule REMOVE…, which asks: NO, KEEP
   IT or YES, REMOVE IT.
@@ -3059,8 +3063,9 @@ by `cmd/internal/prefs`.
 - **Game:** Display, Detail, Effects, Camera view, Reduced motion, one row
   each (`gameChoices`): what a player sets before the first start. Five
   rows is the most that fits 1024 by 600; a finer setting goes in the game.
-- **Grown-ups:** THE GAME'S FILES (OPEN FOLDER, CHANGE FOLDER…), CHECK THE
-  FILES and LOGS. CHANGE FOLDER… opens a row with CHOOSE…, MOVE and CANCEL.
+- **Grown-ups:** THE GAME'S FILES (OPEN FOLDER, CHANGE FOLDER…), UPDATES
+  AND REPAIR (CHECK FOR UPDATES, which says what it found here, and CHECK
+  FILES, which goes Home) and LOGS. CHANGE FOLDER… opens a row with CHOOSE…, MOVE and CANCEL.
 - **Backups of a world:** the copies, newest first, each with PUT BACK,
   which asks first (NO is the default); BACK UP NOW, OPEN FOLDER and BACK under them.
 
