@@ -2,6 +2,7 @@ package worldgen
 
 import (
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/internal/amberwood"
@@ -71,7 +72,20 @@ func Make(seed uint32, players int, layout hexgrid.Layout, stage uint8, zones []
 		return l, fmt.Errorf("the Home Keep has no stage %d in layout %d", stage, layout)
 	}
 	l.Layout, l.KeepStage = layout, stage
-	return l.WithZones(zones)
+	land, err := l.WithZones(zones)
+	if err != nil || layout != hexgrid.Home {
+		return land, err
+	}
+	// The roads and the plots are laid out round these exact places. A zone
+	// added to homeZones once Home worlds are kept needs a rule for the older
+	// ones, or they are refused here.
+	got := land.Zones()
+	for i, want := range homeZones {
+		if i >= len(got) || got[i].ID != want.ID || !slices.Equal(got[i].Hexes, want.Hexes) {
+			return l, fmt.Errorf("the Home layout has the wrong land for %s", want.ID)
+		}
+	}
+	return land, nil
 }
 
 // wild reports whether a hexagon is common land that is nobody's yet.

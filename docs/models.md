@@ -229,7 +229,10 @@ creature, change its files in the source and build again.
   `735c9d16`. Five of their clips have one event more than Design's, which
   starts the clip's effect: `special.json` of the Lantern-Cap Myconid, the
   Amber Treant and the Elder Owlbear, and both clips of the Shrine-Bound
-  Will-o'-Wisp. The wisp has no attack in the game yet
+  Will-o'-Wisp. The wisp's `attack.json` also has the key at 20 ms of
+  Design's `b27febae`, which holds it still before it drifts back. The
+  strips (`hit.length`) in the other four's `attack.json` are shorter than in
+  Design's files, by Design's answer on #576
   ([architecture.md](architecture.md)).
 - The mountain's six (#578) are Design's own too, from the commit
   `3e506dd7`: their models and 24 of their clips are byte for byte. The

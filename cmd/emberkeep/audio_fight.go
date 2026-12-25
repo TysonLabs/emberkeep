@@ -175,7 +175,7 @@ var borrowedVoices = map[int]string{
 	proto.GoblinScavenger: "sproutling", proto.GoblinSapper: "mire_newt", proto.GoblinShaman: "bloom_spitter",
 	proto.CragTroll: "brambleback", proto.CrystalTrollBoss: "old_rootmother",
 
-	proto.LanternMyconid: "sproutling", proto.HollowScarecrow: "drowned_gardener",
+	proto.LanternMyconid: "sproutling", proto.HollowScarecrow: "drowned_gardener", proto.ShrineWisp: "bloom_spitter",
 	proto.AmberTreant: "old_rootmother", proto.ElderOwlbear: "brambleback",
 
 	proto.SkeletonWarrior: "sproutling", proto.SkeletonMage: "bloom_spitter", proto.KeepPhantom: "bloomwarden",
@@ -269,7 +269,7 @@ func stride(kind int) float64 {
 		return 1.7
 	case proto.SkeletonWarrior, proto.SkeletonMage, proto.CinderHatchling: // #578
 		return 1.7
-	case proto.Seedling, proto.VineLash, proto.GlasswingMoth, proto.KeepPhantom: // rooted, on the wing, or no feet that touch
+	case proto.Seedling, proto.VineLash, proto.GlasswingMoth, proto.ShrineWisp, proto.KeepPhantom: // rooted, on the wing, or no feet that touch
 		return math.Inf(1)
 	}
 	return 2.6

@@ -1108,7 +1108,7 @@ in the folder, or the built-in ones, and lists the names there are.
 A creature may have a second attack with a clip of its own, by habit
 `special.json` (#567). The four of the Bubbling Bog have one, six of the
 Mossy Meadowlands' seven (the Meadow Snake has none), the five of the Goblin
-Crags (#575), four of the Whispering Amberwood's (#576) and the mountain's
+Crags (#575), the five of the Whispering Amberwood (#576) and the mountain's
 six (#578). It takes three lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,

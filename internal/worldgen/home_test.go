@@ -267,11 +267,26 @@ func TestHomeJoinTakesTheWild(t *testing.T) {
 	px, pz := outward(g, hexgrid.Home.Place(4), 0.45)
 	y := l.Ground(int(px), int(pz))
 	w.Set(int(px), y, int(pz), world.Brick)
+	// Plot 5's road will cross plot 3. A player can already build above it.
+	ax, az := g.Centre(h)
+	bx, bz := g.Centre(hexgrid.Home.Place(3))
+	d := math.Hypot(bx-ax, bz-az)
+	rx, rz := roadLine(ax, az, (bx-ax)/d, (bz-az)/d, d-40, d)
+	x, z := int(rx), int(rz)
+	top := l.Ground(x, z) + 20
+	if !l.MayEdit(3, x, top, z) {
+		t.Fatal("expected an editable plot")
+	}
+	w.Set(x, top, z, world.Brick)
 	next, ok := l.Join(w)
 	if !ok || next != FreshHome(testSeed, 5) || next.Kind(h) != Plot || next.Owner(h) != 5 {
 		t.Fatalf("Join gave %+v, %v", next, ok)
 	}
+	if next.MayEdit(3, x, next.Ground(x, z), z) {
+		t.Fatal("missing new road")
+	}
 	want := next.Generate()
+	want.Set(x, top, z, world.Brick)
 	want.Set(int(px), y, int(pz), world.Brick)
 	if !w.Same(want) {
 		t.Error("after Join the world is not the new land's with the player's changes")
@@ -326,6 +341,52 @@ func TestMakeRefusesWhatItDoesNotKnow(t *testing.T) {
 		}
 		if c.good && (l.Layout != c.layout || l.KeepStage != c.stage || len(l.Zones()) != len(c.zones)) {
 			t.Errorf("%s gave %+v", name, l)
+		}
+	}
+}
+
+func TestMakeRefusesImpossibleHomeZones(t *testing.T) {
+	for _, zones := range [][]zonefile.Placing{nil, homeZones[:4], {{ID: mountain.ZoneID, Hexes: [][2]int{{1, -1}}}}} {
+		if _, err := Make(7, 1, hexgrid.Home, 0, zones); err == nil {
+			t.Errorf("accepted %v", zones)
+		}
+	}
+}
+
+func TestHomeLevelIncludesRoadShoulders(t *testing.T) {
+	l := FreshHome(0, MaxPlayers)
+	cx, cz := l.Grid().Centre(hexgrid.Hex{})
+	want := l.Ground(int(cx), int(cz))
+	for dx := -homehex.Flat; dx < homehex.Flat; dx++ {
+		for dz := -homehex.Flat; dz < homehex.Flat; dz++ {
+			if math.Hypot(float64(dx)+0.5, float64(dz)+0.5) > homehex.Flat-1 {
+				continue
+			}
+			if got := l.Ground(int(cx)+dx, int(cz)+dz); got != want {
+				t.Fatalf("%d,%d height %d want %d", dx, dz, got, want)
+			}
+		}
+	}
+}
+
+// Design has locked the Bubbling Bog's layout (#567). In a Home world its
+// sites, its arena, its ruins and the boardwalks between them are those of an
+// Old world of the same seed. Two more hexagons beside it are open, [2,2] and
+// [4,-2], so it has two more ways in. Its height is the mean of the land's at
+// the ways in, so that may differ, and with it the slope at the border and
+// where along a side a boardwalk comes in.
+func TestTheBogOfAHomeWorldIsLaidOutAsBefore(t *testing.T) {
+	t.Parallel()
+	hexes := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+	for i := range uint32(40) {
+		seed := i*7919 + 3
+		old, home := New(seed, 1).WithBog(hexes...).Bog(), FreshHome(seed, 1).Bog()
+		if !slices.Equal(old.Sites, home.Sites) || !slices.Equal(old.Ruin, home.Ruin) {
+			t.Errorf("seed %d: the sites differ", seed)
+		}
+		const oldWays, homeWays = 5, 7 // the ways in are the last walks
+		if a, b := len(old.Walks)-oldWays, len(home.Walks)-homeWays; a != b || !slices.Equal(old.Walks[:a], home.Walks[:b]) {
+			t.Errorf("seed %d: the boardwalks between the sites differ", seed)
 		}
 	}
 }

@@ -51,18 +51,6 @@
       "secrets": []
     },
     {
-      "id": "whispering_hollows",
-      "season": "spring",
-      "name": "Whispering Hollows",
-      "hexes": [],
-      "levels": [7, 9],
-      "tint": "#9b7fd4",
-      "icon": "glowing_mushroom",
-      "quests": [],
-      "dungeon": "old_tree_hollow",
-      "secrets": []
-    },
-    {
       "id": "whispering_amberwood",
       "season": "spring",
       "name": "Whispering Amberwood",

@@ -9,9 +9,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// The Whispering Amberwood's creatures (#576). The Shrine Wisp is not one of
-// them yet.
-var amberKinds = []int{proto.LanternMyconid, proto.HollowScarecrow, proto.AmberTreant, proto.ElderOwlbear}
+// The Whispering Amberwood's creatures (#576).
+var amberKinds = []int{proto.LanternMyconid, proto.HollowScarecrow, proto.ShrineWisp, proto.AmberTreant, proto.ElderOwlbear}
 
 // Each walks up to a player who stands still, winds up, and hits them at
 // the moment its WindUp told of, for its attack's harm.
@@ -66,7 +65,7 @@ func TestEveryAmberCreatureUsesBothItsAttacks(t *testing.T) {
 // where its special does.
 func TestTheAmberCreaturesKeepTheirDistance(t *testing.T) {
 	t.Parallel()
-	for kind, want := range map[int]float64{proto.LanternMyconid: 1.9, proto.HollowScarecrow: 2.05,
+	for kind, want := range map[int]float64{proto.LanternMyconid: 1.9, proto.HollowScarecrow: 2.05, proto.ShrineWisp: 3.1,
 		proto.AmberTreant: 2.6, proto.ElderOwlbear: 2.55} {
 		if m := manners[kind]; want > m.attack.Range || want > m.special.Range {
 			t.Errorf("kind %d waits at %v, out of reach of its own attacks", kind, want)
@@ -97,7 +96,7 @@ func TestTheAmberAttacksHitFromWhereTheyStart(t *testing.T) {
 	}
 }
 
-// Three of the specials are round their creature, and the Wing Gust is where
+// Four of the specials are round their creature, and the Wing Gust is where
 // the target stood: they hit no one who has left the circle.
 func TestTheAmberCirclesAreWhereTheyAreTold(t *testing.T) {
 	t.Parallel()
@@ -153,6 +152,68 @@ func TestTheAmberMeleeStopsInFrontOfItsTarget(t *testing.T) {
 		passTo(s, w.Start+a.WindUp)
 		if got, want := flat(foe.pos, from), a.Forward(a.WindUp, w.Radius); math.Abs(got-want) > 0.01 || want == 0 {
 			t.Errorf("%s: the server has it %v along at the hit, a game %v", a.Name, got, want)
+		}
+	}
+}
+
+// Each melee strip ends half a block past what is seen to reach at the hit
+// (Design, #576): it hits a keeper who stands still at any distance it starts
+// from, and no one a step farther out.
+func TestTheAmberStripsHitAsFarAsTheyAreSeenTo(t *testing.T) {
+	t.Parallel()
+	// How far the body or the weapon is ahead of where the creature started,
+	// at the hit: measured on the model.
+	for kind, seen := range map[int]float64{proto.LanternMyconid: 1.15, proto.HollowScarecrow: 1.22,
+		proto.AmberTreant: 1.82, proto.ElderOwlbear: 1.79} {
+		m := manners[kind]
+		a := m.attack
+		if math.Abs(a.Length-seen-0.5) > 0.05 {
+			t.Errorf("%s: the strip is %v long and it is seen to reach %v", a.Name, a.Length, seen)
+		}
+		for _, d := range []float64{1.6, a.Short, (1.6 + a.Range) / 2, m.stand, a.Range} {
+			s, who, _, w := bogStart(t, kind, a, d)
+			if !bogHit(s, who, w) {
+				t.Errorf("%s misses a keeper who stands %v away", a.Name, d)
+			}
+		}
+		s, who, foe, w := bogStart(t, kind, a, a.Range)
+		s.players[who-1].pos[0] = foe.pos[0] + seen + 1.1
+		if bogHit(s, who, w) {
+			t.Errorf("%s hits a keeper %v away with empty air", a.Name, seen+1.1)
+		}
+		// It walks up and does the same, and again from where that
+		// leaves it.
+		s, who, foe = bogFoe(t, kind, 8)
+		if w := untilWindUp(t, s, who, foe.id); w.Attack != a.ID || !bogHit(s, who, w) {
+			t.Errorf("%s: it walked up, and attack %d missed", a.Name, w.Attack)
+		}
+		foe.brain.ready, foe.brain.specialAt = s.now+3, s.now+100
+		pass(s, 2.5)
+		if w := untilWindUp(t, s, who, foe.id); w.Attack != a.ID || !bogHit(s, who, w) {
+			t.Errorf("%s: its next, attack %d, missed", a.Name, w.Attack)
+		}
+	}
+}
+
+// The wisp sends its spark from where it floats, as far as 6 blocks, and a
+// keeper who steps aside is not hit. It drifts back as it winds up.
+func TestTheWispsSparkCanBeSteppedOutOf(t *testing.T) {
+	t.Parallel()
+	a := creature.EmberSpark
+	for _, aside := range []float64{0, a.Width/2 + 0.6} {
+		s, who, foe := bogFoe(t, proto.ShrineWisp, a.Range)
+		w := untilWindUp(t, s, who, foe.id)
+		from := foe.brain.from
+		if d := flat(from, s.players[who-1].pos); w.Attack != a.ID || math.Abs(d-a.Range) > 0.01 {
+			t.Errorf("attack %d started from %v away", w.Attack, d)
+		}
+		s.players[who-1].pos[2] += aside
+		passTo(s, w.Start+0.5)
+		if back := foe.pos[0] - from[0]; back > -0.2 || back < -0.3 {
+			t.Errorf("half a second in, it has moved %v", back)
+		}
+		if hit := bogHit(s, who, w); hit != (aside == 0) {
+			t.Errorf("a keeper %v aside: hit %v", aside, hit)
 		}
 	}
 }
