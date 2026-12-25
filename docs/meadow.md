@@ -119,7 +119,7 @@ the other.
 ## What it costs
 
 `-bench -bench-still`, 1280x720, high detail, 25 December 2026, on a Mac that other work
-kept very busy, so take small differences as noise. Each view was run at least twice.
+kept very busy. Each view was run at least twice.
 
 | View | Mean frame, main | Mean frame, this change |
 |---|---|---|
@@ -129,6 +129,9 @@ kept very busy, so take small differences as noise. Each view was run at least t
 | The meadow, the first view above | | 4.2 and 4.3 ms |
 | The conservatory, away from the Keep (`-x 1133 -z 1284 -face 1151,1302`) | | 4.2 and 4.3 ms |
 | The conservatory, with the Keep behind it (`-x 1176 -z 1326 -face 1151,1302`) | | 15.9 to 16.4 ms |
+
+The lawn at home was slower with this change in all four pairs of runs, by 0.1 to 0.9 ms
+(0.4 on average): the tended grass has a small cost there.
 
 The last one is slow because of the Keep: 5.4 million faces are in view, against 1.2
 million from the other side of the same dome. It costs the same with Detail off.
