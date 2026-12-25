@@ -65,6 +65,7 @@ game design, the architecture decisions, and the roadmap.
   `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, as only one of the game's own, The Bubbling Bog, has a place yet.
   `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).
   `-meadow cmd/emberkeep/testdata/meadow` makes the land with the Mossy Meadowlands and a dressed home; add `-bog` with the same folder for the bog beside them (docs/meadow.md).
+  `-amberwood cmd/emberkeep/testdata/amberwood`, with `-bog` and the same folder, makes the land with the Whispering Amberwood (docs/amberwood.md).
   Add `-workshop` to start in the player's workshop (with `-demo` to save two demo blueprints, a tower and a tower with a wall, and show the Game Guide at the workshop with their pictures; add `-menu toolbar` for no menu, to see the workshop's toolbar, `-menu box` for it with a box chosen and the top layers hidden, `-menu ghost` for the ghost of the tower-and-wall blueprint being placed, `-menu myblocks` to paint four own blocks, build with them and show the bar's first My Blocks page, `-menu myblockspage` for the Guide's My Blocks page with them, or `-menu painter` for the block painter open on one).
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring

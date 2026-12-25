@@ -124,6 +124,47 @@ const (
 	GlassAqua
 	GlassLavender
 	GlassGold
+	// The Goblin Crags' own (#575, docs/crags.md): the trodden earth, the
+	// three beds of terracotta and the slate of the cliffs, the quarry's
+	// cyan crystal, which glows, and what the goblins build with: scrap,
+	// hides, the pale embers of their fires and the points of their
+	// palisades. Only the crags are built of them.
+	CragEarth
+	Terracotta
+	TerracottaPale
+	TerracottaDark
+	CragScree
+	QuarrySlate
+	QuarrySlateDark
+	CrystalVein
+	CyanCrystal
+	CrystalShards
+	ScrapMetal
+	ScrapPlate
+	TentHide
+	TentHideDark
+	GoblinEmbers
+	CragScrub
+	StakeTip
+	// The Whispering Amberwood's own (#576, docs/amberwood.md): its ground of
+	// fallen leaves, moss and dark earth, the bark and the three crowns of its
+	// trees, the stone of its shrines and bridges, and the lantern mushrooms,
+	// whose gills glow pale gold. Only the wood is built of them.
+	AmberLitter
+	AmberMoss
+	AmberEarth
+	AmberBark
+	AmberLeavesGold
+	AmberLeavesHoney
+	AmberLeavesRusset
+	ShrineStone
+	ShrineRune
+	BridgeStone
+	LanternCap
+	LanternGill
+	LanternShrooms
+	LeafPile
+	AmberFern
 
 	blockCount // number of defined block types; keep last
 )
@@ -243,6 +284,39 @@ const (
 	TileGlassAqua
 	TileGlassLavender
 	TileGlassGold
+	TileCragEarth
+	TileTerracotta
+	TileTerracottaPale
+	TileTerracottaDark
+	TileCragScree
+	TileQuarrySlate
+	TileQuarrySlateDark
+	TileCrystalVein
+	TileCyanCrystal
+	TileCrystalShards
+	TileScrapMetal
+	TileScrapPlate
+	TileTentHide
+	TileTentHideDark
+	TileGoblinEmbers
+	TileCragScrub
+	TileStakeTip
+	TileAmberLitter
+	TileAmberMoss
+	TileAmberEarth
+	TileAmberBark
+	TileAmberBarkTop
+	TileAmberLeavesGold
+	TileAmberLeavesHoney
+	TileAmberLeavesRusset
+	TileShrineStone
+	TileShrineRune
+	TileBridgeStone
+	TileLanternCap
+	TileLanternGill
+	TileLanternShrooms
+	TileLeafPile
+	TileAmberFern
 
 	TileCount // number of tiles; keep last
 )
@@ -323,26 +397,59 @@ var blocks = [blockCount]blockInfo{
 	PeatMoss:      {name: "mossy peat", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TilePeatMoss, FaceSide: TilePeatMossSide, FaceBottom: TilePeat}},
 	SwampSlate:    {name: "swamp-slate", solid: true, opaque: true, tiles: uniform(TileSwampSlate)},
 	// A pool is opaque but not solid: one block deep, over its bed.
-	BogPool:       {name: "bog pool", opaque: true, tiles: uniform(TileBogPool), light: 9},
-	CypressLog:    {name: "cypress", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileCypressTop, FaceSide: TileCypressLog, FaceBottom: TileCypressTop}},
-	CypressLeaves: {name: "cypress leaves", solid: true, opaque: true, tiles: uniform(TileCypressLeaves)},
-	HangingVine:   {name: "hanging vine", tiles: uniform(TileHangingVine), shape: vineShape},
-	BogPlanks:     {name: "weathered planks", solid: true, opaque: true, tiles: uniform(TileBogPlanks)},
-	BogLantern:    {name: "bog lantern", tiles: [3]Tile{FaceTop: TileLanternTop, FaceSide: TileBogLantern, FaceBottom: TileLanternTop}, light: 2, shape: lanternShape},
-	GlowCapTeal:   {name: "teal glowcap", solid: true, opaque: true, tiles: uniform(TileGlowCapTeal), light: 8},
-	GlowCapLime:   {name: "lime glowcap", solid: true, opaque: true, tiles: uniform(TileGlowCapLime), light: 8},
-	GlowStem:      {name: "glowcap stem", solid: true, opaque: true, tiles: uniform(TileGlowStem)},
-	GlowShrooms:   {name: "small glowcaps", tiles: uniform(TileGlowShrooms), light: 5, shape: shroomShape},
-	LilyPad:       {name: "lily pad", tiles: uniform(TileLilyPad), shape: lilyShape},
-	Clover:        {name: "clover", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileClover, FaceSide: TileCloverSide, FaceBottom: TileDirt}},
-	MeadowGrass:   {name: "meadow grass", tiles: uniform(TileMeadowGrass), shape: meadowGrassShape},
-	FlowerGold:    {name: "golden wildflower", tiles: [3]Tile{FaceTop: TileFlowerGoldTop, FaceSide: TileFlowerGold, FaceBottom: TileFlowerGold}, shape: flowerShape(3, 4, 6)},
-	FlowerPink:    {name: "pink wildflower", tiles: [3]Tile{FaceTop: TileFlowerPinkTop, FaceSide: TileFlowerPink, FaceBottom: TileFlowerPink}, shape: flowerShape(4, 3, 7)},
-	FlowerBlue:    {name: "blue wildflower", tiles: [3]Tile{FaceTop: TileFlowerBlueTop, FaceSide: TileFlowerBlue, FaceBottom: TileFlowerBlue}, shape: flowerShape(3, 3, 5)},
-	Reeds:         {name: "reeds", tiles: uniform(TileReeds), shape: reedShape},
-	GlassAqua:     {name: "aqua glass", solid: true, opaque: true, tiles: uniform(TileGlassAqua), light: 5},
-	GlassLavender: {name: "lavender glass", solid: true, opaque: true, tiles: uniform(TileGlassLavender), light: 5},
-	GlassGold:     {name: "pale gold glass", solid: true, opaque: true, tiles: uniform(TileGlassGold), light: 5},
+	BogPool:         {name: "bog pool", opaque: true, tiles: uniform(TileBogPool), light: 9},
+	CypressLog:      {name: "cypress", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileCypressTop, FaceSide: TileCypressLog, FaceBottom: TileCypressTop}},
+	CypressLeaves:   {name: "cypress leaves", solid: true, opaque: true, tiles: uniform(TileCypressLeaves)},
+	HangingVine:     {name: "hanging vine", tiles: uniform(TileHangingVine), shape: vineShape},
+	BogPlanks:       {name: "weathered planks", solid: true, opaque: true, tiles: uniform(TileBogPlanks)},
+	BogLantern:      {name: "bog lantern", tiles: [3]Tile{FaceTop: TileLanternTop, FaceSide: TileBogLantern, FaceBottom: TileLanternTop}, light: 2, shape: lanternShape},
+	GlowCapTeal:     {name: "teal glowcap", solid: true, opaque: true, tiles: uniform(TileGlowCapTeal), light: 8},
+	GlowCapLime:     {name: "lime glowcap", solid: true, opaque: true, tiles: uniform(TileGlowCapLime), light: 8},
+	GlowStem:        {name: "glowcap stem", solid: true, opaque: true, tiles: uniform(TileGlowStem)},
+	GlowShrooms:     {name: "small glowcaps", tiles: uniform(TileGlowShrooms), light: 5, shape: shroomShape},
+	LilyPad:         {name: "lily pad", tiles: uniform(TileLilyPad), shape: lilyShape},
+	Clover:          {name: "clover", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileClover, FaceSide: TileCloverSide, FaceBottom: TileDirt}},
+	MeadowGrass:     {name: "meadow grass", tiles: uniform(TileMeadowGrass), shape: meadowGrassShape},
+	FlowerGold:      {name: "golden wildflower", tiles: [3]Tile{FaceTop: TileFlowerGoldTop, FaceSide: TileFlowerGold, FaceBottom: TileFlowerGold}, shape: flowerShape(3, 4, 6)},
+	FlowerPink:      {name: "pink wildflower", tiles: [3]Tile{FaceTop: TileFlowerPinkTop, FaceSide: TileFlowerPink, FaceBottom: TileFlowerPink}, shape: flowerShape(4, 3, 7)},
+	FlowerBlue:      {name: "blue wildflower", tiles: [3]Tile{FaceTop: TileFlowerBlueTop, FaceSide: TileFlowerBlue, FaceBottom: TileFlowerBlue}, shape: flowerShape(3, 3, 5)},
+	Reeds:           {name: "reeds", tiles: uniform(TileReeds), shape: reedShape},
+	GlassAqua:       {name: "aqua glass", solid: true, opaque: true, tiles: uniform(TileGlassAqua), light: 5},
+	GlassLavender:   {name: "lavender glass", solid: true, opaque: true, tiles: uniform(TileGlassLavender), light: 5},
+	GlassGold:       {name: "pale gold glass", solid: true, opaque: true, tiles: uniform(TileGlassGold), light: 5},
+	CragEarth:       {name: "crag earth", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileCragEarth, FaceSide: TileCragEarth, FaceBottom: TileTerracotta}},
+	Terracotta:      {name: "terracotta rock", solid: true, opaque: true, tiles: uniform(TileTerracotta)},
+	TerracottaPale:  {name: "pale terracotta rock", solid: true, opaque: true, tiles: uniform(TileTerracottaPale)},
+	TerracottaDark:  {name: "dark terracotta rock", solid: true, opaque: true, tiles: uniform(TileTerracottaDark)},
+	CragScree:       {name: "slate scree", solid: true, opaque: true, tiles: uniform(TileCragScree)},
+	QuarrySlate:     {name: "quarry slate", solid: true, opaque: true, tiles: uniform(TileQuarrySlate)},
+	QuarrySlateDark: {name: "dark quarry slate", solid: true, opaque: true, tiles: uniform(TileQuarrySlateDark)},
+	CrystalVein:     {name: "crystal vein", solid: true, opaque: true, tiles: uniform(TileCrystalVein), light: 4},
+	CyanCrystal:     {name: "cyan crystal", solid: true, opaque: true, tiles: uniform(TileCyanCrystal), light: 9},
+	CrystalShards:   {name: "crystal shards", tiles: uniform(TileCrystalShards), light: 5, shape: shardShape},
+	ScrapMetal:      {name: "scrap metal", solid: true, opaque: true, tiles: uniform(TileScrapMetal)},
+	ScrapPlate:      {name: "scrap plate", solid: true, opaque: true, tiles: uniform(TileScrapPlate)},
+	TentHide:        {name: "tent hide", solid: true, opaque: true, tiles: uniform(TileTentHide)},
+	TentHideDark:    {name: "dark tent hide", solid: true, opaque: true, tiles: uniform(TileTentHideDark)},
+	GoblinEmbers:    {name: "campfire embers", solid: true, opaque: true, tiles: uniform(TileGoblinEmbers), light: 9},
+	CragScrub:       {name: "dry scrub", tiles: uniform(TileCragScrub), shape: scrubShape},
+	StakeTip:        {name: "sharpened stake", tiles: uniform(TileStakeTip), shape: stakeShape},
+
+	AmberLitter:       {name: "leaf litter", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileAmberLitter, FaceSide: TileAmberEarth, FaceBottom: TileAmberEarth}},
+	AmberMoss:         {name: "amberwood moss", solid: true, opaque: true, tiles: uniform(TileAmberMoss)},
+	AmberEarth:        {name: "amberwood earth", solid: true, opaque: true, tiles: uniform(TileAmberEarth)},
+	AmberBark:         {name: "amberwood trunk", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileAmberBarkTop, FaceSide: TileAmberBark, FaceBottom: TileAmberBarkTop}},
+	AmberLeavesGold:   {name: "golden leaves", solid: true, opaque: true, tiles: uniform(TileAmberLeavesGold)},
+	AmberLeavesHoney:  {name: "honey leaves", solid: true, opaque: true, tiles: uniform(TileAmberLeavesHoney)},
+	AmberLeavesRusset: {name: "russet leaves", solid: true, opaque: true, tiles: uniform(TileAmberLeavesRusset)},
+	ShrineStone:       {name: "mossy shrine stone", solid: true, opaque: true, tiles: uniform(TileShrineStone)},
+	ShrineRune:        {name: "carved shrine stone", solid: true, opaque: true, tiles: uniform(TileShrineRune), light: 7},
+	BridgeStone:       {name: "old bridge stone", solid: true, opaque: true, tiles: uniform(TileBridgeStone)},
+	LanternCap:        {name: "lantern mushroom cap", solid: true, opaque: true, tiles: uniform(TileLanternCap)},
+	LanternGill:       {name: "lantern mushroom gills", solid: true, opaque: true, tiles: uniform(TileLanternGill), light: 8},
+	LanternShrooms:    {name: "small lantern mushrooms", tiles: uniform(TileLanternShrooms), light: 5, shape: shroomShape},
+	LeafPile:          {name: "fallen leaves", tiles: uniform(TileLeafPile), shape: leafPileShape},
+	AmberFern:         {name: "bronze fern", tiles: uniform(TileAmberFern), shape: fernShape},
 }
 
 // keepBlock is a whole block of the Keep with one tile on every face.
@@ -430,6 +537,32 @@ var (
 	})
 	reedShape = shape(func(x, y, z int) bool {
 		return x == 2 && z == 2 || x == 5 && z == 4 && y < 7 || x == 3 && z == 6 && y < 6
+	})
+)
+
+// The crags' small things (#575).
+var (
+	scrubShape = shape(func(x, y, z int) bool {
+		return x == 2 && z == 3 && y < 6 || x == 5 && z == 2 && y < 5 || x == 4 && z == 6 && y < 7 || y == 4 && z == 3 && x >= 2 && x <= 3
+	})
+	shardShape = shape(func(x, y, z int) bool {
+		return x >= 2 && x <= 3 && z >= 2 && z <= 3 && y < 7 || x >= 5 && x <= 6 && z >= 4 && z <= 5 && y < 4 || x == 2 && z == 6 && y < 3
+	})
+	stakeShape = shape(func(x, y, z int) bool { // a point, a pixel in for every two up
+		in := min(x, 7-x, z, 7-z)
+		return in*2 >= y
+	})
+)
+
+// The Amberwood's small things (#576): a low heap of leaves and a fern.
+var (
+	leafPileShape = shape(func(x, y, z int) bool {
+		dx, dz := 2*x-7, 2*z-7
+		return y == 0 && dx*dx+dz*dz <= 60 || y == 1 && dx*dx+dz*dz <= 26
+	})
+	fernShape = shape(func(x, y, z int) bool { // four fronds that bend out
+		return z == 3 && (x == 3 && y < 4 || x == 2 && y >= 3 && y < 6 || x == 1 && y == 5 || x == 4 && y < 5 || x == 5 && y >= 4 && y < 7 || x == 6 && y == 6) ||
+			x == 4 && (z == 2 && y >= 2 && y < 5 || z == 1 && y == 4 || z == 5 && y >= 2 && y < 6 || z == 6 && y == 5)
 	})
 )
 

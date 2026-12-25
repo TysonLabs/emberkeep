@@ -62,7 +62,9 @@ func (l Land) inMeadow(h hexgrid.Hex) bool {
 }
 
 // inZone reports whether a hexagon is a leveling zone's.
-func (l Land) inZone(h hexgrid.Hex) bool { return l.inBog(h) || l.inMeadow(h) }
+func (l Land) inZone(h hexgrid.Hex) bool {
+	return l.inBog(h) || l.inMeadow(h) || l.inCrags(h) || l.inAmberwood(h)
+}
 
 // meadowLand lists the meadow's hexagons.
 func (l Land) meadowLand() (out []hexgrid.Hex) {
@@ -74,9 +76,11 @@ func (l Land) meadowLand() (out []hexgrid.Hex) {
 	return out
 }
 
-// zoneLand lists the hexagons of the leveling zones: the bog's, then the
-// meadow's.
-func (l Land) zoneLand() []hexgrid.Hex { return append(l.bogLand(), l.meadowLand()...) }
+// zoneLand lists the hexagons of the leveling zones: the bog's, the
+// meadow's, the crags', then the Amberwood's.
+func (l Land) zoneLand() []hexgrid.Hex {
+	return slices.Concat(l.bogLand(), l.meadowLand(), l.cragsLand(), l.amberLand())
+}
 
 type meadowKey struct {
 	seed uint32

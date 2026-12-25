@@ -3,7 +3,9 @@ package worldgen
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -15,8 +17,8 @@ import (
 const MaxPlayers = 18
 
 // MaxPlaced is the most hexagons that are placed: the Heart's, every
-// player's, the bog's and the meadow's.
-const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes + meadow.MaxHexes
+// player's, the bog's, the meadow's, the crags' and the Amberwood's.
+const MaxPlaced = hexgrid.HeartHexes + MaxPlayers + bog.MaxHexes + meadow.MaxHexes + crags.MaxHexes + amberwood.MaxHexes
 
 // plotRings is the farthest ring that holds players' hexagons.
 var plotRings = hexgrid.Place(MaxPlayers).Ring()
@@ -66,6 +68,12 @@ const (
 	// Meadow is a hexagon of the Mossy Meadowlands (#570, meadow.go), as
 	// open and as closed as the bog's.
 	Meadow
+	// Crags is a hexagon of the Goblin Crags (#575, crags.go), as open and
+	// as closed as the bog's.
+	Crags
+	// Amberwood is a hexagon of the Whispering Amberwood (#576,
+	// amberwood.go), as open and as closed as the bog's.
+	Amberwood
 )
 
 // Roads and hearths, in blocks.
@@ -98,24 +106,26 @@ type Land struct {
 	Players int // hexagons placed after the heart, at most MaxPlayers
 	bog     bogHexes
 	meadow  meadowHexes
+	crags   cragsHexes
+	amber   amberHexes
 	homes   bool // the players' hexagons are dressed, for a picture (homes.go)
 }
 
 // New returns the land for a seed and a number of players. The number is
-// brought into the range from 0 to MaxPlayers. The land has no bog and
-// no meadow: a world that is there already says where its zones are
+// brought into the range from 0 to MaxPlayers. The land has no
+// leveling zone: a world that is there already says where its zones are
 // (WithZones), in its save and in the server's Welcome, and one made now is
 // Fresh.
 func New(seed uint32, players int) Land {
 	return Land{Seed: seed, Players: min(max(players, 0), MaxPlayers), homes: previewHomes}
 }
 
-// Fresh returns the land of a world that is made now: as New, with the bog
-// and the meadow where the game's zones have them today. Only what makes a
+// Fresh returns the land of a world that is made now: as New, with the
+// leveling zones where the game's zones have them today. Only what makes a
 // new world calls it. For a world that is there already it would name land a
-// bog or a meadow that is not.
+// zone that is not.
 func Fresh(seed uint32, players int) Land {
-	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...)
+	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...).WithCrags(zoneCrags()...).WithAmberwood(zoneAmberwood()...)
 }
 
 // Grid returns the layout of the hexagons. The heart is in the middle of the
@@ -158,9 +168,13 @@ func (l Land) Kind(h hexgrid.Hex) Kind {
 		return Bog
 	case l.inMeadow(h):
 		return Meadow
+	case l.inCrags(h):
+		return Crags
+	case l.inAmberwood(h):
+		return Amberwood
 	}
 	for _, n := range h.Neighbours() {
-		if l.placed(n) || l.inBog(n) || l.inMeadow(n) {
+		if l.placed(n) || l.inZone(n) {
 			return Fog
 		}
 	}
@@ -411,6 +425,12 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	if l.inMeadow(hex) {
 		return l.meadowColumn(fx, fz)
 	}
+	if l.inCrags(hex) {
+		return l.cragsColumn(fx, fz)
+	}
+	if l.inAmberwood(hex) {
+		return l.amberColumn(fx, fz)
+	}
 	h := l.eased(g, fx, fz)
 	c := column{height: int(h)}
 	c.top = surface(l.Seed, x, z, c.height)
@@ -473,7 +493,7 @@ func bounds(g hexgrid.Grid, hexes []hexgrid.Hex) (x0, z0, x1, z1 int) {
 }
 
 // Hexes lists every hexagon that exists: the Heart's, the players'
-// hexagons in the order they were placed, the bog's, the meadow's, then the fogged ones.
+// hexagons in the order they were placed, the bog's, the meadow's, the crags', the Amberwood's, then the fogged ones.
 func (l Land) Hexes() []hexgrid.Hex {
 	out := append(l.placedHexes(), l.zoneLand()...)
 	var fog []hexgrid.Hex
@@ -512,7 +532,7 @@ const RockChunks = Lift / world.ChunkSize
 // carved in the rock of the listed hexagons (caverns.go).
 func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	g := l.Grid()
-	plain := l.WithBog().WithMeadow() // the zones replace the ordinary land at the end
+	plain := l.WithBog().WithMeadow().WithCrags().WithAmberwood() // the zones replace the ordinary land at the end
 	caves, kinds, buf := l.caverns(), map[hexgrid.Hex]Kind{}, make([]uint8, world.WorldSizeY)
 	want := map[hexgrid.Hex]bool{}
 	for _, h := range hexes {
@@ -577,6 +597,8 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	}
 	l.replaceBog(w, want)
 	l.replaceMeadow(w, want)
+	l.replaceCrags(w, want)
+	l.replaceAmberwood(w, want)
 	for _, h := range hexes {
 		// The heart's own hearth stands in the Keep's Hearthyard
 		// (docs/keep.md), on the Crag.

@@ -249,7 +249,7 @@ func TestMist(t *testing.T) {
 	if got := l.Placed(); len(got) != hexgrid.HeartHexes+1 || got[0] != [2]float64{mx, mz} || got[hexgrid.HeartHexes] != [2]float64{hx, hz} {
 		t.Errorf("Placed = %v", got)
 	}
-	zone := len(zoneBog()) + len(zoneMeadow())
+	zone := len(zoneBog()) + len(zoneMeadow()) + len(zoneCrags()) + len(zoneAmberwood())
 	if got := Fresh(testSeed, MaxPlayers).Placed(); len(got) != hexgrid.HeartHexes+MaxPlayers+zone || len(got) > MaxPlaced {
 		t.Errorf("a full land has %d placed hexagons, want the Heart's, every plot and the zones' %d, and %d at most", len(got), zone, MaxPlaced)
 	}

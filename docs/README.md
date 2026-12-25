@@ -21,6 +21,7 @@
 | [The Bubbling Bog](bog.md) | The first leveling zone's land (#567): where it is and which worlds have it, how to look at it, its layout, encounter sites and boardwalks, its blocks and light |
 | [The world hex map](world_hex_map.md) | Design's authority on which hexagons each zone, side zone and landmark gets |
 | [The Mossy Meadowlands](meadow.md) | The first wild land beside home (#570), not placed yet: how to look at it, its layout, encounter sites, trails and streams, its blocks and light, the tended grass round a hearth, and what must be settled before it is placed |
+| [The Whispering Amberwood](amberwood.md) | The autumn lantern forest for levels 7 to 9 (#576), not placed yet: how to look at it, its layout, encounter sites, bridges and shrines, its blocks and light, what it costs, and what must be settled before it is placed |
 | [Signs of life and light](life.md) | Smoke, flames, fireflies, washing, blinds, hens and cats (#459): how they move without a mesh made again, what each quality draws, their hours, and the calls that draw them |
 | [Weapon skills](skills.md) | Spec, parts S1 to S4 built: the sixteen skills of weapon levels 2, 4, 6 and 8 for the four starter weapons, their numbers, the four-slot loadout, the shared parts for Twists and new weapons (#480), the data format and the build order |
 | [How to build a weapon](weapons.md) | File by file, for who builds one of the later weapons (#469): the data, the shared shapes, a part of its own, the look, icons, tests, how to try one that is locked, which board needs what, and a checklist |

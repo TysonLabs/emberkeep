@@ -259,6 +259,10 @@ func (s *scene) noLand() {
 	s.bogCount(0)
 	s.meadow = nil // nor the meadow, nor a hearth
 	s.meadowCount(0)
+	s.crags = nil
+	s.cragsCount(0)
+	s.amber = nil
+	s.amberCount(0)
 	s.hearths = nil
 	rl.SetShaderValue(s.material.Shader, s.placedN, []float32{math.Float32frombits(0)}, rl.ShaderUniformInt)
 	s.setFarZone(farZone{}) // no Keep

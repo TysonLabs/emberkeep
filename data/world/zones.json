@@ -27,6 +27,18 @@
       "secrets": []
     },
     {
+      "id": "goblin_crags",
+      "season": "spring",
+      "name": "Goblin Crags",
+      "hexes": [],
+      "levels": [4, 6],
+      "tint": "#6c8fb8",
+      "icon": "goblin_banner",
+      "quests": [],
+      "dungeon": "",
+      "secrets": []
+    },
+    {
       "id": "bubbling_bog",
       "season": "spring",
       "name": "The Bubbling Bog",
@@ -48,6 +60,18 @@
       "icon": "glowing_mushroom",
       "quests": [],
       "dungeon": "old_tree_hollow",
+      "secrets": []
+    },
+    {
+      "id": "whispering_amberwood",
+      "season": "spring",
+      "name": "Whispering Amberwood",
+      "hexes": [],
+      "levels": [7, 9],
+      "tint": "#e3c34a",
+      "icon": "lantern_mushroom",
+      "quests": [],
+      "dungeon": "",
       "secrets": []
     },
     {
