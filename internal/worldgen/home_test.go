@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homehex"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -296,26 +297,25 @@ func TestHomeJoinTakesTheWild(t *testing.T) {
 	}
 }
 
-// The Home Hex is level in the middle, for part P3 to build on, and has its
-// hearth.
+// The Home Hex is level in the middle, and has its hearth.
 func TestTheHomeHexIsLevel(t *testing.T) {
 	t.Parallel()
 	for seed := range uint32(20) {
 		l := FreshHome(seed, 1)
 		cx, cz := l.Grid().Centre(hexgrid.Hex{})
 		want := l.Ground(int(cx)+7, int(cz))
-		if top := surface(seed, int(cx)+7, int(cz), want); top != world.Grass {
-			t.Errorf("seed %d: the Home Hex is at %d, of %v", seed, want, top)
+		if c := l.homeColumn(int(cx)+homehex.Flat, int(cz)); want < int(dry) || c.top != world.Grass {
+			t.Errorf("seed %d: the Home Hex is at %d, of %v", seed, want, c.top)
 		}
 		for a := range 32 {
-			for r := hearthFloor + 2.0; r <= homeLevel-2; r += 4 {
+			for r := hearthFloor + 2.0; r <= homehex.Flat-1; r += 4 {
 				x, z := cx+r*math.Cos(float64(a)*math.Pi/16), cz+r*math.Sin(float64(a)*math.Pi/16)
 				if got := l.Ground(int(x), int(z)); got != want {
 					t.Fatalf("seed %d: the ground is %d at (%.0f, %.0f) and %d in the middle", seed, got, x-cx, z-cz, want)
 				}
 			}
 		}
-		if hearths := l.Hearths(); hearths[0] != [2]float64{cx, cz} {
+		if hearths := l.Hearths(); hearths[0] != [2]float64{cx + 0.5, cz + 0.5} {
 			t.Errorf("seed %d: the first hearth is at %v", seed, hearths[0])
 		}
 	}
@@ -358,9 +358,9 @@ func TestHomeLevelIncludesRoadShoulders(t *testing.T) {
 	l := FreshHome(0, MaxPlayers)
 	cx, cz := l.Grid().Centre(hexgrid.Hex{})
 	want := l.Ground(int(cx), int(cz))
-	for dx := -42; dx <= 41; dx++ {
-		for dz := -42; dz <= 41; dz++ {
-			if math.Hypot(float64(dx)+0.5, float64(dz)+0.5) > homeLevel {
+	for dx := -homehex.Flat; dx < homehex.Flat; dx++ {
+		for dz := -homehex.Flat; dz < homehex.Flat; dz++ {
+			if math.Hypot(float64(dx)+0.5, float64(dz)+0.5) > homehex.Flat-1 {
 				continue
 			}
 			if got := l.Ground(int(cx)+dx, int(cz)+dz); got != want {
