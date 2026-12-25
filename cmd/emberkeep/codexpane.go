@@ -396,14 +396,8 @@ func showMenu(g *game, what string) {
 		g.gear.last = proto.Gear{Kit: sampleKit()}
 		g.openRPG(pane)
 		demoWeapons(g, what)
-		if what == "mapmarks" {
-			// Two keys' doors, a friend and one who needs help.
-			g.quests.journal.Opens = []string{mapKey + "librarians_key", mapKey + "smiths_key"}
-			g.others = map[int]*other{2: {name: "Bo", shown: [3]float64{1010, 200, 1020}}}
-			g.quests.trail.stars = []giverStar{{at: [3]float64{896, 200, 960}}}
-		}
-		if what == "mapnear" {
-			g.rpg.mapZoom = len(mapZooms) - 1
+		if pane == rpgMap {
+			demoMap(g, what)
 		}
 		if what == "inventory-keepsakes" {
 			demoKeepsakes(g)
@@ -485,8 +479,16 @@ var rpgPictures = map[string]rpgPane{
 	"inventory-keepsakes": rpgInventory,
 	"talents":             rpgTalents,
 	"map":                 rpgMap,
-	"mapnear":             rpgMap,
-	"mapmarks":            rpgMap,
+	"map-world":           rpgMap,
+	"map-local":           rpgMap,
+	"map-tip":             rpgMap,
+	"map-card":            rpgMap,
+	"map-friends":         rpgMap,
+	"map-zones":           rpgMap,
+	"map-no-quests":       rpgMap,
+	"map-no-family":       rpgMap,
+	"map-no-secrets":      rpgMap,
+	"map-no-danger":       rpgMap,
 }
 
 // guidePaneEntry gives the Guide's page whose pane a -menu name shows.

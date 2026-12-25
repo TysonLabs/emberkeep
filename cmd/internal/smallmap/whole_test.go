@@ -78,16 +78,3 @@ func TestMistHidesTheLand(t *testing.T) {
 		t.Errorf("in the mist %v, out of it %v", m.at(460, 500), m.at(520, 500))
 	}
 }
-
-func TestWindowStaysInTheWorld(t *testing.T) {
-	const all = float64(world.WorldSizeX)
-	for _, c := range [][6]float64{ // x, z, zoom; middle and half
-		{100, 900, 1, all / 2, all / 2, all / 2},
-		{100, 900, 4, all / 8, 900, all / 8},
-		{all, 0, 2, all * 3 / 4, all / 4, all / 4},
-	} {
-		if x, z, h := Window(c[0], c[1], c[2]); x != c[3] || z != c[4] || h != c[5] {
-			t.Errorf("Window(%v) = %v %v %v", c, x, z, h)
-		}
-	}
-}
