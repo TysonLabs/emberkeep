@@ -15,6 +15,8 @@ As of 25 December 2026:
 - **Released:** 2.7.0, on 25 December. Worlds of 2.6.0 open in it.
 - **Released:** 2.8.0. Worlds of 2.6.0 and 2.7.0 open in it, but only a new world
   has the new land.
+- **Released:** 2.9.0, on 25 December, with loot and gear (#604). Worlds of 2.6.0 to 2.8.1 open
+  in it, and their gear is changed to the new kind.
 
 | Release | What is in it |
 |---|---|
