@@ -66,7 +66,7 @@ func TestBlockRegistry(t *testing.T) {
 			t.Errorf("%v is not solid and opaque", b)
 		}
 		bars := b == IronBars || b == IronBarsZ
-		if hangs := b == HangingVine || b == LilyPad || b >= MeadowGrass && b <= Reeds || b == CragScrub || b == StakeTip; hangs && (!shaped || b.Solid() || b.Opaque() || b.Glows()) {
+		if hangs := b == HangingVine || b == LilyPad || b >= MeadowGrass && b <= Reeds || b == CragScrub || b == StakeTip || b == AshTuft; hangs && (!shaped || b.Solid() || b.Opaque() || b.Glows()) {
 			t.Errorf("%v: want a shape, not solid, not opaque and unlit", b)
 		} else if shaped && !bars && !hangs && (b.Solid() || b.Opaque() || !b.Glows()) {
 			t.Errorf("%v has a shape: want it neither solid nor opaque, and lit (#400)", b)

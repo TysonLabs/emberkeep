@@ -39,6 +39,7 @@ func TestTheShippedZones(t *testing.T) {
 		"The Bubbling Bog Lv 5–7 ",
 		"Whispering Hollows Lv 7–9 old_tree_hollow",
 		"The Elemental's Terrace Lv 9–10 elementals_garden",
+		"Dragon's Mountain Keep Lv 9–10 ",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %q\nwant %q", got, want)

@@ -27,6 +27,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
@@ -168,6 +169,10 @@ uniform int meadowCount;
 // for the quarry, and how many there are, 0 for none.
 uniform vec3 cragsHex[%d];
 uniform int cragsCount;
+// Dragon's Mountain Keep (#578, mountain.go): the middle of its hexagon, and
+// how many there are, 0 for none.
+uniform vec2 mountainHex[%d];
+uniform int mountainCount;
 // The tended grass round the hearths nearest to the camera (#570,
 // tended.go): where each is, and 1 for one that is there. turf is the first
 // and the last material of grass in detail's palette.
@@ -274,12 +279,20 @@ void main() {
         quarry += deep * cragsHex[i].z;
     }
     crags = clamp(2.0 * crags - 1.0, 0.0, 1.0);
+    float mountain = 0.0; // the same of the mountain
+    for (int i = 0; i < mountainCount; i++) {
+        vec2 d = abs(fragPlace - mountainHex[i]);
+        mountain += clamp(0.5 - (max(d.y, d.x * 0.8660254 + d.y * 0.5) - mist.x) / 28.0, 0.0, 1.0);
+    }
+    mountain = clamp(2.0 * mountain - 1.0, 0.0, 1.0);
     if (coded > 0.5) {
         vec3 lamps = mix(mix(lampCol, vec3(0.50, 1.05, 0.24), bog), vec3(0.72, 0.84, 0.74), meadow);
         // The fires' light is pale gold and the crystals' cyan: no lamp in the
         // crags makes their terracotta glow like a danger mark.
         lamps = mix(lamps, mix(vec3(0.86, 0.74, 0.48), vec3(0.20, 0.86, 1.00), min(quarry, 1.0)), crags);
-        baked = fragColor.b > 0.998 ? mix(faceCol, vec3(1.0), max(max(bog, meadow), crags)) * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lamps * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
+        // The vents' light is amber-gold, yellower than a danger mark.
+        lamps = mix(lamps, vec3(0.90, 0.74, 0.34), mountain);
+        baked = fragColor.b > 0.998 ? mix(faceCol, vec3(1.0), max(max(bog, meadow), max(crags, mountain))) * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lamps * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
         if (hall.z > 0.0 && fragColor.b <= 0.998) {
             // The great cavern is filled with the ember's warm light, so its
             // far walls and roof show, at every hour.
@@ -318,6 +331,10 @@ void main() {
     if (coded > 0.5 && crags > 0.0 && fragColor.b <= 0.998) {
         // The night over the crags is a cool dusk, never black.
         baked = min(baked + (1.0 - min(skyCol.g + sunCol.g, 1.0)) * mix(vec3(0.31, 0.33, 0.42), vec3(0.23, 0.34, 0.44), min(quarry, 1.0)) * crags * (0.45 + 0.55 * fragColor.r), vec3(1.0));
+    }
+    if (coded > 0.5 && mountain > 0.0 && fragColor.b <= 0.998) {
+        // The night over the mountain is a cold dusk, never black.
+        baked = min(baked + (1.0 - min(skyCol.g + sunCol.g, 1.0)) * vec3(0.33, 0.36, 0.50) * mountain * (0.45 + 0.55 * fragColor.r), vec3(1.0));
     }
     // A banner's alpha (254) marks its cloth for the wind: it is drawn whole.
     vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a > 0.99 ? 1.0 : fragColor.a);
@@ -434,7 +451,7 @@ func blockFragment() string {
 	span := func(f float32) string { return strconv.FormatFloat(float64(f), 'f', -1, 32) }
 	row := atlas.Size / atlas.TileSize
 	flow := fmt.Sprintf(flowShader, row, row, world.TileFlowDown, row, row)
-	return strings.Replace(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, bog.MaxHexes, bogLampsMost, meadow.MaxHexes, crags.MaxHexes, tendedMost, atlas.Size, bogLampsMost, span(u1-u0), span(v0-v1), atlas.MaxMipLevel, tendedMost, tendedReach-tendedFade, tendedReach, row, world.TileGrassTop), "// FLOW", flow, 1)
+	return strings.Replace(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, bog.MaxHexes, bogLampsMost, meadow.MaxHexes, crags.MaxHexes, mountain.MaxHexes, tendedMost, atlas.Size, bogLampsMost, span(u1-u0), span(v0-v1), atlas.MaxMipLevel, tendedMost, tendedReach-tendedFade, tendedReach, row, world.TileGrassTop), "// FLOW", flow, 1)
 }
 
 // drawn is one chunk on the graphics card. A mesh with no vertices is not
@@ -695,12 +712,15 @@ type scene struct {
 	meadow    *meadowView
 	meadowLoc [2]int32 // the shader's meadowHex and meadowCount
 	// crags is the Goblin Crags (crags.go), nil in a land without.
-	crags     *cragsView
-	cragsLoc  [2]int32 // the shader's cragsHex and cragsCount
-	tendedLoc [2]int32 // the shader's tended and turf (tended.go)
-	hearths   [][2]float64
-	atlas     rl.Texture2D
-	tint      carving.Tint // paints the atlas again when -data changes the tints of carved faces
+	crags    *cragsView
+	cragsLoc [2]int32 // the shader's cragsHex and cragsCount
+	// mountain is Dragon's Mountain Keep (mountain.go), nil in a land without.
+	mountain    *mountainView
+	mountainLoc [2]int32 // the shader's mountainHex and mountainCount
+	tendedLoc   [2]int32 // the shader's tended and turf (tended.go)
+	hearths     [][2]float64
+	atlas       rl.Texture2D
+	tint        carving.Tint // paints the atlas again when -data changes the tints of carved faces
 	// painted is the atlas as it is on the card, and customTiles the
 	// players' own blocks' tiles painted on it (myblocks.go).
 	painted     *image.RGBA
@@ -810,6 +830,7 @@ func newScene() (*scene, error) {
 		bogLoc:      [5]int32{rl.GetShaderLocation(shader, "bogHex"), rl.GetShaderLocation(shader, "bogCount"), rl.GetShaderLocation(shader, "bogY"), rl.GetShaderLocation(shader, "bogLamp"), rl.GetShaderLocation(shader, "bogMist")},
 		meadowLoc:   [2]int32{rl.GetShaderLocation(shader, "meadowHex"), rl.GetShaderLocation(shader, "meadowCount")},
 		cragsLoc:    [2]int32{rl.GetShaderLocation(shader, "cragsHex"), rl.GetShaderLocation(shader, "cragsCount")},
+		mountainLoc: [2]int32{rl.GetShaderLocation(shader, "mountainHex"), rl.GetShaderLocation(shader, "mountainCount")},
 		tendedLoc:   [2]int32{rl.GetShaderLocation(shader, "tended"), rl.GetShaderLocation(shader, "turf")},
 		farFogLoc:   rl.GetShaderLocation(shader, "farFog"),
 		atlas:       texture,
@@ -871,6 +892,7 @@ func (s *scene) setLand(l worldgen.Land) {
 	s.setBog(l)
 	s.setMeadow(l)
 	s.setCrags(l)
+	s.setMountain(l)
 	s.hearths = l.Hearths()
 	s.setFarZone(keepZone(l))
 	s.setKeepLight(keepLightOf(l))
@@ -1418,6 +1440,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.bog.draw(s, lens, eye)
 		s.meadow.draw(s, lens, eye)
 		s.crags.draw(s, lens, eye)
+		s.mountain.draw(s, lens, eye)
 		s.alive.drawSpray(lens, s.puff(), s.day.tint, rl.GetTime())
 		s.alive.drawDraughts(lens, s.glow(), eye, s.day.tint, rl.GetTime()) // #444
 		s.alive.drawShafts(eye, s.day.sun, 1-float64(s.day.look.Stars))

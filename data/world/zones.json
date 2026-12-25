@@ -73,6 +73,18 @@
       "quests": [],
       "dungeon": "elementals_garden",
       "secrets": []
+    },
+    {
+      "id": "dragons_mountain_keep",
+      "season": "spring",
+      "name": "Dragon's Mountain Keep",
+      "hexes": [],
+      "levels": [9, 10],
+      "tint": "#8c8798",
+      "icon": "dragon_gate",
+      "quests": [],
+      "dungeon": "",
+      "secrets": []
     }
   ]
 }

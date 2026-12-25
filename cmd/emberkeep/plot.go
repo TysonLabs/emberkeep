@@ -119,6 +119,8 @@ func whose(l worldgen.Land, me int, x, z float64) string {
 		return "the Mossy Meadowlands"
 	case worldgen.Crags:
 		return "the Goblin Crags"
+	case worldgen.Mountain:
+		return "Dragon's Mountain Keep"
 	case worldgen.Fog:
 		return "fogged land"
 	}

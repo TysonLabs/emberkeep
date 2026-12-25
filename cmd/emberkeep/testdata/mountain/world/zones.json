@@ -1,0 +1,7 @@
+{
+  "$schema_version": 1,
+  "note": "Not the game's zones: the hexagon Dragon's Mountain Keep is to have, for tests and pictures (-mountain, docs/mountain.md). Its real placement is a later change.",
+  "zones": [
+    {"id": "dragons_mountain_keep", "season": "spring", "name": "Dragon's Mountain Keep", "hexes": [[0, -5]], "levels": [9, 10], "tint": "#8c8798", "icon": "dragon_gate", "quests": [], "dungeon": "", "secrets": []}
+  ]
+}

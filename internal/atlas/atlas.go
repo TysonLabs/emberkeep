@@ -708,6 +708,21 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileGoblinEmbers:    goblinEmbers,
 	world.TileCragScrub:       cragScrub,
 	world.TileStakeTip:        stakeTip,
+
+	world.TileBasalt:            basaltTile(basaltMid, 190),
+	world.TileBasaltPale:        basaltTile(basaltMid.scale(1.38), 193),
+	world.TileAshEarth:          ashEarth,
+	world.TileMountainBrick:     mountainBrick,
+	world.TileMountainBrickWorn: mountainBrickWorn,
+	world.TileCourtPaving:       courtPaving,
+	world.TileDragonScale:       dragonScale,
+	world.TileDragonHorn:        dragonHorn,
+	world.TileDragonEye:         dragonEye,
+	world.TileEmberVent:         emberVent,
+	world.TileEmberCrack:        emberCrack,
+	world.TileFireBowl:          fireBowl,
+	world.TileSummitDoor:        summitDoor,
+	world.TileAshTuft:           ashTuft,
 }
 
 func channel(v float64) uint8 {
