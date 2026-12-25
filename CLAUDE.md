@@ -62,6 +62,8 @@ game design, the architecture decisions, and the roadmap.
   `-menu character`, `-menu weapons`, `-menu inventory` and `-menu talents` draw the Character, Weapons, Inventory and Talents & Abilities
   menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the
   burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
+  `-menu paperdoll` (and `paperdoll-pack`, `-hands`, `-empty`, `-busy`) and `-menu lootcraft` (and `lootcraft-weapon`, `-salvage`, `-sure`) draw the
+  keeper's ten slots, making and salvage over made-up loot (`cmd/emberkeep/lootpane.go`, #604); they are not in play yet.
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
   `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, as only one of the game's own, The Bubbling Bog, has a place yet.
   `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).

@@ -664,6 +664,7 @@ type scene struct {
 	keepChests []keepChestShown
 	keepChestT float64
 	loot       []lootShown // the loot on the ground (loot_drops.go, #604)
+	lootArt    lootArt     // the pictures of the keeper's loot (lootpane_draw.go, #604)
 	quest      questScene  // what the quests draw (#464)
 	charms     charmsShown // the keepsakes' looks (charms.go, #466)
 	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
@@ -910,6 +911,7 @@ func (s *scene) unload() {
 	s.whole.unload()
 	s.mapLayer.unload()
 	s.hints.unload()
+	s.lootArt.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws

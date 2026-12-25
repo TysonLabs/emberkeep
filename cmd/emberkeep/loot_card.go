@@ -31,6 +31,7 @@ type lootRow struct {
 // lootCard is what a card says.
 type lootCard struct {
 	rarity     loot.Rarity
+	kind       string // the word at the top, "" for the rarity's own
 	name       string
 	instead    string // what comes off for it
 	rows       [3]lootRow
@@ -39,13 +40,19 @@ type lootCard struct {
 
 // cardOf puts a piece in words, against what the keeper wears.
 func (l *lootSeen) cardOf(it loot.Item) lootCard {
+	return cardAgainst(l.worn, it, loot.Built().Name)
+}
+
+// cardAgainst puts a piece in words, against a worn set, whose pieces' names
+// nameOf gives.
+func cardAgainst(worn loot.Worn, it loot.Item, nameOf func(loot.Item) string) lootCard {
 	all := loot.Built()
-	off, by := l.worn.ComesOff(it), l.worn.Change(it)
+	off, by := worn.ComesOff(it), worn.Change(it)
 	c := lootCard{rarity: it.Rarity, name: all.Name(it), instead: "You wear nothing here yet"}
 	if len(off) > 0 {
 		names := make([]string, len(off))
 		for i, o := range off {
-			names[i] = all.Name(*o)
+			names[i] = nameOf(*o)
 		}
 		c.instead = "Swaps out " + strings.Join(names, " and ")
 	}
@@ -86,20 +93,35 @@ func (s *scene) drawLootCard(g *game, cam *flycam.Camera) {
 		return
 	}
 	k, c := s.hud, g.loot.cardOf(it)
-	const inner = lootCardWide - 2*lootCardPad
-	insteadTall := linesTall(k, c.instead, inner, ui.Small)
-	tall := float32(lootCardPad+24+28) + insteadTall + 2*ui.Grid + 3*lootRowTall + lootCardPad - ui.Grid
-	perkTall := float32(0)
+	r := lootCardAt(k.H(), g.vitalsAt(k.W(), k.H()).top, c.tall(k))
+	c.draw(k, r)
+}
+
+// lootCardIn is the room between the card's sides.
+const lootCardIn = lootCardWide - 2*lootCardPad
+
+// tall is how tall the card is: as its words need.
+func (c lootCard) tall(k *ui.Kit) float32 {
+	tall := float32(lootCardPad+24+28) + linesTall(k, c.instead, lootCardIn, ui.Small) + 2*ui.Grid + 3*lootRowTall + lootCardPad - ui.Grid
 	if c.perk != "" {
-		perkTall = 2*ui.Grid + float32(ui.Body) + 2*ui.Grid + linesTall(k, c.does, inner, ui.Body)
-		tall += perkTall
+		tall += 2*ui.Grid + float32(ui.Body) + 2*ui.Grid + linesTall(k, c.does, lootCardIn, ui.Body)
 	}
-	r := lootCardAt(k.H(), g.vitalsAt(k.W(), k.H()).top, tall)
+	return tall
+}
+
+// draw draws the card in r, which is lootCardWide across and tall high. It is
+// the one look of a piece's card, on the ground and in the menus.
+func (c lootCard) draw(k *ui.Kit, r ui.Rect) {
+	const inner = lootCardIn
 	ink := impact.LootColour(c.rarity)
 	k.Box(r, ui.Panel, ink, ui.SelectWidth)
 	x, y := r.X+lootCardPad, r.Y+lootCardPad
 	k.Shape(x+8, y+float32(ui.Body)/2, 8, impact.LootBadge(c.rarity), ink)
-	k.Label(x+24, y-1, c.rarity.Name(), ui.Body, ui.Strong, ink)
+	kind := c.kind
+	if kind == "" {
+		kind = c.rarity.Name()
+	}
+	k.Label(x+24, y-1, kind, ui.Body, ui.Strong, ink)
 	y += 24
 	size := ui.Heading
 	if k.Measure(c.name, size, ui.Strong) > inner { // the bosses' pieces have long names
@@ -108,7 +130,7 @@ func (s *scene) drawLootCard(g *game, cam *flycam.Camera) {
 	k.Label(x, y, fitIn(k, c.name, size, ui.Strong, inner), size, ui.Strong, ui.Text)
 	y += 28
 	k.Lines(x, y, inner, c.instead, ui.Small, ui.Plain, ui.TextDim)
-	y += insteadTall + 2*ui.Grid
+	y += linesTall(k, c.instead, inner, ui.Small) + 2*ui.Grid
 	for _, row := range c.rows {
 		own := ui.Text
 		if row.is == 0 {
