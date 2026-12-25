@@ -16,8 +16,8 @@ import (
 // Home and the name card (issues #92 and #540; see "Home" in docs/ui.md).
 
 const (
-	nameCardW = 480
-	nameCardH = 300
+	nameCardW = 500
+	nameCardH = 414
 )
 
 // offline is what a status says it is behind for when there is no network.
@@ -228,6 +228,7 @@ func (u *ui) openName() {
 	if u.firstRun {
 		u.nameCard.Text = ""
 	}
+	u.cardAvatar = avatarOf(u.avatar)
 	u.nameCard.Focus()
 	u.show(atName)
 	u.nameOpened = true
@@ -245,10 +246,10 @@ func (u *ui) takeName() {
 	if !ok {
 		return
 	}
-	old := u.name.text
-	u.name.text = name
+	old, was := u.name.text, u.avatar
+	u.name.text, u.avatar = name, u.cardAvatar
 	if !u.remember() {
-		u.name.text = old
+		u.name.text, u.avatar = old, was
 		u.say("Your name could not be saved. Try again.", true)
 		return
 	}
@@ -273,47 +274,83 @@ func (u *ui) nameAction(cancel, save bool) {
 	}
 }
 
-// drawName draws the name card: "Welcome, adventurer!" on the first
-// start, in the middle of the window; "Your name" when it is changed.
+// nameCardAt places the name card in a window: in the column at the left
+// on the first start, with the art beside it, or in the middle of the page.
+func nameCardAt(w, h float32, first bool) kit.Rect {
+	r := kit.Rect{W: nameCardW, H: nameCardH}
+	if first {
+		r.Y = max(76, (h-r.H)/2)
+		return r
+	}
+	x, cw := contentOf(w)
+	r.X, r.Y = x+(cw-r.W)/2, max(24, (h-r.H)/2)
+	return r
+}
+
+// drawName draws the name card: Pip's welcome on the first start, and the
+// player's name and picture when they are changed.
 func (u *ui) drawName(enter bool) {
 	k := u.kit
 	opened := u.nameOpened
-	x, w := u.content()
+	card := nameCardAt(k.W(), k.H(), u.firstRun)
 	if u.firstRun {
-		x, w = 0, k.W()
+		u.startColumn(card.W)
+	} else {
+		k.Card(card)
 	}
-	card := kit.Rect{X: x + (w-nameCardW)/2, Y: max(170, (k.H()-nameCardH)/2), W: nameCardW, H: nameCardH}
-	k.Box(card, slate.Panel, slate.Edge, kit.BorderWidth)
-	title, ask, button := "Welcome, adventurer!", "What should we call you?", "START"
+	x, w := card.X+32, card.W-64
+	title, ask, button := "Hi, I'm Pip!", "What should we call you?", "START"
 	if !u.firstRun {
-		title, ask, button = "Your name", "Your friends see it over your head.", "SAVE"
+		title, ask, button = "Who is playing?", "Friends see your name over your head.", "SAVE"
 	}
-	k.Label(card.X+32, card.Y+28, title, kit.Title, kit.Strong, slate.Gold)
-	k.Label(card.X+32, card.Y+72, ask, kit.Body, kit.Plain, slate.Dim)
-	field := kit.Rect{X: card.X + 32, Y: card.Y + 124, W: card.W - 64, H: kit.FieldHeight}
+	const pip = 84
+	if t := u.art["pip"]; t.ID != 0 {
+		sc := k.Scale()
+		wide := pip * float32(t.Width) / float32(t.Height)
+		rl.DrawTexturePro(t, rl.NewRectangle(0, 0, float32(t.Width), float32(t.Height)), rl.NewRectangle((x+(pip-wide)/2)*sc, (card.Y+22)*sc, wide*sc, pip*sc), rl.Vector2{}, 0, rl.White)
+	}
+	k.Label(x+pip+18, card.Y+34, title, kit.Title, kit.Strong, slate.Text)
+	k.Label(x+pip+18, card.Y+74, ask, kit.Heading, kit.Plain, slate.Dim)
+
+	field := kit.Rect{X: x, Y: card.Y + 138, W: w, H: kit.FieldHeight}
 	entered := k.Field(field, &u.nameCard)
 	ok := nameOK(u.nameCard.Text)
-	help, ink := "1 to 24 letters, digits, spaces, - or _", slate.Dim
+	help, ink := "Your first name or a nickname is great.", slate.Dim
 	if u.msgBad && u.msg != "" {
 		help, ink = u.msg, kit.Danger
-	} else if !ok && u.nameCard.Text != "" {
-		ink = kit.Danger
+	} else if !ok && strings.TrimSpace(u.nameCard.Text) != "" {
+		help, ink = "Use only letters, numbers, spaces, - and _.", kit.Danger
 	}
-	k.Label(field.X, field.Y+field.H+8, help, kit.Small, kit.Plain, ink)
-	bw := card.W - 64
-	cancel := false
+	k.Label(field.X, field.Y+field.H+8, help, kit.Body, kit.Plain, ink)
+
+	const face = 64
+	y := field.Y + field.H + 44
+	k.Label(x, y, "Pick a picture", kit.Heading, kit.Strong, slate.Text)
+	k.Lines(x, y+26, w-avatarRowW(face)-16, "Or just your letter.", kit.Body, kit.Plain, slate.Dim)
+	u.cardAvatar = u.avatarRow(x+w-avatarRowW(face), y-6, face, u.cardAvatar, u.nameCard.Text)
+
+	bottom := card.Y + card.H - 26 - 54
+	start := kit.Rect{X: x, Y: bottom, W: w, H: 54}
 	if !u.firstRun {
-		bw = (card.W - 64 - 12) / 2
-		cancel = k.Button(kit.Rect{X: card.X + 32 + bw + 12, Y: card.Y + card.H - 32 - kit.ButtonHeight, W: bw, H: kit.ButtonHeight}, "CANCEL", kit.Quiet, true)
+		start.W = (w - 12) / 2
 	}
-	start := kit.Rect{X: card.X + 32, Y: card.Y + card.H - 32 - kit.ButtonHeight, W: bw, H: kit.ButtonHeight}
-	save := k.Button(start, button, kit.Primary, ok) || (ok && (entered || (enter && !k.Keys())))
+	save := u.bigButton(start, button, kit.Primary, ok) || (ok && (entered || (enter && !k.Keys())))
+	cancel := !u.firstRun && k.Button(kit.Rect{X: x + start.W + 12, Y: bottom, W: start.W, H: 54}, "CANCEL", kit.Quiet, true)
 	u.nameAction(cancel, save)
 	if opened {
 		// A pointer release on the player chip also reaches Field during this
 		// first draw. Keep the field ready to type in as openName intended.
 		u.nameCard.Focus()
 	}
+}
+
+// startColumn draws the column of the first start, with the game's name.
+func (u *ui) startColumn(w float32) {
+	k := u.kit
+	sc := k.Scale()
+	rl.DrawRectangleRec(rl.NewRectangle(0, 0, w*sc, k.H()*sc), slate.Ground)
+	rl.DrawRectangleRec(rl.NewRectangle(w*sc-1, 0, 1, k.H()*sc), slate.Edge)
+	k.Label((w-k.Measure("EMBERKEEP", kit.Title, kit.Display))/2, 40, "EMBERKEEP", kit.Title, kit.Display, slate.Gold)
 }
 
 // startUp opens the first screen: the name card if no name was ever kept.

@@ -169,6 +169,9 @@ func (ww *Watch) ToggleFull() {
 	ww.full = !ww.full
 }
 
+// Full says whether the window is full screen.
+func (ww *Watch) Full() bool { return ww.full }
+
 // Kept gives the window to keep.
 func (ww *Watch) Kept() State {
 	w := ww.plain

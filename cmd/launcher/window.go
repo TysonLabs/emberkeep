@@ -9,6 +9,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 
@@ -100,6 +101,14 @@ type ui struct {
 	moving     bool         // Settings shows the row for a new folder of the game
 	folder     kit.Field    // the new folder of the game, as typed or chosen
 	worldCard  kit.Field    // the name on the world's name screen
+	avatar     string       // the player's picture, one of avatars
+	cardAvatar string       // and the one chosen on the name card
+	prefs      prefs.Prefs  // the choices of the game that Settings shows
+	prefsPath  string       // the game's settings file, or "" for none
+	prefsOld   bool         // a game runs, which may change them
+	loud       bool         // the volume was moved and is not kept yet
+	full       bool         // the window is full screen
+	fullAsk    bool         // the full-screen button was pressed
 	drawer     bool         // the drawer for grown-ups is open on Worlds
 
 	playedAt map[string]played // when each world was last played
@@ -137,7 +146,8 @@ func newUI(f *flow, dir string) *ui {
 	u.firstRun = firstRun
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
-	u.recent, u.seenNews = set.Recent, set.SeenNews
+	u.recent, u.seenNews, u.avatar = set.Recent, set.SeenNews, set.Avatar
+	u.prefs = prefs.Load("") // until window says where the game keeps them
 	u.notes, u.build = loadNotes(), version.Version
 	u.high = highlightsOf(u.notes, u.build)
 	return u
@@ -161,7 +171,7 @@ func (u *ui) remember() bool {
 // save writes the settings as they are now.
 func (u *ui) save() error {
 	name, _ := u.player()
-	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world, SeenNews: u.seenNews}).save(u.dir)
+	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world, SeenNews: u.seenNews, Avatar: u.avatar}).save(u.dir)
 }
 
 // join starts the game on the server whose address is typed. The server
@@ -335,6 +345,9 @@ func (u *ui) stopServer() {
 }
 
 func (u *ui) show(at screen) {
+	if u.loud { // a volume that was still being moved is kept
+		u.keepVolume()
+	}
 	u.at = at
 }
 
@@ -362,9 +375,10 @@ func (u *ui) frame() {
 	// the one before it. Read the status afterwards so this frame's version
 	// line describes the version now in use.
 	s := u.f.status()
+	u.followPrefs()
 	rl.ClearBackground(slate.Ground)
 	k := u.kit
-	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
+	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), prefs.SizeOffsets[u.prefs.Size]))
 	k.Begin()
 	u.backdrop()
 	// Alt+Enter is full screen: it plays nothing.
@@ -465,7 +479,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		rl.BeginDrawing()
 		u.frame()
 		rl.EndDrawing()
-		win.FollowFrame(kept, fullKey())
+		win.FollowFrame(kept, fullKey() || u.fullAsk)
+		u.full, u.fullAsk = win.Full(), false
 		if snap == "" || (s.stage != ready && s.stage != failed) {
 			continue
 		}
@@ -490,6 +505,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.startMove()
 			case "backups":
 				u.showBackups(u.world)
+			case "player":
+				u.openName()
 			case "worlds":
 				u.show(atWorlds)
 			case "worlds-grownups":

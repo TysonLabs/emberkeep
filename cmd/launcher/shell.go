@@ -166,7 +166,7 @@ func (u *ui) backdrop() {
 	left := sideWidth(u.kit.W()) * sc
 	first := u.firstRun && u.at == atName
 	if first {
-		left = 0
+		left = nameCardW * sc
 	}
 	if t := u.art["hero"]; t.ID != 0 {
 		src := kit.Cover(float32(t.Width), float32(t.Height), sw-left, sh)

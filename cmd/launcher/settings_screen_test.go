@@ -1,8 +1,14 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"testing"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 )
 
 func TestSettingsTabsAndTheNewFolderRow(t *testing.T) {
@@ -69,4 +75,78 @@ func TestClosingTheNewFolderRowDiscardsAnOutstandingPicker(t *testing.T) {
 	if u.moving || u.picker != nil || u.path.text != "" {
 		t.Fatalf("after Esc and a late picker reply: moving %v, picker %v, path %q", u.moving, u.picker != nil, u.path.text)
 	}
+}
+
+func TestSettingsChangesTheGamesOwnSettings(t *testing.T) {
+	u := readyUI(t, false)
+	path := filepath.Join(t.TempDir(), prefs.File)
+	if err := os.WriteFile(path, []byte(`{"third_person":true,"sound":{"overall":40,"music":10}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	u.keepPrefs(path)
+	if u.prefs != (prefs.Prefs{Volume: 40, Size: prefs.Auto}) {
+		t.Fatalf("Settings shows %+v", u.prefs)
+	}
+	// A volume that is still being moved when another place is opened is kept.
+	u.prefs.Volume, u.loud = 65, true
+	u.goTo(spotHome)
+	if got := prefs.Load(path); got.Volume != 65 || u.loud {
+		t.Fatalf("the volume kept is %d", got.Volume)
+	}
+	// What the game changed while it ran is shown when it has ended.
+	u.game = &proc{}
+	u.followPrefs()
+	if err := prefs.SetSize(path, prefs.Large); err != nil {
+		t.Fatal(err)
+	}
+	u.game = nil
+	u.followPrefs()
+	if u.prefs != (prefs.Prefs{Volume: 65, Size: prefs.Large}) {
+		t.Errorf("after the game Settings shows %+v", u.prefs)
+	}
+	// One that cannot be kept is said, and the true one is shown.
+	if err := os.WriteFile(path, []byte(`{"sound":`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	u.prefs.Volume = 5
+	u.keepVolume()
+	if !u.msgBad || u.prefs.Volume != prefs.VolumeStart {
+		t.Errorf("a broken file: %q, volume %d", u.msg, u.prefs.Volume)
+	}
+}
+
+// The settings of v2.6.0 open as they are, and what this launcher adds to
+// them stops no older launcher: it reads what it knows.
+func TestTheSettingsOf260OpenUnchanged(t *testing.T) {
+	dir := t.TempDir()
+	was := `{"name":"Ann","join":"192.168.1.20","recent":[{"addr":"192.168.1.20","at":1765800000}],"files":"/games/emberkeep","worlds":[{"id":"main","name":"Pine Hollow"},{"id":"w1","name":"Stonehaven"}],"world":"w1"}`
+	if err := os.WriteFile(filepath.Join(dir, "launcher.json"), []byte(was), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	u := newUI(&flow{}, dir)
+	if u.firstRun || u.name.text != "Ann" || u.world != "w1" || u.named("w1") != "Stonehaven" || len(u.worlds) != 2 || u.files != "/games/emberkeep" || len(u.recent) != 1 || u.noWorld() {
+		t.Fatalf("2.6.0's settings opened as %+v", u)
+	}
+	if worldHome(dir, "main") != dir || worldHome(dir, "w1") != filepath.Join(dir, "worlds", "w1") {
+		t.Error("the worlds are looked for in another place")
+	}
+	if err := u.save(); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "launcher.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := compact(t, b); got != was {
+		t.Errorf("saved again it is\n%s\nwant\n%s", got, was)
+	}
+}
+
+func compact(t *testing.T, b []byte) string {
+	t.Helper()
+	var out bytes.Buffer
+	if err := json.Compact(&out, b); err != nil {
+		t.Fatal(err)
+	}
+	return out.String()
 }

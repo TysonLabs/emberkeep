@@ -5,6 +5,9 @@ import (
 	"strings"
 	"time"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 )
@@ -16,16 +19,13 @@ import (
 type tab int
 
 const (
-	tabPlayer tab = iota // the player's name
-	tabFiles             // where the game is kept, the check and the logs
+	tabPlayer tab = iota // what a child changes
+	tabFiles             // for grown-ups: where the game is kept, the check and the logs
 )
 
 // The sizes of Settings, in design units, from the design.
 const (
-	tabTop    = bodyTop
-	tabH      = 44
-	panelTop  = 188
-	settingRw = 80 // one row of the panel
+	tabTop = bodyTop
 )
 
 // openSettings opens Settings at a tab.
@@ -54,29 +54,58 @@ func (u *ui) startMove() {
 	u.folder.Focus()
 }
 
-// drawSettings draws Settings: its tabs and the open one.
+// keepPrefs says where the game keeps its settings, and reads them.
+func (u *ui) keepPrefs(path string) {
+	u.prefsPath = path
+	u.prefs = prefs.Load(path)
+}
+
+// followPrefs reads the game's settings again when a game has ended: they
+// may have been changed in it.
+func (u *ui) followPrefs() {
+	switch {
+	case u.game != nil:
+		u.prefsOld = true
+	case u.prefsOld:
+		u.prefsOld = false
+		u.prefs = prefs.Load(u.prefsPath)
+	}
+}
+
+// changePref keeps one choice of the game's settings, or says that it
+// could not be kept and shows what is there.
+func (u *ui) changePref(err error) {
+	u.say("", false)
+	if err != nil {
+		llog.Printf("a setting of the game could not be kept: %v", err)
+		u.say("That could not be saved. Try again.", true)
+	}
+	u.prefs = prefs.Load(u.prefsPath)
+}
+
+// drawSettings draws Settings: what a child changes, and on the
+// grown-ups' tab the files and the logs.
 func (u *ui) drawSettings(s status, enter bool) {
 	k := u.kit
 	x, w := u.content()
-	u.pageHead(x, w, "Settings", "Changes are kept as you make them.")
-	tx := x
-	for _, t := range []struct {
-		at   tab
-		name string
-	}{{tabPlayer, "Player"}, {tabFiles, "Files and logs"}} {
-		tw := k.Measure(t.name, kit.Heading, kit.Strong) + 32
-		r := kit.Rect{X: tx, Y: tabTop, W: tw, H: tabH}
-		if k.Choice(r, t.name, kit.Quiet, false) && u.tab != t.at {
-			u.openSettings(t.at)
-		}
-		if u.tab == t.at {
-			k.Box(r, slate.Active, slate.Gold, kit.SelectWidth)
-			k.LabelIn(r, t.name, kit.Heading, kit.Strong, slate.Text)
-		}
-		tx += tw + 8
+	names := []string{"For you", "Grown-ups"}
+	tw := u.tabsWidth(names)
+	line := "Changes are kept as you make them."
+	if u.tab == tabPlayer && u.game != nil {
+		line = "Close the game to change the volume or the text size."
 	}
-	panel := kit.Rect{X: x, Y: panelTop, W: w, H: max(4*settingRw+32, k.H()-panelTop-56)}
-	k.Box(panel, slate.Panel, slate.Edge, kit.BorderWidth)
+	msg, bad := u.msg, u.msgBad
+	if u.tab == tabFiles {
+		// The files' messages can be long: they have their own place.
+		line, u.msg = "The game's files, and what to send when you ask for help.", ""
+	}
+	u.pageHead(x, w-tw-20, "Settings", line)
+	u.msg, u.msgBad = msg, bad
+	if at := tab(u.tabs(x+w-tw, pageTop+2, names, int(u.tab))); at != u.tab {
+		u.openSettings(at)
+	}
+	panel := kit.Rect{X: x, Y: bodyTop, W: w, H: min(k.H()-bodyTop-pageFoot, 500)}
+	k.Card(panel)
 	if u.tab == tabPlayer {
 		u.playerTab(panel)
 		return
@@ -84,23 +113,117 @@ func (u *ui) drawSettings(s status, enter bool) {
 	u.filesTab(panel, s, enter)
 }
 
-// playerTab draws the player's settings: the name, which the name card
-// changes.
+// playerTab draws what a child changes: the picture, the name, the volume,
+// the size of the words and full screen.
 func (u *ui) playerTab(p kit.Rect) {
 	k := u.kit
-	x, y := p.X+24, p.Y+24
-	k.Label(x, y, "Your name", kit.Heading, kit.Strong, slate.Text)
-	k.Label(x, y+28, "What other players see. 1 to 24 letters, digits, spaces, - or _.", kit.Small, kit.Plain, slate.Dim)
-	bx := p.X + p.W - 24
-	if k.Button(kit.Rect{X: bx - 132, Y: y - 4, W: 132, H: kit.ButtonHeight}, "CHANGE", kit.Quiet, true) {
+	const pad, avatar = 24, 68
+	x, right := p.X+pad, p.X+p.W-pad
+	top := float32(avatar + 24)
+	row := (p.H - 16 - top) / 4
+	idle := u.game == nil
+	// Each row has its name and a line at the left; mid is its middle.
+	name := func(i int, title, line string) (mid float32) {
+		y, h := p.Y+8, top
+		if i > 0 {
+			y, h = p.Y+8+top+float32(i-1)*row, row
+			k.Rule(x, y, p.W-2*pad)
+		}
+		mid = y + h/2
+		k.Label(x, mid-22, title, kit.Heading, kit.Strong, slate.Text)
+		k.Label(x, mid+4, line, kit.Body, kit.Plain, slate.Dim)
+		return mid
+	}
+
+	mid := name(0, "Your keeper", "Pick a picture.")
+	if at := u.avatarRow(right-avatarRowW(avatar), mid-avatar/2, avatar, u.avatar, u.name.text); at != u.avatar {
+		was := u.avatar
+		u.avatar = at
+		if !u.remember() {
+			u.avatar = was
+			u.say("That could not be saved. Try again.", true)
+		}
+	}
+
+	mid = name(1, "Your name", "Friends see it over your head.")
+	if k.Button(kit.Rect{X: right - 116, Y: mid - 22, W: 116, H: 44}, "CHANGE", kit.Quiet, true) {
 		u.openName()
 		return
 	}
-	nw := k.Measure(u.name.text, kit.Title, kit.Strong)
-	k.Label(bx-132-24-nw, y+4, u.name.text, kit.Title, kit.Strong, slate.Gold)
-	k.Rule(x, y+settingRw-24, p.W-48)
-	k.Label(x, y+settingRw, "More settings", kit.Heading, kit.Strong, slate.Text)
-	k.Lines(x, y+settingRw+28, p.W-48, "Controls, sound and the size of the menus are set in the game's own settings for now.", kit.Small, kit.Plain, slate.Dim)
+	shown := u.clip(u.name.text, p.W*0.36, kit.Dialog, kit.Strong)
+	k.Label(right-116-20-k.Measure(shown, kit.Dialog, kit.Strong), mid-12, shown, kit.Dialog, kit.Strong, slate.Gold)
+
+	mid = name(2, "Volume", "How loud the game is.")
+	const step = 0.05
+	bar := kit.Rect{X: right - 320, Y: mid - 22, W: 250, H: 44}
+	share := float32(u.prefs.Volume) / 100
+	_, _, ringed := k.Part(bar, idle)
+	now := k.Slider(bar, share, step, idle, ringed)
+	if ringed {
+		switch {
+		case rl.IsKeyPressed(rl.KeyRight):
+			now = kit.Slide(share, step, 1)
+		case rl.IsKeyPressed(rl.KeyLeft):
+			now = kit.Slide(share, step, -1)
+		}
+	}
+	if now != share {
+		u.prefs.Volume, u.loud = int(now*100+0.5), true
+	}
+	if u.loud && !rl.IsMouseButtonDown(rl.MouseButtonLeft) { // kept once, when it is let go
+		u.keepVolume()
+	}
+	pct := fmt.Sprintf("%d%%", u.prefs.Volume)
+	k.Label(right-k.Measure(pct, kit.Heading, kit.Strong), mid-10, pct, kit.Heading, kit.Strong, slate.Text)
+
+	line := "How big the words are."
+	sw, sh := rl.GetScreenWidth(), rl.GetScreenHeight()
+	if u.prefs.Size > prefs.Auto && kit.AutoScale(sw, sh, prefs.SizeOffsets[u.prefs.Size]) == kit.AutoScale(sw, sh, 0) {
+		line = "Bigger words need a bigger window."
+	}
+	mid = name(3, "Text size", line)
+	const gap = 8
+	bx := right
+	for i := prefs.Sizes - 1; i >= 0; i-- {
+		bw := k.Measure(prefs.SizeNames[i], kit.Heading, kit.Strong) + 28
+		bx -= bw
+		r := kit.Rect{X: bx, Y: mid - 22, W: bw, H: 44}
+		used, over, ringed := k.Part(r, idle)
+		body, edge, ink := slate.Raised, slate.Edge, slate.Text
+		switch {
+		case i == u.prefs.Size:
+			body, edge = slate.Active, slate.Gold
+		case over:
+			body = slate.Hover
+		}
+		if !idle {
+			ink = slate.Dim
+		}
+		k.Box(r, body, edge, kit.BorderWidth)
+		k.LabelIn(r, prefs.SizeNames[i], kit.Heading, kit.Strong, ink)
+		if ringed {
+			k.Ring(r)
+		}
+		if used && i != u.prefs.Size {
+			u.changePref(prefs.SetSize(u.prefsPath, i))
+		}
+		bx -= gap
+	}
+
+	mid = name(4, "Full screen", "This window. In the game, press F11.")
+	word := "TURN ON"
+	if u.full {
+		word = "TURN OFF"
+	}
+	if k.Button(kit.Rect{X: right - 132, Y: mid - 22, W: 132, H: 44}, word, kit.Quiet, true) {
+		u.fullAsk = true
+	}
+}
+
+// keepVolume keeps the volume the slider was moved to.
+func (u *ui) keepVolume() {
+	u.loud = false
+	u.changePref(prefs.SetVolume(u.prefsPath, u.prefs.Volume))
 }
 
 // filesTab draws where the game's files are kept, the check of the files
@@ -109,13 +232,13 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	k := u.kit
 	x, y, bx := p.X+24, p.Y+24, p.X+p.W-24
 	idle := u.game == nil && u.srv == nil && (s.stage == ready || s.stage == failed)
-	k.Label(x, y, "THE GAME'S FILES", kit.Small, kit.Strong, slate.Gold)
+	u.caps(x, y, "THE GAME'S FILES")
 	kept := u.f.store.Dir
-	for k.Measure(kept, kit.Body, kit.Plain) > p.W-48-420 && len(kept) > 4 {
+	for k.Measure(kept, kit.Body, kit.Plain) > p.W-48-364 && len(kept) > 4 {
 		kept = "…" + kept[4:] // the end of a long path is what is shown
 	}
 	k.Label(x, y+22, kept, kit.Body, kit.Plain, slate.Text)
-	k.Lines(x, y+50, p.W-48-420, u.about(time.Now()), kit.Small, kit.Plain, slate.Dim)
+	k.Lines(x, y+50, p.W-48-364, u.about(time.Now()), kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: y - 4, W: 172, H: kit.ButtonHeight}, "CHANGE FOLDER…", kit.Quiet, !u.moving) {
 		u.startMove()
 	}
@@ -138,7 +261,7 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	}
 	k.Rule(x, row+14, p.W-48)
 	row += 34
-	k.Label(x, row, "CHECK THE FILES", kit.Small, kit.Strong, slate.Gold)
+	u.caps(x, row, "CHECK THE FILES")
 	k.Label(x, row+24, "Compares the game with the release and fetches again what is damaged.", kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: row - 4, W: 172, H: kit.ButtonHeight}, "CHECK FILES", kit.Quiet, idle) {
 		llog.Printf("a check of the files was asked for")
@@ -148,7 +271,7 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	}
 	k.Rule(x, row+70, p.W-48)
 	row += 92
-	k.Label(x, row, "LOGS", kit.Small, kit.Strong, slate.Gold)
+	u.caps(x, row, "LOGS")
 	k.Label(x, row+24, "What the game, the server and the launcher did. Send these if you are asked for them.", kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: row - 4, W: 172, H: kit.ButtonHeight}, "OPEN LOGS", kit.Quiet, true) {
 		u.open(logfile.Dir(u.dir), "The logs are in "+logfile.Dir(u.dir), "the logs folder")
@@ -207,7 +330,7 @@ func (u *ui) drawBackups() {
 	k.Box(panel, slate.Panel, slate.Edge, kit.BorderWidth)
 	bottom := panel.Y + panel.H + 16
 	if u.restoring != "" {
-		k.Label(x+24, panel.Y+24, "PUT A COPY BACK", kit.Small, kit.Strong, slate.Gold)
+		u.caps(x+24, panel.Y+24, "PUT A COPY BACK")
 		k.Lines(x+24, panel.Y+48, w-48, "Put back the world of "+describe(u.restoring, time.Local)+"? The world as it is now is copied first, so you can undo this.", kit.Body, kit.Plain, slate.Text)
 		if k.Button(kit.Rect{X: x + 24, Y: panel.Y + 120, W: 220, H: kit.ButtonHeight}, "YES, PUT IT BACK", kit.Primary, true) {
 			u.restore()

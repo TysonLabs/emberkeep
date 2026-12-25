@@ -19,6 +19,8 @@ const (
 	worldTall   = 300 // the highest a card gets
 	worldFoot   = 96  // under a card's picture: its name and PLAY
 	drawerW     = 348
+	worldNameW  = 480
+	worldNameH  = 300
 )
 
 // worldRects places a card for each world in a box: three in a row, and a
@@ -274,7 +276,7 @@ func (u *ui) drawWorldName(enter bool) {
 	x, w := u.content()
 	opened := u.nameOpened
 	u.nameOpened = false
-	card := kit.Rect{X: x + (w-nameCardW)/2, Y: max(140, (k.H()-nameCardH)/2), W: nameCardW, H: nameCardH}
+	card := kit.Rect{X: x + (w-worldNameW)/2, Y: max(140, (k.H()-worldNameH)/2), W: worldNameW, H: worldNameH}
 	k.Box(card, slate.Panel, slate.Edge, kit.BorderWidth)
 	title, ask, button := "A new world", "What is it called? You can change it later.", "MAKE IT"
 	switch {

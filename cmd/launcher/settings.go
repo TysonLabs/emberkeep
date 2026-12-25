@@ -27,6 +27,9 @@ type settings struct {
 	// SeenNews is the version whose What's New was opened last. Launchers
 	// from before #540 do not know it, and leave it out when they save.
 	SeenNews string `json:"seen_news,omitempty"`
+	// Avatar is the player's picture in the launcher, one of avatars. It is
+	// as new as SeenNews.
+	Avatar string `json:"avatar,omitempty"`
 }
 
 // recent is a server the player has joined.

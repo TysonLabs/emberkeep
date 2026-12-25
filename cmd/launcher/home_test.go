@@ -219,3 +219,14 @@ func TestWhenAWorldWasLastPlayed(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+func TestTheNameCardFits(t *testing.T) {
+	for _, c := range [][2]float32{{1280, 720}, {1024, 600}, {2048, 1152}} {
+		for _, first := range []bool{true, false} {
+			r := nameCardAt(c[0], c[1], first)
+			if r.X < 0 || r.Y < 0 || r.X+r.W > c[0] || r.Y+r.H > c[1]-20 {
+				t.Errorf("%v, first %v: %v", c, first, r)
+			}
+		}
+	}
+}
