@@ -89,7 +89,7 @@ func TestADragMovesTheLandWithThePointer(t *testing.T) {
 func TestTheSlideDoesNotDependOnTheFrameRate(t *testing.T) {
 	slid := func(rate float64, still bool) float64 {
 		v := aMap(900, 900)
-		drag(v, -600, 0.5, 1/rate, still)
+		drag(v, -600, 0.2, 1/rate, still)
 		from := v.x
 		for range int(rate * 2) {
 			v.pass(1/rate, still)

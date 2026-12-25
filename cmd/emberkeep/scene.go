@@ -560,6 +560,8 @@ type scene struct {
 	// border is how far the land border's label has faded in, 0 to 1.
 	border float32
 	whole  wholeView // the Map (worldmap.go)
+	// mapLayer is what the Map is drawn into while it fades.
+	mapLayer menuLayer
 
 	// others are the other players to draw this frame.
 	others []*figure.Figure
@@ -734,6 +736,7 @@ func (s *scene) unload() {
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
 	s.whole.unload()
+	s.mapLayer.unload()
 	s.hints.unload()
 }
 

@@ -171,6 +171,7 @@ func main() {
 	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
 	hideDevFlag()
 	windowFlag := flag.String("window", "", "with -screenshot or -bench: the size of the window, as WxH from 1024x600 to 5120x2880 (default 1280x720), to check the UI at another scale or to measure a large screen")
+	mapZonesFlag := flag.String("map-zones", "", "with -screenshot and -menu map: a picture of the Map with the zones of world/zones.json in this folder, in place of the game's; never in play")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
@@ -252,6 +253,12 @@ func main() {
 			os.Exit(2)
 		}
 		pictureUISize = *uiSizeFlag
+	}
+	if *mapZonesFlag != "" {
+		if err := readPictureZones(*mapZonesFlag); err != nil || *screenshot == "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -map-zones needs -screenshot, and is a data folder with world/zones.json in it:", err)
+			os.Exit(2)
+		}
 	}
 	chipDemo = *chips
 	if b, ok := build.ParseBrush(*brushFlag); ok {
@@ -2705,6 +2712,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.rpgDraws() {
 					sc.drawRPG(g) // #337: Character, Inventory or Talents & Abilities
 				}
+				sc.drawMapGoing(g) // #546: the Map fades out
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 				if !showDebug {
 					sc.drawDebugHint()

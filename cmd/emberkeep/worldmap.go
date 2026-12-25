@@ -1,8 +1,11 @@
 package main
 
 import (
+	"cmp"
+	"fmt"
 	"image/color"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -11,17 +14,17 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/smallmap"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-// The Map (M): the whole land from above, north up, with the keeper, their
-// hearth, their friends, the quest and the doors they know the keys of. It
-// is one of the keeper menus (rpg.go), and only the land has one. The
-// picture is made from the real blocks, so what is built is on it
-// (cmd/internal/smallmap, whole.go). See "The Map" in docs/ui.md.
-
-// mapZooms are how many times nearer than the whole world the Map shows.
-var mapZooms = [...]float64{1, 2, 4}
+// The Map (M): the land from above, north up, with its hexagons and zones, the
+// keeper, friends, quests, secrets and danger. It is one of the keeper menus
+// (rpg.go), and only the land has one. The picture is made from the real
+// blocks, so what is built is on it (cmd/internal/smallmap, whole.go). What it
+// looks at is mapView (map_view.go); the quests' marks are in map_quests.go,
+// and the hexagons and zones in map_zones.go. See "Map" in docs/ui.md.
 
 // mapWork is the most time a frame gives to making the picture. It is made
 // only while the Map is open.
@@ -69,163 +72,632 @@ func (v *wholeView) update(g *game) {
 	rl.UpdateTexture(v.tex, v.m.Pixels)
 }
 
-// mapKind is what a mark on the Map stands for.
+// mapGroup is what a filter of the Map shows and hides.
+type mapGroup int
+
+const (
+	mapAlways mapGroup = iota
+	mapQuests
+	mapFamily
+	mapSecrets
+	mapDanger
+	mapGroups
+)
+
+var mapGroupWords = [mapGroups]string{mapQuests: "Quests", mapFamily: "Family", mapSecrets: "Secrets", mapDanger: "Danger"}
+
+// mapKind is what a mark on the Map stands for, the ones drawn first first.
 type mapKind int
 
 const (
-	mapDoorMark mapKind = iota
-	mapGiver
+	mapArch mapKind = iota
+	mapWard
+	mapFound
+	mapDoorMark
+	mapKeep
 	mapHome
+	mapGiver
+	mapGoing
+	mapNew
+	mapDone
 	mapFriend
 	mapQuest
 	mapYou
 	mapKinds
 )
 
-// mapWords are the marks' words in the list beside the Map.
-var mapWords = [mapKinds]string{
-	mapDoorMark: "A door your key opens",
-	mapGiver:    "Someone needs you",
-	mapHome:     "Your hearth",
-	mapFriend:   "A friend",
-	mapQuest:    "Your quest",
-	mapYou:      "You",
+// mapKindOf says what each kind is called in the list beside the Map, which
+// filter it is of, and whether it is pinned to the rim when it is beyond it.
+var mapKindOf = [mapKinds]struct {
+	words string
+	group mapGroup
+	pin   bool
+}{
+	mapArch:     {"A dungeon door", mapAlways, false},
+	mapWard:     {"Monsters live here", mapDanger, false},
+	mapFound:    {"A secret you found", mapSecrets, false},
+	mapDoorMark: {"Your key opens this", mapSecrets, false},
+	mapKeep:     {"The Keep's hearth", mapAlways, false},
+	mapHome:     {"Your hearth", mapAlways, true},
+	mapGiver:    {"Someone needs you", mapQuests, false},
+	mapGoing:    {"Not done yet", mapQuests, false},
+	mapNew:      {"A new quest", mapQuests, false},
+	mapDone:     {"Ready to finish", mapQuests, false},
+	mapFriend:   {"A friend", mapFamily, true},
+	mapQuest:    {"Go here next", mapQuests, true},
+	mapYou:      {"You", mapAlways, true},
 }
 
-// mapReach is how far the largest mark reaches from its place, with its dark
-// edge: the back corners of the keeper's arrow, 11.6.
-const mapReach = 12
+const (
+	// mapReach is how far the largest mark reaches from its place, with its
+	// dark edge: the back corners of the keeper's arrow, 11.6.
+	mapReach = 12
+	mapBadge = 9  // a quest mark's radius
+	mapLift  = 26 // how far a quest mark stands over its place, clear of the arrow
+	mapNear  = 20 // quest marks nearer than this are one stack
+	mapHit   = 13 // how near the pointer is to a mark it is on
+
+	mapListed = 7 // the quests of a stack that are listed
+)
 
 // mapMark is a mark on the Map, at a place in blocks.
 type mapMark struct {
 	kind mapKind
 	x, z float64
+	id   string // tells it from the others of its kind
 	name string // its own, "" for the words of its kind
+	line string // a short line under it
 }
+
+func (m mapMark) title() string {
+	if m.name == "" {
+		return mapKindOf[m.kind].words
+	}
+	return m.name
+}
+
+func (m mapMark) key() string { return fmt.Sprint(int(m.kind), " ", m.id) }
 
 // mapMarks gives the marks on the Map, the ones to draw over others last.
 func (g *game) mapMarks() []mapMark {
 	var out []mapMark
-	for _, d := range g.mapDoors() {
-		out = append(out, mapMark{mapDoorMark, d.x, d.z, d.name})
+	add := func(m mapMark) { out = append(out, m) }
+	if x, _, z, ok := g.land.KeepHearth(); ok {
+		add(mapMark{kind: mapKeep, x: float64(x) + 0.5, z: float64(z) + 0.5, name: "The Central Hearth", line: "The warm middle of the Keep."})
+		for _, a := range g.land.KeepArches() {
+			name := a.Name
+			if d := dungeonTier().Any(a.Dungeon); d != nil {
+				name = d.Name
+			}
+			add(mapMark{kind: mapArch, x: float64(a.X0+a.X1) / 2, z: float64(a.Z0+a.Z1) / 2, id: a.Name, name: name, line: "A door to a dungeon."})
+		}
+		for _, m := range g.wardMarks() {
+			add(m)
+		}
+		for _, r := range g.keepSecrets().Rooms {
+			if g.secrets.finds.HasFound(r.ID) {
+				add(mapMark{kind: mapFound, x: float64(r.X0+r.X1) / 2, z: float64(r.Z0+r.Z1) / 2, id: r.ID, name: capital(r.Name), line: "You found this secret room."})
+			}
+		}
 	}
-	t := &g.quests.trail
-	for _, st := range t.stars {
-		out = append(out, mapMark{mapGiver, st.at[0], st.at[2], ""})
+	for _, d := range g.mapDoors() {
+		add(mapMark{kind: mapDoorMark, x: d.x, z: d.z, id: d.name, name: capital(d.name), line: "You know the key of this door."})
 	}
 	hx, hz := g.land.Grid().Centre(hexgrid.Place(me))
-	out = append(out, mapMark{mapHome, hx, hz, ""})
-	for _, o := range g.others {
-		out = append(out, mapMark{mapFriend, o.shown[0], o.shown[2], o.name})
+	add(mapMark{kind: mapHome, x: hx, z: hz, line: "Home. This land is yours."})
+	quests := g.questMarks()
+	t := &g.quests.trail
+	for i, st := range t.stars {
+		// One with a ! or a ? needs no star too.
+		if !slices.ContainsFunc(quests, func(m mapMark) bool { return math.Hypot(m.x-st.at[0], m.z-st.at[2]) < 1 }) {
+			add(mapMark{kind: mapGiver, x: st.at[0], z: st.at[2], id: fmt.Sprint(i), line: "You are on a quest for them."})
+		}
 	}
+	for n, o := range g.others {
+		add(mapMark{kind: mapFriend, x: o.shown[0], z: o.shown[2], id: fmt.Sprint(n), name: o.name, line: "A friend in your world."})
+	}
+	out = append(out, quests...)
 	if t.on {
-		out = append(out, mapMark{mapQuest, t.goal[0], t.goal[2], ""})
+		line := "The next step of your quest."
+		if o, ok := g.objective(); ok {
+			line = o.quest.Name + ": " + o.step.Objective
+		}
+		add(mapMark{kind: mapQuest, x: t.goal[0], z: t.goal[2], line: line})
 	}
-	return append(out, mapMark{mapYou, g.player.Pos[0], g.player.Pos[2], ""})
+	add(mapMark{kind: mapYou, x: g.player.Pos[0], z: g.player.Pos[2], line: "You are here."})
+	slices.SortStableFunc(out, func(a, b mapMark) int {
+		return cmp.Or(cmp.Compare(a.kind, b.kind), cmp.Compare(a.id, b.id))
+	})
+	return out
 }
 
-// planWorldMap places the Map, a square as large as the room lets it be,
-// and the list beside it.
-func planWorldMap(room ui.Rect) (pic, list ui.Rect) {
-	const least = 220 // the list's width
-	side := min(room.H, room.W-rpgGap-least)
-	pic = ui.Rect{X: room.X, Y: room.Y + (room.H-side)/2, W: side, H: side}
-	x := pic.X + side + rpgGap
-	return pic, ui.Rect{X: x, Y: room.Y, W: room.X + room.W - x, H: room.H}
+// wardMarks gives the Keep's wards, where monsters live: the one place of the
+// land the game knows danger at. Each is where its creatures come out nearest
+// to its middle, so the mark is in it whatever its shape.
+func (g *game) wardMarks() (out []mapMark) {
+	w, err := keep.ShippedWards()
+	if err != nil {
+		panic(err) // checked by the file's tests
+	}
+	ox, _, oz := g.land.KeepOrigin()
+	for _, wd := range w.Wards {
+		var mx, mz float64
+		for _, p := range wd.Points {
+			mx, mz = mx+p[0]/float64(len(wd.Points)), mz+p[1]/float64(len(wd.Points))
+		}
+		best, at := math.Inf(1), [2]float64{mx, mz}
+		for _, p := range wd.Spawns {
+			if d := math.Hypot(p[0]-mx, p[1]-mz); d < best {
+				best, at = d, p
+			}
+		}
+		out = append(out, mapMark{kind: mapWard, x: float64(ox) + at[0], z: float64(oz) + at[1], id: wd.Name, name: wd.Name, line: fmt.Sprintf("Monsters, Lv %d–%d.", wd.Levels[0], wd.Levels[1])})
+	}
+	return out
 }
 
-// mapPlace gives where a mark is drawn in the picture pic, which shows half
-// blocks each way from (cx, cz), and whether it is beyond the edge and
-// pinned to the rim. A mark keeps inside the picture.
-func mapPlace(pic ui.Rect, cx, cz, half, x, z float64) (px, py float32, out bool) {
-	per := float64(pic.W) / 2 / half
-	dx, dz, out := smallmap.Place(x-cx, z-cz, half-mapReach/per)
-	return pic.X + pic.W/2 + float32(dx*per), pic.Y + pic.H/2 + float32(dz*per), out
+// mapSeen is a mark as it is drawn: where, and the marks it stands for, the
+// one it looks like first.
+type mapSeen struct {
+	x, y  float32
+	out   bool // pinned to the rim
+	marks []mapMark
 }
 
+// words gives the title and the lines of a mark's tooltip and card.
+func (m mapSeen) words() (title, body string) {
+	if len(m.marks) == 1 {
+		return m.marks[0].title(), m.marks[0].line
+	}
+	var lines []string
+	for i, one := range m.marks {
+		if i == mapListed && len(m.marks) > mapListed+1 {
+			lines = append(lines, fmt.Sprintf("And %d more.", len(m.marks)-i))
+			break
+		}
+		lines = append(lines, one.line)
+	}
+	return fmt.Sprintf("%d quests here", len(m.marks)), strings.Join(lines, "\n")
+}
+
+func (m mapSeen) has(key string) bool {
+	return slices.ContainsFunc(m.marks, func(one mapMark) bool { return one.key() == key })
+}
+
+func isBadge(k mapKind) bool { return k == mapNew || k == mapDone || k == mapGoing }
+
+// seeMarks places the marks in the picture, but for those of a filter that is
+// off and those beyond the rim that are not pinned to it. The quests' marks
+// that would lie on each other are one stack.
+func seeMarks(marks []mapMark, v *mapView, pic ui.Rect, off [mapGroups]bool) (out []mapSeen) {
+	for _, m := range marks {
+		kind := mapKindOf[m.kind]
+		if off[kind.group] {
+			continue
+		}
+		lift := float32(0)
+		if isBadge(m.kind) {
+			lift = mapLift
+		}
+		x, y, beyond := mapPlace(pic, v, m.x, m.z, lift)
+		if beyond && !kind.pin {
+			continue
+		}
+		if isBadge(m.kind) {
+			i := slices.IndexFunc(out, func(o mapSeen) bool {
+				return isBadge(o.marks[0].kind) && math.Hypot(float64(o.x-x), float64(o.y-y)) < mapNear
+			})
+			if i >= 0 {
+				o := &out[i]
+				o.marks = append(o.marks, m)
+				// It looks like the one that matters most: a quest to finish,
+				// then a new one.
+				slices.SortStableFunc(o.marks, func(a, b mapMark) int { return cmp.Compare(b.kind, a.kind) })
+				continue
+			}
+		}
+		out = append(out, mapSeen{x: x, y: y, out: beyond, marks: []mapMark{m}})
+	}
+	return out
+}
+
+// mapPlace gives where a mark is drawn in the picture, and whether it is
+// beyond the edge and pinned to the rim. A mark keeps inside the picture; lift
+// is how far over its place it stands.
+func mapPlace(pic ui.Rect, v *mapView, x, z float64, lift float32) (px, py float32, out bool) {
+	dx, dy := v.at(x, z)
+	dy -= float64(lift)
+	hw, hh := float64(pic.W)/2-mapReach, float64(pic.H)/2-mapReach
+	if far := max(math.Abs(dx)/hw, math.Abs(dy)/hh); far > 1 {
+		dx, dy, out = dx/far, dy/far, true
+	}
+	return pic.X + pic.W/2 + float32(dx), pic.Y + pic.H/2 + float32(dy), out
+}
+
+// markAt gives the mark under a point of the screen, the topmost first, or -1.
+func markAt(seen []mapSeen, x, y float32) int {
+	for i := len(seen) - 1; i >= 0; i-- {
+		if math.Hypot(float64(seen[i].x-x), float64(seen[i].y-y)) <= mapHit {
+			return i
+		}
+	}
+	return -1
+}
+
+// mapPane is the Map's state while it is open.
+type mapPane struct {
+	view   mapView
+	off    [mapGroups]bool // the filters turned off
+	chosen string          // the key of the mark whose card shows
+	age    float64         // how long it has been open, for its fade
+	going  float64         // how much of the fade out is left, in seconds
+	shot   mapShot
+}
+
+// mapShot is what a -menu picture of the Map shows.
+type mapShot struct {
+	on     bool
+	x, z   float64
+	blocks float64 // that the picture's short side shows
+	tip    string  // the key of the mark whose tooltip shows
+}
+
+// mapPlan is where the Map's parts are, in design units.
+type mapPlan struct {
+	frame, pic, side ui.Rect
+	shut             ui.Rect
+	near, far, me    ui.Rect // the buttons
+	pills            ui.Rect // the room of the filters
+}
+
+const (
+	mapMargin = 16
+	mapHead   = 60
+	mapFoot   = 34
+	mapSideW  = 216
+	mapRow    = 26 // a row of the list
+)
+
+// planWorldMap places the Map on a screen of w by h design units.
+func planWorldMap(w, h float32) (p mapPlan) {
+	p.frame = ui.Rect{X: mapMargin, Y: mapMargin, W: w - 2*mapMargin, H: h - 2*mapMargin}
+	f := p.frame
+	p.shut = ui.Rect{X: f.X + f.W - 12 - ui.MinTarget, Y: f.Y + (mapHead-ui.MinTarget)/2, W: ui.MinTarget, H: ui.MinTarget}
+	p.pills = ui.Rect{X: f.X + 130, Y: p.shut.Y, W: p.shut.X - 16 - f.X - 130, H: ui.MinTarget}
+	p.pic = ui.Rect{X: f.X + 12, Y: f.Y + mapHead, W: f.W - 24 - mapSideW - rpgGap, H: f.H - mapHead - mapFoot}
+	p.side = ui.Rect{X: p.pic.X + p.pic.W + rpgGap, Y: p.pic.Y, W: mapSideW, H: p.pic.H}
+	p.me = ui.Rect{X: p.side.X, Y: p.side.Y + p.side.H - ui.ButtonHeight, W: p.side.W, H: ui.ButtonHeight}
+	p.far = ui.Rect{X: p.side.X, Y: p.me.Y - ui.Grid*2 - ui.MinTarget, W: (p.side.W - 8) / 2, H: ui.MinTarget}
+	p.near = p.far
+	p.near.X += p.far.W + 8
+	return p
+}
+
+// mapPill is the room of a filter's pill for its words' width.
+func mapPill(x, y, words float32) ui.Rect { return ui.Rect{X: x, Y: y, W: words + 48, H: ui.MinTarget} }
+
+// mapShown is how much of the Map shows, from 0 to 1, as it fades in and out.
+func (g *game) mapShown() float32 {
+	m := &g.rpg.world
+	if g.rpg.open != rpgMap {
+		return float32(m.going / menuFade)
+	}
+	if g.settings.ReducedMotion || m.shot.on {
+		return 1
+	}
+	return float32(min(1, m.age/menuFade))
+}
+
+// mapGoes starts the Map's fade out as it closes.
+func (g *game) mapGoes() {
+	if !g.settings.ReducedMotion && g.at.realm == proto.Land && !g.busy() {
+		g.rpg.world.going = menuFade * float64(g.mapShown())
+	}
+}
+
+// drawWorldMap draws the Map open, or as it fades out.
 func (s *scene) drawWorldMap(g *game) {
-	k := s.hud
-	room, closed := s.rpgFrame("MAP", "", "M / ESC Close  ·  Roll the mouse wheel to look closer", nil)
-	if closed {
-		g.closeRPG()
+	dt := min(0.1, float64(rl.GetFrameTime()))
+	g.rpg.world.age += dt
+	s.mapLayer.faded(g.mapShown(), func() { s.drawMap(g, dt, true) })
+}
+
+// drawMapGoing draws the Map for the moment it takes to fade out. It takes no
+// click and no key.
+func (s *scene) drawMapGoing(g *game) {
+	m := &g.rpg.world
+	if g.rpg.open != rpgNone || m.going <= 0 {
 		return
 	}
-	s.whole.update(g)
-	pic, list := planWorldMap(room)
-	zoom := &g.rpg.mapZoom
-	*zoom = max(0, min(len(mapZooms)-1, *zoom-wheelTurns(k, pic)))
+	if g.busy() || g.menu.open || g.at.realm != proto.Land {
+		m.going = 0
+		return
+	}
+	s.mapLayer.faded(g.mapShown(), func() { s.drawMap(g, 0, false) })
+	m.going -= float64(rl.GetFrameTime())
+}
 
-	you := g.player.Pos
-	cx, cz, half := smallmap.Window(you[0], you[2], mapZooms[*zoom])
-	sc := k.Scale()
-	k.Box(pic, smallmap.MistInk, ui.Border, ui.BorderWidth)
-	src := rl.NewRectangle(float32((cx-half)/smallmap.WholePer), float32((cz-half)/smallmap.WholePer), float32(2*half/smallmap.WholePer), float32(2*half/smallmap.WholePer))
-	rl.DrawTexturePro(s.whole.tex, src, pixels(k, pic.Inset(1)), rl.Vector2{}, 0, rl.White)
+func (s *scene) drawMap(g *game, dt float64, live bool) {
+	k, m, still := s.hud, &g.rpg.world, g.settings.ReducedMotion
+	v, plan := &m.view, planWorldMap(k.W(), k.H())
+	pic, sc := plan.pic, k.Scale()
+	s.whole.update(g)
+	v.size(float64(pic.W), float64(pic.H), g.player.Pos[0], g.player.Pos[2])
+	if m.shot.on {
+		v.x, v.z = m.shot.x, m.shot.z
+		v.per = v.near(min(v.w, v.h) / m.shot.blocks)
+		v.to = v.per
+		v.clamp()
+	}
+
+	k.Fill(ui.Scrim)
+	k.SolidFrame(plan.frame)
+	k.Label(plan.frame.X+rpgPad, plan.frame.Y+(mapHead-float32(ui.Title))/2+2, "MAP", ui.Title, ui.Display, ui.Gold)
+	if s.closeButton(plan.shut) && live {
+		g.closeRPG()
+	}
+	foot := "M / ESC Close  ·  Drag to move  ·  Roll the wheel to look closer"
+	k.Label(plan.frame.X+(plan.frame.W-k.Measure(foot, ui.Small, ui.Plain))/2, pic.Y+pic.H+(mapFoot-float32(ui.Small))/2, foot, ui.Small, ui.Plain, ui.TextDim)
 
 	marks := g.mapMarks()
 	var there [mapKinds]bool
-	for _, m := range marks {
-		there[m.kind] = true
-		x, y, out := mapPlace(pic, cx, cz, half, m.x, m.z)
-		if out {
-			smallPinMark(sc, x, y, m.x-cx, m.z-cz, mapInk(m.kind))
-		} else {
-			drawMapMark(sc, m.kind, x, y, g.turned)
-		}
-		name := m.name
-		if name == "" {
-			name = mapWords[m.kind]
-		} else if m.kind == mapDoorMark {
-			name = strings.ToUpper(name[:1]) + name[1:]
-		}
-		k.Tooltip(ui.Rect{X: x - 9, Y: y - 9, W: 18, H: 18}, name, "")
+	var some [mapGroups]bool
+	for _, one := range marks {
+		there[one.kind], some[mapKindOf[one.kind].group] = true, true
+	}
+	s.drawMapFilters(m, plan.pills, some)
+	s.drawMapList(plan, there, m.off)
+	if k.Button(plan.far, "–", ui.Quiet, v.to > v.near(0)) {
+		v.zoom(1/mapPress, 0, 0, still)
+	}
+	if k.Button(plan.near, "+", ui.Quiet, v.to < v.near(math.Inf(1))) {
+		v.zoom(mapPress, 0, 0, still)
+	}
+	if k.Button(plan.me, "Center on Me", ui.Primary, true) {
+		v.look(g.player.Pos[0], g.player.Pos[2], still)
 	}
 
-	// What the marks are, the keeper first, and the zoom under them.
-	y := list.Y
-	for kind := mapKinds - 1; kind >= 0; kind-- {
-		if !there[kind] {
+	// The pointer, the wheel and the keys, and the time.
+	mx, my, down := k.Pointer()
+	seen := seeMarks(marks, v, pic, m.off)
+	card := m.card(k, seen, pic)
+	on := live && pic.Has(mx, my) && !card.r.Has(mx, my)
+	offX, offY := float64(mx-pic.X-pic.W/2), float64(my-pic.Y-pic.H/2)
+	if live && !m.shot.on {
+		if !rl.IsWindowFocused() {
+			v.drop()
+		} else if v.pointer(offX, offY, down, on, dt, still) {
+			m.chosen = ""
+			if i := markAt(seen, mx, my); i >= 0 {
+				m.chosen = seen[i].marks[0].key()
+			}
+		}
+		if w := float64(rl.GetMouseWheelMove()); w != 0 && on {
+			v.zoom(math.Pow(mapNotch, max(-3, min(3, w))), offX, offY, still)
+		}
+		s.mapKeys(v, dt, still)
+		v.pass(dt, still)
+		seen = seeMarks(marks, v, pic, m.off)
+		card = m.card(k, seen, pic)
+	}
+
+	// The land.
+	in := pixels(k, pic)
+	rl.BeginScissorMode(int32(in.X), int32(in.Y), int32(in.Width), int32(in.Height))
+	at := func(x, z float64) rl.Vector2 {
+		px, py := v.at(x, z)
+		return rl.NewVector2((pic.X+pic.W/2+float32(px))*sc, (pic.Y+pic.H/2+float32(py))*sc)
+	}
+	from, to := at(0, 0), at(mapWorldSide, mapWorldSide)
+	rl.DrawTexturePro(s.whole.tex, rl.NewRectangle(0, 0, smallmap.WholeSide, smallmap.WholeSide), rl.NewRectangle(from.X, from.Y, to.X-from.X, to.Y-from.Y), rl.Vector2{}, 0, rl.White)
+	s.drawMapLand(g, v.level(), at)
+	s.drawMapLabels(g, seen, card.r, pic)
+	for _, one := range seen {
+		s.drawSeen(one, g.turned, v, one.has(m.chosen))
+	}
+	rl.EndScissorMode()
+	rl.DrawRectangleLinesEx(in, ui.BorderWidth*sc, ui.Border)
+	if card.r.W > 0 {
+		k.Card(card.r)
+		k.Label(card.r.X+14, card.r.Y+12, card.title, ui.Body, ui.Strong, ui.Gold)
+		k.Lines(card.r.X+14, card.r.Y+36, card.r.W-28, card.body, ui.Small, ui.Plain, ui.Text)
+	}
+	for _, one := range seen {
+		title, body := one.words()
+		anchor := ui.Rect{X: one.x - mapHit, Y: one.y - mapHit, W: 2 * mapHit, H: 2 * mapHit}
+		if m.shot.tip != "" && one.has(m.shot.tip) {
+			k.ShowTooltip(anchor, title, body)
+		}
+	}
+	if i := markAt(seen, mx, my); i >= 0 && on && !v.moved {
+		title, body := seen[i].words()
+		k.Tooltip(ui.Rect{X: seen[i].x - mapHit, Y: seen[i].y - mapHit, W: 2 * mapHit, H: 2 * mapHit}, title, body)
+	}
+}
+
+// mapKeys moves the Map by WASD and the arrows, and zooms it by + and −.
+func (s *scene) mapKeys(v *mapView, dt float64, still bool) {
+	held := func(keys ...int32) float64 {
+		if slices.ContainsFunc(keys, rl.IsKeyDown) {
+			return 1
+		}
+		return 0
+	}
+	v.keys(held(rl.KeyD, rl.KeyRight)-held(rl.KeyA, rl.KeyLeft), held(rl.KeyS, rl.KeyDown)-held(rl.KeyW, rl.KeyUp), dt)
+	if rl.IsKeyPressed(rl.KeyEqual) || rl.IsKeyPressed(rl.KeyKpAdd) {
+		v.zoom(mapNotch, 0, 0, still)
+	}
+	if rl.IsKeyPressed(rl.KeyMinus) || rl.IsKeyPressed(rl.KeyKpSubtract) {
+		v.zoom(1/mapNotch, 0, 0, still)
+	}
+}
+
+// mapCard is the card of the mark chosen.
+type mapCard struct {
+	r           ui.Rect // empty for none
+	title, body string
+}
+
+// card gives it, at the foot of the picture. One whose mark is gone, or is
+// filtered away, has none.
+func (m *mapPane) card(k *ui.Kit, seen []mapSeen, pic ui.Rect) mapCard {
+	i := slices.IndexFunc(seen, func(o mapSeen) bool { return m.chosen != "" && o.has(m.chosen) })
+	if i < 0 {
+		return mapCard{}
+	}
+	const wide = 300
+	title, body := seen[i].words()
+	lines := ui.Wrap(body, wide-28, func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) })
+	h := 36 + float32(len(lines))*float32(ui.Small)*1.35 + 12
+	r := ui.Rect{X: pic.X + 10, Y: pic.Y + pic.H - h - 10, W: wide, H: h}
+	if seen[i].x < r.X+r.W+mapHit && seen[i].y > r.Y-mapHit {
+		r.X = pic.X + pic.W - wide - 10 // it does not cover its own mark
+	}
+	return mapCard{r, fitIn(k, title, ui.Body, ui.Strong, wide-28), body}
+}
+
+// drawMapFilters draws the pills that show and hide the marks' groups. A
+// group with no mark has none: it would hide nothing.
+func (s *scene) drawMapFilters(m *mapPane, room ui.Rect, some [mapGroups]bool) {
+	k, x := s.hud, room.X
+	for group := mapQuests; group < mapGroups; group++ {
+		if !some[group] {
 			continue
 		}
-		drawMapMark(sc, kind, list.X+14, y+14, -math.Pi/2)
-		k.Label(list.X+36, y+(28-float32(ui.Body))/2, mapWords[kind], ui.Body, ui.Strong, ui.Text)
-		y += 32
+		r := mapPill(x, room.Y, k.Measure(mapGroupWords[group], ui.Body, ui.Strong))
+		x += r.W + 8
+		used, over, ringed := k.Part(r, true)
+		if used {
+			m.off[group] = !m.off[group]
+		}
+		body, edge, ink := ui.PanelActive, ui.Gold, ui.Text
+		if m.off[group] {
+			body, edge, ink = ui.PanelRaised, ui.Border, ui.TextDim
+		}
+		if over {
+			body = ui.SlotHover
+		}
+		k.Box(r, body, edge, ui.BorderWidth)
+		box := ui.Rect{X: r.X + 12, Y: r.Y + (r.H-16)/2, W: 16, H: 16}
+		if m.off[group] {
+			k.SmallBox(box, ui.Well, ui.Border, ui.BorderWidth) // an empty box: hidden
+		} else {
+			drawTick(k, box.X, box.Y, box.W, 1)
+		}
+		k.Label(r.X+36, r.Y+(r.H-float32(ui.Body))/2, mapGroupWords[group], ui.Body, ui.Strong, ink)
+		if ringed {
+			k.Ring(r)
+		}
 	}
-	b := ui.Rect{X: list.X, Y: list.Y + list.H - ui.ButtonHeight, W: (list.W - ui.Grid) / 2, H: ui.ButtonHeight}
-	if k.Button(b, "Closer", ui.Quiet, *zoom < len(mapZooms)-1) {
-		*zoom++
+}
+
+// drawMapList draws what the marks shown are, the keeper first.
+func (s *scene) drawMapList(plan mapPlan, there [mapKinds]bool, off [mapGroups]bool) {
+	k, y := s.hud, plan.side.Y
+	for kind := mapKinds - 1; kind >= 0; kind-- {
+		if !there[kind] || off[mapKindOf[kind].group] {
+			continue
+		}
+		s.drawMapMark(kind, plan.side.X+13, y+mapRow/2, -math.Pi/2)
+		k.Label(plan.side.X+34, y+(mapRow-float32(ui.Body))/2, mapKindOf[kind].words, ui.Body, ui.Plain, ui.Text)
+		y += mapRow
 	}
-	b.X += b.W + ui.Grid
-	if k.Button(b, "Farther", ui.Quiet, *zoom > 0) {
-		*zoom--
+}
+
+// drawMapLabels draws the land's words and friends' names where they fit.
+func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
+	k, v := s.hud, &g.rpg.world.view
+	taken := []ui.Rect{card}
+	for _, one := range seen {
+		taken = append(taken, ui.Rect{X: one.x - mapReach, Y: one.y - mapReach, W: 2 * mapReach, H: 2 * mapReach})
+	}
+	var want []mapLabel
+	for _, one := range seen {
+		if m := one.marks[0]; m.kind == mapFriend && !one.out {
+			w := k.Measure(m.name, ui.Body, ui.Strong)
+			want = append(want, mapLabel{x: one.x, y: one.y + mapReach + mapLabelH/2 + 1, w: w, text: m.name, ink: ui.Cream})
+		}
+	}
+	for _, l := range g.landLabels(v.level()) {
+		px, py := v.at(l.x, l.z)
+		out := mapLabel{x: pic.X + pic.W/2 + float32(px), y: pic.Y + pic.H/2 + float32(py), text: l.text, more: l.more, ink: l.ink}
+		out.w = max(k.Measure(l.text, ui.Body, ui.Strong), k.Measure(l.more, ui.Small, ui.Strong))
+		if l.plot {
+			out.wide = float32(g.land.Grid().Side * 1.5 * v.per)
+		}
+		want = append(want, out)
+	}
+	for _, l := range fitLabels(want, taken, pic) {
+		r := l.rect()
+		k.Outlined(l.x-k.Measure(l.text, ui.Body, ui.Strong)/2, r.Y+2, l.text, ui.Body, ui.Strong, l.ink)
+		if l.more != "" {
+			k.Outlined(l.x-k.Measure(l.more, ui.Small, ui.Strong)/2, r.Y+2+mapLabelH, l.more, ui.Small, ui.Strong, ui.Text)
+		}
+	}
+}
+
+// drawSeen draws a mark at its place: pinned to the rim it points the way,
+// and a stack has its count.
+func (s *scene) drawSeen(one mapSeen, turned float64, v *mapView, chosen bool) {
+	k, m := s.hud, one.marks[0]
+	if chosen {
+		k.Dot(one.x, one.y, 2*mapHit+4, fadedBy(ui.Gold, 0.25), ui.Gold, ui.SelectWidth)
+	}
+	if one.out {
+		smallPinMark(k.Scale(), one.x, one.y, m.x-v.x, m.z-v.z, mapInk(m.kind))
+		return
+	}
+	if isBadge(m.kind) { // a pin: its foot is at the place
+		sc := k.Scale()
+		foot := rl.NewVector2(one.x*sc, (one.y+mapLift)*sc)
+		rl.DrawLineEx(rl.NewVector2(one.x*sc, one.y*sc), foot, 4*sc, ui.Ground)
+		rl.DrawLineEx(rl.NewVector2(one.x*sc, one.y*sc), foot, 2*sc, mapInk(m.kind))
+	}
+	s.drawMapMark(m.kind, one.x, one.y, turned)
+	if n := len(one.marks); n > 1 {
+		words := fmt.Sprint(n)
+		w := k.Measure(words, ui.Small, ui.Strong)
+		k.Dot(one.x+12, one.y-9, 17, ui.Ground, ui.Cream, ui.BorderWidth)
+		k.Label(one.x+12-w/2, one.y-9-float32(ui.Small)/2, words, ui.Small, ui.Strong, ui.Cream)
 	}
 }
 
 // mapInk is the colour of a mark's kind.
 func mapInk(kind mapKind) color.RGBA {
 	switch kind {
-	case mapHome:
+	case mapHome, mapKeep:
 		return ui.Copper
 	case mapFriend:
 		return ui.Cream
 	case mapGiver, mapQuest:
 		return ui.WarmGold
+	case mapWard:
+		return ui.Ember
+	case mapGoing:
+		return ui.TextDim
 	}
 	return ui.Gold
 }
 
 // drawMapMark draws a mark at (x, y). turned is the way the keeper faces.
-func drawMapMark(sc float32, kind mapKind, x, y float32, turned float64) {
-	ink := mapInk(kind)
+func (s *scene) drawMapMark(kind mapKind, x, y float32, turned float64) {
+	k, sc, ink := s.hud, s.hud.Scale(), mapInk(kind)
+	disc := func(r float32, c color.RGBA) { rl.DrawCircleV(rl.NewVector2(x*sc, y*sc), r*sc, c) }
+	sign := func(words string, c color.RGBA) {
+		k.Label(x-k.Measure(words, ui.Body, ui.Strong)/2, y-float32(ui.Body)/2, words, ui.Body, ui.Strong, c)
+	}
 	switch kind {
 	case mapYou:
 		sin, cos := math.Sincos(turned)
 		smallPointer(sc, x, y, float32(cos), float32(sin), smallArrow, ink)
 	case mapHome:
 		smallDiamond(sc, x, y, ink)
+	case mapKeep:
+		smallDiamond(sc, x, y, ink)
+		disc(2.5, ui.Cream)
 	case mapFriend:
-		rl.DrawCircleV(rl.NewVector2(x*sc, y*sc), (smallDot+smallEdge)*sc, ui.Ground)
-		rl.DrawCircleV(rl.NewVector2(x*sc, y*sc), smallDot*sc, ink)
+		disc(smallDot+smallEdge, ui.Ground)
+		disc(smallDot, ink)
 	case mapGiver:
 		drawStar(sc, x, y, 6.5, ui.Ground)
 		drawStar(sc, x, y, 4.5, ink)
@@ -234,5 +706,35 @@ func drawMapMark(sc float32, kind mapKind, x, y float32, turned float64) {
 		drawStar(sc, x, y, 7.5, ink)
 	case mapDoorMark:
 		drawKeyhole(sc, x, y)
+	case mapFound:
+		drawSparkle(sc, x-9, y-9, 18, ui.Ground)
+		drawSparkle(sc, x-7, y-7, 14, ink)
+	case mapNew: // a gold ! on slate
+		disc(mapBadge+smallEdge, ui.Ground)
+		disc(mapBadge, ink)
+		disc(mapBadge-1.5, ui.Ground)
+		sign("!", ink)
+	case mapDone: // a ? on whole gold
+		disc(mapBadge+smallEdge, ui.Ground)
+		disc(mapBadge, ink)
+		sign("?", ui.TextOnLight)
+	case mapGoing: // a ? in a square, not yet round and gold
+		k.SmallBox(ui.Rect{X: x - mapBadge, Y: y - mapBadge, W: 2 * mapBadge, H: 2 * mapBadge}, ui.Ground, ink, 1.5)
+		sign("?", ink)
+	case mapWard:
+		at := func(u, w float32) rl.Vector2 { return rl.NewVector2((x+u)*sc, (y+w)*sc) }
+		fillTri(at(0, -11), at(-11, 8.5), at(11, 8.5), ui.Ground)
+		fillTri(at(0, -8), at(-8, 6.5), at(8, 6.5), ink)
+		rl.DrawRectangleV(at(-1, -3.5), rl.NewVector2(2*sc, 5*sc), ui.Ground)
+		rl.DrawRectangleV(at(-1, 3), rl.NewVector2(2*sc, 2*sc), ui.Ground)
+	case mapArch:
+		for _, l := range [...]struct {
+			more float32
+			c    color.RGBA
+		}{{1.5, ui.Ground}, {0, ink}, {-2, ui.Ground}} {
+			w := 6 + l.more
+			rl.DrawCircleSector(rl.NewVector2(x*sc, y*sc), w*sc, 180, 360, 16, l.c)
+			rl.DrawRectangleV(rl.NewVector2((x-w)*sc, y*sc), rl.NewVector2(2*w*sc, (6+max(0, l.more))*sc), l.c)
+		}
 	}
 }

@@ -1,0 +1,10 @@
+{
+  "$schema_version": 1,
+  "note": "Not the game's zones: hexagons made up for tests and pictures of the Map (-map-zones). Where the real ones lie is not decided.",
+  "zones": [
+    {"id": "test_meadow", "season": "spring", "name": "Mossy Meadowlands", "hexes": [[0, -4], [1, -4], [2, -4]], "levels": [1, 3], "tint": "#5fa85a", "icon": "clover", "quests": [], "dungeon": "", "secrets": []},
+    {"id": "test_glass", "season": "spring", "name": "Sunlit Glassgardens", "hexes": [[-4, 0], [-4, 1], [-5, 1]], "levels": [4, 6], "tint": "#6fd0d8", "icon": "glass_dome", "quests": [], "dungeon": "", "secrets": []},
+    {"id": "test_hollows", "season": "spring", "name": "Whispering Hollows", "hexes": [[-1, 4], [-2, 4], [-1, 5]], "levels": [7, 9], "tint": "#9b7fd4", "icon": "eyes", "quests": [], "dungeon": "", "secrets": []},
+    {"id": "test_unplaced", "season": "spring", "name": "Nowhere Yet", "hexes": [], "levels": [5, 7], "tint": "#d4e04a", "icon": "bubbles", "quests": [], "dungeon": "", "secrets": []}
+  ]
+}

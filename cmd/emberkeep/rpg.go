@@ -68,7 +68,7 @@ type rpgView struct {
 	// under the button in the newly drawn menu.
 	waitDraw bool
 	gear     gearView    // Inventory's slot filter and page
-	mapZoom  int         // Map's place in mapZooms
+	world    mapPane     // what the Map looks at (worldmap.go)
 	weapons  weaponsView // the type Weapons shows
 	skills   skillsView  // the weapon Talents & Abilities shows
 	// stripKeeper and stripWeapon are the level's pill and the weapon's as
@@ -150,6 +150,9 @@ func (g *game) openRPG(p rpgPane) {
 func (g *game) closeRPG() {
 	if g.rpg.open == rpgNone {
 		return
+	}
+	if g.rpg.open == rpgMap {
+		g.mapGoes()
 	}
 	g.rpg.open = rpgNone
 	g.settle()

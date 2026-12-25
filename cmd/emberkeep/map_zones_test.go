@@ -1,0 +1,98 @@
+package main
+
+import (
+	"math"
+	"os"
+	"slices"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/zones"
+)
+
+// withZones has the Map show the made up zones of testdata.
+func withZones(t *testing.T) *zones.Set {
+	set, errs := zones.Load(os.DirFS("testdata/mapzones"))
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	pictureZones = set
+	t.Cleanup(func() { pictureZones = nil })
+	return set
+}
+
+// A zone's name and band are on one of its own hexagons, and one that is not
+// on the land has none.
+func TestZonesAreNamedOnTheirLand(t *testing.T) {
+	set := withZones(t)
+	g := fighter()
+	labels := map[string]landLabel{}
+	for _, l := range g.landLabels(mapWorld) {
+		labels[l.text] = l
+	}
+	placed := 0
+	for _, z := range set.All() {
+		l, ok := labels[z.Name]
+		if ok != z.Placed() {
+			t.Errorf("%s: placed %v, named %v", z.Name, z.Placed(), ok)
+		}
+		if !ok {
+			continue
+		}
+		placed++
+		if on, _ := set.At(g.land.Grid().At(l.x, l.z)); on.ID != z.ID || l.more != z.Band() {
+			t.Errorf("%s is named on %q with %q", z.Name, on.ID, l.more)
+		}
+	}
+	if placed == 0 {
+		t.Error("no zone is placed")
+	}
+}
+
+// With no zones placed the Map still tells the Keep and whose the land is.
+func TestTheMapNeedsNoZones(t *testing.T) {
+	pictureZones = new(zones.Set)
+	t.Cleanup(func() { pictureZones = nil })
+	var words []string
+	for _, l := range fighter().landLabels(mapWorld) {
+		words = append(words, l.text)
+	}
+	if !slices.Contains(words, "The Keep") || !slices.Contains(words, "Your land") {
+		t.Errorf("the words are %q", words)
+	}
+}
+
+// The side between two hexagons is one side long and lies between them.
+func TestAHexagonsSide(t *testing.T) {
+	grid := fighter().land.Grid()
+	h := hexgrid.Hex{Q: 2, R: -3}
+	x, z := grid.Centre(h)
+	for _, n := range h.Neighbours() {
+		a, b := mapEdge(grid, h, n)
+		nx, nz := grid.Centre(n)
+		if long := math.Hypot(a[0]-b[0], a[1]-b[1]); math.Abs(long-grid.Side) > 1e-6 {
+			t.Errorf("to %v: %v long, want %v", n, long, grid.Side)
+		}
+		if mid := math.Hypot((a[0]+b[0])/2-(x+nx)/2, (a[1]+b[1])/2-(z+nz)/2); mid > 1e-6 {
+			t.Errorf("to %v: %v from the middle between them", n, mid)
+		}
+	}
+}
+
+// Words are whole, in the picture and over nothing else, the first ones
+// first.
+func TestLabelsKeepClear(t *testing.T) {
+	pic := ui.Rect{W: 400, H: 300}
+	got := fitLabels([]mapLabel{
+		{x: 200, y: 100, w: 80, text: "first"},
+		{x: 230, y: 105, w: 80, text: "over the first"},
+		{x: 390, y: 200, w: 80, text: "cut by the rim"},
+		{x: 100, y: 200, w: 80, text: "over a mark"},
+		{x: 200, y: 200, w: 80, wide: 60, text: "too long for its land"},
+		{x: 200, y: 250, w: 80, wide: 120, text: "last"},
+	}, []ui.Rect{{X: 90, Y: 190, W: 20, H: 20}}, pic)
+	if len(got) != 2 || got[0].text != "first" || got[1].text != "last" {
+		t.Errorf("%+v", got)
+	}
+}
