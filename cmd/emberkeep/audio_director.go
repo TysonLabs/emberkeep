@@ -169,13 +169,14 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 	d.togetherSounds(g, now)
 	d.bossSounds(g, now)
 	d.buildSounds(g)
-	d.lootSounds(g)
 	where := d.placeSounds(g, sc, dt)
 	d.out.Frame(dt, soundstage.Scene{
 		Ears: d.ears, Yaw: float64(g.cam.Yaw), Under: underAt(g, d.ears),
 		Zones: where, Hour: g.hour(), Mood: d.mood(g, now),
 		Muffle: d.places.muffle(g.valley),
 	})
+	// Stage.Cue checks range against the ears set by Frame, even on arrival.
+	d.lootSounds(g)
 	d.was, d.first = now, false
 }
 

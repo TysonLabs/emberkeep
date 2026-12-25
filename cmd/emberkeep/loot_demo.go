@@ -130,17 +130,19 @@ func (g *game) demoDrops(at float64, seed uint32, bench bool) []lootdrop.Drop {
 		var out []lootdrop.Drop
 		for i, it := range demoItems(rows * int(loot.Rarities)) {
 			col, row := i%int(loot.Rarities), i/int(loot.Rarities)
-			it.Rarity = loot.Rarity(col)
+			it, _ = loot.Built().Piece(it.Slot, it.Tier, loot.Rarity(col), it.Weapon)
 			out = append(out, lying(it, spot(8+2.5*float64(row), 2.2*float64(col-2)+1.1), i))
 		}
 		return out
 	}
+	boots, _ := loot.Built().Piece(loot.Boots, loot.MeadowCopper, loot.Uncommon, progress.NoWeapon)
+	ring, _ := loot.Built().Piece(loot.Ring, loot.MeadowCopper, loot.Rare, progress.NoWeapon)
 	sword, shield := demoWorn()
 	g.loot.worn = loot.Worn{loot.MainHand: sword, loot.OffHand: shield}
 	return []lootdrop.Drop{
 		lying(demoGreat(), spot(4, 1.3), 0),
-		lying(loot.Item{Slot: loot.Boots, Rarity: loot.Uncommon, Tier: loot.MeadowCopper, Weapon: progress.NoWeapon}, spot(5, 3.4), 1),
-		lying(loot.Item{Slot: loot.Ring, Rarity: loot.Rare, Tier: loot.MeadowCopper, Weapon: progress.NoWeapon}, spot(5.2, -2.2), 2),
+		lying(boots, spot(5, 3.4), 1),
+		lying(ring, spot(5.2, -2.2), 2),
 	}
 }
 

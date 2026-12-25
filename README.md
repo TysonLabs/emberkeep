@@ -111,7 +111,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-effects NAME` | With `-bench` or `-screenshot`: how much the effects throw up: `high`, `low` or `off` |
 | `-calm` | With `-bench` or `-screenshot`: play with Reduced motion on |
 | `-cast-level N` | With `-bench` or `-screenshot`: show the player's own effects as with a weapon of level N, 1 to 10 (#479) |
-| `-loot-demo NAME` | Show loot on the ground before the start, in this game's own copy only (#604): `fountain`, `beams` (one piece of each rarity) or `card`. In play the fountain comes again every 6 s, with its chimes. With `-screenshot`, `fountain,SECONDS` is that long after the pop. With `-bench`, 20 pieces. Not with `-join` |
+| `-loot-demo NAME` | Show loot on the ground before the start, in this game's own copy only (#604): `fountain`, `beams` (one piece of each rarity) or `card`. In play the fountain comes again every 6 s, with its chimes. With `-screenshot`, `fountain,SECONDS` is that long after the pop. With `-bench`, fountain and beams show 20 pieces. Not with `-join` |
 | `-log FILE` | Keep the log of this run in `FILE`, or `none` for no log. Default: `logs/game.log` in the Emberkeep folder. See [Logs](docs/logs.md) |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, the first-person hold of the weapon in hand |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |

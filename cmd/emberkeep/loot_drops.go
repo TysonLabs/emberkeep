@@ -20,7 +20,8 @@ import (
 
 // lootSeen is the loot on the ground as this game knows it.
 type lootSeen struct {
-	drops []lootdrop.Drop
+	drops   []lootdrop.Drop
+	drawnAt float64 // use the same instant for the pieces and their card
 	// chimes are the sounds of what was dropped in this frame.
 	chimes []lootdrop.Chime
 	worn   loot.Worn // what the keeper wears, to compare with
@@ -42,6 +43,7 @@ type lootShown struct {
 
 // lootNow gives the pieces to draw at a time on this game's clock.
 func (g *game) lootNow(now float64) []lootShown {
+	g.loot.drawnAt = now
 	g.loot.chimes = nil // heard by now, if anything hears
 	if len(g.loot.drops) == 0 {
 		return nil
@@ -94,7 +96,7 @@ func (s *scene) drawLootLights(lens rl.Camera3D) {
 // lootLooked gives the piece whose card shows, and false for none.
 func (g *game) lootLooked(cam *flycam.Camera) (loot.Item, bool) {
 	fx, fy, fz := cam.Forward()
-	i := lootdrop.Looked(g.loot.drops, g.now(), g.settings.ReducedMotion, g.player.Pos,
+	i := lootdrop.Looked(g.loot.drops, g.loot.drawnAt, g.settings.ReducedMotion, g.player.Pos,
 		[3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}, [3]float64{float64(fx), float64(fy), float64(fz)})
 	if i < 0 {
 		return loot.Item{}, false

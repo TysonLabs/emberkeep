@@ -175,3 +175,64 @@ func TestLootShowsOnceItHasPoppedUp(t *testing.T) {
 		t.Errorf("with Reduced motion the pieces fly: %d", len(ls))
 	}
 }
+
+type lootListener struct{ *heardList }
+
+func (h lootListener) Cue(c audio.Cue) audio.Handle {
+	if strings.HasPrefix(c.Event, "loot.") {
+		// Stage.Cue culls distant sounds using the last Frame's ears.
+		if math.Hypot(c.Pos[0]-h.last.Ears[0], c.Pos[2]-h.last.Ears[2]) >= audio.Built().Events[c.Event].Distance.Far {
+			return 0
+		}
+	}
+	return h.heardList.Cue(c)
+}
+
+func TestFirstLootFountainIsAudible(t *testing.T) {
+	defer parseLootDemo("", "")
+	if err := parseLootDemo("fountain", ""); err != nil {
+		t.Fatal(err)
+	}
+	g := fighter()
+	setNow(g, 100)
+	h := lootListener{&heardList{t: t, loops: map[string]string{}}}
+	g.snd = newDirector(h)
+	g.lootDemo(g.now(), true, false, false)
+	g.snd.hear(g, nil, g.volleyNow(nil), true, 1.0/60)
+	wants(t, h.take(), "loot.legendary")
+}
+
+func TestLootCardUsesTheDrawnFrame(t *testing.T) {
+	g := fighter()
+	d := lootdrop.Drop{From: g.player.Pos, To: g.player.Pos, At: 100}
+	g.dropLoot([]lootdrop.Drop{d})
+	g.lootNow(d.Lies() - 0.001)
+	setNow(g, d.Lies()+0.001)
+	if _, ok := g.lootLooked(&g.cam); ok {
+		t.Error("a card for a piece still bouncing in this frame")
+	}
+	g.lootNow(g.now())
+	if _, ok := g.lootLooked(&g.cam); !ok {
+		t.Error("no card on landing")
+	}
+}
+
+func TestLootDemoCardsMatchTheirRarity(t *testing.T) {
+	defer parseLootDemo("", "")
+	g := fighter()
+	for _, mode := range []string{"beams", "card"} {
+		if err := parseLootDemo(mode, ""); err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range g.demoDrops(0, 1, false) {
+			it := d.Item
+			if it.Unique != "" {
+				continue
+			}
+			want, ok := loot.Built().Piece(it.Slot, it.Tier, it.Rarity, it.Weapon)
+			if !ok || it.Numbers != want.Numbers {
+				t.Errorf("%s %s %s: got %v, want %v", mode, it.Rarity.Name(), it.Slot.ID(), it.Numbers, want.Numbers)
+			}
+		}
+	}
+}

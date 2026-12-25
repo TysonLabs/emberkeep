@@ -2115,8 +2115,8 @@ and `loot_card.go`.
 
 - **The badge** hangs in the beam, with a dark edge, and stands on the card
   beside the rarity's word: colour is never the only signal.
-- The beams are drawn before the enemies' telegraphs, so a danger mark always
-  shows whole. With no danger mark they are drawn after the water, so that a
+- The beams are drawn before the enemies' telegraphs, so no light covers a
+  danger mark. With no danger mark they are drawn after the water, so that a
   beam in front of water shows too. At most the 48 nearest are drawn.
 - **Effects quality.** Every quality draws the beam and the badge, as they
   say something. The added glow is for High; the sparkles and sparks are half
@@ -2144,8 +2144,8 @@ and `loot_card.go`.
 
 `-loot-demo fountain`, `beams` or `card` shows each, in play too, where the
 fountain comes again every 6 s with its chimes. `-loot-demo fountain,SECONDS`
-with `-screenshot` is that long after the pop. With `-bench` there are 20
-pieces: `-bench 20 -bench-still -loot-demo beams -bench-parts`, and again with
+with `-screenshot` is that long after the pop. With `-bench`, `fountain` and
+`beams` show 20 pieces: `-bench 20 -bench-still -loot-demo beams -bench-parts`, and again with
 `-bench-skip loot`.
 
 ### Loot toasts
