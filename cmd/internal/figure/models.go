@@ -37,6 +37,8 @@ type Model struct {
 	// sculpt is what a person is made of, kept so that the hands slot
 	// can show another piece (WearHands). It is nil for a creature.
 	sculpt *sculpt
+	// halos are where a creature's glowing voxels have a halo (halo.go).
+	halos []boneSpot
 	// fistLo and fistHi are the corners of the box of the left hand's
 	// part, in blocks, in the frame of the hand bone: the fist that
 	// FistSight looks at.

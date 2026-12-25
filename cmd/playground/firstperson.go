@@ -188,6 +188,7 @@ func (v *viewer) firstPose(who *figure.Figure) (pose.Pose, pose.Offsets) {
 func firstPersonScene(s shown) shown {
 	s.cast = func() { figure.CastShadow(nil) }
 	s.draw = func() {}
+	s.halos = nil
 	return s
 }
 

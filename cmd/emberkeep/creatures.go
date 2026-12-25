@@ -625,6 +625,16 @@ func spawnRing(since float64) float64 {
 	return math.Min(1, (spawnCue-since)/spawnRingTo)
 }
 
+// drawHalos draws the soft glow round the glowing voxels of the creatures
+// drawn this frame, after everything solid, so that walls hide it (#557).
+func (s *scene) drawHalos(lens rl.Camera3D) {
+	s.halos = s.halos[:0]
+	for _, b := range s.beasts {
+		s.halos = b.Halos(s.halos)
+	}
+	impact.DrawHalos(lens, &s.frames, s.halos)
+}
+
 // modelOf gives the model of a creature, or nil when it has none on the
 // graphics card.
 func modelOf(k *creature.Kind) *figure.Model {
