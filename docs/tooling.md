@@ -636,7 +636,7 @@ machine. "How we work" in `CLAUDE.md` says why the small check is the usual one:
 
 | When | What to run |
 |---|---|
-| Before a merge | `make quick`, five minutes at most: format, vet, build, and the tests of the packages that changed. Of `internal/server` and `cmd/emberkeep`, which take many minutes, only the tests in changed test files, and those for saved worlds and for joining a game. `QUICK='TestName' make quick` adds a test |
+| Before a merge | `make quick`, five minutes at most: format, vet, build, the tests of the packages that changed, and what a tool may import. Of `internal/server` and `cmd/emberkeep`, which take many minutes, only the tests in changed test files, and those for saved worlds and for joining a game. `QUICK='TestName' make quick` adds a test |
 | Once per release | `make gate`: format, spoken lines, vet, all the tests, build |
 | On main, before a version is tagged | `make release-check`: every program of a release builds for the Mac, Windows and Linux |
 | On a version tag | `release.yml` builds, signs and publishes the release. It runs no tests |

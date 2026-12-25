@@ -5,10 +5,11 @@
 #        BASE defaults to origin/main: what differs from it is tested.
 #
 # It runs the format check, the spoken lines (if lines or voices changed), vet
-# and the build, then the tests of every package that changed, -short. Two
-# packages take many minutes. Of internal/server and cmd/emberkeep it runs the
-# tests of the test files that changed, and always those that saved worlds
-# carry forward and that a game joins. Tests that must run too:
+# and the build, then the tests of every package that changed, -short, and of
+# what a tool may import. Two packages take many minutes. Of internal/server
+# and cmd/emberkeep it runs the tests of the test files that changed, and
+# always those that saved worlds carry forward and that a game joins. Tests
+# that must run too:
 # QUICK='TestName|TestOther' make quick.
 #
 # It says what it did not run. The full check is `make gate`, once per release.
@@ -32,7 +33,8 @@ echo "ok   format, vet and build ($((SECONDS - start)) s)"
 
 always_server='^TestAWorldOf|Save|Saved|Upgrade'
 always_game='Join|Leave|Clock|Loading'
-slow=() light=()
+slow=() light=(./internal/boundary) # what a tool may import, for every change
+if grep -q '\.md$' <<<"$changed"; then light+=(./cmd/playground); fi # it tests the guides
 while read -r dir; do
 	[ -n "$dir" ] && ls "$dir"/*.go >/dev/null 2>&1 || continue
 	case $dir in
@@ -58,9 +60,7 @@ run() { # package, always, names
 fail=0
 run internal/server "$always_server" "$(names internal/server)" & slow+=($!)
 run cmd/emberkeep "$always_game" "$(names cmd/emberkeep)" & slow+=($!)
-if [ ${#light[@]} -gt 0 ]; then
-	go test -short -timeout "$limit" "${light[@]}" | grep -v 'no test files' || fail=1
-fi
+go test -short -timeout "$limit" "${light[@]}" | grep -v 'no test files' || fail=1
 for p in "${slow[@]}"; do wait "$p" || fail=1; done
 
 took=$((SECONDS - start))

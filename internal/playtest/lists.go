@@ -5,7 +5,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
-	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // What a scene may name, from the game's data: for a list to pick from.
@@ -67,7 +66,7 @@ type Somewhere struct {
 func Places() (all []Somewhere) {
 	all = append(all, Somewhere{Kind: AtSpot, ID: OwnHearth, Name: "Your hearth"}, Somewhere{Kind: AtSpot, ID: CentralHearth, Name: "The Central Hearth"},
 		Somewhere{Kind: AtSpot, ID: TrainingGrounds, Name: "The Training Grounds"})
-	for _, z := range zones.Built().All() {
+	for _, z := range builtZones() {
 		for _, t := range encounter.Built() {
 			if t.Zone != z.ID {
 				continue
