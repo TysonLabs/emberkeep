@@ -200,7 +200,7 @@ func (s *scene) drawLessons(g *game) bool {
 	p := planLessons(k.W(), k.H(), len(all))
 	k.SolidFrame(p.panel)
 	s.drawFace(g, "pip", p.face)
-	k.Label(p.text.X, p.text.Y+4, g.castName("pip"), ui.Dialog, ui.Display, ui.Gold)
+	k.Label(p.text.X, p.text.Y+4, g.castName("pip"), ui.Dialog, ui.Strong, ui.Gold)
 	y := p.text.Y + 38
 	for _, l := range ui.Wrap(wakeLine(t.age, g.oldFriend()), p.text.W, func(w string) float32 { return k.Measure(w, ui.Heading, ui.Plain) }) {
 		k.Label(p.text.X, y, l, ui.Heading, ui.Plain, ui.Text)

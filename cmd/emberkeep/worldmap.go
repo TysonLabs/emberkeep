@@ -205,7 +205,7 @@ func (s *scene) drawWorldMap(g *game) {
 func mapInk(kind mapKind) color.RGBA {
 	switch kind {
 	case mapHome:
-		return ui.Ember
+		return ui.Copper
 	case mapFriend:
 		return ui.Cream
 	case mapGiver, mapQuest:
@@ -214,8 +214,7 @@ func mapInk(kind mapKind) color.RGBA {
 	return ui.Gold
 }
 
-// drawMapMark draws a mark at (x, y), as the small map draws it. turned is
-// the way the keeper faces.
+// drawMapMark draws a mark at (x, y). turned is the way the keeper faces.
 func drawMapMark(sc float32, kind mapKind, x, y float32, turned float64) {
 	ink := mapInk(kind)
 	switch kind {

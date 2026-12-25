@@ -233,36 +233,42 @@ func TestTheGoldDots(t *testing.T) {
 	}
 }
 
-// The bar beside the action bar sits right of the fighting bar or the
-// build bar in both modes, clear of the Build Library's button and on the
-// screen, at the smallest window and larger; a click on it opens its
-// menu and is used up.
-func TestTheMicroBarIsBesideTheActionBar(t *testing.T) {
-	for _, size := range [][2]float32{{ui.MinWidth, ui.MinHeight}, {ui.RefWidth, ui.RefHeight}, {1920, 1080}} {
+// The bar at the bottom right is on the screen and clear of the action bar in
+// both modes, each button large enough to click; a click on it opens its menu
+// and is used up.
+func TestTheMicroBarIsAtTheBottomRight(t *testing.T) {
+	for _, size := range hudScreens {
 		w, h := size[0], size[1]
-		for _, c := range []struct {
-			m    mode
-			spar bool
-		}{{building, false}, {fighting, false}, {fighting, true}} {
-			boxes := microBoxes(c.m, 5, c.spar, w, h)
+		for _, m := range []mode{building, fighting} {
+			boxes := microBoxes(m, w, h)
 			if len(boxes) != int(microButtons) {
 				t.Fatalf("%d buttons", len(boxes))
 			}
+			panel, _ := microPanel(m, w, h)
+			if panel.X+panel.W != w-hudMargin || panel.Y+panel.H != h-hudMargin {
+				t.Errorf("%v mode %v: it is at %+v", size, m, panel)
+			}
+			bar := ui.FightBand(6, w, h)
+			if m == building {
+				bar = ui.BarPanel(barCells, w, h)
+			}
+			if rectsMeet(panel, bar) {
+				t.Errorf("%v mode %v: %+v is over the action bar %+v", size, m, panel, bar)
+			}
 			for i, r := range boxes {
-				if r.X < 0 || r.Y < 0 || r.X+r.W > w || r.Y+r.H > h {
-					t.Errorf("%vx%v mode %v: button %d at %+v is off the screen", w, h, c.m, i, r)
+				if r.X < panel.X || r.Y < panel.Y || r.X+r.W > panel.X+panel.W || r.Y+r.H > panel.Y+panel.H || r.W < ui.MinTarget || r.H < ui.MinTarget {
+					t.Errorf("%v mode %v: button %d at %+v is not in %+v", size, m, i, r, panel)
 				}
-				if c.m == building {
-					lib := planBar(barCells, w, h).slots[libraryCell]
-					if r.X < lib.X+lib.W {
-						t.Errorf("%vx%v: button %d covers the Build Library", w, h, i)
+				for _, o := range boxes[:i] {
+					if rectsMeet(r, o) {
+						t.Errorf("%v mode %v: button %d is over another", size, m, i)
 					}
 				}
 			}
 		}
 	}
 	g := fighter()
-	boxes := g.microBoxesNow(ui.RefWidth, ui.RefHeight)
+	boxes := microBoxes(g.mode, ui.RefWidth, ui.RefHeight)
 	mid := func(r ui.Rect) (float32, float32) { return r.X + r.W/2, r.Y + r.H/2 }
 	for b, want := range map[microButton]rpgPane{microCharacter: rpgCharacter, microWeapons: rpgWeapons, microInventory: rpgInventory, microTalents: rpgTalents} {
 		g.closeRPG()
@@ -280,7 +286,7 @@ func TestTheMicroBarIsBesideTheActionBar(t *testing.T) {
 	if g.hudClick(ui.RefWidth/2, ui.RefHeight/2, ui.RefWidth, ui.RefHeight) {
 		t.Error("a click in the middle of the screen was used by the HUD")
 	}
-	// The HUD strip, as drawn: its Keeper Level opens Character, its
+	// The parts beside the health, as drawn: its Keeper Level opens Character, its
 	// weapon Talents.
 	keeper := ui.Rect{X: 20, Y: 600, W: 200, H: 24}
 	weapon := ui.Rect{X: 230, Y: 600, W: 100, H: 24}

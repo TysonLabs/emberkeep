@@ -318,9 +318,9 @@ func (s *scene) drawTalk(g *game) {
 	k.SolidFrame(p.panel)
 	s.drawFace(g, t.line().Who, p.face)
 	name := g.castName(t.line().Who)
-	k.Label(p.name.X, p.name.Y, name, ui.Dialog, ui.Display, ui.Gold)
+	k.Label(p.name.X, p.name.Y, name, ui.Dialog, ui.Strong, ui.Gold)
 	if g.farOff(t.line().Who) {
-		k.Label(p.name.X+k.Measure(name, ui.Dialog, ui.Display)+14, p.name.Y+7, fromFar, ui.Body, ui.Plain, ui.TextDim)
+		k.Label(p.name.X+k.Measure(name, ui.Dialog, ui.Strong)+14, p.name.Y+7, fromFar, ui.Body, ui.Plain, ui.TextDim)
 	}
 	y := p.text.Y
 	if t.waiting() { // a dot more each part of a second, as someone who thinks
@@ -374,20 +374,30 @@ func (s *scene) drawTalk(g *game) {
 			}
 			b = b[1:]
 		}
-		press(b[0], "Space", words, ui.Positive, questKey{next: true})
+		press(b[0], "Space", words, ui.Primary, questKey{next: true})
 		return
 	}
 	for i, a := range answers {
 		if i == 0 && g.glowsFirst() {
-			k.Box(b[i].Inset(-6), ui.Cream, ui.Cream, ui.SelectWidth)
+			k.Box(b[i].Inset(-4), fadedBy(ui.Cream, 0.25), ui.Cream, ui.SelectWidth)
 		}
-		if press(b[i], fmt.Sprint(i+1), fitIn(k, a.Text, ui.Heading, ui.Strong, b[i].W-88), ui.Positive, questKey{answer: i + 1}) {
+		if press(b[i], fmt.Sprint(i+1), fitIn(k, a.Text, ui.Heading, ui.Strong, b[i].W-88), answerKind(i, len(answers), g.glowsFirst()), questKey{answer: i + 1}) {
 			return
 		}
 	}
 	if more {
 		press(b[len(answers)], "M", tellMore, ui.Quiet, questKey{more: true})
 	}
+}
+
+// answerKind gives the look of answer i of n. One answer alone is the way on,
+// in copper. Several are equals, so that no colour says which is right,
+// until the answer was shown: that is the first (#542).
+func answerKind(i, n int, shown bool) ui.Kind {
+	if n == 1 || i == 0 && shown {
+		return ui.Primary
+	}
+	return ui.Quiet
 }
 
 // tellMore are the words of the button for the extra lore.
@@ -470,7 +480,7 @@ func (s *scene) drawQuestBubble(g *game, cam *flycam.Camera) {
 	if !tail {
 		r.X, r.Y = (k.W()-r.W)/2, ui.PromptAbove(fightBandTop(k.H()), r.W, k.W()).Y-barGap-r.H
 	}
-	body, edge := fadedBy(ui.Panel, alpha), fadedBy(ui.Gold, alpha)
+	body, edge := fadedBy(ui.Panel, alpha), fadedBy(ui.Border, alpha)
 	k.Box(r, body, edge, ui.BorderWidth)
 	if tail {
 		x, y, sc := r.X+r.W/2, r.Y+r.H, k.Scale()

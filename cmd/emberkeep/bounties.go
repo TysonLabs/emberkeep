@@ -357,13 +357,14 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 		br := ui.Rect{X: bx, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: 160, H: ui.ButtonHeight}
 		switch {
 		case !isTaken:
-			if k.Button(br, "Take it!", ui.Primary, here) && here {
+			// Quiet: a bounty to claim has the copper (#542).
+			if k.Button(br, "Take it!", ui.Quiet, here) && here {
 				g.tell(proto.BountyAct{Act: proto.BountyTake, ID: id})
 			}
 		case taken.Claimed:
 			k.Label(br.X+24, br.Y+(br.H-float32(ui.Body))/2, "Claimed!", ui.Body, ui.Strong, ui.Good)
 		case done:
-			if k.Button(br, "Claim!", ui.Positive, here) && here {
+			if k.Button(br, "Claim!", ui.Primary, here) && here {
 				g.tell(proto.BountyAct{Act: proto.BountyClaim, ID: id})
 			}
 		default:
@@ -374,11 +375,11 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 	k.Label(x, y+4, fmt.Sprintf("New bounties every day at %d:00. Friends in your party near you count with you.", b.DayStarts), ui.Small, ui.Plain, ui.TextDim)
 }
 
-// --- The tracker at the top left ---
+// --- The bounties taken, at the top right ---
 
-// The bounty tracker's size, in design units (docs/ui.md "The Keep's
-// chests and bounties"). It stands at the top left, clear of the small
-// map, the secrets tracker beside it and the loot toasts under it.
+// The size of a line of the bounties taken, in design units (docs/ui.md "The
+// Keep's chests and bounties"). They stand under the quest line, with the loot
+// toasts under them.
 const (
 	bountyTrackLine = 24
 )
@@ -401,8 +402,8 @@ func shortGoal(bt keep.Bounty) string {
 }
 
 // drawBountyTracker draws the bounties taken and not yet claimed at the
-// right, under the quest tracker: each one's goal and count, a little bar, and "Claim!" in
-// gold when it is done.
+// right, under the quest line, small and with no panel: each one's goal and
+// count, and "Claim!" in gold when it is done.
 func (s *scene) drawBountyTracker(g *game, dt float64) {
 	g.keepLoot.pop, g.keepLoot.foot = g.keepLoot.pop+dt, 0
 	_, b := keepLootRules()
@@ -426,33 +427,33 @@ func (s *scene) drawBountyTracker(g *game, dt float64) {
 	k := s.hud
 	y := g.columnUnder(k)
 	// On a low screen only as many as there is room for.
-	lines = lines[:max(0, min(len(lines), int((k.H()-questTrackFoot-y-36)/bountyTrackLine)))]
+	lines = lines[:max(0, min(len(lines), int((k.H()-questTrackFoot-y)/bountyTrackLine)))]
 	if len(lines) == 0 {
 		return
 	}
-	r := ui.Rect{X: k.W() - hudMargin - questTrackWide, Y: y, W: questTrackWide, H: 36 + float32(len(lines))*bountyTrackLine}
-	g.keepLoot.foot = r.Y + r.H + trackerGap
-	k.Panel(r)
-	k.Icon(r.X+12, r.Y+10, 16, ui.IconFlag, ui.Gold)
-	k.Label(r.X+34, r.Y+10, "Bounties", ui.Small, ui.Strong, ui.Gold)
-	y = r.Y + 32
+	g.keepLoot.foot = y + float32(len(lines))*bountyTrackLine + trackerGap
+	end := k.W() - hudMargin
 	for _, l := range lines {
 		ink := ui.Text
 		if l.bt.ID == g.keepLoot.popID && g.keepLoot.pop < 0.4 {
 			ink = ui.Cream
 		}
-		name := shortGoal(l.bt)
-		if l.done {
-			k.Label(r.X+12, y, name, ui.Small, ui.Strong, ink)
-			k.Label(r.X+r.W-12-k.Measure("Claim!", ui.Small, ui.Strong), y, "Claim!", ui.Small, ui.Strong, ui.Gold)
-		} else {
-			count := fmt.Sprintf("%d/%d", l.t.Count, l.bt.Goal.Count)
-			if l.bt.Goal.Kind == keep.GoalReach {
-				count = ""
-			}
-			k.Label(r.X+12, y, name, ui.Small, ui.Strong, ink)
-			k.Label(r.X+r.W-12-k.Measure(count, ui.Small, ui.Strong), y, count, ui.Small, ui.Strong, ink)
+		count, gold := "", ui.Gold
+		switch {
+		case l.done:
+			count = "Claim!"
+		case l.bt.Goal.Kind != keep.GoalReach:
+			count, gold = fmt.Sprintf("%d / %d", l.t.Count, l.bt.Goal.Count), ink
 		}
+		x := end - k.Measure(count, ui.Small, ui.Strong)
+		k.OutlinedThin(x, y, count, ui.Small, ui.Strong, gold)
+		if count != "" {
+			x -= 10
+		}
+		name := fitIn(k, shortGoal(l.bt), ui.Small, ui.Strong, questTrackWide-(end-x)-22)
+		x -= k.Measure(name, ui.Small, ui.Strong)
+		k.OutlinedThin(x, y, name, ui.Small, ui.Strong, ink)
+		k.Icon(x-20, y, 14, ui.IconFlag, ui.Gold)
 		y += bountyTrackLine
 	}
 }
@@ -495,7 +496,8 @@ func upFirst(s string) string {
 // and says whether it named one: the quest board with the day's bounties,
 // one taken and counting and one done (board); the chest beside the
 // keeper opened, by the server (chestopen); or the toasts of a ward
-// creature's drop and a bounty done (keepdrop).
+// creature's drop and a bounty done (keepdrop); or the toast of a hidden room
+// just found (secretfound).
 func showKeepLoot(g *game, what string) bool {
 	switch what {
 	case "board":
@@ -536,6 +538,12 @@ func showKeepLoot(g *game, what string) bool {
 		t.ledger, _ = t.ledger.Count("chest_hunt", 2, 6)
 		g.keepNote(proto.KeepNote{Note: proto.NoteDone, ID: "garden_sweep"})
 		g.gear.bigAge = 1 // faded in
+	case "secretfound":
+		rooms := g.keepSecrets().Rooms
+		for _, r := range rooms[:min(2, len(rooms))] {
+			g.secrets.finds, _ = g.secrets.finds.Find(r.ID)
+		}
+		g.secretNote(proto.SecretNote{Note: proto.SecretFound, Who: me, ID: rooms[min(2, len(rooms)-1)].ID})
 	default:
 		return false
 	}

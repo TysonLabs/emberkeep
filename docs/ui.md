@@ -44,34 +44,36 @@ A refined fantasy HUD that could sit in a voxel world.
 
 ## Tokens
 
-One set of values for the game and the launcher. They are **starting
-values**, read off the reference pictures and the launcher of today; they
-change here, in one place.
+One set of values for the game, the launcher and the website: the slate look,
+approved on #540 and brought into the game by #542. In the code they are
+`ui.Slate` (`cmd/internal/ui/slate.go`), and the names below read from it
+(`tokens.go`). They change there and here, in one place. **No** corner marks,
+scrollwork, carved frames, wood or parchment.
 
 ### Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `panel` | `#1C1814` at 86% opacity | The body of every panel. Dark warm brown to charcoal |
-| `panelRaised` | `#2A241E` | A slot, a field, a row inside a panel |
-| `panelActive` | `#3A2F1F` | A raised part that is selected |
-| `slotHover` | `#393229` | A fighting bar slot under the pointer |
-| `slotPressed` | `#211C17` | A fighting bar slot held down |
-| `capFill` | `#14110F` at 94% | Under a fighting bar slot's key cap |
-| `border` | `#6B5A3A` | The line round a panel or a slot |
-| `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
-| `copper` | `#C8742C` | A second accent, for the primary button and active states |
-| `warmGold` | `#E6B84C` | The positive button (`Positive`, dark words, cream edge on hover): a good next step such as Wear it, Hold it, Pick, Visit Hearth or Again on Dungeon Clear, so orange stays for enemy danger (#337, #338) |
-| `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
-| `text` | `#ECE4D6` | Primary text: warm off-white |
-| `textDim` | `#A69E93` | Secondary text and labels |
+| `panel` | `#161820` at 92% opacity | The body of every panel. Clear dark slate |
+| `panelRaised` | `#20232C` | A slot, a field, a row inside a panel |
+| `panelActive` | `#2E2A26` | A raised part that is selected |
+| `slotHover` | `#242731` | A fighting bar slot under the pointer |
+| `slotPressed` | `#1A1C24` | A fighting bar slot held down |
+| `capFill` | `#14161C` at 94% | Under a fighting bar slot's key cap |
+| `border` | `#7A633E` | The 1 px line of muted gold round a panel or a slot |
+| `gold` | `#D9A962` | A menu's title, small headings, the selected outline |
+| `copper` | `#B87235` to `#965522` from top to foot, edge `gold`, words `#FFFAF2` | The primary button, and `Positive`: a good next step such as Equip Weapon, Pick or Again |
+| `warmGold` | `#E6B84C` | Gold over the world: stars, the trail, a dot that something waits |
+| `ember` | `#FF8A24` | Danger and warnings only (#540, #542), as reds are. Never decoration |
+| `text` | `#F5F2EC` | Primary text |
+| `textDim` | `#A9ABB3` | Secondary text and labels |
 | `textOnLight` | `#1A120A` | Text on gold, copper or ember |
 | `danger` | `#EB7365` | Damage, low health, an error. Light enough to read on a panel over bright land |
 | `dangerPanel` | `#3A1B17` | The body of a destructive button |
 | `dangerText` | `#F2B8AE` | The words on a destructive button |
 | `good` | `#6CC46C` | Up to date, learned, online |
-| `ground` | `#14110F` | Behind everything, where there is no world |
-| `well` | `#1A1512` | The empty part of a bar |
+| `ground` | `#14161C` | Behind everything, where there is no world |
+| `well` | `#0F1116` | The empty part of a bar |
 | `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
 | `white` | `#FFFFFF` | The harm of a blow, over the world |
 | `uncommon` | `#8FB8DE` | Uncommon gear (#323), always beside the word "Uncommon". A stand-in until the quality colours are chosen (Open decisions 5): common gear uses `text` and ember-forged gear `gold` |
@@ -94,8 +96,8 @@ change here, in one place.
   that reads well at small sizes. **No decorative face for working text.**
 - **The pixel font goes.** The launcher and the game use the graphics
   library's built-in pixel font today. Both move to the chosen faces.
-- A serif display face for titles only (EMBERKEEP, SKILLS, CHARACTER), as
-  the pictures show.
+- A serif display face, in gold, for the title of a menu only (EMBERKEEP,
+  CHARACTER). A heading inside a menu is the sans-serif (#542).
 - The faces are not chosen: see "Open decisions". A face must have a
   licence that lets it ship inside the game (such as the SIL Open Font
   License), and its licence file goes in the repository beside it.
@@ -106,11 +108,8 @@ change here, in one place.
 | `heading` | 20 px | A panel's heading, a button's label |
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
-| `pillText` | 15 px | The words and keys of the fighting bar's mode pill |
-| `slotName` | 16 px | The name under a fighting bar slot. One too wide for its slot takes two lines of `small` |
-| `slotKey` | 19 px | The key on a fighting bar slot's key cap |
+| `pillText` | 15 px | The "2" on a slot that may be used again |
 | `waitTime` | 33 px | The seconds of a wait, over a fighting bar slot |
-| `healthText` | 21 px | The player's health, "n / most" |
 | `tallyCount` | 28 px | The clean-dodge count; 33 px (`tallyPop`) while it pops |
 | `harm` | 36 px | The harm of the player's own blow, over a target |
 | `harmBig` | 44 px | Kept for a critical blow. Not used yet |
@@ -119,29 +118,14 @@ change here, in one place.
 
 | Token | Value | Rule |
 |---|---|---|
-| `radius` | 6 px | **Every** panel, slot, button and field. One value |
+| `radius` | 12 px | **Every** panel, slot, button and field. A key cap, a chip and a box inside another (`ui.Inner`, so the corners nest) have 6 px (`ui.SmallRadius`) |
 | `borderWidth` | 1 px, 2 px when selected | One weight for all panels |
 | `shadow` | soft, 8 px, black at 40% | Under every panel. Or a very slight inner bevel. One style |
 | `grid` | 4 px | Every padding and margin is a multiple of 4. Prefer 8, 16, 24 |
 | `texture` | optional | A very light noise or paper grain on panels, so they are not dead flat |
-| `panelFrame` | the nine-slice picture `cmd/internal/ui/art/panel_frame_9slice.png`, 96 by 96, cut 20 in from each side | The body, edge and gold corner brackets of a menu, a question, the Game Guide and a Sparring screen (#88, #168). See "The panel frame" below |
 
-**The panel frame** (built for #168, from `design/panel_frame_9slice.png`
-on the `design/ui-pass-1` branch). The kit's `Panel` draws it on any
-panel at least 56 design units on each side (`ui.FrameLeast`); a smaller
-panel keeps the plain body and 1 px edge, as two corners would not fit.
-The four 20 by 20 corners hold the brackets and are drawn as they are;
-the edges and the middle are plain and stretch. To stay sharp, the
-picture is drawn at a whole number of screen pixels per picture pixel:
-the UI scale rounded (`ui.FramePixels`: 1 at 100% and 125%, 2 from 150%
-to 225%, 3 from 250%). So at a scale between whole numbers the corners are
-a little smaller or larger than 20 design units (16 at 125%, about 27 at
-150%). The pieces are placed on whole pixels and drawn without smoothing.
-The game menu, its question, the Codex, the Game Guide and Progress
-(`SolidFrame`) lay it over a solid body. `PlainPanel` is the plain body and edge with no frame:
-the build bar, the prompts on the HUD ("Tab Guide", the line said to the
-player, "Going home") and tooltips use it, because their parts sit closer
-to the edge than the corners reach.
+**A panel** is its body and one 1 px line (`Panel`, and `SolidFrame` for a menu).
+The nine-slice frame with gold corner brackets of #88 and #168 is gone (#542).
 
 ### Icons
 
@@ -322,7 +306,7 @@ Build order, as given:
   mode pill is hidden (decided 16 December 2026).
 - **The key is shown with the mode it leads to.** Decided, 15 December
   2026: `[B] Fighting mode` at the right end of the build bar's first
-  line, and `[B] Build mode` in the fighting bar's mode pill. Where build
+  line, and `[B] Build mode` in the small mode pill over the fighting bar. Where build
   mode is refused the key is drawn dim. While a skill is aimed the pill
   shows how to use it and put it away, and the key is left out.
 - **B changes the mode.** Decided.
@@ -495,17 +479,17 @@ December 2026; the full spec is `design/ui/action_bar_v2.md` on the
 UI scale. Code: `cmd/emberkeep/fightbar.go`, kit part `Kit.ActionSlot`,
 layout `ui.FightRow`. The type on the bar and round it was raised on 16
 December 2026 (design answer on #162): each mock-up size is divided by
-0.85, so the game matches the mock-ups' look. The boxes did not change.
+0.85, so the game matches the mock-ups' look. Since the slate look (#542)
+the tiles have icons only: the key is in the tile's foot, the name in its
+tooltip, and Dodge is a small pill after them.
 
-- **Slots:** one row centred on the screen, with no panel behind it:
-  Swing (`LMB`), then the four skill slots of the keeper's loadout (keys
-  `1` to `4`, #371, see [Weapon skills](skills.md)), then Dodge
-  (`Shift`). Empty slots are not drawn: a skill not unlocked is not on
-  the bar. With only the signature skill the slots are at x 536, 608
-  and 680, y 616, 64 by 64, 8 apart; with all four skills, six slots at
-  x 428, 500, 572, 644, 716 and 788. The groups at the sides move out
-  with the row. A key is its slot's, whichever skill the keeper put
-  there.
+- **Slots:** the tiles are one row centred on the screen, with no panel
+  behind them, their feet 16 from the bottom: Swing (`LMB`), then the four
+  skill slots of the keeper's loadout (keys `1` to `4`, #371, see [Weapon
+  skills](skills.md)). After them comes the Dodge pill (`Shift`), 68 by 28,
+  level with their feet. Empty slots are not drawn: a skill not unlocked is
+  not on the bar. A tile is 64 by 64, 8 from the next. A key is its slot's,
+  whichever skill the keeper put there.
 - **Each weapon's slots** (#321): the basic attack and the signature
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
   Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
@@ -521,23 +505,20 @@ December 2026 (design answer on #162): each mock-up size is divided by
   a line, a ball of fire, a falling star; a warm glow with a sky plus, a
   sky shell with a plus, a sleepy cloud, a flame rising from a sky
   circle). Heals and wards keep the sky blue and the plus. Engineering
-  drew them while design was out, for design to review. Each slot has a tooltip of one line
-  from the copy (the skill's note in its data; "Roll out of the way!" on
-  Dodge), seen while Left Alt frees the pointer.
+  drew them while design was out, for design to review. Each slot has a tooltip with
+  its name and one line from the copy (the skill's note in its data; "Roll out of
+  the way!" on Dodge), seen while Left Alt frees the pointer.
 - **A slot:** `panelRaised`, radius 6, a 1 px `border` edge and a 1 px
   `ground` keyline outside it, and a soft shadow (8 px, black about 45%,
-  3 px down). The icon is 48 px, 4 px above the middle.
-- **Key cap:** under the slot, centred, its top 54 px below the slot's
-  top, so it overlaps the slot's foot by 10. 20 high, the key's width plus
-  12 (at least 24), radius 4, `capFill`, 1 px `border`, the key in 19 px
-  strong `gold`.
-- **Name:** under the key cap, its top at y 694, 16 px strong, `textDim`
-  with a 2 px `ground` outline. The aimed skill's name is `gold`.
-- **Mode pill:** above the row, its top at y 580, 24 high, fully round,
-  `panel`: an ember dot, "Fighting mode", `[B]` and "Build mode". While a
+  3 px down). The middle of the icon is 23 px below the tile's top.
+- **Key:** inside the tile, centred, its top 43 px below the tile's top: a cap
+  18 high, `capFill`, 1 px `border`, the key in `small` strong `text`.
+- **Dodge pill:** the roll glyph, 22 wide, and "Shift". Its edge is gold when a
+  roll is ready; its wait is a shade that draws back to the left.
+- **Mode pill:** 30 above the tiles, 22 high, fully round, `panel`:
+  a copper dot, "Fighting mode", `[B]` and "Build mode". While a
   skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
-  The words and the keys are 15 px strong (`Kit.KeyCapIn`); key hints on
-  other screens keep `small`.
+  The words and the keys are `small` strong (`Kit.KeyCapIn`).
   It is hidden during a Sparring run and in a dungeon, where there is no
   building (#324).
 
@@ -546,11 +527,11 @@ December 2026 (design answer on #162): each mock-up size is divided by
 | Ready | `panelRaised`, 1 px `border` edge, the icon in full colour |
 | Hover | `slotHover` body, 1 px gold edge. No change of size |
 | Pressed (its key held, or the pointer's button on it) | `slotPressed` body, 1 px gold edge, the icon 1 px down |
-| Aimed (the Shield Slam after `1`, before `LMB`) | 2 px gold edge, a gold triangle 12 by 7 pointing at the slot 2 px above it, the name gold |
+| Aimed (the Shield Slam after `1`, before `LMB`) | 2 px gold edge, a gold triangle 12 by 7 pointing at the slot 2 px above it |
 | Cooldown | the kit's `Sweep` (black at 67%, clearing clockwise from the top) over the wait left, the icon at 80%, the seconds left rounded up in 33 px strong `text` with a 3 px outline, 2 px above the middle. It replaces the old drain from the top |
 | Refused press | as above: a shake and a white flash; with reduced motion a `danger` edge |
-| Dodge ready | 2 px gold ring and a soft gold glow, as before |
-| Dodge waiting | the sweep, no number. With reduced motion: no sweep, the roll mark dim (#8A8178) until ready |
+| Dodge ready | the pill with a gold edge |
+| Dodge waiting | the shade that draws back, no number. With reduced motion: no shade, the glyph dim until ready |
 | Newly unlocked | 2 px gold edge and a gold glow (`Action.New`). Built in the kit; nothing unlocks a skill yet, so the game never shows it |
 
 Not built, as the spec says they are not needed for Sparring: the
@@ -579,44 +560,47 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   and the lines that answer the player. The player's health, the dodge
   and the health over things are left out. The Game Guide's key hint
   (Tab) stays in both modes: it is how a player travels. So do the bar
-  of buttons beside the action bar and the HUD strip of the Keeper Level
-  and the weapon in hand (#337, see "Character, Weapons, Inventory and Talents &
-  Abilities").
-- **The player's health,** in fighting mode: at the bottom, left of the
-  fighting bar (action bar v2, 16 December 2026; this replaces the top
-  left of 15 December). A 24 px heart (`danger`, `ground` edge) at x 214,
-  y 638; the bar 200 by 20 at x 246 in a flat frame 4 px round it
-  (`panel`, 1 px `border`); "n / most" in 21 px strong `text` with a 2 px
-  outline from x 458. It moves out with the bar when slots are added.
+  of buttons at the bottom right, and the Keeper Level, the XP line and the
+  weapon in hand at the bottom left (#337, see "Character, Weapons, Inventory and
+  Talents & Abilities").
+- **The corners** (the slate look, #542): the quest line at the top right,
+  the player at the bottom left, the action bar at the bottom centre and the
+  menus at the bottom right. Nothing is ever over another part
+  (`TestNothingOfTheHUDIsOverAnother`, in every window and UI size). **There is
+  no small map:** the Map (M) shows the land, and a pin and the gold trail show
+  the way to a quest.
+- **The player's health,** in fighting mode: at the bottom left (`planVitals`
+  in `hud.go`), 16 from the edge and 70 from the bottom. A slim bar 22 high and
+  at most 280 wide, less where the action bar comes near, with "n / most" in it. After
+  it stands the "Lv 6" pill, and under it a gold line 2 high, the Keeper XP.
   Green (`good`); below 25% it turns `danger` and pulses from full to 70%
   opacity and back each second. It keeps a `trail` of what was lost, as
-  the health over a target does. Only Sparring hurts the player: there
+  the health over a target does. Only Sparring and dungeons hurt the player: there
   the server's `PlayerHurt`, `Up` and `Vitals` set it. Elsewhere the bar
   is always whole. A ward (#371 S3: Ember Shield) shows as "+n", what it
-  still takes, in sky `#58C4FF` 21 px strong with the same outline, one
-  grid step after "n / most", until it is used up or over.
-  What a friend's skill gave the player (#480) stands under the bar in
-  gold: "Fast 3" and "Hidden 2" with the seconds left, "Caught 2" with
-  the shots kept.
-- **The dodge,** in fighting mode: the last slot of the fighting bar row.
+  still takes, in sky `#58C4FF`, until it is used up or over.
+  Over it, quiet, one above the other: the weapon in hand, a charm that is
+  used, and in gold what a friend's skill gave the player (#480): "Fast 3" and
+  "Hidden 2" with the seconds left, "Caught 2" with the shots kept.
+- **The dodge,** in fighting mode: the small pill after the fighting bar's tiles.
   Its look is in "Action bar".
 - **The reticule,** in both modes: the light cross with a dark edge at
   the middle of the screen, where the camera looks. It is what the player
   aims with in third and first person (#280, #284; see "Fighting mode
   aim").
 - **Sparring** (HearthKeeper's playtest slice, #162) adds two parts to
-  the right of the fighting bar, 40 px past the last slot
-  (`cmd/emberkeep/sparring.go`). They show during a Sparring run, and the
+  the bottom right, over the bar of buttons, and end where it ends
+  (`sparringAt` in `cmd/emberkeep/sparring.go`). They show during a Sparring run, and the
   server's events drive them (see "Sparring" below). `-sparring` (with
   `-screenshot -fight`) shows them with sample values, and without the
   mode pill.
-  - **Wave dots:** one dot a wave, 16 px across, 8 apart, at y 624: three,
+  - **Wave dots:** one dot a wave, 16 px across, 8 apart: three,
     or four when the bonus wave is on (the run's `Waves`). Cleared:
     `gold`, 2 px `ground` edge. The wave being fought: #14110F at 69%, 2 px
     `text` edge. Waves to come: the same fill, 2 px `textDim` edge. A dot
     that is cleared pops (1 to 1.25 to 1 over 200 ms), when "Wave clear!"
     comes in. No text.
-  - **Clean-dodge counter:** a pill 72 by 32 at y 652 (`panel`, 1 px
+  - **Clean-dodge counter:** a pill 72 by 32 under the dots (`panel`, 1 px
     `border`), a 22 px gold roll mark and the count in 28 px `text`. On a
     clean dodge it grows to 78 by 36 with a 2 px gold edge and a gold
     count in 33 px, and back, over 180 ms with an ease-out; the count
@@ -628,7 +612,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
     900 ms, fading in over the first 80 ms and out over the last 200 ms.
   - **"Nice moves!":** every 3 clean dodges in a row (being hit or
     downed ends the row; only a clean dodge adds to it), a panel 40 high with a 1 px gold edge and 24 px gold words,
-    centred 112 px above the counter: 120 ms in, 1200 ms, 200 ms out.
+    112 px above the counter, inside the screen: 120 ms in, 1200 ms, 200 ms out.
 - **Debug text** (the keys, the frame rate, the gear set, whose land
   this is, and where you stand as a quest file says it) is hidden at the start. F3 shows and hides it. While it is
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
@@ -641,39 +625,8 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   in both modes. H only ever shows the player's own border, so the label
   always says "Your". The design asked for an 8 px corner; it uses the
   kit's one radius, 6 px. Kit part: `Notice`.
-- Small text on the HUD that lies over the world, such as "Dodge", has a
-  thin dark outline so it reads over bright ground.
-- **Small map** (issue #165, decided on #68 and #79): a square at the top
-  right, 160 by 160 and 16 px from the top and right edges, in the kit's
-  panel frame, scaled with the UI scale (`cmd/emberkeep/smallmap.go`; the
-  picture is worked out in `cmd/internal/smallmap`).
-  - It shows on the land in fighting mode and in build mode (owner, 18
-    December 2026: build mode shows it too). It is hidden with the game
-    menu open, on the way between two worlds, in the training grounds and
-    in the workshop or in a dungeon.
-  - North is up: the top of the map is the north edge of the world (low
-    z), and east (high x) is to the right, so the map turns the way the
-    view does.
-  - It is drawn from the real blocks: one pixel for each column, 128
-    blocks across (64 m), coloured by the top face of the column's top
-    block (the block's average colour, as debris uses). Leaves and trunks
-    are looked through, as the land border's posts do
-    (`smallmap.Skipped`). A column a step above the one north of it is a
-    little lighter, and below a little darker, so hills and walls show;
-    water is flat. Where there is no ground the panel shows through.
-  - In the middle, the player's arrow (`gold`, `ground` edge) turns with
-    the player. The player's own hearth is an `ember` diamond, and each
-    other player a `cream` dot, no names. Beyond the edge, the hearth and
-    each friend are a pointed mark on the rim, in their colour, on the line
-    from the player towards them and pointing that way.
-  - The picture is not rebuilt every frame. The top of each column is kept,
-    a chunk column at a time, and forgotten when a chunk in it changes.
-    The picture is built again when the player moves to another column or
-    a chunk under it changes, at most every 0.1 s; it holds 8 columns more
-    on each side, so between builds it slides smoothly under the player.
-  - Not drawn yet: hexagon borders and roads over the blocks, friends'
-    names, a round map, zoom. The full-screen map (G3, "Map" below) is
-    still to build.
+- Text on the HUD that lies over the world, such as the quest line, has a
+  dark outline so it reads over bright ground.
 
 ### Sparring
 
@@ -704,7 +657,7 @@ centred on the screen.
   inside what the server accepts (`proto.SparReach`).
 - **During a run** the "Tab Guide" and "F Spar" prompts are hidden and
   Tab does not open the Guide. The mode pill is hidden.
-- **"Ready to spar?":** scrim, panel 520 by 296 at (380, 200), the title
+- **"Ready to spar?":** scrim, panel 520 by 304 at (380, 200), the title
   in 40 px `gold` title face, three 48 px portraits (Sproutling,
   Cinderhound, Brambleback), Start (280 by 64, primary, 24 px, the crossed
   swords 48 px before the word) and Back to hearth (220 by 48, quiet).
@@ -728,7 +681,7 @@ centred on the screen.
   start (`Spar{SparStart}`). Every player in the grounds joins the run.
 - **Wave banners:** a panel 64 high, centred, its top at y 72, 24 padding:
   the wave's creatures as 40 px portraits, 8 apart, then 16 before
-  "Wave N" in 40 px `gold` title face. Wave 4 has an ember "Bonus!" tag,
+  "Wave N" in 40 px `gold` Strong. Wave 4 has an ember "Bonus!" tag,
   75 by 28. "Wave clear!" (three pale stars) and "You did it!" (a lit
   ember) are `cream`. A banner slides in from 40 px above while it fades
   in (240 ms, ease-out), holds 2000 ms, and fades out (200 ms, ease-in).
@@ -736,7 +689,7 @@ centred on the screen.
   `SparClear` (when the cleared wave's dot fills), and "You did it!" with
   `SparWon`.
 - **"Up you get!",** for the downed player only: a panel 96 high, its top
-  at y 236, 2 px gold edge, the words in 56 px `cream` title face. It
+  at y 236, 2 px gold edge, the words in 56 px `cream` Strong. It
   fades in over 120 ms when the player is down, stays while they are
   down, and fades out over 200 ms once they are up, but not before it has
   held 1.5 s. No scrim, no count, no timer. While down the body does not
@@ -759,7 +712,7 @@ centred on the screen.
 - **Health** in a run is the server's: `PlayerHurt` (with the bar's
   trail), `Up` and `Vitals`.
 - **End screen, "Sparring done!",** on the `SparDone` phase: scrim, panel
-  560 by 480 at (360, 112), three 96 px embers (lit for each earned, dark
+  560 by 500 at (360, 112), three 96 px embers (lit for each earned, dark
   for the rest), the clean dodges (a 40 px roll mark and the number in
   36 px), a goal row while the next ember is not earned (a 24 px roll
   mark for each dodge it needs, gold for those done, then "have / need"),
@@ -1487,7 +1440,7 @@ gold kept for critical blows.
   eases out keeps it where it is drawn, so the trail never grows back.
 - **Harm the player takes** (#168 item 2) shows as `-n` in `danger`
   (#EB7365), 28 px with the same outline and shadow, over the middle of
-  the player's own health bar beside the fighting bar. It moves as a
+  the player's own health bar at the bottom left. It moves as a
   blow's harm does (pops in, rises 48 px, fades, 900 ms), and hits close
   together stand 24 px apart. Its place and colour tell it from the harm
   of the player's own blows, which shows over the target. A hit heard
@@ -1553,7 +1506,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   nobody has is in mist, and so is where there is no land. It is made only while
   the Map is open, for about 4 ms a frame, the land nearest the keeper first
   (about a second for all of it), and a chunk that changes is made again.
-- **Marks**, in the small map's shapes: the keeper's arrow, their hearth, friends,
+- **Marks** (`mapmarks.go`): the keeper's arrow, their hearth, friends,
   the star of the tracked quest, small stars over those who need help, and a gold
   keyhole at a door the keeper knows the key of (`map_` rewards). Rest the pointer
   on one for its name. A list beside the picture says what those shown mean.
@@ -1599,11 +1552,11 @@ in `cmd/internal/ui/menu.go`.
   Esc during the fade opens the menu again from where the fade is. If the
   Game Guide or a Sparring screen opens during the fade, the fade ends
   at once.
-- **Hub:** 640 wide and solid, centred, in the panel frame (see "The
-  panel frame"). The title MENU, Cinzel Bold 32, gold, 4 px between its
-  letters, with a rule and a small flame, a strip with the player's name
+- **Hub:** 640 wide, centred, a panel. The title MENU, Cinzel Bold 32, gold, 4 px between its
+  letters, with a rule, a strip with the player's name
   and where they play, and three rows: Resume, Settings and Save and
-  Exit, in danger colours, 16 more below. **Esc is for system options
+  Exit, 16 more below. The last row is as calm as the others, with a door
+  icon (#542): a question always comes first, and warns where the world is not saved. **Esc is for system options
   only** (owner decision, 20 December 2026, #337): Statistics (the old
   Progress pane), the Codex, Achievements and Challenges are in the Game
   Guide (Tab), and the keeper's level, gear and Twists are in Character
@@ -1620,8 +1573,10 @@ in `cmd/internal/ui/menu.go`.
 - **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
   work. Enter or Space chooses. A click on a row chooses it. Key hints
   are at the bottom.
-- **Save and Exit** asks "Save and Exit?" in a 480 by 248 box, with Stay
-  (primary) on the keys, so Enter keeps the player in. Left, Right or Tab
+- **Save and Exit** asks "Save and Exit?" (Dialog Strong, gold) in a 480 by 248
+  box, with Stay (Primary) on the keys, so Enter keeps the player in. The
+  other button is Quiet. It is Destructive red only where the world is not
+  saved, as leaving then loses it (`exitKind`). Left, Right or Tab
   move between the two. Leaving ends the game the same way the window's
   close button does, so the launcher's server saves as it always has.
 - **Where the player plays** (from `-join`): a server on this computer is
@@ -1656,7 +1611,7 @@ Guide since #337. Code: `cmd/emberkeep/progress.go` (the page) and
 - Values are drawn in Barlow, not Cinzel: Cinzel turns the units ("s",
   "blocks") into small capitals. Both groups fit a 1024 by 600 window.
 - The Keeper Level and the Weapon Level are on the Character menu and
-  the HUD strip (see "Character, Weapons, Inventory and Talents & Abilities").
+  the HUD (see "Character, Weapons, Inventory and Talents & Abilities").
 - `-screenshot … -menu stats` takes a picture.
 - **Not built:** saving the stats per player (they last one game), and the
   later rows: tier, ember essence, dungeons finished.
@@ -1680,10 +1635,10 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   rises under the top middle as before, "+30 XP", over 1.2 s. The first
   Progress after joining shows nothing. With Reduced motion they do not
   rise.
-- **The HUD strip's XP bar fills** (#367 part 4, `stripFill`): it moves
+- **The HUD's XP line fills** (#367 part 4, `stripFill`): it moves
   toward the keeper's XP at 1.5 bars a second instead of jumping. A
   level gained fills it to the end, then it shines (a cream box round it
-  that fades over 0.6 s) and fills again from 0. The bar is 6 high.
+  that fades over 0.6 s) and fills again from 0. The line is 2 high.
   With Reduced motion it is there at once.
 - **The level-up moment** (#367 part 4): with each Progress that gains a
   keeper or weapon level, gold light bursts round the keeper for 1.4 s
@@ -1715,7 +1670,8 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   ("Not inside a dungeon!", "Not while fighting!"), with "Put on bar"
   dimmed. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
-  a gold "Pick one!" pill while a Twist or the mastery waits; a click
+  a gold "Pick one!" pill by its level while a Twist or the mastery waits (the
+  level then says "Level n" where the card is narrow); a click
   shows that weapon at the right (the one in hand at first). With a fifth weapon
   (#469) the cards are rows: picture, name, "Lv n" and a gold dot for a pick that
   waits. ABILITIES
@@ -1734,13 +1690,13 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   `-screenshot … -menu talents` takes a picture with a sample keeper.
 - **TWISTS** (#477, `twistpane.go`; "Each one changes what a skill does";
   "1 Twist ready to pick!" in gold while one waits): a row for each of
-  levels 3, 5, 7 and 9 and the mastery at 10. A row has its "Level n"
-  chip (gold while a pick waits), the skill's picture (left out where the
+  levels 3, 5, 7 and 9 and the mastery at 10, with a hairline between two
+  (`twistPlace`, #542). A row has its "Level n" (in a gold pill while a pick waits), the skill's picture (left out where the
   row is lower than its 48 pixels) and name, then what is picked, and a
   button that opens the choice screen:
-  - picked: a gold edge, a star, the Twist's name and line, an "On" pill,
+  - picked: a star, the Twist's name and line, an "On" pill,
     and Change. The star and the word say it without the colour;
-  - waiting: "Parting Gift or Eagle Hop?" and Choose! (Positive);
+  - waiting: "Parting Gift or Eagle Hop?" and Choose! (Primary);
   - above the weapon's level: dim, a padlock, both names, "Reach Level 7"
     and Look;
   - open with nothing built yet: dim, "Coming soon!" and Look.
@@ -1748,9 +1704,9 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   "Bow · Rain of Arrows", and at the right "Choose one! You can't pick
   wrong.", or where a change is made ("Change it for free at any hearth").
   Under it Back, and "Now:" with what the skill does without. Two cards
-  side by side (`twistCards`; a mastery has one to six), each a picture,
-  the Twist's name, one short sentence (at most 60 letters, checked in the
-  data) and "Pick Downpour" (Positive). The one that is on has a gold edge,
+  side by side (`twistCards`; a mastery has one to six), each a picture with
+  the small corners of a part inside another (`ui.InnerPicture`), the Twist's name, one short sentence (at most 60 letters, checked in the
+  data) and "Pick Downpour" (Primary: the choices are equal, so each has one). The one that is on has a gold edge,
   a star by its name and "On" in place of the button. A dimmed button says
   why: "Change it at a hearth", "Reach Level 7", "Coming soon!", or the
   fight. Esc goes back to Talents & Abilities; K closes. A pick goes to the
@@ -1776,7 +1732,7 @@ mock-ups (`design/ui/review/rpg_menu_{character,weapons,inventory,talents}.png`
 on `design/ui-pass-1` at 8bd1ef4). The mock-ups' Boots, Trinket and Rare
 are placeholders: the game shows its own slots (Hands, Charm) and
 qualities (Common, Uncommon, Ember-Forged). Code: `cmd/emberkeep/rpg.go`
-(the keys, the bar beside the action bar and the HUD strip),
+(the keys, the bar of buttons, and the level at the bottom left),
 `rpgdraw.go` (Character, Weapons, Inventory), `levels.go` (Talents &
 Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
 
@@ -1797,18 +1753,21 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   "Keep going?" close it.
 - **The frame** (`rpgFrame`): the Codex's panel (up to 1100 by 640,
   centred, over the scrim). The title at the top left in the gold title
-  face (CHARACTER, WEAPONS, INVENTORY, TALENTS & ABILITIES), what belongs
+  face, which nothing else in a menu uses (#542) (CHARACTER, WEAPONS, INVENTORY, TALENTS & ABILITIES), what belongs
   at the right of the header, and a square close button with a cross.
-  Under a rule, the menu's sections: boxes with a gold title (Body,
-  title face). At the foot, under a rule, the keys and a hint in Small
+  Under a rule, the menu's sections, 16 apart: boxes with a gold title (Body,
+  strong). Inside a section a hairline divides rows and columns (`ui.Hair`,
+  `ui.HairDown`); only what can be clicked, or a piece of gear, has a box of its own. At the foot, under a rule, the keys and a hint in Small
   `textDim` ("P / ESC Close · Click any gear slot to see what fits it in
   Inventory"). Each menu fits a 1024 by 600 window.
 - **Character** (P): the header has "Keeper Level 4" with what it gives
   under it, "Gives +24 Health · +3% Damage" (#338, #367), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
-  Arms and Legs at the left of a plain figure ("Keeper" under it); Hands,
+  Arms and Legs at the left of a plain figure in the grey of
+  what is not known yet, half see-through ("Keeper" under it; slimmer in a small window so the names fit); Hands,
   Charm and Weapon at its right. A slot's tile has its picture, its name
   in capitals, what is worn and its quality in the quality's colour (the
-  tile's edge too). The Weapon tile says "Bow · Lv 6" and "In hand", with
+  tile's edge too, but for a Common piece, whose edge is the panels' line:
+  `qualityEdge`). The Weapon tile says "Bow · Lv 6" and "In Hand", with
   a gold edge. An empty slot is dashed: "Empty", "Find in Spring
   dungeons!". A click on a slot opens Inventory with only that slot's
   pieces ("Show all" lists them all again). At the foot of EQUIPPED GEAR,
@@ -1816,43 +1775,60 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in
   gold, "Your next Nature Elemental win gives an Ember-Forged piece!"
   (`gear.Tuning.PityLeft`). At the right, KEEPER STATS:
-  five tiles, from the levels and the gear worn with the weapon in hand,
-  all from the server's own sum (`gear.Tuning.Might`): **Power** first,
-  gold-edged with a gold number (#367 part 4: harm times the harm the
+  five columns with hairlines between them, from the levels and the gear worn with the weapon in hand,
+  all from the server's own sum (`gear.Tuning.Might`): **Power** first, with a gold number (#367 part 4: harm times the harm the
   keeper can take, 100 for a new keeper; its tooltip says so), Health
   (100, the keeper level's and the gear's, in green), Damage "+n%" (the
   levels' and the gear's together, as the server multiplies them,
   #367), Armour and Essence find "+n%". EQUIPPED
-  WEAPON (what its level gives at the right, see "What levels give"): a gold-edged card with
-  its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
-  520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
-  Weapons; under it "Switch any time outside a fight. Quests give you
-  new weapons!". With bare hands the box says "No weapon yet" with **Get a
-  weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a
-  gold-edged card with a star for each Twist and the mastery picked, two
-  across with their lines; where they do not all fit (a 1024 by 600
-  window), three across with their names only. Or "No Twists yet. Reach
+  WEAPON (what its level gives at the right, see "What levels give"): its name, "Level 6", a bar and "210 /
+  520 XP", and **Switch Weapon** (Primary, with an arrow) that opens
+  Weapons. Under them the pictures of its basic attack and of what is on keys
+  1 to 4, as in Weapons (`skillRows`): each tells its name, key and Twist in its
+  tooltip, and one still to come is dim with a padlock. "Switch any time outside
+  a fight. Quests give you new weapons!" stands beside them where there is
+  room, and is Switch Weapon's tooltip. With bare hands the box says "No weapon yet" with **Get a
+  weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a row
+  with a star for each Twist and the mastery picked, its name and its line; where
+  they do not all fit (a 1024 by 600 window), two across with their names only
+  (`activeRows`), and the line in the tooltip. Or "No Twists yet. Reach
   Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
-  while fighting!" (a Sparring run). At the left, YOUR WEAPONS ("4 of 16
-  found"): a row for each family and a cell for each of its four types,
+  while fighting!" (a Sparring run). Drawn after `weapons_menu_modern_v1` (#542);
+  the places come from `planWeapons` and `planWeaponCard`, which a test holds to
+  every window and UI size. At the left ("4 of 16 found"), a row for each
+  family (MELEE, RANGED, MAGIC, SUPPORT) and a cell for each of its four types,
   built or planned (#466). A type the keeper has shows the picture of the
   weapon as it is built (`art/weapon_<id>_48.png`, and the quests' pictures of
-  the first four), with "Lv 6" or "In hand"; one they have not is **the same
-  picture, dark**, with a padlock. A child who cannot read chooses by it. The
-  small icons beside a name elsewhere are `weaponShapes`: the same weapons in
-  thick strokes of one colour. A click chooses a cell (gold edge). At the right, the type
-  chosen: its picture, its name in the gold title face, its tag ("Guard &
+  the first four), with "Lv 6" under it, or "In Hand" in a gold outline; one they
+  have not is **the same picture, dark**, with a padlock. A child who cannot read
+  chooses by it. The small icons beside a name elsewhere are `weaponShapes`: the
+  same weapons in thick strokes of one colour. A click chooses a cell (gold edge).
+  At the right, the type chosen: its picture, its name, its tag ("Guard &
   Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid Range", "Ranged
-  Wave & Heal"), "Weapon Level n" with a gold bar and its XP, its two skills
-  in tiles (picture, name, [LMB] or [1]), and **Hold it** (Positive), or
-  "Holding" (gold outline) for the one in hand. A locked one has "Not yours
+  Wave & Heal"), "Weapon Level n" with a gold bar and its XP, and then:
+  - **Five rows** with hairlines between them (`skillRows`): the basic attack
+    [LMB] and what is on keys [1] to [4], from that weapon's own level and
+    loadout, in hand or not. Each has its picture (left out where the offer to
+    bare hands leaves less than its 48 pixels) and name; its line is in the
+    tooltip. A key still empty has the skill that comes to it, dim, with a
+    padlock and "Level 4". A weapon has a fifth skill beside its basic attack:
+    Talents & Abilities shows all of them.
+  - **The Twist on** for a skill is a gold badge on that skill's row, and so is
+    the mastery picked ("Fork + The Biggest Spoon"). A badge too long to stand
+    beside the name goes under it, with a star.
+  - **Mastery** (`masteryOf`): a bar to the level that opens it and "Level 6 of
+    10", since a mastery has no XP of its own; from there the bar is full, with
+    "Pick one! Press K" or a star and the name of the one picked.
+  - **Equip Weapon** (Primary), or "In Hand" (gold outline) for the one in hand.
+
+  A locked one has "Not yours
   yet" and "Quest: " with the name of the quest that gives it, or "Its quest
   is still to come!". Its name is not told: finding it is the quest's. In the
-  training grounds a locked one that is built has **Try it here!** (Positive), or
-  "Trying it out!" (gold outline) while it is lent (#469). Hold
-  it asks the server (SetWeapon); its Progress puts it in hand, and the best
+  training grounds a locked one that is built has **Try it here!** (Primary), or
+  "Trying it out!" (gold outline) while it is lent (#469). Equip Weapon
+  asks the server (SetWeapon); its Progress puts it in hand, and the best
   weapon of that type in the pack is held. Foot: "U / ESC Close · Quests give
   you new weapons · Level each one up on its own!".
   **With bare hands** a gold box over both says "You need a weapon first. Pip
@@ -1878,19 +1854,19 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   piece in the pack, two across, a page at a time with ‹ and ›; places
   left on a page are dashed, "Empty slot". A card has the piece's
   picture, its name, its quality in a chip in the quality's colour (the
-  card's edge too) and its slot in a chip, what it gives over the piece
+  card's edge too, but for a Common piece) and its slot in a chip, what it gives over the piece
   worn in green ("+2 Health, +4 Armour", `gainWords`; a weapon as it
   would be held) across the card, "vs. equipped" under it where there is
   room, and **Wear it** (or
-  **Hold it** for a weapon, Positive): one click puts it on. A piece that
+  **Hold it** for a weapon, both Quiet): one click puts it on. A piece that
   gives nothing more says "Not better than yours" in textDim; with
   nothing worn in its slot, it says all it gives. The server's refusal or
   answer shows at the foot of the list ("Not while fighting!", "Not
-  inside a dungeon!"). At the right, CRAFTING MATERIALS: a tile for Ember
+  inside a dungeon!"). At the right, CRAFTING MATERIALS: a row for Ember
   Essence, each material, the fragments ("6 / 10") and, once found, the
   Spring Ember; each its picture, name and "×n", dim at none. Under
   them "Bring materials to the Hearth to craft and gild stronger gear!"
-  and **Visit Hearth** (Positive, full width), which closes Inventory and
+  and **Visit Hearth** (Primary, the menu's one copper button, full width), which closes Inventory and
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
@@ -1905,7 +1881,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
 - **Keepsakes** (`charms.go`, #466; the data is in
   [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
   does in place of what it gives. Break Down does not list them. A charm that
-  is used has a button over the HUD strip, "Hum  [O]", gold, and dim
+  is used has a quiet pill over the weapon at the bottom left, "Hum  [O]", gold, and dim
   while it waits; O or a click uses it. All keepers near see the same:
   - *Flowers* grow every 0.7 blocks, left and right of the way, in four
     colours, and shrink away after 6 s. Not in water or in the air.
@@ -1939,18 +1915,14 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
 - **Join in**: while a friend near has just started an Echo, a notice under
   the middle of the view: "Bo does Mud Pie! [Y] Join in". An Echo's word
   ("Splat!") shows over each head for a second from its funny moment.
-- **The bar beside the action bar** (`microBoxes`): five 44 square
-  buttons, 6 apart, on a dark panel: Character [P] (a keeper), Weapons
-  [U] (a sword), Inventory [I] (a pouch), Talents [K] (a star) and Guide
-  [Tab] (a book), each its picture in cream, its key in a small cap on
-  its foot, and its name under it in Small (gold when open). The open
-  one is lit with a 3 px gold edge; the pointer lights the edge gold too.
-  Never orange or red. In fighting mode it is 40 right of the fighting
-  bar's last slot (and right of the Sparring group during a run); in
-  build mode 16 right of the build bar's panel, clear of the Build
-  Library's button (X). Where a row does not fit (a 1024 by 600 window
-  in build mode) the buttons go three and two, with their names in
-  tooltips only. It is clickable whenever the pointer is free: with the
+- **The bar of buttons** (`microPanel`, `microBoxes`): at the bottom right,
+  16 from both edges, five 44 square buttons on one dark panel: Character [P]
+  (a keeper), Weapons [U] (a sword), Inventory [I] (a pouch), Talents [K] (a
+  star) and Guide [Tab] (a book), each its picture in cream over its key. Its
+  name is in its tooltip. The open one has a gold edge; the pointer lights the
+  edge gold too. Never orange or red. Where a row does not fit beside the build
+  bar (a 1024 by 600 window) the buttons go three and two.
+  It is clickable whenever the pointer is free: with the
   free cursor, or while Left Alt is held in captured-mouse views
   (`pointerFree`). A click on it opens its menu and is used up: it never
   places, breaks, swings or aims, and its release does not use what the
@@ -1960,14 +1932,11 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   Reduced motion) on Talents while a Twist or a mastery of any weapon
   waits to be picked, and on Inventory after gear is found (a Found with
   a piece) until Inventory is opened.
-- **The HUD strip** (`stripAt`, 40 high): a dark panel with a gold "Lv 4
-  Keeper" pill (dark words), "120 / 400 XP" in cream over a gold (it fills, see "Levels")
-  bar, and a gold-edged pill of the weapon in hand, "Bow · Lv 6". In
-  fighting mode it is above the player's health; in build mode above the
-  build bar's left end, and higher when it would meet the prompt. It
-  scales with the UI (checked at 100%, 150% and 300%). With the pointer
-  free, a click on the Keeper Level opens Character and a click on the
-  weapon opens Talents & Abilities; each has a tooltip.
+- **The level and the weapon** (`drawStrip`), at the bottom left in both modes:
+  a "Lv 4" pill, the gold XP line, and over them a quiet pill of the weapon in
+  hand, "Bow · Lv 6". In build mode, with no health, they stand alone. With the
+  pointer free, a click on the level opens Character and a click on the weapon
+  opens Talents & Abilities; each has a tooltip, and the level's says the XP.
 - **First play:** once on a computer, the line "Your weapon is ready! Press U to
   see all of your weapons." shows above the bar for 8 s, as soon as the
   keeper has a weapon
@@ -2048,7 +2017,7 @@ Built from issue #323, with HearthKeeper's copy. Code:
 Built from issue #323. Code: `cmd/emberkeep/gear.go`.
 
 - What a win gives a keeper (the server's Found) shows as toasts at the
-  right, under the [quest tracker](#the-quest-tracker) and the bounties, 40
+  right, under the [quest line](#the-quest-tracker) and the bounties, 40
   high, up to five at once and as many as there is room for above the bars
   (the rest wait), each for 4 s and
   fading out at the end: [sparkle] "Found! Uncommon Bramble Hood" (the
@@ -2085,16 +2054,14 @@ Built from issue #444 (K8 of [The Keep](keep.md)). Code:
   door", "Ann found the Herbalist's Nook" (a friend within 48 blocks);
   [gold key] "Key found! The Gardener's Key" with "It opens a locked door
   in the Keep" in cream under it.
-- **Banner.** Walking into a hidden room for the first time shows the gold
-  banner of an ember-forged piece: "Secret found! The Herbalist's Nook".
+- **A room found.** Walking into a hidden room for the first time shows a toast:
+  [sparkle] "Secret found · 3 / 12" with the room's name under it. The count is
+  only there, and nothing of the secrets stays on the HUD. The keys a keeper holds
+  are in the Codex. `-screenshot … -demo -fight -menu secretfound` takes a
+  picture.
 - **Line said** (above the bar): "Locked. The Smith's Key opens it.",
   "You have the Smith's Key already.", "Someone is inside. The door stays
   open.", "The hidden door closes."
-- **Tracker.** In the Keep (inside the Chasm's ring), while the small map
-  shows: a kit Panel 168 by 64, 8 left of the small map, top aligned.
-  [magnifier, Gold] "Secrets 3 / 12" (Small, Strong), and under it one key
-  for each of the Keep's keys, 18 wide, Gold when the keeper has it, dim
-  when not.
 - **Mist.** A closed door with `mist` breathes small pale puffs out of
   its face within 64 blocks; they stop when it opens.
 - `-screenshot … -secrets open` opens every door and pulls every lever
@@ -2137,14 +2104,13 @@ game only shows what it says.
   once taken a bar with "n / N" (gold, green when done), the reward in a
   line ("+250 XP · 20 Ember Essence · 2 Bright Sap · a piece"; `gold`,
   or `uncommon` when it is an Uncommon weapon), and one big button:
-  "Take it!" (Primary), "Claim!" (Positive, and the card's edge gold)
+  "Take it!" (Quiet: three equals), "Claim!" (Primary, and the card's edge gold)
   when done, "Keep going!" while counting, or "Claimed!" (`good`). Away
   from the board the buttons are dim. At the bottom: "New bounties every
   day at 4:00. Friends in your party near you count with you."
-- **The tracker** at the right under the [quest tracker](#the-quest-tracker),
-  as wide as it, while a bounty is taken and not claimed: [flag] "Bounties", then
-  a line for each: the goal in a few words ("Sproutlings", "Garden",
-  "Chests", "Reach Middle Ward") and "n/N", or "Claim!" in gold when it
+- **The bounties taken** stand at the right under the [quest line](#the-quest-tracker),
+  with no panel, until they are claimed. A small line for each, with a gold flag: the goal in a few words ("Sproutlings", "Garden",
+  "Chests", "Reach Middle Ward") and "n / N", or "Claim!" in gold when it
   is done. A line that just counted shows in `cream` for 0.4 s. On a low
   screen it shows as many as there is room for, and it waits while a talk is open.
 - Its toasts, [scroll]: "Bounty taken!" with its words; done, the gold
@@ -2236,8 +2202,8 @@ and `travel.go`.
   by 600 window (`guideRowH`). The row for where
   the player is has the note "Here" (Dungeons in a dungeon); Creature
   Workshop has "Soon" (#296: its row comes before it is made). The
-  chosen entry shows at the right: its name, a short text, and its
-  actions. "Tab or Esc closes the Guide" is at the bottom left, or "F, Tab or Esc" on
+  chosen entry shows at the right: its name (Strong, gold), a short text, and its
+  actions. Only the title is in the title face (#542). "Tab or Esc closes the Guide" is at the bottom left, or "F, Tab or Esc" on
   a page that F opened (the Hearth, the board, an arch's party page, Sparring).
 - **Opens at** the entry for where the player is: Sparring in the ring,
   Training grounds in the grounds, Your workshop in the workshop,
@@ -2288,7 +2254,8 @@ and `travel.go`.
   Player Experience lead (`cmd/emberkeep/ideas.go`).
 - **My Blocks (#297):** the entry's words, then the player's 100 slots
   in a 10 by 10 grid (26 a slot, 3 apart): a painted slot is its block's
-  side tile, with its name as a tooltip; an empty one is a raised box.
+  side tile, with its name as a tooltip; an empty one is a raised box with
+  the small radius (`SmallBox`).
   The chosen slot has a gold ring; a second click on it opens the
   painter. At the right: "Block N", its name, then Paint it (Primary;
   "Paint a block" for an empty slot), Make a copy and Forget (Quiet;
@@ -2347,36 +2314,33 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   computer (`seen_pip` in the settings) and the same pictures. Esc there means
   not now: only the star is left until the next game.
 - **A quest that waits** (`quest_ready.go`): while a keeper is on no quest and
-  one is ready, its giver has the gold star, on the small map too, with the
-  trail to them, and the tracker has a soft line with a plain edge:
+  one is ready, its giver has the gold star, with the
+  trail to them, and the quest line is softer, in `textDim`, its dot too:
   "Pip has a lesson for you.", or "Pip needs your help." after the lessons.
   While the one who needs help still sleeps Pip has the star, and the line is
-  "Pip knows who needs your help." All of it is in the tracker.
+  "Pip knows who needs your help."
   It is not there for a quest put aside, nor for lessons a keeper knows.
-- <a id="the-quest-tracker"></a>**The tracker** (`quest_tracker.go`, #503) is the one place for all there is to know
-  of the quest a keeper tracks. It is a panel 304 wide at the right, under the small map (184 from the top; at the
-  top in a world with no small map, and under a boss's bar). Nothing of a quest comes up at the left. From the top:
-  - the quest's name, and the key of the trail with three embers: lit, or dark with a line through them;
-  - **the step's picture**, 64 across, for who cannot read, its words (8 at most) and its count: "1 / 3" and a dot
-    for each, or a bar when there are more than eight;
-  - what a build still lacks, the other steps that may be done now, what is in the keeper's hands, a picture to look at;
-  - Pip's hint (nudge, show) with his face, for as long as it takes to read, or until another step or quest is tracked;
-  - news of quests for 5 seconds: "New quest!", or a friend who is on it too. The seconds count only while it is
-    seen: behind a book or a menu, or with no room for it, it waits.
+- <a id="the-quest-tracker"></a>**The quest line** (`quest_tracker.go`, #503, #542) is what the quest a keeper
+  tracks asks now. It floats at the top right with no panel: a gold dot, the words, and the count where there is
+  one: "Pull up a loud weed · 2 / 5". It is two lines at most, and under a boss's bar in a fight with one.
+  The quest's name, its story and the other steps are in the quest book.
+- **Under the line,** each only while it matters (`trackerPlan`): a picture that shows for a moment, what a build
+  still lacks, what is in the keeper's hands, a picture to look at, and Pip's hint (nudge, show) with his face, for as
+  long as it takes to read or until another step or quest is tracked.
+- **News of quests** is a toast under them for 5 seconds: "New quest!", or a friend who is on it too. The seconds
+  count only while it is seen: behind a book or a menu, or with no room for it, it waits.
+- On a low screen the news goes first, then the picture to look at, the hint and the hands, so that nothing is over
+  the bars. When something new comes a gold ring goes out from the dot for 1.8 seconds; with reduced motion it stands
+  still. When a step is done the words turn green and a small tick takes the dot's place, before the next objective.
+  Under a talk only the line shows.
+- **Where the rest is:** the party's cards in the top left corner, the bounties and the loot toasts under the
+  quest line (`columnUnder`), and the answers of friends at the top, left of it. A pin that would be on the line waits
+  at its left, and one that would be over the bar, the health or the buttons stands on top of them (`pinOver`).
 
-  On a low screen the news goes first, then the other steps are only their pictures, then the picture to look at, the
-  hint and the hands go, so that it is never over the bars. **Look here:** when something new comes a gold arrow at
-  its left points at it and its edge glows, once, for 1.8 seconds; with reduced motion the arrow stands. When a step
-  is done the words turn green, a tick lands on the picture and a small light bursts from it, before the next
-  objective. Under a talk only the name and the objective show.
-- **Where the rest went:** the party's cards are in the top left corner, the Bounties and the loot toasts under the
-  tracker (`columnUnder`), the Keep's secrets beside the small map as before, and the answers of friends at the top,
-  left of the tracker. A pin that would be on the tracker waits at its left.
-
-  ![The tracker with all that can come up at once](images/quest-tracker.png)
+  ![The quest line with all that can come up under it](images/quest-tracker.png)
 - **The mark** is a gold pin over the place, with the step's picture and how
   far it is. With the place out of the view the pin waits at the edge of the
-  screen and points to it. The small map has a gold star. A mark is never
+  screen and points to it. The Map (M) has a gold star. A mark is never
   shown on a wall the place is behind: then the pin is on the way to it, at
   the next stair or door, with the picture of feet. The pin is over the head of the one
   the step is about.
@@ -2395,15 +2359,15 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 
   ![The trail over the ground](images/quest-trail.png)
 - **The dot key** (`.`) turns the trail off and on in play. It is kept on this computer (`quest_trail_off` in the
-  settings), and the pin stays.
+  settings), and the pin stays. The quest book names the key beside the quest that is followed.
 - **A quest that is not tracked** has no pin and no trail: only a gold star over the one who gave it, and a small one on
-  the small map. `F` beside them ("Help The Cook") tracks it again.
+  the Map (M). `F` beside them ("Help The Cook") tracks it again.
 - **Things** of a step are made of pieces and stand in the world, with a light
   over the ones wanted now ([How a thing looks](quests.md#how-a-thing-looks)).
   One with no model floats and turns slowly over a light, a picture with depth. What a keeper carries is held up over
-  their head, and it is "In your hands" in the tracker, with its picture and
+  their head, and it is "In your hands" under the quest line, with its picture and
   name (`quest_hand.go`).
-- **What a build still lacks** (`quest_film.go`, #472): in the tracker of a step that looks at the whole land
+- **What a build still lacks** (`quest_film.go`, #472): under the quest line, for a step that looks at the whole land,
   stands a picture for each thing it asks for, or for each that is counted (six flowers, each another colour). What is
   there is bright, with a gold edge and a tick. What is not is a grey shape. The Show hint draws a plain one beside the
   hearth, in lines of pale blue light. A scene that plays in the world has a slim bar over the foot of the screen, with an eye.
@@ -2412,11 +2376,12 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   "Help The Cook" beside one who has a quest that is ready: the Cook, or Pip while
   the Cook sleeps. It goes before the hearth there. What is carried needs
   no key: beside its place it is there.
-- **A talk** is a panel at the foot of the screen: the face of the one who
-  talks, drawn from their figure, their name, and one line of words at a
+- **A talk** is a slate panel with a hairline at the foot of the screen: the face of the one who
+  talks, drawn from their figure, their name (Dialog Strong, gold), and one line of words at a
   time. Next (Space; Enter does it too, and the button says Space), "Tell me more" (M) when there is more to
   tell, Skip (Esc), and up to six answers, each a big button with its number
-  key. The mouse is free while it is open, and the next click after it is not
+  key. Next is Primary, and Tell me more Quiet. Answers are Quiet, so that no colour says
+  which is right; one answer alone is Primary (`answerKind`, #542). The mouse is free while it is open, and the next click after it is not
   a blow. Everyone reads at their own speed: nobody else waits. A talk that
   opens in a fight waits until the keeper was not hurt for 4 seconds. While one is open
   the creatures leave them alone ([Quests](quests.md#how-the-server-plays-a-quest)).
@@ -2427,13 +2392,13 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   it was let go (`keepSpace`). The foot of the quest book names the key.
 - **In a talk** (`quest_people.go`): a pause shows gold dots in place of the words
   and no buttons, and Space goes on. "from far off" stands beside the name of one who
-  calls from the other end of the Keep. A small picture may take the place of the step's in
-  the tracker for 4 seconds with a sound from far away. After hint 2 the first answer
-  has a bright frame. In a party what each friend answered is a row of chips at
-  the top of the screen, left of the tracker, with your own, until 8 seconds after the last. A step
+  calls from the other end of the Keep. A small picture may show under
+  the quest line for 4 seconds with a sound from far away. After hint 2 the first answer
+  is Primary and has a bright frame. In a party what each friend answered is a row of chips at
+  the top of the screen, left of the quest line, with your own, until 8 seconds after the last. A step
   may turn the camera up to a face and back.
 - **Small talk** and words are a small caption with a face over
-  the action bar. It takes no key and goes by itself. Hints (nudge, show) are in the tracker.
+  the action bar, a slate panel with the same hairline as a talk. It takes no key and goes by itself. Hints (nudge, show) are under the quest line.
   [Pip's jokes](pip.md) show as small talk does, and go at once when something else
   has a word to say.
 - **The quest book** is the row Quests of the Game Guide, with three pages.
@@ -2457,19 +2422,19 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the Great Hall. **Each thing given has a page of its own**: the weapon, then the
   keepsake, by its own picture, with "Press I after this, and wear it!", then what is there for good.
   "And there is more!" goes on, and "Hooray!" closes the last, both with Space (or Enter). On a weapon's
-  page "Hold it now" (`U`) takes it in hand. Level banners wait until it is closed. The first talk of the quest
+  page "Hold it now" (`U`, Quiet) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.
 - **The party banner** (`quest_banner.go`), from lesson 5, stands by the
   keeper's own hearth from then on. A small one hangs over the party's cards,
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
-- **Steps in any order** (`quest_group.go`) show in the tracker under the objective, a line each with
-  its picture. `F` serves the things and the talks of all of them, and each has its tick as it is done.
+- **Steps in any order** (`quest_group.go`) are in the quest book under "Also open now", a line each with
+  its picture, and the wheel goes through them where there is no room for all; the quest line has the one that is followed. `F` serves the things and the talks of all of them, and each has its tick as it is done.
 - **What everybody is told** (`quest_told.go`): as a party gives the Spire's bell its song back, every keeper reads
   one line and hears the bell, and a ring of gold light goes out over the Keep for those on the land. Until then the bell
   only thuds at dawn and dusk, once the game offers that quest.
 - **The other lasting things** (`quest_lasting.go`): the bells and the star map by the hearth, the shadows at the lamplighter's window, the family
-  in the yard, the wind on the Causeway, and gold keyholes on the small map ([Quests](quests.md#what-a-quest-gives-for-good)).
+  in the yard, the wind on the Causeway, and gold keyholes on the Map (M) ([Quests](quests.md#what-a-quest-gives-for-good)).
 - **The Old Keeper comes** at the end of lesson 5 as he does to a party
   ([The party's lantern](#the-partys-lantern)): the lantern shows on the
   screen and each job lights a pane, `G` is held beside the old lantern, and he
@@ -2492,7 +2457,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`,
   `weapon`, `hall`, `wakes`, `lessons`, `ready`, `welcome_back`, `banner`,
   `carried`, `pin`, `pause`, `far`, `side`, `glow`, `any_order`, `lasting`,
-  `told`, `cape` or `tracker` (all of the tracker at once). With `-x`, `-z`,
+  `told`, `cape` or `tracker` (the quest line with all that can be under it). With `-x`, `-z`,
   `-y` and `-face`, `trail` shows any place on the way to the Great Hall. `weapon` and `keepsake` are the first and the second page of the end of
   the quest of `-quest-looks`. `ring`, `hold`, `mirrors`, `turn`, `sneeze`, `corner`, `arms`, `worn`
   and `rope` show steps of quests 7 to 17, and `looks` or `looks_done` with
@@ -2503,7 +2468,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   `quest_marks_ring.go`; [Quests](quests.md#the-key)): a cream ring closes on
   the thing and is gold and thicker while a press counts; a dark ring fills
   with gold while the key is held, and the prompt says "(hold)"; the mirrors'
-  ray is cream. A picture to look at (`picture`) is in the tracker.
+  ray is cream. A picture to look at (`picture`) is under the quest line.
   With reduced motion the rings stay, as they are the rule of the step, and
   wrong things do not shake.
 
@@ -2520,8 +2485,8 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   gold), then a card for each dungeon (`panelRaised`, full width): its
   name (Body Strong, gold, with a small gold star once the keeper has
   cleared it), its line (Small) and "Best for levels 1–3" (Small Strong,
-  `textDim`), with a Go button (Primary, play icon, 104 wide) at the
-  right. Go opens "Your Party" for that dungeon (#326; see "Parties"),
+  `textDim`), with a Go button (Quiet, as the cards are equals; play icon,
+  104 wide) at the right. Go opens "Your Party" for that dungeon (#326; see "Parties"),
   whose Start! starts a run from anywhere ("Going to the dungeon" shows
   while it comes). The last card is the Elemental's Garden: locked, a
   lock icon, its name dim and "Clear each Spring dungeon once to open!";
@@ -2536,7 +2501,7 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   Hearth and the Weapons menu say "Not inside a dungeon!"; the server
   refuses them too. The
   "Tab Guide" prompt does not show, but Tab opens the Guide at Dungeons.
-- **Banners** at the top, as Sparring's (slide in, hold 2 s, fade; one
+- **Banners** at the top, in Strong as Sparring's (slide in, hold 2 s, fade; one
   after another, never over each other): the start banner with the
   dungeon's name (gold) and its line under it; [lock] "Beat the enemies
   to open the door!" the first time a keeper walks up to a shut door in
@@ -2554,9 +2519,7 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   not fit end with "+N more". Under the rewards, where they went, in
   cream, a line each (#338): "Gear and materials go to your Inventory
   [I].", "Character [P] shows the gear you wear.",
-  "Craft at the Hearth." Then [loop] "Again" (Positive: warm gold
-  `#E6B84C` with dark words, not copper, as orange is for enemy danger;
-  Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
+  "Craft at the Hearth." Then [loop] "Again" (Primary; Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
   dungeon; Leave goes home. Under them, Quiet buttons: "Open Inventory"
   (when gear or materials came), "Open Character" (when gear came) and
   "Visit Hearth". Open Inventory opens Inventory over the clear screen
@@ -2647,7 +2610,8 @@ never "wipe".
   button) at its right while in a party. At the foot: Back (Quiet),
   [friends] "Invite friends" (Quiet; it invites every keeper on the
   server not in the party or invited yet, and cannot be used when there
-  is none or the party is full) and [play] "Start!" (Primary). Start!
+  is none or the party is full) and [play] "Start!" (Primary; Quiet while Join
+  shows, which is then the main button). Start!
   asks the server; the party goes in together. It fits a 1024 by 600
   window.
 - **The HUD** in the top left corner, which no quest moves: a row for each friend in the party
@@ -2658,14 +2622,14 @@ never "wipe".
   gold edge. A keeper alone in a dungeon has [hearth ember] "×2" over
   their health: the second winds left, icon and count, no words.
 - **Down** in a dungeon: no scrim. "Hang on! A friend can help you up!"
-  (Title, Display, cream, in the "Up you get!" box) with a kneeling
+  (Title, Strong, cream, in the "Up you get!" box) with a kneeling
   keeper and, while a friend helps, the sky-blue `#58C4FF` revive ring
   filling round it. Alone, with a second wind coming: [hearth ember]
   "Hang on!", then the banner [hearth ember] "Second wind!" (gold) as
   they get up and the count drops. Helped up by a friend: "Up you get!",
   as in Sparring.
 - **In a ward of the Keep** (#443): coming in, the banner with the
-  ward's name (Title, Display, gold) and "Enemy levels 1 to 3" (Body
+  ward's name (Title, Strong, gold) and "Enemy levels 1 to 3" (Body
   Strong) under it, as a dungeon's start banner; walking out, nothing.
   Down there: "Hang on! A friend can help you up!" with the kneeling
   keeper and the revive ring, as in a dungeon, but no second winds.
@@ -2751,6 +2715,7 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
 - **Layout:** a solid panel up to 1100 by 640, centred. The header has
   Back, the title (CODEX, or CODEX › WEAPONS on a page) and the search box.
+  Only the title is in the title face; headings and names are Strong (#542).
   The categories are at the left with "found / total"; a category's
   entries are tiles at the right, as many columns as fit, with "Found 4 of
   16". Rows that do not fit scroll with the keys, with "More below".
@@ -3154,7 +3119,7 @@ Not chosen: see "Open decisions".
 | Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; four Quiet tabs, Blocks, My Blocks, Blueprints and Small Things (124 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). Blocks holds the 8 building blocks, then the torch, the lantern and the lit window (#400), each shown by its side tile. My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. Small Things (#459) has a row of headings (Lights, Doors, Garden, Signs, Home, Friends) and pictures 88 a side, 6 to a row, each with its name; a click puts the thing in hand and closes the Library, with "Point at a wall and right click". The line under a grid with more rows ends in "Turn the wheel for more". An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Small Things. `-workshop -demo -menu library`, `-menu librarymine` and `-menu librarysmall` take its pictures; `-menu small`, `smallfloor`, `smalldone` and `paint` take those of the tools | `cmd/emberkeep/library.go`, `smalldraw.go`, `smallthings.go`, `paint.go`, `finedemo.go` |
 | Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. Both count down in every frame, also while flying or in a menu, and why the small thing in hand does not go where it is aimed shows before either (`game.lineShown`). Opening the Build Library takes an older line away. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a small thing, a building block or the player's own (of a mixed block, the small cube aimed at), chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
-| Fighting bar | Action bar v2: Swing, the four skill slots of the keeper's loadout (#371) and Dodge with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
+| Fighting bar | Action bar v2: Swing, the four skill slots of the keeper's loadout (#371) with their keys in the tiles and their names in tooltips, Dodge as a small pill, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, Settings and Save and Exit, with a question before leaving; Leave sparring in a Sparring run and Leave the dungeon in a dungeon (#337: system options only). See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Workshop toolbar | In the workshop, with no menu open: two rows of Quiet buttons centred 16 from the top of the screen, barGap apart. First row: Undo, Redo, Save, Save as new, Load, Mirror X, Mirror Z, Clear room. Second row: Select box (Primary while choosing), Fill, Replace, Copy, Paste, Hide layer, Show layer; Fill, Replace and Copy are disabled with no box chosen, Paste with no copy, Hide layer at one layer, Show layer with all shown. Clicks are routed by the game (the HUD only shows during play) and need the mouse free (hold Left Alt). Under the rows a line on a PlainPanel (Body) says "Hold Left Alt to use the toolbar" while the mouse turns the view; with it free, what to click while choosing a box, or "Showing layers 1 to N". Save over a filled blueprint, Load over a build and Clear room ask first: the button turns Destructive and reads "Replace N?", "Replace build?" or "Clear it all?"; another button forgets the question. The chosen box is outlined in light blue (110,200,255), just outside its blocks. `-workshop -demo -menu toolbar` and `-menu box` take its pictures | `cmd/emberkeep/toolbar.go`, `cmd/emberkeep/boxtools.go` |
@@ -3162,16 +3127,16 @@ Not chosen: see "Open decisions".
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
-| HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
+| HUD | In fighting mode the player's health at the bottom left; in both modes the Keeper Level, the XP line and the weapon there, the quest line and the bounties at the top right, and the bar of buttons at the bottom right. No small map: the Map (M) has the land. During a Sparring run, the wave dots and clean-dodge counter. See "HUD" | `cmd/emberkeep/hud.go`, `rpg.go`, `quest_tracker.go`, `sparring.go` |
 | Sparring | The ring, "F Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
 | Keep wards | A ward's banner with its name and enemy levels, "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
-| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is built in a basic form. The character's geared body remains | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `worldmap.go`, `mygear.go`, `levels.go` |
+| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons at the bottom right and the levels at the bottom left (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is built in a basic form. The character's geared body remains | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `worldmap.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set or gamepad support, and the launcher is silent. The game's

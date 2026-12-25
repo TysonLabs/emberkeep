@@ -286,7 +286,7 @@ func (s *scene) drawHintPage(g *game, e *codex.Entry, r ui.Rect) {
 	wide := r.X + r.W - x
 	y := r.Y + 4
 	if !found {
-		k.Label(x, y, "???", ui.Title, ui.Display, ui.Gold)
+		k.Label(x, y, "???", ui.Title, ui.Strong, ui.Gold)
 		y += 48
 		k.Chip(x, y, "Not found yet", ui.TextDim)
 		y += 48
@@ -301,7 +301,7 @@ func (s *scene) drawHintPage(g *game, e *codex.Entry, r ui.Rect) {
 		k.Lines(x, y+14, wide, way, ui.Heading, ui.Plain, ui.TextDim)
 		return
 	}
-	y += k.Lines(x, y, wide, e.Name, ui.Title, ui.Display, ui.Gold) + 6
+	y += k.Lines(x, y, wide, e.Name, ui.Title, ui.Strong, ui.Gold) + 6
 	cx := x
 	for _, c := range e.Chips {
 		if cx > x && cx+k.ChipWidth(c) > x+wide {
@@ -319,7 +319,7 @@ func (s *scene) drawHintPage(g *game, e *codex.Entry, r ui.Rect) {
 		}
 		y += k.Lines(x, y, wide, did+who, ui.Body, ui.Strong, ui.TextDim) + 16
 	}
-	if e.Echo != nil && k.Choice(ui.Rect{X: x, Y: y, W: min(wide, 200), H: 44}, "Do it now", ui.Positive, false) {
+	if e.Echo != nil && k.Choice(ui.Rect{X: x, Y: y, W: min(wide, 200), H: 44}, "Do it now", ui.Primary, false) {
 		g.echoNow(e.ID)
 	}
 }

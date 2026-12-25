@@ -110,9 +110,9 @@ func (s *scene) drawStatistics(g *game, w where, x, y, wide float32) {
 		}
 		return at + float32((len(rows)+1)/2)*(statTall+statGap)
 	}
-	k.Label(x, y, "THIS GAME", ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, "THIS GAME", ui.Heading, ui.Strong, ui.Gold)
 	y = tiles(y+32, g.gameFacts(w)) + 12
-	k.Label(x, y, "YOUR STATS", ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, "YOUR STATS", ui.Heading, ui.Strong, ui.Gold)
 	session := "This session"
 	k.Label(x+wide-k.Measure(session, ui.Small, ui.Plain), y+6, session, ui.Small, ui.Plain, ui.TextDim)
 	tiles(y+32, g.stats.tiles())

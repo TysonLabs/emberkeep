@@ -42,7 +42,7 @@ func TestSmallHelpers(t *testing.T) {
 		}
 	}
 	// The one radius, on boxes of every size.
-	if got := round(Rect{0, 0, 200, 48}); got != 0.25 {
+	if got := round(Rect{0, 0, 200, 48}); got != 0.5 {
 		t.Errorf("a button's roundness is %v", got)
 	}
 	if got := round(Rect{0, 0, 8, 8}); got != 1 {

@@ -182,6 +182,22 @@ func TestWhereThePlayerPlays(t *testing.T) {
 	}
 }
 
+// Red means that something is lost: only a world that is not saved.
+func TestLeavingIsRedOnlyWhenTheWorldIsLost(t *testing.T) {
+	for w, want := range map[where]ui.Kind{aloneNoSave: ui.Destructive, aloneSaved: ui.Quiet, friends: ui.Quiet} {
+		if got := w.exitKind(); got != want {
+			t.Errorf("%s: kind %v, want %v", w.exitLabel(), got, want)
+		}
+	}
+}
+
+// A page has one main button: Join when a friend asked, or Start!.
+func TestStartIsQuietBesideJoin(t *testing.T) {
+	if startKind(false) != ui.Primary || startKind(true) != ui.Quiet {
+		t.Error("Start! is not the one main button, or is one beside Join")
+	}
+}
+
 func TestMenuRowsShrinkToFitTheWindow(t *testing.T) {
 	for _, c := range []struct{ screen, want float32 }{{720, ui.RowHeight}, {1440, ui.RowHeight}, {640, 49.14}, {600, menuRowLeast}} {
 		if got := menuRowHeight(c.screen, 7); !near(float64(got), float64(c.want), 0.1) {

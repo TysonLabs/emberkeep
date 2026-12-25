@@ -101,13 +101,17 @@ func TestAClickOnASkillSlotAimsItAndNeverSwings(t *testing.T) {
 
 func TestTheSlotUnderAPointOfTheFightingBar(t *testing.T) {
 	boxes := barBoxes(fighting, 3, 1280, 720)
-	for i, want := range []float32{536, 608, 680} {
-		if got := slotAt(boxes, want+32, 648); got != i {
+	for i, want := range []float32{572, 644, 716} {
+		if got := slotAt(boxes, want+32, 690); got != i {
 			t.Errorf("the middle of slot %d is slot %d", i, got)
 		}
 	}
-	if got := slotAt(boxes, 604, 648); got != -1 {
+	if got := slotAt(boxes, 640, 690); got != -1 {
 		t.Errorf("the gap between slots is slot %d", got)
+	}
+	// The dodge's pill is smaller than a tile: over it is nothing.
+	if got := slotAt(boxes, 716+32, 648); got != -1 {
+		t.Errorf("over the dodge is slot %d", got)
 	}
 	// The build bar's 8 slots, then the Build Library's button (#311).
 	if n := len(barBoxes(building, 3, 1280, 720)); n != barSlots+1 {

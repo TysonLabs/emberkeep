@@ -328,16 +328,13 @@ func (s *scene) drawToasts(g *game, still bool) {
 		alpha = math.Min(1, math.Min(gt.bigAge, bigToastTime-gt.bigAge)/levelBannerFade)
 	}
 	icon := float32(32)
-	wide := 48 + icon + 12 + k.Measure(gt.big, ui.Title, ui.Display)
+	wide := 48 + icon + 12 + k.Measure(gt.big, ui.Title, ui.Strong)
 	r := ui.Rect{X: (k.W() - wide) / 2, Y: levelBannerTop + levelBannerTall + 80, W: wide, H: levelBannerTall + 8}
 	body, edge, ink := ui.PanelActive, ui.Gold, ui.Gold
 	body.A, edge.A, ink.A = uint8(255*alpha), uint8(255*alpha), uint8(255*alpha)
-	glow := ui.Gold
-	glow.A = uint8(60 * alpha)
-	k.Box(r.Inset(-6), glow, glow, 0) // the gold glow
-	k.Box(r, body, edge, 2)
+	k.Box(r, body, edge, ui.BorderWidth)
 	drawSparkle(k.Scale(), r.X+24, r.Y+(r.H-icon)/2, icon, ink)
-	k.Label(r.X+24+icon+12, r.Y+(r.H-float32(ui.Title))/2, gt.big, ui.Title, ui.Display, ink)
+	k.Label(r.X+24+icon+12, r.Y+(r.H-float32(ui.Title))/2, gt.big, ui.Title, ui.Strong, ink)
 }
 
 // drawLootIcon draws a toast's picture, side across, at x, y.

@@ -136,7 +136,7 @@ func (s *scene) drawFace(g *game, who string, r ui.Rect) {
 	if who != quest.You {
 		c = s.facePicture(model, g.speaks(who))
 	}
-	k.Box(r, ui.PanelRaised, ui.Gold, ui.BorderWidth)
+	k.Box(r, ui.PanelRaised, ui.Border, ui.BorderWidth)
 	in := r.Inset(3)
 	if c == nil {
 		side := min(in.W, in.H)

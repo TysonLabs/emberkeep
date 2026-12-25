@@ -63,7 +63,7 @@ func drawCodexTwists(k *ui.Kit, x, y, wide float32, e *codex.Entry) float32 {
 	if len(rows) == 0 {
 		return y
 	}
-	k.Label(x, y, "TWISTS", ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, "TWISTS", ui.Heading, ui.Strong, ui.Gold)
 	y += 32
 	const skillW, nameW, line = 124, 140, 21
 	for _, r := range rows {

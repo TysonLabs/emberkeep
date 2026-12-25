@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -30,7 +31,7 @@ func keepRoomOf(t *testing.T, g *game, id string) worldgen.KeepRoom {
 // At a cracked wall of the Keep the prompt offers to push it, and F
 // pushes it open (the Guide stays shut); the door opens in the game's own
 // world from the server's chunks, a toast says so, and the prompt goes.
-// Walking in finds the room: its Codex entry and the banner.
+// Walking in finds the room: its Codex entry and the toast.
 func TestFPushesACrackedWallOpen(t *testing.T) {
 	g, _, _ := joined(t)
 	r := keepRoomOf(t, g, "herb_nook")
@@ -61,8 +62,9 @@ func TestFPushesACrackedWallOpen(t *testing.T) {
 	if !g.found["secret_herb_nook"] || !g.secrets.finds.HasFound(r.ID) {
 		t.Error("walking in did not find the room's Codex entry")
 	}
-	if !strings.HasPrefix(g.gear.big, "Secret found! The Herbalist") {
-		t.Errorf("the banner says %q", g.gear.big)
+	want := fmt.Sprintf("Secret found · 1 / %d", len(g.keepSecrets().Rooms))
+	if last := g.gear.toasts[len(g.gear.toasts)-1]; last.words != want || !strings.HasPrefix(last.hint, "The Herbalist") || g.gear.big != "" {
+		t.Errorf("the toast says %+v, want %q", last, want)
 	}
 }
 

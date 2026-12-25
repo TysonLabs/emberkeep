@@ -270,14 +270,14 @@ func (s *scene) drawChallenges(g *game) {
 	x := left + challengeListW + 24
 	wide := p.X + p.W - codexEdge - x
 	dy := top + 40
-	k.Label(x, dy, c.Name, ui.Dialog, ui.Display, ui.Gold)
+	k.Label(x, dy, c.Name, ui.Dialog, ui.Strong, ui.Gold)
 	dy += 40
 	dy += k.Lines(x, dy, wide, c.Body, ui.Body, ui.Plain, ui.Text) + 20
-	k.Label(x, dy, "UNLOCKS", ui.Body, ui.Display, ui.Gold)
+	k.Label(x, dy, "UNLOCKS", ui.Body, ui.Strong, ui.Gold)
 	dy += 28
 	preview := ui.Rect{X: x, Y: dy, W: 96, H: 96}
 	k.Box(preview, ui.Well, ui.Border, ui.BorderWidth)
-	k.Label(preview.X+(96-k.Measure("?", ui.Title, ui.Display))/2, preview.Y+28, "?", ui.Title, ui.Display, ui.Unknown)
+	k.Label(preview.X+(96-k.Measure("?", ui.Title, ui.Strong))/2, preview.Y+28, "?", ui.Title, ui.Strong, ui.Unknown)
 	k.Lines(x+112, dy+8, wide-112, c.Unlocks, ui.Body, ui.Strong, ui.Text)
 	dy += 112
 	state := comingSoon + "."
