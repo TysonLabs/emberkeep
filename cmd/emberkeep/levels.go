@@ -55,7 +55,7 @@ type levels struct {
 	seen    bool // a Progress has come since joining
 	ticks   []xpTick
 	floats  []xpFloat // +XP rising from what gave it (#367 part 4)
-	fill    stripFill // how full the HUD strip's XP bar shows (#367 part 4)
+	fill    stripFill // how full the HUD's XP bar shows (#367 part 4)
 	banners []levelUp // the first shows; the rest wait
 	// wait holds them until the end of a quest is closed: the level of a
 	// weapon nobody has been shown yet says nothing.
@@ -229,7 +229,7 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		alpha = 1
 	}
 	icon := float32(28)
-	words := k.Measure(b.words, ui.Title, ui.Display)
+	words := k.Measure(b.words, ui.Title, ui.Strong)
 	tall := levelBannerHeight(b)
 	if b.more != "" {
 		words = max(words, k.Measure(b.more, ui.Heading, ui.Strong))
@@ -246,10 +246,10 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		drawWeaponIcon(k, ix, iy, icon, b.family, ink)
 	}
 	if b.more == "" {
-		k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Display, ink)
+		k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Strong, ink)
 		return
 	}
-	k.Label(ix+icon+12, r.Y+12, b.words, ui.Title, ui.Display, ink)
+	k.Label(ix+icon+12, r.Y+12, b.words, ui.Title, ui.Strong, ink)
 	cream := ui.Cream
 	cream.A = ink.A
 	k.Label(ix+icon+12, r.Y+r.H-14-float32(ui.Heading), b.more, ui.Heading, ui.Strong, cream)
