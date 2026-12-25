@@ -158,6 +158,12 @@ func stampOf(e proto.Event) (float64, bool) {
 		return e.At, true
 	case proto.KeyHeld:
 		return e.At, true
+	case proto.LootDropped: // the first of a fountain pops up at once
+		at := math.Inf(1)
+		for _, d := range e.Drops {
+			at = min(at, d.At)
+		}
+		return at, len(e.Drops) > 0
 	}
 	return 0, false
 }

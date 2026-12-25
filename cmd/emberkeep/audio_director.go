@@ -27,7 +27,7 @@ import (
 //	audio_together.go  mixes, the lantern, the Old Keeper, Echoes, the Codex
 //	audio_events.go    what the server says, and what the player asks of it
 //	audio_places.go    zones, walls, fires and water, the Keep, animals
-//	loot_drops.go      the chimes of loot (#604)
+//	loot_drops.go      the sounds of loot on the ground (#604, #607)
 //	audio_menus.go     the menus and the settings
 //	audio_voices.go    the spoken lines of the talks
 //	audio_answers.go   the answers of a talk, read aloud
@@ -81,6 +81,7 @@ type director struct {
 	laters   laterHeard    // audio_later.go
 	voice    voiceHeard    // audio_voices.go
 	read     answerHeard   // audio_answers.go
+	loots    lootHeard     // loot_drops.go
 }
 
 // startSound opens the loudspeaker and gives the director of a game that is
@@ -127,6 +128,7 @@ func (d *director) forget() {
 	// before either of the new world's proximity sounds may begin.
 	d.lasting = lastingHeard{bell: true, wind: true}
 	d.parts, d.together, d.laters, d.voice, d.read = partsHeard{}, togetherHeard{}, laterHeard{}, voiceHeard{}, answerHeard{}
+	d.loots = lootHeard{}
 }
 
 // frame is one frame of sound. shots are the shots and circles as drawn,
@@ -176,7 +178,7 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 		Muffle: d.places.muffle(g.valley),
 	})
 	// Stage.Cue checks range against the ears set by Frame, even on arrival.
-	d.lootSounds(g)
+	d.lootSounds(g, sc)
 	d.was, d.first = now, false
 }
 
