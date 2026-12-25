@@ -179,6 +179,23 @@ func TestAFriendsNameIsOnNobodyElsesLand(t *testing.T) {
 	}
 }
 
+// The Home Keep's name goes beside it on the side where no keeper lives.
+func TestTheHomeKeepsNameIsBesideNoPlot(t *testing.T) {
+	for players, right := range map[int]bool{1: true, 2: false, 4: false} {
+		g := guidesKeeper(guidesHome(t, players, 0))
+		v := aMap(896, 896)
+		for _, w := range g.landLabels(mapWorld) {
+			if w.text != "The Home Keep" {
+				continue
+			}
+			at := w.places(g.land.Grid().Side, 5000, v)
+			if len(at) != 2 || (at[0][0] > 0) != right || (at[1][0] > 0) == right {
+				t.Errorf("with %d keepers it may be at %v", players, at)
+			}
+		}
+	}
+}
+
 // Every -menu picture of the Map is made in both layouts.
 func TestTheMapsPicturesInBothLayouts(t *testing.T) {
 	for name, pane := range rpgPictures {
