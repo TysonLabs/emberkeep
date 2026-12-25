@@ -81,3 +81,31 @@ func TestTheEncountersFileIsChecked(t *testing.T) {
 		}
 	}
 }
+
+// The Home Keep's stages (#549) are checked, and against the folder's
+// dungeons.
+func TestTheHomeKeepsFileIsChecked(t *testing.T) {
+	const name = "world/home_keep.json"
+	good, dungeons := shipped(t, name), shipped(t, "dungeons/spring.json")
+	other := bytes.Replace(dungeons, []byte(`"id": "root_cellar"`), []byte(`"id": "wet_cellar"`), 1)
+	for what, c := range map[string]struct {
+		files map[string][]byte
+		want  string
+	}{
+		"as shipped":         {map[string][]byte{name: good}, ""},
+		"with the dungeons":  {map[string][]byte{name: good, "dungeons/spring.json": dungeons}, ""},
+		"an unknown dungeon": {map[string][]byte{name: bytes.Replace(good, []byte(`"glasshouse"`), []byte(`"glass"`), 1)}, `home_keep.json: stage 2: there is no dungeon "glass"`},
+		"the folder's own":   {map[string][]byte{name: good, "dungeons/spring.json": other}, `home_keep.json: stage 1: there is no dungeon "root_cellar"`},
+	} {
+		v := validate(dataFolder(t, c.files))
+		if v.checked != len(c.files) {
+			t.Errorf("%s: checked %d", what, v.checked)
+		}
+		switch {
+		case c.want == "" && len(v.problems) > 0:
+			t.Errorf("%s: problems %q", what, v.problems)
+		case c.want != "" && (len(v.problems) != 1 || !strings.Contains(v.problems[0], c.want)):
+			t.Errorf("%s: problems %q, want one with %q", what, v.problems, c.want)
+		}
+	}
+}

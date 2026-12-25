@@ -13,7 +13,7 @@ import (
 // and then the chest shows open, with its loot's toasts. Beside the quest
 // board the prompt says Bounties and F opens the board (#451).
 func TestAKeepChestOpensAndTheBoardOpensBounties(t *testing.T) {
-	g, _, _ := joined(t)
+	g, _, _ := joinedOld(t)
 	if len(g.keepLoot.chests) == 0 || len(g.keepLoot.offers) != 3 {
 		t.Fatalf("joined with %d chests and %d bounties offered", len(g.keepLoot.chests), len(g.keepLoot.offers))
 	}

@@ -9,7 +9,7 @@ import (
 )
 
 // plotsRing is how many places the ring of plots, round the Heart, has.
-const plotsRing = 6 * (hexgrid.HeartRings + 1)
+var plotsRing = 6 * (hexgrid.Old.HeartRings() + 1)
 
 // outward is a place in hexagon h, k of its side out from its middle,
 // straight away from the heart: clear of its hearth and of its roads,
@@ -24,7 +24,7 @@ func outward(g hexgrid.Grid, h hexgrid.Hex, k float64) (float64, float64) {
 func TestOpen(t *testing.T) {
 	l := New(testSeed, 2)
 	g := l.Grid()
-	at := func(n int) (float64, float64) { return g.Centre(hexgrid.Place(n)) }
+	at := func(n int) (float64, float64) { return g.Centre(hexgrid.Old.Place(n)) }
 	for _, tc := range []struct {
 		name string
 		n    int
@@ -39,7 +39,7 @@ func TestOpen(t *testing.T) {
 		}
 	}
 	// The whole Heart is open: its rings too.
-	for _, h := range hexgrid.Heart() {
+	for _, h := range hexgrid.Old.Heart() {
 		if x, z := g.Centre(h); !l.Open(x, z) {
 			t.Errorf("the Heart's hexagon %v is closed", h)
 		}
@@ -73,7 +73,7 @@ func TestFitsOpenFindsAClosedNotchBetweenOpenCorners(t *testing.T) {
 	// the three is a concave vertex of the placed land. This one-block
 	// square covers a sliver of the fogged hexagon at that vertex even
 	// though all four corners belong to placed land.
-	px, pz := g.Centre(hexgrid.Place(1))
+	px, pz := g.Centre(hexgrid.Old.Place(1))
 	x := px - g.Side/2 + 0.22
 	z := pz - g.Across()/2 - 0.01
 	for _, dx := range []float64{-0.5, 0.5} {
@@ -92,11 +92,11 @@ func TestMayEdit(t *testing.T) {
 	l := New(testSeed, 2)
 	g := l.Grid()
 	hx, hz := g.Centre(hexgrid.Hex{})
-	ax, az := g.Centre(hexgrid.Place(1))
-	fx, fz := g.Centre(hexgrid.Place(4))
+	ax, az := g.Centre(hexgrid.Old.Place(1))
+	fx, fz := g.Centre(hexgrid.Old.Place(4))
 	// A place in player 1's land away from roads and the hearth: straight
 	// away from the heart.
-	px, pz := outward(g, hexgrid.Place(1), 0.45)
+	px, pz := outward(g, hexgrid.Old.Place(1), 0.45)
 	ox, oz := int(px), int(pz)
 	y := l.Ground(ox, oz)
 	if !l.MayEdit(1, ox, y, oz) || !l.MayEdit(1, ox, y-1, oz) || !l.MayEdit(1, ox, 0, oz) || !l.MayEdit(1, ox, world.WorldSizeY-1, oz) {
@@ -108,7 +108,7 @@ func TestMayEdit(t *testing.T) {
 	if l.MayEdit(1, ox, -1, oz) || l.MayEdit(1, ox, world.WorldSizeY, oz) {
 		t.Error("a block outside the world may be edited")
 	}
-	ox2, oz2 := outward(g, hexgrid.Place(2), 0.45)
+	ox2, oz2 := outward(g, hexgrid.Old.Place(2), 0.45)
 	for name, p := range map[string][2]float64{"the heart": {hx + 40, hz + 40}, "player 2's land": {ox2, oz2}, "fogged land": {fx, fz}, "no land": {4, 4}} {
 		x, z := int(p[0]), int(p[1])
 		if l.MayEdit(1, x, l.Ground(x, z), z) {
@@ -120,7 +120,7 @@ func TestMayEdit(t *testing.T) {
 	}
 	// Nobody may change any of the Heart's hexagons, at any height: not
 	// the middle, not its rings, not where it meets a plot.
-	for _, h := range hexgrid.Heart() {
+	for _, h := range hexgrid.Old.Heart() {
 		cx, cz := g.Centre(h)
 		for _, d := range [][2]float64{{0, 0}, {50, 30}, {-60, -20}, {g.Side * 0.95, 0}} {
 			x, z := int(cx+d[0]), int(cz+d[1])
@@ -179,7 +179,7 @@ func TestOnHearth(t *testing.T) {
 	l := New(testSeed, 2)
 	g := l.Grid()
 	for n := 1; n <= 3; n++ {
-		cx, cz := g.Centre(hexgrid.Place(n))
+		cx, cz := g.Centre(hexgrid.Old.Place(n))
 		floor := 0
 		for x := int(cx) - 8; x <= int(cx)+8; x++ {
 			for z := int(cz) - 8; z <= int(cz)+8; z++ {
@@ -205,20 +205,20 @@ func TestMist(t *testing.T) {
 	l := New(testSeed, 1)
 	g := l.Grid()
 	for n := 0; n <= 1; n++ {
-		x, z := g.Centre(hexgrid.Place(n))
+		x, z := g.Centre(hexgrid.Old.Place(n))
 		if l.Mist(x, z) != 0 || l.Mist(x+g.Side*0.9, z) != 0 {
 			t.Errorf("there is fog on placed hexagon %d", n)
 		}
 	}
 	// The Heart's rings are placed too.
-	for _, h := range hexgrid.Heart() {
+	for _, h := range hexgrid.Old.Heart() {
 		if x, z := g.Centre(h); l.Mist(x, z) != 0 {
 			t.Errorf("there is fog on the Heart's hexagon %v", h)
 		}
 	}
 	// Out from player 1 through the middle of a side into fogged land.
-	hx, hz := g.Centre(hexgrid.Place(1))
-	fx, fz := g.Centre(hexgrid.Place(plotsRing + 1))
+	hx, hz := g.Centre(hexgrid.Old.Place(1))
+	fx, fz := g.Centre(hexgrid.Old.Place(plotsRing + 1))
 	ux, uz := (fx-hx)/g.Across(), (fz-hz)/g.Across()
 	last := -1.0
 	for _, tc := range []struct{ past, want float64 }{{-1, 0}, {-0.001, 0}, {0.001, 0}, {MistBlend / 2, MistEdge/2 + (1-MistEdge)*MistBlend/2/MistDepth}, {MistDepth / 2, MistEdge + (1-MistEdge)/2}, {MistDepth, 1}, {MistDepth + 80, 1}} {
@@ -241,16 +241,16 @@ func TestMist(t *testing.T) {
 	}
 	// A place that is fogged for one player clears when a second is placed
 	// there.
-	px, pz := g.Centre(hexgrid.Place(2))
+	px, pz := g.Centre(hexgrid.Old.Place(2))
 	if New(testSeed, 1).Mist(px, pz) <= MistEdge || New(testSeed, 2).Mist(px, pz) != 0 {
 		t.Error("placing a player does not lift the fog from their land")
 	}
 	mx, mz := g.Centre(hexgrid.Hex{})
-	if got := l.Placed(); len(got) != hexgrid.HeartHexes+1 || got[0] != [2]float64{mx, mz} || got[hexgrid.HeartHexes] != [2]float64{hx, hz} {
+	if got := l.Placed(); len(got) != hexgrid.Old.HeartHexes()+1 || got[0] != [2]float64{mx, mz} || got[hexgrid.Old.HeartHexes()] != [2]float64{hx, hz} {
 		t.Errorf("Placed = %v", got)
 	}
 	zone := len(zoneBog()) + len(zoneMeadow()) + len(zoneCrags()) + len(zoneAmberwood()) + len(zoneMountain())
-	if got := Fresh(testSeed, MaxPlayers).Placed(); len(got) != hexgrid.HeartHexes+MaxPlayers+zone || len(got) > MaxPlaced {
+	if got := FreshOld(testSeed, MaxPlayers).Placed(); len(got) != hexgrid.Old.HeartHexes()+MaxPlayers+zone || len(got) > MaxPlaced {
 		t.Errorf("a full land has %d placed hexagons, want the Heart's, every plot and the zones' %d, and %d at most", len(got), zone, MaxPlaced)
 	}
 	// Hearths stand in the Keep's Hearthyard and on each plot, not in the
@@ -270,7 +270,7 @@ func TestJoin(t *testing.T) {
 	// block under it, and a wall across where the road from player 3 will
 	// run in through the Heart to the Rim Road.
 	hx, hz := g.Centre(hexgrid.Hex{})
-	px, pz := outward(g, hexgrid.Place(1), 0.45)
+	px, pz := outward(g, hexgrid.Old.Place(1), 0.45)
 	tx, tz := int(px), int(pz)
 	ty := l.Ground(tx, tz)
 	for y := ty; y < ty+9; y++ {
@@ -279,11 +279,11 @@ func TestJoin(t *testing.T) {
 	if w.Carve(tx, ty-1, tz, func(sx, sy, sz int) bool { return sy > 3 }) == 0 {
 		t.Fatal("the test could not chip a block")
 	}
-	nx, nz := g.Centre(hexgrid.Place(3))
+	nx, nz := g.Centre(hexgrid.Old.Place(3))
 	reach := math.Hypot(nx-hx, nz-hz)
 	rx, rz := nx+(hx-nx)/reach*(reach-RimRoad)*0.8, nz+(hz-nz)/reach*(reach-RimRoad)*0.8
 	wx, wz := int(rx), int(rz)
-	if !l.HexAt(wx, wz).InHeart() {
+	if !hexgrid.Old.InHeart(l.HexAt(wx, wz)) {
 		t.Fatal("the wall is not in the Heart")
 	}
 	wy := New(testSeed, 3).Ground(wx, wz)
@@ -361,11 +361,11 @@ func TestTheRingsOfPlayers(t *testing.T) {
 	g := full.Grid()
 	owned := map[hexgrid.Hex]int{}
 	for n := 1; n <= MaxPlayers; n++ {
-		h := hexgrid.Place(n)
+		h := hexgrid.Old.Place(n)
 		if full.Kind(h) != Plot || full.Owner(h) != n {
 			t.Errorf("player %d: the hexagon is %v, owned by %d", n, full.Kind(h), full.Owner(h))
 		}
-		if want := hexgrid.HeartRings + 1; h.Ring() != want {
+		if want := hexgrid.Old.HeartRings() + 1; h.Ring() != want {
 			t.Errorf("player %d is in ring %d, want %d", n, h.Ring(), want)
 		}
 		owned[h] = n
@@ -386,11 +386,11 @@ func TestTheRingsOfPlayers(t *testing.T) {
 		t.Errorf("%d players have %d hexagons", MaxPlayers, len(owned))
 	}
 	// The next hexagon is not there yet: it is fog, beside the last.
-	if h := hexgrid.Place(MaxPlayers + 1); full.Kind(h) != Fog || full.Owner(h) != 0 {
+	if h := hexgrid.Old.Place(MaxPlayers + 1); full.Kind(h) != Fog || full.Owner(h) != 0 {
 		t.Errorf("the hexagon of a player who cannot come is %v", full.Kind(h))
 	}
 	// Past the plots there is fog, one ring further, and it fits the world.
-	fogRing := hexgrid.HeartRings + 2
+	fogRing := hexgrid.Old.HeartRings() + 2
 	for _, h := range full.Hexes() {
 		if h.Ring() > fogRing {
 			t.Errorf("land in ring %d", h.Ring())
@@ -422,7 +422,7 @@ func TestJoiningPastACornerOfTheRing(t *testing.T) {
 	twelve := New(testSeed, 12)
 	w := twelve.Generate()
 	g := twelve.Grid()
-	x, z := outward(g, hexgrid.Place(2), 0.45)
+	x, z := outward(g, hexgrid.Old.Place(2), 0.45)
 	bx, bz := int(x), int(z)
 	by := twelve.Ground(bx, bz) + 3
 	w.Set(bx, by, bz, world.Brick)
@@ -434,7 +434,7 @@ func TestJoiningPastACornerOfTheRing(t *testing.T) {
 	if !w.Same(func() *world.World { f := next.Generate(); f.Set(bx, by, bz, world.Brick); return f }()) {
 		t.Error("after joining, the world is not the land for thirteen with what was built")
 	}
-	hx, hz := outward(g, hexgrid.Place(13), 0.45)
+	hx, hz := outward(g, hexgrid.Old.Place(13), 0.45)
 	if twelve.Open(hx, hz) || !next.Open(hx, hz) || !next.MayEdit(13, int(hx), next.Ground(int(hx), int(hz)), int(hz)) {
 		t.Error("the thirteenth player's land is not theirs to walk and build on")
 	}

@@ -386,6 +386,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if ed := build.PutCell(g.valley, e.At, e.Data); ed.Changed > 0 {
 				named, differs = append(named, ed.Chunks...), true
 			}
+		case proto.KeepStage:
+			g.keepRises(int(e.Stage))
 		case proto.StepAside:
 			g.say("Step out of the way first")
 		case proto.Player:

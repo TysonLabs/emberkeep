@@ -12,6 +12,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
@@ -104,7 +105,7 @@ func messages() []any {
 		proto.Chip{From: [3]float64{math.Inf(1), 0, 0}, Reach: math.MaxFloat64},
 		proto.Moved{Pos: [3]float64{1120.5, 33, 823.29}, Yaw: -3.1},
 		proto.Moved{Pos: [3]float64{1, 2, 3}, Yaw: 0.5, Aim: -1.25},
-		proto.Welcome{You: 1, Seed: 7, Players: 2, Zones: []zonefile.Placing{{ID: "bubbling_bog", Hexes: [][2]int{{2, 2}, {4, -1}}}, {ID: "another"}}, Chunks: 9},
+		proto.Welcome{You: 1, Seed: 7, Players: 2, Zones: []zonefile.Placing{{ID: "bubbling_bog", Hexes: [][2]int{{2, 2}, {4, -1}}}, {ID: "another"}}, Layout: uint8(hexgrid.Home), KeepStage: 4, Chunks: 9},
 		proto.Welcome{You: 3, Seed: math.MaxUint32, Players: 12, At: [3]float64{1, 2, 3}, Chunks: 19600},
 		proto.Chunk{At: [3]int{69, 3, 0}, Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Chunk{At: [3]int{0, 0, 0}, Data: []byte{}},
@@ -171,6 +172,7 @@ func messages() []any {
 		proto.DungeonHaul{XP: 215, Found: gear.Found{Essence: 14, Materials: map[string]int{"root_fibre": 3}}},
 		proto.Deeds{Deeds: dungeon.Deeds{Cleared: []string{"glasshouse", "root_cellar"}, Done: []string{"lights_out"}, Day: 20442, Today: []string{"root_cellar"}}},
 		proto.Deeds{},
+		proto.KeepStage{Stage: 4},
 		proto.UseSecret{ID: "root_store_lever"},
 		proto.Secrets{Finds: keep.Finds{Keys: []string{"gardeners_key", "smiths_key"}, Found: []string{"herb_nook"}}},
 		proto.Secrets{},

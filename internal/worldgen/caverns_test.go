@@ -222,7 +222,7 @@ func TestWaysInKeepClearOfHearthsAndRoads(t *testing.T) {
 		g := l.Grid()
 		none := 0
 		for n := 1; n <= MaxPlayers; n++ {
-			h := hexgrid.Place(n)
+			h := hexgrid.Old.Place(n)
 			ways := l.waysIn(g, h)
 			if len(ways) == 0 {
 				none++
@@ -266,7 +266,7 @@ func TestAWayInLeadsToTheGreatCavern(t *testing.T) {
 	l := New(1, 1)
 	w := l.Generate()
 	g := l.Grid()
-	h := hexgrid.Place(1)
+	h := hexgrid.Old.Place(1)
 	ways := l.WaysIn(h)
 	if len(ways) == 0 {
 		t.Fatal("plot 1 has no way in")
@@ -340,7 +340,7 @@ func TestAWayInLeadsToTheGreatCavern(t *testing.T) {
 func TestWayInMeetsEndChamberWalkably(t *testing.T) {
 	l := New(2, 16)
 	w := l.Generate()
-	h := hexgrid.Place(16)
+	h := hexgrid.Old.Place(16)
 	ways := l.WaysIn(h)
 	if len(ways) == 0 {
 		t.Fatal("plot 16 has no way in")
@@ -378,7 +378,7 @@ func TestCavernDescentStaysOutOfNarrowing(t *testing.T) {
 	l := New(69, 4)
 	w := l.Generate()
 	g := l.Grid()
-	h := hexgrid.Place(4)
+	h := hexgrid.Old.Place(4)
 	cx, cz := g.Centre(h)
 	gc := l.greatCavern(g, h)
 	target := [3]int{int(gc.x), int(gc.floor) + 1, int(gc.z)}

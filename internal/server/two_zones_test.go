@@ -271,7 +271,7 @@ func TestAFullZoneLeavesTheOtherItsRoom(t *testing.T) {
 // zones that ask for 280 awake together, and a keeper in reach of them all.
 func crowdedLand(t *testing.T) (*Server, *client) {
 	t.Helper()
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	s.day = daytime.Built().Phase(12)
 	s.testSites = map[string][]encounter.Site{}
 	var all []encounter.Site
@@ -310,7 +310,7 @@ func TestAllTheZonesShareTheMostAwake(t *testing.T) {
 	t.Parallel()
 	s, ann := crowdedLand(t)
 	pass(s, 0.1)
-	for range 5 {
+	for round := range 5 {
 		wholeOrNot(t, s)
 		far, next := 0.0, (*pocket)(nil) // the farthest that is out, and the nearest that waits
 		at := s.at(ann.who).pos
@@ -322,6 +322,9 @@ func TestAllTheZonesShareTheMostAwake(t *testing.T) {
 			case !pk.awake && !pk.cleared && (next == nil || d < next.away(at)):
 				next = pk
 			}
+		}
+		if next == nil && round >= 2 {
+			break // enough are cleared that all the others are out
 		}
 		if last == nil || next == nil || next.away(at) < far {
 			t.Fatalf("%v is out and the nearer %v waits", last, next)

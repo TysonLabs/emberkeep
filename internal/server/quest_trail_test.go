@@ -355,7 +355,7 @@ func TestTheBallOfWoolLeadsTheWay(t *testing.T) {
 // wall-walk and back, one who stands by it, and changes no block.
 func TestTheHighLantern(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 2)
+	s := oldServer(t, 2)
 	ann, bob := newRobot(t, s, "Ann"), newRobot(t, s, "Bob")
 	x, y, z := s.land.KeepOrigin()
 	place := func(i int) [3]float64 {

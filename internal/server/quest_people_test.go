@@ -22,7 +22,7 @@ func peopleServer(t *testing.T, capacity int) *Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := questServer(t, capacity)
+	s := oldQuestServer(t, capacity)
 	b := *s.quests
 	b.Quests = append(slices.Clone(b.Quests), q)
 	s.quests = &b

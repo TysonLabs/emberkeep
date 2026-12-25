@@ -225,7 +225,7 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`"loot_chance": 0.9`, `"loot_chance": 0`, "loot_chance"},
 		{`"loot": "common", "loot_chance"`, `"loot": "none", "loot_chance"`, "it has no loot"},
 		{`"pause"`, `"wait"`, "on_return"},
-		{`"most_awake": 60`, `"most_awake": 121`, "most_awake"},
+		{`"most_awake": 60`, fmt.Sprintf(`"most_awake": %d`, MaxAwake+1), "most_awake"},
 		{`"most_awake": 60`, `"most_awake": 11`, "could never come out"},
 		{`[1, 1.5, 2, 2.5]`, `[1, 1.5, 1.2, 2.5]`, "party_health[2]"},
 		{`"night_speed": 0.9`, `"night_speed": 0`, "night_speed"},
@@ -261,7 +261,7 @@ func TestTheZonesMayAskForMoreThanAllTogether(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := strings.ReplaceAll(string(good), `"most_awake": 60`, `"most_awake": 120`)
+	b := strings.ReplaceAll(string(good), `"most_awake": 60`, fmt.Sprintf(`"most_awake": %d`, MaxAwake))
 	all, errs := Read("x.json", []byte(b))
 	if len(errs) > 0 || len(all) < 2 || all[0].MostAwake != MaxAwake || all[1].MostAwake != MaxAwake {
 		t.Errorf("%d zones, %v", len(all), errs)
@@ -313,11 +313,31 @@ func TestAShareHasOneCount(t *testing.T) {
 		"alone":                {9, []string{one("snake", "", 1, 2, 0), one("frog", "lead", 1, 2, 0)}, `pocket[2] (frog): share "lead": no other creature`},
 		"another count":        {9, []string{one("snake", "lead", 1, 2, 0), one("frog", "lead", 1, 3, 0)}, `pocket[2] (frog): count [1, 3] and night_extra 0: want those of snake`},
 		"another night_extra":  {9, []string{one("snake", "lead", 1, 2, 0), one("frog", "lead", 1, 2, 1)}, `pocket[2] (frog): count [1, 2] and night_extra 1: want those of snake`},
+		"one by the party":     {9, []string{strings.Replace(one("snake", "lead", 1, 2, 0), `"share"`, `"by_party": true, "share"`, 1), one("frog", "lead", 1, 2, 0)}, `pocket[2] (frog): by_party false: want that of snake`},
 		"a name of wrong form": {9, []string{one("snake", "A Lead", 1, 2, 0), one("frog", "A Lead", 1, 2, 0)}, `pocket[1] (snake): share "A Lead"`},
 	} {
 		_, errs := Read("x.json", fmt.Appendf(nil, zone, c.awake, strings.Join(c.list, ", ")))
 		if c.want == "" && len(errs) > 0 || c.want != "" && (len(errs) == 0 || !strings.Contains(errs[0].Error(), c.want)) {
 			t.Errorf("%s: %v, want %q", what, errs, c.want)
+		}
+	}
+}
+
+// How many come by the party (#578): the least for one keeper, the most for
+// four or more, and never fewer for one more.
+func TestACountByTheParty(t *testing.T) {
+	for _, c := range []struct {
+		count [2]int
+		want  [6]int // for 0 to 5 keepers
+	}{
+		{[2]int{2, 4}, [6]int{2, 2, 3, 3, 4, 4}}, {[2]int{1, 2}, [6]int{1, 1, 1, 2, 2, 2}},
+		{[2]int{1, 1}, [6]int{1, 1, 1, 1, 1, 1}}, {[2]int{1, 7}, [6]int{1, 1, 3, 5, 7, 7}},
+	} {
+		k := Creature{Count: c.count, ByParty: true}
+		for n, want := range c.want {
+			if got := k.CountFor(n); got != want {
+				t.Errorf("%v for %d keepers: %d, want %d", c.count, n, got, want)
+			}
 		}
 	}
 }

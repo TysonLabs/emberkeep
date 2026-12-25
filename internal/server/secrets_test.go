@@ -111,7 +111,7 @@ func restOf(t *testing.T, s *Server, key string) worldgen.KeepRest {
 // it. A keeper far from a secret cannot use it.
 func TestAKeyOpensItsDoorForEveryone(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 2)
+	s := oldServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	heardSecret(ann)
 	heardSecret(bob)
@@ -180,7 +180,7 @@ func TestAKeyOpensItsDoorForEveryone(t *testing.T) {
 // nobody is shut in.
 func TestALeverOpensAndClosesItsDoor(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 2)
+	s := oldServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	heardSecret(ann)
 	heardSecret(bob)
@@ -252,7 +252,7 @@ func TestALeverOpensAndClosesItsDoor(t *testing.T) {
 // not shut in: the door opens again for everyone (Codex F1).
 func TestALeverDoorOpensForAKeeperInside(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 2)
+	s := oldServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	r := keepRoom(t, s, "root_store")
 	l := leverOf(t, s, r.ID)
@@ -323,7 +323,7 @@ func TestALeverDoorOpensForAKeeperReturningInside(t *testing.T) {
 		},
 	} {
 		t.Run(away.name, func(t *testing.T) {
-			s := newServer(t, 2)
+			s := oldServer(t, 2)
 			ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 			r := keepRoom(t, s, "root_store")
 			l := leverOf(t, s, r.ID)
@@ -356,7 +356,7 @@ func TestALeverDoorOpensForAKeeperReturningInside(t *testing.T) {
 // find once, with its XP, and the keepers near are told who found it.
 func TestAHiddenRoomIsFoundByTwoKeepers(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 2)
+	s := oldServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	heardSecret(ann)
 	heardSecret(bob)
@@ -417,7 +417,7 @@ func TestAHiddenRoomIsFoundByTwoKeepers(t *testing.T) {
 // their keys and finds.
 func TestSecretsSurviveSaveLoadAndRestamp(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	ann := join(t, s, "Ann")
 	heardSecret(ann)
 	pushed, levered, closed := keepRoom(t, s, "herb_nook"), keepRoom(t, s, "root_store"), keepRoom(t, s, "reading_nook")
@@ -470,7 +470,7 @@ func TestSecretsSurviveSaveLoadAndRestamp(t *testing.T) {
 // room taken out of the plan, a key no longer in it.
 func TestSecretsTheKeepNoLongerHasAreForgotten(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	ann := join(t, s, "Ann")
 	heardSecret(ann)
 	s.open = map[string]bool{"a_room_gone": true, "herb_nook": true}

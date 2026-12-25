@@ -80,7 +80,7 @@ func TestTheTrailLeadsFromEveryPlotIntoTheKeep(t *testing.T) {
 		t.Fatalf("only %d places", len(goals))
 	}
 	hearth := func(n int) [3]float64 {
-		hx, hz := l.Grid().Centre(hexgrid.Place(n))
+		hx, hz := l.Grid().Centre(hexgrid.Old.Place(n))
 		return [3]float64{hx + 4, float64(l.Ground(int(hx+4), int(hz)) + 1), hz}
 	}
 	whole := func(what string, from, to [3]float64) {

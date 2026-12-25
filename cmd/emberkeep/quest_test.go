@@ -288,7 +288,7 @@ func TestEveryRewardIsShownAtTheEnd(t *testing.T) {
 			want = append(want, keepsakeName(id))
 		}
 		for _, id := range q.Rewards.Opens {
-			name, _ := rewardOpens(id)
+			name, _ := rewardOpens(id, false)
 			want = append(want, name)
 		}
 		g.questHears(proto.QuestReward{Quest: q.ID, XP: 10, Type: ty})
@@ -569,7 +569,7 @@ func TestTheWayUpToTheGreatHall(t *testing.T) {
 	if !q.whole {
 		t.Error("from the Hearthyard there is no way to the fire")
 	}
-	hx, hz := l.Grid().Centre(hexgrid.Place(me))
+	hx, hz := l.Grid().Centre(hexgrid.Old.Place(me))
 	began := time.Now()
 	q = walkLand(w, l, [3]float64{hx + 4, floorUnder(w, hx+4, 300, hz), hz}, at)
 	t.Logf("from the keeper's hearth: whole %v, %d places long, %d looked at in %v, ends at %v", q.whole, len(q.way), q.looked, time.Since(began), q.way[len(q.way)-1])
@@ -778,7 +778,9 @@ func TestAQuestOnARealServer(t *testing.T) {
 		t.Fatal(errs)
 	}
 	start := func(step int) (g *game, turn func()) {
-		s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true, Quests: book})
+		// The guide's example stands in the giant Keep. Only the places of
+		// the game's own quests have a spot in the Home Hex (#549).
+		s, err := server.New(server.Config{Seed: 3, Capacity: 1, Armed: true, Quests: book, OldLayout: true})
 		if err != nil {
 			t.Fatal(err)
 		}

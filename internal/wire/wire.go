@@ -169,6 +169,8 @@ const (
 	tPaint        = 110
 	tCell         = 111
 	tStepAside    = 112
+	// 113 to 159 are in later.go. The Home Keep's next stage (#549).
+	tKeepStage = 160
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -323,7 +325,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(append(dst, tMoved), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw, m.Aim, m.Rise), nil
 	case proto.Welcome:
 		dst = u(u(u(append(dst, tWelcome), zig(m.You)), uint64(m.Seed)), zig(m.Players))
-		dst = zonefile.AppendPlacings(dst, m.Zones)
+		dst = append(zonefile.AppendPlacings(dst, m.Zones), m.Layout, m.KeepStage)
 		return u(reals(dst, m.At[0], m.At[1], m.At[2]), zig(m.Chunks)), nil
 	case proto.Chunk:
 		dst = u(u(u(append(dst, tChunk), zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
@@ -525,6 +527,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(u(u(append(dst, tVitals), zig(m.Who)), zig(m.Health)), zig(m.Most)), nil
 	case proto.Clock:
 		return reals(append(dst, tClock), m.Phase, m.Length), nil
+	case proto.KeepStage:
+		return append(append(dst, tKeepStage), m.Stage), nil
 	case proto.Dodged:
 		return reals(u(u(u(append(dst, tDodged), zig(m.Who)), zig(m.ID)), zig(m.Count)), m.At), nil
 	case proto.Embers:
@@ -841,7 +845,7 @@ func Parse(b []byte) (any, error) {
 	case tMoved:
 		m = proto.Moved{Pos: r.place(), Yaw: r.real(), Aim: r.real(), Rise: r.real()}
 	case tWelcome:
-		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), Zones: r.zones(), At: r.place(), Chunks: r.int()}
+		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), Zones: r.zones(), Layout: r.byte(), KeepStage: r.byte(), At: r.place(), Chunks: r.int()}
 	case tChunk:
 		m = proto.Chunk{At: r.cell(), Data: r.rest()}
 	case tPlayer:
@@ -1059,6 +1063,8 @@ func Parse(b []byte) (any, error) {
 		m = proto.Vitals{Who: r.int(), Health: r.int(), Most: r.int()}
 	case tClock:
 		m = proto.Clock{Phase: r.real(), Length: r.real()}
+	case tKeepStage:
+		m = proto.KeepStage{Stage: r.byte()}
 	case tDodged:
 		m = proto.Dodged{Who: r.int(), ID: r.int(), Count: r.int(), At: r.real()}
 	case tEmbers:

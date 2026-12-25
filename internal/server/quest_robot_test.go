@@ -7,7 +7,6 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -38,7 +37,16 @@ func testBook(t *testing.T) *quest.Book {
 
 func questServer(t *testing.T, capacity int) *Server {
 	t.Helper()
-	s := newServer(t, capacity)
+	s := oldServer(t, capacity)
+	s.quests = testBook(t)
+	return s
+}
+
+// oldQuestServer is questServer in a world from before the Home layout: the
+// places of the made quests played there are the giant Keep's.
+func oldQuestServer(t *testing.T, capacity int) *Server {
+	t.Helper()
+	s := oldServer(t, capacity)
 	s.quests = testBook(t)
 	return s
 }
@@ -93,6 +101,9 @@ func (r *robot) enter(s *Server) {
 	who, err := s.Join(hello(r.name))
 	if err != nil {
 		r.t.Fatal(err)
+	}
+	if s.planReady != nil {
+		<-s.planReady // a robot's minutes pass sooner than the set pieces' Keep is made
 	}
 	r.s, r.who = s, who
 	r.world(proto.Land)
@@ -348,7 +359,7 @@ func (r *robot) build() {
 
 // hutPlace is well inside a keeper's land, over the grass and the trees.
 func hutPlace(s *Server, who int) [3]int {
-	x, z := s.land.Grid().Centre(hexgrid.Place(who))
+	x, z := s.land.Grid().Centre(s.land.Layout.Place(who))
 	return [3]int{int(x) + 10, s.land.Ground(int(x), int(z)) + 20, int(z) + 10}
 }
 

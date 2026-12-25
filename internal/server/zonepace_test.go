@@ -201,7 +201,11 @@ func paceSpellIn(tune *encounter.Tuning, sites []encounter.Site, who paceWho, rn
 			if with == nil {
 				continue
 			}
-			for range k.Count[0] + rng.IntN(k.Count[1]-k.Count[0]+1) {
+			n := k.CountFor(who.keepers)
+			if !k.ByParty {
+				n = k.Count[0] + rng.IntN(k.Count[1]-k.Count[0]+1)
+			}
+			for range n {
 				one := with[rng.IntN(len(with))]
 				kind, _ := openLandKind(one.ID)
 				c.has = append(c.has, one)

@@ -266,5 +266,6 @@ func (s *Server) upgradeHearth(p *player) {
 		p.kit, p.deeds, s.dirty = kit, deeds, true
 		p.toldGear(proto.ActHearth, 0, proto.Kept)
 		p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
+		s.raiseHome() // #549
 	}
 }

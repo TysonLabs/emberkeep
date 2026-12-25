@@ -65,11 +65,11 @@
     {"id": "who", "lines": [
       {"who": "pip", "text": "The Old Keeper. I am a spark from his lantern, so we are practically twins.", "clip": "pleased"},
       {"who": "pip", "text": "Everybody else went out, and he stayed. He says very little, so I say the rest.", "clip": "think", "more": true},
-      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!", "clip": "point"}
+      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!", "home": "He lives in the Great Hall, and a lantern goes there. Go and look, it has been on for weeks!", "clip": "point"}
     ]},
     {"id": "food", "lines": [
       {"who": "pip", "text": "I have known him for three hundred years. It is always about food.", "clip": "laugh"},
-      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!", "clip": "point"}
+      {"who": "pip", "text": "He lives in the Great Hall, up the great stair. Go and look at that stair, it goes on for weeks!", "home": "He lives in the Great Hall, and a lantern goes there. Go and look, it has been on for weeks!", "clip": "point"}
     ]}
   ],
   "steps": [
@@ -95,7 +95,7 @@
       "hints": {"nudge": "Wave! He likes waving.", "show": "Walk to him and press the key. He is not hungry for people."},
       "choose": {"who": "old_keeper", "talk": "hello"}, "in": "bramble_ground"},
     {"id": "stair", "kind": "go", "objective": "Go to the great stair.", "icon": "old_keeper",
-      "hints": {"nudge": "The great stair is in the yard, at the Keep.", "show": "Follow the gold mark up to the Keep."},
+      "hints": {"nudge": "The great stair is in the yard, at the Keep.", "show": "Follow the gold mark up to the Keep."}, "home": {"objective": "Go to the gold mark.", "nudge": "South of the hearth, past the old wall.", "show": "Follow my embers to the gold mark."},
       "go": {"to": {"in": "keep", "at": [-16, 0, 131], "within": 8}}}
   ],
   "rewards": {"xp": 50, "essence": 10, "opens": ["party_banner"]},

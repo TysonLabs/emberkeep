@@ -38,7 +38,12 @@ func lentTo(t *testing.T, s *Server, c *client) *player {
 // going in with bare hands.
 func TestALentWeaponStartsNothing(t *testing.T) {
 	t.Parallel()
-	s, ann, _ := bare(t)
+	// The made quests' places are the giant Keep's.
+	s, err := New(Config{Seed: 7, Capacity: 4, OldLayout: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann := join(t, s, "Ann")
 	bob := join(t, s, "Bob")
 	id := s.tier().Dungeons[0].ID
 	p := lentTo(t, s, ann)

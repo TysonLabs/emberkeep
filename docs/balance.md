@@ -247,8 +247,8 @@ bosses" is low for the slow, for they take the nearest site first and seldom rea
 Every number is a first value for Design, and no robot has fought a whole pack: how hard one is for one keeper is for a
 playtest.
 
-- **The bog** (levels 5 to 7) is in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). The other four
-  are not in the game yet.
+- **The bog** (levels 5 to 7) is in new worlds only ([The Bubbling Bog](bog.md#which-worlds-have-it)). So are the
+  other four zones.
 - **The meadow** (1 to 3). The two pockets nearest the ways in are gentler: 5 or 6 Sproutlings and 1 Acorn Slinger, all of
   level 1, with 0.8 of their health and 0.7 of their harm. The conservatory's creatures do 0.8 of theirs. There are no
   more of any kind by night.
@@ -257,7 +257,8 @@ playtest.
 - **The wood** (7 to 9). A pocket is 5 to 8 myconids and 1 or 2 leaders, each a scarecrow or a wisp. By night it has two
   more myconids, never past 8.
 - **The mountain** (9 and 10). Nine sites: the guard on the bridge, two packs in the chasm, four vents, the gargoyle and
-  the knight. By night a guard or a pack has one more warrior and a vent one more hatchling, never past the most.
+  the knight. The guard is 4 creatures for one keeper, 5 for two, 6 for three and 7 for four or more.
+  By night a guard or a pack has one more warrior and a vent one more hatchling, never past the most.
 
 ## The new loot (#604)
 

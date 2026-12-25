@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // The set pieces of the quests: worlds of their own, as a dungeon run is,
@@ -57,24 +58,14 @@ func (s *Server) stageWorld(st *quest.Stage) *world.World {
 		return w
 	}
 	w := new(world.World)
-	if c := st.Copy; c != nil {
-		from, off := s.world, c.From
-		if c.Of == quest.InGrounds {
-			from = buildGrounds() // as they are new, with no crater in them
-		} else {
-			x, y, z := s.land.KeepOrigin()
-			off = [3]int{x + off[0], y + off[1], z + off[2]}
-		}
-		for x := range st.Size[0] {
-			for y := range st.Size[1] {
-				for z := range st.Size[2] {
-					at := [3]int{off[0] + x, off[1] + y, off[2] + z}
-					if world.InWorld(at[0], at[1], at[2]) {
-						w.CopyCell([3]int{x, y, z}, from, at, 0, world.NoMirror)
-					}
-				}
-			}
-		}
+	switch c := st.Copy; {
+	case c == nil:
+	case c.Of == quest.InGrounds:
+		copyStage(w, st, buildGrounds(), c.From) // as they are new, with no crater in them
+	case s.land.HasKeep():
+		copyStage(w, st, s.world, keepCorner(s.land, st))
+	default:
+		w = s.stageOfPlan(st) // quest_scene_plan.go
 	}
 	for _, b := range st.Boxes {
 		id, ok := blockNamed(b.Block)
@@ -96,6 +87,28 @@ func (s *Server) stageWorld(st *quest.Stage) *world.World {
 	}
 	s.questStages[st.ID] = w
 	return w
+}
+
+// copyStage puts the blocks a set piece is a copy of in its world: those of
+// from, whose lowest corner is off.
+func copyStage(w *world.World, st *quest.Stage, from *world.World, off [3]int) {
+	for x := range st.Size[0] {
+		for y := range st.Size[1] {
+			for z := range st.Size[2] {
+				at := [3]int{off[0] + x, off[1] + y, off[2] + z}
+				if world.InWorld(at[0], at[1], at[2]) {
+					w.CopyCell([3]int{x, y, z}, from, at, 0, world.NoMirror)
+				}
+			}
+		}
+	}
+}
+
+// keepCorner gives the lowest corner of the part of the Keep a set piece is a
+// copy of, in the blocks of land l.
+func keepCorner(l worldgen.Land, st *quest.Stage) [3]int {
+	x, y, z := l.KeepOrigin()
+	return [3]int{x + st.Copy.From[0], y + st.Copy.From[1], z + st.Copy.From[2]}
 }
 
 // slug gives a name as the files write it: "ember ore" is ember_ore.
@@ -172,6 +185,9 @@ func (s *Server) questScenes(p *player, v questView, on bool) bool {
 		return false
 	}
 	if !close || talking || p.down || s.questFightOf(p) != nil || s.sparring(p) {
+		return false
+	}
+	if !s.stageReady(s.stageOf(want)) {
 		return false
 	}
 	s.enterScene(p, v, want)

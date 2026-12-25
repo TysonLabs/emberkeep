@@ -7,7 +7,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/TysonLabs/emberkeep/internal/progress"
 	"math"
 	"os"
 	"runtime"
@@ -15,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/progress"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -108,7 +109,7 @@ func main() {
 	pose.RelaxedFrom(fluidity.TunedRelaxed)
 	seed := flag.Uint("seed", 1, "world seed")
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
-	homeX, homeZ := home()
+	homeX, homeZ := home(worldgen.Fresh(0, 1))
 	startX := flag.Float64("x", homeX, "where to start, in blocks from the west edge of the world (default: beside your hearth)")
 	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the Map)")
 	flag.Float64Var(&startY, "y", math.NaN(), "with -x and -z: start at this height, in blocks, in the first free place at or above it (default: on the ground), for example in a cavern")
@@ -145,7 +146,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), Reading page (reading) or Pip page (pip), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), its stats (keeper-stats), Inventory (inventory; inventory-keepsakes with every keepsake), salvage (salvage) or Talents & Abilities (talents), the same menu over made-up loot (paperdoll; paperdoll-pack, -hands, -empty or -busy), making and salvage (lootcraft; lootcraft-weapon, -salvage or -sure), the Map (map; map-world, map-local, map-tip, map-card, map-friends, map-zones, and map-no-quests, -family, -secrets or -danger), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), Reading page (reading) or Pip page (pip), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), with -home-stage and -demo the banner of the Home Keep's new stage (keeprise), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Small Things (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), its stats (keeper-stats), Inventory (inventory; inventory-keepsakes with every keepsake), salvage (salvage) or Talents & Abilities (talents), the same menu over made-up loot (paperdoll; paperdoll-pack, -hands, -empty or -busy), making and salvage (lootcraft; lootcraft-weapon, -salvage or -sure), the Map (map; map-world, map-local, map-tip, map-card, map-friends, map-zones, and map-no-quests, -family, -secrets or -danger), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
@@ -175,6 +176,8 @@ func main() {
 	meadowFlag := flag.String("meadow", "", "with -screenshot or -bench, and no -join: make the land with the Mossy Meadowlands on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/meadow, and the players' hexagons with the paths and hedges proposed for them; never in play, and never in a world that is kept (#570, docs/meadow.md)")
 	cragsFlag := flag.String("crags", "", "with -screenshot or -bench, and no -join: make the land with the Goblin Crags on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/crags; never in play, and never in a world that is kept (#575, docs/crags.md)")
 	amberwoodFlag := flag.String("amberwood", "", "with -screenshot or -bench, and no -join: make the land with the Whispering Amberwood on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/amberwood with -bog and the same folder; never in play, and never in a world that is kept (#576, docs/amberwood.md)")
+	oldLandFlag := flag.Bool("old-land", false, "with no -join: make the land of a world from before the Home layout, with the giant Keep in the middle; never in a world that is kept (#549, docs/world_hex_map.md)")
+	homeStageFlag := flag.Uint("home-stage", 0, "with -screenshot or -bench, and no -join, -old-land, -bog, -meadow, -crags, -amberwood or -mountain: the stage of the Home Keep, 0 (the ruin) to 4 (whole) (docs/home-keep.md)")
 	mountainFlag := flag.String("mountain", "", "with -screenshot or -bench, and no -join: make the land with Dragon's Mountain Keep on the hexagon it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/mountain; never in play, and never in a world that is kept (#578, docs/mountain.md)")
 	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
@@ -295,6 +298,25 @@ func main() {
 			os.Exit(2)
 		}
 	}
+	if *oldLandFlag {
+		if *join != "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -old-land needs no -join: the server has its own land")
+			os.Exit(2)
+		}
+		worldgen.PreviewOld(true)
+	}
+	if *homeStageFlag != 0 {
+		if (*screenshot == "" && *bench <= 0) || *join != "" || *oldLandFlag || *bogFlag+*meadowFlag+*cragsFlag+*amberwoodFlag+*mountainFlag != "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -home-stage needs -screenshot or -bench, and no -join, -old-land or flag of one zone: those have the Old layout")
+			os.Exit(2)
+		}
+		if *homeStageFlag > worldgen.MaxKeepStage {
+			fmt.Fprintln(os.Stderr, "emberkeep: -home-stage must be 0 to 4")
+			os.Exit(2)
+		}
+		worldgen.PreviewKeepStage(uint8(*homeStageFlag))
+	}
+	startBesideHearth(flag.CommandLine, startX, startZ)
 	chipDemo = *chips
 	if b, ok := build.ParseBrush(*brushFlag); ok {
 		demoBrush = b
@@ -568,8 +590,11 @@ type game struct {
 	// wardBanners its banners showing (wards.go, #443).
 	ward        *wardShown
 	wardBanners []dungeonBanner
-	props       map[int]proto.Prop
-	deeds       dungeon.Deeds
+	// keepRose says that the Home Keep has a new stage nobody told the
+	// player of yet (tellKeepRose, #549).
+	keepRose bool
+	props    map[int]proto.Prop
+	deeds    dungeon.Deeds
 	// secrets are the Keep's secrets and the keeper's own finds (#444).
 	secrets secretsTold
 	// keepLoot is the Keep's chests and the keeper's bounties (#451).
@@ -779,14 +804,29 @@ func (t target) aimed() bool { return t.ok || t.far }
 
 // newGame stands the player on the ground at the column (x, z), or the
 // nearest one inside the world, facing the lake and the peak beyond it.
-// home returns where the first player starts: on the road at their own
-// hearth, on the side towards the heart.
-func home() (x, z float64) {
-	g := worldgen.New(0, 1).Grid()
-	x, z = g.Centre(hexgrid.Place(1))
+// home returns where the first player of a land starts: on the road at
+// their own hearth, on the side towards the heart.
+func home(l worldgen.Land) (x, z float64) {
+	g := l.Grid()
+	x, z = g.Centre(l.Layout.Place(1))
 	hx, hz := g.Centre(hexgrid.Hex{})
 	d := math.Hypot(hx-x, hz-z)
 	return x + (hx-x)/d*9, z + (hz-z)/d*9
+}
+
+// startBesideHearth puts what was not given of -x and -z beside the hearth of
+// the land the game makes. Their defaults are of a new world's land, read
+// before -old-land or the preview of a zone chose another.
+func startBesideHearth(flags *flag.FlagSet, x, z *float64) {
+	given := map[string]bool{}
+	flags.Visit(func(f *flag.Flag) { given[f.Name] = true })
+	hx, hz := home(worldgen.Fresh(0, 1))
+	if !given["x"] {
+		*x = hx
+	}
+	if !given["z"] {
+		*z = hz
+	}
 }
 
 // me is the number of the player at this computer, as the server's welcome
@@ -892,6 +932,23 @@ func (g *game) changeLand(next worldgen.Land) {
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
+}
+
+// keepRises takes up the Home Keep's next stage (#549). Its chunks came first,
+// so on the land a player whose place a new wall took is made free at once,
+// also when the server saw them a step beside it.
+func (g *game) keepRises(stage int) {
+	if g.land.Layout != hexgrid.Home || stage > worldgen.MaxKeepStage {
+		return
+	}
+	next := g.land
+	g.keepRose = g.keepRose || stage > int(next.KeepStage)
+	next.KeepStage = uint8(stage)
+	if g.at.realm != proto.Land {
+		g.land = next
+		return
+	}
+	g.changeLand(next)
 }
 
 // toggleThird switches between first person and third person. The character
@@ -1151,10 +1208,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.bodyAim = float64(g.facing)
 	}
-	in.AttackShare = g.attackShare() // a slower walk while an attack plays (#339)
-	if share := g.guardShare(); share > 0 && (in.AttackShare == 0 || share < in.AttackShare) {
-		in.AttackShare = share // and while the shield is raised (#371 S3)
-	}
+	in.AttackShare = g.walkShare()
 	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
 	in = g.weaponMoves(g.sureFeet(in))
 	in = g.held(in)
@@ -2075,7 +2129,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	defer link.Close()
 	me = welcome.You
-	land, err := worldgen.New(welcome.Seed, welcome.Players).WithZones(welcome.Zones)
+	land, err := worldgen.Make(welcome.Seed, welcome.Players, hexgrid.Layout(welcome.Layout), welcome.KeepStage, welcome.Zones)
 	if err != nil {
 		return outside{fmt.Errorf("the server's welcome makes no sense: %w", err)}
 	}
@@ -2202,7 +2256,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	sc.plot = newPlot()
 	if showPlot {
-		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
+		sc.plot.show(valley, g.land.Grid(), g.land.Layout.Place(me))
 	}
 	defer sc.props.unload()
 	defer func() { sc.dpieces.unload(); sc.hpieces.unload() }()
@@ -2372,7 +2426,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.pressV()
 			}
 			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
-				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
+				sc.plot.toggle(valley, g.land.Grid(), g.land.Layout.Place(me))
 			}
 			if free && rl.IsKeyPressed(gearSetKey) {
 				g.wear(g.model + 1)

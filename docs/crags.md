@@ -7,11 +7,10 @@ where it is, how it is laid out, what it is built of and how it is drawn. The pa
 that live here are under "Creatures and packs"; how a pack works is in
 [Architecture](architecture.md#encounter-pockets-567-570-575-576-578).
 
-**The game has no crags yet.** The zone's list of hexagons in `data/world/zones.json`
-is empty. Its place is decided, `[-2, 1]`, `[-2, 0]` and `[-3, 1]`, but today those are
-the Heart's, until #549 Phase 2 makes the Heart smaller. While the list is empty, the
-generator makes the same land as before, block for block (`TestLandAsBeforeTheBog`).
-The crags are made only for a picture or a measurement, with `-crags`.
+**Every new world has the crags**, on `[-2, 1]`, `[-2, 0]` and `[-3, 1]`, west of the Home Hex
+([The world hex map](world_hex_map.md)). A world from before #549 Phase 2 has none: its land is the
+same, block for block (`TestLandAsBeforeTheBog`). For a picture elsewhere, `-crags` puts them on
+land of the Old layout.
 
 ## Look at it
 
@@ -79,7 +78,7 @@ hexagons alone, so it is the same for every player and stays the same when one j
 
 `crags_test.go` in `internal/worldgen` walks from every way in to every site, three
 blocks wide, for several seeds and places. `crags_test.go` in `internal/crags` checks
-the plan on the zone's own three hexagons too, where no world can be made yet.
+the plan on the zone's own three hexagons too, where a new world has them.
 
 ## Creatures and packs
 
@@ -149,22 +148,12 @@ back on a Mac that other work kept very busy (a load near 90 on 16 cores). The m
 
 What the shader's new parts cost outside the crags has not been measured alone.
 
-## Before the zone gets its hexagons
+## Which worlds have it
 
-Filling the list is a change of its own. It needs:
-
-1. **A smaller Heart** (#549 Phase 2), so that the three hexagons are free, and pictures
-   and the tests of `internal/worldgen` made again on them.
-2. **A new protocol version.** The chunks a server sends then hold blocks an older game
-   does not know ([server.md](server.md#update-it)).
-3. **The meadow's own way in.** The crags bring a path to their side of the meadow. The
-   meadow's plan has none that leads to the crags.
-
-**Saved worlds are ready for it.** A world says itself which zones it has and where, in
-its save and to each game that joins, as it does for the bog
-([Which worlds have it](bog.md#which-worlds-have-it)). `worldgen.Fresh` gives the crags
-to a world made after the zone has its hexagons. A world from before keeps its land and
-has none (`TestAWorldKeepsItsCrags`, `TestAWorldWithNoCragsHasNoGoblins`).
+Every new world, on the hexagons of `homeZones` (`internal/worldgen/home.go`). A world says itself which
+zones it has and where, in its save and to each game that joins
+([The Bubbling Bog](bog.md#which-worlds-have-it)). A world from before #549 Phase 2 keeps its land and never gets them (`TestAWorldKeepsItsCrags`,
+`TestAWorldWithNoCragsHasNoGoblins`).
 
 ## Numbers to tune
 

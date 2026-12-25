@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -74,7 +75,8 @@ type packZone struct {
 type pocket struct {
 	encounter.Site
 	zone *packZone
-	y    float64 // the ground's height in its middle
+	y    float64                   // the ground's height in its middle
+	home func(pos [3]float64) bool // whether a place is a home, where no pack fights; nil in the Old layout
 	kind []pocketKind
 	hash uint64
 
@@ -83,6 +85,8 @@ type pocket struct {
 	slots []*wardSlot
 	fills uint64
 	rng   *rand.Rand // where one that roams goes
+	party int        // how many keepers came as it was filled, up to encounter.MaxParty
+	night bool       // whether the fill included night_extra
 
 	awake   bool
 	left    float64 // when the last keeper went out of its wake reach, 0 with one in it
@@ -148,6 +152,11 @@ func (s *Server) makePockets() {
 				continue
 			}
 			pk := &pocket{Site: site, zone: z, kind: kinds, dawns: s.dawns}
+			if s.land.Layout == hexgrid.Home {
+				pk.home = func(pos [3]float64) bool {
+					return !s.wild(int(math.Floor(pos[0])), int(math.Floor(pos[2])))
+				}
+			}
 			h := fnv.New64a()
 			h.Write([]byte(site.ID))
 			pk.hash = h.Sum64()
@@ -291,7 +300,14 @@ func (t *thing) den() *den {
 // only with those where it can go.
 func (t *thing) minds(p *player) bool {
 	d := t.den()
-	return d == nil || d.pocket.holds(p.pos, d.pocket.zone.tune.Leash)
+	return d == nil || d.pocket.fights(p.pos)
+}
+
+// fights says whether a site's creatures fight a keeper at a place: within
+// their leash and, in the Home layout, not on a plot or the Home Hex. Neither
+// harms the other there.
+func (pk *pocket) fights(pos [3]float64) bool {
+	return pk.holds(pos, pk.zone.tune.Leash) && (pk.home == nil || !pk.home(pos))
 }
 
 // waiting says whether a creature waits still in its place (#578): one with a
@@ -419,6 +435,12 @@ func (pk *pocket) joined(pos [3]float64) bool {
 	return pk.awake && pk.holds(pos, pk.zone.tune.Leash+pk.zone.tune.JoinReach)
 }
 
+// together says whether two places are at one site, so that a keeper at the
+// one can come and help a keeper who fell at the other.
+func (b *landPacks) together(p, o [3]float64) bool {
+	return slices.ContainsFunc(b.pockets, func(pk *pocket) bool { return pk.joined(p) && pk.joined(o) })
+}
+
 // zoneAt gives the zone a keeper is told they are in: that of the nearest
 // site they are at, or nil at none. Where two zones meet they stay in the one
 // they are in until a site of the other is nearer by zoneMargin, so that a
@@ -454,6 +476,7 @@ func (s *Server) packZones(r *run) {
 		}
 		p.packZone = z
 		p.out = append(p.out, proto.WardState{Name: z.name, Levels: z.levels})
+		s.tellFallen(r, p)
 	}
 }
 
@@ -517,6 +540,17 @@ const (
 // awake in its zone or in all of them, none. It says which had no room.
 func (s *Server) pocketWake(pk *pocket) full {
 	b := s.packs
+	if pk.byParty() {
+		// Recount an unbeaten guard if the party or the night bonus
+		// changed while it slept or waited for room (#578).
+		day := daytime.Built()
+		n := s.pocketParty(pk)
+		if (n != pk.party || pk.night != day.Night(day.Hour(s.day))) &&
+			!slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
+			pk.slots = nil
+			pk.party = n
+		}
+	}
 	cached := pk.slots != nil
 	if !cached && !s.pocketFill(pk) {
 		pk.again = s.now + pocketAgain
@@ -592,6 +626,24 @@ func (d *den) most(party float64) int {
 	return max(1, int(math.Round(float64(foes[d.kind.kind].health)*d.kind.Health*party)))
 }
 
+// pocketParty gives how many keepers come to a site that wakes, 1 to
+// encounter.MaxParty: those within its wake reach, and the friends as far
+// behind them as the join reach (#578).
+func (s *Server) pocketParty(pk *pocket) int {
+	n := 0
+	for _, p := range s.players {
+		if p.here && p.in == proto.Land && pk.away(p.pos) <= pk.zone.tune.WakeReach+pk.zone.tune.JoinReach {
+			n++
+		}
+	}
+	return max(1, min(n, encounter.MaxParty))
+}
+
+// byParty says whether how many creatures a site has goes by the keepers.
+func (pk *pocket) byParty() bool {
+	return slices.ContainsFunc(pk.kind, func(k pocketKind) bool { return k.ByParty })
+}
+
 // pocketFill decides what a site holds until it is filled again: which
 // creatures, their levels and places, and how long it is empty after them.
 // It says whether there is ground for any.
@@ -603,14 +655,19 @@ func (s *Server) pocketFill(pk *pocket) bool {
 	pk.respawn = respawn[0] + rng.Float64()*(respawn[1]-respawn[0])
 	pk.wait = pk.respawn
 	day := daytime.Built()
-	night := day.Night(day.Hour(s.day))
+	pk.night = day.Night(day.Hour(s.day))
 	for i := range pk.kind {
 		of := pk.sharing(i)
 		if of == nil {
 			continue // counted with the first of its share
 		}
-		n := between(of[0].Count)
-		if night {
+		n := 0
+		if of[0].ByParty {
+			n = of[0].CountFor(pk.party) // no roll
+		} else {
+			n = between(of[0].Count)
+		}
+		if pk.night {
 			n = min(n+of[0].NightExtra, of[0].Count[1])
 		}
 		for range n {
@@ -720,8 +777,9 @@ func (s *Server) pocketFight(pk *pocket) {
 	r, tune := s.packs.ward.run, pk.zone.tune
 	at, there := false, 0
 	for _, p := range r.players {
-		at = at || pk.holds(p.pos, tune.Leash)
-		if pk.holds(p.pos, tune.Leash+tune.JoinReach) {
+		at = at || pk.fights(p.pos)
+		// One who is safe at home makes the pack no harder for the others.
+		if pk.holds(p.pos, tune.Leash+tune.JoinReach) && (pk.home == nil || !pk.home(p.pos)) {
 			there++
 		}
 	}
@@ -770,7 +828,7 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 	d.pocket.touched = true
 	there := &run{}
 	for _, p := range r.players {
-		if t.minds(p) {
+		if d.pocket.holds(p.pos, d.pocket.zone.tune.Leash) { // also one who has just stepped home
 			there.players = append(there.players, p)
 		}
 	}
@@ -785,6 +843,7 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 		}
 	}
 	s.echoWon(there, echoCreature(t)) // #486
+	s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
 	if pk := d.pocket; !slices.ContainsFunc(pk.slots, func(o *wardSlot) bool { return !o.den.beaten }) {
 		pk.cleared, pk.wait = true, pk.respawn
 		for _, p := range r.players {
@@ -796,10 +855,11 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 }
 
 // payPacks gives a keeper the XP of the packs' creatures beaten with them
-// there: a site's as it is cleared, and with no site all of it, as they leave
-// the packs' run, however they do. What is less than one XP stays for the next time; it is not saved.
+// there: a site's as it is cleared, and with no site all of it, as they fall
+// there, as they leave the packs' run, however they do, and as the server stops
+// (Settle). What is less than one XP stays for the next time; it is not saved.
 func (s *Server) payPacks(p *player, pk *pocket, at [3]float64) {
-	if pk == nil { // leaving the run settles every unfinished site
+	if pk == nil { // every unfinished site
 		for _, earned := range p.packXP {
 			p.packRemainder += earned
 		}
@@ -814,6 +874,15 @@ func (s *Server) payPacks(p *player, pk *pocket, at [3]float64) {
 	}
 	p.packRemainder -= float64(xp)
 	s.gained(p, p.char.Gain(s.tuning(), xp), xpFrom{proto.XPEnemy, at})
+}
+
+// Settle gives every keeper what they have earned and not been given yet: the
+// XP of packs they have not cleared. A host that stops calls it before its last
+// Snapshot, as nobody then leaves the game by themselves.
+func (s *Server) Settle() {
+	for _, p := range s.players {
+		s.payPacks(p, nil, p.pos)
+	}
 }
 
 // pocketKeep gives where a pocket's creature that wants to go to a place

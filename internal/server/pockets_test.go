@@ -85,7 +85,7 @@ func bogServer(t *testing.T, capacity int, roles ...string) *Server {
 // so many hundredths of the ground there open and level.
 func bogServerWith(t *testing.T, capacity int, between float64, level int, roles ...string) *Server {
 	t.Helper()
-	s := newServer(t, capacity)
+	s := oldServer(t, capacity)
 	s.day = daytime.Built().Phase(12)
 	s.encounters = []*encounter.Tuning{bogTune()}
 	var sites []encounter.Site
@@ -187,11 +187,11 @@ func TestANewWorldHasTheBogsCreatures(t *testing.T) {
 	ann := join(t, s, "Ann")
 	pass(s, 0.1)
 	sites := s.land.Bog().Sites
-	if len(sites) == 0 || s.packs == nil || len(s.packs.pockets) != len(sites) {
+	if len(sites) == 0 || s.packs == nil || len(sitesOf(s, bogID)) != len(sites) {
 		t.Fatalf("the land has %d sites and the bog %+v", len(sites), s.packs)
 	}
 	roles := map[string]bool{}
-	for _, pk := range s.packs.pockets {
+	for _, pk := range sitesOf(s, bogID) {
 		if roles[pk.Role] {
 			continue
 		}

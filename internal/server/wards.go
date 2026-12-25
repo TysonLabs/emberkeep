@@ -95,6 +95,9 @@ func (s *Server) makeWards() {
 		return
 	}
 	s.wardsMade = true
+	if !s.land.HasKeep() {
+		return // no wards, and no chests
+	}
 	rules := s.wardRules()
 	ox, oy, oz := s.land.KeepOrigin()
 	tier := s.tier()
@@ -172,16 +175,14 @@ func (s *Server) awake() int {
 // come out where they may, and keepers out of every ward rest.
 func (s *Server) wardTick() {
 	s.makeWards()
-	if len(s.keepWards) == 0 {
-		return
-	}
 	rules := s.wardRules()
 	for _, kw := range s.keepWards {
 		s.wardMoveOn(kw, rules)
 	}
 	s.wardSpawns(rules)
-	// Rest: only a keeper who left a ward (restAt set) is made whole, and
-	// once; a keeper hurt anywhere else heals as before.
+	// Rest: only a keeper who left a ward or the packs (restAt set) is made
+	// whole, and once; a keeper hurt anywhere else heals as before. A world
+	// with no Keep has no wards of its own, but its packs' keepers rest too.
 	for _, p := range s.players {
 		if p.restAt == 0 || s.now < p.restAt || !p.here || p.in != proto.Land || p.inWard != nil || p.down {
 			continue
@@ -338,6 +339,7 @@ func (s *Server) setKeepers(kw *keepWard, in []*player) {
 			p.packZone = nil // packZones tells them which
 		} else {
 			p.out = append(p.out, proto.WardState{Name: kw.name, Levels: kw.levels})
+			s.tellFallen(r, p)
 			s.countReach(p, kw)
 		}
 		r.players = append(r.players, p)
@@ -490,12 +492,45 @@ func (s *Server) wardDown(r *run, p *player, at float64) {
 	p.down, p.downAt, p.upAt = true, at, 0
 	p.revive, p.helped, p.wind = 0, false, false
 	s.dropBlows(p)
-	rules := s.wardRules()
-	p.homeAt = at + rules.HomeWait
-	if !slices.ContainsFunc(r.players, func(o *player) bool { return o != p && !o.down }) {
-		p.homeAt = at + rules.HomeAlone
-	}
+	p.homeAt = r.wakesAt(p, s.wardRules())
 	s.tellOf(r, proto.Downed{Who: p.number, At: at, UpAt: 0})
+	if r.kw.packs != nil {
+		// What they earned so far is theirs. After p.down: a level gained
+		// gives a keeper who is down no health.
+		s.payPacks(p, nil, p.pos)
+	}
+}
+
+// wakesAt gives when a downed keeper of a ward wakes in the Hearthyard if no
+// friend helps them: sooner with nobody there who could. In the Keep that is
+// anybody who is up in the ward; the packs are one run over the whole land,
+// so there it is only one at the same site.
+func (r *run) wakesAt(p *player, rules *keepplan.Wards) float64 {
+	if slices.ContainsFunc(r.players, func(o *player) bool {
+		return o != p && !o.down && (r.kw.packs == nil || r.kw.packs.together(p.pos, o.pos))
+	}) {
+		return p.downAt + rules.HomeWait
+	}
+	return p.downAt + rules.HomeAlone
+}
+
+// tellFallen tells a keeper who came into a ward's run who is down in it, and
+// how far each is helped up. It goes after the WardState with the name, as
+// the game starts its list of the fallen anew with that.
+func (s *Server) tellFallen(r *run, p *player) {
+	for _, o := range r.players {
+		if o == p || !o.down {
+			continue
+		}
+		p.out = append(p.out, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})
+		if o.helped || o.revive > 0 {
+			rate := 0.0
+			if o.helped {
+				rate = 1 / s.revive().Seconds
+			}
+			p.out = append(p.out, proto.Revive{Who: o.number, Share: o.revive, Rate: rate, At: r.ticked})
+		}
+	}
 }
 
 // sendHome wakes each downed keeper of a ward whose wait is over in the
@@ -511,10 +546,7 @@ func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
 		// walks out or falls cannot leave this keeper waiting as though an
 		// upright friend were still able to come; one who arrives gives
 		// them the longer wait in which to help.
-		p.homeAt = p.downAt + rules.HomeWait
-		if !slices.ContainsFunc(r.players, func(o *player) bool { return o != p && !o.down }) {
-			p.homeAt = p.downAt + rules.HomeAlone
-		}
+		p.homeAt = r.wakesAt(p, rules)
 		if p.helped || s.now < p.homeAt {
 			continue
 		}
@@ -525,6 +557,7 @@ func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
 		pos := physics.Spawn(s.world, x, z).Pos
 		p.resetVitals()
 		p.pos, p.prev, p.yaw = pos, pos, -math.Pi/2 // facing north, to the hearth
+		s.dirty = true                              // where they stand is saved
 		p.settling, p.safeUntil = true, s.now+s.revive().Safe
 		up := proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil}
 		s.tellOf(r, up)

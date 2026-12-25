@@ -102,7 +102,7 @@ func (c *client) hear() {
 // the air just above the ground.
 func own(s *Server, who int) [3]int {
 	l := s.Land()
-	x, z := l.Grid().Centre(hexgrid.Place(who))
+	x, z := l.Grid().Centre(l.Layout.Place(who))
 	return awayFromChunkBorders(l, int(x), int(z), func(c [3]int) bool {
 		// The tests build a size-2 group here and use the cell two blocks
 		// east too. Keep the whole area editable and clear of slopes and
@@ -142,6 +142,17 @@ func awayFromChunkBorders(l worldgen.Land, x, z int, ok func([3]int) bool) [3]in
 func newServer(t *testing.T, capacity int) *Server {
 	t.Helper()
 	s, err := New(Config{Seed: 7, Capacity: capacity, Armed: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// oldServer is newServer with a world from before the Home layout (#549): the
+// giant Keep in the middle, with its wards, chests and hidden rooms.
+func oldServer(t *testing.T, capacity int) *Server {
+	t.Helper()
+	s, err := New(Config{Seed: 7, Capacity: capacity, Armed: true, OldLayout: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +260,7 @@ func TestJoining(t *testing.T) {
 	}
 	// She stands on the ground of her own hexagon.
 	l := s.Land()
-	if at := ann.welcome.At; l.HexAt(int(at[0]), int(at[2])) != hexgrid.Place(1) {
+	if at := ann.welcome.At; l.HexAt(int(at[0]), int(at[2])) != l.Layout.Place(1) {
 		t.Errorf("Ann starts at %v, which is not her own land", at)
 	}
 	// Joining makes no land: it was all there.

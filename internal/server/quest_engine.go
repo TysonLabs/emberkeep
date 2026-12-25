@@ -73,7 +73,8 @@ type questing struct {
 	cast   map[string]proto.CastAt
 	marker proto.QuestMarker
 
-	scene *questScene // the set piece they are in
+	pendingSupper bool        // they wait for the hall to be made (quest_scene_plan.go)
+	scene         *questScene // the set piece they are in
 	// left is the step whose scene they walked out of: they come in again
 	// when they come up to the way in anew, or a while after leftAt. homeAt is when the engine takes
 	// them home from a scene that is over at the latest.
@@ -119,12 +120,17 @@ func (v questView) key() string {
 	return v.q.ID + "/" + v.s.ID
 }
 
-// questBook gives the quests the server plays: the game's, or a test's.
+// questBook gives the quests the server plays: the game's, or a test's, and
+// in a Home world with its own marks (quest.HomeWords).
 func (s *Server) questBook() *quest.Book {
-	if s.quests != nil {
-		return s.quests
+	b := s.quests
+	if b == nil {
+		b = quest.Built()
 	}
-	return quest.Built()
+	if !s.land.HasKeep() {
+		return b.Home()
+	}
+	return b
 }
 
 // ownView gives the step a keeper is on in a quest they took.

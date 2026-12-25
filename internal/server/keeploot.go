@@ -148,6 +148,30 @@ func (s *Server) tellKeep(p *player) {
 	s.tellLedger(p)
 }
 
+// offers gives the bounties the board offers on a day. A world with no giant
+// Keep has a list of its own (#549), and of that only what can be done in
+// its land.
+func (s *Server) offers(day int64) []string {
+	if s.land.HasKeep() {
+		return s.keepBounties().Offers(day)
+	}
+	return s.keepBounties().HomeOffers(day, s.hasGoal)
+}
+
+// hasGoal says whether a Home bounty can be done in this land: a site of its
+// zone has the creature it asks for, or any if it names none.
+func (s *Server) hasGoal(g keepplan.Goal) bool {
+	s.makePockets()
+	if s.packs == nil || g.Kind != keepplan.GoalDefeat {
+		return false
+	}
+	return slices.ContainsFunc(s.packs.pockets, func(pk *pocket) bool {
+		return pk.zone.tune.Zone == g.Zone && slices.ContainsFunc(pk.kind, func(k pocketKind) bool {
+			return g.Creature == "" || g.Creature == k.ID
+		})
+	})
+}
+
 // tellLedger brings a keeper's ledger to today and tells them it.
 func (s *Server) tellLedger(p *player) {
 	day := s.keepDay()
@@ -160,7 +184,7 @@ func (s *Server) tellLedger(p *player) {
 	if l := p.ledger.Today(day); l.Day != p.ledger.Day {
 		p.ledger, s.dirty = l, true
 	}
-	p.out = append(p.out, proto.KeepLedger{Day: day, Offers: s.keepBounties().Offers(day), Ledger: p.ledger})
+	p.out = append(p.out, proto.KeepLedger{Day: day, Offers: s.offers(day), Ledger: p.ledger})
 }
 
 // keepDayTick tells every keeper here their ledger when a new Keep day
@@ -258,6 +282,9 @@ func (s *Server) wardDrop(p *player, t *thing) {
 		}
 	}
 	s.win(p, w)
+	if t.run.kw.packs != nil {
+		return // the Keep's keys are found in the Keep
+	}
 	s.keyDrops(p, func(k keepplan.KeyDrop) bool { return k.Ward == t.run.kw.name })
 }
 
@@ -278,6 +305,15 @@ func (s *Server) countDefeat(r *run, kind string) {
 	ward := r.kw.name
 	s.countBounties(r.players, true, func(g keepplan.Goal) bool {
 		return g.Kind == keepplan.GoalDefeat && g.Ward == ward && (g.Creature == "" || g.Creature == kind)
+	})
+}
+
+// countZoneDefeat counts a creature of a kind beaten in a zone of the open
+// land on the bounties of the keepers at its site, and of their friends near.
+// Only a Home world's board has such bounties (#549).
+func (s *Server) countZoneDefeat(ps []*player, zone, kind string) {
+	s.countBounties(ps, true, func(g keepplan.Goal) bool {
+		return g.Kind == keepplan.GoalDefeat && g.Zone == zone && (g.Creature == "" || g.Creature == kind)
 	})
 }
 
@@ -354,7 +390,7 @@ func (s *Server) bountyAct(p *player, act int, id string) {
 	p.ledger = p.ledger.Today(day)
 	switch act {
 	case proto.BountyTake:
-		if !slices.Contains(rules.Offers(day), id) {
+		if !slices.Contains(s.offers(day), id) {
 			note(proto.NoteNotOffered, 0)
 			s.tellLedger(p)
 			return

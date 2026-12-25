@@ -12,9 +12,14 @@ import (
 )
 
 // Every set piece that is a copy of a place has that place's own recipes, and
-// the Keep's light where it is the Keep's.
+// the Keep's light where it is the Keep's: also in a land with no Keep.
 func TestASetPieceIsDressedAsItsPlace(t *testing.T) {
-	l := worldgen.New(3, 1)
+	for name, l := range map[string]worldgen.Land{"old": worldgen.New(3, 1), "home": worldgen.FreshHome(3, 1)} {
+		t.Run(name, func(t *testing.T) { dressedAsItsPlace(t, l) })
+	}
+}
+
+func dressedAsItsPlace(t *testing.T, l worldgen.Land) {
 	kx, ky, kz := l.KeepOrigin()
 	for id, want := range map[string]string{"weed_garden": "house", "hall_supper": "great_hall", "lesson_ground": "halls", "bramble_ground": "halls"} {
 		st := quest.Built().Stage(id)
@@ -48,7 +53,7 @@ func TestASetPieceIsDressedAsItsPlace(t *testing.T) {
 		if g.grows(5, 5) != keeps {
 			t.Errorf("%s: whether grass grows is not as at its place", id)
 		}
-		if x, z, ok := g.onLand(5, 6); keeps && (!ok || x != kx+st.Copy.From[0]+5 || z != kz+st.Copy.From[2]+6) {
+		if _, x, z, ok := g.onLand(5, 6); keeps && (!ok || x != kx+st.Copy.From[0]+5 || z != kz+st.Copy.From[2]+6) {
 			t.Errorf("%s: its column 5, 6 is %d, %d of the land", id, x, z)
 		}
 	}

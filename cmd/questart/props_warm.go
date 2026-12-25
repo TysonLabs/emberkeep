@@ -188,6 +188,23 @@ func clawLines(s *sculpt, z int, high float64, c col) {
 	}
 }
 
+// clawGround is the same mark where no wall is to have it: three scratches
+// along the ground, from north to south, wide enough to see in the grass.
+func clawGround(s *sculpt, c col) {
+	for i, x := range []float64{-13, 0, 13} {
+		from, to := []float64{-26, -30, -24}[i], []float64{24, 28, 30}[i]
+		off := func(px, pz float64) float64 { return math.Abs(px - x - 3*math.Sin(pz/16)) }
+		s.fill(-22, 0, -31, 22, 2, 31, wood, func(px, _, pz float64) bool {
+			return pz > from && pz < to && off(px, pz) < 4.5
+		})
+		s.paint(func() {
+			s.fill(-22, 0, -31, 22, 2, 31, c, func(px, _, pz float64) bool {
+				return pz > from+2 && pz < to-2 && off(px, pz) < 2.5
+			})
+		})
+	}
+}
+
 func scratches() {
 	for _, warm := range []bool{false, true} {
 		n, say := "claw_card", "The Librarian's card with the claw print"
@@ -237,6 +254,30 @@ func scratches() {
 				return x > 0 && x < 12 && math.Abs(y-5) < 1+x*0.45 && !(x > 5 && x < 10 && math.Abs(y-5) < x*0.45-1.6)
 			})
 			s.rod(d*2, 2, 3, d*7, -9, 3, 1.3, redLt)
+		}
+	}})
+	for _, warm := range []bool{false, true} {
+		n, say, c := "claw_ground", "The mark on the ground of a Home world, to look down at: three long scratches with the earth thrown up beside them", burnt
+		if warm {
+			n, say, c = "claw_ground_glow", "The same mark when the card is near", glowWarm
+		}
+		add(prop{name: n, quest: 22, what: say, draw: func(s *sculpt) { clawGround(s, c) }})
+	}
+	add(prop{name: "banner_pole_tall", quest: 22, what: "The same pole as it stands in the grass of a Home world: tall, bent, bent back, and tied up with a bow", draw: func(s *sculpt) {
+		s.box(-5, 0, -5, 5, 3, 5, stoneDk)
+		s.box(-4, 3, -4, 4, 5, 4, stoneLt)
+		s.rod(0, 4, 0, 0, 40, 0, 1.8, gold)
+		s.rod(0, 40, 0, 4, 45, 0, 1.8, gold)
+		s.rod(4, 45, 0, 0, 50, 0, 1.8, gold)
+		s.rod(0, 50, 0, 0, 76, 0, 1.8, gold)
+		s.ball(0, 78, 0, 3, 3, 3, gold)
+		s.box(-3, 42, -3, 6, 48, 3, redLt)
+		for _, d := range []float64{-1, 1} {
+			s.fill(-14, 36, 1, 15, 54, 4, redLt, func(x, y, _ float64) bool {
+				x *= d
+				return x > 0 && x < 13 && math.Abs(y-45) < 1+x*0.45 && !(x > 5 && x < 10 && math.Abs(y-45) < x*0.45-1.6)
+			})
+			s.rod(d*2, 42, 3, d*7, 31, 3, 1.3, redLt)
 		}
 	}})
 	add(prop{name: "chimney_wrong", quest: 22, what: "A chimney pot, put back with great care, the wrong way up", draw: func(s *sculpt) {

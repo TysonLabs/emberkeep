@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
@@ -94,4 +95,15 @@ func (v *validation) zoneFile() (*zonefile.File, error) {
 		return nil, nil
 	}
 	return zones, nil
+}
+
+// homeKeep checks the Home Keep's rebuild stages (#549), and the dungeons
+// they name: the folder's, or the game's when the folder has none. tier is
+// the folder's dungeons, or nil.
+func (v *validation) homeKeep(path string, b []byte, tier *dungeon.Tier) error {
+	if tier == nil {
+		tier = dungeon.Built()
+	}
+	_, err := homekeep.Read(path, b, tier)
+	return err
 }

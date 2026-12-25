@@ -93,9 +93,9 @@ func TestKindsOfHexagon(t *testing.T) {
 		t.Fatal("the number of players is not brought into range")
 	}
 	l := New(1, 2)
-	one, two, next := hexgrid.Place(1), hexgrid.Place(2), hexgrid.Place(3)
+	one, two, next := hexgrid.Old.Place(1), hexgrid.Old.Place(2), hexgrid.Old.Place(3)
 	// plotsRing is how many places the ring of plots has.
-	plotsRing := 6 * (hexgrid.HeartRings + 1)
+	plotsRing := 6 * (hexgrid.Old.HeartRings() + 1)
 	for _, tc := range []struct {
 		hex   hexgrid.Hex
 		kind  Kind
@@ -104,14 +104,14 @@ func TestKindsOfHexagon(t *testing.T) {
 		{hexgrid.Hex{}, Heart, 0},
 		{hexgrid.Hex{Q: 1}, Heart, 0}, // the Heart's first ring
 		{hexgrid.Hex{R: -1}, Heart, 0},
-		{hexgrid.Hex{Q: hexgrid.HeartRings}, Heart, 0}, // its last ring
+		{hexgrid.Hex{Q: hexgrid.Old.HeartRings()}, Heart, 0}, // its last ring
 		{one, Plot, 1},
 		{two, Plot, 2},
-		{next, Fog, 0},                               // the plots' ring, touches the Heart
-		{hexgrid.Place(12), Fog, 0},                  // the plots' ring, on the far side
-		{hexgrid.Place(plotsRing + 1), Fog, 0},       // the ring past, touches the first plot
-		{hexgrid.Place(plotsRing + 15), Beyond, 0},   // the ring past, away from the plots
-		{hexgrid.Place(2*plotsRing + 13), Beyond, 0}, // two rings past
+		{next, Fog, 0},                                   // the plots' ring, touches the Heart
+		{hexgrid.Old.Place(12), Fog, 0},                  // the plots' ring, on the far side
+		{hexgrid.Old.Place(plotsRing + 1), Fog, 0},       // the ring past, touches the first plot
+		{hexgrid.Old.Place(plotsRing + 15), Beyond, 0},   // the ring past, away from the plots
+		{hexgrid.Old.Place(2*plotsRing + 13), Beyond, 0}, // two rings past
 		{hexgrid.Hex{Q: 40, R: -3}, Beyond, 0},
 	} {
 		if got := l.Kind(tc.hex); got != tc.kind {
@@ -124,7 +124,7 @@ func TestKindsOfHexagon(t *testing.T) {
 	// Every fogged hexagon touches a placed one, and every neighbour of a
 	// placed one exists.
 	hexes := l.Hexes()
-	const heart = hexgrid.HeartHexes
+	heart := hexgrid.Old.HeartHexes()
 	if len(hexes) < heart+2 || hexes[0] != (hexgrid.Hex{}) || hexes[heart] != one || hexes[heart+1] != two {
 		t.Fatalf("Hexes starts %v", hexes[:min(heart+2, len(hexes))])
 	}
@@ -154,8 +154,8 @@ func TestKindsOfHexagon(t *testing.T) {
 	}
 	// With the Heart alone there are the Heart and the fogged ring
 	// round it.
-	if got := len(New(1, 0).Hexes()); got != hexgrid.HeartHexes+plotsRing {
-		t.Errorf("an empty world has %d hexagons, want %d", got, hexgrid.HeartHexes+plotsRing)
+	if got := len(New(1, 0).Hexes()); got != hexgrid.Old.HeartHexes()+plotsRing {
+		t.Errorf("an empty world has %d hexagons, want %d", got, hexgrid.Old.HeartHexes()+plotsRing)
 	}
 	// With every player the Heart and the plots' ring exist, and the
 	// part of the next ring that touches the 18 plots, and it fits the
@@ -164,8 +164,8 @@ func TestKindsOfHexagon(t *testing.T) {
 	// hexagons of the next ring touch them along their sides, one more
 	// at each of the five corners, and one at the end.
 	full := New(1, MaxPlayers)
-	corners := (MaxPlayers-1)/(hexgrid.HeartRings+1) + 1
-	if want := hexgrid.HeartHexes + plotsRing + MaxPlayers + corners + 1; len(full.Hexes()) != want {
+	corners := (MaxPlayers-1)/(hexgrid.Old.HeartRings()+1) + 1
+	if want := hexgrid.Old.HeartHexes() + plotsRing + MaxPlayers + corners + 1; len(full.Hexes()) != want {
 		t.Errorf("a full world has %d hexagons, want %d", len(full.Hexes()), want)
 	}
 	g := full.Grid()
@@ -381,7 +381,7 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 		}
 	}
 	for n := 1; n <= three.Players; n++ {
-		px, pz := g.Centre(hexgrid.Place(n))
+		px, pz := g.Centre(hexgrid.Old.Place(n))
 		if !reached[col{int(px), int(pz)}] {
 			t.Errorf("no road reaches the middle of player %d's hexagon from the Rim Road", n)
 		}
@@ -392,7 +392,7 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 		t.Errorf("%d of %d road columns can be reached from the heart", len(reached), len(road))
 	}
 	// Roads are narrow: they take a small part of the land.
-	placed := hexgrid.HeartHexes + three.Players
+	placed := hexgrid.Old.HeartHexes() + three.Players
 	area := float64(placed) * three.Grid().Acres() * 4046.86 * 4 // blocks in the placed hexagons
 	if share := float64(len(road)) / area; share < 0.005 || share > 0.04 {
 		t.Errorf("roads cover %.1f%% of the placed land", share*100)
@@ -415,7 +415,7 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 	}
 	// Neighbours placed later than each other are joined too: player 1 and
 	// player 2 touch, so a road crosses their border.
-	one, two := hexgrid.Place(1), hexgrid.Place(2)
+	one, two := hexgrid.Old.Place(1), hexgrid.Old.Place(2)
 	ax, az := g.Centre(one)
 	bx, bz := g.Centre(two)
 	mid := col{int((ax + bx) / 2), int((az + bz) / 2)}
@@ -482,7 +482,7 @@ func TestRoadsAreGentleAndTheGroundMeetsThem(t *testing.T) {
 	}
 	for n := 1; n <= three.Players; n++ {
 		// The road from the plot's hearth in to the Rim Road.
-		ax, az := g.Centre(hexgrid.Place(n))
+		ax, az := g.Centre(hexgrid.Old.Place(n))
 		full := math.Hypot(hx-ax, hz-az)
 		length := full - RimRoad
 		ux, uz := (hx-ax)/full, (hz-az)/full
@@ -504,7 +504,7 @@ func TestANewPlayerChangesOnlyTheirLandAndTheRoadsToIt(t *testing.T) {
 	before, after := New(testSeed, 2), three
 	old, w := two(), land()
 	g := three.Grid()
-	newcomer := hexgrid.Place(3)
+	newcomer := hexgrid.Old.Place(3)
 	changed, inOldLand := 0, 0
 	eachColumn(1, func(x, z int) {
 		same := true
@@ -526,11 +526,11 @@ func TestANewPlayerChangesOnlyTheirLandAndTheRoadsToIt(t *testing.T) {
 			nx, nz := g.Centre(newcomer)
 			reach := roadSway + roadHalfWidth + maxShoulder + 8
 			switch {
-			case hex.InHeart():
+			case hexgrid.Old.InHeart(hex):
 				// The newcomer's straight road in to the Rim Road.
 				cx, cz = g.Centre(hexgrid.Hex{})
 				reach = roadHalfWidth + maxShoulder + 8
-			case hexgrid.Index(hex) != 2:
+			case hexgrid.Old.Index(hex) != 2:
 				t.Fatalf("column (%d,%d) changed in %v, which does not touch the new hexagon", x, z, hex)
 			}
 			// Within the road's reach of the straight line to the newcomer.
@@ -561,7 +561,7 @@ func TestHearths(t *testing.T) {
 	// The heart's own hearth is under the Keep's Crag until part K2 moves
 	// it to the Hearthyard (docs/keep.md).
 	for n := 1; n <= three.Players; n++ {
-		cx, cz := g.Centre(hexgrid.Place(n))
+		cx, cz := g.Centre(hexgrid.Old.Place(n))
 		x, z := int(cx), int(cz)
 		h := groundOf(x, z)
 		if h-1 <= WaterLevel {
@@ -581,7 +581,7 @@ func TestHearths(t *testing.T) {
 		}
 	}
 	// A fogged hexagon has none.
-	fx, fz := g.Centre(hexgrid.Place(4))
+	fx, fz := g.Centre(hexgrid.Old.Place(4))
 	x, z := int(fx), int(fz)
 	if h := groundOf(x, z); w.At(x, h-1, z) == world.Flagstone || w.At(x, h, z) == world.Embers {
 		t.Error("a fogged hexagon has a hearth")

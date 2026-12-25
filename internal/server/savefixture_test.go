@@ -114,8 +114,9 @@ func TestEverySavedFormLoads(t *testing.T) {
 		more string
 	}
 	// The form 18 world of a keeper with perks, a mastery, a loadout and
-	// ember-forged gear, for the split of weapon types from families.
-	worlds := []saved{{18, "-picks"}}
+	// ember-forged gear, for the split of weapon types from families; and the
+	// form 23 world with the Home layout.
+	worlds := []saved{{18, "-picks"}, {23, "-home"}}
 	for form := uint64(oldestForm); form <= saveForm; form++ {
 		worlds = append(worlds, saved{form, ""})
 	}
@@ -190,6 +191,9 @@ func checkFixture(t *testing.T, s *Server, m fixtureManifest, form uint64) {
 	}
 	if got := s.land.Zones(); !reflect.DeepEqual(got, m.Zones) || form < 22 && got != nil {
 		t.Errorf("the zones with land are %v, not %v", got, m.Zones)
+	}
+	if s.land.Layout != m.Layout || s.land.KeepStage != m.KeepStage || form < 23 && (m.Layout != hexgrid.Old || m.KeepStage != 0) {
+		t.Errorf("the layout is %d with the Keep at stage %d, not %d and %d", s.land.Layout, s.land.KeepStage, m.Layout, m.KeepStage)
 	}
 	for _, c := range m.Cells {
 		if got := s.world.At(c[0], c[1], c[2]); got != world.BlockID(c[3]) {
@@ -545,7 +549,7 @@ func TestAFormTwentyWorldIsUpgraded(t *testing.T) {
 // FuzzDecode: no file stops the reader of saved worlds. What is packed in
 // it is fuzzed, not the packing.
 func FuzzDecode(f *testing.F) {
-	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20", "form-21"} {
+	for _, name := range []string{"form-18", "form-18-picks", "form-19", "form-20", "form-21", "form-22", "form-23", "form-23-home"} {
 		file, err := os.ReadFile(filepath.Join("testdata", "saves", name+".emberkeep"))
 		if err != nil {
 			f.Fatal(err)

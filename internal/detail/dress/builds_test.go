@@ -571,7 +571,7 @@ func TestTheStoneRoundAPlotFitsItsShare(t *testing.T) {
 	l, w := buildsLand()
 	in := buildsInputs(t)
 	for _, n := range []int{1, 5, 12} {
-		x, z := l.Grid().Centre(hexgrid.Place(n))
+		x, z := l.Grid().Centre(hexgrid.Old.Place(n))
 		eye := [3]float64{x, float64(l.Ground(int(x), int(z))) + 2, z - 5}
 		for _, q := range []detail.Quality{detail.Low, detail.Medium, detail.High} {
 			policy := detail.PolicyFor(q)
@@ -673,7 +673,7 @@ func TestDrawTheBuilds(t *testing.T) {
 // land is in TestTheHearthsAreWhereTheLandLaysThem, which -short skips).
 func TestPlotOnesHearthIsAtItsMiddle(t *testing.T) {
 	l := worldgen.New(1, 1)
-	x, z := l.Grid().Centre(hexgrid.Place(1))
+	x, z := l.Grid().Centre(hexgrid.Old.Place(1))
 	if h := buildsHearths(detail.Site{})[0].(buildsHearth); h.x != int(x) || h.z != int(z) {
 		t.Errorf("plot 1's hearth is looked for at %d, %d, and the plot's middle is %.1f, %.1f", h.x, h.z, x, z)
 	}

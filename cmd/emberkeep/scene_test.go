@@ -59,7 +59,7 @@ func TestThirdPersonPreviewFindsABlockPastReach(t *testing.T) {
 func TestFreeFlightCannotLandWithTheBodyAcrossTheBorder(t *testing.T) {
 	land := worldgen.New(1, 1)
 	grid := land.Grid()
-	cx, cz := grid.Centre(hexgrid.Place(1))
+	cx, cz := grid.Centre(hexgrid.Old.Place(1))
 	// Player 1 is directly south of the Heart. Put the camera's centre just
 	// inside the outer horizontal side, but less than half a body from it.
 	x, z := cx, cz+grid.Across()/2-physics.HalfWidth/2
@@ -79,7 +79,7 @@ func TestFreeFlightCannotLandAcrossAConcaveBorderVertex(t *testing.T) {
 	grid := land.Grid()
 	// Player 1's corner between the Heart to the north and the fogged
 	// hexagon of the next player to the north-west.
-	px, pz := grid.Centre(hexgrid.Place(1))
+	px, pz := grid.Centre(hexgrid.Old.Place(1))
 	x := px - grid.Side/2 + 0.22
 	z := pz - grid.Across()/2 - 0.01
 	if !physics.FitsOpen(x, z, land.Open) || land.FitsOpen(x, z, physics.HalfWidth) {
@@ -166,10 +166,10 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 	land := worldgen.New(1, 2)
 	grid := land.Grid()
 	for name, n := range map[string]int{"the heart": 0, "another player's land": 2, "the road at their own hearth": 1} {
-		cx, cz := grid.Centre(hexgrid.Place(n))
+		cx, cz := grid.Centre(hexgrid.Old.Place(n))
 		x, z := int(cx)+40, int(cz)+40
 		if n == 1 {
-			hx, hz := home()
+			hx, hz := home(land)
 			x, z = int(hx), int(hz)
 		}
 		w := new(world.World)
@@ -256,7 +256,7 @@ func TestPropVoxelColourMovesWithTheLand(t *testing.T) {
 func TestBorderOfAHexagonFollowsTheGround(t *testing.T) {
 	land := worldgen.New(1, 1)
 	g := land.Grid()
-	mine := hexgrid.Place(1)
+	mine := hexgrid.Old.Place(1)
 	cx, cz := g.Centre(mine)
 	// Flat ground 10 high under the whole hexagon and a little beyond.
 	w := new(world.World)
@@ -319,12 +319,12 @@ func TestWhose(t *testing.T) {
 	land := worldgen.New(1, 2)
 	g := land.Grid()
 	for n, want := range map[int]string{0: "the heart", 1: "your own land", 2: "the land of player 2", 3: "fogged land", 25: "fogged land", 40: "no land"} {
-		x, z := g.Centre(hexgrid.Place(n))
+		x, z := g.Centre(hexgrid.Old.Place(n))
 		if got := whose(land, 1, x, z); got != want {
 			t.Errorf("hexagon %d is %q, want %q", n, got, want)
 		}
 	}
-	x, z := g.Centre(hexgrid.Place(1))
+	x, z := g.Centre(hexgrid.Old.Place(1))
 	if got := whose(land, 2, x, z); got != "the land of player 1" {
 		t.Errorf("to player 2, player 1's land is %q", got)
 	}

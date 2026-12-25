@@ -130,9 +130,14 @@ func (s *Server) skipToStep(who int, book *quest.Book, id string, n int, all boo
 func (s *Server) standAt(p *player, at quest.Place) {
 	var pos [3]float64
 	switch {
+	case at.In == quest.InKeep && !s.land.HasKeep():
+		spot, ok := s.questPlace(p, nil, "", at)
+		if !ok {
+			return
+		}
+		pos = spot.at
 	case at.In == quest.InKeep && at.At != nil:
-		x, y, z := s.land.KeepOrigin()
-		pos = [3]float64{float64(x) + at.At[0], float64(y) + at.At[1], float64(z) + at.At[2]}
+		pos, _ = s.land.KeepPlace(*at.At)
 	case at.In == quest.InKeep:
 		r, ok := s.secretsLaid().Room(at.ID)
 		if !ok {
@@ -169,3 +174,12 @@ func (s *Server) standAt(p *player, at quest.Place) {
 // for the robots, and for quests that are not offered yet. Call it before
 // anybody joins.
 func (s *Server) PlayBook(b *quest.Book) { s.quests = b }
+
+// WaitForStages waits until the set pieces of a land without a Keep are made
+// (quest_scene_plan.go). Only the robots need it: their minutes pass in less
+// time than that takes, and a keeper's do not.
+func (s *Server) WaitForStages() {
+	if s.planReady != nil {
+		<-s.planReady
+	}
+}

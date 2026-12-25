@@ -59,6 +59,7 @@ const (
 	dungeonSay                                      // the end boss's words (#325)
 	wardEnter                                       // a ward of the Keep: its name and levels (#443)
 	wardHome                                        // "You woke by the hearth" after a fall in a ward
+	homeKeepRose                                    // the Home Keep's new stage: its name (#549)
 )
 
 // The pictures of a dungeonSay banner.
@@ -517,7 +518,7 @@ func (s *scene) drawDungeonBanner(g *game, b dungeonBanner, now float64, still b
 	case dungeonWonBanner:
 		title, ink = "Dungeon clear!", ui.Gold
 		icon = func(x, y float32, c color.RGBA) { drawStar(k.Scale(), x+20, y+20, 18, c) }
-	case wardEnter:
+	case wardEnter, homeKeepRose:
 		title, line, ink = b.say, b.line, ui.Gold
 	case wardHome:
 		title = "You woke by the hearth"

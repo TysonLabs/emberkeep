@@ -31,8 +31,9 @@ func TestCragsPreviewIsForPictures(t *testing.T) {
 		if err := previewCrags(c.dir, c.picture, c.join, c.players); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.name, err)
 		}
-		if got := worldgen.Fresh(1, 1).Crags() != nil; got != c.ok {
-			t.Errorf("%s: a new land has the crags: %v", c.name, got)
+		// A new world of play has the zone in its own place (#549).
+		if l := worldgen.Fresh(1, 1); l.Crags() == nil || (l != worldgen.FreshHome(1, 1)) != c.ok {
+			t.Errorf("%s: a new land is %+v", c.name, l)
 		}
 	}
 	// The meadow of the same folder lies beside them, in either order.

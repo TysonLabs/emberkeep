@@ -68,7 +68,8 @@ def cast():
 
 def quest_lines(folder=None):
     """The lines of the quests, in the order they are read. The game works out the same ids (internal/quest/speech.go):
-    <quest>-<talk>-<line, from 1>, for Pip's hints <quest>-<step>-nudge and -show, and for an answer <reader>-<quest>-<talk>-<answer>. No quest id has a "-"."""
+    <quest>-<talk>-<line, from 1>, for Pip's hints <quest>-<step>-nudge and -show, and for an answer <reader>-<quest>-<talk>-<answer>. No quest id has a "-".
+    The words of a line or a hint for a Home world ("home") have the id of the line with "-home" after it."""
     for f in sorted((folder or QUESTS).glob("*.json")):
         q = load_json(f)
         if f.name == "cast.json":
@@ -76,7 +77,10 @@ def quest_lines(folder=None):
         for t in q["talks"]:
             for n, l in enumerate(t["lines"], 1):
                 if l["who"] != "you":
-                    yield {"id": l.get("speech") or f"{q['id']}-{t['id']}-{n}", "who": l["who"], "text": l["text"]}
+                    i = l.get("speech") or f"{q['id']}-{t['id']}-{n}"
+                    yield {"id": i, "who": l["who"], "text": l["text"]}
+                    if l.get("home"):
+                        yield {"id": f"{i}-home", "who": l["who"], "text": l["home"]}
             for c in t.get("choices", []):
                 for r in READERS:
                     yield {"id": f"{r}-{q['id']}-{t['id']}-{c['id']}", "who": r, "text": c["text"]}
@@ -84,6 +88,8 @@ def quest_lines(folder=None):
             for k in ("nudge", "show"):
                 if s.get("hints", {}).get(k):
                     yield {"id": f"{q['id']}-{s['id']}-{k}", "who": "pip", "text": s["hints"][k], "hint": True}
+                if s.get("home", {}).get(k):
+                    yield {"id": f"{q['id']}-{s['id']}-{k}-home", "who": "pip", "text": s["home"][k], "hint": True}
 
 
 def joke_lines(path=None):

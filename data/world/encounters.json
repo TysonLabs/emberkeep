@@ -120,7 +120,7 @@
     {"creature": "elder_owlbear", "count": [1, 1], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 1.5, "loot": "strong"}
   ]
 }, {
-  "note": "The encounter pockets of Dragon's Mountain Keep (#578, workstream D). Every number is a first value for Design and the playtest. A guard on the bridge of 2 to 4 warriors, 1 or 2 mages and a phantom; 3 or 4 warriors and 1 or 2 mages in each of two packs on the chasm's floor; 4 to 7 hatchlings at each of four vents; one dread-knight in the courtyard; one gargoyle that waits under the wall until a keeper is within its notice. The nearest two sites are 26.1 blocks apart, so the reaches are smaller than the other zones'.",
+  "note": "The encounter pockets of Dragon's Mountain Keep (#578, workstream D). Every number is a first value for Design and the playtest. A guard on the bridge of 2 to 4 warriors, 1 or 2 mages and a phantom, by how many keepers come: 2 and 1 for one, 4 and 2 for four; 3 or 4 warriors and 1 or 2 mages in each of two packs on the chasm's floor; 4 to 7 hatchlings at each of four vents; one dread-knight in the courtyard; one gargoyle that waits under the wall until a keeper is within its notice. The nearest two sites are 26.1 blocks apart, so the reaches are smaller than the other zones'.",
   "zone": "dragons_mountain_keep",
   "clear_reach": 24,
   "wake_reach": 36,
@@ -136,8 +136,8 @@
   "night_speed": 0.9,
   "stroll": {"speed": 0.5, "rest_s": [2, 5]},
   "bridge": [
-    {"creature": "skeleton_warrior", "count": [2, 4], "night_extra": 1, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.06, "loot": "none"},
-    {"creature": "skeleton_mage", "count": [1, 2], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.45},
+    {"creature": "skeleton_warrior", "count": [2, 4], "by_party": true, "night_extra": 1, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.06, "loot": "none"},
+    {"creature": "skeleton_mage", "count": [1, 2], "by_party": true, "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.45},
     {"creature": "keep_phantom", "count": [1, 1], "night_extra": 0, "levels": [9, 9], "health": 1, "harm": 1, "xp_share": 0.12, "loot": "common", "loot_chance": 0.45}
   ],
   "pocket": [

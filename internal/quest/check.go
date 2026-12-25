@@ -5,7 +5,6 @@ import (
 	"math"
 	"regexp"
 	"slices"
-	"strings"
 )
 
 // MaxHitSkill is the last skill a Hit may name: the cast bar's fourth.
@@ -87,6 +86,7 @@ func (q *Quest) check() error {
 			f.bad(at, "%q ends in a number, as the names of a prop's things do", p.ID)
 		}
 		f.add(text(at+".name", p.Name, maxName))
+		f.home(at+".home", p.Home, p.Name, maxName)
 		f.id(at+".model", p.Model)
 		if p.Keep != "" && !slices.Contains(keepThings, p.Keep) {
 			f.bad(at+".keep", "%q is not one of %v", p.Keep, keepThings)
@@ -149,6 +149,7 @@ func (q *Quest) checkTalk(f *faults, at string, t Talk) {
 		at := fmt.Sprintf("%s.lines[%d]", at, i+1)
 		f.id(at+".who", l.Who)
 		f.add(text(at+".text", l.Text, MaxText))
+		f.home(at+".home", l.Home, l.Text, MaxText)
 		if l.Clip != "" {
 			f.id(at+".clip", l.Clip)
 		}
@@ -221,10 +222,9 @@ func foes(f *faults, at string, fs []Foe) {
 }
 
 func (q *Quest) checkStep(f *faults, at string, s Step) {
-	f.add(text(at+".objective", s.Objective, 80))
-	if n := len(strings.Fields(s.Objective)); n > MaxObjective {
-		f.bad(at+".objective", "%d words, and the most is %d", n, MaxObjective)
-	}
+	f.add(text(at+".objective", s.Objective, maxObjectiveText))
+	f.objective(at+".objective", s.Objective)
+	s.checkHome(f, at+".home")
 	f.id(at+".icon", s.Icon)
 	f.add(text(at+".hints.nudge", s.Hints.Nudge, MaxText))
 	f.add(text(at+".hints.show", s.Hints.Show, MaxText))
@@ -408,6 +408,9 @@ func (q *Quest) places(do func(at string, p *Place)) {
 		s, at := &q.Steps[i], fmt.Sprintf("steps[%d]", i+1)
 		if s.Marker != nil {
 			do(at+".marker", s.Marker)
+		}
+		if s.Home != nil && s.Home.Marker != nil {
+			do(at+".home.marker", s.Home.Marker)
 		}
 		path := func(at string, ps []Place) {
 			for j := range ps {

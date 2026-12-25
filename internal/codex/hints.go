@@ -68,6 +68,22 @@ func (e *Entry) wrongHint() string {
 	return ""
 }
 
+// Without gives the book without the categories that out names. It shares the
+// entries and the other categories with b, which it does not change.
+func (b *Book) Without(out func(*Category) bool) *Book {
+	n := &Book{byID: map[string]*Entry{}}
+	for _, c := range b.Categories {
+		if out(c) {
+			continue
+		}
+		n.Categories = append(n.Categories, c)
+		for _, e := range c.Entries {
+			n.byID[e.ID] = e
+		}
+	}
+	return n
+}
+
 // Drop leaves out the entries that out names, and the categories that
 // then have none.
 func (b *Book) Drop(out func(*Entry) bool) {
