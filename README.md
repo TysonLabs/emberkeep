@@ -43,7 +43,7 @@ built from C source.
 
 ```sh
 make run          # build and start the client
-make gate         # format check, vet, tests, and build
+make gate         # format check, spoken lines, vet, tests, and build
 make ci-mac       # the Mac check before a release, on main: posts "game (Mac, local)" on the pushed commit
 ```
 
