@@ -103,6 +103,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/footing` | Which ground a shape on the ground lies on: the slopes, steps and edges round its middle, whom it reaches there, and the shape cut to lie on it ("Shapes lie on the ground" in [ui.md](ui.md)). The server judges harm with it and the game draws with it. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/turntable` | The creation studio's turntable (#537): where the camera is and its limits, the views, the block turned over, and which pixel of which side the pointer is on (`Ray.Cube`) or went over (`Across`). Its sides lie as `internal/mesh` draws them, and a test holds the two together. No graphics library dependency. The painter uses it: see "The painter" in [ui.md](ui.md) |
+| `internal/encounter` | The encounter pockets' tuning (#567): reads `data/world/encounters.json` strictly (`Read`, `Built`, `CheckZone`), and what a site is (`Site`). The tools may import it. See "Encounter pockets" |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
@@ -3022,6 +3023,65 @@ open world" in [The Keep](keep.md).
 
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
+
+## Encounter pockets (#567)
+
+Packs of creatures on the open land of The Bubbling Bog, that come back
+(`internal/server/pockets.go`). The numbers are in
+`data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
+
+**Not in the game yet.** The bog has no hexagons in `data/world/zones.json`,
+so it has no sites, and nothing here runs. It also waits for
+`Server.zoneSites`, which finds a zone's sites on the land, and for the bog's
+creatures in `kindNumbers`, `foes` and `manners`: a creature the game does
+not have is left out, and a site with none is not placed.
+
+- **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
+  pack; `roam`, the round of an elite; `arena`, the mini-boss's. They are
+  placed once, on the first tick (`makePockets`).
+- **One ward for them all.** A keeper is in one run at a time, and two sites'
+  circles may meet, so every site is part of one `keepWard` with `bog` set,
+  held in `Server.bog` and not among `keepWards`. Its creatures think, wind
+  up, harm, are beaten and are told of as the Keep's wards' are, and a keeper
+  who falls there is helped up or wakes in the Hearthyard as in a ward.
+  `wardsOnLand` gives it with the Keep's.
+- **Out of sight.** A sleeping site has no creatures and no cost but a
+  distance to each keeper. It wakes when a keeper is within `wake_reach` and
+  nobody is within `clear_reach`, so nothing appears near anybody. A keeper
+  who is inside already, as when they joined there, finds it empty until they
+  have been away. `sleep_after_s` after the last one left, it sleeps: those
+  beaten stay beaten, the others are whole and in place when it wakes, or
+  beside it if another body stands there.
+- **What is in it** (`pocketFill`) comes from the land's seed, the site's id
+  and how many times it was filled: counts, levels, places and the time it
+  will be empty. The hour adds `night_extra`. A place is on dry, open ground,
+  clear of every body on the land; never on a plot or the Heart's hexagon.
+- **Coming back** (`pocketCount`). When the last creature is beaten the site
+  is cleared. Its time passes only while every keeper is past `clear_reach`,
+  also with nobody online. Then it is ready to be filled anew.
+- **Sunrise.** `Server.dawns` counts the sunrises that `passDay` passes. A
+  site that somebody came to before a sunrise, cleared or not, is filled anew
+  once after one or more of them, when nobody is within `clear_reach`. A fight
+  begun after the sunrise waits for its own time or the next one.
+- **The leash.** A creature sees, and can be hurt by, only keepers within
+  `leash` of its site and 12 blocks of its height (`thing.minds`), and
+  `pocketKeep` holds it to that circle, off the plots and the Heart, a block
+  up or two down at a step. With nobody to fight it walks to its place; an
+  elite walks from place to place in its round (`stroll`).
+- **Strength.** Health and harm are the kind's own times the file's, with no
+  dungeon band. `party_health` is set as the first keeper comes to a whole
+  pack, not changed in the fight.
+- **XP and drops.** Each keeper at the site gets `xp_share` of the enemy XP
+  and, unless `loot` is `none`, their own drop for its level. It counts on no
+  bounty.
+- **Nothing is saved.** A server that starts has every site full and asleep.
+
+**Measured.** Four keepers, each in a pocket of their own with the most it
+has, 48 creatures out: the tick's mean is 0.040 ms and its 99th percentile
+0.069 ms, against 0.022 ms and 0.044 ms with the pockets empty; each keeper is
+sent 22 KB/s, against 3 (25 December 2026, one Mac, Sproutlings in place of
+the bog's creatures; `EMBERKEEP_POCKET_MEASURE=1 go test ./internal/server
+-run TestMeasurePockets -v`).
 
 ## The Keep's loot and bounties (#451, part K10)
 

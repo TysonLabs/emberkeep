@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -10,8 +11,9 @@ import (
 // The time of day on the land (#400). The server owns it: it counts the
 // phase of the day on with Tick, keeps it in the saved world, and tells
 // every player (proto.Clock) when they join and every proto.ClockEvery
-// seconds, so all of them see the same hour. All the server decides
-// by it is which evenings somebody drops in at a keeper's land (quest_visit.go).
+// seconds, so all of them see the same hour. The server decides by it which
+// evenings somebody drops in at a keeper's land (quest_visit.go), and the
+// encounter pockets' sunrise and nights (pockets.go).
 
 // startPhase is the phase of the day a new world starts at.
 func startPhase() float64 { return daytime.Built().Phase(daytime.Built().StartHour) }
@@ -54,7 +56,9 @@ func (s *Server) dayClock() proto.Clock { return proto.Clock{Phase: s.day, Lengt
 // again when it is due.
 func (s *Server) passDay(dt float64) {
 	if s.dayLength > 0 {
-		s.day = daytime.Wrap(s.day + dt/s.dayLength)
+		on := s.day + dt/s.dayLength
+		s.dawns += int(math.Floor(on)) // as many as went by
+		s.day = daytime.Wrap(on)
 	}
 	if s.now-s.clockTold >= proto.ClockEvery {
 		s.tellClock()

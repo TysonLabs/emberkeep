@@ -1,0 +1,90 @@
+package server
+
+import (
+	"fmt"
+	"math"
+	"os"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/wire"
+)
+
+// TestMeasurePockets measures a full bog (#567) as TestMeasureWards does
+// the Keep: four keepers, each walking small circles in a pocket of their
+// own with the most creatures a pocket has, against the same keepers there
+// with no creatures. It runs only with EMBERKEEP_POCKET_MEASURE=1
+// (docs/architecture.md, "Encounter pockets").
+func TestMeasurePockets(t *testing.T) {
+	t.Parallel() // as every test here; run it by itself to measure
+	if os.Getenv("EMBERKEEP_POCKET_MEASURE") == "" {
+		t.Skip("set EMBERKEEP_POCKET_MEASURE=1 to measure")
+	}
+	for _, full := range []bool{false, true} {
+		t.Log(measurePockets(t, full))
+	}
+}
+
+func measurePockets(t *testing.T, full bool) string {
+	s := bogServerWith(t, 4, 60, 80, encounter.Pocket, encounter.Pocket, encounter.Pocket, encounter.Pocket)
+	for _, pk := range s.bog.pockets {
+		pk.kind[0].Count[0], pk.kind[1].Count[0] = pk.kind[0].Count[1], pk.kind[1].Count[1]
+		if !full {
+			pk.cleared, pk.wait = true, math.Inf(1)
+		}
+	}
+	var cs []*client
+	for i, pk := range s.bog.pockets {
+		c := join(t, s, fmt.Sprintf("K%d", i))
+		s.at(c.who).safeUntil = math.Inf(1) // never downed: every creature keeps after them
+		stepTo(s, c, offEdge(s, pk, 0))
+		cs = append(cs, c)
+		if full {
+			s.pocketWake(pk) // each, however near the others' keepers are
+		}
+	}
+	const dt, warm, secs = 0.05, 3.0, 20.0
+	var ticks []float64
+	bytes := 0
+	var buf []byte
+	for n := 0; float64(n)*dt < warm+secs; n++ {
+		start := time.Now()
+		for i, c := range cs {
+			pk, a := s.bog.pockets[i], float64(n)*dt*0.8
+			x, z := pk.X+2*math.Cos(a), pk.Z+2*math.Sin(a)
+			y := float64(s.land.Ground(int(math.Floor(x)), int(math.Floor(z))))
+			s.Handle(c.who, proto.Moved{Pos: [3]float64{x, y, z}, Yaw: a})
+		}
+		s.Tick(dt)
+		took := float64(time.Since(start).Microseconds()) / 1000
+		counts := float64(n)*dt >= warm
+		if counts {
+			ticks = append(ticks, took)
+		}
+		for _, c := range cs {
+			for _, e := range s.Events(c.who) {
+				var err error
+				if buf, err = wire.Append(buf[:0], e); err != nil {
+					t.Fatal(err)
+				}
+				if counts {
+					bytes += len(buf) + 4
+				}
+			}
+		}
+	}
+	awake := 0
+	if s.bog.ward.run != nil {
+		awake = len(s.bog.ward.run.foes)
+	}
+	slices.Sort(ticks)
+	mean := 0.0
+	for _, v := range ticks {
+		mean += v / float64(len(ticks))
+	}
+	return fmt.Sprintf("%d creatures out: tick mean %.3f ms, p99 %.3f ms; %.1f KB/s a keeper",
+		awake, mean, ticks[len(ticks)*99/100], float64(bytes)/secs/1024/float64(len(cs)))
+}

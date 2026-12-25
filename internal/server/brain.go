@@ -181,7 +181,7 @@ func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 // recheck seconds, but at once when it has no target who is up.
 func (s *Server) look(t *thing) {
 	b, r := t.brain, t.run
-	canSee := func(p *player) bool { return s.sees(r, p) && sameFloor(t, p) }
+	canSee := func(p *player) bool { return s.sees(r, p) && sameFloor(t, p) && t.minds(p) }
 	if p := s.taunted(t); p != nil && canSee(p) {
 		b.target = p // Shield Bang (#371 S3)
 		return
@@ -231,9 +231,9 @@ func (s *Server) think() {
 			s.thinkRun(r)
 		}
 	}
-	for _, kw := range s.keepWards {
+	for _, kw := range s.wardsOnLand() {
 		if kw.run != nil {
-			s.thinkRun(kw.run) // the Keep's awake wards (#443)
+			s.thinkRun(kw.run) // the Keep's awake wards (#443), and the bog (#567)
 		}
 	}
 	for _, r := range s.questFights {
@@ -359,6 +359,10 @@ func (s *Server) roam(t *thing) {
 	}
 	s.look(t)
 	p := b.target
+	if p == nil && t.den() != nil {
+		s.stroll(t) // a pocket's creature goes home (#567)
+		return
+	}
 	if p == nil || !sameFloor(t, p) {
 		return
 	}
@@ -399,11 +403,17 @@ func (s *Server) roam(t *thing) {
 		step = min(step, max(0, d-max(closeIn, m.stand)))
 	}
 	step = max(step, 0) // a creature that stays still still makes room
+	s.stride(t, wx, wz, step, speed*dt)
+}
+
+// stride walks a creature a step the way of (wx, wz), making room for the
+// bodies near it, and turns it that way. most is how far it can go now.
+func (s *Server) stride(t *thing, wx, wz, step, most float64) {
 	to := s.room(t, [3]float64{t.pos[0] + wx*step, t.pos[1], t.pos[2] + wz*step})
 	// Making room never takes a creature faster than it moves: what it
 	// cannot do in this tick it does in the next.
-	if d := flat(to, t.pos); d > speed*dt {
-		k := speed * dt / d
+	if d := flat(to, t.pos); d > most {
+		k := most / d
 		to = [3]float64{t.pos[0] + (to[0]-t.pos[0])*k, t.pos[1], t.pos[2] + (to[2]-t.pos[2])*k}
 	}
 	s.moveTo(t, to, math.Atan2(wz, wx))
@@ -415,7 +425,7 @@ func (s *Server) pace(t *thing) float64 {
 	if t.brain.speed > 0 {
 		speed = t.brain.speed
 	}
-	return speed * s.slowAt(t) // what holds it
+	return speed * s.slowAt(t) * s.nightPace(t) // what holds it
 }
 
 // room gives where a creature that wants to go to a place may stand: apart
@@ -441,9 +451,17 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 		to = kept
 		t.brain.turn = -t.brain.turn
 	}
-	for _, o := range t.run.foes {
-		if o != t {
+	near := t.run.foes
+	if t.den() != nil {
+		near = s.things // on the open land every body counts (#567)
+	}
+	for _, o := range near {
+		switch {
+		case o == t || o.in != t.in || o.hidden:
+		case t.den() == nil:
 			push(o.pos, roomBetween(t, o))
+		case math.Abs(o.pos[1]-t.pos[1]) < 3:
+			push(o.pos, max(roomBetween(t, o), t.girth+o.girth))
 		}
 	}
 	for _, p := range s.players {

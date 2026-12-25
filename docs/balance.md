@@ -186,6 +186,14 @@ time a new reader takes for the words, and 12 minutes for a dungeon.
 - Memories: 24 after quest 17, and 37 after quest 25.
 - From quest 11 on no quest asks for a dungeon again. The last 14 are 70 minutes of story, by the guess.
 
+## The bog's pockets (#567)
+
+Not in the game yet. Pockets come back in 3 to 5 minutes, so each gives little: a Barf Blob 2 XP, a Bog Goblin Mage 5, a
+Mossback Swamp Bear 10 and the Three-Headed Barf Hound 20 (`xp_share` in `data/world/encounters.json`). A pocket is 15
+to 30 XP; a dungeon run is about 350. By that count a keeper who beats a pocket every two minutes, and never waits,
+gets about 700 XP an hour, less than half of what dungeons give. Blobs drop nothing. No robot has fought there: the
+bog's creatures and sites are not in the game, so all of this is counted, not measured.
+
 ## Not measured
 
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.

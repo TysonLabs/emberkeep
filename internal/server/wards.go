@@ -53,6 +53,11 @@ type keepWard struct {
 	// creatures were made whole since.
 	lastIn float64
 	whole  bool
+
+	// bog is set for the one ward that is no part of the Keep: every
+	// encounter pocket of the land (pockets.go, #567). It uses the name, the
+	// levels, run and watch, and none of the rest.
+	bog *bog
 }
 
 // wardSlot is one creature of a ward: what it is and where it comes out,
@@ -67,6 +72,7 @@ type wardSlot struct {
 	at           [3]float64 // its spawn point: the middle of a column, its feet on the floor
 	thing        *thing
 	back         float64 // with no thing: when it may come out
+	den          *den    // a creature of an encounter pocket's (pockets.go), nil in the Keep
 }
 
 // wardRules gives the wards' rules: the game's, or a test's.
@@ -289,7 +295,7 @@ func (s *Server) setWatch(kw *keepWard, watch []*player) {
 // unwatch forgets a keeper who left the land or the server in every
 // ward's watchers, so coming back tells them of its creatures again.
 func (s *Server) unwatch(p *player) {
-	for _, kw := range s.keepWards {
+	for _, kw := range s.wardsOnLand() {
 		kw.watch = slices.DeleteFunc(kw.watch, func(o *player) bool { return o == p })
 	}
 }
@@ -297,12 +303,12 @@ func (s *Server) unwatch(p *player) {
 // watchAt updates which awake wards a keeper sees after the server moves
 // them, without waiting for the next ward tick.
 func (s *Server) watchAt(p *player, rules *keepplan.Wards) {
-	for _, kw := range s.keepWards {
+	for _, kw := range s.wardsOnLand() {
 		if kw.run == nil {
 			continue
 		}
 		watch := slices.DeleteFunc(slices.Clone(kw.watch), func(o *player) bool { return o == p })
-		if s.wardsTellAll || kw.reach(p.pos) <= rules.WatchReach {
+		if kw.bog != nil && kw.bog.watches(p.pos) || kw.bog == nil && (s.wardsTellAll || kw.reach(p.pos) <= rules.WatchReach) {
 			watch = append(watch, p)
 			slices.SortFunc(watch, func(a, b *player) int { return a.number - b.number })
 		}
@@ -434,6 +440,10 @@ func (s *Server) spawnSlot(kw *keepWard, sl *wardSlot, rules *keepplan.Wards) {
 // keeploot.go), its defeat counts on their bounties, and it comes back at
 // its spawn point after a while.
 func (s *Server) wardDefeat(r *run, t *thing) {
+	if r.kw.bog != nil {
+		s.pocketDefeat(r, t)
+		return
+	}
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
 	kind := ""
 	if sl := t.slot; sl != nil {
@@ -526,6 +536,9 @@ func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
 // stays where it is rather than leave its ward or climb a wall.
 func (s *Server) wardKeep(t *thing, to [3]float64) [3]float64 {
 	kw := t.run.kw
+	if kw.bog != nil {
+		return s.pocketKeep(t, to)
+	}
 	if !keepplan.Inside(kw.outline, to[0], to[2]) {
 		return t.pos
 	}
