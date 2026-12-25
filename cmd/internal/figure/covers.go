@@ -51,6 +51,11 @@ func (c *Covers) Draw(f *FirstPerson, fov float64) {
 				c.part(g, placed[bone], cam, focal)
 			}
 		}
+		for _, l := range f.Model.sculpt.over {
+			if f.Drawn(l.bone) {
+				c.part(l.g, placed[l.bone], cam, focal)
+			}
+		}
 	}
 	for slot, it := range [slotCount]*Item{MainHand: f.hanging(placed), OffHand: f.off(placed)} {
 		if it == nil {

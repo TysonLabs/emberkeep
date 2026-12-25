@@ -122,8 +122,7 @@ func skillEyes(t testing.TB, rest, clip string, body pose.Body, ms float64) (pos
 	act, _ := outfitClip(t, rest+"-"+clip)
 	stance, _ := outfitClip(t, rest+"-ready")
 	for _, c := range []*pose.Action{act, stance} {
-		pose.Moves[c.Name] = c
-		defer delete(pose.Moves, c.Name)
+		defer lend(c.Name, c)()
 	}
 	a := pose.Animator{Body: body}
 	in := pose.Input{Ground: true, Ready: true}
