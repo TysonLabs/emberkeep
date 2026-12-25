@@ -71,6 +71,10 @@ hexagons alone, so it is the same for every player and stays the same when one j
   of the land beside it. All of it is inside the bog's own hexagons: no block of a
   neighbour changes (`TestBogLeavesItsNeighbours`), but for leaves that reach into
   fogged land from the fogged land that is made behind the bog.
+- **More ways in.** A Home world (`docs/world_hex_map.md`) has more open land beside
+  the bog. `bog.New` takes those hexagons apart from the first (`more`): their
+  boardwalks come last, and change neither the height, the sites, nor the other
+  boardwalks. Each climbs in an even slope, inside the bog like the rest of the edge.
 - **Whose it is.** A bog hexagon has the kind `worldgen.Bog`: anyone may walk there,
   and nobody may build or dig. The Heart and a plot come before it. So the game's own
   bog may only have hexagons that can never be a plot

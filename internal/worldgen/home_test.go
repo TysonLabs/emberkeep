@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
@@ -370,23 +371,73 @@ func TestHomeLevelIncludesRoadShoulders(t *testing.T) {
 }
 
 // Design has locked the Bubbling Bog's layout (#567). In a Home world its
-// sites, its arena, its ruins and the boardwalks between them are those of an
-// Old world of the same seed. Two more hexagons beside it are open, [2,2] and
-// [4,-2], so it has two more ways in. Its height is the mean of the land's at
-// the ways in, so that may differ, and with it the slope at the border and
-// where along a side a boardwalk comes in.
+// height, its sites and all its boardwalks, the five ways in with them, are
+// those of an Old world of the same seed. Two more hexagons beside it are open,
+// [2,2] and [4,-2], so two more ways in come after those. Its land differs from
+// the Old world's only beside these two, and each is walked up without a jump.
 func TestTheBogOfAHomeWorldIsLaidOutAsBefore(t *testing.T) {
 	t.Parallel()
 	hexes := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
 	for i := range uint32(40) {
 		seed := i*7919 + 3
-		old, home := New(seed, 1).WithBog(hexes...).Bog(), FreshHome(seed, 1).Bog()
+		oldLand, homeLand := New(seed, 1).WithBog(hexes...), FreshHome(seed, 1)
+		old, home, g := oldLand.Bog(), homeLand.Bog(), homeLand.Grid()
+		if old.Base != home.Base {
+			t.Errorf("seed %d: the bog lies at %d, want %d", seed, home.Base, old.Base)
+		}
 		if !slices.Equal(old.Sites, home.Sites) || !slices.Equal(old.Ruin, home.Ruin) {
 			t.Errorf("seed %d: the sites differ", seed)
 		}
-		const oldWays, homeWays = 5, 7 // the ways in are the last walks
-		if a, b := len(old.Walks)-oldWays, len(home.Walks)-homeWays; a != b || !slices.Equal(old.Walks[:a], home.Walks[:b]) {
-			t.Errorf("seed %d: the boardwalks between the sites differ", seed)
+		n := len(old.Walks)
+		if len(home.Walks) != n+2 || !slices.Equal(old.Walks, home.Walks[:n]) {
+			t.Fatalf("seed %d: the boardwalks differ", seed)
+		}
+		ways := home.Walks[n:]
+		off := func(x, z int) (d float64) {
+			d = math.Inf(1)
+			for _, w := range ways {
+				n, _, _ := w.Near(float64(x)+0.5, float64(z)+0.5)
+				d = min(d, n)
+			}
+			return d
+		}
+		// The slope beside a boardwalk reaches 11 blocks from its middle.
+		x0, z0, x1, z1 := bounds(g, hexes)
+		for x := x0; x < x1; x += 3 {
+			for z := z0; z < z1; z += 3 {
+				if slices.Contains(hexes, g.At(float64(x)+0.5, float64(z)+0.5)) && off(x, z) > 11 &&
+					oldLand.columnAt(g, x, z) != homeLand.columnAt(g, x, z) {
+					t.Fatalf("seed %d: the land at %d,%d differs, %.0f blocks from a new way in", seed, x, z, off(x, z))
+				}
+			}
+		}
+		for _, w := range ways {
+			if !walkedAlong(homeLand, w) {
+				t.Errorf("seed %d: nobody walks up the way in at %.0f,%.0f", seed, w.AX, w.AZ)
+			}
 		}
 	}
+}
+
+// walkedAlong says whether a keeper gets from a walk's start outside the bog to
+// its end without a jump, and without leaving its boards.
+func walkedAlong(l Land, w bog.Walk) bool {
+	g := l.Grid()
+	at := func(x, z float64) [2]int { return [2]int{int(math.Floor(x)), int(math.Floor(z))} }
+	start, end := at(w.AX, w.AZ), at(w.BX, w.BZ)
+	seen, queue := map[[2]int]bool{start: true}, [][2]int{start}
+	for len(queue) > 0 && !seen[end] {
+		c := queue[0]
+		queue = queue[1:]
+		for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			n := [2]int{c[0] + d[0], c[1] + d[1]}
+			if off, _, _ := w.Near(float64(n[0])+0.5, float64(n[1])+0.5); seen[n] || off > bog.WalkHalf ||
+				l.columnAt(g, n[0], n[1]).height > l.columnAt(g, c[0], c[1]).height+1 {
+				continue
+			}
+			seen[n] = true
+			queue = append(queue, n)
+		}
+	}
+	return seen[end]
 }

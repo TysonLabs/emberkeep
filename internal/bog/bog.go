@@ -54,6 +54,8 @@ const (
 	// trailEase is how far beside a boardwalk the slope at the border is
 	// eased to it.
 	trailEase = 9.0
+	// rampStart is how far along a walk from outside the bog its border is.
+	rampStart = 3.0
 )
 
 // Plan is a bog laid out. It is never changed after New.
@@ -67,6 +69,10 @@ type Plan struct {
 	// under a pool. The mud is one block higher, level with the pools'
 	// surface, an island two, and a boardwalk three.
 	Base int
+
+	// ramps gives, for the walks of New's more, by their place in Walks, where
+	// their even slope ends.
+	ramps map[int]float64
 
 	seed    uint32
 	grid    hexgrid.Grid
@@ -82,9 +88,11 @@ const (
 )
 
 // New lays out a bog on the hexagons. open says which hexagons beside it a
-// player may stand in: a boardwalk comes in from each. natural is the height
+// player may stand in: a boardwalk comes in from each. more says which others
+// are open too, or is nil: theirs come after, and change neither the sites, nor
+// the bog's height, nor where the first come in. natural is the height
 // of the land with no bog, and lowest the least height of the pools' beds.
-func New(seed uint32, g hexgrid.Grid, hexes []hexgrid.Hex, open func(hexgrid.Hex) bool, natural func(x, z float64) float64, lowest int) *Plan {
+func New(seed uint32, g hexgrid.Grid, hexes []hexgrid.Hex, open, more func(hexgrid.Hex) bool, natural func(x, z float64) float64, lowest int) *Plan {
 	p := &Plan{Hexes: hexes, seed: seed, grid: g, natural: natural}
 	if len(hexes) == 0 {
 		return p
@@ -99,7 +107,21 @@ func New(seed uint32, g hexgrid.Grid, hexes []hexgrid.Hex, open func(hexgrid.Hex
 	for _, s := range slices.Concat(p.Sites, p.Ruin) {
 		stops = append(stops, [2]float64{s.X, s.Z})
 	}
+	added := 0
+	if more != nil {
+		later, _ := zoneplan.Doors(hexes, more)
+		doors, added = slices.Concat(doors, later), len(later)
+	}
 	p.Walks = zoneplan.Join(g, seed, stops, doors, len(hexes), walkSway, natural, float64(p.Base+Deck))
+	p.ramps = map[int]float64{}
+	for i := len(p.Walks) - added; i < len(p.Walks); i++ {
+		// It is level from the first island on, or from the bog's own height.
+		w, s := p.Walks[i], rampStart+1
+		for x, z := w.At(s); s < w.Length && p.SiteDist(x, z) > shore-1 && p.blend(x, z) < 1; x, z = w.At(s) {
+			s++
+		}
+		p.ramps[i] = s
+	}
 	return p
 }
 
@@ -223,8 +245,15 @@ func (p *Plan) WalkDist(x, z float64) (dist float64, w int, along, side float64)
 }
 
 // trail is the height of a boardwalk's top at a point of its middle line:
-// level through the bog, and at the border the land's own height.
-func (p *Plan) trail(w Walk, s float64) float64 {
+// level through the bog, and at the border the land's own height. A walk of
+// New's more goes from the one to the other in an even slope, which ends at an
+// island that lies near the border: there the others may have a step.
+func (p *Plan) trail(i int, s float64) float64 {
+	w := p.Walks[i]
+	if end, ok := p.ramps[i]; ok {
+		own := p.natural(w.At(rampStart))
+		return own + (float64(p.Base+Deck)-own)*min(max((s-rampStart)/(end-rampStart), 0), 1)
+	}
 	sum, n := 0.0, 0.0
 	for k := -6.0; k <= 6; k += 2 {
 		x, z := w.At(min(max(s+k, 0), w.Length))
@@ -276,7 +305,7 @@ func (p *Plan) At(x, z float64) Column {
 		ground = own + (height-own)*t
 	}
 	if w >= 0 && dist < WalkHalf+trailEase {
-		level := p.trail(p.Walks[w], along)
+		level := p.trail(w, along)
 		if t < 1 {
 			// The slope at the border is eased to the walk, a block under it.
 			ground = level - t + (ground-level+t)*zoneplan.Smooth(WalkHalf, WalkHalf+trailEase, dist)
