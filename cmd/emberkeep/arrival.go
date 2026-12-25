@@ -38,7 +38,10 @@ type arrival struct {
 }
 
 // begin covers the screen: the player is in another world.
-func (a *arrival) begin() { *a = arrival{dark: true} }
+func (a *arrival) begin() {
+	// A benchmark measures the scene as soon as the land is drawn.
+	*a = arrival{dark: benchSeconds == 0}
+}
 
 // start covers it as the game starts, with the loading screen from the
 // first frame.

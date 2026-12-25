@@ -134,3 +134,65 @@ func TestEveryArrivalBeginsBlack(t *testing.T) {
 		}
 	}
 }
+
+func TestArrivalCanReceiveRemainingSceneChunksAfterClear(t *testing.T) {
+	g := fighter()
+	g.hear([]proto.Event{proto.Entered{World: proto.Scene, Chunks: 2}})
+	if !g.at.cleared || !g.busy() {
+		t.Fatal("expected a scene still arriving")
+	}
+	sc := &scene{farJob: make(chan keepFarMade, 1)}
+	sc.farJob <- keepFarMade{}
+	p := loadProgress{total: 1, far: true}
+	p.clearWorld(sc)
+	p.add(1)
+	if !p.done() {
+		t.Fatal("the discarded Keep job prevents reading the remaining chunks")
+	}
+}
+
+func TestArrivalDefersQuestButtonsUntilVisible(t *testing.T) {
+	g := fighter()
+	g.coming.begin()
+	g.hear([]proto.Event{proto.TalkOpened{Quest: "polite_weeds", Talk: "stairs", Who: "pip"}})
+	if !g.talkOpen() {
+		t.Fatal("expected a talk")
+	}
+	if drawsGameUI("", false, g) {
+		t.Error("the talk takes clicks during the dark part of travel")
+	}
+	for range wholeFrames {
+		g.coming.pass(0.01, true, true)
+	}
+	if drawsGameUI("", false, g) {
+		t.Error("the talk takes a release from the last covered frame")
+	}
+	g.coming.pass(0.01, true, true)
+	if !drawsGameUI("", false, g) || g.wantsMouse(true, false) {
+		t.Error("the visible talk needs its buttons and a free mouse")
+	}
+}
+
+func TestLoadingIgnoresLookKeyWhileDetailsSettle(t *testing.T) {
+	p := loadProgress{loaded: 1, total: 1}
+	var a arrival
+	a.start()
+	a.pass(0.1, p.done(), false)
+	if p.changeLook(a, true) {
+		t.Error("L restarted meshing behind the loading screen")
+	}
+	if !p.changeLook(arrival{}, true) {
+		t.Error("L did not work in play")
+	}
+}
+
+func TestBenchTravelDoesNotCoverMeasuredFrames(t *testing.T) {
+	old := benchSeconds
+	benchSeconds = 5
+	defer func() { benchSeconds = old }()
+	g := fighter()
+	g.hear([]proto.Event{proto.Entered{World: proto.Scene}})
+	if g.at.realm != proto.Scene || g.coming.cover() != 0 {
+		t.Fatal("benchmark entered a covered scene")
+	}
+}

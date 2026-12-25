@@ -1927,6 +1927,19 @@ func (p loadProgress) done() bool { return p.loaded == p.total && !p.far }
 func (p *loadProgress) add(n int) { p.loaded += n }
 func (p *loadProgress) restart()  { p.loaded = 0 }
 
+// clearWorld drops the old Keep job too. A remote join can already
+// include Entered but only some scene chunks. We must keep taking events
+// once the initial meshes finish, even if the Keep was still being made.
+func (p *loadProgress) clearWorld(sc *scene) {
+	sc.clear()
+	p.far = false
+}
+
+// changeLook allows L to start another meshing pass during play.
+func (p loadProgress) changeLook(a arrival, pressed bool) bool {
+	return pressed && p.done() && !a.covered()
+}
+
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Type) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
@@ -2167,7 +2180,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// land is meshed again, as for the look: the faces of dressed
 		// blocks move between the chunks' Opaque and Dressed meshes.
 		sc.detail.setQuality(g.detailQuality())
-		lookKey := screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL)
+		lookKey := screenshot == "" && loading.changeLook(g.coming, rl.IsKeyPressed(rl.KeyL))
 		if again := loading.done() && sc.detail.takeAgain(); lookKey || again {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
@@ -2386,7 +2399,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if g.at.cleared {
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
-			sc.clear()
+			loading.clearWorld(sc)
 			sc.detail.leave()  // its recipes with it: the new world's come when it is whole
 			sc.life.enter(nil) // the old Keep's life goes; the new world's comes with its recipes
 			if g.at.realm == proto.Land {
@@ -2412,7 +2425,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.builder())
 			loading.restart()
-			loading.far = false // the land's, for who left it before that was made: waiting at a quest's way in (#468)
 			if g.at.realm == proto.Land {
 				sc.alive = newKeepAlive(g.land, valley)
 				loading.far = sc.startKeepFar(valley, g.land)
@@ -2574,8 +2586,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				glog.Printf("the player comes in: all the land is drawn, and what is near is there: %v", near)
 			}
 		}
-		if screenshot == "" {
-			g.coming.draw() // a picture is taken before a fade would end
+		if screen != nil {
+			g.coming.draw()
+			if g.coming.cover() == 1 && rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+				g.hudPress = true // its release must not choose a button after loading
+			}
 		}
 		if screen != nil && g.coming.screen() {
 			// The world is drawn under it, because that is what makes the
@@ -2854,6 +2869,11 @@ func startInitialMeshing(ctx context.Context, w *world.World, chunks [][3]int, w
 // screenshot leaves the build HUD out, but an explicitly requested Guide
 // is itself part of the picture even without -demo or -fight.
 func drawsGameUI(screenshot string, demo bool, g *game) bool {
+	// A server event can open a talk during travel. Even before the
+	// loading picture shows, its buttons must wait for a visible frame.
+	if screenshot == "" && g.coming.cover() == 1 {
+		return false
+	}
 	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone || g.questModal()
 }
 
