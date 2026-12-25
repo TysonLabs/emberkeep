@@ -1,0 +1,124 @@
+# The Whispering Amberwood
+
+The land of the leveling zone `whispering_amberwood` (#576, #549), for levels 7 to 9: a
+cozy and slightly spooky autumn forest. Towering golden trees stand over fallen leaves,
+lantern mushrooms hang from their crowns, stone bridges arch over misty hollows, and a
+light burns in each mossy shrine. This page is about the land and how it is drawn.
+Creatures, encounters and effects have their own pages.
+
+**The game has no Amberwood yet.** The zone's list of hexagons in
+`data/world/zones.json` is empty. While it is, the generator makes the same land as
+before, block for block (`TestLandAsBeforeTheBog`, `TestNoAmberwoodYet`). The wood is
+made only for a picture or a measurement, with `-amberwood`.
+
+## Look at it
+
+    go run ./cmd/emberkeep -amberwood cmd/emberkeep/testdata/amberwood -screenshot wood.png -x 1340 -z 1290 -face 1310,1240 -pitch 8 -hour 13
+
+`-amberwood DIR` makes the land with the wood on the hexagons `whispering_amberwood`
+has in `world/zones.json` in that folder. `cmd/emberkeep/testdata/amberwood` has three
+made-up ones, `[3, 1]`, `[4, 0]` and `[4, -1]`. The flag works only with `-screenshot`
+or `-bench`, and not with `-join`: such a world is made in memory and never saved. The
+hexagons must form one group along shared sides, and none may be the Heart's, a
+player's or another zone's.
+
+Other places to stand in seed 1:
+
+| View | Flags |
+|---|---|
+| Bridge, from the hollow | `-x 1322 -z 1268 -y 191 -face 1309,1272 -pitch -8` |
+| Great shrine | `-x 1283 -z 1268 -face 1293,1278 -pitch 4` |
+| The owlbear's arena | `-x 1446 -z 1203 -face 1473,1203` |
+| The edge | `-x 1200 -z 1254 -face 1240,1254 -pitch 4` |
+| Telegraphs on its ground | `-x 1473 -z 1203 -face 1473,1190 -pitch -25 -third -fight -casters 1` |
+
+`-life-at SECONDS` holds the leaves, the mist and the glows still, as it does the other
+[signs of life](life.md).
+
+## How it is laid out
+
+`internal/amberwood` lays it out (`amberwood.New` gives a `Plan`) on one to three
+hexagons, from the seed and the hexagons alone, so it is the same for every player and
+stays the same when one joins. `internal/worldgen/amberwood.go` makes it of blocks. What
+it shares with the other zones is in `internal/zoneplan`.
+
+- **Sites** (`Plan.Sites`) are the flat, dry glades for encounters, open to the sky. Each
+  has an id, `amberwood_<role>_<n>`, a role, a middle and a radius in blocks. A game
+  gets them with `worldgen.Land.Amberwood()`, which is nil in a land with no wood.
+
+  | Role | Radius | 1 hexagon | 2 | 3 | What it is |
+  |---|---|---|---|---|---|
+  | `arena` | 18 | 1 | 1 | 1 | The owlbear's: old stones laid in a ring, in the hexagon farthest from the ways in |
+  | `roam` | 12 | 1 | 2 | 3 | Where a treant walks about |
+  | `pocket` | 9 | 2 | 6 | 10 | Myconids, scarecrows or wisps |
+
+- **Room between them.** The edges of any two sites are at least 41 blocks apart, in 12
+  seeds on six sets of hexagons. A test holds more than the 28 blocks of `clear_reach`
+  ([Tooling](tooling.md)), so a keeper at one site does not hold back the return of the
+  creatures at the next.
+- **Shrines** (`Plan.Shrines`): first the great ones, one in the middle of each hexagon
+  where its paths meet, then a small one beside one pocket of each hexagon. `Site` is
+  that pocket's id: it is a wisp's home.
+- **Paths** (`Plan.Walks`) are earth, 5 blocks wide. They join every site, and one goes
+  to each side where a player may come in: from the Heart, a player's hexagon, the bog
+  or the crags. None leads to the meadow, which is for beginners. They never step more
+  than one block, over the bridges too, and have open air over them.
+- **Hollows** (`Plan.Hollows`) curl round the middle of each hexagon, 4 blocks deep, with
+  a brook one block deep and mist. Paths cross them on arched bridges. A keeper who
+  drops in walks out over the banks.
+- **Trees** (`Plan.Trees`) keep their crowns 15 blocks or more over the ground, and the
+  mushrooms (`Plan.Lamps`) hang 9 or more over it, so a keeper sees and fights below.
+- **The edge.** Over the last 34 blocks the wood's height and surface pass into those of
+  the land beside it, all inside its own hexagons: no block of a neighbour changes
+  (`TestAmberwoodLeavesItsNeighbours`).
+- **Whose it is.** A hexagon of it has the kind `worldgen.Amberwood`: anyone may walk
+  there, and nobody may build or dig. The Heart, a plot and the other zones come first.
+
+`amberwood_test.go` in `internal/worldgen` walks from every way in to every site.
+`amberwood_test.go` in `internal/amberwood` does so for the target hexagons
+`[1, -3]`, `[2, -3]` and `[1, -4]`, with no world.
+
+## What it is built of
+
+Fifteen block types, `world.AmberLitter` to `world.AmberFern`, at the end of the list. No
+menu offers them to a player. Three glow: the mushrooms' gills (8), the carved stones
+(7) and the small mushrooms on the ground (5). The vines are the bog's. They have no
+recipe in [fine detail](detail.md): at every quality they are drawn as their tiles.
+
+## How it is drawn
+
+`cmd/emberkeep/amberwood.go`, and the parts named `amber` of the block shader in
+`scene.go`.
+
+- Golden leaves fall from the crowns, mist lies in the hollows, and a pale gold glow
+  hangs about the mushrooms and shrines. All of it holds still with Reduced motion.
+- By night a soft violet dusk lies on the ground, so no part is black.
+- **Danger colours.** The oranges `#FF8A24` and `#FF5A1F` belong to danger telegraphs.
+  The wood is golden yellow, honey and dark russet instead.
+  `TestAmberwoodIsNoDangerColour` checks every pixel of its tiles, its leaves and its
+  glow with the rule of `cmd/internal/impact`.
+
+## What it costs
+
+Not measured yet.
+
+## Before the zone gets its hexagons
+
+1. **#549 Phase 2.** `[1, -3]` and `[2, -3]` are the Heart's today, and `[1, -4]` is the
+   hexagon of player 14. The generator never puts the wood on either.
+2. **A new protocol version**, as the chunks then hold blocks an older game does not know
+   ([server.md](server.md#update-it)).
+3. **A decision for saved worlds**, as for [the meadow](meadow.md#before-the-zone-gets-its-hexagons).
+4. **A decision about `whispering_hollows`**, an older zone in the same file that is also
+   for levels 7 to 9.
+
+## Numbers to tune
+
+| What | Where |
+|---|---|
+| Sizes of sites, paths, hollows, bridges, crowns, and the edge | the constants at the top of `internal/amberwood/amberwood.go` |
+| Moss, undergrowth, gaps in the crowns, the shrines' shape | `amberFloor`, `floor`, `tree` and `shrine` in `internal/worldgen/amberwood.go` |
+| Light of the glowing blocks (0 to 9) | `internal/world/block.go` |
+| Leaves, mist and glow: how many, how far, how bright | the constants in `cmd/emberkeep/amberwood.go` |
+| Night dusk, the lanterns' light, the haze in the hollows | the block shader in `scene.go` |
+| Tiles | `internal/atlas/amberwood.go` |

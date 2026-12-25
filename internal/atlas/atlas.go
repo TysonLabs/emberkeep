@@ -708,6 +708,23 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileGoblinEmbers:    goblinEmbers,
 	world.TileCragScrub:       cragScrub,
 	world.TileStakeTip:        stakeTip,
+
+	world.TileAmberLitter:       amberLitter,
+	world.TileAmberMoss:         amberMoss,
+	world.TileAmberEarth:        amberEarth,
+	world.TileAmberBark:         amberBark,
+	world.TileAmberBarkTop:      amberBarkTop,
+	world.TileAmberLeavesGold:   amberLeaves(amberGold, 200),
+	world.TileAmberLeavesHoney:  amberLeaves(amberHoney, 203),
+	world.TileAmberLeavesRusset: amberLeaves(amberRusset, 206),
+	world.TileShrineStone:       shrineStone,
+	world.TileShrineRune:        shrineRune,
+	world.TileBridgeStone:       bridgeStone,
+	world.TileLanternCap:        lanternCap,
+	world.TileLanternGill:       lanternGill,
+	world.TileLanternShrooms:    lanternShrooms,
+	world.TileLeafPile:          leafPile,
+	world.TileAmberFern:         amberFern,
 }
 
 func channel(v float64) uint8 {

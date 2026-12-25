@@ -27,13 +27,13 @@ const (
 )
 
 // Open reports whether players may stand at (x, z): in the Heart, on any
-// player's land or in the bog, the meadow or the crags. Fogged land, and where there is no land, are closed.
+// player's land or in the bog, the meadow, the crags or the Amberwood. Fogged land, and where there is no land, are closed.
 func (l Land) Open(x, z float64) bool {
 	if math.IsNaN(x) || math.IsNaN(z) || math.IsInf(x, 0) || math.IsInf(z, 0) {
 		return false
 	}
 	k := l.Kind(l.Grid().At(x, z))
-	return k == Heart || k == Plot || k == Bog || k == Meadow || k == Crags
+	return k == Heart || k == Plot || k == Bog || k == Meadow || k == Crags || k == Amberwood
 }
 
 // FitsOpen reports whether an axis-aligned square centred at (x, z) lies
@@ -129,7 +129,7 @@ func (l Land) Mist(x, z float64) float64 {
 }
 
 // Placed lists the middles of the placed hexagons: the Heart's, the
-// middle first, then each player's, in order, then the bog's, the meadow's and the crags'. There are at most MaxPlaced.
+// middle first, then each player's, in order, then the bog's, the meadow's, the crags' and the Amberwood's. There are at most MaxPlaced.
 func (l Land) Placed() [][2]float64 {
 	g := l.Grid()
 	hexes := append(l.placedHexes(), l.zoneLand()...)
