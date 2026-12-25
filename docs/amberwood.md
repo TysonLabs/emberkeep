@@ -26,7 +26,7 @@ Other places to stand in seed 1:
 
 | View | Flags |
 |---|---|
-| Bridge, from the hollow | `-x 1322 -z 1268 -y 191 -face 1309,1272 -pitch -8` |
+| Bridge, from the hollow | `-x 1307 -z 1260 -y 190 -face 1313,1271 -pitch 6` |
 | Great shrine | `-x 1283 -z 1268 -face 1293,1278 -pitch 4` |
 | The owlbear's arena | `-x 1446 -z 1203 -face 1473,1203` |
 | The edge | `-x 1200 -z 1254 -face 1240,1254 -pitch 4` |
@@ -90,9 +90,10 @@ recipe in [fine detail](detail.md): at every quality they are drawn as their til
 `cmd/emberkeep/amberwood.go`, and the parts named `amber` of the block shader in
 `scene.go`.
 
-- Golden leaves fall from the crowns, mist lies in the hollows, and a pale gold glow
-  hangs about the mushrooms and shrines. All of it holds still with Reduced motion.
-- By night a soft violet dusk lies on the ground, so no part is black.
+- Golden leaves fall from the crowns, low mist lies in the hollows, and a pale gold
+  glow hangs about the mushrooms and shrines. The mist stays under the height of the
+  paths and sites, so it hides no creature and no telegraph there. All of it holds still with Reduced motion.
+- By night a warm dusk lies on the ground, so no part is black.
 - **Danger colours.** The oranges `#FF8A24` and `#FF5A1F` belong to danger telegraphs.
   The wood is golden yellow, honey and dark russet instead.
   `TestAmberwoodIsNoDangerColour` checks every pixel of its tiles, its leaves and its

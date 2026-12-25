@@ -335,8 +335,9 @@ void main() {
         baked = min(baked + (1.0 - min(skyCol.g + sunCol.g, 1.0)) * mix(vec3(0.31, 0.33, 0.42), vec3(0.23, 0.34, 0.44), min(quarry, 1.0)) * crags * (0.45 + 0.55 * fragColor.r), vec3(1.0));
     }
     if (coded > 0.5 && amber > 0.0 && fragColor.b <= 0.998) {
-        // The night under the Amberwood's crowns is a soft violet dusk, never black.
-        baked = min(baked + (1.0 - min(skyCol.g + sunCol.g, 1.0)) * vec3(0.43, 0.41, 0.49) * amber * (0.50 + 0.50 * fragColor.r), vec3(1.0));
+        // The night under the Amberwood's crowns is a warm lantern dusk, never
+        // black, and the gold of the leaves stays gold.
+        baked = min(baked + (1.0 - min(skyCol.g + sunCol.g, 1.0)) * vec3(0.48, 0.44, 0.45) * amber * (0.50 + 0.50 * fragColor.r), vec3(1.0));
     }
     // A banner's alpha (254) marks its cloth for the wind: it is drawn whole.
     vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a > 0.99 ? 1.0 : fragColor.a);
@@ -414,9 +415,9 @@ void main() {
     }
     if (amber > 0.0 && fragWorld.y < amberY - 0.6) {
         // Mist fills the Amberwood's hollows, thicker with depth.
-        float m = amber * (0.12 + 0.30 * clamp((amberY - fragWorld.y) / %d.0, 0.0, 1.0)) * smoothstep(3.0, 30.0, fragDepth);
+        float m = amber * (0.20 + 0.36 * clamp((amberY - fragWorld.y) / %d.0, 0.0, 1.0)) * smoothstep(2.0, 16.0, fragDepth);
         if (m > fog) {
-            haze = max(fogColor, vec3(0.20, 0.21, 0.27));
+            haze = max(fogColor, vec3(0.34, 0.35, 0.40));
             fog = m;
         }
     }

@@ -19,12 +19,13 @@ import (
 
 // The wood's look, for Design to tune.
 const (
-	amberLeafGap   = 6   // one falling leaf in every so many blocks
-	amberLeafReach = 60  // blocks from the camera one is drawn within
-	amberLeafMost  = 140 // drawn at once
-	amberLeafTime  = 13  // seconds a leaf takes to the ground
-	amberMistGap   = 7
-	amberMistReach = 90
+	amberLeafGap   = 6    // one falling leaf in every so many blocks
+	amberLeafReach = 60   // blocks from the camera one is drawn within
+	amberLeafMost  = 140  // drawn at once
+	amberLeafTime  = 13   // seconds a leaf takes to the ground
+	amberMistGap   = 4    // one drift of mist in every so many blocks of a hollow
+	amberMistReach = 80   // blocks from the camera one is drawn within
+	amberMistShare = 0.17 // how much of what is behind a drift it hides
 	amberGlowReach = 120
 	amberGlowMost  = 60
 )
@@ -32,7 +33,7 @@ const (
 // The colours of the leaves and the lights: golden yellow, honey and pale
 // gold, well away from the oranges kept for danger (#FF8A24, #FF5A1F).
 var (
-	amberLeafTones = [2][3]float64{{222, 188, 70}, {184, 148, 62}}
+	amberLeafTones = [2][3]float64{{236, 178, 74}, {200, 148, 66}}
 	amberGlow      = rl.NewColor(255, 232, 150, 255)
 )
 
@@ -117,7 +118,7 @@ func newAmberView(l worldgen.Land, p *amberwood.Plan) *amberView {
 	})
 	each(amberMistGap, 74, func(x, z, own float64) {
 		if c := p.At(x, z); c.Bridge && c.Bed < p.Base-2 || !c.Bridge && c.Ground < p.Base-2 {
-			v.mists = append(v.mists, bogSpot{at: [3]float64{x, float64(p.Base-amberwood.HollowDeep) + 1.6, z}, own: own, size: 7 + 4*own})
+			v.mists = append(v.mists, bogSpot{at: [3]float64{x, float64(p.Base-amberwood.HollowDeep) + 1.9 + 0.8*own, z}, own: own, size: 7 + 3*own})
 		}
 	})
 	light := func(x, y, z, size float64) {
@@ -169,16 +170,17 @@ func (v *amberView) draw(s *scene, lens rl.Camera3D, eye [3]float64) {
 	}
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthMask()
-	fog := lit([3]float64{212, 214, 216})
+	low := 0.55 // by night the lanterns light it, so that it shows
+	fog := rl.NewColor(uint8(222*min(max(float64(shade[0]), low), 1)), uint8(222*min(max(float64(shade[1]), low), 1)), uint8(226*min(max(float64(shade[2]), low), 1)), 255)
 	nearest(v.mists, eye)
 	for i := range v.mists {
 		m := &v.mists[i]
 		if m.away > amberMistReach {
 			break
 		}
-		show := min((amberMistReach-m.away)/25, 1) * min(max((m.away-6)/10, 0), 1)
+		show := min((amberMistReach-m.away)/25, 1) * min(max((m.away-3)/5, 0), 1)
 		at := rl.NewVector3(float32(m.at[0]+1.5*math.Sin(t/9+m.own*20)), float32(m.at[1]), float32(m.at[2]+1.5*math.Cos(t/11+m.own*30)))
-		rl.DrawBillboardRec(lens, s.puff(), rl.NewRectangle(0, 0, puffSide, puffSide), at, rl.NewVector2(float32(m.size), float32(m.size*0.4)), rl.Fade(fog, float32(0.24*show)))
+		rl.DrawBillboardRec(lens, s.puff(), rl.NewRectangle(0, 0, puffSide, puffSide), at, rl.NewVector2(float32(m.size), float32(m.size*0.4)), rl.Fade(fog, float32(amberMistShare*show)))
 	}
 	rl.DrawRenderBatchActive()
 	v.drawLeaves(eye, t, [2]rl.Color{lit(amberLeafTones[0]), lit(amberLeafTones[1])})

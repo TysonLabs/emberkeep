@@ -8,8 +8,8 @@ import "math"
 // every bright pixel leans to yellow, and the russet is dark.
 
 var (
-	amberGold   = rgb{0.930, 0.735, 0.270}
-	amberHoney  = rgb{0.760, 0.590, 0.250}
+	amberGold   = rgb{0.950, 0.705, 0.290}
+	amberHoney  = rgb{0.800, 0.590, 0.265}
 	amberRusset = rgb{0.470, 0.250, 0.185}
 	amberGreen  = rgb{0.345, 0.420, 0.190}
 	amberLight  = rgb{1.000, 0.930, 0.620}
