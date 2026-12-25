@@ -161,11 +161,11 @@ func TestABurstIsDrawnClearOfTheBody(t *testing.T) {
 }
 
 // The bog creatures' five effects (#567), the Mossy Meadowlands' nine (#570),
-// the Goblin Crags' six (#575) and the mountain's six (#578) are in the
-// shipped file under the names their clips use. They start at the bone, show
-// in the air, follow the effects quality and Reduced motion, and have no
-// danger colour: only the telegraph warns. The one exception is the lit fuse
-// of the bomb in the air.
+// the Goblin Crags' six (#575), the Whispering Amberwood's five (#576) and the
+// mountain's six (#578) are in the shipped file under the names their clips
+// use. They start at the bone, show in the air, follow the effects quality and
+// Reduced motion, and have no danger colour: only the telegraph warns. The one
+// exception is the lit fuse of the bomb in the air.
 func TestTheCreaturesEffects(t *testing.T) {
 	useForTest(t, nil)
 	built := TunedAbilities()
@@ -173,6 +173,7 @@ func TestTheCreaturesEffects(t *testing.T) {
 		"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam",
 		"acorn_shot", "acorn_scatter", "ruin_stomp", "pollen_pop", "bramble_burst", "prism_dart", "prism_dust", "vine_snap", "petal_whirl",
 		"big_bomb", "bomb_lob", "crag_slam", "crystal_bolt", "crystal_hex", "crystal_slam",
+		"ember_spark", "lure_flash", "root_slam", "spore_flash", "wing_gust",
 		"chill_pulse", "dread_slam", "ember_bolt", "lava_ring", "spark_breath", "stone_slam",
 	}
 	if len(built.Creatures) != len(names) {
@@ -411,6 +412,94 @@ func TestTheCrystalEffectsAreCyan(t *testing.T) {
 		}
 		if cyan < 3 {
 			t.Errorf("%s has %d cyan stops", name, cyan)
+		}
+	}
+}
+
+// The wisp's spark leaves 120 ms before the hit, flies straight along the
+// strip that the telegraph shows, and bursts at the strip's end (6 blocks)
+// as the hit lands. Nothing of it leaves the strip, not even the burst. It
+// starts as in the wisp's clip: at its body, 0.27 behind its middle and 1.38
+// above the ground, tipped a little up. It arrives at the height of a
+// player's chest, not over the head (3.6 blocks).
+func TestTheEmberSparkArrivesWithTheHit(t *testing.T) {
+	useForTest(t, nil)
+	const strip, wide, behind, up = 6, 1.5, 0.27, 1.38
+	at := [3]float64{3, 40, 4}
+	middle := at[0] + behind
+	for seed := range uint32(20) {
+		var e Effects
+		e.Burst("vfx", "ember_spark", seed, at, [3]float64{0.966, 0.277, 0}, 0)
+		lead, burst := -behind, false
+		for ms := 10; ms <= 700; ms += 10 {
+			e.Pass(0.01)
+			ahead, landed := -behind, false
+			for _, m := range e.Motes() {
+				far, side := m.Pos[0]-middle, math.Abs(m.Pos[2]-at[2])
+				if side > wide/2 || far > strip+0.05 {
+					t.Errorf("seed %d, %d ms: a %s is %.2f ahead and %.2f to the side", seed, ms, m.Kind, far, side)
+				}
+				ahead = max(ahead, far)
+				if m.Kind == "ember" { // the burst where it arrives
+					if landed = true; !burst && math.Abs(far-strip) > 0.1 {
+						t.Errorf("seed %d: it bursts %.2f ahead", seed, far)
+					}
+					if high := m.Pos[1] - at[1] + up; !burst && (high < 1.5 || high > 2.5) {
+						t.Errorf("seed %d: it bursts %.2f above the ground", seed, high)
+					}
+				}
+			}
+			if landed && !burst && (ms < 120 || ms > 130) {
+				t.Errorf("seed %d: it bursts at %d ms", seed, ms)
+			}
+			burst = burst || landed
+			if ms <= 110 && ahead <= lead {
+				t.Errorf("seed %d, %d ms: it is %.2f ahead, after %.2f", seed, ms, ahead, lead)
+			}
+			lead = ahead
+		}
+		if !burst {
+			t.Errorf("seed %d: nothing bursts at the strip's end", seed)
+		}
+	}
+}
+
+// The four specials of the amberwood hit a circle. Their waves go out on
+// every side, nearly to its edge and not past it, so what a player sees is
+// never wider than the telegraph. Nothing starts under the ground, 0.4
+// blocks under the middle of a ground effect.
+func TestTheAmberwoodRingsFillTheirCircles(t *testing.T) {
+	useForTest(t, nil)
+	at := [3]float64{3, 40, 4}
+	for name, radius := range map[string]float64{"lure_flash": 3, "root_slam": 4, "spore_flash": 2.5, "wing_gust": 3.5} {
+		for seed := range uint32(20) {
+			var e Effects
+			e.Burst("vfx", name, seed, at, [3]float64{1, 0, 0}, 0)
+			for _, m := range e.Motes() {
+				if m.Pos[1] < at[1]-0.4 {
+					t.Errorf("%s: a %s starts %.2f under the middle", name, m.Kind, at[1]-m.Pos[1])
+				}
+			}
+			far, side := 0.0, [4]bool{}
+			for range 60 {
+				e.Pass(1.0 / 60)
+				for _, m := range e.Motes() {
+					x, z := m.Pos[0]-at[0], m.Pos[2]-at[2]
+					out := math.Hypot(x, z)
+					if out > radius {
+						t.Errorf("%s, seed %d: a %s is %.2f out, past the circle of %v", name, seed, m.Kind, out, radius)
+					}
+					if m.Kind == "mote" {
+						far = max(far, out)
+						if out > radius/2 {
+							side[int((math.Atan2(z, x)+math.Pi)/(math.Pi/2))%4] = true
+						}
+					}
+				}
+			}
+			if far < 0.8*radius || side != [4]bool{true, true, true, true} {
+				t.Errorf("%s, seed %d: the wave is %.2f out of %v, on the sides %v", name, seed, far, radius, side)
+			}
 		}
 	}
 }

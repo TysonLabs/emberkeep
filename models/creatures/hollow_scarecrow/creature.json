@@ -1,0 +1,221 @@
+{
+  "$schema_version": 1,
+  "name": "Hollow-Gourd Scarecrow",
+  "note": "playful patchwork scarecrow: glowing carved gourd head, tattered amber/slate cloak, straw cuffs, crooked lantern-scythe",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [],
+  "size": {
+    "long": 1.61,
+    "tall": 2.36,
+    "wide": 1.93,
+    "stand": 0.625
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 2.46
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -120,
+          60
+        ],
+        "yaw": "spin",
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        5,
+        5,
+        3
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": "spin",
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        0,
+        9,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        3,
+        3,
+        0
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        0,
+        8,
+        -4
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        0,
+        2,
+        3
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        0,
+        8,
+        4
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        7,
+        1,
+        3
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "scythe",
+      "parent": "arm_r",
+      "at": [
+        1,
+        -2,
+        7
+      ],
+      "part": "scythe.vox",
+      "joint": [
+        1,
+        14,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -90,
+          90
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        -2.5
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        1.5,
+        3,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        2.5
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        0.5,
+        3,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}

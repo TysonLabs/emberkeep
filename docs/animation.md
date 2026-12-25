@@ -998,9 +998,10 @@ A creature's clip may start an effect or a cue at one of its bones
   and nothing may lie on the ground. The shipped file has the bog
   creatures' five (#567), in toxic lime, the Mossy Meadowlands' nine
   (#570), in chestnut, gold, meadow green, stone and pastels, the Goblin
-  Crags' six (#575), in grey stone, dark iron and crystal cyan, and the
-  mountain's six (#578), in amber, pale blue and the grey of stone. Only the
-  lit fuse of `bomb_lob` has danger orange:
+  Crags' six (#575), in grey stone, dark iron and crystal cyan, the
+  Whispering Amberwood's five (#576), in pale gold, honey, bark brown and
+  deep russet, and the mountain's six (#578), in amber, pale blue and the
+  grey of stone. Only the lit fuse of `bomb_lob` has danger orange:
 
   | Effect | What it shows | Made for |
   |---|---|---|
@@ -1024,6 +1025,11 @@ A creature's clip may start an effect or a cue at one of its bones
   | `big_bomb` | a pale burst, smoke and iron scraps all round, 3 blocks | Goblin Sapper's special, where it hits |
   | `crystal_bolt` | one cyan shard, fast and straight, that breaks at the end | Goblin Shaman's attack, at the staff's tip |
   | `crystal_hex` | cyan mist, shards and stars all round, 3 blocks | Goblin Shaman's special, where it hits |
+  | `ember_spark` | a golden bolt with a short trail, that bursts 6 blocks ahead after 120 ms | Shrine Wisp's attack, at the body |
+  | `lure_flash` | a pale gold ring and sparkles, out to 3 blocks | Shrine Wisp's special, at the body |
+  | `root_slam` | bark, soil, roots and a ring of dust, out to 4 blocks | Amber Treant's special, on the ground of its circle |
+  | `spore_flash` | a puff and a ring of glowing honey spores, out to 2.5 blocks | Lantern Myconid's special, at the cap |
+  | `wing_gust` | leaves, feathers and a ring of wind, out to 3.5 blocks | Elder Owlbear's special, on the ground of its circle |
   | `ember_bolt` | one small amber fire-bolt, fast and straight, that bursts at the end | Skeleton Mage's attack, at the staff's tip |
   | `lava_ring` | a ring of amber flames within a 3-block radius | Skeleton Mage's special, on the ground of its circle |
   | `chill_pulse` | a pale-blue ring of mist and stars within a 3-block radius | Keep Phantom's special, at the body |
@@ -1043,6 +1049,13 @@ A creature's clip may start an effect or a cue at one of its bones
   fast: `bomb_lob` starts at 780 ms and `crystal_bolt` at 730 ms of their
   clips, just before the hit. At the hit itself both bones point at the
   ground.
+
+  The five of the amberwood are made for one attack each. `ember_spark`
+  starts 120 ms before its hit, so that it arrives with the hit, and flies
+  straight along the strip that the telegraph shows. The others start at the
+  hit and stay inside its circle. Reduced motion halves the speeds, so there
+  the spark bursts halfway and the rings are smaller.
+
 
   The mountain's rings and slams spread out within the listed hit radii
   when started at the centre. `ember_bolt` stays in a strip
@@ -1094,9 +1107,9 @@ in the folder, or the built-in ones, and lists the names there are.
 
 A creature may have a second attack with a clip of its own, by habit
 `special.json` (#567). The four of the Bubbling Bog have one, six of the
-Mossy Meadowlands' seven (the Meadow Snake has none), the five of the
-Goblin Crags (#575) and the mountain's six (#578). It takes three lines of
-code beside the clip:
+Mossy Meadowlands' seven (the Meadow Snake has none), the five of the Goblin
+Crags (#575), four of the Whispering Amberwood's (#576) and the mountain's
+six (#578). It takes three lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
   `Harm` and `Cooldown`. Its ground and times come from the clip, as an

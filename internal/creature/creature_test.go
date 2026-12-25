@@ -3,6 +3,7 @@ package creature
 import (
 	"math"
 	"reflect"
+	"slices"
 	"sort"
 	"testing"
 
@@ -53,7 +54,7 @@ func TestEveryKindIsWellMade(t *testing.T) {
 		if k.Name == "" || k.Note == "" {
 			t.Errorf("%q has no name or no note", k.Name)
 		}
-		if k.Folder == "seedling" || k.Folder == "duck_family" {
+		if slices.Contains([]string{"seedling", "duck_family", "shrine_wisp"}, k.Folder) { // the wisp's attack waits on Design (#576)
 			if k.Attack != nil || k.Special != nil || k.Wild != nil {
 				t.Errorf("%s attacks", k.Name)
 			}
@@ -214,10 +215,8 @@ func TestAnAttack(t *testing.T) {
 			t.Errorf("%s: the attack landed %d times", k.Name, landed)
 		}
 		last := 0.0
-		if p := k.Attack.Path; len(p) > 0 {
-			for _, s := range p { // the snake, the vine, the scavenger and some of the mountain's draw back again
-				last = math.Max(last, s.Forward)
-			}
+		for _, p := range k.Attack.Path {
+			last = max(last, p.Forward) // some draw back again: the snake, the vine, the scavenger, the myconid, some of the mountain's
 		}
 		// A path that goes back may be at its farthest between two frames.
 		if forward > last+1e-9 || forward < last-0.02 {

@@ -146,6 +146,25 @@ const (
 	GoblinEmbers
 	CragScrub
 	StakeTip
+	// The Whispering Amberwood's own (#576, docs/amberwood.md): its ground of
+	// fallen leaves, moss and dark earth, the bark and the three crowns of its
+	// trees, the stone of its shrines and bridges, and the lantern mushrooms,
+	// whose gills glow pale gold. Only the wood is built of them.
+	AmberLitter
+	AmberMoss
+	AmberEarth
+	AmberBark
+	AmberLeavesGold
+	AmberLeavesHoney
+	AmberLeavesRusset
+	ShrineStone
+	ShrineRune
+	BridgeStone
+	LanternCap
+	LanternGill
+	LanternShrooms
+	LeafPile
+	AmberFern
 
 	blockCount // number of defined block types; keep last
 )
@@ -282,6 +301,22 @@ const (
 	TileGoblinEmbers
 	TileCragScrub
 	TileStakeTip
+	TileAmberLitter
+	TileAmberMoss
+	TileAmberEarth
+	TileAmberBark
+	TileAmberBarkTop
+	TileAmberLeavesGold
+	TileAmberLeavesHoney
+	TileAmberLeavesRusset
+	TileShrineStone
+	TileShrineRune
+	TileBridgeStone
+	TileLanternCap
+	TileLanternGill
+	TileLanternShrooms
+	TileLeafPile
+	TileAmberFern
 
 	TileCount // number of tiles; keep last
 )
@@ -399,6 +434,22 @@ var blocks = [blockCount]blockInfo{
 	GoblinEmbers:    {name: "campfire embers", solid: true, opaque: true, tiles: uniform(TileGoblinEmbers), light: 9},
 	CragScrub:       {name: "dry scrub", tiles: uniform(TileCragScrub), shape: scrubShape},
 	StakeTip:        {name: "sharpened stake", tiles: uniform(TileStakeTip), shape: stakeShape},
+
+	AmberLitter:       {name: "leaf litter", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileAmberLitter, FaceSide: TileAmberEarth, FaceBottom: TileAmberEarth}},
+	AmberMoss:         {name: "amberwood moss", solid: true, opaque: true, tiles: uniform(TileAmberMoss)},
+	AmberEarth:        {name: "amberwood earth", solid: true, opaque: true, tiles: uniform(TileAmberEarth)},
+	AmberBark:         {name: "amberwood trunk", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileAmberBarkTop, FaceSide: TileAmberBark, FaceBottom: TileAmberBarkTop}},
+	AmberLeavesGold:   {name: "golden leaves", solid: true, opaque: true, tiles: uniform(TileAmberLeavesGold)},
+	AmberLeavesHoney:  {name: "honey leaves", solid: true, opaque: true, tiles: uniform(TileAmberLeavesHoney)},
+	AmberLeavesRusset: {name: "russet leaves", solid: true, opaque: true, tiles: uniform(TileAmberLeavesRusset)},
+	ShrineStone:       {name: "mossy shrine stone", solid: true, opaque: true, tiles: uniform(TileShrineStone)},
+	ShrineRune:        {name: "carved shrine stone", solid: true, opaque: true, tiles: uniform(TileShrineRune), light: 7},
+	BridgeStone:       {name: "old bridge stone", solid: true, opaque: true, tiles: uniform(TileBridgeStone)},
+	LanternCap:        {name: "lantern mushroom cap", solid: true, opaque: true, tiles: uniform(TileLanternCap)},
+	LanternGill:       {name: "lantern mushroom gills", solid: true, opaque: true, tiles: uniform(TileLanternGill), light: 8},
+	LanternShrooms:    {name: "small lantern mushrooms", tiles: uniform(TileLanternShrooms), light: 5, shape: shroomShape},
+	LeafPile:          {name: "fallen leaves", tiles: uniform(TileLeafPile), shape: leafPileShape},
+	AmberFern:         {name: "bronze fern", tiles: uniform(TileAmberFern), shape: fernShape},
 }
 
 // keepBlock is a whole block of the Keep with one tile on every face.
@@ -500,6 +551,18 @@ var (
 	stakeShape = shape(func(x, y, z int) bool { // a point, a pixel in for every two up
 		in := min(x, 7-x, z, 7-z)
 		return in*2 >= y
+	})
+)
+
+// The Amberwood's small things (#576): a low heap of leaves and a fern.
+var (
+	leafPileShape = shape(func(x, y, z int) bool {
+		dx, dz := 2*x-7, 2*z-7
+		return y == 0 && dx*dx+dz*dz <= 60 || y == 1 && dx*dx+dz*dz <= 26
+	})
+	fernShape = shape(func(x, y, z int) bool { // four fronds that bend out
+		return z == 3 && (x == 3 && y < 4 || x == 2 && y >= 3 && y < 6 || x == 1 && y == 5 || x == 4 && y < 5 || x == 5 && y >= 4 && y < 7 || x == 6 && y == 6) ||
+			x == 4 && (z == 2 && y >= 2 && y < 5 || z == 1 && y == 4 || z == 5 && y >= 2 && y < 6 || z == 6 && y == 5)
 	})
 )
 

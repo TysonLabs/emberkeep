@@ -366,8 +366,8 @@ func (s *Server) beaten(r *run, room int) bool {
 
 // kindNumbers are the protocol's numbers of the dungeon file's enemy
 // kinds, and of the creatures of the Bubbling Bog (#567), the Mossy
-// Meadowlands (#570), the Goblin Crags (#575) and the mountain (#578).
-// openLandKind is for the open land.
+// Meadowlands (#570), the Goblin Crags (#575), the Whispering Amberwood
+// (#576) and the mountain (#578). openLandKind is for the open land.
 var kindNumbers = map[string]int{
 	dungeon.Sproutling: proto.Sproutling, dungeon.Cinderhound: proto.Cinderhound,
 	dungeon.Brambleback: proto.Brambleback, dungeon.MireNewt: proto.MireNewt,
@@ -381,7 +381,10 @@ var kindNumbers = map[string]int{
 	"goblin_scavenger": proto.GoblinScavenger, "goblin_sapper": proto.GoblinSapper,
 	"goblin_shaman": proto.GoblinShaman, "crag_troll": proto.CragTroll,
 	"crystal_troll_boss": proto.CrystalTrollBoss,
-	"skeleton_warrior":   proto.SkeletonWarrior, "skeleton_mage": proto.SkeletonMage,
+	"lantern_myconid":    proto.LanternMyconid, "hollow_scarecrow": proto.HollowScarecrow,
+	"amber_treant":     proto.AmberTreant,
+	"elder_owlbear":    proto.ElderOwlbear,
+	"skeleton_warrior": proto.SkeletonWarrior, "skeleton_mage": proto.SkeletonMage,
 	"keep_phantom": proto.KeepPhantom, "ashen_dread_knight": proto.AshenDreadKnight,
 	"cinder_hatchling": proto.CinderHatchling, "obsidian_gargoyle": proto.ObsidianGargoyle,
 }

@@ -822,6 +822,12 @@ const (
 	GoblinShaman     = 25 // a masked goblin with a crystal staff: Crystal Bolt and Crystal Hex
 	CragTroll        = 26 // a hunched troll with a stone club: Club Chop and Crag Slam
 	CrystalTrollBoss = 27 // the Crystal Quarry's great troll: Maul Chop and Crystal Slam
+	// The Whispering Amberwood's (#576).
+	LanternMyconid  = 28 // a walking mushroom with a glowing cap: Cap Bash and Spore Flash
+	HollowScarecrow = 29 // a gourd-headed scarecrow with a scythe: Scythe Sweep and Harvest Whirl
+	// 30 is kept for the Shrine Wisp, whose attack waits on Design.
+	AmberTreant  = 31 // a tall tree guardian: Branch Haymaker and Root Slam
+	ElderOwlbear = 32 // the horned autumn owlbear: Claw Combo and Wing Gust
 	// The mountain's (#578).
 	SkeletonWarrior  = 33 // a skeleton with a sword and a round shield: Sword Chop and Shield Bash
 	SkeletonMage     = 34 // a skeleton with an ember staff: Ember Bolt and Lava Ring
@@ -1008,6 +1014,17 @@ const (
 	CragSlam    = 43 // the Crag Troll's slam: a circle round it
 	MaulChop    = 44 // the Crystal Troll Boss's overhead chop: a strip
 	CrystalSlam = 45 // the Crystal Troll Boss's slam: a circle round it
+	// The Whispering Amberwood's (#576): each creature's attack, then its
+	// special.
+	CapBash      = 46 // the Lantern Myconid's butt with its cap: a strip
+	SporeFlash   = 47 // the Lantern Myconid's puff: a circle round it
+	ScytheSweep  = 48 // the Hollow Scarecrow's sweep: a strip
+	HarvestWhirl = 49 // the Hollow Scarecrow's spin: a circle round it
+	// 50 and 51 are kept for the Shrine Wisp's Ember Spark and Lure Flash.
+	BranchHaymaker = 52 // the Amber Treant's swing: a strip
+	RootQuake      = 53 // the Amber Treant's Root Slam: a circle round it
+	ClawCombo      = 54 // the Elder Owlbear's swipe: a strip
+	WingGust       = 55 // the Elder Owlbear leaps onto a circle
 	// The mountain's (#578): each creature's attack, then its special.
 	SwordChop    = 56 // the Skeleton Warrior's sword down a strip
 	ShieldBash   = 57 // the Skeleton Warrior's shield down a strip

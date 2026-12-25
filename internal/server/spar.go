@@ -121,6 +121,12 @@ var foes = map[int]struct {
 	proto.GoblinShaman:     {44, 0.5},
 	proto.CragTroll:        {130, 1.2},
 	proto.CrystalTrollBoss: {280, 1.5},
+	// The Whispering Amberwood's (#576), as the bog's: the myconid is
+	// level 7, the scarecrow 8, the treant 8 to 9 and the owlbear 9.
+	proto.LanternMyconid:  {44, 0.6},
+	proto.HollowScarecrow: {64, 0.6},
+	proto.AmberTreant:     {190, 1.2},
+	proto.ElderOwlbear:    {380, 1.3},
 	// The mountain's (#578), at their own level too: the warrior, the mage,
 	// the phantom and the hatchling 9, the gargoyle and the knight 10.
 	proto.SkeletonWarrior:  {70, 0.5},

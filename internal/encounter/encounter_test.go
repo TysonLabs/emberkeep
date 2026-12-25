@@ -134,6 +134,28 @@ func TestTheShippedCragsAreTheEpics(t *testing.T) {
 	}
 }
 
+// The Amberwood's are its epic's (#576): 5 to 10 myconids of level 7, up to two
+// more by night, with 1 or 2 scarecrows of level 8; a roaming treant of level
+// 8 or 9; the owlbear of level 9; back in 3 to 5 minutes. The wisp waits for
+// its clip, and a pocket that asked for it would not be placed.
+func TestTheShippedAmberwoodIsTheEpics(t *testing.T) {
+	a := built(t, "whispering_amberwood")
+	for role, want := range map[string]string{
+		Pocket: "lantern_myconid 5-10 +2 at 7-7 hollow_scarecrow 1-2 +0 at 8-8", Roam: "amber_treant 1-1 +0 at 8-9", Arena: "elder_owlbear 1-1 +0 at 9-9",
+	} {
+		got := ""
+		for _, c := range a.Of(role) {
+			got += fmt.Sprintf(" %s %d-%d +%d at %d-%d", c.ID, c.Count[0], c.Count[1], c.NightExtra, c.Levels[0], c.Levels[1])
+		}
+		if got != " "+want {
+			t.Errorf("%s: %q, want %q", role, got, want)
+		}
+	}
+	if a.Respawn != [2]float64{180, 300} || a.OnReturn != "pause" || a.Conservatory != nil || a.Stream != nil || a.FirstPockets != nil {
+		t.Errorf("respawn %v, on return %q, conservatory %v, stream %v, first pockets %v", a.Respawn, a.OnReturn, a.Conservatory, a.Stream, a.FirstPockets)
+	}
+}
+
 // Every mistake is refused with a message that names the file.
 func TestTheReaderRefusesMistakes(t *testing.T) {
 	good, err := fs.ReadFile(data.World, Name)

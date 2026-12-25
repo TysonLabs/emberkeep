@@ -60,6 +60,10 @@ var creatureFolders = map[int]string{
 	proto.GoblinScavenger: "goblin_scavenger", proto.GoblinSapper: "goblin_sapper", proto.GoblinShaman: "goblin_shaman",
 	proto.CragTroll: "crag_troll", proto.CrystalTrollBoss: "crystal_troll_boss",
 
+	// The Whispering Amberwood's (#576).
+	proto.LanternMyconid: "lantern_myconid", proto.HollowScarecrow: "hollow_scarecrow",
+	proto.AmberTreant: "amber_treant", proto.ElderOwlbear: "elder_owlbear",
+
 	// The mountain's (#578).
 	proto.SkeletonWarrior: "skeleton_warrior", proto.SkeletonMage: "skeleton_mage", proto.KeepPhantom: "keep_phantom",
 	proto.AshenDreadKnight: "ashen_dread_knight", proto.CinderHatchling: "cinder_hatchling",

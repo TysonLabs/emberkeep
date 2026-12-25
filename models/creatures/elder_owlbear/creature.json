@@ -1,0 +1,277 @@
+{
+  "$schema_version": 1,
+  "name": "Elder Owlbear",
+  "note": "Zone 4 Whispering Amberwood mini-boss: horned autumn-feathered owlbear, glowing amber eyes",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#ffb52a",
+    "#fff2b8",
+    "#e6dabb"
+  ],
+  "size": {
+    "long": 1.56,
+    "tall": 3.27,
+    "wide": 2.5,
+    "stand": 1.0625
+  },
+  "stars": {
+    "forward": 0.53,
+    "up": 3.52
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        15.0,
+        7.0,
+        5.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -35,
+          35
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        1.0,
+        17.0,
+        0.0
+      ],
+      "part": "head.vox",
+      "joint": [
+        8.0,
+        10.0,
+        2.0
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "at": [
+        7.0,
+        1.5,
+        0.0
+      ],
+      "part": "jaw.vox",
+      "joint": [
+        0.0,
+        2.0,
+        1.5
+      ],
+      "turns": {
+        "pitch": [
+          -5,
+          30
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        0.5,
+        13.5,
+        -12.0
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        4.0,
+        3.5,
+        12.5
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        0.5,
+        13.5,
+        12.0
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        4.0,
+        3.5,
+        12.5
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_l",
+      "parent": "arm_l",
+      "at": [
+        1.0,
+        -9.5,
+        -1.5
+      ],
+      "part": "forearm_l.vox",
+      "joint": [
+        4.5,
+        7.5,
+        14.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_r",
+      "parent": "arm_r",
+      "at": [
+        1.0,
+        -9.5,
+        1.5
+      ],
+      "part": "forearm_r.vox",
+      "joint": [
+        3.5,
+        7.5,
+        14.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0.0,
+        -1.0,
+        -6.5
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        4.5,
+        7.0,
+        16.0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0.0,
+        -1.0,
+        6.5
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        3.5,
+        7.0,
+        16.0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}

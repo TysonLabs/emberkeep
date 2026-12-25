@@ -163,8 +163,8 @@ type beastSound struct {
 
 // borrowedVoices are the creatures that have no sounds of their own yet and
 // are heard as another: the Bubbling Bog's (#567), the Mossy Meadowlands'
-// (#570), the Goblin Crags' (#575) and the mountain's (#578), by the folder
-// whose sounds they borrow.
+// (#570), the Goblin Crags' (#575), the Whispering Amberwood's (#576) and
+// the mountain's (#578), by the folder whose sounds they borrow.
 var borrowedVoices = map[int]string{
 	proto.BarfBlob: "mire_newt", proto.BogGoblinMage: "bloom_spitter",
 	proto.SwampBear: "brambleback", proto.BarfHound: "cinderhound",
@@ -174,6 +174,9 @@ var borrowedVoices = map[int]string{
 
 	proto.GoblinScavenger: "sproutling", proto.GoblinSapper: "mire_newt", proto.GoblinShaman: "bloom_spitter",
 	proto.CragTroll: "brambleback", proto.CrystalTrollBoss: "old_rootmother",
+
+	proto.LanternMyconid: "sproutling", proto.HollowScarecrow: "drowned_gardener",
+	proto.AmberTreant: "old_rootmother", proto.ElderOwlbear: "brambleback",
 
 	proto.SkeletonWarrior: "sproutling", proto.SkeletonMage: "bloom_spitter", proto.KeepPhantom: "bloomwarden",
 	proto.AshenDreadKnight: "old_rootmother", proto.CinderHatchling: "cinderhound", proto.ObsidianGargoyle: "brambleback",
@@ -257,6 +260,8 @@ func stride(kind int) float64 {
 	case proto.BarfBlob, proto.BogGoblinMage: // #567
 		return 1.7
 	case proto.GoblinScavenger, proto.GoblinSapper, proto.GoblinShaman: // #575
+		return 1.7
+	case proto.LanternMyconid, proto.HollowScarecrow: // #576
 		return 1.7
 	case proto.BarfHound: // its gait's stride
 		return 3

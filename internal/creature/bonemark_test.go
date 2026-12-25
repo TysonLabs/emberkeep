@@ -162,6 +162,29 @@ func TestTheGoblinsEffectsStartAtTheirHits(t *testing.T) {
 	}
 }
 
+// The amber creatures' effects start at the hit, where the ground they hit
+// is or at the part that makes them (#576).
+func TestTheAmberSpecialsStartTheirEffects(t *testing.T) {
+	for folder, want := range map[string]string{
+		"lantern_myconid": "spore_flash cap", "amber_treant": "root_slam ground", "elder_owlbear": "wing_gust ground",
+		"hollow_scarecrow": "", // it has none
+	} {
+		k := Named(folder)
+		got := ""
+		for _, m := range k.SpecialClip.Marks {
+			if m.VFX != "" {
+				got += m.VFX + " " + m.Place()
+				if m.At != k.Special.WindUp {
+					t.Errorf("%s: %s starts at %v s, and the hit is at %v", folder, m.VFX, m.At, k.Special.WindUp)
+				}
+			}
+		}
+		if got != want {
+			t.Errorf("%s starts %q, want %q", folder, got, want)
+		}
+	}
+}
+
 // The mountain's specials and the mage's bolt start their effects where and
 // when the hand-over from the effects says (#578), and Design's flares are
 // kept.
