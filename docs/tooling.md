@@ -492,13 +492,24 @@ run side by side, so the package takes about a minute on a Mac, not about
 - A test changes only its own server: no package variables, environment
   or working folder, and files only in `t.TempDir()`.
 
-The CI jobs give `go test` 25 minutes and each job 30.
+The CI jobs give `go test` 55 minutes and each job 75.
 
-## The Mac check
+## The checks
 
-GitHub runs Windows and Linux on every pull request, and those two must
-pass before it merges. GitHub has too few Mac runners, so its Mac job runs
-only on main. Before a release, run `make ci-mac` once on main, on a Mac. It
+| When | What runs |
+|---|---|
+| Before a pull request | `make gate`, on your own machine: all the tests |
+| On a pull request | `build.yml` vets and builds on Windows and Linux, with no tests |
+| On main, after each merge | `build.yml`: all the tests on Windows, Linux and a Mac |
+| On a version tag | `release.yml`: all the tests again, then the release |
+
+A failure that only Windows or Linux has shows on main, after the merge. Fix
+it before anything else merges, and never tag a version while main fails. When
+a change may work another way there (files, paths, the network, rounding of
+numbers), run all the tests on its branch first:
+`gh workflow run build.yml --ref BRANCH`.
+
+Before a release, run `make ci-mac` once on main, on a Mac. It
 runs `make gate` and the macOS 12 build on the pushed commit, in a clean
 checkout, and posts the "game (Mac, local)" status. Do not run it on each
 pull request: it takes 15 to 20 minutes and runs one at a time. See `scripts/ci-mac.sh`.
