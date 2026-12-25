@@ -91,7 +91,7 @@ func keepSiteOf(l worldgen.Land) *detail.Site {
 		return nil
 	}
 	x, y, z := l.KeepOrigin()
-	return &detail.Site{Plan: keep.MustShipped(), X: x, Y: y, Z: z, Layout: l.Layout}
+	return &detail.Site{Plan: keep.MustShipped(), X: x, Y: y, Z: z, Layout: uint8(l.Layout)}
 }
 
 // onLand gives the column of the land that a column of the world the keeper

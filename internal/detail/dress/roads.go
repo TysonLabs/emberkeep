@@ -245,7 +245,7 @@ func (r *roads) Dress(c *detail.Context, out *detail.Block) {
 
 // roadsMake lays out the ways of one world.
 func roadsMake(site detail.Site) []detail.Place {
-	w := &roadsWay{x: site.X, y: site.Y, z: site.Z, layout: site.Layout, marks: map[[2]int]roadsMark{}}
+	w := &roadsWay{x: site.X, y: site.Y, z: site.Z, layout: hexgrid.Layout(site.Layout), marks: map[[2]int]roadsMark{}}
 	w.layLines()
 	w.markRim()
 	w.markLanes()

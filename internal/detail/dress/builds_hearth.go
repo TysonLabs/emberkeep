@@ -60,7 +60,7 @@ func buildsHearths(s detail.Site) []detail.Place {
 	g, _ := hexgrid.ForAcres(hexgrid.PlotAcres, world.WorldSizeX/2, world.WorldSizeZ/2)
 	out := make([]detail.Place, 0, worldgen.MaxPlayers)
 	for n := 1; n <= worldgen.MaxPlayers; n++ {
-		x, z := g.Centre(s.Layout.Place(n))
+		x, z := g.Centre(hexgrid.Layout(s.Layout).Place(n))
 		out = append(out, buildsHearth{n: n, x: int(x), z: int(z), cx: x, cz: z})
 	}
 	return out
