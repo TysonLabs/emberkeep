@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homehex"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -280,8 +281,7 @@ func TestHomeJoinTakesTheWild(t *testing.T) {
 	}
 }
 
-// The Home Hex is level in the middle, for part P3 to build on, and has its
-// hearth.
+// The Home Hex is level in the middle, and has its hearth.
 func TestTheHomeHexIsLevel(t *testing.T) {
 	t.Parallel()
 	for seed := range uint32(20) {
@@ -292,14 +292,14 @@ func TestTheHomeHexIsLevel(t *testing.T) {
 			t.Errorf("seed %d: the Home Hex is at %d, under water", seed, want)
 		}
 		for a := range 32 {
-			for r := hearthFloor + 2.0; r <= homeLevel-2; r += 4 {
+			for r := hearthFloor + 2.0; r <= homehex.Flat-1; r += 4 {
 				x, z := cx+r*math.Cos(float64(a)*math.Pi/16), cz+r*math.Sin(float64(a)*math.Pi/16)
 				if got := l.Ground(int(x), int(z)); got != want {
 					t.Fatalf("seed %d: the ground is %d at (%.0f, %.0f) and %d in the middle", seed, got, x-cx, z-cz, want)
 				}
 			}
 		}
-		if hearths := l.Hearths(); hearths[0] != [2]float64{cx, cz} {
+		if hearths := l.Hearths(); hearths[0] != [2]float64{cx + 0.5, cz + 0.5} {
 			t.Errorf("seed %d: the first hearth is at %v", seed, hearths[0])
 		}
 	}

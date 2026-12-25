@@ -3,9 +3,9 @@ package worldgen
 import (
 	"fmt"
 	"hash/fnv"
-	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homehex"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -33,9 +33,10 @@ func (l Land) keepSite() keep.Site {
 }
 
 // HasKeep reports whether the Keep on its Crag stands in this land, with its
-// Chasm, caverns and the Rim Road. In the Home layout it does not: whatever
-// lists or finds a part of it finds none, and KeepOrigin names the middle of
-// the Home Hex, where nothing of the plan is.
+// Chasm, caverns and the Rim Road. In the Home layout it does not, and what
+// lists or finds a part of it finds none, but for the hearth, the landing, the
+// quest board and the dungeons' arches: those stand in the Home Hex
+// (homehex.go), and KeepOrigin names its middle.
 func (l Land) HasKeep() bool { return l.Layout == hexgrid.Old }
 
 func (l Land) stampKeep(w *world.World) { keep.MustShipped().Stamp(w, l.keepSite()) }
@@ -44,7 +45,8 @@ func (l Land) stampKeep(w *world.World) { keep.MustShipped().Stamp(w, l.keepSite
 // embers' block, in the Keep's Hearthyard (keep.Plan.HearthAt).
 func (l Land) KeepHearth() (x, y, z int, ok bool) {
 	if !l.HasKeep() {
-		return 0, 0, 0, false
+		x, y, z = l.homeMiddle()
+		return x, y, z, true
 	}
 	p := keep.MustShipped()
 	hx, hy, hz, ok := p.HearthAt()
@@ -60,7 +62,9 @@ func (l Land) KeepHearth() (x, y, z int, ok bool) {
 // and the way it faces.
 func (l Land) KeepBoard() (x, y, z int, facing string, ok bool) {
 	if !l.HasKeep() {
-		return 0, 0, 0, "", false
+		x, y, z = l.homeMiddle()
+		b := homehex.Board
+		return x + b.At[0], y, z + b.At[1], b.Facing, true
 	}
 	p := keep.MustShipped()
 	b := p.Board
@@ -91,10 +95,6 @@ const keepLanding = 12
 // of the column keepLanding blocks south of the hearth, on the way in from
 // the gate.
 func (l Land) KeepLanding() (x, z float64, ok bool) {
-	if !l.HasKeep() {
-		hx, hz := l.Grid().Centre(hexgrid.Hex{})
-		return math.Floor(hx) + 0.5, math.Floor(hz) + keepLanding + 0.5, true
-	}
 	hx, _, hz, ok := l.KeepHearth()
 	return float64(hx) + 0.5, float64(hz+keepLanding) + 0.5, ok
 }
@@ -111,7 +111,7 @@ type KeepArch struct {
 // KeepArches gives the Keep's dungeon arches in this land.
 func (l Land) KeepArches() []KeepArch {
 	if !l.HasKeep() {
-		return nil
+		return l.homeArches()
 	}
 	p, s := keep.MustShipped(), l.keepSite()
 	var out []KeepArch
@@ -142,7 +142,7 @@ func (l Land) KeepOutside() int {
 // Keep that fits it.
 func (l Land) KeepRev() string {
 	if !l.HasKeep() {
-		return homeRev
+		return l.homeRev()
 	}
 	s, reach := l.keepSite(), keep.MustShipped().Reach()
 	h := fnv.New64a()

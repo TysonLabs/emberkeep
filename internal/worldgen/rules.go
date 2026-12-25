@@ -3,7 +3,6 @@ package worldgen
 import (
 	"math"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -161,9 +160,6 @@ func (l Land) Hearths() [][2]float64 {
 	var out [][2]float64
 	if x, _, z, ok := l.KeepHearth(); ok {
 		out = append(out, [2]float64{float64(x) + 0.5, float64(z) + 0.5}) // the embers' middle
-	} else if !l.HasKeep() {
-		x, z := g.Centre(hexgrid.Hex{})
-		out = append(out, [2]float64{x, z})
 	}
 	for _, h := range l.placedHexes() {
 		if !l.Layout.InHeart(h) && l.hearth(h) {
