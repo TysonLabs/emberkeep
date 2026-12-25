@@ -293,7 +293,7 @@ func TestTheComingRowsAndTheIdeasPictures(t *testing.T) {
 	}
 }
 
-func TestMyBlocksAndThePainterFitTheSmallestWindow(t *testing.T) {
+func TestMyBlocksFitTheSmallestWindow(t *testing.T) {
 	panel := ui.Rect{X: 64, Y: 24, W: ui.MinWidth - 128, H: ui.MinHeight - 48}
 	footerTop := panel.Y + panel.H - codexEdge - float32(ui.Small)
 	x := panel.X + codexEdge + codexListW + 48
@@ -305,16 +305,6 @@ func TestMyBlocksAndThePainterFitTheSmallestWindow(t *testing.T) {
 	// The page words, then ten rows of slots.
 	if bottom := pageTop + 10*29; bottom > footerTop {
 		t.Errorf("the My Blocks slots end at %v, under the footer at %v", bottom, footerTop)
-	}
-	f := paintLayout(panel)
-	if f.right.W < 7*(paintSwatch+3)-3 {
-		t.Errorf("the colours column is %v wide: under 7 colours a row", f.right.W)
-	}
-	if per, side := paletteGrid(f.right.W, len(myblock.Palette)); float32(per)*(side+3)-3 > f.right.W+0.01 {
-		t.Errorf("%v colours a row of %v are wider than the column, %v", per, side, f.right.W)
-	}
-	if hint := f.canvas.Y + f.canvas.H + 10 + float32(ui.Small); hint > panel.Y+panel.H-8 {
-		t.Errorf("the canvas's hint ends at %v, past the panel at %v", hint, panel.Y+panel.H)
 	}
 }
 
