@@ -50,7 +50,7 @@ safe hexagon in the middle: nothing fights there, and nobody changes a block. No
 up:
 
 ```
-              [arches: garden, cellar, glasshouse, hollow]
+              [arches: cellar, glasshouse, hollow, garden]
                              way out
         way out                                   way out
      trophy hall            Central              feast hall
