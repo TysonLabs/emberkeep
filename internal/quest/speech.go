@@ -33,10 +33,19 @@ func (q *Quest) LineID(talk string, l Line) string {
 // HintID gives the id of the recording of a hint of one of the quest's
 // steps: the nudge, or the one that shows the answer.
 func (q *Quest) HintID(step string, show bool) string {
+	id, home := q.ID+"-"+step+"-nudge", ""
 	if show {
-		return q.ID + "-" + step + "-show"
+		id = q.ID + "-" + step + "-show"
 	}
-	return q.ID + "-" + step + "-nudge"
+	if i := q.Step(step); q.home && i >= 0 && q.Steps[i].Home != nil {
+		if home = q.Steps[i].Home.Nudge; show {
+			home = q.Steps[i].Home.Show
+		}
+	}
+	if home != "" {
+		return HomeID(id)
+	}
+	return id
 }
 
 // Readers are the voices that may read a talk's answers aloud to the player
@@ -55,6 +64,10 @@ func (q *Quest) AnswerID(reader, talk, choice string) string {
 func ReadID(reader string, parts ...string) string {
 	return reader + "-" + strings.Join(parts, "-")
 }
+
+// HomeID is the id of the recording of a line's words for a Home world
+// (home.go), by the id of the line.
+func HomeID(id string) string { return id + "-home" }
 
 // SpokenID is the id of the nth line, from 1, of a talk of a quest.
 func SpokenID(quest, talk string, n int) string { return fmt.Sprintf("%s-%s-%d", quest, talk, n) }

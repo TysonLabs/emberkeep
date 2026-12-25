@@ -9,9 +9,9 @@
   "icon": "claw_card",
   "needs": {"quests": ["who_took_blankets"]},
   "props": [
-    {"id": "mark_gate", "name": "three thin lines on the arch", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 0, 204], "within": 6}}]},
+    {"id": "mark_gate", "name": "three thin lines on the arch", "home": "three lines by the doormat", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 0, 204], "within": 6}}]},
     {"id": "doormat", "name": "the giants' doormat", "model": "doormat", "spots": [{"place": {"in": "keep", "at": [0, 0, 204]}}]},
-    {"id": "mark_stair", "name": "three thin lines by the banner", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 32, 66], "within": 6}}]},
+    {"id": "mark_stair", "name": "three thin lines by the banner", "home": "three thin lines by the pole", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 32, 66], "within": 6}}]},
     {"id": "mark_wall", "name": "three thin lines going up", "model": "claw_mark", "spots": [{"place": {"in": "keep", "at": [0, 72, 76], "within": 6}}]},
     {"id": "roof_lamp", "name": "a roof lamp", "model": "roof_lamp", "spots": [{"place": {"in": "scene", "at": [26.5, 42, 151.5]}}, {"place": {"in": "scene", "at": [46.5, 44, 103.5]}}, {"place": {"in": "scene", "at": [66.5, 66, 75.5]}}, {"place": {"in": "scene", "at": [104.5, 92, 64.5]}}, {"place": {"in": "scene", "at": [98.5, 81, 120.5]}}, {"place": {"in": "scene", "at": [130.5, 58, 128.5]}}, {"place": {"in": "scene", "at": [97.5, 42, 151.5]}}]},
     {"id": "small_door", "name": "the door with the tiny latch", "model": "door_tiny_latch", "spots": [{"place": {"in": "scene", "at": [89.5, 42, 150]}}]},
@@ -59,7 +59,7 @@
       {"who": "pip", "text": "That must have taken half the night."}
     ]},
     {"id": "filed", "lines": [
-      {"who": "librarian", "text": "A gate, a flag, a chimney, and thirty doors. Broken things, none."}
+      {"who": "librarian", "text": "A gate, a flag, a chimney, and thirty doors. Broken things, none.", "home": "A mat, a bow, a chimney, and thirty doors. Broken things, none."}
     ], "choices": [
       {"id": "careful", "text": "It was careful.", "then": "filed_careful"},
       {"id": "was_the_dragon", "text": "It was the dragon.", "then": "filed_was_the_dragon"}
@@ -79,12 +79,12 @@
   ],
   "steps": [
     {"id": "card", "kind": "talk", "objective": "Talk to the Librarian.", "icon": "claw_card", "after": "card_end", "hints": {"nudge": "The tall one is waiting, very quietly, with a card.", "show": "Walk to the Librarian and press the key."}, "talk": {"who": "librarian", "talk": "card"}},
-    {"id": "doormat", "kind": "find", "objective": "Find the mark by the big gate.", "icon": "doormat_giant", "after": "doormat", "hints": {"nudge": "Go to the gate we came in by, and look up.", "show": "Stand under the arch and press the key."}, "find": {"prop": "mark_gate", "count": 1}},
-    {"id": "banner", "kind": "find", "objective": "Find the mark at the great stair's top.", "icon": "claw_high", "after": "banner", "hints": {"nudge": "Up the great stair. It went the same way as us.", "show": "Look at the top of the arch, next to the flag."}, "find": {"prop": "mark_stair", "count": 1}},
-    {"id": "wall", "kind": "find", "objective": "Find the mark up on the wall.", "icon": "chimney_wrong", "after": "wall", "hints": {"nudge": "Into the tower on the left, and up two floors.", "show": "Out of the small door, then along the wall."}, "find": {"prop": "mark_wall", "count": 1}},
+    {"id": "doormat", "kind": "find", "objective": "Find the mark by the big gate.", "icon": "doormat_giant", "after": "doormat", "hints": {"nudge": "Go to the gate we came in by, and look up.", "show": "Stand under the arch and press the key."}, "home": {"objective": "Find the mark by the doormat.", "nudge": "Go south, past the old wall. Look down.", "show": "Stand on the doormat and press the key."}, "find": {"prop": "mark_gate", "count": 1}},
+    {"id": "banner", "kind": "find", "objective": "Find the mark at the great stair's top.", "icon": "claw_high", "after": "banner", "hints": {"nudge": "Up the great stair. It went the same way as us.", "show": "Look at the top of the arch, next to the flag."}, "home": {"objective": "Find the mark by the tall pole.", "nudge": "North, past the arches. It went our way too.", "show": "Look by the pole with the bow. Press the key."}, "find": {"prop": "mark_stair", "count": 1}},
+    {"id": "wall", "kind": "find", "objective": "Find the mark up on the wall.", "icon": "chimney_wrong", "after": "wall", "hints": {"nudge": "Into the tower on the left, and up two floors.", "show": "Out of the small door, then along the wall."}, "home": {"objective": "Find the mark by the chimney.", "nudge": "Now go a little way west. Look for a chimney.", "show": "Stand by the chimney and press the key."}, "find": {"prop": "mark_wall", "count": 1}},
     {"id": "roofs", "kind": "go", "objective": "Climb across the roofs to 7 lamps.", "icon": "roof_lamps", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "Look for the next lamp. The marks go towards it.", "show": "That lamp! I will show you."}, "in": "dragons_way", "go": {"to": {"in": "scene", "at": [97, 42, 149.5], "within": 3}, "through": [{"in": "scene", "at": [28.5, 42, 149], "within": 3}, {"in": "scene", "at": [45, 44, 102], "within": 3}, {"in": "scene", "at": [62, 66, 74], "within": 3}, {"in": "scene", "at": [99.5, 92, 65.5], "within": 3}, {"in": "scene", "at": [103.5, 81, 114.5], "within": 3}, {"in": "scene", "at": [126.5, 58, 124.5], "within": 3}], "lights": "roof_lamp", "back": true}, "says": [{"talk": "roof_washing", "on": "count", "n": 2}, {"talk": "roof_bridge", "on": "count", "n": 4}, {"talk": "roof_slip", "on": "slip"}]},
     {"id": "small_door", "kind": "use", "objective": "Open the door with the tiny latch.", "icon": "door_latch", "marker": {"in": "keep", "at": [0, 72, 76]}, "after": "small_door", "hints": {"nudge": "What a small latch, for such a big smudge.", "show": "Press the key at the door."}, "use": {"prop": "small_door", "count": 1}, "in": "dragons_way"},
-    {"id": "high_lantern", "kind": "use", "objective": "Light the lantern.", "icon": "stair_lantern", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "Behind the door. It is the twin of the one downstairs.", "show": "Press the key at the lantern."}, "use": {"prop": "stair_lantern", "count": 1}, "in": "dragons_way"},
+    {"id": "high_lantern", "kind": "use", "objective": "Light the lantern.", "icon": "stair_lantern", "marker": {"in": "keep", "at": [0, 72, 76]}, "hints": {"nudge": "Behind the door. It is the twin of the one downstairs.", "show": "Press the key at the lantern."}, "home": {"nudge": "Behind the door. It is the twin of the supper lantern."}, "use": {"prop": "stair_lantern", "count": 1}, "in": "dragons_way"},
     {"id": "filed", "kind": "talk", "objective": "Tell the Librarian what you found.", "icon": "librarian", "after": "filed_end", "hints": {"nudge": "Back to the tall one, with the news.", "show": "Go to the Librarian and press the key."}, "talk": {"who": "librarian", "talk": "filed"}},
     {"id": "good_manners", "kind": "scene", "objective": "Tell the Old Keeper about the doors.", "icon": "old_keeper", "marker": {"in": "keep", "at": [-16, 0, 131]}, "after": "good_manners", "hints": {"nudge": "He is listening. He has put down his spoon.", "show": "The scene plays by itself."}, "scene": {"id": "hall_supper", "seconds": 10}}
   ],

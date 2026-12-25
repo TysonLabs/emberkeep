@@ -79,6 +79,25 @@ line's id, only when it is not the one worked out from the talk, see
 [Spoken lines](speech.md)). A choice is `id`, `text` (at most 48) and
 optional `then`, the talk that follows. No answer is wrong.
 
+### Words for a Home world
+
+A new world (the Home layout, #549) has no giant Keep. A text that names a place
+of the Keep has other words for such a world, beside the old ones:
+
+| Where | Field |
+|---|---|
+| A line of a talk | `home`: the other text |
+| A prop | `home`: the other name |
+| A step | `home`: `objective`, `nudge` and `show`, each only when it is another |
+
+They follow the same rules as the old words and may not be the same as them. A
+recorded line's Home words are a line of their own, with `-home` at the end of
+the id ([Spoken lines](speech.md)). The client picks by the world it is in
+(`Book.Home` in `internal/quest/home.go`); an older world never sees them. All of
+them are in [one table](quests/home-words.md): add a new one there too.
+`TestAHomeWorldNamesNoGonePlace` fails when a text of a Home world names a place
+that is not there. A step in a set piece is passed: it brings its place along.
+
 ### A step
 
 Every step has `id`, `kind`, `objective` (at most 8 plain words), `icon` and

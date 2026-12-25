@@ -112,12 +112,17 @@ const (
 	questPopTime = 0.5
 )
 
-// questBook gives the quest files.
+// questBook gives the quest files, in the words of the world the keeper is
+// in: a Home world has some of its own (quest.Book.Home).
 func (g *game) questBook() *quest.Book {
-	if g.quests.book != nil {
-		return g.quests.book
+	b := g.quests.book
+	if b == nil {
+		b = startBook()
 	}
-	return startBook()
+	if !g.land.HasKeep() {
+		return b.Home()
+	}
+	return b
 }
 
 // objective is what a keeper is to do now.

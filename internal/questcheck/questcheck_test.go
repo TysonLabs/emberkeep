@@ -216,6 +216,9 @@ func TestWhatIsFound(t *testing.T) {
 			step(q, 2)["lend"] = "bow"
 		}, "steps[3].defeat.foes[1].count", "quest board", true},
 		{"the answer twice", func(q, _ m) { h := step(q, 0)["hints"].(m); h["show"] = h["nudge"] }, "steps[1].hints", "answer", true},
+		{"three sentences for a Home world", func(q, _ m) { at(q, "talks", 0, "lines", 0).(m)["home"] = "One. Two! Three?" }, "talks[1].lines[1].home", "3 sentences", false},
+		{"two objectives for a Home world", func(q, _ m) { step(q, 0)["home"] = m{"objective": "Go in. Talk to him."} }, "steps[1].home.objective", "one thing", false},
+		{"a hint for a Home world that says no more", func(q, _ m) { s := step(q, 0); s["home"] = m{"nudge": s["hints"].(m)["show"]} }, "steps[1].home", "answer", true},
 	}
 	for f := range progress.Types {
 		if !f.Built() { // the first weapon still to be built, while there is one

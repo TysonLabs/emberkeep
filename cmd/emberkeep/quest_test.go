@@ -288,7 +288,7 @@ func TestEveryRewardIsShownAtTheEnd(t *testing.T) {
 			want = append(want, keepsakeName(id))
 		}
 		for _, id := range q.Rewards.Opens {
-			name, _ := rewardOpens(id)
+			name, _ := rewardOpens(id, false)
 			want = append(want, name)
 		}
 		g.questHears(proto.QuestReward{Quest: q.ID, XP: 10, Type: ty})
