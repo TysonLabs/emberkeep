@@ -166,6 +166,25 @@ const (
 	LeafPile
 	AmberFern
 
+	// Dragon's Mountain Keep (#578, docs/mountain.md): the basalt of its
+	// cliffs, its slate brick, the pale stone, the horn and the amber eyes
+	// its dragons are carved of, and its amber-gold vents. Only the mountain
+	// is built of them.
+	Basalt
+	BasaltPale
+	AshEarth
+	MountainBrick
+	MountainBrickWorn
+	CourtPaving
+	DragonScale
+	DragonHorn
+	DragonEye
+	EmberVent
+	EmberCrack
+	FireBowl
+	SummitDoor
+	AshTuft
+
 	blockCount // number of defined block types; keep last
 )
 
@@ -317,6 +336,20 @@ const (
 	TileLanternShrooms
 	TileLeafPile
 	TileAmberFern
+	TileBasalt
+	TileBasaltPale
+	TileAshEarth
+	TileMountainBrick
+	TileMountainBrickWorn
+	TileCourtPaving
+	TileDragonScale
+	TileDragonHorn
+	TileDragonEye
+	TileEmberVent
+	TileEmberCrack
+	TileFireBowl
+	TileSummitDoor
+	TileAshTuft
 
 	TileCount // number of tiles; keep last
 )
@@ -450,6 +483,21 @@ var blocks = [blockCount]blockInfo{
 	LanternShrooms:    {name: "small lantern mushrooms", tiles: uniform(TileLanternShrooms), light: 5, shape: shroomShape},
 	LeafPile:          {name: "fallen leaves", tiles: uniform(TileLeafPile), shape: leafPileShape},
 	AmberFern:         {name: "bronze fern", tiles: uniform(TileAmberFern), shape: fernShape},
+
+	Basalt:            {name: "basalt", solid: true, opaque: true, tiles: uniform(TileBasalt)},
+	BasaltPale:        {name: "pale basalt", solid: true, opaque: true, tiles: uniform(TileBasaltPale)},
+	AshEarth:          {name: "ash", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileAshEarth, FaceSide: TileAshEarth, FaceBottom: TileBasalt}},
+	MountainBrick:     {name: "slate brick", solid: true, opaque: true, tiles: uniform(TileMountainBrick)},
+	MountainBrickWorn: {name: "worn slate brick", solid: true, opaque: true, tiles: uniform(TileMountainBrickWorn)},
+	CourtPaving:       {name: "courtyard paving", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileCourtPaving, FaceSide: TileMountainBrick, FaceBottom: TileMountainBrick}},
+	DragonScale:       {name: "carved scales", solid: true, opaque: true, tiles: uniform(TileDragonScale)},
+	DragonHorn:        {name: "carved horn", solid: true, opaque: true, tiles: uniform(TileDragonHorn)},
+	DragonEye:         {name: "dragon's eye", solid: true, opaque: true, tiles: uniform(TileDragonEye), light: 6},
+	EmberVent:         {name: "ember vent", solid: true, opaque: true, tiles: uniform(TileEmberVent), light: 9},
+	EmberCrack:        {name: "ember crack", solid: true, opaque: true, tiles: uniform(TileEmberCrack), light: 5},
+	FireBowl:          {name: "fire bowl", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileEmberVent, FaceSide: TileFireBowl, FaceBottom: TileMountainBrick}, light: 9},
+	SummitDoor:        {name: "summit door", solid: true, opaque: true, tiles: uniform(TileSummitDoor)},
+	AshTuft:           {name: "ash tuft", tiles: uniform(TileAshTuft), shape: scrubShape},
 }
 
 // keepBlock is a whole block of the Keep with one tile on every face.

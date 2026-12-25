@@ -1,0 +1,125 @@
+# Dragon's Mountain Keep
+
+The land of the leveling zone `dragons_mountain_keep` (#578, #549), for levels 9 and
+10: dark basalt cliffs that climb to the north, amber-gold ember vents, a stone
+bridge carved as two dragons, a walled courtyard, and the shut summit gate. This page
+is about the land: where it is, how it is laid out, what it is built of and how it is
+drawn. Creatures, encounters and effects have their own pages. It is not the Heart's
+[Keep](keep.md).
+
+**The game has no mountain yet.** The zone's list of hexagons in
+`data/world/zones.json` is empty. While it is, the generator makes the same land as
+before, block for block (`TestLandAsBeforeTheBog`). The mountain is made only for a
+picture or a measurement, with `-mountain`.
+
+## Look at it
+
+    go run ./cmd/emberkeep -mountain cmd/emberkeep/testdata/mountain -screenshot mountain.png -x 896 -z 170 -face 896,131 -pitch 10 -hour 12
+
+`-mountain DIR` makes the land with the mountain on the hexagon
+`dragons_mountain_keep` has in `world/zones.json` in that folder.
+`cmd/emberkeep/testdata/mountain` has the one it is to get, `[0, -5]`. It works only
+with `-screenshot` or `-bench`, and not with `-join`: such a world is made in memory and
+never saved. Other places to stand:
+
+| View | Flags |
+|---|---|
+| From the plot to the south | `-players 18 -x 896 -z 290 -y 245 -face 896,131 -pitch -4` |
+| The approach | `-players 18 -x 896 -z 214 -face 896,131 -pitch 11` |
+| The bridge from its side | `-x 925 -z 172 -y 214 -face 890,166 -pitch -12` |
+| The courtyard | `-x 900 -z 132 -face 893,100 -pitch 8` |
+| The vents | `-x 940 -z 132 -face 958,136 -pitch -8` |
+| The gargoyles' terrace | `-x 926 -z 84 -face 945,86 -pitch 2` |
+| The summit gate | `-x 896 -z 84 -face 896,66 -pitch 22` |
+
+`-players 18` places the plot at `[0, -4]`, so that a keeper can stand on it.
+`-life-at SECONDS` holds the embers, the smoke and the flames still, as it does the
+other [signs of life](life.md).
+
+## How it is laid out
+
+`internal/mountain` lays it out (`mountain.New` gives a `Plan`), from the seed and the
+hexagon alone, so it is the same for every player and stays the same when one joins.
+`internal/worldgen/mountain.go` makes its ground of blocks, and `mountain_keep.go`
+what is built and carved on it.
+
+The hexagon is 153 blocks across. The way in is always from the south. It leads over the
+bridge, through the keep's gate and the courtyard, and up the stairs to the summit gate.
+
+- **Sites** (`Plan.Sites`) are flat, dry and open to the sky. Each has an id, a role, a
+  middle and a radius in blocks. A game gets them with `worldgen.Land.Mountain()`, which
+  is nil in a land with no mountain. East and south of the hexagon's middle:
+
+  | Id | Role | Radius | East, south | Where |
+  |---|---|---|---|---|
+  | `mountain_bridge_1` | `bridge` | 9 | 0, 36 | The middle of the bridge, over the chasm |
+  | `mountain_vent_1` | `vent` | 9 | 56, 4 | The vents east of the courtyard |
+  | `mountain_vent_2` | `vent` | 9 | -56, 4 | The vents west of the courtyard |
+  | `mountain_court_1` | `court` | 14 | 0, -17 | The courtyard |
+  | `mountain_wall_1` | `wall` | 9 | 43, -45 | The gargoyles' terrace, under the peaks |
+
+  At least 28.3 blocks lie between the edges of any two (the courtyard and the terrace),
+  over the packs' `clear_reach` of 28. There is one `bridge` site: a second does not fit.
+- **Ways** (`Plan.Walks`) join every site. They never step more than one block and have
+  7 blocks of air over them. From the courtyard a gate on each side leads to the vents. The
+  terrace is reached from the summit and from the eastern vents.
+- **Nobody gets stuck.** The chasm's floor is dry ash, and a ramp at each end climbs to
+  the vents. Every hollow in the rock is lifted until a keeper can jump out of it
+  (`wayOut`). `TestNobodyIsStuckOnTheMountain` finds every place a keeper can get to,
+  and a way back from each. No ember does harm.
+- **Heights** follow the land at the way in: the landing is 6 over it, the chasm's floor
+  up to 16 under the landing, the courtyard 12 over it, the vents 4 under the
+  courtyard, the summit 12 over it, and the highest peak about 58 over the summit.
+- **The edge.** The rock comes down to the land beside it over the last 12 blocks. No block
+  of a neighbour changes (`TestMountainLeavesItsNeighbours`, with the plot placed and not),
+  but for leaves that reach into fogged land.
+- **Behind it** only about 55 blocks of fogged land lie before the edge of the world. The
+  peaks hide that edge from the summit (`TestMountainIsMade`).
+- **Whose it is.** Its hexagon has the kind `worldgen.Mountain`: anyone may walk there, and
+  nobody may build or dig. The Heart, a plot and the zones before it come first.
+
+**The summit gate** is a landmark. Its doors are shut and nothing opens them.
+
+## What it is built of
+
+Fourteen block types, `world.Basalt` to `world.AshTuft`, at the end of the list. No menu
+offers them to a player.
+
+- The cliffs are columns of `Basalt`, each 3 or 4 blocks wide with a top of its own, and
+  `EmberCrack` seams run through the rock that shows.
+- The dragons are of `DragonScale`, paler than all round them, with `DragonHorn` and
+  `DragonEye`. Their bodies are the bridge's parapets, 3 blocks high, so nobody jumps
+  over by accident. The keep's gate is a third dragon's open jaws.
+- They have no recipe in [fine detail](detail.md): at every quality they are drawn as their
+  tiles.
+
+## How it is drawn
+
+`cmd/emberkeep/mountain.go`, and the parts named `mountain` of the block shader in
+`scene.go`.
+
+- The light of its glowing blocks is amber-gold. So are its embers and flames. All are
+  yellower than the oranges of a danger telegraph, `#FF8A24` and `#FF5A1F`
+  (`TestMountainEmbersAreNoTelegraph`).
+- At night a cold blue dusk is added, so no part is black.
+- Each vent smokes and gives off embers. The great vent on the highest peak smokes high
+  enough to be seen from the plots.
+- The smoke, the embers and the flames hold still with Reduced motion.
+
+## What it costs
+
+COST
+
+## Before the zone gets its hexagon
+
+Filling the list is a change of its own. It needs what
+[the bog's](bog.md#before-the-zone-gets-its-hexagons) does: a new protocol version, and a
+decision for saved worlds.
+
+## Numbers to tune
+
+- `internal/mountain/mountain.go`: the first `const` block (sites, bridge, courtyard and
+  heights), and `peaks`.
+- `cmd/emberkeep/mountain.go`: how many embers, how high they and the smoke rise, their
+  colours, and how far off they are drawn.
+- `scene.go`: `lamps` for the light of the vents, and the colour of the dusk.

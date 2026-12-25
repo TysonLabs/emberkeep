@@ -41,7 +41,7 @@ func TestTheAttacksAreWhole(t *testing.T) {
 		CinderBite.ID != proto.CinderBite || SparkBreath.ID != proto.SparkBreath || ObsidianRake.ID != proto.ObsidianRake || StoneSlam.ID != proto.StoneSlam {
 		t.Error("the attacks' numbers are not the protocol's")
 	}
-	if AttackNumbered(0) != nil || AttackNumbered(55) != nil || AttackNumbered(last+1) != nil {
+	if AttackNumbered(0) != nil || AttackNumbered(50) != nil || AttackNumbered(51) != nil || AttackNumbered(last+1) != nil {
 		t.Error("an attack has a number that is none")
 	}
 }

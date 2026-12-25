@@ -175,6 +175,7 @@ func main() {
 	meadowFlag := flag.String("meadow", "", "with -screenshot or -bench, and no -join: make the land with the Mossy Meadowlands on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/meadow, and the players' hexagons with the paths and hedges proposed for them; never in play, and never in a world that is kept (#570, docs/meadow.md)")
 	cragsFlag := flag.String("crags", "", "with -screenshot or -bench, and no -join: make the land with the Goblin Crags on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/crags; never in play, and never in a world that is kept (#575, docs/crags.md)")
 	amberwoodFlag := flag.String("amberwood", "", "with -screenshot or -bench, and no -join: make the land with the Whispering Amberwood on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/amberwood with -bog and the same folder; never in play, and never in a world that is kept (#576, docs/amberwood.md)")
+	mountainFlag := flag.String("mountain", "", "with -screenshot or -bench, and no -join: make the land with Dragon's Mountain Keep on the hexagon it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/mountain; never in play, and never in a world that is kept (#578, docs/mountain.md)")
 	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish), ducks (with -screenshot: a Duck Family crossing the view) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
@@ -285,6 +286,12 @@ func main() {
 	if *amberwoodFlag != "" {
 		if err := previewAmberwood(*amberwoodFlag, *screenshot != "" || *bench > 0, *join, *players); err != nil {
 			fmt.Fprintln(os.Stderr, "emberkeep: -amberwood:", err)
+			os.Exit(2)
+		}
+	}
+	if *mountainFlag != "" { // after them all
+		if err := previewMountain(*mountainFlag, *screenshot != "" || *bench > 0, *join, *players); err != nil {
+			fmt.Fprintln(os.Stderr, "emberkeep: -mountain:", err)
 			os.Exit(2)
 		}
 	}
