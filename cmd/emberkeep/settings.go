@@ -9,6 +9,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 )
@@ -22,6 +23,10 @@ type settings struct {
 	// ReducedMotion reduces the first-person arms' motion and turns off the
 	// screen shake, the hit-stop, the menu fade and the dodge sweep.
 	ReducedMotion bool `json:"reduced_motion"`
+	// Windowed is the game in a window. It is kept as "windowed" so that a
+	// file without it gives the default, full screen without a border. The
+	// launcher sets it before the game starts, and F11 while it runs.
+	Windowed bool `json:"windowed,omitempty"`
 	// NoShake is the Screen shake setting turned off: hits do not shake
 	// the view, and the hit-stop stays (#205). It is kept as "off" so that
 	// a file from before the setting, without it, gives the default, On.
@@ -79,14 +84,14 @@ const (
 
 // uiSizeWords are the UI sizes as settings.json keeps them and -ui-size
 // takes them; Auto is "auto" there and left out of the file.
-var uiSizeWords = [uiSizes]string{"small", "auto", "large", "extra_large"}
+var uiSizeWords = prefs.SizeWords
 
 // uiSizeNames are the UI sizes as their buttons say them.
-var uiSizeNames = [uiSizes]string{"Small", "Auto", "Large", "Extra large"}
+var uiSizeNames = prefs.SizeNames
 
 // uiSizeOffsets are what each UI size adds to the scale the window gives.
 // ui.AutoScale keeps the sum within what the window can show.
-var uiSizeOffsets = [uiSizes]float32{-0.5, 0, 0.5, 1}
+var uiSizeOffsets = prefs.SizeOffsets
 
 // parseUISize reads a UI size from its word.
 func parseUISize(word string) (uiSize, bool) {
@@ -129,7 +134,7 @@ const uiSizeDescription = "How large the menus and the HUD are. A small window h
 const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
 // settingsFile is the file the settings are kept in, beside the window's.
-const settingsFile = "settings.json"
+const settingsFile = prefs.File
 
 // settingsPath gives the file the settings are kept in, or "" if there is
 // no folder for it.
@@ -234,6 +239,16 @@ func (v *settingsView) turnTo(page int) {
 func (g *game) openSettings() {
 	g.menu.pane = paneSettings
 	g.menu.set = settingsView{}
+}
+
+// setWindowed keeps whether the game is in a window or full screen, so
+// that the next game starts the same way.
+func (g *game) setWindowed(on bool) {
+	if g.settings.Windowed == on {
+		return
+	}
+	g.settings.Windowed = on
+	g.keepSettings()
 }
 
 // setReducedMotion turns reduced motion on or off, and keeps the choice.

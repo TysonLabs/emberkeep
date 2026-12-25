@@ -14,7 +14,7 @@
 !docs/**/*.png
 # Pictures the game embeds
 !cmd/emberkeep/effects/*.png
-!cmd/launcher/art/*.png
+!cmd/launcher/art/**/*.png
 !cmd/emberkeep/art/*.png
 !cmd/internal/ui/art/*.png
 

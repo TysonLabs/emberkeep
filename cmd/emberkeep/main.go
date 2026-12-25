@@ -1976,13 +1976,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	come := func() (client.Link, proto.Welcome, *world.World, []proto.Event, error) { return enter(seed, nil) }
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
-		win.Restore(winkeep.GamePath())
+		kept = loadSettings(settingsPath())
+		win.Restore(winkeep.GamePath(), !kept.Windowed)
 		defer func() {
 			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
 				glog.Printf("could not keep the window: %v", err)
 			}
 		}()
-		kept = loadSettings(settingsPath())
 		screen = newLoadScreen(hud, kept)
 		defer screen.unload()
 		come = func() (client.Link, proto.Welcome, *world.World, []proto.Event, error) {
@@ -2306,6 +2306,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				showDebug = !showDebug
 			}
 			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
+			if resizable {
+				g.setWindowed(!win.Full())
+			}
 			if !hidden && rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				was := g.mode
 				if g.changeMode(); g.mode == building || (g.mode != was && g.third) {

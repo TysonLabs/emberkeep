@@ -86,20 +86,21 @@ func (k *Kit) Slider(r Rect, share, step float32, can, marked bool) float32 {
 			share = to
 		}
 	}
-	fill, knob, edge := Gold, Cream, Border
+	t := k.style()
+	fill, knob, edge := t.Gold, Cream, t.Edge
 	switch s {
 	case hovered, pressed:
-		knob, edge = White, Gold
+		knob, edge = White, t.Gold
 	case disabled:
-		fill, knob = Border, TextDim
+		fill, knob = t.Edge, t.Dim
 	}
 	x, mid := sliderKnob(r, share), r.Y+r.H/2
 	line := Rect{r.X, mid - SliderLine/2, r.W, SliderLine}
-	k.fill(line, Well)
+	k.fill(line, t.Well)
 	if share > 0 {
 		k.fill(Rect{line.X, line.Y, x - line.X, line.H}, fill)
 	}
-	k.line(line, BorderWidth, Border)
+	k.line(line, BorderWidth, t.Edge)
 	b := Rect{x - SliderKnobW/2, mid - SliderKnobH/2, SliderKnobW, SliderKnobH}
 	rl.DrawRectangleRounded(k.rec(b), 0.5, 6, knob)
 	rl.DrawRectangleRoundedLinesEx(k.rec(b), 0.5, 6, k.px(SelectWidth), edge)
