@@ -48,8 +48,8 @@ the other [signs of life](life.md).
 ## How it is laid out
 
 `internal/meadow` lays it out (`meadow.New` gives a `Plan`) on one to three hexagons,
-from the seed and the hexagons alone, so it is the same for every player and stays the
-same when one joins. It knows nothing of where in the world they are.
+from the seed, the meadow hexagons and the sides open to trails. The bog closes
+any side it shares with the meadow. The plan stays the same when a player joins.
 `internal/worldgen/meadow.go` makes it of blocks. What it shares with the bog is in
 `internal/zoneplan`.
 
@@ -79,7 +79,8 @@ same when one joins. It knows nothing of where in the world they are.
   this land.
 - **The edge.** Over the last 34 blocks the meadow's height and surface pass into those
   of the land beside it, all inside its own hexagons: no block of a neighbour changes
-  (`TestMeadowLeavesItsNeighbours`).
+  (`TestMeadowLeavesItsNeighbours`). Only the leaves of a tree at the edge of the land
+  may reach into the empty fog behind it, as beside the bog.
 - **Whose it is.** A meadow hexagon has the kind `worldgen.Meadow`: anyone may walk
   there, and nobody may build or dig. The Heart, a plot and the bog come before it.
 

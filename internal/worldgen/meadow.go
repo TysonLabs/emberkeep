@@ -79,6 +79,7 @@ func (l Land) zoneLand() []hexgrid.Hex { return append(l.bogLand(), l.meadowLand
 type meadowKey struct {
 	seed uint32
 	at   meadowHexes
+	bog  bogHexes
 }
 
 var meadowPlans sync.Map // meadowKey to *meadow.Plan
@@ -90,14 +91,14 @@ func (l Land) Meadow() *meadow.Plan {
 	if len(l.meadowLand()) == 0 {
 		return nil
 	}
-	k := meadowKey{l.Seed, l.meadow}
+	k := meadowKey{l.Seed, l.meadow, l.bog}
 	if p, ok := meadowPlans.Load(k); ok {
 		return p.(*meadow.Plan)
 	}
 	hexes := slices.Clone(l.meadow.at[:l.meadow.n])
 	// No trail leads to the bog beside it, which is for higher levels.
 	open := func(h hexgrid.Hex) bool {
-		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers
+		return h.InHeart() || h.Ring() <= plotRings && hexgrid.Index(h) <= MaxPlayers && !slices.Contains(l.bog.at[:l.bog.n], h)
 	}
 	p, _ := meadowPlans.LoadOrStore(k, meadow.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

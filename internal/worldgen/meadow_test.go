@@ -322,3 +322,19 @@ func TestMeadowIsMade(t *testing.T) {
 		t.Error("the bog beside it is not whole")
 	}
 }
+
+// TestMeadowNoTrailToBog holds that no trail leads to a bog beside the
+// meadow, also where the bog lies on a hexagon a player could have.
+func TestMeadowNoTrailToBog(t *testing.T) {
+	t.Parallel()
+	h := hexgrid.Place(2)
+	l := New(1, 1).WithMeadow(hexgrid.Place(3))
+	for _, land := range []Land{l, l.WithBog(h)} {
+		found := slices.ContainsFunc(land.Meadow().Walks, func(w meadow.Walk) bool {
+			return land.Grid().At(w.AX, w.AZ) == h
+		})
+		if found == land.inBog(h) {
+			t.Errorf("a trail to %v: %v, the bog there: %v", h, found, land.inBog(h))
+		}
+	}
+}
