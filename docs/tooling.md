@@ -61,6 +61,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `audio/recipes/*.json` | 1 | `internal/synth` (`recipe.go`) | "Recipes" in [Sound](audio.md) |
 | `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
+| `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
@@ -99,6 +100,34 @@ The day and night of the land (#400). Each name ends in its unit.
 | `start_hour` | 0 to less than 24 | The hour a new world starts at (8) |
 | `night_from_hour`, `night_to_hour` | sunset to 24, 0 to sunrise | When the night's animals are out (19.5 to 5) |
 | `keys` | 2 or more, hours in order | The sky at some hours: `hour`, `sky` (overhead) and `horizon` (also the fog), `sky_light` and `sun_light` (the share of the day's light for each colour: `#ffffff` is the full day; at night the sun's is the moon's), and `stars` (0 to 1). Colours are `#rrggbb`. Between two keys the look is mixed; after the last it mixes towards the first |
+
+### world/zones.json
+
+The leveling zones of the land (#549): groups of 1 to 3 hexagons, each with
+a name and a level band, for the map to draw. They are data only: the land,
+the plots, the quests and the dungeons do not change with them. The game
+reads them with `internal/zones` (`Built`, or `Load` for a folder; with no
+file there are no zones). `zones` is a list, in the order a list shows them.
+Every key is required.
+
+| Key | What it is |
+|---|---|
+| `id`, `season`, `icon` | Ids: small letters, digits and `_`, a letter first. No two zones have the same `id`. `icon` names the picture the map shows |
+| `name` | The name players read |
+| `hexes` | At most 3 hexagons as `[q, r]` (`hexgrid.Hex`: the Heart's middle is `[0, 0]`, q counts east, r south). An empty list is a zone that is not placed yet: the map draws nothing for it |
+| `levels` | The level band, `[least, most]`, from 1 to the highest level (10) |
+| `tint` | The zone's colour, `#rrggbb`. No two zones have the same one, and none is red or orange: those are for danger ([ui.md](ui.md)) |
+| `quests` | The ids of quests in `quests/` that belong to the zone |
+| `dungeon` | The id of the dungeon in `dungeons/spring.json` with its entrance there, or `""` |
+| `secrets` | Ids of its secrets. Nothing has such an id yet, so only the form is checked |
+
+The reader refuses a hexagon that is in two zones, or that is outside the
+world's land: the Heart, the 18 plots and the fogged land round them, as in a
+world with every plot taken. A world with fewer players has less land.
+
+The five Spring zones have no hexagons and no quests yet: where they lie,
+and which quests belong to them, is not decided (#549). The Bubbling Bog has
+no dungeon.
 
 ### The Keep's plan
 
