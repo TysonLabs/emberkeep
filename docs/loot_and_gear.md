@@ -128,7 +128,9 @@ What is in play (#604):
 - The server crafts and salvages the tiers' pieces, and a win in a zone with a tier gives that tier's pieces. The
   Hearth's screen crafts only Spring pieces so far.
 - A worn piece of a tier shows on the keeper, in first person and to friends.
-- Not yet: what the perks do, and the drops of `catalogue.json` (each keeper's own drops on the ground).
+- Leaders and bosses of the zones, and the bosses of the dungeons, drop each keeper's own pieces on the ground. F picks one
+  up, and what is left lying comes to the backpack ([Architecture](architecture.md#loot-on-the-ground-604)).
+- Two perks work: Second Wind and Bog-Walker. The others do nothing yet.
 
 The models and pictures there are:
 

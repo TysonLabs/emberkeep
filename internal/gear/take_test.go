@@ -35,11 +35,11 @@ func TestTakingAPieceFromTheGround(t *testing.T) {
 		k, _, _ = k.Take(tn, it, true)
 	}
 	n, f, err := k.Take(tn, it, true)
-	if err != nil || len(n.Pieces) != maxPieces || len(f.Pieces) != 0 || f.Materials["bog_hide"] == 0 && len(f.Materials) == 0 {
+	if err != nil || len(n.Pieces) != maxPieces || len(f.Pieces) != 0 || len(f.Materials) == 0 {
 		t.Errorf("at the most a record holds: %v, %d pieces, found %+v", err, len(n.Pieces), f)
 	}
-	got, rest, err := ReadKit(n.Append(nil), tn)
-	if err != nil || len(rest) != 0 || len(got.Pieces) != maxPieces {
+	got, err := ReadRecord(n.Append(nil), tn)
+	if err != nil || len(got.Pieces) != maxPieces {
 		t.Errorf("the record: %d pieces, %v", len(got.Pieces), err)
 	}
 }

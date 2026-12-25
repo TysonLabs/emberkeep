@@ -56,7 +56,6 @@ func lootNotes(all []proto.Event) (out []int) {
 	return out
 }
 
-// dropKeeper joins a keeper to the land.
 func dropServer(t *testing.T, names ...string) (*Server, []*client) {
 	t.Helper()
 	s := newServer(t, max(1, len(names)))

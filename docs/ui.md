@@ -2084,11 +2084,12 @@ Built from issue #323, with HearthKeeper's copy. Code:
 
 Built from issue #604, from Design's picture
 (`design/loot/loot_ui_and_beams_mockup.png` on `design/ui-pass-1`). The rules
-are in [Loot and gear](loot_and_gear.md). Nothing drops in play yet: the
-server sends no loot, and `-loot-demo` shows it. Code: `internal/lootdrop`
-(the flight, which chime, which card), `cmd/internal/impact/loot.go` and
-`loot_draw.go` (the light), `cmd/emberkeep/loot_drops.go`, `loot_piece.go`
-and `loot_card.go`.
+are in [Loot and gear](loot_and_gear.md), and what the server does in
+[Architecture](architecture.md#loot-on-the-ground-604). `-loot-demo` shows it
+with no server. Code: `internal/lootdrop` (the flight, which chime, which
+card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
+`cmd/emberkeep/loot_drops.go`, `loot_take.go`, `loot_piece.go` and
+`loot_card.go`.
 
 - **The flight.** A drop is a piece, where it starts, where it lands, when,
   and a seed. Where it is at a moment follows from those alone, so whoever
@@ -2134,10 +2135,18 @@ and `loot_card.go`.
   two-handed weapon.
 - **In a fight** there is no card while any danger mark shows. A menu hides it
   too.
+- **Picking up is F**, as all that is taken: the prompt says "Pick up" and the
+  piece's name, for a piece that lies within 3.5 blocks. It is the one aimed at,
+  else the nearest, and the card is then of the same piece. Walking over a piece
+  does nothing. F shows only what a quest needs before it.
+- **With a full backpack** the piece stays, and the line says "Your backpack is
+  full! Make room first." What was left lying says "Your loot is in your
+  backpack!" What was found comes as the usual toasts.
 - Names, perks and their words come from `data/gear/catalogue.json`.
-- The pieces themselves are simple shapes for now, one for each slot, drawn
-  by `drawLootPiece` alone: the models of `models/gear` are worn, and none is
-  made to lie on the ground yet.
+- **The pieces** are Design's models of `models/gear` (`figure.Lying`): a helm
+  and boots stand, and all else lies on its flat side. A piece with no file of its
+  own is a simple shape for its slot (`drawLootPiece`): a tier's legs, boots,
+  gloves, amulet and ring, and a tier's weapon that is not a sword.
 
 `-loot-demo fountain`, `beams` or `card` shows each, in play too, where the
 fountain comes again every 6 s with its chimes. `-loot-demo fountain,SECONDS`
@@ -2503,7 +2512,7 @@ and `travel.go`.
 - **Creature Workshop:** the entry's words and "Coming later."
 - **Prompt:** an "F" key cap with what can be used here: "Hearth" beside the
   player's hearth (the Hearth station, #337), "Spar" in the Sparring ring,
-  "Talk to Pip", "Open chest" and the others. The "Tab" key cap goes only with
+  "Talk to Pip", "Open chest", "Pick up" loot (#604) and the others. The "Tab" key cap goes only with
   "Guide", in the training grounds and in the workshop, where nothing is near
   (`promptWord`, `promptKey`). A new thing to use goes in `promptWord` and
   `pressUse`, in the same order.
