@@ -78,6 +78,42 @@ A zone's combat passes the bar when:
 - [ ] Every signature attack or ability has all three VFX beats.
 - [ ] No friendly effect uses `#FF8A24` / `#FF5A1F`, and enemy telegraphs stay visible in 4-player co-op.
 
+### 1.5 Soulslike Mini-Boss & Raid Boss Design Pillars (Demon's Souls DNA, Ages 6+ Friendly)
+
+Tyson is a fan of Soulslike games, starting with **Demon's Souls**. Every mini-boss and raid boss from here on is built to these four pillars: the mastery and rhythm of Soulslike boss fights, kept fair and rewarding for ages 6+ and for family co-op.
+
+**1. Learnable Movesets & Punish Windows**
+- Each boss has a small set of distinct, telegraphed **2–3 hit combos** that players can learn by watching and retrying.
+- Include deliberate **delayed attacks** (for example a delayed overhead slam) that catch panic-rolling, so timing beats mashing.
+- Every combo ends in an **explicit recovery window** where players can safely step in to punish. The window is readable: the boss holds its recovery pose, and the end of the window is signalled before the next wind-up.
+- Combos and delays stay within the telegraph rules in 1.2 (enemy wind-ups at least 600 ms in spring, #121).
+
+**2. Dodge I-Frames, Perfect Parry & Poise-Break**
+- Builds on the dodge-roll i-frames and Perfect Parry in #635 and the poise / stagger / guard-break work in #639.
+- Rolling **through** a sweep, or landing a **Perfect Parry**, drains the boss's poise. When poise breaks, the boss guard-breaks into a **glowing weak-spot stagger window** where players deal bonus damage.
+- **No punishing stamina bar** that locks young players out of basic swings or dodges. Mastery comes from **timing and positioning**, not from managing a resource.
+
+**3. Demon's Souls Set-Piece & Weak-Point Mechanics**
+- Every mini-boss and raid boss has **at least one readable arena or weak-point gimmick**, so bosses feel like memorable encounters rather than HP sponges. Examples:
+  - Breaking armour or legs to topple a giant.
+  - Using destructible pillars for cover from a signature attack.
+  - A **50% HP phase shift** that turns on the boss's `damaged` look (see 1.1) and adds a new signature attack.
+- The gimmick is shown, not hidden: the weak point glows in the boss's own colours (1.1), and arena objects that matter read clearly at gameplay camera distance.
+- Phase shifts and gimmicks follow the colour rule in 1.3: danger stays orange/red, weak spots and friendly effects do not.
+
+**4. Zero-Friction Retry (Family-Friendly Bonfire)**
+- A **Waystone / fog-gate** sits right outside the boss arena and offers an **instant retry** after a defeat.
+- **Zero gear loss and no corpse-run penalty.** Learning a boss's rhythm should feel rewarding, not punishing, for families and solo challengers alike.
+- Retry returns players quickly to the arena entrance so each attempt starts the fight, not a long walk back.
+
+**Boss Pillars Checklist** (in addition to 1.4), a mini-boss or raid boss passes when:
+- [ ] It has distinct, telegraphed 2–3 hit combos, including at least one delayed attack.
+- [ ] Every combo ends in a clearly readable recovery / punish window.
+- [ ] Dodging through sweeps and Perfect Parries drain poise, and a poise break opens a glowing weak-spot stagger window.
+- [ ] No stamina cost prevents basic swings or dodges.
+- [ ] It has at least one readable arena or weak-point gimmick (for example armour/leg break, cover pillars, or a 50% HP phase shift with a `damaged` look and a new signature attack).
+- [ ] A Waystone / fog-gate outside the arena gives an instant retry with no gear loss or corpse run.
+
 ---
 
 ## Part 2: Go + raylib Engine Feasibility & Gap Assessment
