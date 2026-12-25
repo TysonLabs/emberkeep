@@ -618,12 +618,19 @@ func (s *Server) pocketFill(pk *pocket) bool {
 	day := daytime.Built()
 	night := day.Night(day.Hour(s.day))
 	for i := range pk.kind {
-		k := &pk.kind[i]
-		n := between(k.Count)
+		of := pk.sharing(i)
+		if of == nil {
+			continue // counted with the first of its share
+		}
+		n := between(of[0].Count)
 		if night {
-			n = min(n+k.NightExtra, k.Count[1])
+			n = min(n+of[0].NightExtra, of[0].Count[1])
 		}
 		for range n {
+			k := of[0]
+			if len(of) > 1 { // no roll without a share
+				k = of[rng.IntN(len(of))]
+			}
 			at, ok := s.pocketPlace(pk, rng, foes[k.kind].girth)
 			level, yaw := between(k.Levels), rng.Float64()*2*math.Pi-math.Pi
 			if !ok {
@@ -639,6 +646,25 @@ func (s *Server) pocketFill(pk *pocket) bool {
 	}
 	pk.rng = rng
 	return len(pk.slots) > 0
+}
+
+// sharing gives the creatures that have one count with the ith: itself alone,
+// or all of its share for the first of them and none for the others.
+func (pk *pocket) sharing(i int) (of []*pocketKind) {
+	name := pk.kind[i].Share
+	if name == "" {
+		return []*pocketKind{&pk.kind[i]}
+	}
+	for j := range pk.kind {
+		if pk.kind[j].Share != name {
+			continue
+		}
+		if j < i {
+			return nil
+		}
+		of = append(of, &pk.kind[j])
+	}
+	return of
 }
 
 // middles are the roles of a site with one elite.

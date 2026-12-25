@@ -102,10 +102,12 @@ var manners = map[int]manner{
 	proto.GoblinShaman:     {attack: creature.CrystalBolt, special: creature.CrystalHex, speed: 2.5, stand: 4.5},
 	proto.CragTroll:        {attack: creature.ClubChop, special: creature.CragSlam, speed: 2.5, stand: 2.7, big: true},
 	proto.CrystalTrollBoss: {attack: creature.MaulChop, special: creature.CrystalSlam, speed: 2.5, stand: 3.3, big: true},
-	// The Whispering Amberwood's (#576). They fight hand to hand, and
-	// stand so near that their attack reaches their target.
+	// The Whispering Amberwood's (#576). All but the wisp fight hand to
+	// hand, and stand so near that their attack reaches their target. The
+	// wisp stands where its special does.
 	proto.LanternMyconid:  {attack: creature.CapBash, special: creature.SporeFlash, speed: 3.5, stand: 1.9},
 	proto.HollowScarecrow: {attack: creature.ScytheSweep, special: creature.HarvestWhirl, speed: 4, stand: 2.05},
+	proto.ShrineWisp:      {attack: creature.EmberSpark, special: creature.LureFlash, speed: 3, stand: 3.1},
 	proto.AmberTreant:     {attack: creature.BranchHaymaker, special: creature.RootQuake, speed: 2, stand: 2.6, big: true},
 	proto.ElderOwlbear:    {attack: creature.ClawCombo, special: creature.WingGust, speed: 3, stand: 2.55, big: true},
 	// The mountain's (#578).

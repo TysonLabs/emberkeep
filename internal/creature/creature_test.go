@@ -54,7 +54,7 @@ func TestEveryKindIsWellMade(t *testing.T) {
 		if k.Name == "" || k.Note == "" {
 			t.Errorf("%q has no name or no note", k.Name)
 		}
-		if slices.Contains([]string{"seedling", "duck_family", "shrine_wisp"}, k.Folder) { // the wisp's attack waits on Design (#576)
+		if slices.Contains([]string{"seedling", "duck_family"}, k.Folder) {
 			if k.Attack != nil || k.Special != nil || k.Wild != nil {
 				t.Errorf("%s attacks", k.Name)
 			}
