@@ -2180,7 +2180,7 @@ card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
   3 at once), and a short pluck for a piece picked up, higher for a rarer one.
   The pluck takes the place of the sound of a piece found. The card has a very
   quiet tick, once for a piece. With Reduced motion there are no landing ticks,
-  and the chime is 0.2 s after the pop. A piece put on the Armor Stand has a
+  and the chime is 0.2 s after its piece shows. A piece put on the Armor Stand has a
   knock on wood; taking on, taking off and salvage sound as in the menus.
 - **The card** shows for a piece within 6 blocks: the one aimed at, else the
   nearest, and never two. It is 264 wide, at the left, half way up: clear of

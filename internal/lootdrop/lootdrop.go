@@ -226,7 +226,7 @@ func Pop(drops []Drop) (at float64, from [3]float64, ok bool) {
 // Chimes gives the chimes of drops thrown up together: the best rarity's in
 // full just after its first piece lands, and before it at most two others
 // softly, each of another rarity. So a fountain of any size has at most three.
-// With still they are heard just after the pop, as the pieces lie at once.
+// With still each is heard just after its piece shows, as it lies at once.
 func Chimes(drops []Drop, still bool) []Chime {
 	var first [loot.Rarities]*Drop
 	best := loot.Rarity(-1)

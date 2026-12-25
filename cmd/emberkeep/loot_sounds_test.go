@@ -175,3 +175,23 @@ func TestAPieceOnTheStandHasASoundOfItsOwn(t *testing.T) {
 	g.snd.hears(g, proto.Gear{Act: proto.ActStand, Piece: kit.Pieces[i].ID, Kit: kit})
 	wants(t, h.take(), "loot.stand_place")
 }
+
+// The director runs before the pieces are placed for a frame, so the tick of
+// a card out of F's reach may come one frame after the card, and no later.
+func TestTheCardOfAPieceFartherOffTicksToo(t *testing.T) {
+	g := fighter()
+	h, _ := listening(t, g)
+	e := dropAt(g, 7, g.now(), loot.Rare)
+	e.Drops[0].To[0] = g.player.Pos[0] + 5
+	g.hear([]proto.Event{e})
+	at := g.loot.drops[0].Lies()
+	g.lootNow(at - 0.01)
+	for i := range 2 {
+		setNow(g, at+0.001+float64(i)/60)
+		g.snd.lootSounds(g, &scene{})
+		g.lootNow(g.now())
+	}
+	if n := len(cuesOf(h, "loot.compare_show")); n != 1 {
+		t.Errorf("%d ticks", n)
+	}
+}
