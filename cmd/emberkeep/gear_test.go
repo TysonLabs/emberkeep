@@ -141,7 +141,7 @@ func TestTheGameLearnsGear(t *testing.T) {
 	}
 }
 
-// Break Down offers a tier's piece for its material, Craft can upgrade only
+// Salvage offers a tier's piece for its material, Craft can upgrade only
 // Spring's common pieces, and Gild only its Epic ones (#604).
 func TestTheHearthTellsSpringFromTheTiers(t *testing.T) {
 	k := sampleKit()

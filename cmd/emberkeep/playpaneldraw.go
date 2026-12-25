@@ -129,10 +129,16 @@ func (s *scene) pick(r ui.Rect, label string, on, can bool) bool {
 // picks draws choices beside each other in equal boxes, across in a row, and
 // gives the one used, or -1. can nil is all of them.
 func (s *scene) picks(r ui.Rect, across int, labels []string, on func(int) bool, can func(int) bool) int {
+	r.H = panelRow
+	return s.picksLow(r, across, labels, on, can)
+}
+
+// picksLow is picks with boxes as tall as r.
+func (s *scene) picksLow(r ui.Rect, across int, labels []string, on func(int) bool, can func(int) bool) int {
 	used := -1
 	w := (r.W - float32(across-1)*panelGap) / float32(across)
 	for i, l := range labels {
-		b := ui.Rect{X: r.X + float32(i%across)*(w+panelGap), Y: r.Y + float32(i/across)*(panelRow+panelGap), W: w, H: panelRow}
+		b := ui.Rect{X: r.X + float32(i%across)*(w+panelGap), Y: r.Y + float32(i/across)*(r.H+panelGap), W: w, H: r.H}
 		if s.pick(b, l, on(i), can == nil || can(i)) {
 			used = i
 		}
@@ -325,8 +331,8 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 			edge = ui.Gold
 		}
 		k.Box(b, body, edge, line)
-		k.Label(b.X+10, b.Y+2, cat.SlotList[sl].Name, ui.Small, ui.Strong, ui.TextDim)
-		k.Label(b.X+10, b.Y+b.H-22, fitIn(k, words, ui.Body, ui.Strong, wide-20), ui.Body, ui.Strong, ink)
+		k.Label(b.X+10, b.Y+1, cat.SlotList[sl].Name, ui.Small, ui.Strong, ui.TextDim)
+		k.Label(b.X+10, b.Y+b.H-21, fitIn(k, words, ui.Body, ui.Strong, wide-20), ui.Body, ui.Strong, ink)
 		if used {
 			p.slot = sl
 		}
@@ -336,10 +342,13 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 	now := p.base(p.slot)
 	plain := at >= 0 && p.draft.Gear[at].Keepsake == "" // now is what is worn, or its unique's tier
 	unique := plain && p.draft.Gear[at].Unique != ""
+	// A weapon has the most rows, and between them 4 of the wider gaps.
+	const most, apart = 2 + 1 + 4 + 1 + 1, 4
+	tall := min(panelRow, (in.H-4*apart+panelGap)/most-panelGap)
 	y := in.Y
 	row := func(rows int) ui.Rect {
-		b := ui.Rect{X: in.X, Y: y, W: in.W, H: panelRow}
-		y += picksTall(rows, 1) + 10
+		b := ui.Rect{X: in.X, Y: y, W: in.W, H: tall}
+		y += float32(rows)*(tall+panelGap) + apart
 		return b
 	}
 
@@ -352,7 +361,7 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 	for _, one := range cat.TierList {
 		labels, tiers = append(labels, one.Name), append(tiers, one.ID)
 	}
-	if i := s.picks(row(2), 4, labels, func(i int) bool {
+	if i := s.picksLow(row(2), 4, labels, func(i int) bool {
 		return i == 0 && at < 0 || i > 0 && plain && now.Tier == tiers[i]
 	}, func(i int) bool { return i != 1 || gear.Spring(p.slot) }); i == 0 {
 		p.takeOff(p.slot)
@@ -368,7 +377,7 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 		labels = append(labels, one.Name())
 	}
 	legend := uniqueFor(p.slot, now.Tier)
-	if i := s.picks(row(1), len(labels), labels, func(i int) bool {
+	if i := s.picksLow(row(1), len(labels), labels, func(i int) bool {
 		if r := loot.Rarity(i); r != loot.Legendary {
 			return plain && !unique && now.Rarity == r.ID()
 		}
@@ -393,7 +402,7 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 			labels = append(labels, weaponCalled(id))
 		}
 		const across = 4
-		if i := s.picks(row((len(ids)+across-1)/across), across, labels, func(i int) bool { return plain && now.Weapon == ids[i] }, nil); i >= 0 {
+		if i := s.picksLow(row((len(ids)+across-1)/across), across, labels, func(i int) bool { return plain && now.Weapon == ids[i] }, nil); i >= 0 {
 			now.Weapon = ids[i]
 			p.wearPiece(now)
 			return
@@ -403,7 +412,7 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 		for _, l := range t.LineList {
 			labels = append(labels, l.Word)
 		}
-		if i := s.picks(row(1), len(labels), labels, func(i int) bool { return plain && now.Line == gear.Line(i).ID() }, nil); i >= 0 {
+		if i := s.picksLow(row(1), len(labels), labels, func(i int) bool { return plain && now.Line == gear.Line(i).ID() }, nil); i >= 0 {
 			now.Line = gear.Line(i).ID()
 			p.wearPiece(now)
 			return
@@ -418,7 +427,7 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 			labels = append(labels, fmt.Sprintf("+%d", i))
 		}
 		best := plain && now.Rarity == loot.Epic.ID()
-		if i := s.picks(b, len(labels), labels, func(i int) bool { return best && now.Gild == i }, func(int) bool { return best }); i >= 0 {
+		if i := s.picksLow(b, len(labels), labels, func(i int) bool { return best && now.Gild == i }, func(int) bool { return best }); i >= 0 {
 			now.Gild = i
 			p.wearPiece(now)
 			return
@@ -432,7 +441,7 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 		}
 		rarity, _ := loot.RarityByID(now.Rarity)
 		can := plain && !unique && rarity.HasPerk()
-		if i := s.picks(b, len(labels), labels, func(i int) bool { return can && now.Perk == perks[i] }, func(int) bool { return can }); i >= 0 {
+		if i := s.picksLow(b, len(labels), labels, func(i int) bool { return can && now.Perk == perks[i] }, func(int) bool { return can }); i >= 0 {
 			now.Perk = perks[i]
 			p.wearPiece(now)
 			return
@@ -450,13 +459,13 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 	if len(keep) > 0 {
 		k.Label(in.X, y-4, "Keepsakes", ui.Small, ui.Strong, ui.TextDim)
 		y += 14
-		if i := s.picks(row(1), 4, labels, func(i int) bool { return at >= 0 && p.draft.Gear[at].Keepsake == keep[i].ID }, nil); i >= 0 {
+		if i := s.picksLow(row(1), 4, labels, func(i int) bool { return at >= 0 && p.draft.Gear[at].Keepsake == keep[i].ID }, nil); i >= 0 {
 			p.wearPiece(playtest.Piece{Keepsake: keep[i].ID})
 			return
 		}
 	}
-	foot := ui.Rect{X: in.X, Y: in.Y + in.H - panelRow + 4, W: in.W, H: panelRow}
-	switch s.picks(foot, 2, []string{"Put one like it in the pack", fmt.Sprintf("Empty the pack (%d)", p.packed())}, func(int) bool { return false }, func(i int) bool {
+	foot := ui.Rect{X: in.X, Y: in.Y + in.H - tall, W: in.W, H: tall}
+	switch s.picksLow(foot, 2, []string{"Put one like it in the pack", fmt.Sprintf("Empty the pack (%d)", p.packed())}, func(int) bool { return false }, func(i int) bool {
 		return i == 0 && plain || i == 1 && p.packed() > 0
 	}) {
 	case 0:
@@ -470,9 +479,9 @@ func (s *scene) drawPanelGear(p *playPanel, r ui.Rect) {
 func (s *scene) drawPanelBag(p *playPanel, r ui.Rect) {
 	d, materials := &p.draft, playtest.Materials()
 	in := s.section(r, "In the bag", "", "")
-	y, pitch := in.Y, min(panelRow+10, (in.H+rpgSecPad)/float32(3+len(materials)))
+	y, pitch := in.Y, min(panelRow+10, in.H/float32(3+len(materials)))
 	count := func(name string, n int) int {
-		row := s.word(ui.Rect{X: in.X, Y: y, W: min(in.W, 700), H: min(panelRow, pitch-4)}, name, 190)
+		row := s.word(ui.Rect{X: in.X, Y: y, W: min(in.W, 700), H: pitch - min(10, pitch/7)}, name, 190)
 		y += pitch
 		by := []int{-100, -10, -1, 0, 1, 10, 100}
 		const w = 52
