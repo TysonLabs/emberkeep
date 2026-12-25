@@ -466,7 +466,7 @@ const booShown = 0.8
 // own speed.
 func (s *Server) runsFrom(t *thing, f flight) {
 	if dt := s.now - t.brain.at; dt > 0 && s.now >= t.parts.airUntil {
-		s.shove(t, f.from, s.pace(t)*min(dt, 0.2))
+		s.putOut(t, f.from, s.pace(t)*min(dt, 0.2))
 	}
 }
 

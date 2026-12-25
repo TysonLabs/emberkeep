@@ -66,6 +66,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
 | `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
+| `knockback/knockback.json` | 1 | `internal/knockback` | "Pushes and poise" in [Architecture](architecture.md), and "knockback/knockback.json" below |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
@@ -105,6 +106,27 @@ The day and night of the land (#400). Each name ends in its unit.
 | `start_hour` | 0 to less than 24 | The hour a new world starts at (8) |
 | `night_from_hour`, `night_to_hour` | sunset to 24, 0 to sunrise | When the night's animals are out (19.5 to 5) |
 | `keys` | 2 or more, hours in order | The sky at some hours: `hour`, `sky` (overhead) and `horizon` (also the fog), `sky_light` and `sun_light` (the share of the day's light for each colour: `#ffffff` is the full day; at night the sun's is the moon's), and `stars` (0 to 1). Colours are `#rrggbb`. Between two keys the look is mixed; after the last it mixes towards the first |
+
+### knockback/knockback.json
+
+Pushes and poise (#639). **Every number is a placeholder.** What the game does with them is in
+[Pushes and poise](architecture.md#pushes-and-poise-639).
+
+| Key | Range | What it is |
+|---|---|---|
+| `note` | | Words for people |
+| `basic_rest_s` | 0.25 to 10 | How long after a basic attack's push the same creature is not pushed by another one |
+| `weapons.<id>.push_blocks` | 0 to 2 | How far a hit of the weapon's basic attack pushes. A skill's push is its own `knock_blocks`. Every weapon type is named |
+| `weapons.<id>.poise` | 0 to 100 | What each hit with the weapon drains |
+| `poise.on` | true or false | Whether poise does anything. It is false until the games show a stagger |
+| `poise.window_s` | 1.8 to 2.5 | How long a stagger lasts |
+| `poise.harm_factor` | 1 to 2 | Times the harm of a hit on a staggered creature |
+| `poise.immune_s` | 3 to 60 | How long after a stagger nothing drains poise. Then it is full |
+| `poise.refills_after_s` | 1 to 60 | Poise is full again after so long with no drain |
+| `ranks` | | What a creature stands for its rank: `common`, `strong` (it drops as a strong enemy or a leader), `boss` and `end_boss` |
+| `creatures.<folder>` | | What a kind stands. The higher of its rank's and its kind's number counts |
+| `resists` | 0 to 1; a boss's rank 0.9 to 1 | The share of a push it does not feel |
+| `poise` (of a rank or creature) | 0 to 10000 | What it takes to stagger it; 0 is never |
 
 ### world/zones.json
 

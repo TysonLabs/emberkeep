@@ -112,6 +112,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
+| `internal/knockback` | How far hits push creatures, what each creature resists, and the poise of the strong ones (#639): reads `data/knockback/knockback.json` strictly (`Read`, `Built`). The server's side is `internal/server/knockback.go`. No graphics library dependency. See "Pushes and poise" |
 | `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are the server's loot on the ground ([below](#loot-on-the-ground-604)). It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/homekeep` | The Home Keep's rebuild stages (#549, [The Home Keep's stages](home-keep.md)): reads `data/world/home_keep.json` strictly (`Read`, `Built`), gives a world's stage from its keepers' deeds (`Reached`) and what is open at it (`Opens`, `At`) |
@@ -2735,7 +2736,7 @@ holds every number to the skill-shot rules:
 | `shot.pin_s` | Optional (#371 S3): the enemy hit cannot walk for this long | 0.5 to 4 |
 | `guard` | Optional (#371 S3): `seconds`, `share`, `arc_deg` of a raised shield, on a self skill with no around, shot or spot and harm 0 | 0.5 to 5, 0 to 0.9, 60 to 180 |
 | `taunt_s` | Optional (#371 S3): on an around skill, how long the creatures it hits pick the user | 0.5 to 10 |
-| `knock_blocks` | Optional (#371 S3): on an around skill or a melee blow, how far the creatures it hits are pushed | 0.5 to 4 |
+| `knock_blocks` | Optional (#371 S3): on an around skill or a melee blow, how far the creatures it hits are pushed, less what they resist | 0.5 to 4 |
 | `move` | Optional (#371 S4): `blocks`, `seconds`, `back`: a dash; not with a shot, spot, around, guard or cast. Forward: aimed, harm, a clip with a width. Back: self, no harm | 2 to 10, 0.2 to 0.6 |
 | `shot.burst` | Optional (#371 S4): `radius_blocks` of the circle a ball bursts in; not with `pierce` or a `count` | 1.5 to 6 |
 | `spot.revive` | Optional (#371 S4): downed friends inside in a dungeon run get up, then take the heal; a friend spot (rule 9) | bool |
@@ -2747,6 +2748,45 @@ holds every number to the skill-shot rules:
 A basic attack is never a spot, and a melee skill's clip must hit
 something. The starting numbers are in the file's note and are to tune
 in the playground.
+
+## Pushes and poise (#639)
+
+`internal/server/knockback.go`, with the numbers of
+`data/knockback/knockback.json`
+([its fields](tooling.md#knockbackknockbackjson)). Every number there is a
+placeholder for Design and the playtest.
+
+- **One push.** `Server.push` is the push of every hit: a skill's
+  `knock_blocks` (`knock`, `shove`), a basic attack's (`basicPush`, by the
+  weight of the weapon) and the perk Big Shove's. The distance is less by what
+  the creature resists. It goes in steps of 0.1 block, each as the creature
+  could walk it, and stops at the first wall, raised thing, drop or edge of its
+  ground. A basic attack's push and Big Shove's also stop at the first body; a
+  skill's goes past bodies, so that it moves a crowd. An attack under way goes on from the new place;
+  its ground on the floor stays. A push stops no attack.
+- **Who stands.** The end boss and rooted creatures never move. Bosses, the
+  zones' too, resist all of a push, and large creatures and leaders most of it.
+- **A basic attack** pushes the same creature once in `basic_rest_s`, however
+  many keepers hit it. The Sword & Shield's pushes nothing: its combo is
+  locked (#606).
+- `Server.putOut` is not a hit: it moves a creature off the ground a wall
+  comes up on, whatever it resists. It goes through nothing either.
+- **Poise is off** (`poise.on` is false), so nothing of what follows happens
+  in the game. It waits for the games to show a stagger.
+- `Server.drainPoise(t, points, at)` is the one way to drain poise. Each hit
+  drains what its weapon does (`hitPoise`); a perfect parry and a heavy
+  finisher are to call it with their own points. A creature with poise 0 is
+  never staggered.
+- **A break** gives up the attack the creature winds up. A shot already in the
+  air, and an attack that has hit, run their course. For `window_s` it stands
+  and starts nothing, and a hit does `harm_factor` times its harm. A glow (the
+  end boss's, or the Old Keeper's arrow) counts in place of that factor, not
+  with it. The end boss still changes its phase and goes on mending.
+- **No lock.** While staggered and for `immune_s` after, nothing drains
+  poise, and then it is full again. It is also full after `refills_after_s`
+  without a drain, and when a ward is made whole.
+- The games are told with the messages they know: `Cancelled`, `Status` held
+  and `Status` open, a keeper who arrives too. No message says "staggered".
 
 ## Season 1 gear (protocol 12, #323)
 

@@ -31,6 +31,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/homecheck"
 	"github.com/TysonLabs/emberkeep/internal/journal"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/knockback"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -236,15 +237,16 @@ func (p *player) onLand() ([3]float64, float64) {
 
 // Server is one world and the players on it.
 type Server struct {
-	playtest bool           // Config.Playtest (#624)
-	scene    playtest.Scene // the one that applies (scene.go): the zero Scene on every other server
-	capacity int
-	land     worldgen.Land
-	hearths  map[int][3]float64 // where each keeper's is, once asked (hearthOf)
-	world    *world.World
-	water    *flow.Water // moves the land's water (water.go, #388)
-	players  []*player   // by number, less one
-	dirty    bool        // something has changed since the last Snapshot
+	knockTuning *knockback.Tuning // a test's own (knocks); nil is the built-in one
+	playtest    bool              // Config.Playtest (#624)
+	scene       playtest.Scene    // the one that applies (scene.go): the zero Scene on every other server
+	capacity    int
+	land        worldgen.Land
+	hearths     map[int][3]float64 // where each keeper's is, once asked (hearthOf)
+	world       *world.World
+	water       *flow.Water // moves the land's water (water.go, #388)
+	players     []*player   // by number, less one
+	dirty       bool        // something has changed since the last Snapshot
 	// upgradedFrom is the form of the file LoadFile upgraded the world
 	// from, 0 if none (save.go, #441).
 	upgradedFrom int

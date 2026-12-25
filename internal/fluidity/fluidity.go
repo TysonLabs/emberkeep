@@ -119,7 +119,8 @@ type Finisher struct {
 	// The ground it hits: a rectangle in front, as the slam's.
 	LengthBlocks float64 `json:"length_blocks"`
 	WidthBlocks  float64 `json:"width_blocks"`
-	// Not used yet: the game has no knockback or stagger.
+	// Not used: the combo is locked and has neither until Design decides
+	// (#606). Other pushes are internal/knockback's.
 	KnockbackBlocks float64 `json:"knockback_blocks"`
 	StaggerMS       float64 `json:"stagger_ms"`
 }

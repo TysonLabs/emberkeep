@@ -57,35 +57,14 @@ func (t *thing) heavy() bool {
 	return t.steady() || manners[t.kind].big || t.loot == gear.FromStrongEnemy || t.loot == gear.FromBoss || t.loot == gear.FromEndBoss
 }
 
-// bigShove pushes a creature away from the keeper for a big hit, only as far as
-// it could walk there itself.
+// bigShove pushes a creature away from the keeper for a big hit.
 func (s *Server) bigShove(p *player, t *thing, did int, at float64) {
 	n := &loot.Built().PerkNumbers.BigShove
 	if t.heavy() || at < t.shovedAt || float64(did) < n.HealthShare*float64(t.most) {
 		return
 	}
 	t.shovedAt = at + n.Rest
-	dx, dz, d := t.pos[0]-p.pos[0], t.pos[2]-p.pos[2], flat(t.pos, p.pos)
-	if d < 1e-9 {
-		dx, dz, d = math.Cos(p.yaw), math.Sin(p.yaw), 1
-	}
-	to, _ := s.leapTo(t, [3]float64{t.pos[0] + dx/d*n.Blocks, t.pos[1], t.pos[2] + dz/d*n.Blocks})
-	// It stops at the first body in its way: room made only where it ends
-	// could put it out on that body's far side. A body it is pushed away from,
-	// as the keeper who hit it from up close, does not stop it.
-	steps := int(math.Ceil(flat(t.pos, to) / solidStep))
-	last := t.pos
-	for i := 1; i <= steps; i++ {
-		u := float64(i) / float64(steps)
-		at := [3]float64{t.pos[0] + (to[0]-t.pos[0])*u, t.pos[1], t.pos[2] + (to[2]-t.pos[2])*u}
-		if r := s.room(t, at); (r[0]-at[0])*dx+(r[2]-at[2])*dz < -1e-9 {
-			break
-		}
-		last = at
-	}
-	if last != t.pos {
-		s.shift(t, last)
-	}
+	s.pushOff(p, t, n.Blocks, false)
 }
 
 // warmSpark throws a spark from a creature that was hit to the nearest other
