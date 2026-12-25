@@ -55,7 +55,7 @@ func (g *game) lootHere() (lootdrop.Drop, bool) {
 	feet := g.player.Pos
 	near := make([]lootdrop.Drop, 0, len(g.loot.drops))
 	for _, d := range g.loot.drops {
-		if d.ID != 0 && math.Hypot(d.To[0]-feet[0], d.To[2]-feet[2]) <= lootAt && math.Abs(d.To[1]-feet[1]) <= lootAt {
+		if d.ID != 0 && math.Hypot(math.Hypot(d.To[0]-feet[0], d.To[2]-feet[2]), d.To[1]-feet[1]) <= lootAt {
 			near = append(near, d)
 		}
 	}

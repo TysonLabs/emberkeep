@@ -194,7 +194,7 @@ var later = kinds(
 
 	kind(tLootDropped, func(c *codec, m *proto.LootDropped) {
 		c.place(&m.From)
-		list(c, &m.Drops, proto.MaxDrops, 45, func(d *proto.LootDrop) {
+		list(c, &m.Drops, proto.MaxDrops, 44, func(d *proto.LootDrop) {
 			it := &d.Item
 			slot, rarity, tier := int(it.Slot), int(it.Rarity), int(it.Tier)
 			c.int(&d.ID, &slot, &rarity, &tier, &it.Attack, &it.Defense, &it.Health)

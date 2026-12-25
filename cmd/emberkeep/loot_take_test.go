@@ -88,3 +88,17 @@ func TestTheWornSetIsTheKits(t *testing.T) {
 		t.Errorf("worn boots are %v", w)
 	}
 }
+
+func TestLootPromptOnASlope(t *testing.T) {
+	g := fighter()
+	setNow(g, 110)
+	at := g.player.Pos
+	at[0] += 3
+	at[1] += 3
+	g.learnLoot(proto.LootDropped{From: at, Drops: []proto.LootDrop{
+		{ID: 7, Item: lootItem(t, loot.Helm, ""), To: at, At: 100},
+	}})
+	if _, ok := g.lootHere(); ok {
+		t.Error("F offers loot more than four blocks away")
+	}
+}

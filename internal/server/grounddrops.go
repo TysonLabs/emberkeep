@@ -27,6 +27,7 @@ import (
 // groundDrop is a piece that lies on the ground for one keeper.
 type groundDrop struct {
 	id    int
+	site  *pocket // nil in a dungeon
 	item  loot.Item
 	at    [3]float64
 	until float64 // when it goes to the kit by itself
@@ -57,10 +58,15 @@ func (s *Server) zoneDrops(p *player, t *thing, tier loot.Tier) {
 		from = loot.FromBoss
 	}
 	pk := t.den().pocket
+	before := len(p.drops)
 	s.rollDrops(p, t, from, tier, pk.zone.tune.PieceShare, func(x, y, z int) bool {
 		at := [3]float64{float64(x) + 0.5, float64(y), float64(z) + 0.5}
 		return s.wild(x, z) && pk.holds(at, pk.zone.tune.Leash)
 	})
+	// Several sites can share a run. Each keeps its own boundary.
+	for _, g := range p.drops[before:] {
+		g.site = pk
+	}
 }
 
 // bossDrops rolls what a dungeon's boss drops for a keeper, besides what
@@ -239,7 +245,7 @@ func (s *Server) takeLoot(p *player, id int) {
 		return
 	}
 	g := p.drops[i]
-	if p.down || flat(p.pos, g.at) > lootReach || math.Abs(p.pos[1]-g.at[1]) > lootReach {
+	if p.down || apart3(p.pos, g.at) > lootReach {
 		note(proto.LootFar)
 		return
 	}
@@ -275,7 +281,7 @@ func (s *Server) sweepLoot(p *player) {
 func (s *Server) lootTick() {
 	for _, p := range s.players {
 		for _, g := range slices.Clone(p.drops) {
-			if p.down || g.until <= s.now {
+			if p.down || g.until <= s.now || g.site != nil && !g.site.joined(p.pos) {
 				s.keepLeft(p, g)
 			}
 		}

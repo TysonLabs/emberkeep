@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -160,5 +161,22 @@ func TestALaterMessageThatIsNotOne(t *testing.T) {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
 			t.Errorf("%s was read as %#v, %v", name, m, err)
 		}
+	}
+}
+
+func TestShortLootDrop(t *testing.T) {
+	it, ok := loot.Built().Piece(loot.Helm, loot.MeadowCopper, loot.Common, progress.NoWeapon)
+	if !ok {
+		t.Fatal("no helm")
+	}
+	m := proto.LootDropped{From: [3]float64{1, 41, 2}, Drops: []proto.LootDrop{
+		{ID: 23, Item: it, To: [3]float64{2.5, 40, 3.5}, At: 30, Seed: 57},
+	}}
+	b, err := Append(nil, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Parse(b); err != nil || !reflect.DeepEqual(got, m) {
+		t.Fatalf("short loot drop decoded as %v, %v", got, err)
 	}
 }

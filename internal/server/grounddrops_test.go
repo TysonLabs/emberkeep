@@ -400,3 +400,76 @@ func TestSecondWind(t *testing.T) {
 		}
 	}
 }
+
+func TestLootLeavesOneSiteWithinTheSameRun(t *testing.T) {
+	t.Parallel()
+	s := bogServerWith(t, 1, 40, 90, encounter.Arena, encounter.Pocket)
+	ann := join(t, s, "Ann")
+	p := s.at(ann.who)
+	a, b := s.packs.pockets[0], s.packs.pockets[1]
+	approach(t, s, ann, a)
+	approach(t, s, ann, b)
+	stepTo(s, ann, offEdge(s, a, -a.Radius))
+	pass(s, 0.1)
+	r := s.runOf(p)
+	if r == nil || !a.joined(p.pos) {
+		t.Fatal("not at the first site")
+	}
+	tier, _ := loot.Built().TierOf(a.zone.tune.Zone)
+	for i := 0; i < 40 && len(p.drops) == 0; i++ {
+		s.zoneDrops(p, first(a), tier)
+	}
+	n, had := len(p.drops), len(p.kit.Pieces)
+	if n == 0 {
+		t.Fatal("no drops")
+	}
+	s.Events(ann.who)
+	at := offEdge(s, b, -b.Radius)
+	at[2] += 4
+	stepTo(s, ann, at)
+	pass(s, 0.1)
+	if s.runOf(p) != r || a.joined(p.pos) || !b.joined(p.pos) {
+		t.Fatalf("expected only the second site in the same run: %v %v %v", a.Site, b.Site, p.pos)
+	}
+	if len(p.drops) != 0 || len(p.kit.Pieces) != had+n || len(lootNotes(s.Events(ann.who))) != n {
+		t.Errorf("left %d drops at the first site, got %d of %d", len(p.drops), len(p.kit.Pieces)-had, n)
+	}
+}
+
+func TestLootReachOnASlope(t *testing.T) {
+	t.Parallel()
+	s, cs := dropServer(t, "Ann")
+	c := cs[0]
+	d := lay(t, s, c, 1).Drops[0]
+	at := d.To
+	at[0] += 3
+	at[1] += 3
+	stepTo(s, c, at)
+	s.Handle(c.who, proto.TakeLoot{ID: d.ID})
+	if got := lootNotes(s.Events(c.who)); !slices.Equal(got, []int{proto.LootFar}) {
+		t.Fatalf("pickup more than four blocks away: %v", got)
+	}
+}
+
+func TestLootKeptBeforeDungeonRetry(t *testing.T) {
+	t.Parallel()
+	s, cs := dropServer(t, "Ann")
+	c := cs[0]
+	r := goDungeon(t, s, c.who, "root_cellar")
+	pass(s, dungeonBanner+sparCue+0.1)
+	p := s.at(c.who)
+	r.delve.winds = 0 // the last fall
+	had := len(p.kit.Pieces)
+	d := lay(t, s, c, 1).Drops[0]
+	p.health = 0
+	s.knockDown(p, s.now)
+	if r.phase != proto.DungeonFell {
+		t.Fatal("expected a retry")
+	}
+	s.Handle(c.who, proto.DungeonAct{Act: proto.DungeonAgain})
+	s.lootTick()
+	notes := eventsOf[proto.LootNote](s.Events(c.who))
+	if p.down || len(p.drops) != 0 || len(p.kit.Pieces) != had+1 || !slices.Equal(notes, []proto.LootNote{{ID: d.ID, Note: proto.LootKept}}) {
+		t.Fatalf("after retry: down %v, %d drops, %d gained, notes %v", p.down, len(p.drops), len(p.kit.Pieces)-had, notes)
+	}
+}
