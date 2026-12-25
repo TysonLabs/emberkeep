@@ -87,12 +87,19 @@ func Middle(g hexgrid.Grid, a, b hexgrid.Hex) (x, z float64) {
 	return (ax + bx) / 2, (az + bz) / 2
 }
 
+// snap rounds a number of blocks to 1/65536. Processors round the last digits
+// of a sum differently: arm64 multiplies and adds in one step and amd64 in
+// two. Two lengths that ought to be equal could so sort one way on a Mac and
+// the other way on Windows, and the plan's ways came out different (#594).
+// Whatever a plan compares to choose between things is snapped first.
+func snap(x float64) float64 { return math.Round(x*65536) / 65536 }
+
 // Side gives the two ends of the side between two neighbours.
 func Side(g hexgrid.Grid, in, out hexgrid.Hex) (a, b [2]float64) {
 	mx, mz := Middle(g, in, out)
 	c := g.Corners(in)
 	slices.SortFunc(c[:], func(a, b [2]float64) int {
-		return cmp.Compare(math.Hypot(a[0]-mx, a[1]-mz), math.Hypot(b[0]-mx, b[1]-mz))
+		return cmp.Compare(snap(math.Hypot(a[0]-mx, a[1]-mz)), snap(math.Hypot(b[0]-mx, b[1]-mz)))
 	})
 	return c[0], c[1]
 }
@@ -106,7 +113,7 @@ func Join(g hexgrid.Grid, seed uint32, at [][2]float64, doors [][2]hexgrid.Hex, 
 	type stop struct{ x, z float64 }
 	var stops []stop
 	for _, s := range at {
-		stops = append(stops, stop{s[0], s[1]})
+		stops = append(stops, stop{snap(s[0]), snap(s[1])})
 	}
 	inner := len(stops)
 	type link struct {
@@ -116,7 +123,7 @@ func Join(g hexgrid.Grid, seed uint32, at [][2]float64, doors [][2]hexgrid.Hex, 
 	var links []link
 	for a := range stops {
 		for b := a + 1; b < len(stops); b++ {
-			links = append(links, link{a, b, math.Hypot(stops[a].x-stops[b].x, stops[a].z-stops[b].z)})
+			links = append(links, link{a, b, snap(math.Hypot(stops[a].x-stops[b].x, stops[a].z-stops[b].z))})
 		}
 	}
 	slices.SortStableFunc(links, func(a, b link) int { return cmp.Compare(a.d, b.d) })
@@ -168,13 +175,13 @@ func Join(g hexgrid.Grid, seed uint32, at [][2]float64, doors [][2]hexgrid.Hex, 
 		for k := 3; k <= 7; k++ {
 			t := float64(k) / 10
 			x, z := a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t
-			if off := math.Abs(natural(x, z)-high) + math.Abs(t-0.5); off < best {
+			if off := snap(math.Abs(natural(x, z)-high) + math.Abs(t-0.5)); off < best {
 				best, at = off, stop{x, z}
 			}
 		}
 		to, d := stops[0], math.Inf(1)
 		for _, s := range stops[:inner] {
-			if n := math.Hypot(s.x-at.x, s.z-at.z); n < d {
+			if n := snap(math.Hypot(s.x-at.x, s.z-at.z)); n < d {
 				to, d = s, n
 			}
 		}

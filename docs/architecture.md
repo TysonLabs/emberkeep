@@ -397,6 +397,9 @@ when the program starts: a built-in file with a mistake stops it.
 - The same seed gives the same world on the same machine. Results can differ
   between processor types, because the terrain maths uses floating point. This
   is acceptable because the server is the only source of the world.
+  The layout of a leveling zone is the exception: each game works it out for
+  the zone's lights, bubbles and mist, so it must not depend on the
+  processor. `internal/zoneplan` rounds what it compares (`snap`).
 - Blocks have two separate properties. **Solid** means nothing can move through
   it. **Opaque** means it hides what is behind it. Water is neither.
 
