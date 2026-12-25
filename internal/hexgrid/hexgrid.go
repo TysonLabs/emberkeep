@@ -10,6 +10,7 @@ package hexgrid
 
 import (
 	"math"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -127,6 +128,30 @@ type Layout uint8
 // it, and a stored layout of 0 means it. The numbers are saved: keep them.
 const Old Layout = 0
 
+// Home is the layout of #549 Phase 2 (docs/world_hex_map.md): the Heart is
+// the middle hexagon alone, the Home Hex, and the plots are homePlots.
+const Home Layout = 1
+
+// homePlots is where the Home layout's players live, the first to come
+// first. A saved world depends on the order: never change it, only add to
+// its end.
+//
+//   - None is a leveling zone's hexagon (docs/world_hex_map.md).
+//   - The first 14 touch no zone but the Mossy Meadowlands, Lv 1 to 3: a new
+//     keeper's home has nothing stronger beside it. They are all there are in
+//     rings 1 to 3. The nearest come first, and the first five lie together,
+//     each touching two of the others, so a family lives side by side.
+//   - The last four touch the Goblin Crags, Lv 4 to 6, the next zone up, and
+//     none above it.
+var homePlots = [...]Hex{
+	{0, -1}, {1, -1}, {1, 0}, {2, -1}, {2, 0},
+	{1, 1}, {0, 2}, {1, 2}, {0, 3}, {-1, 3}, {-2, 3}, {-3, 3}, {3, -2}, {-1, -2},
+	{-1, 0}, {-1, -1}, {-2, 2}, {-2, -1},
+}
+
+// Known reports whether there is such a layout.
+func (l Layout) Known() bool { return l <= Home }
+
 // oldRings is how many rings round the middle hexagon the Heart of the Old
 // layout has with it.
 const oldRings = 3
@@ -136,7 +161,12 @@ const MostHeart = 1 + 3*oldRings*(oldRings+1)
 
 // HeartRings is how many rings round the middle hexagon belong to the Heart
 // with it. Nobody's plot is in it.
-func (l Layout) HeartRings() int { return oldRings }
+func (l Layout) HeartRings() int {
+	if l == Home {
+		return 0
+	}
+	return oldRings
+}
 
 // HeartHexes is how many hexagons the Heart has.
 func (l Layout) HeartHexes() int { k := l.HeartRings(); return 1 + 3*k*(k+1) }
@@ -167,11 +197,18 @@ const firstCorner = 1
 // heart. After it the plots wind outwards in a spiral, ring by ring,
 // starting in the first ring past the Heart (ring HeartRings+1), so the
 // land stays compact and every new hexagon touches one placed before it
-// or the Heart. Each ring starts at its south corner. A negative n gives
-// the heart.
+// or the Heart. Each ring starts at its south corner. The Home layout has a
+// list of its own instead (homePlots). A negative n gives the heart, and so
+// does one past the end of that list.
 func (l Layout) Place(n int) Hex {
 	if n <= 0 {
 		return Hex{}
+	}
+	if l == Home {
+		if n > len(homePlots) {
+			return Hex{}
+		}
+		return homePlots[n-1]
 	}
 	// Ring k holds 6k hexagons, and rings 1 to k hold 3k(k+1); the plots
 	// skip the Heart's rings.
@@ -214,8 +251,12 @@ func walk(k int, stop func(Hex) bool) (Hex, bool) {
 
 // Index returns the place of a hexagon in the order of placing: the n for
 // which Place(n) is h. Every hexagon of the Heart gives 0, as the heart
-// does: none is a plot.
+// does: none is a plot. In the Home layout every hexagon that is no plot
+// gives 0.
 func (l Layout) Index(h Hex) int {
+	if l == Home {
+		return slices.Index(homePlots[:], h) + 1
+	}
 	ring := h.Ring()
 	if ring <= l.HeartRings() {
 		return 0

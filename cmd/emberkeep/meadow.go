@@ -30,7 +30,7 @@ const (
 func previewMeadow(dir string, picture bool, join string, players int) error {
 	hexes, err := previewZone(dir, picture, join, meadow.ZoneID)
 	if err == nil {
-		err = worldgen.CheckMeadow(players, worldgen.Fresh(0, players).BogHexes(), hexes)
+		err = worldgen.CheckMeadow(worldgen.New(0, players), worldgen.Fresh(0, players).BogHexes(), hexes)
 	}
 	if err != nil {
 		return err

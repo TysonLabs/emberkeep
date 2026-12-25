@@ -37,11 +37,10 @@ func (l Land) CragsHexes() []hexgrid.Hex {
 	return append([]hexgrid.Hex(nil), l.crags.at[:l.crags.n]...)
 }
 
-// CheckCrags says what is wrong with hexagons for the crags of a land for a
-// number of players whose other zones are on the hexagons taken, as
+// CheckCrags says what is wrong with hexagons for the crags of a land whose other zones are on the hexagons taken, as
 // checkZone does.
-func CheckCrags(players int, taken, hexes []hexgrid.Hex) error {
-	return checkZone("crags", crags.MaxHexes, players, taken, hexes)
+func CheckCrags(l Land, taken, hexes []hexgrid.Hex) error {
+	return l.checkZone("crags", crags.MaxHexes, taken, hexes)
 }
 
 var previewCrags []hexgrid.Hex
@@ -71,7 +70,7 @@ func (l Land) cragsLand() (out []hexgrid.Hex) {
 }
 
 type cragsKey struct {
-	seed   uint32
+	zoneKey
 	at     cragsHexes
 	meadow meadowHexes // a path comes in from it
 	bog    bogHexes    // and none from it
@@ -86,7 +85,7 @@ func (l Land) Crags() *crags.Plan {
 	if len(l.cragsLand()) == 0 {
 		return nil
 	}
-	k := cragsKey{l.Seed, l.crags, l.meadow, l.bog}
+	k := cragsKey{l.zoneKey(), l.crags, l.meadow, l.bog}
 	if p, ok := cragsPlans.Load(k); ok {
 		return p.(*crags.Plan)
 	}
@@ -94,7 +93,7 @@ func (l Land) Crags() *crags.Plan {
 	// A path comes in from the meadow, the zone before this one, and none
 	// from the bog, which is for higher levels.
 	open := func(h hexgrid.Hex) bool {
-		return !slices.Contains(l.bog.at[:l.bog.n], h) && (l.Layout.InHeart(h) || slices.Contains(l.meadow.at[:l.meadow.n], h) || h.Ring() <= plotRings && l.Layout.Index(h) <= MaxPlayers)
+		return !slices.Contains(l.bog.at[:l.bog.n], h) && (l.common(h) || slices.Contains(l.meadow.at[:l.meadow.n], h))
 	}
 	p, _ := cragsPlans.LoadOrStore(k, crags.New(l.Seed, l.Grid(), hexes, open, func(x, z float64) float64 {
 		return natural(l.Seed, x, z) // as beside the bog

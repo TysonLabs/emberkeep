@@ -18,10 +18,11 @@ import (
 const MaxPlayers = 18
 
 // MaxPlaced is the most hexagons that are placed: the Heart's, every
-// player's, the bog's, the meadow's, the crags', the Amberwood's and the mountain's.
-const MaxPlaced = hexgrid.MostHeart + MaxPlayers + bog.MaxHexes + meadow.MaxHexes + crags.MaxHexes + amberwood.MaxHexes + mountain.MaxHexes
+// player's (or the Home layout's rings of open land), the bog's, the meadow's, the crags', the Amberwood's and the mountain's.
+const MaxPlaced = max(hexgrid.MostHeart+MaxPlayers, homeOpen) + bog.MaxHexes + meadow.MaxHexes + crags.MaxHexes + amberwood.MaxHexes + mountain.MaxHexes
 
-// plotRings is the farthest ring that holds players' hexagons.
+// plotRings is the farthest ring that holds players' hexagons, in the Old
+// layout, or open land, in the Home layout (TestTheHomeLayout).
 var plotRings = hexgrid.Old.Place(MaxPlayers).Ring()
 
 // RimRoad is the radius of the Rim Road, in blocks from the middle of the
@@ -78,6 +79,9 @@ const (
 	// Mountain is the hexagon of Dragon's Mountain Keep (#578, mountain.go),
 	// as open and as closed as the bog's.
 	Mountain
+	// Wild is common land of the Home layout (home.go): anyone may walk
+	// there and nobody may change it, until a player gets it as a plot.
+	Wild
 )
 
 // Roads and hearths, in blocks.
@@ -115,7 +119,10 @@ type Land struct {
 	mountain mountainHexes
 	// Layout says which hexagons are the Heart's and the players'.
 	Layout hexgrid.Layout
-	homes  bool // the players' hexagons are dressed, for a picture (homes.go)
+	// KeepStage is how far the Home Keep is rebuilt, 0 to MaxKeepStage. The
+	// Old layout's stays 0.
+	KeepStage uint8
+	homes     bool // the players' hexagons are dressed, for a picture (homes.go)
 }
 
 // New returns the land for a seed and a number of players. The number is
@@ -132,6 +139,9 @@ func New(seed uint32, players int) Land {
 // new world calls it. For a world that is there already it would name land a
 // zone that is not.
 func Fresh(seed uint32, players int) Land {
+	if previewHome {
+		return FreshHome(seed, players)
+	}
 	return New(seed, players).WithBog(zoneBog()...).WithMeadow(zoneMeadow()...).WithCrags(zoneCrags()...).WithAmberwood(zoneAmberwood()...).WithMountain(zoneMountain()...)
 }
 
@@ -144,7 +154,11 @@ func (l Land) Grid() hexgrid.Grid {
 
 // placed reports whether a hexagon is the Heart's or a player's.
 func (l Land) placed(h hexgrid.Hex) bool {
-	return l.Layout.InHeart(h) || h.Ring() <= plotRings && l.Layout.Index(h) <= l.Players
+	if l.Layout.InHeart(h) || h.Ring() > plotRings {
+		return l.Layout.InHeart(h)
+	}
+	n := l.Layout.Index(h)
+	return n > 0 && n <= l.Players
 }
 
 // hearth reports whether a hearth stands at the middle of a hexagon: the
@@ -181,9 +195,11 @@ func (l Land) Kind(h hexgrid.Hex) Kind {
 		return Amberwood
 	case l.inMountain(h):
 		return Mountain
+	case l.wild(h):
+		return Wild
 	}
 	for _, n := range h.Neighbours() {
-		if l.placed(n) || l.inZone(n) {
+		if l.placed(n) || l.inZone(n) || l.wild(n) {
 			return Fog
 		}
 	}
@@ -221,6 +237,9 @@ func (l Land) eased(g hexgrid.Grid, fx, fz float64) float64 {
 	h := natural(l.Seed, fx, fz)
 	hex := g.At(fx, fz)
 	if l.Layout.InHeart(hex) {
+		if l.Layout == hexgrid.Home {
+			return l.homeGround(g, h, fx, fz)
+		}
 		h += l.rise(g, fx, fz)
 	}
 	if !l.hearth(hex) {
@@ -262,6 +281,9 @@ func (l Land) treeChanceAt(g hexgrid.Grid, x, z int) float64 {
 	if !l.Layout.InHeart(g.At(fx, fz)) {
 		return treeChance
 	}
+	if l.Layout == hexgrid.Home {
+		return 0 // the Home Hex is part P3's to plant
+	}
 	hx, hz := g.Centre(hexgrid.Hex{})
 	if math.Hypot(fx-hx, fz-hz) < riseCrest+treesBack {
 		return 0
@@ -277,6 +299,9 @@ type stretch struct {
 	ax, az, bx, bz float64
 	sways          bool
 	rimB           bool
+	// flatA and flatB are the ends in the open, in the Home layout: there
+	// the roads that meet are all at the ground's own height.
+	flatA, flatB bool
 }
 
 // stretches lists the stretches of road that may pass through a placed
@@ -288,6 +313,9 @@ type stretch struct {
 // of the two it is worked out from: from the other end, its sway is the
 // same line.
 func (l Land) stretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
+	if l.Layout == hexgrid.Home {
+		return l.homeStretches(g, hex)
+	}
 	var out []stretch
 	hx, hz := g.Centre(hexgrid.Hex{})
 	in := func(h hexgrid.Hex) stretch {
@@ -342,7 +370,7 @@ func (l Land) road(g hexgrid.Grid, hex hexgrid.Hex, fx, fz float64) (dist, heigh
 		}
 	}
 	rim := false
-	if l.Layout.InHeart(hex) {
+	if l.hasRim(hex) {
 		hx, hz := g.Centre(hexgrid.Hex{})
 		if d := math.Abs(math.Hypot(fx-hx, fz-hz) - RimRoad); d < dist {
 			dist, rim = d, true
@@ -377,6 +405,12 @@ func (l Land) stretchHeight(g hexgrid.Grid, st stretch, s, length float64) float
 	h := sum / count
 	hx, hz := g.Centre(hexgrid.Hex{})
 	const meet = 2 * roadSmooth
+	if st.flatA {
+		h += (math.Max(dry, l.eased(g, st.ax, st.az)) - h) * (1 - smoothstep(0, meet, s))
+	}
+	if st.flatB {
+		h += (math.Max(dry, l.eased(g, st.bx, st.bz)) - h) * smoothstep(length-meet, length, s)
+	}
 	if st.rimB {
 		w := smoothstep(length-meet, length, s)
 		h += (l.rimHeight(g, math.Atan2(st.bz-hz, st.bx-hx)) - h) * w
@@ -397,9 +431,12 @@ func (l Land) rimHeight(g hexgrid.Grid, a float64) float64 {
 	return sum / count
 }
 
+// hasRim reports whether a hexagon may hold a part of the Rim Road.
+func (l Land) hasRim(hex hexgrid.Hex) bool { return l.HasKeep() && l.Layout.InHeart(hex) }
+
 // onRim reports whether a point of the Heart is on the Rim Road.
 func (l Land) onRim(g hexgrid.Grid, hex hexgrid.Hex, fx, fz float64) bool {
-	if !l.Layout.InHeart(hex) {
+	if !l.hasRim(hex) {
 		return false
 	}
 	hx, hz := g.Centre(hexgrid.Hex{})
@@ -446,7 +483,7 @@ func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	h := l.eased(g, fx, fz)
 	c := column{height: int(h)}
 	c.top = surface(l.Seed, x, z, c.height)
-	if !l.placed(hex) {
+	if !l.placed(hex) && !l.wild(hex) {
 		return c
 	}
 	fromHearth := math.Inf(1)
@@ -505,9 +542,10 @@ func bounds(g hexgrid.Grid, hexes []hexgrid.Hex) (x0, z0, x1, z1 int) {
 }
 
 // Hexes lists every hexagon that exists: the Heart's, the players'
-// hexagons in the order they were placed, the bog's, the meadow's, the crags', the Amberwood's, the mountain's, then the fogged ones.
+// hexagons in the order they were placed, the bog's, the meadow's, the crags', the Amberwood's, the mountain's,
+// the wild ones, then the fogged ones.
 func (l Land) Hexes() []hexgrid.Hex {
-	out := append(l.placedHexes(), l.zoneLand()...)
+	out := l.openHexes()
 	var fog []hexgrid.Hex
 	seen := map[hexgrid.Hex]bool{}
 	for _, h := range out {
@@ -596,9 +634,11 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 			w.Settle(cx, z0/world.ChunkSize, cx+1, (z1-1)/world.ChunkSize+1)
 		}
 	}
-	keep := want[hexgrid.Hex{}] // the Keep stands in the heart
+	keep := want[hexgrid.Hex{}] && l.HasKeep() // the Keep stands in the heart
 	if keep {
 		l.stampKeep(w)
+	} else if want[hexgrid.Hex{}] {
+		l.buildHomeHex(w)
 	}
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {

@@ -74,6 +74,10 @@ type Config struct {
 	// Generate makes the world of a land, nil for the usual way: for tests
 	// of other packages that make many servers with the same land.
 	Generate func(worldgen.Land) *world.World
+	// Layout is the new world's layout of land (#549). A server for players
+	// leaves it hexgrid.Old until the Home layout is done: hexgrid.Home is
+	// for tests.
+	Layout hexgrid.Layout
 	// DayMinutes is how long a whole day and night takes, in real
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
@@ -372,6 +376,9 @@ func New(c Config) (*Server, error) {
 		return nil, err
 	}
 	land, fresh := worldgen.Fresh(c.Seed, c.Capacity), generate
+	if c.Layout == hexgrid.Home {
+		land = worldgen.FreshHome(c.Seed, c.Capacity)
+	}
 	if c.Generate != nil {
 		fresh = c.Generate
 	}

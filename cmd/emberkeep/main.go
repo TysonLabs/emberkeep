@@ -176,6 +176,7 @@ func main() {
 	meadowFlag := flag.String("meadow", "", "with -screenshot or -bench, and no -join: make the land with the Mossy Meadowlands on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/meadow, and the players' hexagons with the paths and hedges proposed for them; never in play, and never in a world that is kept (#570, docs/meadow.md)")
 	cragsFlag := flag.String("crags", "", "with -screenshot or -bench, and no -join: make the land with the Goblin Crags on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/crags; never in play, and never in a world that is kept (#575, docs/crags.md)")
 	amberwoodFlag := flag.String("amberwood", "", "with -screenshot or -bench, and no -join: make the land with the Whispering Amberwood on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/amberwood with -bog and the same folder; never in play, and never in a world that is kept (#576, docs/amberwood.md)")
+	homeFlag := flag.Bool("home", false, "with -screenshot or -bench, and no -join, -bog, -meadow, -crags, -amberwood or -mountain: make the land in the Home layout, with the Home Hex, all five zones and the wild; never in play, and never in a world that is kept (#549, docs/world_hex_map.md)")
 	mountainFlag := flag.String("mountain", "", "with -screenshot or -bench, and no -join: make the land with Dragon's Mountain Keep on the hexagon it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/mountain; never in play, and never in a world that is kept (#578, docs/mountain.md)")
 	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
@@ -295,6 +296,13 @@ func main() {
 			fmt.Fprintln(os.Stderr, "emberkeep: -mountain:", err)
 			os.Exit(2)
 		}
+	}
+	if *homeFlag {
+		if (*screenshot == "" && *bench <= 0) || *join != "" || *bogFlag+*meadowFlag+*cragsFlag+*amberwoodFlag+*mountainFlag != "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -home needs -screenshot or -bench, and no -join or flag of one zone: the layout has them all")
+			os.Exit(2)
+		}
+		worldgen.PreviewHome(true)
 	}
 	chipDemo = *chips
 	if b, ok := build.ParseBrush(*brushFlag); ok {

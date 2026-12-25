@@ -285,7 +285,7 @@ func (l Land) greatCavern(g hexgrid.Grid, h hexgrid.Hex) *chamber {
 	// next to it, in towards it in the ring after, where the land ends.
 	hx, hz := g.Centre(hexgrid.Hex{})
 	turn := math.Atan2(cz-hz, cx-hx) + (r(1)-0.5)*math.Pi/3
-	if h.Ring() > l.Layout.HeartRings()+1 {
+	if h.Ring() > plotRings {
 		turn += math.Pi
 	}
 	off := greatOff * g.Side
@@ -920,7 +920,7 @@ func (c *caves) holds(ch *chamber, b *basin) bool {
 }
 
 // room is how much of a cavern the column at (x, z) of hexagon h may hold:
-// 0 for none (the Heart, land that is not plots or fog), 1 for all, and
+// 0 for none (the Heart, and where there is no land), 1 for all, and
 // between those as the caverns narrow before the Heart and the ring that
 // never holds land.
 func (l Land) room(g hexgrid.Grid, h hexgrid.Hex, kinds map[hexgrid.Hex]Kind, fx, fz float64) float64 {
@@ -932,7 +932,7 @@ func (l Land) room(g hexgrid.Grid, h hexgrid.Hex, kinds map[hexgrid.Hex]Kind, fx
 		}
 		return k
 	}
-	if k := kind(h); k != Plot && k != Fog && k != Bog && k != Meadow && k != Crags && k != Amberwood && k != Mountain {
+	if k := kind(h); k == Beyond || k == Heart {
 		return 0
 	}
 	return l.caveRoom(g, h, fx, fz)

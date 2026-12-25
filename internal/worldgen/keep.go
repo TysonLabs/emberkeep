@@ -3,6 +3,7 @@ package worldgen
 import (
 	"fmt"
 	"hash/fnv"
+	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
@@ -27,15 +28,24 @@ func (l Land) keepSite() keep.Site {
 	return keep.Site{
 		X: int(cx), Z: int(cz),
 		Floor:  Lift,
-		Inside: func(x, z int) bool { return l.KindAt(x, z) == Heart },
+		Inside: func(x, z int) bool { return l.HasKeep() && l.KindAt(x, z) == Heart },
 	}
 }
+
+// HasKeep reports whether the Keep on its Crag stands in this land, with its
+// Chasm, caverns and the Rim Road. In the Home layout it does not: whatever
+// lists or finds a part of it finds none, and KeepOrigin names the middle of
+// the Home Hex, where nothing of the plan is.
+func (l Land) HasKeep() bool { return l.Layout == hexgrid.Old }
 
 func (l Land) stampKeep(w *world.World) { keep.MustShipped().Stamp(w, l.keepSite()) }
 
 // KeepHearth gives where the Heart's hearth stands in this land: its
 // embers' block, in the Keep's Hearthyard (keep.Plan.HearthAt).
 func (l Land) KeepHearth() (x, y, z int, ok bool) {
+	if !l.HasKeep() {
+		return 0, 0, 0, false
+	}
 	p := keep.MustShipped()
 	hx, hy, hz, ok := p.HearthAt()
 	if !ok {
@@ -49,6 +59,9 @@ func (l Land) KeepHearth() (x, y, z int, ok bool) {
 // (part K10): the middle of its face, at its feet, in the world's blocks,
 // and the way it faces.
 func (l Land) KeepBoard() (x, y, z int, facing string, ok bool) {
+	if !l.HasKeep() {
+		return 0, 0, 0, "", false
+	}
 	p := keep.MustShipped()
 	b := p.Board
 	if b == nil {
@@ -78,6 +91,10 @@ const keepLanding = 12
 // of the column keepLanding blocks south of the hearth, on the way in from
 // the gate.
 func (l Land) KeepLanding() (x, z float64, ok bool) {
+	if !l.HasKeep() {
+		hx, hz := l.Grid().Centre(hexgrid.Hex{})
+		return math.Floor(hx) + 0.5, math.Floor(hz) + keepLanding + 0.5, true
+	}
 	hx, _, hz, ok := l.KeepHearth()
 	return float64(hx) + 0.5, float64(hz+keepLanding) + 0.5, ok
 }
@@ -93,6 +110,9 @@ type KeepArch struct {
 
 // KeepArches gives the Keep's dungeon arches in this land.
 func (l Land) KeepArches() []KeepArch {
+	if !l.HasKeep() {
+		return nil
+	}
 	p, s := keep.MustShipped(), l.keepSite()
 	var out []KeepArch
 	for _, a := range p.ArchWays() {
@@ -108,6 +128,9 @@ func (l Land) KeepArches() []KeepArch {
 // KeepOutside counts the columns of the Keep's stone that are not in this
 // land's Heart: 0 when the whole Keep fits, as the shipped plan does.
 func (l Land) KeepOutside() int {
+	if !l.HasKeep() {
+		return 0
+	}
 	s := l.keepSite()
 	return keep.MustShipped().Outside(func(x, z int) bool { return s.Inside(s.X+x, s.Z+z) })
 }
@@ -118,6 +141,9 @@ func (l Land) KeepOutside() int {
 // Restamp makes the Keep again, so a Heart that changes shape gets the
 // Keep that fits it.
 func (l Land) KeepRev() string {
+	if !l.HasKeep() {
+		return homeRev
+	}
 	s, reach := l.keepSite(), keep.MustShipped().Reach()
 	h := fnv.New64a()
 	var b [1]byte
@@ -181,6 +207,9 @@ func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
 // world's columns, [x0, z0, x1, z1), that open it from above. ok is false
 // with no caverns.
 func (l Land) KeepHidden() (x, z, radius, top float64, wells [][4]float64, ok bool) {
+	if !l.HasKeep() {
+		return 0, 0, 0, 0, nil, false
+	}
 	p := keep.MustShipped()
 	r, t, ws, ok := p.Hidden()
 	if !ok {
@@ -197,6 +226,9 @@ func (l Land) KeepHidden() (x, z, radius, top float64, wells [][4]float64, ok bo
 // for the client: its middle, its reach across the level, and the world's
 // heights of its bottom and its top. ok is false with no caverns.
 func (l Land) KeepHall() (x, z, reach, bottom, top float64, ok bool) {
+	if !l.HasKeep() {
+		return 0, 0, 0, 0, 0, false
+	}
 	p := keep.MustShipped()
 	r, b, t, ok := p.Hall()
 	if !ok {
@@ -211,6 +243,9 @@ func (l Land) KeepHall() (x, z, reach, bottom, top float64, ok bool) {
 // radius, and the world's heights of the mist's top and the Chasm's floor.
 // ok is false when the plan has no Chasm.
 func (l Land) KeepMist() (x, z, inner, outer, top, floor float32, ok bool) {
+	if !l.HasKeep() {
+		return 0, 0, 0, 0, 0, 0, false
+	}
 	p := keep.MustShipped()
 	in, out, t, f, ok := p.ChasmMist()
 	if !ok {
@@ -227,6 +262,9 @@ func (l Land) KeepMist() (x, z, inner, outer, top, floor float32, ok bool) {
 // it of the middle), and the reach of the whole Keep, its Chasm and the
 // guardians included. ok is false with no Keep.
 func (l Land) KeepFar() (x, z float64, crag, whole int, ok bool) {
+	if !l.HasKeep() {
+		return 0, 0, 0, 0, false
+	}
 	p := keep.MustShipped()
 	s := l.keepSite()
 	return float64(s.X), float64(s.Z), p.CragReach(), p.Reach(), true
@@ -236,6 +274,9 @@ func (l Land) KeepFar() (x, z float64, crag, whole int, ok bool) {
 // middle of its block (keep.Heartfire, the world's top block) over the
 // Spire's crown. ok is false when the plan has no brazier.
 func (l Land) KeepHeartfire() (x, y, z float64, ok bool) {
+	if !l.HasKeep() {
+		return 0, 0, 0, false
+	}
 	hx, hz, ok := keep.MustShipped().HeartfireAt()
 	if !ok {
 		return 0, 0, 0, false
@@ -286,6 +327,9 @@ type KeepRest struct {
 
 // KeepSecrets gives the Keep's secrets in this land.
 func (l Land) KeepSecrets() KeepSecrets {
+	if !l.HasKeep() {
+		return KeepSecrets{}
+	}
 	p, s := keep.MustShipped(), l.keepSite()
 	var out KeepSecrets
 	sec := p.Secrets

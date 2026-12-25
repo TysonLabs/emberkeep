@@ -45,7 +45,7 @@ func TestOnlyAFreshLandHasTheGamesBog(t *testing.T) {
 	if len(at) == 0 {
 		t.Fatal("the zones have no place for the bog")
 	}
-	if err := CheckBog(MaxPlayers, at); err != nil {
+	if err := CheckBog(New(0, MaxPlayers), at); err != nil {
 		t.Error(err)
 	}
 	for _, players := range []int{1, 4, MaxPlayers} {
@@ -88,7 +88,7 @@ func TestCheckBog(t *testing.T) {
 		{"a place nobody has yet", 1, []hexgrid.Hex{hexgrid.Old.Place(5)}, true},
 		{"off the land", 18, []hexgrid.Hex{h(1<<30, 1<<30)}, false},
 	} {
-		if err := CheckBog(c.players, c.at); (err == nil) != c.ok {
+		if err := CheckBog(New(0, c.players), c.at); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.what, err)
 		}
 	}
