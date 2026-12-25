@@ -79,12 +79,16 @@ func TestWhatTheLibraryOffersGoesOnOnesOwnPlotOnly(t *testing.T) {
 		clear()
 	})
 	for where, c := range bad {
+		wrong := false // one is enough to say so
 		asks(c, func(name string, r proto.Request) {
+			if wrong {
+				return
+			}
 			before := s.World().At(c[0], c[1], c[2])
 			s.Handle(ann.who, r)
 			if s.World().At(c[0], c[1], c[2]) != before || len(s.World().Fittings(c[0], c[1], c[2])) > 0 {
 				t.Errorf("%s went on %s", name, where)
-				clear()
+				wrong = true
 			}
 		})
 	}
