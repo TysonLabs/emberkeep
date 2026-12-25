@@ -161,3 +161,42 @@ func TestTheGoblinsEffectsStartAtTheirHits(t *testing.T) {
 		}
 	}
 }
+
+// The mountain's specials and the mage's bolt start their effects where and
+// when the hand-over from the effects says (#578), and Design's flares are
+// kept.
+func TestTheMountainsClipsStartTheirEffects(t *testing.T) {
+	flares := 0
+	for _, c := range []struct {
+		folder, clip string
+		at           float64
+		vfx, bone    string // no bone: on the ground
+	}{
+		{"skeleton_mage", "attack", 0.73, "ember_bolt", "staff_tip"},
+		{"skeleton_mage", "special", 1.25, "lava_ring", ""},
+		{"keep_phantom", "special", 1.25, "chill_pulse", "body"},
+		{"ashen_dread_knight", "special", 1.3, "dread_slam", ""},
+		{"cinder_hatchling", "special", 0.988, "spark_breath", "jaw"},
+		{"obsidian_gargoyle", "special", 1.9, "stone_slam", ""},
+	} {
+		n := 0
+		for _, m := range Named(c.folder).Clips[c.clip].Marks {
+			if m.Cue == "flare" {
+				flares++
+			}
+			if m.VFX == "" {
+				continue
+			}
+			n++
+			if m.VFX != c.vfx || m.At != c.at || m.Bone != c.bone || m.Ground != (c.bone == "") {
+				t.Errorf("%s's %s starts %+v", c.folder, c.clip, m)
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s's %s has %d effects, want 1", c.folder, c.clip, n)
+		}
+	}
+	if flares != 14 {
+		t.Errorf("%d flares, want Design's 14", flares)
+	}
+}

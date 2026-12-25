@@ -997,9 +997,10 @@ A creature's clip may start an effect or a cue at one of its bones
   front, turned with the bone. No name of `abilities` may be used again,
   and nothing may lie on the ground. The shipped file has the bog
   creatures' five (#567), in toxic lime, the Mossy Meadowlands' nine
-  (#570), in chestnut, gold, meadow green, stone and pastels, and the Goblin
-  Crags' six (#575), in grey stone, dark iron and crystal cyan. Only the lit
-  fuse of `bomb_lob` has danger orange:
+  (#570), in chestnut, gold, meadow green, stone and pastels, the Goblin
+  Crags' six (#575), in grey stone, dark iron and crystal cyan, and the
+  mountain's six (#578), in amber, pale blue and the grey of stone. Only the
+  lit fuse of `bomb_lob` has danger orange:
 
   | Effect | What it shows | Made for |
   |---|---|---|
@@ -1023,6 +1024,12 @@ A creature's clip may start an effect or a cue at one of its bones
   | `big_bomb` | a pale burst, smoke and iron scraps all round, 3 blocks | Goblin Sapper's special, where it hits |
   | `crystal_bolt` | one cyan shard, fast and straight, that breaks at the end | Goblin Shaman's attack, at the staff's tip |
   | `crystal_hex` | cyan mist, shards and stars all round, 3 blocks | Goblin Shaman's special, where it hits |
+  | `ember_bolt` | one small amber fire-bolt, fast and straight, that bursts at the end | Skeleton Mage's attack, at the staff's tip |
+  | `lava_ring` | a ring of amber flames within a 3-block radius | Skeleton Mage's special, on the ground of its circle |
+  | `chill_pulse` | a pale-blue ring of mist and stars within a 3-block radius | Keep Phantom's special, at the body |
+  | `spark_breath` | a narrow cone of amber sparks | Cinder Hatchling's special, at the jaw |
+  | `stone_slam` | stone chips and dust all round, 3.5 blocks | Obsidian Gargoyle's special, on the ground of its circle |
+  | `dread_slam` | heavy ash, slabs and amber sparks all round, 3.5 blocks | Ashen Dread Knight's special, on the ground of its circle |
 
   An emitter has no way to spread its pieces evenly. `acorn_scatter` has
   two unseen motes that each choose a way (`alpha` 0, for 1 ms). Two acorns
@@ -1036,6 +1043,15 @@ A creature's clip may start an effect or a cue at one of its bones
   fast: `bomb_lob` starts at 780 ms and `crystal_bolt` at 730 ms of their
   clips, just before the hit. At the hit itself both bones point at the
   ground.
+
+  The mountain's rings and slams spread out within the listed hit radii
+  when started at the centre. `ember_bolt` stays in a strip
+  of 6 x 1.5 blocks and `spark_breath` in one of 4 x 2.5. Both fly the way
+  the bone points as they start, and at the hit itself both bones point at
+  the ground. So `ember_bolt` starts at 730 ms and `spark_breath` at 988 ms
+  of their clips, just before the hit: do not round them. Low quality draws fewer motes.
+  Reduced motion halves their launch speed, so the rings and shots travel
+  less far and the bolt bursts closer to the staff.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no
@@ -1078,8 +1094,9 @@ in the folder, or the built-in ones, and lists the names there are.
 
 A creature may have a second attack with a clip of its own, by habit
 `special.json` (#567). The four of the Bubbling Bog have one, six of the
-Mossy Meadowlands' seven (the Meadow Snake has none), and the five of the
-Goblin Crags (#575). It takes three lines of code beside the clip:
+Mossy Meadowlands' seven (the Meadow Snake has none), the five of the
+Goblin Crags (#575) and the mountain's six (#578). It takes three lines of
+code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
   `Harm` and `Cooldown`. Its ground and times come from the clip, as an
@@ -1100,6 +1117,10 @@ started anyway:
    special's recovery, and a special that was broken off is used up too.
 3. The target is within the special's `Range`, in a dungeon too.
 4. It is not a lob while the creature is held from throwing.
+5. If it is a leap, nothing is in its way (`canLeap`): no wall, no raised
+   thing, and no edge the creature may not cross (#578). The Obsidian
+   Gargoyle's Stone Slam is the only one. A wall that comes up after it has
+   started stops the creature there; the hit stays on its circle.
 
 Nothing is random. The wait before the next attack is the same after a
 special as after the creature's attack: a special's `Cooldown` is only its

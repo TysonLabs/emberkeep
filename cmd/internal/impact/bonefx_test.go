@@ -160,11 +160,12 @@ func TestABurstIsDrawnClearOfTheBody(t *testing.T) {
 	}
 }
 
-// The bog creatures' five effects (#567), the Mossy Meadowlands' nine (#570)
-// and the Goblin Crags' six (#575) are in the shipped file under the names
-// their clips use. They start at the bone, show in the air, follow the
-// effects quality and Reduced motion, and have no danger colour: only the
-// telegraph warns. The one exception is the lit fuse of the bomb in the air.
+// The bog creatures' five effects (#567), the Mossy Meadowlands' nine (#570),
+// the Goblin Crags' six (#575) and the mountain's six (#578) are in the
+// shipped file under the names their clips use. They start at the bone, show
+// in the air, follow the effects quality and Reduced motion, and have no
+// danger colour: only the telegraph warns. The one exception is the lit fuse
+// of the bomb in the air.
 func TestTheCreaturesEffects(t *testing.T) {
 	useForTest(t, nil)
 	built := TunedAbilities()
@@ -172,6 +173,7 @@ func TestTheCreaturesEffects(t *testing.T) {
 		"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam",
 		"acorn_shot", "acorn_scatter", "ruin_stomp", "pollen_pop", "bramble_burst", "prism_dart", "prism_dust", "vine_snap", "petal_whirl",
 		"big_bomb", "bomb_lob", "crag_slam", "crystal_bolt", "crystal_hex", "crystal_slam",
+		"chill_pulse", "dread_slam", "ember_bolt", "lava_ring", "spark_breath", "stone_slam",
 	}
 	if len(built.Creatures) != len(names) {
 		t.Errorf("%d creatures' effects, want %d", len(built.Creatures), len(names))
@@ -409,6 +411,90 @@ func TestTheCrystalEffectsAreCyan(t *testing.T) {
 		}
 		if cyan < 3 {
 			t.Errorf("%s has %d cyan stops", name, cyan)
+		}
+	}
+}
+
+// mountainOverLife plays an effect from the origin to its end, and gives
+// every mote of every frame that can be seen: a twentieth or more.
+func mountainOverLife(name string, seed uint32, dir [3]float64, see func(t float64, m MoteLook)) {
+	var e Effects
+	e.Burst("vfx", name, seed, [3]float64{}, dir, 0)
+	for f := range 90 {
+		for _, m := range e.Motes() {
+			if m.Colour.A >= 13 {
+				see(float64(f)/60, m)
+			}
+		}
+		e.Pass(1.0 / 60)
+	}
+}
+
+// The mountain's four circles (#578) are filled by their bursts, which do
+// not leave them, whatever the seed: what shows is where the hit was.
+func TestTheMountainBurstsFitTheirCircles(t *testing.T) {
+	useForTest(t, nil)
+	for name, radius := range map[string]float64{"lava_ring": 3, "chill_pulse": 3, "stone_slam": 3.5, "dread_slam": 3.5} {
+		for _, calm := range []bool{false, true} {
+			reducedMotion = calm
+			for seed := range uint32(40) {
+				far := 0.0
+				var side [4]bool
+				mountainOverLife(name, seed, [3]float64{1, 0, 0}, func(_ float64, m MoteLook) {
+					d := math.Hypot(m.Pos[0], m.Pos[2])
+					far = max(far, d+m.Size/2)
+					if d > radius/2 {
+						side[int((math.Atan2(m.Pos[2], m.Pos[0])+math.Pi)/(math.Pi/2))%4] = true
+					}
+				})
+				if far > radius {
+					t.Errorf("%s, seed %d, calm %v: it reaches %.2f blocks of a circle of %v", name, seed, calm, far, radius)
+				}
+				if !calm && (far < 0.8*radius || side != [4]bool{true, true, true, true}) {
+					t.Errorf("%s, seed %d: it reaches %.2f blocks of a circle of %v, on the sides %v", name, seed, far, radius, side)
+				}
+			}
+		}
+	}
+}
+
+// The ember bolt and the spark breath fly down their strips, over the
+// ground, and do not pass the far end or the sides, from where the design's
+// clips have the staff's tip at 730 ms and the jaw at 988 ms.
+func TestTheMountainShotsStayInTheirStrips(t *testing.T) {
+	useForTest(t, nil)
+	for _, c := range []struct {
+		name          string
+		from, dir     [3]float64 // the bone, from the creature's feet
+		length, width float64
+	}{
+		{"ember_bolt", [3]float64{0.40, 1.24, 0.45}, [3]float64{1, 0.06, -0.03}, 6, 1.5},
+		{"spark_breath", [3]float64{0.81, 0.71, 0}, [3]float64{0.92, -0.40, 0}, 4, 2.5},
+	} {
+		for _, mode := range []struct {
+			q    Quality
+			calm bool
+		}{{High, false}, {High, true}, {Low, false}, {Low, true}} {
+			quality, reducedMotion = mode.q, mode.calm
+			for seed := range uint32(40) {
+				far := 0.0
+				mountainOverLife(c.name, seed, c.dir, func(at float64, m MoteLook) {
+					x, y, z := m.Pos[0]+c.from[0], m.Pos[1]+c.from[1], m.Pos[2]+c.from[2]
+					far = max(far, x+m.Size/2)
+					back := x - m.Size/2
+					if m.Kind == "spark" {
+						// drawStreak extends back from the head along the velocity.
+						dir := unit(m.Vel, [3]float64{0, 1, 0})
+						back = x - dir[0]*m.Size*m.Stretch
+					}
+					if back < 0 || x+m.Size/2 > c.length || math.Abs(z)+m.Size/2 > c.width/2 || y-m.Size/2 < 0 {
+						t.Errorf("%s, seed %d, quality %v, calm %v: a %s of %.2f is %.2f along, %.2f up and %.2f across after %.2f s", c.name, seed, quality, mode.calm, m.Kind, m.Size, x, y, z, at)
+					}
+				})
+				if far == 0 || (quality == High && !mode.calm && far < 0.8*c.length) {
+					t.Errorf("%s, seed %d: it gets %.2f blocks down its strip of %v", c.name, seed, far, c.length)
+				}
+			}
 		}
 	}
 }

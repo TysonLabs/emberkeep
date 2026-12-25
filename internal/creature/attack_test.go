@@ -2,6 +2,7 @@ package creature
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -11,12 +12,14 @@ import (
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 
 func TestTheAttacksAreWhole(t *testing.T) {
+	// The numbers go up one by one. 46 to 55 are kept for the Whispering
+	// Amberwood (#576), and may be missing.
 	last := 0
 	for _, a := range Attacks {
 		if err := a.Check(); err != nil {
 			t.Error(err)
 		}
-		if a.ID != last+1 || AttackNumbered(a.ID) != a {
+		if a.ID != last+1 && !(last == 45 && a.ID == 56) || AttackNumbered(a.ID) != a {
 			t.Errorf("%s has number %d", a.Name, a.ID)
 		}
 		last = a.ID
@@ -30,15 +33,22 @@ func TestTheAttacksAreWhole(t *testing.T) {
 		BlobSpit.ID != proto.BlobSpit || BogHex.ID != proto.BogHex || BogSlam.ID != proto.BogSlam || SlimeLob.ID != proto.SlimeLob ||
 		ScrapSlash.ID != proto.ScrapSlash || SpinLeap.ID != proto.SpinLeap || BombLob.ID != proto.BombLob || BigBomb.ID != proto.BigBomb ||
 		CrystalBolt.ID != proto.CrystalBolt || CrystalHex.ID != proto.CrystalHex || ClubChop.ID != proto.ClubChop || CragSlam.ID != proto.CragSlam ||
-		MaulChop.ID != proto.MaulChop || CrystalSlam.ID != proto.CrystalSlam {
+		MaulChop.ID != proto.MaulChop || CrystalSlam.ID != proto.CrystalSlam ||
+		SwordChop.ID != proto.SwordChop || ShieldBash.ID != proto.ShieldBash || EmberBolt.ID != proto.EmberBolt || LavaRing.ID != proto.LavaRing ||
+		PhantomReach.ID != proto.PhantomReach || ChillPulse.ID != proto.ChillPulse || DreadCleave.ID != proto.DreadCleave || DreadSlam.ID != proto.DreadSlam ||
+		CinderBite.ID != proto.CinderBite || SparkBreath.ID != proto.SparkBreath || ObsidianRake.ID != proto.ObsidianRake || StoneSlam.ID != proto.StoneSlam {
 		t.Error("the attacks' numbers are not the protocol's")
 	}
-	if AttackNumbered(0) != nil || AttackNumbered(last+1) != nil {
+	if AttackNumbered(0) != nil || AttackNumbered(55) != nil || AttackNumbered(last+1) != nil {
 		t.Error("an attack has a number that is none")
 	}
 }
 
 // The approved timings, and the sizes of the ground, from the spec.
+// stepsBack are the attacks that step in and back again, some of the way:
+// the mountain's (#578).
+var stepsBack = []*Attack{SwordChop, ShieldBash, PhantomReach, DreadCleave, CinderBite, ObsidianRake}
+
 func TestTheAttacksTimes(t *testing.T) {
 	for _, c := range []struct {
 		a                                             *Attack
@@ -78,6 +88,19 @@ func TestTheAttacksTimes(t *testing.T) {
 		{CragSlam, combat.Circle, 3.5, 0, 0, 3.7, 22, 1.3, 0, 1.95, 2.8, 8, 0},
 		{MaulChop, combat.Strip, 0, 4.5, 2.5, 4.15, 22, 1, 0.96, 1.6, 2.4, 2.5, 0},
 		{CrystalSlam, combat.Circle, 4, 0, 0, 4.2, 25, 1.5, 0, 2.2, 3.15, 8, 0},
+		// The mountain's (#578). Those that step in step back again.
+		{SwordChop, combat.Strip, 0, 2.1, 1.5, 2.55, 16, 0.76, 0.64, 1.1, 1.5, 2.3, 0.4},
+		{ShieldBash, combat.Strip, 0, 2.1, 2, 2.55, 19, 1, 0.86, 1.4, 1.9, 7, 0.4},
+		{EmberBolt, combat.Strip, 0, 6, 1.5, 6, 18, 0.76, 0.65, 1.15, 1.65, 2.5, 0.25},
+		{LavaRing, combat.Circle, 3, 0, 0, 6, 21, 1.25, 1.1, 1.75, 2.3, 8, 0.15},
+		{PhantomReach, combat.Strip, 0, 2.1, 1.5, 2.55, 16, 0.76, 0.24, 1.1, 1.6, 2.5, 0.65},
+		{ChillPulse, combat.Circle, 3, 0, 0, 3.3, 19, 1.25, 0, 1.75, 2.3, 8, 0},
+		{DreadCleave, combat.Strip, 0, 2.5, 3.5, 2.95, 27, 0.9, 0.75, 1.45, 2.1, 2.8, 0.5},
+		{DreadSlam, combat.Circle, 3.5, 0, 0, 3.7, 32, 1.3, 0, 1.95, 2.8, 8, 0},
+		{CinderBite, combat.Strip, 0, 2.5, 1.5, 2.9, 11, 0.65, 0.62, 1, 1.45, 2, 0.3},
+		{SparkBreath, combat.Strip, 0, 4, 2.5, 4, 14, 1, 0.96, 1.6, 2.2, 6, 0.15},
+		{ObsidianRake, combat.Strip, 0, 2.5, 2.5, 2.95, 25, 0.75, 0.63, 1.2, 1.75, 2.6, 0.5},
+		{StoneSlam, combat.Circle, 3.5, 0, 0, 5, 30, 1.9, 1.12, 2.3, 2.7, 8, 3},
 	} {
 		a := c.a
 		if a.Form != c.form || a.Radius != c.radius || a.Length != c.length || a.Width != c.width {
@@ -107,7 +130,7 @@ func TestTheAttacksTimes(t *testing.T) {
 		last := 0.0
 		for s := 0.0; s <= a.RecoverEnd; s += 0.01 {
 			f := a.Forward(s, 3)
-			if f < last-1e-12 && a != ScrapSlash {
+			if f < last-1e-12 && a != ScrapSlash && !slices.Contains(stepsBack, a) {
 				t.Errorf("%s goes back at %v s", a.Name, s)
 			}
 			last = f
@@ -222,6 +245,22 @@ func TestAnAttackThatStopsShort(t *testing.T) {
 		}
 		if !near(far, c.want) || s.Forward(s.RecoverEnd, c.away) != 0 {
 			t.Errorf("a slash at a target %v away goes %v, want %v, and ends %v along", c.away, far, c.want, s.Forward(s.RecoverEnd, c.away))
+		}
+	}
+	// One that steps back is held to its farthest, not to its end (#578).
+	for _, s := range stepsBack {
+		most := 0.0
+		for _, p := range s.Path {
+			most = max(most, p.Forward)
+		}
+		for _, away := range []float64{1, s.Short + most/2, s.Short + most, s.Short + most + 1} {
+			far := 0.0
+			for at := 0.0; at < s.RecoverEnd; at += 0.01 {
+				far = max(far, s.Forward(at, away))
+			}
+			if want := min(most, max(0, away-s.Short)); !near(far, want) {
+				t.Errorf("%s at a target %v away goes %v, want %v", s.Name, away, far, want)
+			}
 		}
 	}
 	if area, _ := a.Area([3]float64{1, 0, 1}, [3]float64{4, 7, 5}); area.Radius != 5 || area.Length != a.Length {

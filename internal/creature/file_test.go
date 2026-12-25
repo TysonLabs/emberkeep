@@ -258,9 +258,9 @@ func TestLoadFindsEveryCreature(t *testing.T) {
 	for _, k := range kinds {
 		folders = append(folders, k.Folder)
 	}
-	want := []string{"acorn_slinger", "barf_blob", "barf_hound", "bloom_spitter", "bloomwarden", "bog_goblin_mage", "brambleback", "cinderhound", "crag_troll", "crystal_troll_boss", "drowned_gardener", "duck_family",
-		"glasswing_moth", "goblin_sapper", "goblin_scavenger", "goblin_shaman", "meadow_snake", "mire_newt", "mossy_ruin_golem", "nature_elemental", "old_rootmother", "seedling", "sproutling", "swamp_bear", "vine_lash"}
-	if err != nil || !slices.Equal(folders, want) || kinds[7].Clips["lunge"] == nil {
+	want := []string{"acorn_slinger", "ashen_dread_knight", "barf_blob", "barf_hound", "bloom_spitter", "bloomwarden", "bog_goblin_mage", "brambleback", "cinder_hatchling", "cinderhound", "crag_troll", "crystal_troll_boss", "drowned_gardener", "duck_family", "glasswing_moth",
+		"goblin_sapper", "goblin_scavenger", "goblin_shaman", "keep_phantom", "meadow_snake", "mire_newt", "mossy_ruin_golem", "nature_elemental", "obsidian_gargoyle", "old_rootmother", "seedling", "skeleton_mage", "skeleton_warrior", "sproutling", "swamp_bear", "vine_lash"}
+	if err != nil || !slices.Equal(folders, want) || kinds[9].Clips["lunge"] == nil {
 		t.Fatalf("%v %v", kinds, err)
 	}
 	extra := fstest.MapFS{"thornling/swarm.json": &fstest.MapFile{Data: []byte("{}")}}
