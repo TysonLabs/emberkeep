@@ -42,6 +42,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -190,6 +191,7 @@ func main() {
 	detailFlag := flag.String("detail", "", "how finely the world is drawn, whatever Settings says (#459): off, low, medium, high or ultra, for a picture or with -bench")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	questFlags()
+	sceneFlags()
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -203,6 +205,7 @@ func main() {
 		}
 	}
 	mustQuestFlags(joinAddr)
+	mustSceneFlags(joinAddr)
 	// With no -x or -z the player stands where the server says.
 	startAtWelcome = true
 	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
@@ -453,6 +456,9 @@ func main() {
 	if *aim != 0 && (!*fight || *aim < 1 || *aim > len(combat.SwordAndShield.Skills)) {
 		fmt.Fprintf(os.Stderr, "emberkeep: -aim needs -fight, and is from 1 to %d\n", len(combat.SwordAndShield.Skills))
 		os.Exit(2)
+	}
+	if f, ok := sceneWeapon(); ok {
+		*fight, held = true, f
 	}
 	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1, *fight, *aim, held)
 	if err != nil {
@@ -1297,6 +1303,9 @@ const turnRate = 20.0
 // body is doing now.
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
+	if playtestScene.NoCooldown {
+		g.fight.Ready()
+	}
 	g.ageThings(dt)
 	g.vitals.pass(dt)
 	g.levels.wait = len(g.quests.rewards) > 0 // the end of a quest first
@@ -2427,6 +2436,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyF3) {
 				showDebug = !showDebug
 			}
+			if free && loading.done() && rl.IsKeyPressed(sceneKey) {
+				g.sceneAgain() // #624
+			}
 			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
 			if resizable {
 				g.setWindowed(!win.Full())
@@ -2797,6 +2809,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawOffer(g.offer)
 			} else if line != "" {
 				sc.drawSaid(line, g.promptTop(sc.hud.H()))
+			} else if line := sceneLine(); line != "" && !g.inMenu() {
+				sc.drawSaid(line, g.promptTop(sc.hud.H())) // #624
 			}
 			if !g.menu.open {
 				sc.drawBurstEdge(g)                                        // #367 part 4
@@ -2840,6 +2854,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		g.snapMark()
 
+		if sceneWaits && loading.done() {
+			sceneWaits = false
+			if err := g.applyScene(playtestScene); err != nil {
+				return err
+			}
+			wantGrounds = playtestScene.Place.Spot == playtest.TrainingGrounds
+			wantDungeon = !wantGrounds
+		}
 		if startInGrounds && loading.done() && g.at.realm == proto.Land && !g.busy() {
 			startInGrounds = false
 			g.travel(proto.Grounds)
