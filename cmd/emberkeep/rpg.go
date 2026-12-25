@@ -29,6 +29,7 @@ const (
 	rpgWeapons
 	rpgInventory
 	rpgTalents
+	rpgMap // the map of the whole land (worldmap.go)
 	rpgPanes
 )
 
@@ -39,6 +40,7 @@ var rpgMenus = [rpgPanes]struct{ name, key string }{
 	rpgWeapons:   {"Weapons", "U"},
 	rpgInventory: {"Inventory", "I"},
 	rpgTalents:   {"Talents & Abilities", "K"},
+	rpgMap:       {"Map", "M"},
 }
 
 // rpgKeys are the keys that open the menus. No other key of the game is
@@ -51,6 +53,7 @@ var rpgKeys = [...]struct {
 	{rl.KeyU, rpgWeapons},
 	{rl.KeyI, rpgInventory},
 	{rl.KeyK, rpgTalents},
+	{rl.KeyM, rpgMap},
 }
 
 // chipHeld says whether the chip key, C, is held in build mode (#280):
@@ -65,6 +68,7 @@ type rpgView struct {
 	// under the button in the newly drawn menu.
 	waitDraw bool
 	gear     gearView    // Inventory's slot filter and page
+	mapZoom  int         // Map's place in mapZooms
 	weapons  weaponsView // the type Weapons shows
 	skills   skillsView  // the weapon Talents & Abilities shows
 	// stripKeeper and stripWeapon are the HUD strip's parts as last drawn:
@@ -113,6 +117,12 @@ func (g *game) pressRPG(p rpgPane) {
 	}
 	if g.rpg.open == p {
 		g.closeRPG()
+		return
+	}
+	if p == rpgMap && g.at.realm != proto.Land {
+		if !g.inMenu() {
+			g.say("There is no map of this place")
+		}
 		return
 	}
 	g.openRPG(p)
@@ -486,6 +496,8 @@ func (s *scene) drawRPG(g *game) {
 		s.drawInventory(g)
 	case rpgTalents:
 		s.drawTalents(g)
+	case rpgMap:
+		s.drawWorldMap(g)
 	}
 }
 

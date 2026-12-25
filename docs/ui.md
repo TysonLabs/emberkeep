@@ -1534,6 +1534,30 @@ gold kept for critical blows.
 
 ### Map
 
+**Built, in a basic form** (#542, owner decision, 24 December 2026; a richer map
+is to be designed later). Code: `cmd/emberkeep/worldmap.go`; the picture is worked
+out in `cmd/internal/smallmap` (`whole.go`).
+
+- **M** opens the Map and closes it; so does Esc, or the cross. It is one of the
+  keeper menus: P, U, I, K and M change from one to another, by the same rules.
+  Only the land has one: elsewhere M says "There is no map of this place". In a
+  talk M is still "Tell me more".
+- **The picture** is the whole land from above, north up, one pixel for 2 blocks
+  each way, from the real blocks: trees and all that is built are on it. The land
+  nobody has is in mist, and so is where there is no land. It is made only while
+  the Map is open, for about 4 ms a frame, the land nearest the keeper first
+  (about a second for all of it), and a chunk that changes is made again.
+- **Marks**, in the small map's shapes: the keeper's arrow, their hearth, friends,
+  the star of the tracked quest, small stars over those who need help, and a gold
+  keyhole at a door the keeper knows the key of (`map_` rewards). Rest the pointer
+  on one for its name. A list beside the picture says what those shown mean.
+- **Three zooms:** the whole land, 2 and 4 times nearer, by the wheel or the
+  Closer and Farther buttons. Near, the picture is round the keeper, never past
+  the world's edge, and a mark beyond it is pinned to the rim and points the way.
+- `-screenshot … -menu map`, `mapnear` or `mapmarks` takes a picture.
+
+What the full map should be, from the design:
+
 - A full-screen overlay. The world is still faintly visible behind it.
 - The player's marker is clear. The map is centred on the player, or one
   key centres it.
@@ -3223,7 +3247,7 @@ Not chosen: see "Open decisions".
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
-| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The character's geared body and the full-screen map remain | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `mygear.go`, `levels.go` |
+| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is built in a basic form. The character's geared body remains | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `worldmap.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set or gamepad support, and the launcher is silent. The game's
@@ -3309,7 +3333,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | **Built** |
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
-| G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
+| G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | **Built in part:** the Map (M, #542): the whole land, the marks and three zooms. Whose land is whose waits |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. The Sound page is built |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |

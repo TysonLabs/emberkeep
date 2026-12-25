@@ -206,7 +206,10 @@ func drawLasting(l lastingShown) {
 // --- On the map ---
 
 // mapDoor is a door the keeper knows the key of, from the Keep's middle.
-type mapDoor struct{ x, z float64 }
+type mapDoor struct {
+	x, z float64
+	name string // its room's
+}
 
 // mapDoors gives the doors on the keeper's map: a reward "map_" and a key's
 // id marks the room that key opens (data/keep/keep.json).
@@ -222,7 +225,7 @@ func (g *game) mapDoors() (out []mapDoor) {
 	for _, r := range s.Rooms {
 		if r.Key != "" && g.opened(mapKey+r.Key) {
 			fx, fz := r.Front()
-			out = append(out, mapDoor{float64(x+fx) + 0.5, float64(z+fz) + 0.5})
+			out = append(out, mapDoor{float64(x+fx) + 0.5, float64(z+fz) + 0.5, r.Name})
 		}
 	}
 	return out
@@ -241,14 +244,19 @@ func (s *scene) drawMapDoors(g *game, pic ui.Rect) {
 		if out && math.Hypot(dx, dz) > mapDoorFar {
 			continue
 		}
-		at := func(u, w float32) rl.Vector2 { return rl.NewVector2((x+u)*sc, (y+w)*sc) }
-		for _, l := range [...]struct {
-			more float32
-			c    rl.Color
-		}{{1.5, ui.Ground}, {0, ui.Gold}} {
-			rl.DrawCircleV(at(0, -2), (4+l.more)*sc, l.c)
-			rl.DrawRectangleV(at(-2-l.more, 0-l.more), rl.NewVector2((4+2*l.more)*sc, (7+2*l.more)*sc), l.c)
-		}
+		drawKeyhole(sc, x, y)
+	}
+}
+
+// drawKeyhole draws a gold keyhole at (x, y) with a dark edge.
+func drawKeyhole(sc, x, y float32) {
+	at := func(u, w float32) rl.Vector2 { return rl.NewVector2((x+u)*sc, (y+w)*sc) }
+	for _, l := range [...]struct {
+		more float32
+		c    rl.Color
+	}{{1.5, ui.Ground}, {0, ui.Gold}} {
+		rl.DrawCircleV(at(0, -2), (4+l.more)*sc, l.c)
+		rl.DrawRectangleV(at(-2-l.more, 0-l.more), rl.NewVector2((4+2*l.more)*sc, (7+2*l.more)*sc), l.c)
 	}
 }
 

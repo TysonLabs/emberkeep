@@ -85,7 +85,7 @@ full list of work packages are in
 | L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Built: recent hosts, Settings, the changelog (What's new) and the pictures. Discord waits for a decision |
 | G1 | The action bar, drawn with the kit | Built: a build bar and a fighting bar |
 | G2 | The HUD: the player's health, the dodge, the debug text behind F3, and the small map at the top right (#165) | Built. The old text is still plain text, hidden until F3 |
-| G3, G6 | The full-screen map and a small Settings, drawn with the kit | Settings is built, with its Sound page. The full-screen map is not started; the small map at the top right is built (G2) |
+| G3, G6 | The full-screen map and a small Settings, drawn with the kit | Settings is built, with its Sound page. A basic full-screen map is built (M, #542); a richer one is still to be designed. The small map at the top right is built (G2) |
 | G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Built: Character (P), Weapons (U), Inventory (I), the Hearth, and Talents & Abilities (K), with a bar of buttons beside the action bar. Waits (cooldowns) show on the fighting bar. Armour on the body is open |
 
 ## Asked for, not built
