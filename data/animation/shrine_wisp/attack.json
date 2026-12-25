@@ -1,0 +1,224 @@
+{
+  "$schema_version": 1,
+  "action": "attack",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 600,
+    "strike_ms": 450,
+    "recover_ms": 450
+  },
+  "hit_ms": 720,
+  "hit": {
+    "shape": "strip",
+    "length": 6,
+    "width": 1.5
+  },
+  "events": [
+    {
+      "ms": 500,
+      "cue": "flare",
+      "bone": "body"
+    }
+  ],
+  "keys": [
+    {
+      "ms": 0,
+      "name": "hovering, the telegraph appears",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 0,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 0,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 220,
+      "name": "tell: drifts back and up, glow gathering",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0.06,
+        "root.forward": -0.12,
+        "root.squash": 1,
+        "body.pitch": 8,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 10,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 10,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 500,
+      "name": "peak windup: pulled back, swelling bright, ribbons drawn in (flare cue)",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0.1,
+        "root.forward": -0.25,
+        "root.squash": 1.06,
+        "body.pitch": 14,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 18,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 18,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 16,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 600,
+      "name": "windup held, spark charged",
+      "ease": "in",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0.1,
+        "root.forward": -0.27,
+        "root.squash": 1.07,
+        "body.pitch": 15,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 18,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 18,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 16,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 720,
+      "name": "bolt: darts forward and dips, spitting a homing ember-spark bolt",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": -0.02,
+        "root.forward": 0.3,
+        "root.squash": 0.94,
+        "body.pitch": -18,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": -24,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": -22,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": -26,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 900,
+      "name": "follow through: glides forward, ribbons streaming",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0.02,
+        "root.forward": 0.3,
+        "root.squash": 1,
+        "body.pitch": -8,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": -14,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": -14,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": -16,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "recover: eases back upright, hovering",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0.03,
+        "root.forward": 0.15,
+        "root.squash": 1,
+        "body.pitch": -2,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": -4,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": -4,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 1500,
+      "name": "hovering",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0.15,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 0,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 0,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    }
+  ]
+}
