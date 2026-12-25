@@ -204,6 +204,9 @@ type player struct {
 	// packZone is the zone they were last told of in the packs' ward
 	// (pockets.go, #570).
 	packZone *packZone
+	// packXP is the XP of the packs' creatures beaten with them there that
+	// they do not have yet (payPacks).
+	packXP float64
 }
 
 // onLand gives where a player stands on the land, or stood when they left

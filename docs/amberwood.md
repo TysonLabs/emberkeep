@@ -103,7 +103,7 @@ Design's answers on #576; every other number is a first value for Design.
   past 10 creatures, and all of them are 10% slower. Night is from `night_from_hour` to `night_to_hour`
   (`data/daytime/daytime.json`): the file has no setting for twilight alone. A pocket
   that is already filled keeps its creatures when night falls.
-- A cleared site comes back in 3 to 5 minutes, and sunrise fills them all.
+- A cleared site comes back in 60 to 90 seconds, the owlbear in 3 to 5 minutes, and sunrise fills them all.
 - The leaders have one count between them (`share` in
   [the file](tooling.md)): a pocket has one scarecrow, one wisp, two of either or one of each.
 - A wisp may be in any pocket, with a shrine or without: every pocket is filled by the

@@ -281,7 +281,8 @@ The world is made of hexagons of land, 1.25 acres each (see
 - **The Bubbling Bog** lies east of the heart, with packs of creatures, bears
   and the Three-Headed Barf Hound. Anyone may walk there, and nobody may build. Only
   a world made since the bog came into the game has it: start a new world to see it
-  ([The Bubbling Bog](docs/bog.md)).
+  ([The Bubbling Bog](docs/bog.md)). A pack gives its XP when its last creature falls,
+  and is back a minute or so after you walk on. The Barf Hound takes 3 to 5 minutes.
 
 Animals live on the land: rabbits, squirrels and deer, frogs by the
 ponds and fish in them, birds on trees, roofs and walls and in flocks

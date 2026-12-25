@@ -73,6 +73,8 @@ any side it shares with the meadow. The plan stays the same when a player joins.
   sites were at least 32 blocks apart and their middles at least 60. That is more
   than the 28 blocks of `clear_reach` ([Tooling](tooling.md)), so a keeper at one
   site does not hold back the return of the creatures at the next. A test holds 30.
+- **Coming back.** A cleared site is full again after 60 to 90 seconds with nobody near, and
+  the stone circle after 3 to 5 minutes ([Balance](balance.md#the-zones-pace-549)).
 - **Trails** (`Plan.Walks`) are earth, 4 blocks wide. They join every site, and one goes
   to each side where a player may come in. They never step more than one block and
   have open air over them. None leads to the bog, which is for higher levels.

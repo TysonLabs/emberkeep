@@ -30,6 +30,7 @@ const (
 	Vent   = "vent"   // the ground among ember vents
 	Wall   = "wall"   // the terrace under the peaks
 	Court  = "court"  // the keep's courtyard
+	Pocket = "pocket" // the chasm's floor, on both sides of the bridge
 )
 
 // The things a Prop can be.
@@ -64,6 +65,11 @@ type Prop struct {
 const (
 	siteRadius  = 9.0
 	courtRadius = 14.0
+	// The later sites (#549) are smaller, so that they are as far from the
+	// others as those are from each other: the chasm's, and the two high
+	// vents'.
+	chasmRadius = 6.5
+	highRadius  = 5.0
 
 	// The bridge runs from BridgeSouth to BridgeNorth, and is widest round
 	// the encounter at BridgeMiddle.
@@ -97,6 +103,7 @@ const (
 	courtRise   = 12.0
 	ventDrop    = 4.0 // under the courtyard
 	summitRise  = 12.0
+	highRise    = 8.0 // the west vent's ground, over the other vents'
 
 	// verge is the level ground kept beside a way before the rock begins.
 	verge = 1.6
@@ -112,7 +119,7 @@ const (
 type peak struct{ u, v, high, r float64 }
 
 var peaks = []peak{
-	{-39, -41, 58, 32}, // the highest, with the crater
+	{-37, -46, 58, 32}, // the highest, between the two high vents, with the crater
 	{-17, -66, 44, 20},
 	{17, -67, 38, 18},
 	{45, -62, 30, 17},
@@ -208,6 +215,11 @@ func (p *Plan) ways(door float64) {
 	site("mountain_court_1", Court, 0, -17, courtRadius)
 	site("mountain_wall_1", Wall, 43, -45, siteRadius)
 
+	site("mountain_pocket_1", Pocket, 43.5, 48.5, chasmRadius)
+	site("mountain_pocket_2", Pocket, -43.5, 48.5, chasmRadius)
+	site("mountain_vent_3", Vent, -53.625, -36, highRadius)
+	site("mountain_vent_4", Vent, -30.5, -64.375, highRadius)
+
 	chasm, landing, yard, terrace, summit := float64(p.Chasm), float64(p.Landing), float64(p.Yard), float64(p.Terrace), float64(p.Summit)
 	disc := func(u, v, r, y float64) { p.flat = append(p.flat, place{x: p.X + u, z: p.Z + v, r: r, y: y, is: Ash}) }
 	box := func(u0, u1, v0, v1, y float64, is uint8) {
@@ -216,6 +228,10 @@ func (p *Plan) ways(door float64) {
 	disc(56, 4, 15, terrace)
 	disc(-56, 4, 15, terrace)
 	disc(43, -45, siteRadius+1.5, summit)
+	disc(43.5, 48.5, chasmRadius+1, chasm)
+	disc(-43.5, 48.5, chasmRadius+1, chasm)
+	disc(-53.625, -36, highRadius+2.5, terrace+highRise)
+	disc(-30.5, -64.375, highRadius+2.5, summit)
 	box(-CourtHalf, CourtHalf, CourtNorth, BridgeNorth, yard, Paved)
 	box(-12, 12, SummitGate+1, -53, summit, Paved)
 	box(-8, 8, SummitGate-5, SummitGate+1, summit, Paved) // under the doors
@@ -240,6 +256,9 @@ func (p *Plan) ways(door float64) {
 	}
 	walk(3, 9, -56, summit, 36, -47, summit)
 	walk(2.5, 46.5, -34.5, summit, 54, -9, terrace)
+	// near counts on the order: a new way comes last.
+	walk(2.5, -54.5, -9, terrace, -53.75, -30, terrace+highRise)
+	walk(2.5, -10, -55.5, summit, -28.5, -58.5, summit)
 }
 
 // In says whether a point is on the mountain.
@@ -576,8 +595,8 @@ func (p *Plan) stand() {
 		for k := range 24 {
 			a := start + 2*math.Pi*float64(k*7%24)/24
 			r := 2.1 + 0.9*zoneplan.Hash(k, int(s.X), p.seed+82)
-			u, v := s.X-p.X+12.4*math.Cos(a), s.Z-p.Z+12.4*math.Sin(a)
-			if n < 6 && fits(u, v, r) {
+			u, v := s.X-p.X+(s.Radius+3.4)*math.Cos(a), s.Z-p.Z+(s.Radius+3.4)*math.Sin(a)
+			if n < int(s.Radius)*2/3 && fits(u, v, r) {
 				add(Cone, u, v, r, 1.6*r, 0, 0)
 				n++
 			}
@@ -587,7 +606,7 @@ func (p *Plan) stand() {
 		u := 84*zoneplan.Hash(k, 1, p.seed+83) - 42
 		v := 20 + 34*zoneplan.Hash(k, 2, p.seed+84)
 		r := 1.8 + 1.8*zoneplan.Hash(k, 3, p.seed+85)
-		if fits(u, v, r) && len(p.Props) < 24 {
+		if fits(u, v, r) && len(p.Props) < 30 {
 			add(Cone, u, v, r, 1.3*r, 0, 0)
 		}
 	}
