@@ -1960,7 +1960,7 @@ func (p loadProgress) changeLook(a arrival, pressed bool) bool {
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Type) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
-	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
+	if joinAddr == "" && !startAtWelcome && !worldgen.Fresh(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
 		return closed // known before any land is made
 	}
 	readPiecesEarly() // while the land is made or comes
@@ -2030,7 +2030,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	defer link.Close()
 	me = welcome.You
-	land := worldgen.New(welcome.Seed, welcome.Players)
+	land, err := worldgen.New(welcome.Seed, welcome.Players).WithZones(welcome.Zones)
+	if err != nil {
+		return outside{fmt.Errorf("the server's welcome makes no sense: %w", err)}
+	}
 	if startAtWelcome {
 		x, z = welcome.At[0], welcome.At[2]
 	}

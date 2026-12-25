@@ -35,7 +35,7 @@ func TestWriteSaveFixture(t *testing.T) {
 	t.Parallel()
 	s := newServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-	m := fixtureManifest{Commit: *fixtureCommit, Seed: s.land.Seed, Hexes: s.land.Players}
+	m := fixtureManifest{Commit: *fixtureCommit, Seed: s.land.Seed, Hexes: s.land.Players, Zones: s.land.Zones()}
 
 	// Ann: a blueprint and a workshop build, an own block, placed on her
 	// land with bricks under it.

@@ -10,17 +10,19 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
-	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // bogLands are made-up places for the bog: beside the Heart, beside a plot
-// and its road, and out in the last ring. None is a decision (#549).
+// and its road, and out in the last ring. The last ones are the game's own.
 var bogLands = []Land{
 	New(testSeed, 1).WithBog(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2}),
 	New(1, 2).WithBog(hexgrid.Place(4), hexgrid.Place(5)),
 	New(7, 4).WithBog(hexgrid.Place(5)),
 	New(99, 3).WithBog(hexgrid.Place(8), hexgrid.Place(9)),
 	New(4000000000, 18).WithBog(hexgrid.Hex{Q: 0, R: 5}, hexgrid.Hex{Q: 1, R: 4}),
+	Fresh(1, 1),
+	Fresh(7, 2),
+	Fresh(4000000000, MaxPlayers),
 }
 
 // bogWorld gives the world of bogLands[i], made once. Do not change it.
@@ -30,29 +32,65 @@ func bogWorld(i int) *world.World {
 }
 
 var (
-	bogOnce [5]sync.Once
-	bogMade [5]*world.World
+	bogOnce [8]sync.Once
+	bogMade [8]*world.World
 )
 
-// TestNoBogYet holds the game's own zone to hexagons that a bog can lie on
-// for good: it has none now, and any it gets may not be a plot's (#549).
-func TestNoBogYet(t *testing.T) {
+// TestOnlyAFreshLandHasTheGamesBog: a world made now has the bog where the
+// zones have it, on hexagons that no player's land ever comes on (#549). Any
+// other land has none, or the one it was given, wherever the zones have it.
+func TestOnlyAFreshLandHasTheGamesBog(t *testing.T) {
 	t.Parallel()
-	for _, z := range zones.Built().All() {
-		if z.ID != bog.ZoneID {
-			continue
+	at := zoneBog()
+	if len(at) == 0 {
+		t.Fatal("the zones have no place for the bog")
+	}
+	if err := CheckBog(MaxPlayers, at); err != nil {
+		t.Error(err)
+	}
+	for _, players := range []int{1, 4, MaxPlayers} {
+		l, old := Fresh(1, players), New(1, players)
+		if !slices.Equal(l.BogHexes(), at) || l.Bog() == nil {
+			t.Errorf("%d players: a world made now has its bog on %v, want %v", players, l.BogHexes(), at)
 		}
-		if len(z.Hexes) > bog.MaxHexes {
-			t.Errorf("the bog has %d hexagons, more than bog.MaxHexes", len(z.Hexes))
+		if old.BogHexes() != nil || old.Bog() != nil || old.BogLanterns() != nil {
+			t.Errorf("%d players: a land has a bog that nothing gave it", players)
 		}
-		for _, h := range z.Hexes {
-			if k := New(1, MaxPlayers).WithBog().Kind(h); k != Fog {
-				t.Errorf("the bog's hexagon %v is the Heart's or can become a player's plot", h)
+		for _, h := range at {
+			if l.Kind(h) != Bog || old.Kind(h) == Bog || l.Owner(h) != 0 {
+				t.Errorf("%d players: %v is %v, and %v without the bog", players, h, l.Kind(h), old.Kind(h))
 			}
 		}
+		if moved := l.WithBog(hexgrid.Hex{Q: 1, R: 3}); moved.Kind(at[0]) == Bog || moved.Kind(hexgrid.Hex{Q: 1, R: 3}) != Bog {
+			t.Errorf("%d players: a bog that is elsewhere is still on %v", players, at[0])
+		}
 	}
-	if l := New(1, 4); len(l.bogLand()) == 0 && l.Bog() != nil {
-		t.Error("a land with no bog has a plan for one")
+}
+
+func TestCheckBog(t *testing.T) {
+	t.Parallel()
+	h := func(q, r int) hexgrid.Hex { return hexgrid.Hex{Q: q, R: r} }
+	for _, c := range []struct {
+		what    string
+		players int
+		at      []hexgrid.Hex
+		ok      bool
+	}{
+		{"none", 18, nil, true},
+		{"one", 18, []hexgrid.Hex{h(3, 1)}, true},
+		{"three in a row", 18, []hexgrid.Hex{h(1, 3), h(3, 1), h(2, 2)}, true},
+		{"too many", 18, []hexgrid.Hex{h(1, 3), h(2, 2), h(3, 1), h(4, 0)}, false},
+		{"one twice", 18, []hexgrid.Hex{h(2, 2), h(3, 1), h(2, 2)}, false},
+		{"in two parts", 18, []hexgrid.Hex{h(1, 3), h(4, -2)}, false},
+		{"the Heart", 18, []hexgrid.Hex{h(0, 0)}, false},
+		{"a player's", 1, []hexgrid.Hex{hexgrid.Place(1)}, false},
+		{"a later player's", 18, []hexgrid.Hex{hexgrid.Place(5)}, false},
+		{"a place nobody has yet", 1, []hexgrid.Hex{hexgrid.Place(5)}, true},
+		{"off the land", 18, []hexgrid.Hex{h(1<<30, 1<<30)}, false},
+	} {
+		if err := CheckBog(c.players, c.at); (err == nil) != c.ok {
+			t.Errorf("%s: %v", c.what, err)
+		}
 	}
 }
 
@@ -60,7 +98,10 @@ func TestNoBogYet(t *testing.T) {
 // was already, to what it is without the bog.
 func TestBogLeavesItsNeighbours(t *testing.T) {
 	t.Parallel()
-	for i, l := range bogLands[:2] {
+	for i, l := range bogLands {
+		if i > 1 && i != 5 {
+			continue // each takes two whole worlds
+		}
 		plain := l.WithBog()
 		with, without := bogWorld(i), plain.Generate()
 		g := l.Grid()
@@ -164,7 +205,7 @@ func TestBogIsReached(t *testing.T) {
 				}
 			}
 		}
-		if doors == 0 && i < 4 {
+		if doors == 0 && i != 4 {
 			t.Errorf("land %d: no way into the bog", i)
 		}
 	}
@@ -218,14 +259,15 @@ func TestBogSites(t *testing.T) {
 // the bog as it was.
 func TestBogStaysWhenAPlayerJoins(t *testing.T) {
 	t.Parallel()
-	l := New(3, 1).WithBog(hexgrid.Place(4), hexgrid.Place(5))
-	w := l.Generate()
-	next, ok := l.Join(w)
-	if !ok || next.Bog() != l.Bog() {
-		t.Fatal("the bog changed when a player joined")
-	}
-	if digest(w) != digest(next.Generate()) {
-		t.Error("the joined world is not the world its land makes")
+	for _, l := range []Land{New(3, 1).WithBog(hexgrid.Place(4), hexgrid.Place(5)), Fresh(3, 1)} {
+		w := l.Generate()
+		next, ok := l.Join(w)
+		if !ok || next.Bog() != l.Bog() {
+			t.Fatal("the bog changed when a player joined")
+		}
+		if digest(w) != digest(next.Generate()) {
+			t.Errorf("the joined world of %v is not the world its land makes", l.BogHexes())
+		}
 	}
 }
 

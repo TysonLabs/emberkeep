@@ -6,16 +6,19 @@ gnarled cypresses hung with moss. This page is about the land: where it is, how 
 is laid out, what it is built of and how it is drawn. Creatures, encounters and
 effects have their own pages.
 
-**The game has no bog yet.** The zone's list of hexagons in
-`data/world/zones.json` is empty until Tyson decides where the zones lie (#549).
-While it is, the generator makes the same land as before, block for block
-(`TestLandAsBeforeTheBog`). The bog is made only for a picture or a measurement,
-with `-bog`.
+**It is in new worlds only.** A world made now has the bog on `[3, 1]`,
+`[4, 0]` and `[4, -1]`, the hexagons of the zone in `data/world/zones.json`: east of
+the Heart, in the ring of players' land. [The world hex map](world_hex_map.md) decides
+where each zone lies. A world made before the bog was in the game has none, and
+never gets one: start a new world to see it. See
+[Which worlds have it](#which-worlds-have-it).
 
 ## Look at it
 
     go run ./cmd/emberkeep -bog cmd/emberkeep/testdata/bog -screenshot bog.png -x 1097 -z 1410 -face 1128,1390 -pitch -5 -hour 23
 
+In a new world of your own (seed 1) the game's own bog is there without a flag, for
+example from `-x 1338.6 -z 1268.6 -y 192 -face 1293,1278`, the arena with its Barf Hound. To look at one elsewhere,
 `-bog DIR` makes the land with the bog on the hexagons `bubbling_bog` has in
 `world/zones.json` in that folder. `cmd/emberkeep/testdata/bog` has two made-up ones,
 `[1, 3]` and `[2, 2]`. It works only with `-screenshot` or `-bench`, and not with
@@ -52,6 +55,12 @@ hexagons alone, so it is the same for every player and stays the same when one j
   | `roam` | 12 | One in each hexagon |
 
   At least 16 blocks lie between the edges of any two.
+  The game's own bog has 14: the arena, ten pockets and three roams.
+- **How many are awake.** A keeper alone never has more creatures near than
+  `most_awake` (60) lets out, wherever they stand
+  (`TestAKeeperAloneNeverMeetsTheMostAwake`). All ten pockets full are up to 124
+  creatures: with keepers spread over the whole bog, a site that would go over 60 stays
+  asleep until others sleep.
 - **Boardwalks** (`Plan.Walks`) join every site, with some loops, and one goes
   to each side where open land lies. They are 4 blocks wide, never step more than one
   block, and have 7 blocks of air over them. Off them a keeper can wade: a pool is one
@@ -64,7 +73,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
   fogged land from the fogged land that is made behind the bog.
 - **Whose it is.** A bog hexagon has the kind `worldgen.Bog`: anyone may walk there,
   and nobody may build or dig. The Heart and a plot come before it. So the game's own
-  bog may only have hexagons that can never be a plot (`TestNoBogYet`). In ring 4
+  bog may only have hexagons that can never be a plot
+  (`TestOnlyAFreshLandHasTheGamesBog`). In ring 4
   those are `[1, 3]`, `[2, 2]`, `[3, 1]`, `[4, 0]`, `[4, -1]` and `[4, -2]`.
 
 `bog_test.go` in `internal/worldgen` walks from every way in to every site, for
@@ -107,16 +117,30 @@ back on a Mac that other work kept busy:
 
 What the shader's new parts cost outside the bog is within what two runs differ by.
 
-## Before the zone gets its hexagons
+## Which worlds have it
 
-Filling the list is a change of its own. It needs:
+A world says itself which zones have land in it, and on which hexagons. Nothing else
+may be asked: the zones file says only where a world made now gets the bog.
 
-1. **A new protocol version.** The chunks a server sends then hold blocks an older game
-   does not know ([server.md](server.md#update-it)).
-2. **A decision for saved worlds.** A saved world keeps the land it was made with, so
-   its hexagons would be the bog by name and still the old land. It must be made
-   anew there, as `Land.KeepRev` does for the Keep, or the bog must be for new worlds
-   only.
+| Where | What |
+|---|---|
+| `worldgen.Fresh` | The land of a world made now, with the bog where the zones file has it. Only what makes a new world calls it |
+| `worldgen.New` | A land with no bog |
+| `Land.Zones`, `Land.WithZones` | The zones a land has, and a land with those. `WithZones` says no to a zone or a place that no world can have |
+| The save, form 22 | The record of `Land.Zones` (`zones.AppendPlacings`): each zone's id and hexagons. An older form has none, so its world has no bog |
+| `Welcome.Zones`, protocol 33 | The same record. The game makes its land from it: the ground, the fog, the light, the bubbles and the Map |
+
+So:
+
+- **An older world keeps its land,** block for block, also when it grows for more
+  players (`TestAWorldFromBeforeTheBogHasNone`). The Map does not show the bog there.
+- **The bog can move.** Change the hexagons in `data/world/zones.json`. A world that has
+  the bog keeps it where it was made (`TestAWorldKeepsItsBogWhereItWasMade`).
+- **How the bog is laid out may not change for a world that has one.** Only the
+  hexagons are saved. The sites, and the way the ground is laid, are worked out again
+  from the seed and the hexagons (`bog.New`), and the blocks are in the save. After a
+  change to `bog.New` the creatures' islands would not be where the blocks have them. Such a change
+  needs a number for the layout in the record.
 
 ## Numbers to tune
 

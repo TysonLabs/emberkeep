@@ -75,9 +75,13 @@ type picFound struct {
 }
 
 // pictureKey names a land's picture: it changes when the seed, the land's
-// size or the way pictures are drawn changes.
+// size, where its bog is or the way pictures are drawn changes.
 func pictureKey(l worldgen.Land) string {
-	return fmt.Sprintf("%d-%d-v%d", l.Seed, l.Players, worldmap.Version)
+	bog := ""
+	for _, h := range l.BogHexes() {
+		bog += fmt.Sprintf("-bog%d_%d", h.Q, h.R)
+	}
+	return fmt.Sprintf("%d-%d%s-v%d", l.Seed, l.Players, bog, worldmap.Version)
 }
 
 // picturePath gives where a world's picture of one land is kept.

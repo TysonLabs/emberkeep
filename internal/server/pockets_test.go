@@ -9,8 +9,9 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
-	"github.com/TysonLabs/emberkeep/internal/zones"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // The encounter pockets of the open land (#567).
@@ -141,21 +142,16 @@ func roster(pk *pocket) (out []any) {
 	return append(out, pk.respawn)
 }
 
-// In the game as it is no creature is out on the land: the bog has no
-// hexagons, so no sites, whoever stands anywhere; and hexagons with no
-// creature of the bog's in the game are the same.
-func TestTheBogWithNoHexagonsHasNoCreatures(t *testing.T) {
+// A world with no bog has none of its creatures, whoever stands anywhere; and
+// a site with no creature the game has is not placed.
+func TestAWorldWithNoBogHasNoneOfItsCreatures(t *testing.T) {
 	t.Parallel()
-	for _, z := range zones.Built().All() {
-		if z.ID == "bubbling_bog" && z.Placed() {
-			t.Skip("the bog has hexagons now: it is the game's to have pockets")
-		}
-	}
-	s := newServer(t, 1)
+	s := oldWorld(t, 21, 0)
 	ann := join(t, s, "Ann")
 	things := len(s.things)
-	for x := -600.0; x <= 600; x += 150 {
-		stepTo(s, ann, [3]float64{x, float64(s.land.Ground(int(x), 0)), 0})
+	x, z := s.land.Grid().Centre(hexgrid.Hex{Q: 4, R: 0})
+	for _, at := range [][2]float64{{-600, 0}, {-300, 0}, {0, 0}, {300, 0}, {600, 0}, {x, z}} {
+		stepTo(s, ann, [3]float64{at[0], float64(s.land.Ground(int(at[0]), int(at[1]))), at[1]})
 		pass(s, 0.2)
 	}
 	if s.bog != nil || len(s.things) != things || !reflect.DeepEqual(s.wardsOnLand(), s.keepWards) {
@@ -168,6 +164,74 @@ func TestTheBogWithNoHexagonsHasNoCreatures(t *testing.T) {
 	pass(other, 0.1)
 	if other.bog != nil {
 		t.Error("a site with no creature the game has was placed")
+	}
+}
+
+// In the game as it is a new world has every site of its bog, and each of the
+// three kinds of site fills with creatures when a keeper comes by.
+func TestANewWorldHasTheBogsCreatures(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 2)
+	ann := join(t, s, "Ann")
+	pass(s, 0.1)
+	sites := s.land.Bog().Sites
+	if len(sites) == 0 || s.bog == nil || len(s.bog.pockets) != len(sites) {
+		t.Fatalf("the land has %d sites and the bog %+v", len(sites), s.bog)
+	}
+	roles := map[string]bool{}
+	for _, pk := range s.bog.pockets {
+		if roles[pk.Role] {
+			continue
+		}
+		roles[pk.Role] = true
+		s.day = daytime.Built().Phase(12)
+		approach(t, s, ann, pk)
+		for _, sl := range pk.slots {
+			if sl.thing == nil {
+				t.Errorf("site %s, %s: a creature is not out", pk.ID, pk.Role)
+			}
+		}
+	}
+	if len(roles) != 3 {
+		t.Errorf("the bog has sites of %v", roles)
+	}
+}
+
+// A keeper alone, wherever they stand in the game's own bog, never has so
+// many creatures within the wake reach that a site must stay asleep.
+func TestAKeeperAloneNeverMeetsTheMostAwake(t *testing.T) {
+	t.Parallel()
+	tune := encounter.Built()
+	full := map[string]int{}
+	for _, role := range []string{encounter.Pocket, encounter.Roam, encounter.Arena} {
+		for _, c := range tune.Of(role) {
+			full[role] += c.Count[1]
+		}
+	}
+	for seed := range uint32(12) {
+		sites := worldgen.Fresh(seed, 1).Bog().Sites
+		arenas := 0
+		for _, from := range sites {
+			if from.Role == encounter.Arena {
+				arenas++
+			}
+			for x := from.X - 60; x <= from.X+60; x += 4 {
+				for z := from.Z - 60; z <= from.Z+60; z += 4 {
+					near := 0
+					for _, s := range sites {
+						if math.Hypot(x-s.X, z-s.Z) <= s.Radius+tune.WakeReach {
+							near += full[s.Role]
+						}
+					}
+					if near > tune.MostAwake {
+						t.Fatalf("seed %d: %d creatures wake for a keeper at %v, %v, over %d", seed, near, x, z, tune.MostAwake)
+					}
+				}
+			}
+		}
+		if arenas != 1 {
+			t.Errorf("seed %d: the bog has %d arenas", seed, arenas)
+		}
 	}
 }
 

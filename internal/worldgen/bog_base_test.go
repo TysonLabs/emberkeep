@@ -37,9 +37,9 @@ func digest(w *world.World) string {
 	return fmt.Sprintf("%x", h.Sum(nil)[:12])
 }
 
-// TestLandAsBeforeTheBog holds the game's land, whose bog has no hexagons
-// yet, to the land of main before the bog was added (726a6d28), block for
-// block (#567).
+// TestLandAsBeforeTheBog holds a land with no bog, as every world saved
+// before there was one has, to the land of main before the bog was added
+// (726a6d28), block for block (#567).
 func TestLandAsBeforeTheBog(t *testing.T) {
 	t.Parallel()
 	if runtime.GOARCH != "arm64" {
