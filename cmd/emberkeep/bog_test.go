@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -65,7 +66,8 @@ func TestBogPreviewRejectsBrokenRoutes(t *testing.T) {
 	if err := os.Mkdir(dir+"/world", 0755); err != nil {
 		t.Fatal(err)
 	}
-	for _, hexes := range []string{"[0, 0], [2, 2]", "[1, 3], [4, -2]"} {
+	plot := hexgrid.Place(1) // player 1's
+	for _, hexes := range []string{"[0, 0]", fmt.Sprintf("[%d, %d]", plot.Q, plot.R), "[1, 3], [4, -2]"} {
 		body := strings.Replace(string(data), "[1, 3], [2, 2]", hexes, 1)
 		if err := os.WriteFile(dir+"/world/zones.json", []byte(body), 0644); err != nil {
 			t.Fatal(err)
