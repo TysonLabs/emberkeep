@@ -24,6 +24,7 @@ type homeNet struct {
 	answerOn string                  // where questions are answered
 	everyone func() []netip.AddrPort // where a question is sent
 	held     func() bool             // the player is pressing something now; nil for never
+	wasHeld  bool
 
 	host   *lan.Host // answers, while a game is hosted
 	told   lan.Game  // what it answers
@@ -39,15 +40,18 @@ func newHomeNet() *homeNet {
 // pressing says whether the mouse or Enter is being used in this frame.
 func pressing() bool {
 	return rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft) ||
-		rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
+		rl.IsKeyDown(rl.KeyEnter) || rl.IsKeyDown(rl.KeyKpEnter)
 }
 
 // cardsRest is how long the cards take no press after they have moved: one
 // that was meant for the card that was there must not join another game.
 const cardsRest = 700 * time.Millisecond
 
-// cardsStill says whether the cards have been where they are long enough.
-func (u *ui) cardsStill(now time.Time) bool { return now.Sub(u.cardsAt) >= cardsRest }
+// cardsStill says whether the cards have been where they are long enough. A
+// press that began before that does not count when it ends either.
+func (u *ui) cardsStill(now time.Time) bool {
+	return !u.earlyPress && now.Sub(u.cardsAt) >= cardsRest
+}
 
 // close ends all the launcher does on the home network.
 func (n *homeNet) close() {
@@ -121,10 +125,14 @@ func (u *ui) meet() {
 	if n.seek == nil {
 		return
 	}
+	now := time.Now()
 	if n.held != nil && n.held() {
+		if !n.wasHeld {
+			n.wasHeld, u.earlyPress = true, !u.cardsStill(now)
+		}
 		return // the cards stay where they are under a press
 	}
-	now := time.Now()
+	n.wasHeld, u.earlyPress = false, false
 	before := u.familyGames(now)
 	u.found = n.seek.Games()
 	if !slices.EqualFunc(before, u.familyGames(now), func(a, b familyGame) bool { return a.addr == b.addr && a.name == b.name }) {

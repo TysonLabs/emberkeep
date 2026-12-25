@@ -90,9 +90,10 @@ type ui struct {
 	joining string   // the address typed for the game that runs, until its server lets it in
 	calling string   // the name to keep for that game, or ""
 
-	net     *homeNet    // finding games at home; nil for none
-	found   []lan.Found // the games open on the home network now
-	cardsAt time.Time   // when the cards of Friends last moved
+	net        *homeNet    // finding games at home; nil for none
+	found      []lan.Found // the games open on the home network now
+	cardsAt    time.Time   // when the cards of Friends last moved
+	earlyPress bool        // the press of now began before the cards were still
 
 	kit  *kit.Kit // the UI kit, while there is a window
 	art  gallery  // the launcher's own pictures
@@ -450,8 +451,8 @@ func (u *ui) frame() {
 // saving shows, at once, that the world is being saved: stopping a server
 // can take a moment, and nothing else is drawn meanwhile.
 func (u *ui) saving() {
-	if !rl.IsWindowReady() {
-		return // a launcher with no window, as in a test
+	if !rl.IsWindowReady() || rl.IsWindowMinimized() {
+		return // a launcher with no window, as in a test, or one nobody sees
 	}
 	k := u.kit
 	for range 2 { // both buffers, so it shows whichever is presented

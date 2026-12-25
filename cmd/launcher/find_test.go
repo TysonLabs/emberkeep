@@ -244,6 +244,20 @@ func TestCardsDoNotMoveUnderAPress(t *testing.T) {
 	if u.cardsStill(u.cardsAt.Add(cardsRest/2)) || !u.cardsStill(u.cardsAt.Add(cardsRest)) {
 		t.Error("the cards do not rest after they moved")
 	}
+	// Nor is one that began then and ends later. The next one counts.
+	held = true
+	u.meet()
+	if u.cardsStill(u.cardsAt.Add(time.Minute)) {
+		t.Error("a press that began too early counts when it ends")
+	}
+	held = false
+	u.meet()
+	u.cardsAt = u.cardsAt.Add(-time.Minute)
+	held = true
+	if u.meet(); !u.cardsStill(time.Now()) {
+		t.Error("a new press does not count")
+	}
+	held = false
 	at := u.cardsAt
 	if u.meet(); u.cardsAt != at {
 		t.Error("the cards rest though nothing moved")
