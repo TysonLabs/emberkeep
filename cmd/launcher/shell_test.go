@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"os"
 	"path/filepath"
 	"testing"
@@ -15,7 +16,7 @@ func TestEveryScreenIsInOnePlace(t *testing.T) {
 		atJoin: spotFriends, atHost: spotFriends, atHosting: spotFriends, atNews: spotNews,
 		atFiles: spotSettings,
 	}
-	if spotNames[spotNews] != "What's new" || spotNews != spotFriends+1 || spotSettings != spotNews+1 {
+	if spotNames[spotNews] != "What's New" || spotNews != spotFriends+1 || spotSettings != spotNews+1 {
 		t.Error("What's new is not between Friends and Settings")
 	}
 	for at, p := range want {
@@ -79,20 +80,24 @@ func TestTheVersionLine(t *testing.T) {
 		s     status
 		idle  bool
 		words string
-		dot   [4]uint8
+		ink   color.RGBA
 		retry bool
 	}{
-		{status{stage: ready, version: "0.1.1"}, true, "Version 0.1.1 · Up to date", [4]uint8{kit.Good.R, kit.Good.G, kit.Good.B, 255}, false},
-		{status{stage: downloading, version: "0.1.2", done: 62, of: 100}, true, "Getting version 0.1.2 · 62%", [4]uint8{kit.Gold.R, kit.Gold.G, kit.Gold.B, 255}, false},
-		{status{stage: ready, version: "0.1.1", behind: "Offline"}, true, "Offline · Playing 0.1.1", [4]uint8{kit.TextDim.R, kit.TextDim.G, kit.TextDim.B, 255}, false},
-		{status{stage: ready, version: "0.1.1", rejected: "0.1.2"}, true, "Update failed · Try again", [4]uint8{kit.Danger.R, kit.Danger.G, kit.Danger.B, 255}, true},
-		{status{stage: ready, version: "0.1.1", rejected: "0.1.2"}, false, "Update failed · Try again", [4]uint8{kit.Danger.R, kit.Danger.G, kit.Danger.B, 255}, false},
-		{status{stage: failed}, true, "Update failed · Try again", [4]uint8{kit.Danger.R, kit.Danger.G, kit.Danger.B, 255}, true},
-		{status{stage: checking}, true, "Looking for updates…", [4]uint8{kit.TextDim.R, kit.TextDim.G, kit.TextDim.B, 255}, false},
+		{status{stage: ready, version: "2.6.0"}, true, "v2.6.0 · Ready", slate.Dim, false},
+		{status{stage: downloading, version: "2.6.1", done: 62, of: 100}, true, "Getting v2.6.1 · 62%", slate.Gold, false},
+		{status{stage: ready, version: "2.6.0", behind: offline}, true, "v2.6.0 · Offline", slate.Dim, false},
+		{status{stage: ready, version: "2.6.0", rejected: "2.6.1"}, true, "Update failed", kit.Danger, true},
+		{status{stage: ready, version: "2.6.0", rejected: "2.6.1"}, false, "Update failed", kit.Danger, false},
+		{status{stage: failed}, true, "Update failed", kit.Danger, true},
+		{status{stage: ready, version: "2.6.0", behind: updateFailed}, true, "Update failed", kit.Danger, true},
+		{status{stage: ready, version: "2.6.0", newer: "2.7.0"}, true, "v2.7.0 is out", slate.Gold, true},
+		{status{stage: ready, version: "2.6.0", newer: "2.7.0"}, false, "v2.7.0 is out", slate.Gold, false},
+		{status{stage: failed, newer: "2.7.0"}, true, "v2.7.0 is out", slate.Gold, true},
+		{status{stage: checking}, true, "Checking…", slate.Dim, false},
 	} {
-		words, dot, retry := versionLine(c.s, c.idle)
-		if words != c.words || [4]uint8{dot.R, dot.G, dot.B, dot.A} != c.dot || retry != c.retry {
-			t.Errorf("%+v: %q %v %v", c.s, words, dot, retry)
+		words, ink, retry := versionLine(c.s, c.idle)
+		if words != c.words || ink != c.ink || retry != c.retry {
+			t.Errorf("%+v: %q %v %v", c.s, words, ink, retry)
 		}
 	}
 }
@@ -124,14 +129,14 @@ func TestGoingBackNeverCallsTheRejectedVersionUpToDate(t *testing.T) {
 	}
 	s := f.status()
 	words, _, _ := versionLine(s, true)
-	if s.version != "0.1.0" || s.rejected != "0.2.0" || words != "Update failed · Try again" {
+	if s.version != "0.1.0" || s.rejected != "0.2.0" || words != "Update failed" {
 		t.Fatalf("after going back: status %+v, version line %q", s, words)
 	}
 }
 
-func TestTheRailAndThePictureSize(t *testing.T) {
-	if sideWidth(1099) != sideRail || sideWidth(1100) != sideWide {
-		t.Error("the sidebar becomes a rail below 1100 design units")
+func TestTheSidebarAndThePictureSize(t *testing.T) {
+	if sideWidth(1099) != sideNarrow || sideWidth(1100) != sideWide {
+		t.Error("the sidebar is narrow below 1100 design units")
 	}
 	if w, h, ok := snapSize("1024x600"); !ok || w != 1024 || h != 600 {
 		t.Error("1024x600")
@@ -140,5 +145,63 @@ func TestTheRailAndThePictureSize(t *testing.T) {
 		if _, _, ok := snapSize(bad); ok {
 			t.Errorf("%q was taken", bad)
 		}
+	}
+}
+
+// Try again stands between the last spot and the chip in the lowest
+// window.
+func TestTryAgainFitsUnderTheSpots(t *testing.T) {
+	last := float32(96) + float32(spots)*(itemH+6) - 6
+	if top := float32(kit.MinHeight) - 112 - 12 - 44; top < last+4 {
+		t.Errorf("Try again starts at %v, over the last spot that ends at %v", top, last)
+	}
+}
+
+func TestSnapshotLeavesWorldAndNewsAlone(t *testing.T) {
+	u := threeWorlds(t)
+	if err := u.save(); err != nil {
+		t.Fatal(err)
+	}
+	for _, screen := range []string{"worlds-remove", "news", "news-grownups"} {
+		v := newUI(u.f, u.dir)
+		v.preview(screen)
+		if screen == "worlds-remove" && (!v.removing || v.world == firstWorld) {
+			t.Fatal("missing removal preview")
+		}
+		if again := newUI(u.f, u.dir); again.world != firstWorld || !again.newsUnseen() {
+			t.Fatal(screen, "changed launcher.json")
+		}
+	}
+}
+
+func TestTheKeyHintsSayWhatTheKeysDoNow(t *testing.T) {
+	hint := func(u *ui, key string) string {
+		for _, p := range u.keyHints() {
+			if p[0] == key {
+				return p[1]
+			}
+		}
+		return ""
+	}
+	u := readyUI(t, false)
+	u.show(atHosting)
+	if hint(u, "Enter") != "Play" || hint(u, "Esc") != "Home" {
+		t.Errorf("hosting: %v", u.keyHints())
+	}
+	u.ff.stopAsk = true
+	if hint(u, "Enter") != "Stay" || hint(u, "Esc") != "Stay" {
+		t.Errorf("STOP HOSTING asked: %v", u.keyHints())
+	}
+	u.dismissQuestions()
+	u.show(atHome)
+	u.newWorld()
+	if hint(u, "Esc") != "Home" {
+		t.Errorf("the first world, from Home: %v", u.keyHints())
+	}
+	u.escape()
+	u.show(atWorlds)
+	u.newWorld()
+	if hint(u, "Esc") != "Worlds" {
+		t.Errorf("a world, from Worlds: %v", u.keyHints())
 	}
 }

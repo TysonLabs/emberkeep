@@ -20,8 +20,8 @@ const (
 	LauncherFile = "launcher-window.json"
 )
 
-// State is the window as it is kept. Full screen is not kept: the
-// game always starts in a window.
+// State is the window as it is kept. Full screen is not in it: the game
+// keeps that with its settings, and the launcher starts in a window.
 type State struct {
 	X         int  `json:"x"`
 	Y         int  `json:"y"`
@@ -117,8 +117,16 @@ func (ww *Watch) remember(w State) {
 	ww.plain = w
 }
 
-// Restore opens the window as it was kept. The window must be open.
-func (ww *Watch) Restore(path string) {
+// Restore opens the window as it was kept, and makes it full screen, on
+// the monitor it was kept on, if full is set. The window must be open.
+func (ww *Watch) Restore(path string, full bool) {
+	ww.restore(path, full)
+	if full {
+		ww.ToggleFull()
+	}
+}
+
+func (ww *Watch) restore(path string, full bool) {
 	p := rl.GetWindowPosition()
 	ww.remember(State{X: int(p.X), Y: int(p.Y), Width: rl.GetScreenWidth(), Height: rl.GetScreenHeight()})
 	w, ok := Load(path)
@@ -133,7 +141,7 @@ func (ww *Watch) Restore(path string) {
 		w.X, w.Y = int(p.X), int(p.Y)
 	}
 	ww.remember(w)
-	if w.Maximised {
+	if w.Maximised && !full { // from full screen it is maximised on the way back
 		rl.MaximizeWindow()
 	}
 }
@@ -166,8 +174,13 @@ func (ww *Watch) follow() {
 // again.
 func (ww *Watch) ToggleFull() {
 	rl.ToggleBorderlessWindowed()
-	ww.full = !ww.full
+	if ww.full = !ww.full; !ww.full && ww.maximised {
+		rl.MaximizeWindow()
+	}
 }
+
+// Full says whether the window is full screen.
+func (ww *Watch) Full() bool { return ww.full }
 
 // Kept gives the window to keep.
 func (ww *Watch) Kept() State {

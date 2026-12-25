@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/audio"
 )
@@ -63,7 +64,7 @@ func (l loudness) or(start int) int {
 
 // Where the sliders start. Everything has some room to go up.
 const (
-	overallStart = 80
+	overallStart = prefs.VolumeStart
 	partStart    = 100
 	soundStep    = 0.05 // one step of a slider
 )
