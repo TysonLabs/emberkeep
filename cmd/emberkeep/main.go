@@ -2299,7 +2299,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// land is meshed again, as for the look: the faces of dressed
 		// blocks move between the chunks' Opaque and Dressed meshes.
 		sc.detail.setQuality(g.detailQuality())
-		lookKey := screenshot == "" && loading.changeLook(g.coming, rl.IsKeyPressed(rl.KeyL) && !g.typing())
+		lookKey := screenshot == "" && loading.changeLook(g.coming, g.lookPressed(rl.IsKeyPressed(rl.KeyL)))
 		if again := loading.done() && sc.detail.takeAgain(); lookKey || again {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.

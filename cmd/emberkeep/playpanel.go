@@ -61,22 +61,27 @@ var panelNames = [panelPages]string{
 
 // playPanel is the state of the panel. It is kept while it is closed.
 type playPanel struct {
-	first playtest.Scene // as the panel found it, for "Undo all"
-	draft playtest.Scene // what Apply applies
-	have  bool           // the two are filled
-	page  panelPage
-	slot  gear.Slot // the slot Gear shows
-	foes  int       // the first creature its list shows
-	quest int       // the first quest its list shows
-	step  int       // the same of the steps
-	name  ui.Field  // what Save as calls it
-	over  string    // a file Save as writes over at a second press
-	said  string    // what came of the last button
-	bad   bool      // it is a refusal
+	first     playtest.Scene // as the panel found it, for "Undo all"
+	draft     playtest.Scene // what Apply applies
+	have      bool           // the two are filled
+	page      panelPage
+	slot      gear.Slot // the slot Gear shows
+	foes      int       // the first creature its list shows
+	siteFirst int       // the first creature shown at the site
+	quest     int       // the first quest its list shows
+	step      int       // the same of the steps
+	name      ui.Field  // what Save as calls it
+	over      string    // a file Save as writes over at a second press
+	said      string    // what came of the last button
+	bad       bool      // it is a refusal
 }
 
-// tell puts a line at the panel's foot.
-func (p *playPanel) tell(bad bool, f string, a ...any) { p.said, p.bad = fmt.Sprintf(f, a...), bad }
+// tell puts a line at the panel's foot. The question to write over a file is
+// gone with its words.
+func (p *playPanel) tell(bad bool, f string, a ...any) {
+	p.over = ""
+	p.said, p.bad = fmt.Sprintf(f, a...), bad
+}
 
 // changed says whether the panel's scene is not the one that applies.
 func (p *playPanel) changed() bool {
@@ -89,16 +94,22 @@ func (p *playPanel) changed() bool {
 // only place the panel opens.
 func playtesting() bool { return playtestServer != nil && joinAddr == "" }
 
+// begin fills the panel with the scene that applies, the first time. F7 and F8
+// do it too, so that Undo all goes back to the start of the game.
+func (p *playPanel) begin() {
+	if !p.have {
+		p.first, p.draft, p.have = playtestScene.Clone(), playtestScene.Clone(), true
+		p.name = ui.Field{Max: 40, Allow: sceneLetter}
+	}
+}
+
 // openPanel opens the panel, on the scene that applies now.
 func (g *game) openPanel() {
 	if !playtesting() {
 		return
 	}
 	p := &g.panel
-	if !p.have {
-		p.first, p.draft, p.have = playtestScene.Clone(), playtestScene.Clone(), true
-		p.name = ui.Field{Max: 40, Allow: sceneLetter}
-	}
+	p.begin()
 	p.said, p.over = "", ""
 	p.name.Stop()
 	g.openRPG(rpgPlaytest)
@@ -113,7 +124,7 @@ func (g *game) playtestKeys(down func(int32) bool) {
 	switch {
 	case down(panelKey) && g.rpg.open == rpgPlaytest:
 		g.closeRPG()
-	case down(panelKey):
+	case down(panelKey) && !g.sparUI.open() && !g.dungeonModal() && !g.echoes.wheel:
 		g.openPanel()
 	case down(levelDownKey):
 		g.levelBy(-1)
@@ -129,14 +140,13 @@ func (g *game) levelBy(by int) {
 	if to < 1 || to > progress.MaxLevel {
 		return
 	}
+	g.panel.begin()
 	next := playtestScene.AtLevel(to)
 	if err := g.applyScene(next); err != nil {
 		g.say(err.Error())
 		return
 	}
-	if g.panel.have {
-		g.panel.draft = g.panel.draft.AtLevel(to)
-	}
+	g.panel.draft = g.panel.draft.AtLevel(to)
 	g.say(fmt.Sprintf("Keeper level %d", to))
 }
 
@@ -199,8 +209,8 @@ func (p *playPanel) saveScene(dir string) {
 	path := filepath.Join(dir, id+".json")
 	if err == nil && p.over != path {
 		if _, there := os.Stat(path); !errors.Is(there, fs.ErrNotExist) {
-			p.over = path
 			p.tell(true, "%s is there already. Press Save as again to write over it.", path)
+			p.over = path
 			return
 		}
 	}
@@ -210,7 +220,6 @@ func (p *playPanel) saveScene(dir string) {
 	if err == nil {
 		err = os.WriteFile(path, b, 0o644)
 	}
-	p.over = ""
 	if err != nil {
 		p.tell(true, "%s", firstLine(err.Error()))
 		return
@@ -546,6 +555,24 @@ func (p *playPanel) countFoe(i, by int) {
 
 // clearFoes leaves nobody at the sites.
 func (p *playPanel) clearFoes() { p.draft.Creatures, p.draft.NoCreatures = nil, true }
+
+// siteRows gives the creatures in view and their levels as the server uses them.
+func (p *playPanel) siteRows(kinds []playtest.Kind, shown, turn int) []playtest.Creature {
+	all := p.draft.Creatures
+	p.siteFirst = min(max(0, p.siteFirst+turn), max(0, len(all)-shown))
+	rows := slices.Clone(all[p.siteFirst:min(len(all), p.siteFirst+shown)])
+	for i, c := range rows {
+		if c.Level == 0 {
+			for _, k := range kinds {
+				if k.ID == c.ID {
+					rows[i].Level = k.Levels[0]
+					break
+				}
+			}
+		}
+	}
+	return rows
+}
 
 // foeCalled gives a creature's name.
 func foeCalled(id string) string {

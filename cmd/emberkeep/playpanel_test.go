@@ -304,7 +304,12 @@ func TestPanelChangesTheKeeper(t *testing.T) {
 	panelWorld(t)
 	playtestServer, playtestScene = s, panelOn(t).draft
 	g := &game{valley: s.World(), land: s.Land(), link: link}
+	g.playtestKeys(func(k int32) bool { return k == levelUpKey })
+	g.hear(link.Events())
 	g.openPanel()
+	if g.panel.first.Level != 6 || g.panel.draft.Level != 7 {
+		t.Errorf("after F8, Undo all has level %d and draft has %d", g.panel.first.Level, g.panel.draft.Level)
+	}
 	p, id := &g.panel, builtWeapons()[1]
 	p.hold(id)
 	p.setLevel(7)
@@ -334,9 +339,102 @@ func TestPanelChangesTheKeeper(t *testing.T) {
 		t.Errorf("the key gives level %d, and the panel %d", g.progress.Character.Level, p.draft.Level)
 	}
 	g.openPanel()
+	t.Run("FailedApplyCancelsOverwrite", func(t *testing.T) {
+		p, dir := &g.panel, t.TempDir()
+		p.name.Text = "Try"
+		p.saveScene(dir)
+		p.saveScene(dir)
+		p.draft.Place = &playtest.Place{Zone: "goblin_crags", Site: "arena"}
+		p.addFoe(playtest.Creatures()[0])
+		p.draft.Place.Nth = 999
+		g.applyPanel()
+		if !p.bad || g.rpg.open != rpgPlaytest {
+			t.Fatal("Apply accepted a missing site")
+		}
+		p.draft.Place.Nth = 1
+		p.setLevel(3)
+		p.saveScene(dir)
+		b, err := os.ReadFile(filepath.Join(dir, "try.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		s, err := playtest.Read("try.json", b)
+		if err != nil || s.Level != 8 || !p.bad {
+			t.Fatalf("one press replaced the file: %s", p.said)
+		}
+	})
 	p.draft.Level = 99
 	g.applyPanel()
 	if !p.bad || p.said == "" || g.rpg.open != rpgPlaytest || playtestScene.Level != 8 {
 		t.Errorf("a bad scene: said %q, level %d applies", p.said, playtestScene.Level)
+	}
+}
+
+func TestPanelLeavesModalInputAlone(t *testing.T) {
+	panelWorld(t)
+	g, _ := sparrer()
+	g.sparShow(modalReady)
+	g.playtestKeys(func(k int32) bool { return k == panelKey })
+	if g.rpg.open != rpgNone {
+		t.Error("F4 opened over Ready to spar")
+	}
+	g.closeRPG()
+	g.sparClose()
+	g.echoes.wheel = true
+	g.playtestKeys(func(k int32) bool { return k == panelKey })
+	if g.rpg.open != rpgNone {
+		t.Error("F4 opened over the wheel")
+	}
+}
+
+func TestPanelLookKey(t *testing.T) {
+	g, _ := sparrer()
+	g.at.menu = true
+	g.shop.name.Focus()
+	if !g.lookPressed(true) {
+		t.Error("L stopped working in the workshop")
+	}
+	g.at.menu = false
+	g.rpg.open = rpgPlaytest
+	g.panel.name.Focus()
+	if g.lookPressed(true) {
+		t.Error("typing L changed the look")
+	}
+}
+
+func TestPanelSiteRows(t *testing.T) {
+	p, kinds := panelOn(t), playtest.Creatures()
+	p.draft.Place = &playtest.Place{Zone: "goblin_crags", Site: "arena"}
+	for _, k := range kinds {
+		p.addFoe(k)
+	}
+	panelGood(t, p, "crowded site")
+	last := len(p.draft.Creatures) - 1
+	if last < 9 {
+		t.Fatal("need more creatures than visible rows")
+	}
+	p.draft.Creatures[last].Level = 0
+	rows := p.siteRows(kinds, 9, last)
+	if p.siteFirst != last-8 || rows[8].ID != kinds[last].ID || rows[8].Level != kinds[last].Levels[0] || p.draft.Creatures[last].Level != 0 {
+		t.Fatalf("last row %+v, want %v", rows[8], kinds[last])
+	}
+	p.countFoe(last, -1)
+	if len(p.siteRows(kinds, 9, 0)) != 9 || p.siteFirst != last-9 {
+		t.Error("missing row after removal")
+	}
+}
+
+func TestPanelCreatureWithoutLevel(t *testing.T) {
+	p, kinds := panelOn(t), playtest.Creatures()
+	p.draft.Place = &playtest.Place{Zone: "goblin_crags", Site: "arena"}
+	for _, k := range kinds {
+		if k.Levels[0] <= 1 {
+			continue
+		}
+		p.draft.Creatures = []playtest.Creature{{ID: k.ID}}
+		panelGood(t, p, k.ID)
+		if got := p.siteRows(kinds, 1, 0)[0].Level; got != k.Levels[0] {
+			t.Errorf("%s shows level %d, want %d", k.ID, got, k.Levels[0])
+		}
 	}
 }

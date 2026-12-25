@@ -93,6 +93,11 @@ func (g *game) rpgDraws() bool {
 	return true
 }
 
+// lookPressed says whether L changes the look: not while a scene's name is typed.
+func (g *game) lookPressed(pressed bool) bool {
+	return pressed && !(g.rpg.open == rpgPlaytest && g.panel.name.Typing())
+}
+
 // typing says a name is being typed in the Guide, or the block painter
 // has the keys: the game's letter keys do nothing then.
 func (g *game) typing() bool {

@@ -1680,6 +1680,7 @@ Built from issue #624, for the grown-ups who test the game. Code:
 - **F4** opens and closes it, and so does the game menu's row **Playtest**,
   under Settings. Esc and the cross close it. It is an overlay like
   Character: the body stays, and the server goes on.
+  Close the Echo wheel or a Sparring or dungeon prompt before using F4.
 - **It changes a copy.** Nothing in the world changes until **Apply** (Primary),
   which hands the scene to the server in this program and closes the panel. A
   scene the server refuses says why at the foot, and changes nothing. While
@@ -1701,7 +1702,9 @@ Built from issue #624, for the grown-ups who test the game. Code:
   place or quest is in the panel with no change to it. A pick that the
   weapon's level does not open is dimmed, and a level set lower takes it out.
 - **Creatures** go to an encounter site, so they need a zone as the place: with
-  another place the page says so. "Clear them" leaves nobody at the sites.
+  another place the page says so. Scroll either list with the wheel.
+  A creature with no level set shows its lowest level in the land.
+  "Clear them" leaves nobody at the sites.
 - **Choices** are 32 tall, less than the 44 of the game's own screens: it is a
   tool, used with a mouse. The one chosen has a gold edge.
 - **Pictures:** `-scene crystal_troll -screenshot … -menu panel-keeper`,

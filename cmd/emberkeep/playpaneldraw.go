@@ -574,21 +574,17 @@ func (s *scene) drawPanelFoes(p *playPanel, r ui.Rect) {
 	case 1:
 		p.clearFoes()
 	}
-	y := in.Y + panelRow + 12
-	for i := range d.Creatures {
-		c := &d.Creatures[i]
-		row := ui.Rect{X: in.X, Y: y, W: in.W, H: panelRow}
-		if y += panelRow + panelGap; y > in.Y+in.H+rpgSecPad {
-			k.Label(in.X, row.Y, fmt.Sprintf("and %d more kinds", len(d.Creatures)-i), ui.Small, ui.Plain, ui.TextDim)
-			break
-		}
+	in.Y, in.H = in.Y+panelRow+12, in.H-panelRow-12
+	shown := max(1, int((in.H+panelGap)/(panelRow+panelGap)))
+	rows := p.siteRows(kinds, shown, wheelTurns(k, in))
+	drawScroll(k, ui.Rect{X: in.X + in.W - 6, Y: in.Y, W: 6, H: picksTall(shown, 1)}, p.siteFirst, shown, len(d.Creatures))
+	for j, c := range rows {
+		i := p.siteFirst + j
+		row := ui.Rect{X: in.X, Y: in.Y + float32(j)*(panelRow+panelGap), W: in.W - 14, H: panelRow}
 		name := s.word(row, foeCalled(c.ID), row.W-238)
 		level := c.Level
-		if level == 0 {
-			level = 1
-		}
 		if by := s.step(ui.Rect{X: name.X, Y: row.Y, W: 122, H: row.H}, fmt.Sprintf("Lv %d", level), level > 1, level < progress.MaxLevel); by != 0 {
-			c.Level = level + by
+			d.Creatures[i].Level = level + by
 		}
 		if by := s.step(ui.Rect{X: name.X + 128, Y: row.Y, W: 110, H: row.H}, fmt.Sprintf("x%d", max(1, c.Count)), true, p.foesOut() < playtest.MostCreatures && c.Count < encounter.MaxCount); by != 0 {
 			p.countFoe(i, by)
