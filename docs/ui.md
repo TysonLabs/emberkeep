@@ -229,7 +229,13 @@ mock-ups, are in the comment on #92.
   in the game's folder (beside `logs`; code in `cmd/internal/winkeep`,
   which the launcher shares), and the game opens that way next
   time. A window kept on a screen that is gone opens where the system
-  puts it. Full screen is not kept: the game starts in a window.
+  puts it.
+- **The game starts in full screen without a border**, on the monitor its
+  window was last on. F11 and the launcher's Display choice change that,
+  and it is kept as `windowed` in `settings.json`: `true` for a window,
+  and left out by the game for full screen. Leaving full screen gives the
+  window as it was kept, maximised if it was. The launcher starts in a
+  window.
 - **UI scale** = the window over 1280 by 720, snapped down to quarters,
   plus the **UI size** offset, never below 1 and never above 3, and never
   so large that a 1024 by 600 layout would not fit (`ui.AutoScale`). It
@@ -2960,7 +2966,7 @@ Code: `cmd/launcher/shell.go`, `art.go`, `avatar.go`.
 
 - **Window:** opens at 1280x720, at least 1024x600, with the kit's UI scale
   and the player's text size (`AutoScale`). It is kept
-  (`cmd/internal/winkeep`), and F11, Alt+Enter or Settings makes it full
+  (`cmd/internal/winkeep`), and F11 or Alt+Enter makes it full
   screen. Pictures (`-snap`) keep a fixed window.
 - **Art:** `cmd/launcher/art/hero.jpg` covers the window beside the
   sidebar, its top always in view. It is clear on Home and the first start,
@@ -3041,8 +3047,10 @@ Code: `cmd/launcher/worldscreen.go`.
 Code: `cmd/launcher/settings_screen.go`; the game's settings file is changed
 by `cmd/internal/prefs`.
 
-- **For you:** Your keeper, Your name, Volume, Text size, Full screen, one
-  row each.
+- **For you:** Your keeper, Your name, Volume, Text size, one row each.
+- **Game:** Display, Detail, Effects, Camera view, Reduced motion, one row
+  each (`gameChoices`): what a player sets before the first start. Five
+  rows is the most that fits 1024 by 600; a finer setting goes in the game.
 - **Grown-ups:** THE GAME'S FILES (OPEN FOLDER, CHANGE FOLDER…), CHECK THE
   FILES and LOGS. CHANGE FOLDER… opens a row with CHOOSE…, MOVE and CANCEL.
 - **Backups of a world:** the copies, newest first, each with PUT BACK,
@@ -3212,7 +3220,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
-| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. The Sound page is built |
+| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, and Display in the launcher's Settings. The Sound page is built |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |

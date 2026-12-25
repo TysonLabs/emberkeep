@@ -298,9 +298,9 @@ Emberkeep/
 
 ### Settings, and the game's folder
 
-**Settings** in the sidebar has two tabs.
+**Settings** in the sidebar has three tabs.
 
-![Settings: the player's picture, the name, the volume, the text size and full screen](images/launcher-settings.png)
+![Settings: the player's picture, the name, the volume and the text size](images/launcher-settings.png)
 
 **For you** has what a child changes:
 
@@ -309,12 +309,27 @@ Emberkeep/
 | Your keeper, Your name | The picture and the name. **CHANGE** opens the name card |
 | Volume | The game's **Everything** slider |
 | Text size | The game's **UI size**, and the launcher's words too. Bigger words need a bigger window than 1280x720 |
-| Full screen | The launcher's window. The game always starts in a window: press F11 in it |
 
-Volume and text size are in the game's own `settings.json`. The launcher
-changes one choice and leaves the rest of the file as it is. It does not
-write over a file it cannot read. Both rest while the game runs, because
-the game writes that file too.
+**Game** has how the game looks when it starts, so it can be set before
+PLAY:
+
+![The Game tab: Display, Detail, Effects, Camera view and Reduced motion, each with its buttons](images/launcher-settings-game.png)
+
+| Setting | Choices | At first |
+|---|---|---|
+| Display | Full screen (without a border) or Window. F11 in the game switches it, and the game keeps that | Full screen |
+| Detail | Ultra, High, Medium, Low, Off | High |
+| Effects | High, Low, Off | High |
+| Camera view | First person, Third person | First person |
+| Reduced motion | Off, On | Off |
+
+There is no resolution to choose: full screen is as large as the monitor.
+The finer settings, such as each part of the sound, are in the game.
+
+Volume, text size and the Game tab are in the game's own `settings.json`.
+The launcher changes one choice and leaves the rest of the file as it is.
+It does not write over a file it cannot read. All of them rest while the
+game runs, because the game writes that file too.
 
 **Grown-ups** shows the folder the game's files are in, the version, how
 much room the files take, and how much room the disk has.
@@ -534,7 +549,7 @@ by itself is updated by hand: see "Update it" in
   or Alt+Enter, makes it full screen without a border, and back. Its
   size, place and whether it was maximised are kept in
   `launcher-window.json` beside `launcher.json`, and it opens that way
-  next time. Full screen is not kept.
+  next time. The launcher does not keep full screen; the game does.
 - **The new look** (issue #92) is built: a sidebar with Home, Worlds,
   Friends, What's New and Settings, a readable font, the version as a
   status, the friends joined before, and a picture of each world (see
