@@ -1639,6 +1639,8 @@ in `cmd/internal/ui/menu.go`.
   (P), Inventory (I) and Talents & Abilities (K). During a Sparring
   run a fourth row, **Leave sparring**, shows above Save and Exit: it
   takes the player out of the run, with no end screen (see "Sparring").
+  In a playtest world only, a row **Playtest** under Settings opens the
+  [playtest panel](#playtest-panel).
   In a dungeon the fourth row is **Leave the dungeon** (home icon): it
   asks "Leave the dungeon?" ("You go home to where you left your land.")
   with Stay (Primary, the keys start on it) and Leave (Quiet: nothing is
