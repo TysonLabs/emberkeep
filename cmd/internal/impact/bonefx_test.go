@@ -234,40 +234,43 @@ func TestTheCreaturesEffects(t *testing.T) {
 
 // The wisp's spark leaves 120 ms before the hit, flies straight along the
 // strip that the telegraph shows, and bursts at the strip's end (6 blocks)
-// as the hit lands. It never bends to a side.
+// as the hit lands. Nothing of it leaves the strip, not even the burst. It
+// starts as in the wisp's clip: at its body, 0.27 behind its middle, tipped
+// a little up.
 func TestTheEmberSparkArrivesWithTheHit(t *testing.T) {
 	useForTest(t, nil)
-	const strip, wide = 6, 1.5
+	const strip, wide, behind = 6, 1.5, 0.27
 	at := [3]float64{3, 40, 4}
+	middle := at[0] + behind
 	for seed := range uint32(20) {
 		var e Effects
-		e.Burst("vfx", "ember_spark", seed, at, [3]float64{1, 0, 0}, 0)
-		lead := 0.0
-		for ms := 10; ms <= 180; ms += 10 {
+		e.Burst("vfx", "ember_spark", seed, at, [3]float64{0.966, 0.277, 0}, 0)
+		lead, burst := -behind, false
+		for ms := 10; ms <= 700; ms += 10 {
 			e.Pass(0.01)
-			ahead := 0.0
+			ahead, landed := -behind, false
 			for _, m := range e.Motes() {
-				if side := math.Abs(m.Pos[2] - at[2]); side > wide/2 {
-					t.Errorf("seed %d, %d ms: a %s is %.2f to the side", seed, ms, m.Kind, side)
+				far, side := m.Pos[0]-middle, math.Abs(m.Pos[2]-at[2])
+				if side > wide/2 || far > strip+0.05 {
+					t.Errorf("seed %d, %d ms: a %s is %.2f ahead and %.2f to the side", seed, ms, m.Kind, far, side)
 				}
-				if m.Kind == "mote" {
-					ahead = max(ahead, m.Pos[0]-at[0])
-				}
+				ahead = max(ahead, far)
 				if m.Kind == "ember" { // the burst where it arrives
-					if ms < 110 {
-						t.Errorf("seed %d: it bursts at %d ms", seed, ms)
-					}
-					if far := m.Pos[0] - at[0]; far < strip-1 || far > strip+1 {
-						t.Errorf("seed %d, %d ms: it bursts %.2f ahead", seed, ms, far)
+					if landed = true; !burst && math.Abs(far-strip) > 0.1 {
+						t.Errorf("seed %d: it bursts %.2f ahead", seed, far)
 					}
 				}
 			}
-			if ms <= 100 && ahead <= lead {
+			if landed && !burst && (ms < 120 || ms > 130) {
+				t.Errorf("seed %d: it bursts at %d ms", seed, ms)
+			}
+			burst = burst || landed
+			if ms <= 110 && ahead <= lead {
 				t.Errorf("seed %d, %d ms: it is %.2f ahead, after %.2f", seed, ms, ahead, lead)
 			}
 			lead = ahead
 		}
-		if !slices.ContainsFunc(e.Motes(), func(m MoteLook) bool { return m.Kind == "ember" }) {
+		if !burst {
 			t.Errorf("seed %d: nothing bursts at the strip's end", seed)
 		}
 	}
