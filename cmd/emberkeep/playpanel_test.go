@@ -7,9 +7,11 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
 )
@@ -277,5 +279,60 @@ func TestPanelSavesASceneThatIsRead(t *testing.T) {
 	p.saveScene(dir)
 	if after, _ := os.ReadFile(path); p.bad || string(after) == string(b) {
 		t.Errorf("the second press did not write: %s", p.said)
+	}
+}
+
+// TestPanelChangesTheKeeper: what is applied is what the server of a playtest
+// world gives the game, and a refusal changes nothing.
+func TestPanelChangesTheKeeper(t *testing.T) {
+	s, err := server.New(server.Config{Seed: 3, Capacity: 1, Playtest: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := client.Local(s, proto.Hello{Version: proto.Version, Name: "Ann", Key: localKey})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer link.Close()
+	old, scene := me, playtestScene
+	defer func() { me, playtestScene = old, scene }()
+	for _, e := range link.Events() {
+		if w, ok := e.(proto.Welcome); ok {
+			me = w.You
+		}
+	}
+	panelWorld(t)
+	playtestServer, playtestScene = s, panelOn(t).draft
+	g := &game{valley: s.World(), land: s.Land(), link: link}
+	g.openPanel()
+	p, id := &g.panel, builtWeapons()[1]
+	p.hold(id)
+	p.setLevel(7)
+	p.pick(id, 0, 2)
+	q := p.plainPiece(gear.Head)
+	q.Quality = gear.EmberForged.ID()
+	p.wearPiece(q)
+	if !p.changed() {
+		t.Error("the panel does not say that it is changed")
+	}
+	g.applyPanel()
+	g.hear(link.Events())
+	c := g.progress.Character
+	if p.bad || g.rpg.open != rpgNone || p.changed() {
+		t.Fatalf("not applied: %s", p.said)
+	}
+	if c.Level != 7 || c.Hand.ID() != id || c.Weapons[c.Hand].Twists.Picks[0] != 2 {
+		t.Errorf("level %d, %s in hand, picks %v", c.Level, c.Hand.ID(), c.Weapons[c.Hand].Twists.Picks)
+	}
+	g.playtestKeys(func(k int32) bool { return k == levelUpKey })
+	g.hear(link.Events())
+	if g.progress.Character.Level != 8 || p.draft.Level != 8 {
+		t.Errorf("the key gives level %d, and the panel %d", g.progress.Character.Level, p.draft.Level)
+	}
+	g.openPanel()
+	p.draft.Level = 99
+	g.applyPanel()
+	if !p.bad || p.said == "" || g.rpg.open != rpgPlaytest || playtestScene.Level != 8 {
+		t.Errorf("a bad scene: said %q, level %d applies", p.said, playtestScene.Level)
 	}
 }
