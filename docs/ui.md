@@ -2168,7 +2168,8 @@ game only shows what it says.
   and claim your reward!", then the day's three bounties as cards, one
   for each group ("Near the Hearthyard", "The middle wards", "High in the
   Keep"; in a world with no giant Keep "The meadow", "The crags and the
-  bog", "The amberwood and the mountain"; Small Strong, `textDim`). A card has its words (Body Strong),
+  bog", "The amberwood and the mountain", and the board is by the Central
+  Hearth; Small Strong, `textDim`). A card has its words (Body Strong),
   once taken a bar with "n / N" (gold, green when done), the reward in a
   line ("+250 XP · 20 Ember Essence · 2 Bright Sap · a piece"; `gold`,
   or `uncommon` when it is an Uncommon weapon), and one big button:

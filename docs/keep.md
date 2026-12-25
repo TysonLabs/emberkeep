@@ -410,7 +410,7 @@ data. They reset at 04:00 server time. Finding a hidden room, ringing the
 bell and the towers' top rooms come with those parts.
 
 **A world with the Home layout** (`#549`) has no giant Keep, so none of these
-bounties can be done there. Its board has 16 of its own, `home_bounties` in the
+bounties can be done there. Its board, by the Central Hearth, has 16 of its own, `home_bounties` in the
 same file: creatures to defeat in the five zones. Group 1 is the Mossy
 Meadowlands, group 2 the Goblin Crags and the Bubbling Bog, and group 3 the
 Whispering Amberwood and the Dragon's Mountain Keep. The rules and each group's

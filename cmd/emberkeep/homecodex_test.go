@@ -102,6 +102,24 @@ func TestTheBoardsWordsByLand(t *testing.T) {
 	}
 }
 
+// The quest board by the Central Hearth of a Home world opens as the
+// Hearthyard's does, and only near it.
+func TestTheHomeBoardIsReached(t *testing.T) {
+	g := codexIn(worldgen.FreshHome(7, 4))
+	x, y, z, _, ok := g.land.KeepBoard()
+	if !ok {
+		t.Fatal("a Home land has no quest board")
+	}
+	g.player.Pos = [3]float64{float64(x) + 2.5, float64(y), float64(z) + 0.5}
+	if !g.atBoard() {
+		t.Error("beside the board the game does not offer it")
+	}
+	g.player.Pos[0] += 40
+	if g.atBoard() {
+		t.Error("40 blocks from the board the game offers it")
+	}
+}
+
 // The tracker names each Home bounty by its zone or its creature.
 func TestAHomeBountysShortGoal(t *testing.T) {
 	_, b := keepLootRules()

@@ -5,7 +5,6 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -25,30 +24,6 @@ func homeDay(t *testing.T, s *Server, id string) int64 {
 	}
 	t.Fatalf("no day offers %q", id)
 	return 0
-}
-
-// homeBoard gives a Home land a quest board beside the hearth, if it has none
-// of its own, and gives a floor to stand on before it.
-func homeBoard(t *testing.T, s *Server) [3]float64 {
-	t.Helper()
-	if _, ok := s.board(); !ok {
-		cx, cz := s.land.Grid().Centre(hexgrid.Hex{})
-		x, z := int(cx)+8, int(cz)+8
-		s.testBoard = &[3]float64{float64(x) + 0.5, float64(s.land.Ground(x, z) + 1), float64(z) + 0.5}
-	}
-	at, _ := s.board()
-	for d := 1; d < int(s.keepBounties().BoardReach); d++ {
-		for _, o := range [][2]int{{0, d}, {0, -d}, {d, 0}, {-d, 0}} {
-			x, z := int(math.Floor(at[0]))+o[0], int(math.Floor(at[2]))+o[1]
-			for y := int(at[1]) + 3; y >= int(at[1])-3; y-- {
-				if s.standable(x, y, z) {
-					return [3]float64{float64(x) + 0.5, float64(y), float64(z) + 0.5}
-				}
-			}
-		}
-	}
-	t.Fatal("no floor in front of the board")
-	return [3]float64{}
 }
 
 // Every bounty a Home world's board offers, on many days, seeds and sizes of
@@ -121,7 +96,7 @@ func TestAHomeBountyIsPlayedAndPaid(t *testing.T) {
 		t.Fatalf("on joining she is told %+v", told)
 	}
 	ann, p := &client{who: who}, s.at(who)
-	board := homeBoard(t, s)
+	board := boardSpot(t, s)
 	stepTo(s, ann, board)
 	s.Handle(who, proto.BountyAct{Act: proto.BountyTake, ID: "garden_sweep"})
 	if ns := keepNotes(s, who); !hasKeepNote(ns, proto.NoteNotOffered, "garden_sweep") {

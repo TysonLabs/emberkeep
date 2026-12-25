@@ -271,7 +271,7 @@ var (
 // its page says the board is.
 func boardWords(l worldgen.Land) (groups []string, where string) {
 	if !l.HasKeep() {
-		return homeBountyGroups, "Take and claim bounties at the quest board."
+		return homeBountyGroups, "Take and claim bounties at the quest board by the Central Hearth."
 	}
 	return bountyGroups, "Take and claim bounties at the quest board in the Keep's Hearthyard."
 }

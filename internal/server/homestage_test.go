@@ -290,7 +290,7 @@ func TestTheHomeHexIsUsedAsTheHearthyard(t *testing.T) {
 			t.Fatalf("stage %d: no board", stage)
 		}
 		s.Events(ann.who)
-		id := s.keepBounties().Offers(s.keepDay())[0]
+		id := s.offers(s.keepDay())[0]
 		s.Handle(ann.who, proto.BountyAct{Act: proto.BountyTake, ID: id})
 		if ns := keepNotes(s, ann.who); hasKeepNote(ns, proto.NoteFar, id) || len(p.ledger.Bounties) != 1 {
 			t.Errorf("stage %d: the board gives nothing: %v", stage, ns)

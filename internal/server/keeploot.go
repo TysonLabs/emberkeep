@@ -171,16 +171,6 @@ func (s *Server) hasGoal(g keepplan.Goal) bool {
 	})
 }
 
-// board gives the middle of the quest board's place, at its feet; ok is
-// false in a land with none.
-func (s *Server) board() (at [3]float64, ok bool) {
-	x, y, z, _, ok := s.land.KeepBoard()
-	if !ok && s.testBoard != nil {
-		return *s.testBoard, true
-	}
-	return [3]float64{float64(x) + 0.5, float64(y), float64(z) + 0.5}, ok
-}
-
 // tellLedger brings a keeper's ledger to today and tells them it.
 func (s *Server) tellLedger(p *player) {
 	day := s.keepDay()
@@ -378,8 +368,8 @@ func (s *Server) bountyAct(p *player, act int, id string) {
 	if !ok {
 		return // no such bounty: their game offers only the board's
 	}
-	board, ok := s.board()
-	if !ok || p.down || !standsNear(p, board, rules.BoardReach) {
+	bx, by, bz, _, ok := s.land.KeepBoard()
+	if !ok || p.down || !standsNear(p, [3]float64{float64(bx) + 0.5, float64(by), float64(bz) + 0.5}, rules.BoardReach) {
 		note(proto.NoteFar, 0)
 		return
 	}
