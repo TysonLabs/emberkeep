@@ -22,7 +22,7 @@ var layouts = []struct {
 	// Its neighbours: the Meadowlands' [-1, 1], [-1, 0], which touches two of the three, and one outside.
 	{"the final three", final, []hexgrid.Hex{{Q: -1, R: 1}, {Q: -1, R: 0}, {Q: -2, R: 2}}, 4},
 	{"the final three, from the meadow only", final, []hexgrid.Hex{{Q: -1, R: 1}}, 1},
-	{"the preview's three", []hexgrid.Hex{{Q: 1, R: 3}, {Q: 2, R: 2}, {Q: 2, R: 3}}, []hexgrid.Hex{{Q: 1, R: 2}, {Q: 0, R: 3}, {Q: 2, R: 1}}, 0},
+	{"the preview's three", []hexgrid.Hex{{Q: 4, R: -2}, {Q: 4, R: -3}, {Q: 5, R: -3}}, []hexgrid.Hex{{Q: 3, R: -1}, {Q: 3, R: -2}, {Q: 3, R: -3}, {Q: 4, R: -1}}, 0},
 	{"three in an arc", []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}, []hexgrid.Hex{{Q: 3, R: 0}}, 0},
 	{"one", final[:1], []hexgrid.Hex{{Q: -1, R: 1}}, 1},
 }

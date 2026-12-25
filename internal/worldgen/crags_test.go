@@ -12,11 +12,11 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
-// previewCragsAt is the preview's crags: three hexagons that all touch, none
-// of which can ever be a plot. meadowNextDoor touches the second of them.
+// previewCragsAt is the preview's crags: three hexagons that all touch, free
+// until the last player's place is taken. meadowNextDoor touches the first.
 var (
-	previewCragsAt = []hexgrid.Hex{{Q: 1, R: 3}, {Q: 2, R: 2}, {Q: 2, R: 3}}
-	meadowNextDoor = []hexgrid.Hex{{Q: 3, R: 1}}
+	previewCragsAt = []hexgrid.Hex{{Q: 4, R: -2}, {Q: 4, R: -3}, {Q: 5, R: -3}}
+	meadowNextDoor = []hexgrid.Hex{{Q: 4, R: -1}}
 )
 
 var cragsLands = []Land{
