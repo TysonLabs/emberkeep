@@ -375,7 +375,9 @@ var (
 	// own level, as the bog's is. Short leaves about 0.9 blocks between the
 	// foremost part of the body or the weapon and where the target stood.
 	// The Range of one with a Short is where its whole travel still ends
-	// Short, and not the end of its strip, which is longer than it reaches.
+	// Short. A strip ends about half a block past what is seen to reach at
+	// the hit, and so just hits a keeper at that Range who stands still
+	// (Design, #576): change a Range, a Short and a strip together.
 
 	// CapBash is the Lantern Myconid's: its cap is at most 0.7 blocks ahead
 	// of its middle.
@@ -387,6 +389,11 @@ var (
 	ScytheSweep = &Attack{ID: 48, Name: "Scythe Sweep", Range: 2.2, Harm: 16, Cooldown: 2, Short: 1.85}
 	// HarvestWhirl is its special: a circle round it.
 	HarvestWhirl = &Attack{ID: 49, Name: "Harvest Whirl", Range: 2.7, Harm: 20, Cooldown: 7, Around: true}
+	// EmberSpark is the Shrine Wisp's: it draws back and flicks a spark from
+	// where it floats.
+	EmberSpark = &Attack{ID: 50, Name: "Ember Spark", Range: 6, Harm: 15, Cooldown: 2.5}
+	// LureFlash is its special: a circle round it.
+	LureFlash = &Attack{ID: 51, Name: "Lure Flash", Range: 3.2, Harm: 18, Cooldown: 8, Around: true}
 	// BranchHaymaker is the Amber Treant's: its fist is at most 1.52 blocks
 	// ahead of its middle.
 	BranchHaymaker = &Attack{ID: 52, Name: "Branch Haymaker", Range: 2.75, Harm: 24, Cooldown: 2.5, Short: 2.4}
@@ -511,6 +518,7 @@ var attackClips = []attackClip{
 	{MaulChop, "crystal_troll_boss", "attack"},
 	{CapBash, "lantern_myconid", "attack"},
 	{ScytheSweep, "hollow_scarecrow", "attack"},
+	{EmberSpark, "shrine_wisp", "attack"},
 	{BranchHaymaker, "amber_treant", "attack"},
 	{ClawCombo, "elder_owlbear", "attack"},
 	{SwordChop, "skeleton_warrior", "attack"},
@@ -542,6 +550,7 @@ var specialClips = []attackClip{
 	{CrystalSlam, "crystal_troll_boss", "special"},
 	{SporeFlash, "lantern_myconid", "special"},
 	{HarvestWhirl, "hollow_scarecrow", "special"},
+	{LureFlash, "shrine_wisp", "special"},
 	{RootQuake, "amber_treant", "special"},
 	{WingGust, "elder_owlbear", "special"},
 	{ShieldBash, "skeleton_warrior", "special"},
@@ -596,7 +605,7 @@ var Attacks = []*Attack{
 	CoilStrike, PrismSwoop, DazzlingDust, VineWhip, SpinLash,
 	ScrapSlash, SpinLeap, BombLob, BigBomb, CrystalBolt, CrystalHex,
 	ClubChop, CragSlam, MaulChop, CrystalSlam,
-	CapBash, SporeFlash, ScytheSweep, HarvestWhirl,
+	CapBash, SporeFlash, ScytheSweep, HarvestWhirl, EmberSpark, LureFlash,
 	BranchHaymaker, RootQuake, ClawCombo, WingGust,
 	SwordChop, ShieldBash, EmberBolt, LavaRing, PhantomReach, ChillPulse,
 	DreadCleave, DreadSlam, CinderBite, SparkBreath, ObsidianRake, StoneSlam,

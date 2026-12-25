@@ -382,6 +382,7 @@ var kindNumbers = map[string]int{
 	"goblin_shaman": proto.GoblinShaman, "crag_troll": proto.CragTroll,
 	"crystal_troll_boss": proto.CrystalTrollBoss,
 	"lantern_myconid":    proto.LanternMyconid, "hollow_scarecrow": proto.HollowScarecrow,
+	"shrine_wisp":      proto.ShrineWisp,
 	"amber_treant":     proto.AmberTreant,
 	"elder_owlbear":    proto.ElderOwlbear,
 	"skeleton_warrior": proto.SkeletonWarrior, "skeleton_mage": proto.SkeletonMage,
