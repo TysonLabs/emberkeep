@@ -264,3 +264,14 @@ func TestWearing(t *testing.T) {
 		t.Errorf("a piece of no slot: %v came off", off)
 	}
 }
+
+// The design's zone for each tier; only the last is a raid.
+func TestEachTierIsFromItsZone(t *testing.T) {
+	c := Built()
+	for i, zone := range []string{"mossy_meadowlands", "goblin_crags", "bubbling_bog", "whispering_amberwood", "dragons_mountain_keep", "heartfire_dragon"} {
+		tier := Tier(i + 1)
+		if got, ok := c.TierOf(zone); !ok || got != tier || c.TierList[i].Raid != (tier == HeartfireDragonscale) {
+			t.Errorf("%s gives %q, want %q", zone, got.ID(), tier.ID())
+		}
+	}
+}
