@@ -66,8 +66,8 @@ A piece is one of four kinds, in the ids of `data/gear/catalogue.json` (#604):
   for a rare or epic piece, one that its slot may have; it may be left out.
 - **A unique** has its id alone, and is the only legendary piece.
 - **A Spring piece** has no `tier`. It has a `line`, or a `weapon` in `main_hand`, and is `common`, `uncommon` or `epic`. Only an epic
-  one has a `gild`, to 5. There is none for `cape`, `ring` and `off_hand`. Its rolls are the middle ones.
-- **A keepsake** has its id alone.
+  one has a `gild`, to 5. There is none for `cape`, `ring` and `off_hand`. The line `cloth` is for common armour only. Its rolls are the middle ones.
+- **A keepsake** has its id alone, and is in a scene once.
 - One piece is worn in a slot, and the worn weapon is of the type in hand. An `off_hand` piece is worn only with a weapon for one hand:
   beside a bow or another weapon for both, it wants `pack`.
 

@@ -211,3 +211,31 @@ func TestBothHandsLeaveNoOffHand(t *testing.T) {
 		t.Errorf("with a bow, %+v: %v", o.Gear, err)
 	}
 }
+
+func TestSceneClothIsCommonArmour(t *testing.T) {
+	t.Parallel()
+	for _, p := range []Piece{
+		{Slot: "amulet", Line: "cloth", Rarity: "common"},
+		{Slot: "helm", Line: "cloth", Rarity: "epic", Gild: 1},
+	} {
+		if _, err := p.Made(); err == nil || !strings.Contains(err.Error(), "cloth") {
+			t.Errorf("invalid cloth %+v gave %v", p, err)
+		}
+	}
+	if _, err := (Piece{Slot: "helm", Line: "cloth", Rarity: "common"}).Made(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSceneRefusesRepeatedKeepsake(t *testing.T) {
+	t.Parallel()
+	for _, pack := range []bool{false, true} {
+		s := Scene{ID: "x", Name: "x", Do: "x", Level: 1, Gear: []Piece{
+			{Keepsake: "night_light", Pack: pack},
+			{Keepsake: "night_light", Pack: true},
+		}}
+		if err := s.Check(); err == nil || !strings.Contains(err.Error(), "night_light") {
+			t.Errorf("repeated keepsake gave %v", err)
+		}
+	}
+}

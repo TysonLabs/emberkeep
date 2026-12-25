@@ -514,3 +514,17 @@ func TestPanelCreatureWithoutLevel(t *testing.T) {
 		}
 	}
 }
+
+func TestPanelArmourEditLeavesPackedHandsAlone(t *testing.T) {
+	p := panelOn(t)
+	p.hold("sword_shield")
+	for _, slot := range []loot.Slot{loot.MainHand, loot.OffHand} {
+		p.wearPiece(p.plainPiece(slot))
+		p.packOne(slot)
+		p.takeOff(slot)
+	}
+	p.wearPiece(p.plainPiece(loot.Helm))
+	if p.packed() != 2 || p.worn(loot.MainHand) >= 0 || p.worn(loot.OffHand) >= 0 {
+		t.Fatalf("changing the helm equipped packed gear: %+v", p.draft.Gear)
+	}
+}

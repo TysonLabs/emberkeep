@@ -300,8 +300,18 @@ func (p *playPanel) setWeaponLevel(id string, level int) {
 // hold puts a weapon type in the hand, and adds it when the scene has it not.
 // What goes with it in the pack is worn.
 func (p *playPanel) hold(id string) {
+	if p.heldID() == id {
+		return
+	}
 	p.draft = p.draft.WithWeapon(id)
 	p.wearAgain()
+}
+
+func (p *playPanel) heldID() string {
+	if len(p.draft.Weapons) == 0 {
+		return ""
+	}
+	return p.draft.Weapons[0].ID
 }
 
 // wearAgain wears a weapon of the type in hand from the pack, and an off-hand
@@ -336,10 +346,13 @@ func weaponIn(q playtest.Piece) string {
 // drop takes a weapon type out of the scene, with its gear.
 func (p *playPanel) drop(id string) {
 	s := &p.draft
+	held := p.heldID() == id
 	s.Weapons = slices.DeleteFunc(s.Weapons, func(w playtest.Weapon) bool { return w.ID == id })
 	s.Gear = slices.DeleteFunc(s.Gear, func(q playtest.Piece) bool { return weaponIn(q) == id })
 	s.FitHands()
-	p.wearAgain()
+	if held {
+		p.wearAgain()
+	}
 }
 
 // own adds a weapon type, not in hand unless it is the only one.
@@ -521,6 +534,7 @@ func (p *playPanel) wearPiece(q playtest.Piece) {
 	if q.Keepsake != "" {
 		p.draft.Gear = slices.DeleteFunc(p.draft.Gear, func(o playtest.Piece) bool { return o.Keepsake == q.Keepsake })
 	}
+	before := p.heldID()
 	if id := weaponIn(q); id != "" {
 		p.draft = p.draft.WithWeapon(id)
 	} else if made.Slot == loot.OffHand && !p.draft.OffHandFree() {
@@ -529,7 +543,9 @@ func (p *playPanel) wearPiece(q playtest.Piece) {
 		p.tell(false, "%s is in hand now: the last weapon left no hand free.", weaponCalled(id))
 	}
 	p.draft.Gear = append(p.draft.Gear, q)
-	p.wearAgain()
+	if p.heldID() != before {
+		p.wearAgain()
+	}
 }
 
 // oneHanded gives a weapon type that leaves the off hand free: one of the

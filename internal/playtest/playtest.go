@@ -463,11 +463,18 @@ func (w Weapon) Slots() (bar [progress.BarSlots]uint8, ok bool) {
 
 func (s *Scene) checkGear(bad func(string, ...any)) {
 	worn := map[loot.Slot]bool{}
+	kept := map[string]bool{}
 	for _, p := range s.Gear {
 		g, err := p.Made()
 		if err != nil {
 			bad("gear: %w", err)
 			continue
+		}
+		if p.Keepsake != "" {
+			if kept[p.Keepsake] {
+				bad("gear: keepsake %q appears twice: a keeper can have only one", p.Keepsake)
+			}
+			kept[p.Keepsake] = true
 		}
 		if !p.Pack && worn[g.Slot] {
 			bad("gear: two pieces are worn as %s", g.Slot.ID())
@@ -585,6 +592,8 @@ func (p Piece) spring(slot loot.Slot, r loot.Rarity, w progress.Type) (gear.Piec
 		line = gear.LineOf(w)
 	case !ok:
 		return none, fmt.Errorf("%s: want a tier, or a Spring piece's line, not %q", p.Slot, p.Line)
+	case line == gear.Cloth && (!gear.Armour(slot) || r != loot.Common):
+		return none, fmt.Errorf("%s: cloth is only for common armour", p.Slot)
 	}
 	g := gear.Built().Middle(slot, r, line, w)
 	if g.Gild = p.Gild; p.Gild < 0 || p.Gild > gear.MaxGild || p.Gild > 0 && !gear.Gildable(g) {
