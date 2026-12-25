@@ -473,3 +473,23 @@ func TestLootKeptBeforeDungeonRetry(t *testing.T) {
 		t.Fatalf("after retry: down %v, %d drops, %d gained, notes %v", p.down, len(p.drops), len(p.kit.Pieces)-had, notes)
 	}
 }
+
+// Going home from a dungeon takes what lies along, and only once.
+func TestLootLeftInADungeonIsKept(t *testing.T) {
+	t.Parallel()
+	s, cs := dropServer(t, "Ann")
+	c := cs[0]
+	r := goDungeon(t, s, c.who, "root_cellar")
+	pass(s, dungeonBanner+sparCue+0.1)
+	p := s.at(c.who)
+	had := len(p.kit.Pieces)
+	d := lay(t, s, c, 1).Drops[0]
+	s.quitDungeon(p)
+	if s.runOf(p) == r || len(p.drops) != 0 || len(p.kit.Pieces) != had+1 {
+		t.Fatalf("after going home: %d drops, %d gained", len(p.drops), len(p.kit.Pieces)-had)
+	}
+	s.Handle(c.who, proto.TakeLoot{ID: d.ID})
+	if len(p.kit.Pieces) != had+1 {
+		t.Errorf("%d gained after asking for it too", len(p.kit.Pieces)-had)
+	}
+}
