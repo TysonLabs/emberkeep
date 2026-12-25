@@ -76,6 +76,8 @@ func refusal(err error) proto.Refusal {
 		return proto.NotEnough
 	case errors.Is(err, gear.ErrPackFull):
 		return proto.PackFull
+	case errors.Is(err, gear.ErrStands):
+		return proto.StandsFull
 	}
 	return proto.NotThat
 }

@@ -1335,6 +1335,7 @@ const (
 	ActBreakDown                // BreakDown
 	ActGild                     // Gild
 	ActHearth                   // UpgradeHearth (#325)
+	ActStand                    // StandAct (#604)
 	// GearActs is how many there are.
 	GearActs
 )
@@ -1357,6 +1358,8 @@ const (
 	NotThat                    // no such piece, or not one this can be done to
 	// NotAgain: the hearth already burns as bright as it can (#325).
 	NotAgain
+	// StandsFull: as many stands as may be have gear on (#604).
+	StandsFull
 	// Refusals is how many there are.
 	Refusals
 )

@@ -90,6 +90,7 @@ func laterMessages() []any {
 		filled[proto.QuestNote](), filled[proto.TalkOpened](), filled[proto.QuestReward](), filled[proto.QuestProp](),
 		filled[proto.CastAt](), filled[proto.QuestMarker](), proto.QuestMarker{}, filled[proto.SceneState](),
 		filled[proto.TalkAnswered](), filled[proto.QuestTold](), filled[proto.UseLasting](),
+		filled[proto.StandAct](), filled[proto.Stand](), proto.Stand{Who: 1},
 		filled[proto.PickTwist](), filled[proto.Outfit](), proto.Outfit{Who: 2}, filled[proto.UseCharm](), filled[proto.CharmUsed](),
 		proto.SaveLook{Look: small(0)}, filled[proto.LookAct](), proto.MadeLook{Who: 3, Look: small(9)},
 		proto.Looks{Shelf: s, Refused: true}, proto.Looks{},
