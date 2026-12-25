@@ -177,6 +177,7 @@ func main() {
 	cragsFlag := flag.String("crags", "", "with -screenshot or -bench, and no -join: make the land with the Goblin Crags on the hexagons they have in world/zones.json in this folder, for example cmd/emberkeep/testdata/crags; never in play, and never in a world that is kept (#575, docs/crags.md)")
 	amberwoodFlag := flag.String("amberwood", "", "with -screenshot or -bench, and no -join: make the land with the Whispering Amberwood on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/amberwood with -bog and the same folder; never in play, and never in a world that is kept (#576, docs/amberwood.md)")
 	homeFlag := flag.Bool("home", false, "with -screenshot or -bench, and no -join, -bog, -meadow, -crags, -amberwood or -mountain: make the land in the Home layout, with the Home Hex, all five zones and the wild; never in play, and never in a world that is kept (#549, docs/world_hex_map.md)")
+	homeStageFlag := flag.Uint("home-stage", 0, "with -home: the stage of the Home Keep, 0 (the ruin) to 4 (whole) (docs/home-keep.md)")
 	mountainFlag := flag.String("mountain", "", "with -screenshot or -bench, and no -join: make the land with Dragon's Mountain Keep on the hexagon it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/mountain; never in play, and never in a world that is kept (#578, docs/mountain.md)")
 	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
@@ -302,7 +303,14 @@ func main() {
 			fmt.Fprintln(os.Stderr, "emberkeep: -home needs -screenshot or -bench, and no -join or flag of one zone: the layout has them all")
 			os.Exit(2)
 		}
-		worldgen.PreviewHome(true)
+		if *homeStageFlag > worldgen.MaxKeepStage {
+			fmt.Fprintln(os.Stderr, "emberkeep: -home-stage must be 0 to 4")
+			os.Exit(2)
+		}
+		worldgen.PreviewHome(true, uint8(*homeStageFlag))
+	} else if *homeStageFlag != 0 {
+		fmt.Fprintln(os.Stderr, "emberkeep: -home-stage needs -home")
+		os.Exit(2)
 	}
 	chipDemo = *chips
 	if b, ok := build.ParseBrush(*brushFlag); ok {
@@ -889,6 +897,22 @@ func (g *game) changeLand(next worldgen.Land) {
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
+}
+
+// keepRises takes up the Home Keep's next stage (#549). Its chunks came first,
+// so on the land a player whose place a new wall took is made free at once,
+// also when the server saw them a step beside it.
+func (g *game) keepRises(stage int) {
+	if g.land.Layout != hexgrid.Home || stage > worldgen.MaxKeepStage {
+		return
+	}
+	next := g.land
+	next.KeepStage = uint8(stage)
+	if g.at.realm != proto.Land {
+		g.land = next
+		return
+	}
+	g.changeLand(next)
 }
 
 // toggleThird switches between first person and third person. The character

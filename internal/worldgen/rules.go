@@ -161,9 +161,6 @@ func (l Land) Hearths() [][2]float64 {
 	var out [][2]float64
 	if x, _, z, ok := l.KeepHearth(); ok {
 		out = append(out, [2]float64{float64(x) + 0.5, float64(z) + 0.5}) // the embers' middle
-	} else if !l.HasKeep() {
-		x, z := g.Centre(hexgrid.Hex{})
-		out = append(out, [2]float64{x, z})
 	}
 	for _, h := range l.placedHexes() {
 		if !l.Layout.InHeart(h) && l.hearth(h) {
@@ -181,8 +178,10 @@ func (l Land) Hearths() [][2]float64 {
 //
 // Every column that the new layout generates differently is replaced: the
 // new player's hexagon, the fogged land that comes into being, and a strip
-// where each new road runs. What players built there is lost: a road goes
-// through. Every other column keeps the changes players have made.
+// where each new road runs. Every other column keeps the changes players have
+// made. In the Old layout what players built where a road comes is lost: the
+// road goes through. In the Home layout a road can cross an earlier player's
+// plot, so there it goes round every block they changed.
 func (l Land) Join(w *world.World) (Land, bool) {
 	if l.Players >= MaxPlayers {
 		return l, false
@@ -211,6 +210,9 @@ func (l Land) Join(w *world.World) (Land, bool) {
 				continue
 			}
 			for y := 0; y < world.WorldSizeY; y++ {
+				if l.Layout == hexgrid.Home && (w.At(x, y, z) != before.At(x, y, z) || w.PartAt(x, y, z) != nil || len(w.Fittings(x, y, z)) != 0) {
+					continue
+				}
 				if b := after.At(x, y, z); w.At(x, y, z) != b || w.PartAt(x, y, z) != nil {
 					w.Set(x, y, z, b)
 				}

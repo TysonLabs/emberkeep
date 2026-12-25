@@ -241,28 +241,33 @@ func (p *placesHeard) make(g *game) {
 		}
 	}
 	x, _, z, ok := g.land.KeepHearth()
-	if p.inKeep = ok; !ok {
+	if !ok {
 		return
 	}
 	p.heartsAt = [2]float64{float64(x) + 0.5, float64(z) + 0.5}
 	ox, oy, oz := g.land.KeepOrigin()
-	p.origin = [3]float64{float64(ox), float64(oy), float64(oz)}
-	if _, _, inner, _, _, _, ok := g.land.KeepMist(); ok {
-		p.crag = float64(inner)
-	}
-	if x, z, reach, bottom, top, ok := g.land.KeepHall(); ok {
-		p.hall = [5]float64{x, z, reach, bottom, top}
-	}
-	for _, k := range keepThings {
-		add(pieces[k.piece], [3]float64{float64(ox) + k.at[0], float64(oy) + k.at[1] + 0.5, float64(oz) + k.at[2]})
-	}
-	if x, y, z, ok := g.land.KeepHeartfire(); ok {
-		add("keep.heartfire", [3]float64{x, y, z})
+	if p.inKeep = g.land.HasKeep(); p.inKeep { // else it is the Home Hex (#549)
+		p.origin = [3]float64{float64(ox), float64(oy), float64(oz)}
+		if _, _, inner, _, _, _, ok := g.land.KeepMist(); ok {
+			p.crag = float64(inner)
+		}
+		if x, z, reach, bottom, top, ok := g.land.KeepHall(); ok {
+			p.hall = [5]float64{x, z, reach, bottom, top}
+		}
+		for _, k := range keepThings {
+			add(pieces[k.piece], [3]float64{float64(ox) + k.at[0], float64(oy) + k.at[1] + 0.5, float64(oz) + k.at[2]})
+		}
+		if x, y, z, ok := g.land.KeepHeartfire(); ok {
+			add("keep.heartfire", [3]float64{x, y, z})
+		}
 	}
 	for _, a := range g.land.KeepArches() {
 		if !a.Sealed {
 			add("keep.arch_hum", [3]float64{float64(a.X0+a.X1) / 2, float64(a.Y0) + 3, float64(a.Z0+a.Z1) / 2})
 		}
+	}
+	if !p.inKeep {
+		return
 	}
 	for _, f := range keep.MustShipped().Falls() {
 		p.falls = append(p.falls, keep.Fall{X: f.X + float64(ox), Z: f.Z + float64(oz), Top: f.Top + oy, Foot: f.Foot + oy})

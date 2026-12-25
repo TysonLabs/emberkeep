@@ -62,7 +62,7 @@ come along ([Which worlds have it](bog.md#which-worlds-have-it)).
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of
-its Home Keep (`Layout`, `KeepStage`, #549). Protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`
+its Home Keep (`Layout`, `KeepStage`, #549), and the message `KeepStage` tells of a later one. Protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`
 where this world has it (`Zones`). Protocol 32: where a shot is aimed (`Strike.Target`, `Moved.Rise`, #505). Protocol 31: what the quests that end the story send and keep (#472, #473). Protocol 30: sixteen weapon types in each keeper's record (#469) and the
 quests that come after the Gardener's (#470). Protocol 29: what quests, new weapon types, Twists, keepsakes, made
 looks, the Codex and sounds send ([Quests: the formats](quests.md#messages)),

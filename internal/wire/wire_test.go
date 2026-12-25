@@ -168,6 +168,7 @@ func messages() []any {
 		proto.DungeonHaul{XP: 215, Found: gear.Found{Essence: 14, Materials: map[string]int{"root_fibre": 3}}},
 		proto.Deeds{Deeds: dungeon.Deeds{Cleared: []string{"glasshouse", "root_cellar"}, Done: []string{"lights_out"}, Day: 20442, Today: []string{"root_cellar"}}},
 		proto.Deeds{},
+		proto.KeepStage{Stage: 4},
 		proto.UseSecret{ID: "root_store_lever"},
 		proto.Secrets{Finds: keep.Finds{Keys: []string{"gardeners_key", "smiths_key"}, Found: []string{"herb_nook"}}},
 		proto.Secrets{},

@@ -275,7 +275,7 @@ func crowdedLand(t *testing.T) (*Server, *client) {
 	s.day = daytime.Built().Phase(12)
 	s.testSites = map[string][]encounter.Site{}
 	var all []encounter.Site
-	for i, id := range []string{bogID, meadowID, "whispering_hollows"} {
+	for i, id := range []string{bogID, meadowID, "sunlit_glassgardens"} {
 		tune := tuneOf(meadowID)
 		tune.Zone, tune.MostAwake, tune.WakeReach, tune.FirstPockets = id, []int{100, 100, 80}[i], 1e6, nil
 		tune.Pocket = slices.Clone(tune.Pocket[:1])
