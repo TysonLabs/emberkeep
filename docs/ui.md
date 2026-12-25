@@ -2873,14 +2873,35 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 - **Not built:** entry art (the icon stands in), skills not unlocked yet
   (no weapon has levels), "Read it to me" on a riddle, and gamepad keys.
 
+### The box for a note
+
+**Built (#622):** `cmd/emberkeep/marks.go`. With Playtest marks on, F9 marks the
+moment ([The playtest journal](playtest-journal.md)). The picture is of the frame
+in which the key is pressed, with the HUD, before anything opens.
+
+- The sign: a small panel over the menu buttons at the bottom right, with "Mark kept!" in gold
+  `small` for 2 s. While a mark waits for its note it stays: "Mark kept. The note comes later."
+- The box: 560 wide, in the middle, on the panel of a menu, with no shade: the world goes
+  on round it. The title MOMENT MARKED, the picture at 200 by 113, "Your picture is saved.
+  Type a note about it, if you like.", and a field with the label "What happened?" for 200
+  letters. Enter saves the note, Esc keeps the mark with no note.
+- It opens when the fight is over (5 s after the last blow near you) and no menu, talk or
+  journey has the screen. Several marks are asked about one after the other, the oldest
+  first. A talk waits for the box. The box stays when a fight starts.
+- It takes no letter until the keys that were down when it opened are let go: a held W is
+  not a word.
+- With Playtest marks off, F9 says "F9 marks a moment. Turn on Playtest marks in Settings."
+  When the disk refuses: "This could not be saved. Is the disk full?"
+- **Pictures:** `-menu mark`, `mark-many`, `marksign`, `marksign-later`, `playtest`.
+
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with four pages: **Game**, with six settings (Detail is
-#459), **Sound** (below, "The Sound page"), **Reading** (below, "The Reading page") and **Pip**. Code:
+of the game menu, with five pages: **Game**, with six settings (Detail is
+#459), **Sound** (below, "The Sound page"), **Reading** (below, "The Reading page"), **Pip** and **Playtest**. Code:
 `cmd/emberkeep/settings.go` and `settings_sound.go`.
 
-- Four buttons at the right of the pane's head, 112 by 44, pick the page.
+- Five buttons at the right of the pane's head, 112 by 44, pick the page.
   The open one is gold. Settings opens on Game.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
@@ -2949,6 +2970,9 @@ of the game menu, with four pages: **Game**, with six settings (Detail is
   It works at once: Off takes away a joke that shows. It is kept as
   `pip_jokes`: `some` or `off`, and left out for Lots. [Pip's jokes](pip.md)
   has the times. Game has no room for one more row in a window of 1024 by 600.
+- **Playtest** has one row, under the heading PLAYTEST: **Playtest marks**, Off and
+  On, off by default (#622). Its dim line: "Press F9 to mark a moment: it keeps a picture and a note you type. All of it stays on this computer, in the folder playtest."
+  It is kept as `playtest`. See "The box for a note".
 - Below the rows of Game: "More settings are coming.", when there is room for it
   above the pane's foot.
 - **Keys:** Up, Down and Tab move between settings, and to the buttons

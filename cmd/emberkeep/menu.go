@@ -97,8 +97,11 @@ func playingWhere(join string) where {
 
 // inMenu says whether a menu is open: the Guide, the game's, Character,
 // Inventory or Talents & Abilities, a Sparring screen or the Build
-// Library. The player's body stays while one is.
-func (g *game) inMenu() bool {
+// Library, or the box for a note. The player's body stays while one is.
+func (g *game) inMenu() bool { return g.otherMenu() || g.noteOpen() }
+
+// otherMenu says whether a menu besides the box for a note (marks.go) is.
+func (g *game) otherMenu() bool {
 	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.sparUI.open() || g.library.open || g.dungeonModal() || g.echoes.wheel || g.questModal()
 }
 
@@ -112,6 +115,8 @@ func (g *game) aimedSkill() bool {
 // the menu.
 func (g *game) escape() {
 	switch {
+	case g.noteOpen():
+		g.closeNote(false) // the mark is kept all the same (#622)
 	case g.menu.open && g.menu.pane == paneCodex:
 		g.codexBack()
 	case g.menu.open && (g.menu.pane == paneAchievements || g.menu.pane == paneChallenges):
