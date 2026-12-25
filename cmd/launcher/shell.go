@@ -376,25 +376,39 @@ func snapSize(s string) (w, h int, ok bool) {
 	return w, h, true
 }
 
-// playerChip draws the player at the foot of the sidebar: a press opens
-// the name card. Under the name is the version, and Try again when an
-// update failed.
+// playerChip draws the player at the foot of the sidebar: the picture, the
+// name, and the version under it. A press opens the name card. An update
+// that failed has Try again over the chip.
 func (u *ui) playerChip(s status, nothingRuns bool, w float32) {
 	k := u.kit
 	words, ink, retry := versionLine(s, nothingRuns)
-	k.Rule(24, k.H()-118, w-48)
+	k.Rule(24, k.H()-112, w-48)
+	r := kit.Rect{X: 14, Y: k.H() - 98, W: w - 28, H: 80}
+	used, over, ringed := k.Part(r, true)
+	if over {
+		k.Box(r, slate.Hover, slate.Hover, 0)
+	}
+	const face = 56
 	name, _ := u.player()
-	r := kit.Rect{X: 14, Y: k.H() - 104, W: w - 28, H: 84}
-	used, _, ringed := k.Part(r, true)
-	k.Label(r.X+12, r.Y+16, name, kit.Heading, kit.Strong, slate.Text)
-	k.Label(r.X+12, r.Y+46, words, kit.PillText, kit.Plain, ink)
+	u.avatarIn(kit.Rect{X: r.X + 10, Y: r.Y + (r.H-face)/2, W: face, H: face}, u.avatar, name)
+	x := r.X + 10 + face + 12
+	room := r.X + r.W - 6 - x
+	k.Label(x, r.Y+18, u.clip(name, room, kit.Heading, kit.Strong), kit.Heading, kit.Strong, slate.Text)
+	size := kit.PillText
+	if k.Measure(words, size, kit.Plain) > room {
+		size = kit.Small
+	}
+	k.Label(x, r.Y+45, u.clip(words, room, size, kit.Plain), size, kit.Plain, ink)
+	if s.stage == downloading && s.of > 0 {
+		k.Bar(kit.Rect{X: x, Y: r.Y + 66, W: room, H: 5}, float32(s.done)/float32(s.of), slate.Gold)
+	}
 	if ringed {
 		k.Ring(r)
 	}
 	if used && u.at != atName {
 		u.openName()
 	}
-	if retry && k.TextButton(kit.Rect{X: 24, Y: k.H() - 160, W: w - 48, H: 36}, "Try again", kit.Body, true) {
+	if retry && k.Button(kit.Rect{X: 18, Y: k.H() - 112 - 12 - 44, W: w - 36, H: 44}, "Try again", kit.Quiet, true) {
 		u.tryUpdate(s)
 	}
 }

@@ -143,3 +143,12 @@ func TestTheSidebarAndThePictureSize(t *testing.T) {
 		}
 	}
 }
+
+// Try again stands between the last spot and the chip in the lowest
+// window.
+func TestTryAgainFitsUnderTheSpots(t *testing.T) {
+	last := float32(96) + float32(spots)*(itemH+6) - 6
+	if top := float32(kit.MinHeight) - 112 - 12 - 44; top < last+4 {
+		t.Errorf("Try again starts at %v, over the last spot that ends at %v", top, last)
+	}
+}

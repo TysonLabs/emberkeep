@@ -505,6 +505,11 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.startMove()
 			case "backups":
 				u.showBackups(u.world)
+			case "failed":
+				// Home as it looks after an update that failed.
+				st := u.f.status()
+				st.rejected, st.note = "2.6.1", held("2.6.1", st.version)
+				u.f.set(st)
 			case "player":
 				u.openName()
 			case "worlds":
