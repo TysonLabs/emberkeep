@@ -565,7 +565,7 @@ func (s *Server) closeRun() {
 // harm takes health from a player in the run, from a creature's hit at a
 // moment: after their armour, their raised shield and their ward (#371
 // S3). A player who is down, or safe after getting up, is not hurt, and nor
-// is one who has just joined, on the land, and is still loading it (#545). It
+// is one who has just come to the land and is still loading it (#545). It
 // says whether the player was hit.
 func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	r := s.runOf(p)

@@ -293,6 +293,23 @@ func TestAKeeperWhoIsStillLoadingIsNotHurtInAWard(t *testing.T) {
 	if !s.harm(p, foe, 1, until) {
 		t.Error("a game that never says a word is kept from harm for ever")
 	}
+
+	// It is the same for one who comes back from the training grounds.
+	s.Handle(ann.who, proto.Travel{To: proto.Grounds})
+	s.Handle(ann.who, proto.Moved{Pos: p.pos})
+	s.Handle(ann.who, proto.Travel{To: proto.Land})
+	pass(s, 0.1)
+	if p.pos != spot || len(kw.run.foes) == 0 {
+		t.Fatalf("Ann came back at %v, not where they left, %v", p.pos, spot)
+	}
+	foe = kw.run.foes[0]
+	if s.harm(p, foe, 1, s.now) {
+		t.Error("hurt while the land was loading after a travel")
+	}
+	s.Handle(ann.who, proto.Moved{Pos: p.pos})
+	if !s.harm(p, foe, 1, s.now) {
+		t.Error("not hurt after coming back in")
+	}
 }
 
 // A ward's creatures have its levels, and are as strong as the dungeon

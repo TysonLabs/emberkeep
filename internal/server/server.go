@@ -171,7 +171,7 @@ type player struct {
 	down, settling bool
 	downAt, upAt   float64
 	safeUntil      float64
-	// loadsUntil is until when a player who joined may still be at the
+	// loadsUntil is until when a player who joined, or came back to the land, may still be at the
 	// loading screen (#545): nothing hurts them before their game first
 	// says where they stand, or this time.
 	loadsUntil float64
@@ -499,7 +499,7 @@ func (s *Server) home(number int) (x, z float64) {
 	return x + (hx-x)/d*9, z + (hz-z)/d*9
 }
 
-// loadTime is the longest a player who joined is kept from harm while their
+// loadTime is the longest a player who joined or came back is kept from harm while their
 // game loads the world, in seconds.
 const loadTime = 60
 

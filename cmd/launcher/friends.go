@@ -145,6 +145,7 @@ func (u *ui) keepGame() {
 		return
 	}
 	u.ff.grown = false
+	u.leaveCard() // SAVE's number is now another part's, such as HOST A GAME
 	u.say("Saved! Press JOIN to play.", false)
 }
 
@@ -201,6 +202,9 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 	}
 	rowH, step, joinH := gameRows(r.H, len(games))
 	still := u.cardsStill(time.Now())
+	if k.Keys() {
+		u.noEnter = false
+	}
 	for i, g := range games {
 		row := kit.Rect{X: r.X, Y: r.Y + float32(i)*step, W: r.W, H: rowH}
 		k.Card(row)
@@ -230,7 +234,7 @@ func (u *ui) drawGames(r kit.Rect, s status, enter bool) {
 		if i == 0 {
 			kind = kit.Primary
 		}
-		if used := u.bigButton(join, "JOIN", kind, can) || (i == 0 && enter && can && !k.Keys() && !u.ff.hostPass.Typing()); used && still {
+		if used := u.bigButton(join, "JOIN", kind, can) || (i == 0 && enter && can && !k.Keys() && !u.noEnter && !u.ff.hostPass.Typing()); used && still {
 			u.joinCard(g)
 			return
 		}
@@ -323,6 +327,7 @@ func (ff *friendFields) joinEntered(entered, enter, keys bool) bool {
 // closeGrown goes back to the games.
 func (u *ui) closeGrown() {
 	u.ff.grown = false
+	u.leaveCard()
 	u.say("", false)
 }
 
