@@ -241,7 +241,7 @@ func TestNoCreatureComesOutNearAKeeper(t *testing.T) {
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	pk := s.bog.pockets[0]
 	stepTo(s, ann, offEdge(s, pk, 10)) // as by a server's start: no walk up
-	stepTo(s, bob, offEdge(s, pk, 70))
+	stepTo(s, bob, offEdge(s, pk, s.bog.tune.WakeReach-2))
 	pass(s, 5)
 	if pk.awake {
 		t.Fatal("creatures came out 10 blocks from Ann")
