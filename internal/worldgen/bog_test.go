@@ -410,3 +410,20 @@ func TestTheBogIsLockedButForItsWaysIn(t *testing.T) {
 		t.Errorf("the bog has the digest %s, want %s", got, want)
 	}
 }
+
+// TestNoPoolUnderLowBoards: where a way in rises from low land past a pool
+// beside a site, its boards take the pool's place. Seed 3057 has such a way.
+func TestNoPoolUnderLowBoards(t *testing.T) {
+	t.Parallel()
+	for _, seed := range []uint32{3, 3057} {
+		p := Fresh(seed, 1).Bog()
+		for _, w := range bogWays(p) {
+			for s := 0.0; s < w.Length; s += 0.5 {
+				x, z := w.At(s)
+				if c := p.At(math.Floor(x)+0.5, math.Floor(z)+0.5); c.Is == bog.Pool && c.Deck > 0 && c.Deck-1 <= c.Ground {
+					t.Errorf("seed %d: a pool at %.0f,%.0f in the boards at %d", seed, x, z, c.Deck)
+				}
+			}
+		}
+	}
+}

@@ -315,6 +315,9 @@ func (p *Plan) At(x, z float64) Column {
 			if isle < 2.6 || t < 1 || slopes {
 				c.Deck = int(level + 0.01)
 				ground = min(ground, level-1)
+				if slopes && c.Is == Pool && c.Deck-1 <= int(ground+0.01) {
+					c.Is = Dry // the boards of a low slope lie in the pool, not over it
+				}
 			}
 		}
 	}
