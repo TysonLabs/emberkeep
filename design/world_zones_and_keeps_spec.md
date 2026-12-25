@@ -78,12 +78,14 @@ Rules for the stages:
 
 | Zone | Hexes | Level band | Theme & mood | Signature creatures | Quest mini-arc (`!` / `?`) | Secrets & dungeon hook |
 |---|---|---|---|---|---|---|
-| **1. Mossy Meadowlands** | 2 hexes | **Lv 1–3** | Sunny, welcoming clover fields, mossy stone ruins and shallow streams, right beside the Home Hex. | **Sproutling**, **Cinderhound** (plus **Brambleback** on the far edge); **Meadow Snake** critter | 2–3 starter quests from Pip: *"Wake the Hearth"*, *"Sprouts in the Cellar"* and *"First Spar"*. | 2–3 tucked-away chests and a mossy well; entrance to **Flooded Root Cellar** (mini-boss: Drowned Gardener). |
+| **1. Mossy Meadowlands** | 2 hexes | **Lv 1–3** | Sunny, welcoming clover fields, mossy stone ruins and shallow streams, right beside the Home Hex. | **Sproutling**, **Cinderhound** (plus **Brambleback** on the far edge); **Meadow Snake** critter; **Duck Family** ambient critters | 2–3 starter quests from Pip: *"Wake the Hearth"*, *"Sprouts in the Cellar"* and *"First Spar"*. | 2–3 tucked-away chests and a mossy well; entrance to **Flooded Root Cellar** (mini-boss: Drowned Gardener). |
 | **2. Sunlit Glassgardens** | 2 hexes | **Lv 4–6** | Bright, overgrown terrace gardens, cracked glass domes and floating pollen: lively and colourful, never gloomy. | **Glasswing Moth**, **Vine Lash**; **Goblins & Trolls** (locked roster: scrappy packs of 6–8 mischievous Goblins led by a chunky Troll elite) | 2–3 quests: *"The Tangled Dome"*, *"Moth Lanterns"*, plus a family Odd Job to smooth the XP curve. | Hidden greenhouse alcove and petal mosaic secret; entrance to **Overgrown Glasshouse** (mini-boss: Bloomwarden). |
 | **3. Whispering Hollows** | 2–3 hexes | **Lv 7–9** | Cozy, dim ancient-tree groves lit by warm glowing mushrooms and fireflies (never pitch-black or scary for ages 6+). | **Glowcap Sprite**, **Burrow Grub**; **Skeletons & Ghosts** (locked roster: rattling Skeleton packs by day, glowing pale-blue Ghosts around the ruins at night); **Purple Snapcap** (Chompcap) mushroom creature | 2–3 quests: *"Follow the Glowcaps"*, *"Roots Below"*, and an Odd Job that bridges cleanly into Lv 8–9. | Hollow-log hideout and glowing mushroom ring; entrance to **Hollow Under the Old Tree** (mini-boss: Old Rootmother). |
 | **4. The Elemental's Terrace** | 1–2 hexes | **Lv 9–10** | A dramatic, blossoming terraced sanctuary woven from giant roots, thorns and pink-gold flowers: the Spring climax. | **Thornling Swarm**, **Bloom Spitter** | Final Spring quest arc: *"The Lost Spring Ember"* (`!` at the Home Keep, `?` back at the Hearth after the boss). | Ancient keeper shrine and echo stone; entrance to **The Elemental's Garden** (mid-boss: Garden Heart; end boss: **Nature Elemental** → guaranteed **Spring Ember**). |
 
 **Purple Snapcap (Chompcap), Whispering Hollows.** Tyson asked (24 December 2026) to add a creature like the [Purple Carnivorous Mushroom Creature](https://www.meshy.ai/posts/purple-carnivorous-mushroom-creature-01a20d1e-4dbd-75d1-b868-0983b61f1560) to one of the leveling zones. In **Whispering Hollows (Zone 3, Lv 7–9)**, the **Purple Snapcap**, or **Chompcap**, is a goofy, kid-friendly mushroom creature that hides among the glowing mushrooms, pretending to be an ordinary toadstool, then gives a clearly telegraphed chomp that players can see coming and dodge. It is playful for ages 6+ and never gory: the reference's sharp teeth and thorny base are softened into chunky, rounded, cartoon shapes. Shape reference details are in §2.2.
+
+**Possum Wizard, Whispering Hollows NPC quest giver.** Tyson asked (24 December 2026) to make a character like the [Chibi Necromancer Possum](https://www.meshy.ai/posts/chibi-necromancer-possum-019ffe30-dc7f-72c7-9871-a18e63ddc70e) an NPC quest giver in one of the zones. In **Whispering Hollows (Zone 3, Lv 7–9)**, the **Possum Wizard** is a tiny, cozy-spooky NPC quest giver who hands out the Skeleton & Ghost quests. It is playful and kid-friendly for ages 6+, never grim or scary. Shape reference details are in §2.2.
 
 ### Side zone: The Bubbling Bog (Lv 5–7)
 
@@ -105,6 +107,14 @@ Idea from Tyson's daughter, 24 December 2026: little snake critters that strike 
 - **Meadow Snake.** A bright emerald-and-gold little snake critter found in **Mossy Meadowlands** and **The Bubbling Bog**.
 - **Behaviour.** When a player gets close, it coils up, gives a quick, clearly telegraphed strike, and then slithers away to a safe distance.
 - **Feel.** A cheeky hit-and-run ambient/starter critter: cute, and easy to spot in the grass for ages 6+.
+
+### Critter: Duck Family (Mossy Meadowlands & near the Home Keep)
+
+Idea from Tyson's daughter, 24 December 2026: make sure the world has duck family critters.
+
+- **Duck Family.** A peaceful mama duck with a little line of tiny ducklings, found in **Mossy Meadowlands** and near the **Home Keep**.
+- **Behaviour.** They waddle along the banks and swim in the shallow streams, the ducklings following mama in a line.
+- **Feel.** Purely friendly, non-combat ambient critters.
 
 Content notes:
 - The zone quest names above are **proposed content** from HearthKeeper. They do not replace or rename the existing Spring quests (for example *A Very Small Fire*, *The Warm Thing Under the Mountain*, quests 21–25 with the dragon). How the proposed mini-arcs map onto existing quests is a Content decision; engineering must not rewrite existing quests to match these names.
@@ -152,8 +162,9 @@ Meshy.ai community references Tyson approved on 24 December 2026 for the zone cr
 - [Cerber-Ash](https://www.meshy.ai/3d-models/cerber-ash-01a01c4f-40eb-715c-befd-a40edb1bc2b9): three fluffy dog heads, each with a different silly expression (grinning, tongue out, sleepy), plus green slime drool, for the **Three-Headed Barf Hound** mini-boss.
 - [Goblin Mage LowPoly](https://www.meshy.ai/posts/01a1d7df-2969-76f2-9c59-7959b2f9ab15): a small green goblin in a tall, patched orange pointed hood and cloak, a wrapped scarf over its face, glowing yellow eyes, and a twisted wooden staff topped with a glowing amber crystal and a little hanging bell, for the **Bog Goblin Mage** (Swamp Shaman) caster enemy.
 
-**NPC quest giver: Adventurer Cat with Lantern**
+**NPC quest givers**
 - [Adventurer Cat with Lantern](https://www.meshy.ai/posts/adventurer-cat-with-lantern-figurine-01a1f108-ab14-7174-bf16-b13a8c3d9a1b): a little gray tabby kitten scout with a brown leather vest, a backpack, a brass lantern and a flowing scarf. The scarf is recolored from red to warm gold or teal, so red stays for danger cues. Used for an **NPC quest giver**: a traveling or zone scout who hands out quests, for example at the edge of Whispering Hollows or The Bubbling Bog. The exact spot is still to be decided.
+- [Chibi Necromancer Possum](https://www.meshy.ai/posts/chibi-necromancer-possum-019ffe30-dc7f-72c7-9871-a18e63ddc70e): a tiny chibi possum with big glossy dark eyes, a pink nose, soft white-and-gray fur and a pink tail, wearing a dark purple ragged robe with a small skull pendant, holding a wooden staff topped with a little skull and a purple crystal, with a potion bottle, candles and small skulls at its feet. For the **Possum Wizard**, a tiny, cozy-spooky **NPC quest giver** in **Whispering Hollows (Zone 3, Lv 7–9)** who hands out the Skeleton & Ghost quests: keep the cute chibi proportions and soften the skull props into friendly, rounded shapes, playful and kid-friendly for ages 6+, never grim or scary.
 
 ---
 
