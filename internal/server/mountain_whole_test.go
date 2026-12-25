@@ -30,7 +30,7 @@ func wholeMountain(t *testing.T, seed uint32) *Server {
 	s := serverOn(t, worldgen.Fresh(seed, 1).WithMountain(mountainHex))
 	s.day = daytime.Built().Phase(12)
 	s.makePockets()
-	if s.packs == nil || len(sitesOf(s, mountain.ZoneID)) != 5 || len(s.land.Mountain().Sites) != 5 {
+	if s.packs == nil || len(sitesOf(s, mountain.ZoneID)) != 9 || len(s.land.Mountain().Sites) != 9 {
 		t.Fatal("not every site of the mountain was placed")
 	}
 	return s
@@ -60,7 +60,8 @@ func mountainToward(s *Server, pk *pocket, x, z, past float64) [3]float64 {
 }
 
 // Every site has all the creatures of its role: on the bridge a guard of 2 to
-// 4 warriors, 1 or 2 mages and a phantom; 4 to 7 hatchlings at a vent; the
+// 4 warriors, 1 or 2 mages and a phantom; 3 or 4 warriors and 1 or 2 mages in
+// a pack of the chasm; 4 to 7 hatchlings at a vent; the
 // gargoyle under the wall and the knight in the courtyard, each in the middle.
 // Each comes out on free, dry ground of its own site, and the sites are far
 // enough apart for the zone's reaches.
@@ -93,6 +94,8 @@ func TestEverySiteOfTheMountainIsFilled(t *testing.T) {
 			switch pk.Role {
 			case encounter.Bridge:
 				ok = between("skeleton_warrior", 2, 4) && between("skeleton_mage", 1, 2) && has["keep_phantom"] == 1 && len(has) == 3
+			case encounter.Pocket:
+				ok = between("skeleton_warrior", 3, 4) && between("skeleton_mage", 1, 2) && len(has) == 2
 			case encounter.Vent:
 				ok = between("cinder_hatchling", 4, 7) && len(has) == 1
 			case encounter.Wall:
@@ -112,13 +115,13 @@ func TestEverySiteOfTheMountainIsFilled(t *testing.T) {
 				}
 			}
 		}
-		if limit := all[0].zone.tune.MostAwake; most > limit || limit > 40 {
+		if limit := all[0].zone.tune.MostAwake; most > limit || limit > 50 {
 			t.Errorf("up to %d creatures, and at most %d may be out", most, limit)
 		}
 	}
 }
 
-// A cleared site comes back in its 3 to 5 minutes though a keeper fights at
+// A cleared site comes back in its time though a keeper fights at
 // the nearest other site the whole time, 2 blocks past its edge on the side
 // towards the cleared one.
 func TestEverySiteOfTheMountainComesBack(t *testing.T) {
@@ -137,7 +140,7 @@ func TestEverySiteOfTheMountainComesBack(t *testing.T) {
 			fills := pk.fills
 			clearOut(s, pk)
 			pass(s, 0.05)
-			if !pk.cleared || pk.respawn < 180 || pk.respawn > 300 {
+			if back := pk.zone.tune.RespawnOf(pk.Role); !pk.cleared || pk.respawn < back[0] || pk.respawn > back[1] {
 				t.Fatalf("seed %d: %s: cleared %v, back after %v s", seed, pk.ID, pk.cleared, pk.respawn)
 			}
 			stepTo(s, ann, offEdge(s, pk, 500))
@@ -146,7 +149,7 @@ func TestEverySiteOfTheMountainComesBack(t *testing.T) {
 			approach(t, s, ann, next)
 			stepTo(s, ann, mountainToward(s, next, pk.X, pk.Z, 2))
 			pass(s, 0.1)
-			for n := 0; pk.cleared && n < 300; n++ {
+			for n := 0.0; pk.cleared && n < pk.respawn+1; n++ {
 				if !next.awake || !next.fought {
 					t.Fatalf("seed %d: the fight at %s ended", seed, next.ID)
 				}

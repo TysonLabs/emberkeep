@@ -20,7 +20,8 @@ import (
 // own with the most creatures a pocket has, against the same keepers there
 // with no creatures; then two of them in the bog and two in the meadow
 // (#570), four in the wood (#576), and four on the mountain (#578): one on the
-// bridge, one at each vent and one in the courtyard.
+// bridge, one at each of the first two vents and one in the courtyard, as
+// before it had more packs.
 // It runs only with EMBERKEEP_POCKET_MEASURE=1
 // (docs/architecture.md, "Encounter pockets").
 func TestMeasurePockets(t *testing.T) {
@@ -51,7 +52,9 @@ func TestMeasurePockets(t *testing.T) {
 		s.land = s.land.WithMountain(mountainHex)
 		s.world = madeLand(s.land)
 		s.makePockets()
-		s.packs.pockets = slices.DeleteFunc(sitesOf(s, mountain.ZoneID), func(pk *pocket) bool { return pk.Role == encounter.Wall })
+		s.packs.pockets = slices.DeleteFunc(sitesOf(s, mountain.ZoneID), func(pk *pocket) bool {
+			return pk.Role == encounter.Wall || pk.Role == encounter.Pocket || pk.ID == "mountain_vent_3" || pk.ID == "mountain_vent_4"
+		})
 		t.Log("the mountain:", measurePockets(t, s, full))
 	}
 }

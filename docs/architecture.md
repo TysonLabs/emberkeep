@@ -3271,7 +3271,7 @@ zone with hexagons and a creature the game does not have.
   beside it if another body stands there.
 - **What is in it** (`pocketFill`) comes from the land's seed, the site's id
   and how many times it was filled: counts, levels, places and the time it
-  will be empty. The hour adds `night_extra`. Creatures with one `share` have one count,
+  will be empty (`Tuning.RespawnOf`: a boss has a longer one). The hour adds `night_extra`. Creatures with one `share` have one count,
   and each of that number is one of them. A place is on dry, open ground,
   clear of every body on the land; never on a plot or the Heart's hexagon.
 - **Coming back** (`pocketCount`). When the last creature is beaten the site
@@ -3296,8 +3296,13 @@ zone with hexagons and a creature the game does not have.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
   pack, not changed in the fight.
-- **XP and drops.** Each keeper at the site gets `xp_share` of the enemy XP
-  and, unless `loot` is `none`, their own drop for its level. It counts on no
+- **XP and drops.** Each keeper at the site as a creature falls earns its
+  `xp_share` of the enemy XP, less for one above the zone's levels
+  (`Tuning.XPFor`). One creature is worth less than one XP, so the server adds it
+  up for each site (`player.packXP`) and pays the whole part as the site is cleared, or as the
+  keeper leaves the packs, falls or leaves the game (`payPacks`). What is left
+  over counts for the next pack, and is not saved. Unless `loot` is `none` they
+  roll their own drop for its level too, at its `loot_chance`. It counts on no
   bounty.
 - **Nothing is saved.** A server that starts has every site full and asleep.
 
