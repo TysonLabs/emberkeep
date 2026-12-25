@@ -63,7 +63,7 @@ const worldTime = 3 * time.Minute
 // localServerConfig gives the in-process server's configuration. Picture
 // flags only alter dungeon runs when a starting dungeon was requested.
 func localServerConfig(seed uint32) server.Config {
-	cfg := server.Config{Seed: seed, Capacity: startPlayers, Armed: startArmed && startQuest == "", AllWeapons: allWeapons, Quests: startBook()}
+	cfg := server.Config{Seed: seed, Capacity: startPlayers, Armed: startArmed && startQuest == "" && !sceneAsked(), AllWeapons: allWeapons, Quests: startBook(), Playtest: sceneAsked()}
 	if startInArena && startInDungeon != "" {
 		cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
 	}
@@ -99,6 +99,9 @@ func enter(seed uint32, c *coming) (client.Link, proto.Welcome, *world.World, []
 		}
 		hello := proto.Hello{Version: proto.Version, Name: name, Key: localKey}
 		if err := skipToQuest(s, hello, startBook()); err != nil { // -quest (queststart.go)
+			return nil, none, nil, nil, err
+		}
+		if err := startScene(s, hello); err != nil { // -scene (scenestart.go)
 			return nil, none, nil, nil, err
 		}
 		if link, err = client.Local(s, hello); err != nil {

@@ -608,7 +608,7 @@ func (s *Server) closeRun() {
 // says whether the player was hit.
 func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	r := s.runOf(p)
-	if r == nil || p.down || at < p.safeUntil || p.in == proto.Land && at < p.loadsUntil || harm <= 0 {
+	if r == nil || p.down || at < p.safeUntil || p.in == proto.Land && at < p.loadsUntil || harm <= 0 || s.scene.NoHarm {
 		return false
 	}
 	if s.behindGiant(p, at) {
