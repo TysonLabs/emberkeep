@@ -131,7 +131,8 @@ type Input struct {
 	// air as well. It does nothing during a roll, in water or in the air.
 	Hop float64
 	// AttackShare is the share of its speed the body keeps while an
-	// attack clip plays (#339): above 0 and below 1 the walk, the sprint
+	// attack clip plays (#339), a shield is raised or a creature's chill
+	// holds (#578): above 0 and below 1 the walk, the sprint
 	// and the steering in the air are that much slower. 0, 1 or more is
 	// full speed: no attack. A dodge roll and swimming are never slowed.
 	AttackShare float64

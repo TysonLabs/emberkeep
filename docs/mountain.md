@@ -103,7 +103,7 @@ a first value for Design. A world with no mountain has none of these creatures.
 
 | Site | Creatures | Level |
 |---|---|---|
-| `bridge` | A guard: 2 to 4 Skeleton Warriors (one more by night, never over 4), 1 or 2 Skeleton Mages, 1 Keep Phantom | 9 |
+| `bridge` | A guard, by how many keepers come: 2 to 4 Skeleton Warriors (one more by night, never over 4), 1 or 2 Skeleton Mages, 1 Keep Phantom | 9 |
 | `pocket` | A pack: 3 or 4 Skeleton Warriors (never over 4 by night), 1 or 2 Skeleton Mages | 9 |
 | `vent` | 4 to 7 Cinder-Scale Hatchlings (one more by night, never over 7) | 9 |
 | `court` | 1 Ashen Dread-Knight, in the middle | 10 |
@@ -112,6 +112,24 @@ a first value for Design. A world with no mountain has none of these creatures.
 - **The guard.** The warriors walk up to a keeper and the mages stop 4.5 blocks from one, so
   the warriors stand in front (`TestTheWarriorsStandInFrontOfTheMages`). That comes from how
   near each kind goes. No warrior guards a mage on purpose.
+- **The guard goes by the party** (`by_party`). It is counted as it comes out, and nothing of it is rolled:
+
+  | Keepers | By day | By night |
+  |---|---|---|
+  | 1 | 2 warriors, 1 mage, 1 phantom: 4 | 5 |
+  | 2 | 3 warriors, 1 mage, 1 phantom: 5 | 6 |
+  | 3 | 3 warriors, 2 mages, 1 phantom: 6 | 7 |
+  | 4 or more | 4 warriors, 2 mages, 1 phantom: 7 | 7 |
+
+  A keeper counts who is on the land and within 50 blocks of the site's edge at that moment: the 36 it wakes at, and 14
+  more for friends a little behind. A guard that is out never grows or shrinks. A friend who comes later only makes it
+  healthier, if the fight has not begun (`party_health`). A guard that went to sleep with none of it beaten is counted
+  again for those who come next. The packs in the chasm and the vents do not go by the party.
+- **The phantom's chill.** A Chill Pulse that takes health from a keeper leaves them 75% of their walk for 1.5 seconds
+  (`Slow` and `SlowFor` of `creature.ChillPulse`). It never adds up: a new hit only starts the time again. It is no root:
+  a dodge roll and swimming are as fast as ever, and an attack's or a raised shield's own slower walk is not made slower by it.
+  A hit that a ward takes whole does not slow. The keeper sees icy smoke round their feet and reads "Slow 2" by their
+  health; friends see the smoke too.
 - **The ambush.** The gargoyle waits still on the terrace, on the ground, until a keeper is
   within 7 blocks of it (`notice`) or hurts it. It opens with its rake, never with its leap.
   When it has nobody left to fight and is whole, it waits again.

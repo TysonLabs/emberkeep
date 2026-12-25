@@ -83,6 +83,7 @@ type pocket struct {
 	slots []*wardSlot
 	fills uint64
 	rng   *rand.Rand // where one that roams goes
+	party int        // how many keepers came as it was filled, up to encounter.MaxParty
 
 	awake   bool
 	left    float64 // when the last keeper went out of its wake reach, 0 with one in it
@@ -517,6 +518,15 @@ const (
 // awake in its zone or in all of them, none. It says which had no room.
 func (s *Server) pocketWake(pk *pocket) full {
 	b := s.packs
+	if n := s.pocketParty(pk); n != pk.party {
+		// Other keepers come to a guard that goes by them, and that has
+		// slept or never been out: it is counted anew, unless some of it
+		// is beaten (#578).
+		pk.party = n
+		if pk.byParty() && !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
+			pk.slots = nil
+		}
+	}
 	cached := pk.slots != nil
 	if !cached && !s.pocketFill(pk) {
 		pk.again = s.now + pocketAgain
@@ -592,6 +602,24 @@ func (d *den) most(party float64) int {
 	return max(1, int(math.Round(float64(foes[d.kind.kind].health)*d.kind.Health*party)))
 }
 
+// pocketParty gives how many keepers come to a site that wakes, 1 to
+// encounter.MaxParty: those within its wake reach, and the friends as far
+// behind them as the join reach (#578).
+func (s *Server) pocketParty(pk *pocket) int {
+	n := 0
+	for _, p := range s.players {
+		if p.here && p.in == proto.Land && pk.away(p.pos) <= pk.zone.tune.WakeReach+pk.zone.tune.JoinReach {
+			n++
+		}
+	}
+	return max(1, min(n, encounter.MaxParty))
+}
+
+// byParty says whether how many creatures a site has goes by the keepers.
+func (pk *pocket) byParty() bool {
+	return slices.ContainsFunc(pk.kind, func(k pocketKind) bool { return k.ByParty })
+}
+
 // pocketFill decides what a site holds until it is filled again: which
 // creatures, their levels and places, and how long it is empty after them.
 // It says whether there is ground for any.
@@ -609,7 +637,12 @@ func (s *Server) pocketFill(pk *pocket) bool {
 		if of == nil {
 			continue // counted with the first of its share
 		}
-		n := between(of[0].Count)
+		n := 0
+		if of[0].ByParty {
+			n = of[0].CountFor(pk.party) // no roll
+		} else {
+			n = between(of[0].Count)
+		}
 		if night {
 			n = min(n+of[0].NightExtra, of[0].Count[1])
 		}

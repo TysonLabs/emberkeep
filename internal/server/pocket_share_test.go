@@ -38,6 +38,9 @@ func TestAListWithNoShareIsFilledAsBefore(t *testing.T) {
 	m := wholeMountain(t, mountainSeeds[0])
 	all := sitesOf(m, mountain.ZoneID)
 	bridge := all[slices.IndexFunc(all, func(pk *pocket) bool { return pk.Role == encounter.Bridge })]
+	for i := range bridge.kind {
+		bridge.kind[i].ByParty = false // as it was recorded: rolled (#578)
+	}
 	for _, c := range []struct {
 		s    *Server
 		pk   *pocket

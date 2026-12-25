@@ -1134,10 +1134,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.bodyAim = float64(g.facing)
 	}
-	in.AttackShare = g.attackShare() // a slower walk while an attack plays (#339)
-	if share := g.guardShare(); share > 0 && (in.AttackShare == 0 || share < in.AttackShare) {
-		in.AttackShare = share // and while the shield is raised (#371 S3)
-	}
+	in.AttackShare = g.walkShare()
 	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
 	in = g.weaponMoves(in)
 	in = g.held(in)

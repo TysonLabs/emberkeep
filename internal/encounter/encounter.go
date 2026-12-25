@@ -71,6 +71,9 @@ const (
 	MaxReach = 256 // blocks
 )
 
+// MaxParty is the most keepers who make a site harder.
+const MaxParty = 4
+
 // file is an encounters.json as it is read.
 type file struct {
 	Version int       `json:"$schema_version"`
@@ -113,7 +116,7 @@ type Tuning struct {
 	MostAwake int `json:"most_awake"`
 	// PartyHealth is how many times healthier the creatures are for 1 to
 	// 4 players at the site as its fight starts.
-	PartyHealth [4]float64 `json:"party_health"`
+	PartyHealth [MaxParty]float64 `json:"party_health"`
 	// NightSpeed is the share of their speed creatures walk at by night.
 	NightSpeed float64 `json:"night_speed"`
 	Stroll     Stroll  `json:"stroll"`
@@ -176,6 +179,18 @@ type Creature struct {
 	// the count is rolled once, and each one of it is any of them, all as
 	// likely. "", or left out, is a count of its own.
 	Share string `json:"share,omitempty"`
+	// ByParty says that how many there are goes by the keepers who come
+	// (CountFor), and not by a roll between the two of Count (#578).
+	ByParty bool `json:"by_party,omitempty"`
+}
+
+// CountFor gives how many of a creature with ByParty there are by day for so
+// many keepers: the least for one, the most for four or more, and evenly
+// between, to the nearest whole one.
+func (c *Creature) CountFor(keepers int) int {
+	const steps = MaxParty - 1
+	more := max(1, min(keepers, MaxParty)) - 1
+	return c.Count[0] + (2*(c.Count[1]-c.Count[0])*more+steps)/(2*steps)
 }
 
 // Of gives the creatures of a role; none for a role there is none of.
@@ -389,6 +404,9 @@ func (t *Tuning) check(name string) (errs []error) {
 					if one := with[0]; c.Count != one.Count || c.NightExtra != one.NightExtra {
 						bad("%s: count [%d, %d] and night_extra %d: want those of %s, [%d, %d] and %d: the share %q has one count", at,
 							c.Count[0], c.Count[1], c.NightExtra, one.ID, one.Count[0], one.Count[1], one.NightExtra, c.Share)
+					}
+					if c.ByParty != with[0].ByParty {
+						bad("%s: by_party %t: want that of %s: the share %q has one count", at, c.ByParty, with[0].ID, c.Share)
 					}
 					continue // its count is in most already
 				}

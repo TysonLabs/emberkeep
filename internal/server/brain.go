@@ -381,7 +381,11 @@ func (s *Server) landAttack(t *thing, at float64) {
 				harm = b.harm
 			}
 			if !s.covered(t, p) { // behind a Little Wall (#480)
+				was := p.health
 				s.harm(p, t, t.hits(harm), at)
+				if p.health < was {
+					s.giveSlow(p, b.attack, at)
+				}
 			}
 			continue
 		}

@@ -2195,8 +2195,11 @@ The mountain's attacks (#578) follow the same rules:
 - The Stone Slam is a leap of at most 5 blocks, its range. The gargoyle
   leaps only if it can get there ("A creature's special" in
   [animation.md](animation.md#a-creatures-special)).
-- The Chill Pulse has harm only: nothing slows a player. A game foretells
-  its own keeper's walk, and `physics.Input.Haste` counts only from 1 up.
+- The Chill Pulse slows whom it hurts (`Attack.Slow`, `Attack.SlowFor`): 75%
+  of their walk for 1.5 s, from the hit. The server tells it as `StatusSlow`
+  of the keeper, with its share and its end. A game moves its own keeper, so
+  it takes that share until that moment, as part of
+  `physics.Input.AttackShare` (`walkShare`). The server's own `hasteOf` has the same.
 - The Keep Phantom floats 0.65 blocks over the ground: its bones do, and
   `Thing.Pos` is on the ground as for any creature. Its telegraph lies on
   the ground, and a shot under its hem hits it too.
@@ -3260,7 +3263,9 @@ zone with hexagons and a creature the game does not have.
   beside it if another body stands there.
 - **What is in it** (`pocketFill`) comes from the land's seed, the site's id
   and how many times it was filled: counts, levels, places and the time it
-  will be empty (`Tuning.RespawnOf`: a boss has a longer one). The hour adds `night_extra`. Creatures with one `share` have one count,
+  will be empty (`Tuning.RespawnOf`: a boss has a longer one). A creature with `by_party` has no roll: its
+  number is by the keepers near as the site comes out (`pocketParty`, `CountFor`), and a site that slept with
+  none beaten is filled again when that number is another. The hour adds `night_extra`. Creatures with one `share` have one count,
   and each of that number is one of them. A place is on dry, open ground,
   clear of every body on the land; never on a plot or the Heart's hexagon.
 - **Coming back** (`pocketCount`). When the last creature is beaten the site
