@@ -32,7 +32,8 @@ const maxPieces = 2 * olderPieces
 //	the form, the next id, the essence, fragments and embers, how many
 //	materials, then each: its id's length, its id and its count (sorted
 //	by id); how many pieces, then each (piece below); how many slots,
-//	then the id worn in each, 0 for none; then EndBossDry
+//	then the id worn in each, 0 for none; then EndBossDry; then the
+//	stands (appendStands)
 //
 // A piece is its id, slot, rarity and tier; its line if the tier is NoTier;
 // its attack, defense, health and gild; its weapon type if it is a main-hand
@@ -48,7 +49,7 @@ func (k Kit) Append(dst []byte) []byte {
 	for _, id := range k.Worn {
 		dst = u(dst, uint64(id))
 	}
-	return u(dst, uint64(k.EndBossDry))
+	return appendStands(u(dst, uint64(k.EndBossDry)), k.Stands)
 }
 
 func appendMaterials(dst []byte, m map[string]int) []byte {
@@ -235,8 +236,8 @@ func (r *reader) id(what string) string {
 // ReadRecord reads a record that Append wrote, against the materials of
 // t, or one of an earlier form, which it converts (older.go). It trusts nothing
 // in it: numbers out of range, a material t does not have, a piece that cannot
-// be, a worn id it does not hold or in the wrong slot, a short record and bytes
-// after it are refused.
+// be, an id worn or on a stand that it does not hold or in the wrong slot, a
+// short record and bytes after it are refused.
 func ReadRecord(b []byte, t *Tuning) (Kit, error) {
 	r := &reader{b: b}
 	form := r.num(1 << 20)
@@ -285,6 +286,7 @@ func (r *reader) kit(t *Tuning) Kit {
 		k.Worn[loot.OffHand] = 0
 	}
 	k.EndBossDry = int(r.num(maxCount))
+	r.stands(&k)
 	return k
 }
 

@@ -425,6 +425,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o := g.others[e.Who]; o != nil {
 				o.twists, o.gear = e.Twists, e.Gear
 			}
+		case proto.Stand:
+			g.learnStand(e) // #604
 		case proto.Gone:
 			delete(g.others, e.Who)
 			delete(g.parts.keepers, e.Who)

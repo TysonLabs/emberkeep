@@ -124,3 +124,44 @@ func TestTheCrossbarIsWithinTheShoulders(t *testing.T) {
 		}
 	}
 }
+
+// The gear alone is what NewStand has on, without the wood, and an item of a
+// type with no model of a tier stands where the tier's weapon would.
+func TestStandGearIsTheStandWithoutItsWood(t *testing.T) {
+	look := LookOf(Tiers()[0])
+	whole := standWith(t, look)
+	gear, err := NewStandGear(look, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(gear.parts) == 0 || len(gear.parts) != len(whole.parts)-1 {
+		t.Fatalf("%d parts, and the stand has %d with its wood", len(gear.parts), len(whole.parts))
+	}
+	for i := range gear.parts {
+		if gear.parts[i].at != whole.parts[i+1].at {
+			t.Errorf("part %d is elsewhere", i)
+		}
+	}
+	look.MainHand, look.OffHand = "", ""
+	none, err := NewStandGear(look, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range StarterItems(false) {
+		s, err := NewStandGear(look, it, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(s.parts) <= len(none.parts) {
+			t.Errorf("%s: nothing is added", it.Name)
+			continue
+		}
+		s.parts = s.parts[len(none.parts):]
+		if lo, hi := s.Box(); math.Abs(lo[1]) > 1e-6 || hi[1] < 0.5 {
+			t.Errorf("%s stands from %.3f to %.3f", it.Name, lo[1], hi[1])
+		}
+	}
+	if bare, err := NewStandGear(Look{}, nil, true); err != nil || bare.whole.VertexCount != 0 {
+		t.Errorf("nothing on: %v, %d corners", err, bare.whole.VertexCount)
+	}
+}

@@ -36,6 +36,11 @@ func (g *game) kitLoot() keeperLoot {
 	v.Equip = func(id string) { g.askPiece(id, func(n uint32) proto.Request { return proto.Equip{Piece: n} }) }
 	v.TakeOff = func(id string) { g.askPiece(id, func(n uint32) proto.Request { return proto.TakeOff{Piece: n} }) }
 	v.Salvage = func(id string) { g.askPiece(id, func(n uint32) proto.Request { return proto.BreakDown{Piece: n} }) }
+	v.Stand = func(id string) {
+		if n, err := strconv.ParseUint(id, 10, 32); err == nil {
+			g.toStand(uint32(n))
+		}
+	}
 	v.Craft = func(slot loot.Slot, tier loot.Tier, weapon progress.Type) {
 		it, _, ok := loot.Built().Recipe(slot, tier, weapon)
 		if !ok {

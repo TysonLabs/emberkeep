@@ -98,10 +98,10 @@ func (g *game) typing() bool {
 
 // rpgKeysWork says whether the menus' keys work now: not while a name is
 // typed, with the game menu (Esc) open, on a Sparring screen (its end
-// screens too), on a dungeon's screens (Dungeon Clear too), or between
-// two worlds.
+// screens too), on a dungeon's screens (Dungeon Clear too), at an armour
+// stand's, or between two worlds.
 func (g *game) rpgKeysWork() bool {
-	if g.menu.open || g.typing() || g.busy() {
+	if g.menu.open || g.typing() || g.busy() || g.stands.pane.open {
 		return false
 	}
 	// A menu opened from Dungeon Clear (#338) closes with its key too.

@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -82,6 +83,9 @@ const (
 	tLootDropped = 170
 	tTakeLoot    = 171
 	tLootNote    = 172
+	// Armour stands (#604).
+	tStandAct = 180
+	tStand    = 181
 )
 
 var later = kinds(
@@ -117,6 +121,14 @@ var later = kinds(
 	kind(tQuestTold, func(c *codec, m *proto.QuestTold) { c.int(&m.Who).id(&m.Quest, &m.Step).real(&m.At) }),
 	kind(tUseLasting, func(c *codec, m *proto.UseLasting) { c.id(&m.ID) }),
 	kind(tTakeOff, func(c *codec, m *proto.TakeOff) { c.piece(&m.Piece) }),
+	kind(tStandAct, func(c *codec, m *proto.StandAct) {
+		do := int(m.Do)
+		c.int(&do).stand(&m.At).piece(&m.Piece)
+		m.Do = proto.StandDo(do)
+	}),
+	kind(tStand, func(c *codec, m *proto.Stand) {
+		c.int(&m.Who).stand(&m.At).shown(&m.Gear).weapon(&m.Weapon)
+	}),
 	kind(tPickTwist, func(c *codec, m *proto.PickTwist) { c.weapon(&m.Type).int(&m.At, &m.Choice) }),
 	kind(tOutfit, func(c *codec, m *proto.Outfit) {
 		c.int(&m.Who)
@@ -126,11 +138,7 @@ var later = kinds(
 		c.small(&m.Twists.Mastery)
 		list(c, &m.Keepsakes, proto.MaxKeepsakes, 1, func(s *string) { c.id(s) })
 		c.piece(&m.Look)
-		for i := range m.Gear {
-			tier := int(m.Gear[i].Tier)
-			c.int(&tier).id(&m.Gear[i].Unique)
-			m.Gear[i].Tier = loot.Tier(tier)
-		}
+		c.shown(&m.Gear)
 	}),
 	kind(tUseCharm, func(c *codec, m *proto.UseCharm) { c.id(&m.Keepsake).place(&m.At) }),
 	kind(tCharmUsed, func(c *codec, m *proto.CharmUsed) {
@@ -352,6 +360,28 @@ func (c *codec) block(v *world.BlockID) *codec {
 		*v = c.in.block()
 	} else {
 		c.out = binary.AppendUvarint(c.out, uint64(*v))
+	}
+	return c
+}
+
+// stand is where an armour stand is.
+func (c *codec) stand(v *gear.Place) *codec {
+	id := int(v.Fitting.ID)
+	c.int(&v.Home[0], &v.Home[1], &v.Home[2], &id)
+	v.Fitting.ID = world.FittingID(id)
+	for i := range v.Fitting.At {
+		c.small(&v.Fitting.At[i])
+	}
+	c.small(&v.Fitting.Turn).flag(&v.Fitting.Mirror)
+	return c
+}
+
+// shown is what others see of gear, by slot.
+func (c *codec) shown(v *[loot.Slots]gear.Shown) *codec {
+	for i := range v {
+		tier := int(v[i].Tier)
+		c.int(&tier).id(&v[i].Unique)
+		v[i].Tier = loot.Tier(tier)
 	}
 	return c
 }

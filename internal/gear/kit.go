@@ -127,8 +127,8 @@ func (k Kit) Keepsake(id string) (Piece, bool) {
 }
 
 // Kit is everything a keeper owns of gear: the pieces, which of them are
-// worn, and the counts of what is not a piece. The pack is the pieces not
-// worn. A Kit is never changed in place once made: every change gives a
+// worn, and the counts of what is not a piece. The pack is the pieces neither
+// worn nor on a stand. A Kit is never changed in place once made: every change gives a
 // new one, so a Kit may be shared.
 type Kit struct {
 	// Pieces are every piece, worn or in the pack, in the order got.
@@ -149,6 +149,9 @@ type Kit struct {
 	// Epic piece (#367 part 4): at EndBossDrop.EmberForgedPity
 	// the next one gives it.
 	EndBossDry int
+	// Stands are the armour stands with gear on (stand.go), in the order
+	// they were first dressed.
+	Stands []Stand
 }
 
 // PityLeft gives how many more end-boss defeats, at most, until an
@@ -159,7 +162,7 @@ func (t *Tuning) PityLeft(k Kit) int {
 
 // clone gives a copy of k that may be changed.
 func (k Kit) clone() Kit {
-	k.Pieces = slices.Clone(k.Pieces)
+	k.Pieces, k.Stands = slices.Clone(k.Pieces), slices.Clone(k.Stands)
 	k.Materials = maps.Clone(k.Materials)
 	if k.Materials == nil {
 		k.Materials = map[string]int{}
@@ -178,7 +181,8 @@ func (k Kit) Equal(o Kit) bool {
 		}
 	}
 	return slices.Equal(k.Pieces, o.Pieces) && k.Worn == o.Worn && k.Essence == o.Essence &&
-		k.Fragments == o.Fragments && k.Embers == o.Embers && k.Next == o.Next && k.EndBossDry == o.EndBossDry
+		k.Fragments == o.Fragments && k.Embers == o.Embers && k.Next == o.Next && k.EndBossDry == o.EndBossDry &&
+		slices.Equal(k.Stands, o.Stands)
 }
 
 // Piece gives the piece with an id, and false when the keeper has none.
@@ -205,11 +209,12 @@ func (k Kit) WornIn(s loot.Slot) (Piece, bool) {
 	return k.Piece(k.Worn[s])
 }
 
-// Pack gives the pieces in the backpack: those not worn, in the order got.
+// Pack gives the pieces in the backpack: those neither worn nor on a
+// stand, in the order got.
 func (k Kit) Pack() []Piece {
 	var out []Piece
 	for _, p := range k.Pieces {
-		if !k.IsWorn(p.ID) {
+		if !k.IsWorn(p.ID) && !k.OnStand(p.ID) {
 			out = append(out, p)
 		}
 	}
@@ -219,14 +224,21 @@ func (k Kit) Pack() []Piece {
 // packFull says whether the pack has no room for another piece. It may hold
 // more than PackSize: a gift, a piece that came off and the shields of older
 // Swords & Shields are kept all the same, and only new pieces wait.
-func (k Kit) packFull(t *Tuning) bool { return len(k.Pieces)-k.wornCount() >= t.PackSize }
+func (k Kit) packFull(t *Tuning) bool { return len(k.Pieces)-k.inUse() >= t.PackSize }
 
-func (k Kit) wornCount() int {
+// inUse gives how many pieces are worn or on a stand.
+func (k Kit) inUse() int {
 	n := 0
-	for _, id := range k.Worn {
-		if id != 0 {
-			n++
+	count := func(on [loot.Slots]uint32) {
+		for _, id := range on {
+			if id != 0 {
+				n++
+			}
 		}
+	}
+	count(k.Worn)
+	for _, s := range k.Stands {
+		count(s.On)
 	}
 	return n
 }
@@ -273,12 +285,12 @@ func firstWeapon(t *Tuning, f progress.Type) Piece {
 }
 
 // FirstWeapon gives the keeper their first weapon of a type, as a quest
-// that unlocks it does, and the piece. A keeper who has one of the type
+// that unlocks it does, and the piece. A keeper who has one of the type to hand
 // keeps the kit they have, and gets that piece. A gift is never lost to a
 // full pack: it goes in all the same.
 func (k Kit) FirstWeapon(t *Tuning, f progress.Type) (Kit, Piece) {
 	for _, p := range k.Pieces {
-		if pf, ok := p.WeaponType(); ok && pf == f {
+		if pf, ok := p.WeaponType(); ok && pf == f && !k.OnStand(p.ID) {
 			return k, p
 		}
 	}
@@ -445,30 +457,40 @@ func (k Kit) Equip(id uint32) (Kit, error) {
 		return k, ErrNoPiece
 	case k.Worn[p.Slot] == id:
 		return k, nil
+	case k.OnStand(id):
+		return k, ErrOnStand
 	}
+	n := k.clone()
+	n.Worn = k.putOn(n.Worn, p)
+	return n, nil
+}
+
+// putOn gives what is on, by slot, with a piece put on by loot.Worn's rule.
+func (k Kit) putOn(on [loot.Slots]uint32, p Piece) [loot.Slots]uint32 {
 	var worn loot.Worn
-	for s := range worn {
-		if w, ok := k.WornIn(loot.Slot(s)); ok {
+	for s, id := range on {
+		if w, ok := k.Piece(id); ok {
 			it := w.item()
 			worn[s] = &it
 		}
 	}
-	n := k.clone()
 	for _, off := range worn.ComesOff(p.item()) {
-		n.Worn[off.Slot] = 0
+		on[off.Slot] = 0
 	}
-	n.Worn[p.Slot] = id
-	return n, nil
+	on[p.Slot] = p.ID
+	return on
 }
 
 // TakeOff takes a worn piece off, into the pack: with no room there it stays
 // on (ErrPackFull). A piece that is in the pack already stays there, so asking
-// twice is the same as once.
+// twice is the same as once. One on a stand is taken off there (Unshow).
 func (k Kit) TakeOff(t *Tuning, id uint32) (Kit, error) {
 	p, ok := k.Piece(id)
 	switch {
 	case !ok:
 		return k, ErrNoPiece
+	case k.OnStand(id):
+		return k, ErrOnStand
 	case !k.IsWorn(id):
 		return k, nil
 	case k.packFull(t):
@@ -510,12 +532,12 @@ func (k Kit) HoldType(t *Tuning, f progress.Type) Kit {
 	return n
 }
 
-// best gives the piece of those that has the most of what worth gives, then
-// the rarest, then the first got; false for none.
+// best gives the piece of those, worn or in the pack, that has the most of what
+// worth gives, then the rarest, then the first got; false for none.
 func (k Kit) best(is func(Piece) bool, worth func(Piece) float64) (best Piece, found bool) {
 	most := 0.0
 	for _, p := range k.Pieces {
-		if !is(p) {
+		if !is(p) || k.OnStand(p.ID) {
 			continue
 		}
 		if w := worth(p); !found || w > most || w == most && p.Rarity > best.Rarity {
@@ -732,8 +754,8 @@ func (t *Tuning) BreakDownGives(k Kit, p Piece) Broken {
 	return Broken{Essence: t.BreakDown.Essence[quality(p.Rarity)]}
 }
 
-// BreakDown breaks a piece in the pack down. A worn piece is not broken
-// down: it is taken off first. A keepsake never is.
+// BreakDown breaks a piece in the pack down. A worn piece and one on a stand are
+// not broken down: they are taken off first. A keepsake never is.
 func (k Kit) BreakDown(t *Tuning, id uint32) (Kit, Broken, error) {
 	p, ok := k.Piece(id)
 	switch {
@@ -741,6 +763,8 @@ func (k Kit) BreakDown(t *Tuning, id uint32) (Kit, Broken, error) {
 		return k, Broken{}, ErrNoPiece
 	case k.IsWorn(id):
 		return k, Broken{}, ErrWorn
+	case k.OnStand(id):
+		return k, Broken{}, ErrOnStand
 	case p.Keepsake != "":
 		return k, Broken{}, ErrKeepsake
 	}

@@ -89,6 +89,7 @@
     {"id": 72, "piece": "basket", "name": "Apple Basket", "group": "Home", "mount": "floor", "words": "food fruit kitchen"},
     {"id": 73, "piece": "great_hall_cake_tier", "name": "Birthday Cake", "group": "Home", "mount": "floor", "words": "food party pink kitchen"},
     {"id": 74, "piece": "log_pile", "name": "Log Pile", "group": "Home", "mount": "floor", "words": "wood fire"},
+    {"id": 95, "piece": "home_armour_stand", "name": "Armour Stand", "group": "Home", "mount": "floor", "words": "armor gear show helmet sword shield display"},
     {"id": 10, "piece": "cat_sleeping", "name": "Sleeping Cat", "group": "Friends", "mount": "floor", "words": "pet animal kitten"},
     {"id": 75, "piece": "home_puppy", "name": "Puppy", "group": "Friends", "mount": "floor", "words": "pet animal dog"},
     {"id": 76, "piece": "hearthyard_rabbit_carrot", "name": "Rabbit", "group": "Friends", "mount": "floor", "words": "pet animal bunny carrot"},

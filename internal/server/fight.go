@@ -374,6 +374,7 @@ func (s *Server) Tick(dt float64) {
 	s.tickWards() // Keep Warm (#482)
 	s.tellParties()
 	s.tellOutfits()
+	s.tellStands() // #604
 	s.tellBuilt()
 	s.tellCarving(s.carving.Tick(s.now))
 	s.waterTick(math.Min(dt, maxTick))

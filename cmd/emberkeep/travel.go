@@ -287,6 +287,9 @@ func (g *game) promptWord() string {
 	if d, ok := g.lootHere(); ok && !g.questModal() {
 		return "Pick up " + loot.Built().Name(d.Item) // #604
 	}
+	if _, ok := g.standHere(); ok && !g.inMenu() {
+		return "Armour stand" // F there opens it (#604)
+	}
 	switch {
 	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
 		return ""

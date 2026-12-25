@@ -2870,16 +2870,34 @@ the rules of what is worn are those of `internal/loot` (#604,
   dresses the keeper in it (`cmd/emberkeep/gearlook.go`, `figure.Dress`). A
   Spring piece has no look of its own, so it shows as the character's own
   clothes and weapon.
+- **Armour stands** (#604). A stand is a fitting (`fitting.ArmourStand`,
+  [Building in fine detail](fine-building.md)) and nothing more. What it shows
+  stays in the owner's kit, marked as on that stand (`Kit.Stands`,
+  `internal/gear/stand.go`): so a piece is never in two places, and one whose
+  stand goes is in the pack again by losing the mark. The stand is known by its
+  home block and its fitting. No way of removing a stand knows of gear: each
+  Tick `Server.tellStands` drops the marks of stands that are no longer there,
+  for keepers who are away too. `StandAct{Do, At, Piece}` puts a piece on, takes
+  one off or takes all off; the server answers with a `Gear` (`ActStand`). It
+  works on the keeper's own land only (`Server.mayDress`, the one rule of where),
+  and not in a dungeon or a fight. `Stand{Who, At, Gear, Weapon}` tells every game
+  what a stand shows, as `Outfit` does: on joining and on a change. The game draws
+  the wood as any fitting and the gear over it (`cmd/emberkeep/stands.go`,
+  `figure.NewStandGear`): the nearest 24 within 64 blocks (placeholders), each one mesh and one
+  draw. Equal ones share a model, one model is made in a frame, and one not seen for
+  30 s leaves the graphics card, on which there are never more than 32.
 - **The record** (`Kit.Append`, `gear.ReadRecord`) has its own form,
   now 4 (#604). In order: the next ID, essence, fragments and embers, the
   materials (sorted by id), the pieces, the ID worn in each slot, then
-  `EndBossDry`, the end-boss defeats in a row without an Epic piece. A piece
-  is its ID, slot, rarity and tier, its line if it has no tier, its three
+  `EndBossDry`, the end-boss defeats in a row without an Epic piece, then the
+  armour stands with gear on: each one's home and fitting, and the ID on it in
+  each slot. A piece is its ID, slot, rarity and tier, its line if it has no tier, its three
   numbers and its gild, its weapon type if it is a main-hand piece, then its
   perk, signature piece and keepsake ids. Reading trusts nothing: a number out
   of range, a material or a perk the data does not have, a piece that cannot
   be, an ID of 0, twice or not below the next, a worn ID it does not hold or
   in the wrong slot, an off-hand piece worn beside a two-handed weapon, a
+  piece on a stand that is worn, on another stand or in the wrong slot, a
   short record or bytes after it stop the world from loading. The saved
   world (form 7 and later) stores it after the progress record; a world of
   form 6 or older gives each keeper the starting kit, holding the family in
@@ -2954,7 +2972,8 @@ What a zone's leaders and bosses and a dungeon's bosses drop of
   where, and for each piece its number, its `loot.Item`, its place, its moment and
   its seed. `TakeLoot{ID}` asks for one. The server checks that it is theirs,
   that it still lies there, that they are not down and that they are within 4
-  blocks. `LootNote` answers: taken, the pack is full (it stays), too far (it
+  blocks. `LootNote` answers: taken, the pack is full (it stays;
+  what is worn or on an armour stand does not count), too far (it
   stays), or no such piece, as for a request that comes twice. After a piece is
   taken come `Found` and `Gear`.
 - **Nothing is lost.** A piece is on the ground or in the kit, and moves in one

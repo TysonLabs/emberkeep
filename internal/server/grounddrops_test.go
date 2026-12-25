@@ -493,3 +493,38 @@ func TestLootLeftInADungeonIsKept(t *testing.T) {
 		t.Errorf("%d gained after asking for it too", len(p.kit.Pieces)-had)
 	}
 }
+
+// A piece on an armour stand takes no room: with it there loot can be picked
+// up. What is left lying then comes to a full pack, and the stand keeps its own.
+func TestLootBesideAnArmourStand(t *testing.T) {
+	t.Parallel()
+	s, cs := dropServer(t, "Ann")
+	c := cs[0]
+	p := s.at(c.who)
+	for len(p.kit.Pack()) < s.gearTuning().PackSize {
+		p.kit, _, _ = p.kit.Take(s.gearTuning(), somePieces(t, 1)[0], true)
+	}
+	told := lay(t, s, c, 2)
+	stepTo(s, c, told.Drops[0].To)
+	take := func(want int) {
+		t.Helper()
+		s.Events(c.who)
+		s.Handle(c.who, proto.TakeLoot{ID: told.Drops[0].ID})
+		if got := lootNotes(s.Events(c.who)); !slices.Equal(got, []int{want}) {
+			t.Fatalf("notes %v, want %d", got, want)
+		}
+	}
+	take(proto.LootFull)
+	shown := p.kit.Pack()[0].ID
+	at := gear.Place{Home: [3]int{1, 40, 1}, Fitting: fineStand}
+	var err error
+	if p.kit, err = p.kit.Show(at, shown); err != nil {
+		t.Fatal(err)
+	}
+	had := len(p.kit.Pieces)
+	take(proto.LootTaken)
+	s.sweepLoot(p) // the other one, into a full pack
+	if len(p.drops) != 0 || len(p.kit.Pieces) != had+2 || !p.kit.OnStand(shown) || len(p.kit.Pack()) != s.gearTuning().PackSize+1 {
+		t.Errorf("%d lie, %d gained, %d in the pack, on the stand %v", len(p.drops), len(p.kit.Pieces)-had, len(p.kit.Pack()), p.kit.OnStand(shown))
+	}
+}
