@@ -1,0 +1,163 @@
+{
+  "$schema_version": 1,
+  "name": "Glasswing Moth",
+  "note": "upright floating stained-glass moth: big vertical leaded wings, fuzzy cream/mint body, tucked paws",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [],
+  "size": {
+    "long": 0.7,
+    "tall": 1.4,
+    "wide": 1.9,
+    "stand": 0.85
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 1.8
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        2.0,
+        3.0,
+        6.0
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        0.6,
+        3.6,
+        0.0
+      ],
+      "part": "head.vox",
+      "joint": [
+        3.0,
+        2.4,
+        0.6
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "tail",
+      "parent": "body",
+      "at": [
+        -1.2,
+        -2.8,
+        0.0
+      ],
+      "part": "tail.vox",
+      "joint": [
+        1.0,
+        1.2,
+        6.2
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "wing_l",
+      "parent": "body",
+      "at": [
+        -2.6,
+        0.5,
+        -1.5
+      ],
+      "part": "wing_l.vox",
+      "joint": [
+        0.5,
+        -0.4,
+        8.5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "yaw": [
+          -80,
+          80
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    },
+    {
+      "name": "wing_r",
+      "parent": "body",
+      "at": [
+        -2.6,
+        0.5,
+        1.5
+      ],
+      "part": "wing_r.vox",
+      "joint": [
+        12.5,
+        -0.4,
+        8.5
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "yaw": [
+          -80,
+          80
+        ],
+        "roll": [
+          -60,
+          60
+        ]
+      }
+    }
+  ]
+}

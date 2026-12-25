@@ -1,18 +1,194 @@
 {
   "$schema_version": 1,
   "name": "Sproutling",
-  "note": "a small hopping plant (stand-in model)",
+  "note": "bouncy leafy sprout sprite, swarm of Mossy Meadowlands; layered leaf scales, sprout-leaf crown, big expressive eyes",
   "voxels_per_block": 16,
   "vary_shades": true,
-  "smooth": [],
-  "size": {"long": 1.2, "tall": 1.6, "wide": 1.1, "stand": 0.40625},
-  "stars": {"forward": 0, "up": 1.9},
-  "bones": [
-    {"name": "root", "turns": {"pitch": [-45, 45], "roll": [-45, 45]}},
-    {"name": "body", "parent": "root", "part": "body.vox", "joint": [9, 9, 6], "turns": {"pitch": [-30, 30], "yaw": [-30, 30]}},
-    {"name": "sprout", "parent": "body", "at": [-1, 8.5, 0], "part": "sprout.vox", "joint": [6, 6, 0], "turns": {"pitch": [-80, 45], "roll": [-60, 60]}},
-    {"name": "foot_r", "parent": "body", "at": [0, -6.5, 4], "part": "foot.vox", "joint": [2, 3, 2], "turns": {"pitch": [-45, 45]}},
-    {"name": "foot_l", "mirror_of": "foot_r"}
+  "smooth": [
+    "#ffffff",
+    "#f4eedc"
   ],
-  "gait": {"trot": 4, "stride": 0.8, "legs": []}
+  "size": {
+    "long": 1.35,
+    "tall": 1.8,
+    "wide": 1.5,
+    "stand": 0.40625
+  },
+  "stars": {
+    "forward": 0,
+    "up": 2.1
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ],
+        "roll": [
+          -45,
+          45
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        11,
+        8,
+        3.5
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "sprout",
+      "parent": "body",
+      "at": [
+        -0.5,
+        11.5,
+        0
+      ],
+      "part": "sprout.vox",
+      "joint": [
+        1,
+        5.5,
+        2
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          45
+        ],
+        "roll": [
+          -60,
+          60
+        ],
+        "yaw": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "leaf_r",
+      "parent": "sprout",
+      "at": [
+        0.0,
+        4,
+        1
+      ],
+      "part": "leaf_r.vox",
+      "joint": [
+        7,
+        2.5,
+        0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "leaf_l",
+      "parent": "sprout",
+      "at": [
+        0.0,
+        4,
+        -1
+      ],
+      "part": "leaf_l.vox",
+      "joint": [
+        1,
+        2.5,
+        0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "foot_r",
+      "parent": "body",
+      "at": [
+        0,
+        -2.5,
+        4
+      ],
+      "part": "foot_r.vox",
+      "joint": [
+        1,
+        4,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ]
+      }
+    },
+    {
+      "name": "foot_l",
+      "parent": "body",
+      "at": [
+        0,
+        -2.5,
+        -4
+      ],
+      "part": "foot_l.vox",
+      "joint": [
+        1,
+        4,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ]
+      }
+    }
+  ],
+  "gait": {
+    "trot": 4,
+    "stride": 0.8,
+    "legs": []
+  }
 }

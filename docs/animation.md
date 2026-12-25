@@ -1062,7 +1062,8 @@ in the folder, or the built-in ones, and lists the names there are.
 ### A creature's special
 
 A creature may have a second attack with a clip of its own, by habit
-`special.json` (#567). The four of the Bubbling Bog have one. It takes three
+`special.json` (#567). The four of the Bubbling Bog have one, and six of the
+Mossy Meadowlands' seven: the Meadow Snake has none. It takes three
 lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
@@ -1089,6 +1090,21 @@ Nothing is random. The wait before the next attack is the same after a
 special as after the creature's attack: a special's `Cooldown` is only its
 own. The game knows which clip to play from the attack's number in
 `WindUp`. A creature with no special attacks as it always did.
+
+A creature whose next special is `Around` itself walks nearer first when its
+target is farther than the special's `Range` (#570): otherwise one that
+fights from afar would never make it.
+
+### An attack for the open land alone
+
+The Sproutling and the Brambleback have two attacks each (#570). In sparring,
+the dungeons, the wards and the quests they keep `hop.json` and `roll.json`,
+as they were. On the open land they are kinds of their own
+(`MeadowSproutling`, `MeadowBrambleback`) with the same model, and attack
+with `attack.json` and `special.json`. The rows are in `wildClips`
+(`internal/creature/attack.go`), which sets `Kind.Wild` and `Kind.WildClip`.
+`openLandKind` (`internal/server/meadow_creatures.go`) gives the number a
+pack on the open land takes for a folder's name.
 
 The clip editor's changes to `special.json` give the special its new times,
 as with the attack's clip.

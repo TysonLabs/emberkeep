@@ -1527,7 +1527,10 @@ built-in creature too, with `-model`.
 - `stand`, `walk`, `run` and `turn` are made by the creature's gait. A
   creature from a folder that has a clip of one of these names plays the
   clip.
-- `attack` is the creature's attack. A creature from a folder has no
+- `attack` is the creature's attack. For the Sproutling and the Brambleback
+  that is the older one, `hop` and `roll` (#570). To see the meadow's, show
+  the folder: `-creature-dir models/creatures/sproutling -data data -anim
+  attack`. A creature from a folder has no
   attack in the game's rules yet, so it is the clip called `attack`, or
   else its one clip with a `hit`. With several such clips and none called
   `attack`, the playground stops and names them: ask for one by its name.

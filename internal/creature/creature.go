@@ -100,14 +100,22 @@ type Kind struct {
 	// Attack. Set both with armSpecial.
 	Special     *Attack
 	SpecialClip *Clip
+	// Wild is the attack the creature makes on the open land in place of
+	// Attack, with a clip of its own, WildClip, or nil for one that has the
+	// same attack everywhere (#570). Set both with armWild.
+	Wild     *Attack
+	WildClip *Clip
 }
 
 // Played gives the attack and the clip that one of the creature's attacks
-// is played from: its special's own, and its Attack's for every other (see
-// Attack.Own). Both are nil for a kind with no attack.
+// is played from: its special's and its wild attack's own, and its Attack's
+// for every other (see Attack.Own). Both are nil for a kind with no attack.
 func (k *Kind) Played(a *Attack) (*Attack, *Clip) {
 	if a != nil && a == k.Special {
 		return k.Special, k.SpecialClip
+	}
+	if a != nil && a == k.Wild {
+		return k.Wild, k.WildClip
 	}
 	return k.Attack, k.AttackClip
 }
@@ -118,6 +126,16 @@ func (k *Kind) armSpecial(a *Attack, c *Clip) error {
 		return err
 	}
 	k.Special, k.SpecialClip = a, c
+	return nil
+}
+
+// armWild gives a kind its attack of the open land, played from one of its
+// clips.
+func (k *Kind) armWild(a *Attack, c *Clip) error {
+	if err := a.fromClip(k, c); err != nil {
+		return err
+	}
+	k.Wild, k.WildClip = a, c
 	return nil
 }
 
@@ -203,19 +221,33 @@ func (k *Kind) Check() error {
 			return fmt.Errorf("creature %q: its attack's clip %q is not one of its clips", k.Name, k.AttackClip.Name)
 		}
 	}
-	if (k.Special == nil) != (k.SpecialClip == nil) {
-		return fmt.Errorf("creature %q: a special needs its clip, and a clip its special: give it with armSpecial", k.Name)
+	if err := k.checkOwn("special", "armSpecial", k.Special, k.SpecialClip); err != nil {
+		return err
 	}
-	if k.Special != nil {
-		if k.Attack == nil || k.Special == k.Attack || k.SpecialClip == k.AttackClip {
-			return fmt.Errorf("creature %q: a special is a second attack with a clip of its own, beside its attack", k.Name)
-		}
-		if err := k.Special.Check(); err != nil {
-			return fmt.Errorf("creature %q: %w", k.Name, err)
-		}
-		if k.Clips[k.SpecialClip.Name] != k.SpecialClip {
-			return fmt.Errorf("creature %q: its special's clip %q is not one of its clips", k.Name, k.SpecialClip.Name)
-		}
+	if err := k.checkOwn("wild attack", "armWild", k.Wild, k.WildClip); err != nil {
+		return err
+	}
+	if k.Wild != nil && (k.Wild == k.Special || k.WildClip == k.SpecialClip) {
+		return fmt.Errorf("creature %q: its wild attack is its special", k.Name)
+	}
+	return nil
+}
+
+// checkOwn checks an attack a kind has beside its Attack, with a clip of
+// its own.
+func (k *Kind) checkOwn(what, arm string, a *Attack, c *Clip) error {
+	switch {
+	case (a == nil) != (c == nil):
+		return fmt.Errorf("creature %q: a %s needs its clip, and a clip its %s: give it with %s", k.Name, what, what, arm)
+	case a == nil:
+		return nil
+	case k.Attack == nil || a == k.Attack || c == k.AttackClip:
+		return fmt.Errorf("creature %q: a %s is a second attack with a clip of its own, beside its attack", k.Name, what)
+	case k.Clips[c.Name] != c:
+		return fmt.Errorf("creature %q: its %s's clip %q is not one of its clips", k.Name, what, c.Name)
+	}
+	if err := a.Check(); err != nil {
+		return fmt.Errorf("creature %q: %w", k.Name, err)
 	}
 	return nil
 }
@@ -328,16 +360,18 @@ func (a *Animator) AttackAt(since, toArea float64) {
 }
 
 // PlayAttackAt is AttackAt for whichever of its attacks the creature makes:
-// its special plays its own clip, and every other its attack's. since is in
+// its special and its wild attack play their own clips, and every other its
+// attack's. since is in
 // that clip's own time.
 func (a *Animator) PlayAttackAt(which *Attack, since, toArea float64) {
 	a.AttackAt(since, toArea)
-	if a.Kind == nil || which == nil || which != a.Kind.Special {
+	if a.Kind == nil || which == nil || which != a.Kind.Special && which != a.Kind.Wild {
 		return
 	}
 	a.attacking = since >= 0 && since < which.RecoverEnd
 	if a.attacking {
-		a.attackAt, a.playing = since, a.Kind.SpecialClip
+		_, clip := a.Kind.Played(which)
+		a.attackAt, a.playing = since, clip
 	}
 }
 
