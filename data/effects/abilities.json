@@ -8149,7 +8149,7 @@
             "#FFCB4A",
             "#D9A441"
           ],
-          "stretch": 5
+          "stretch": 2
         },
         {
           "kind": "ember",
@@ -8547,7 +8547,7 @@
           "spread_degrees": 10,
           "speed_blocks_s": [
             4,
-            7.2
+            5.4
           ],
           "rise_blocks_s2": 12,
           "drag_s": 1.5,

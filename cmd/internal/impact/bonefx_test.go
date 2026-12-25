@@ -289,18 +289,27 @@ func TestTheMountainShotsStayInTheirStrips(t *testing.T) {
 		{"ember_bolt", [3]float64{0.40, 1.24, 0.45}, [3]float64{1, 0.06, -0.03}, 6, 1.5},
 		{"spark_breath", [3]float64{0.81, 0.71, 0}, [3]float64{0.92, -0.40, 0}, 4, 2.5},
 	} {
-		for _, calm := range []bool{false, true} {
-			reducedMotion = calm
+		for _, mode := range []struct {
+			q    Quality
+			calm bool
+		}{{High, false}, {High, true}, {Low, false}, {Low, true}} {
+			quality, reducedMotion = mode.q, mode.calm
 			for seed := range uint32(40) {
 				far := 0.0
 				mountainOverLife(c.name, seed, c.dir, func(at float64, m MoteLook) {
 					x, y, z := m.Pos[0]+c.from[0], m.Pos[1]+c.from[1], m.Pos[2]+c.from[2]
 					far = max(far, x+m.Size/2)
-					if x+m.Size/2 > c.length || math.Abs(z)+m.Size/2 > c.width/2 || y < 0 {
-						t.Errorf("%s, seed %d, calm %v: a %s of %.2f is %.2f along, %.2f up and %.2f across after %.2f s", c.name, seed, calm, m.Kind, m.Size, x, y, z, at)
+					back := x - m.Size/2
+					if m.Kind == "spark" {
+						// drawStreak extends back from the head along the velocity.
+						dir := unit(m.Vel, [3]float64{0, 1, 0})
+						back = x - dir[0]*m.Size*m.Stretch
+					}
+					if back < 0 || x+m.Size/2 > c.length || math.Abs(z)+m.Size/2 > c.width/2 || y-m.Size/2 < 0 {
+						t.Errorf("%s, seed %d, quality %v, calm %v: a %s of %.2f is %.2f along, %.2f up and %.2f across after %.2f s", c.name, seed, quality, mode.calm, m.Kind, m.Size, x, y, z, at)
 					}
 				})
-				if !calm && far < 0.8*c.length {
+				if far == 0 || (quality == High && !mode.calm && far < 0.8*c.length) {
 					t.Errorf("%s, seed %d: it gets %.2f blocks down its strip of %v", c.name, seed, far, c.length)
 				}
 			}

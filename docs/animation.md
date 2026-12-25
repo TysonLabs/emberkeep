@@ -1008,18 +1008,20 @@ A creature's clip may start an effect or a cue at one of its bones
   | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, on the ground of its circle |
   | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both paws |
   | `ember_bolt` | one small amber fire-bolt, fast and straight, that bursts at the end | Skeleton Mage's attack, at the staff's tip |
-  | `lava_ring` | a ring of amber flames that opens to 3 blocks | Skeleton Mage's special, on the ground of its circle |
-  | `chill_pulse` | a pale-blue ring of mist and stars that opens to 3 blocks | Keep Phantom's special, at the body |
+  | `lava_ring` | a ring of amber flames within a 3-block radius | Skeleton Mage's special, on the ground of its circle |
+  | `chill_pulse` | a pale-blue ring of mist and stars within a 3-block radius | Keep Phantom's special, at the body |
   | `spark_breath` | a narrow cone of amber sparks | Cinder Hatchling's special, at the jaw |
   | `stone_slam` | stone chips and dust all round, 3.5 blocks | Obsidian Gargoyle's special, on the ground of its circle |
   | `dread_slam` | heavy ash, slabs and amber sparks all round, 3.5 blocks | Ashen Dread Knight's special, on the ground of its circle |
 
-  The mountain's four rings and slams fill the circle of their hit and do
-  not leave it, if they start in its middle. `ember_bolt` stays in a strip
+  The mountain's rings and slams spread out within the listed hit radii
+  when started at the centre. `ember_bolt` stays in a strip
   of 6 x 1.5 blocks and `spark_breath` in one of 4 x 2.5. Both fly the way
   the bone points as they start, and at the hit itself both bones point at
   the ground. Start `ember_bolt` at 730 ms and `spark_breath` at 988 ms of
-  the design's clips, just before the hit.
+  the design's clips, just before the hit. Low quality draws fewer motes.
+  Reduced motion halves their launch speed, so the rings and shots travel
+  less far and the bolt bursts closer to the staff.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no
