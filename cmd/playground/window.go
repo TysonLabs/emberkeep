@@ -173,6 +173,10 @@ func (v *viewer) load() {
 	var said bytes.Buffer
 	// The creatures come after the characters, and are chosen as they are.
 	v.models = append(figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said)), figure.LoadCreatures()...)
+	var err error
+	if v.models, err = addExternal(v.models); err != nil {
+		fmt.Fprintln(io.MultiWriter(os.Stderr, &said), "playground:", err)
+	}
 	if err := wearHands(v.models); err != nil {
 		fmt.Fprintln(&said, "playground:", err)
 	}
@@ -664,6 +668,9 @@ func (v *viewer) look(dt float64) {
 	if v.watch.settled(stamp(v.dir)) {
 		v.load()
 	}
+	if outside != nil {
+		outside.look(v)
+	}
 }
 
 // dataReloaded lays the movement out again after the data files changed.
@@ -909,6 +916,7 @@ var poseHelp = []string{
 type windowExtras struct {
 	compare compareOptions // -compare, -compare-data, -compare-mode
 	span    onionRange
+	anim    bool   // the movement is named as -anim names it
 	check   string // -check: write the checks to this file, draw nothing, and end
 	// vfxSheet takes -vfx-sheet's pictures: every ability effect, in
 	// third and first person (abilityfx.go).
@@ -952,9 +960,17 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if err := v.chooseHold(hold); err != nil {
 		return err
 	}
-	which, err := pick(model, v.names)
+	which, err := pickModel(model, v.names)
 	if err != nil {
 		return err
+	}
+	if spinning && v.models[which].Kind == nil {
+		return fmt.Errorf("-anim %s turns a creature, and %s is a character", turntable, v.names[which])
+	}
+	if kind := v.models[which].Kind; extra.anim || isExternal(kind) {
+		if motion, err = resolveAnim(kind, v.names[which], motion); err != nil {
+			return err
+		}
 	}
 	v.model = which
 	v.chosen = v.names[which]
@@ -1194,6 +1210,9 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		var lift float64
 		v.stance, lift = v.beast.Stance(v.stance)
 		who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Side()), float32(v.beast.Squash())
+		if spinning {
+			who.Yaw = float32(math.Mod(v.clock, turnTime) / turnTime * 2 * math.Pi)
+		}
 		if v.posed.on && v.posed.kind == m.Kind {
 			var shift, side, squash float64
 			v.stance, lift, shift, side, squash = v.beast.Posed(v.posed.valsAt, v.posed.vals, v.stance)

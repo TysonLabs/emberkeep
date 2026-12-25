@@ -729,9 +729,15 @@ of.
 | `-models DIR` | `models` | The folder of characters made in a voxel editor. See [Making a character](models.md) |
 | `-pose NAME` | `stand` | For views and a line-up: the movement to hold the character in |
 | `-motion NAME` | none | Make a movement sheet of this movement |
+| `-creature-dir DIR` | none | Show the creature in this folder in place of `-model`: a `creature.json` with its `.vox` parts, and its clips in `DIR/animation`. Nothing is built in. See "A creature from a folder" |
+| `-list-anims` | off | Print every name `-anim` takes for the creature of `-creature-dir` or `-model`, one a line, and exit |
+| `-anim NAME` | none | Show this movement or clip: `stand`, `walk`, `run`, `turn`, `attack`, a clip by its file's name, or, for a creature, `turntable`. With `-out-gif` or `-out-mp4` it is saved; with neither, the window opens on it. Not with `-motion`. See "A creature from a folder" |
+| `-out-sheet FILE` | none | Save the five views to this PNG file, large (`720x720` a view unless `-cell` is given), and exit. A creature is framed by what it fills. `-pose` holds a movement or a clip |
+| `-out-gif FILE` | none | With `-anim`, for a creature: save the clip as a GIF that loops, and exit |
+| `-out-mp4 FILE` | none | With `-anim`, for a creature: save the clip as an MP4 that joins its start, and exit. It needs ffmpeg |
 | `-frames N` | `12` | With `-motion`: how many moments to show, from 1 to 64 |
 | `-every S` | `0.05` | With `-motion`: seconds between moments |
-| `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
+| `-angle D` | `90` | With `-motion`, `-lineup`, `-out-gif` or `-out-mp4` (`40` for these two): where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
 | `-silhouettes WEAPON` | none | With `-out`: save the black shape of the weapon's basic attack and of each skill at its hit, from the side and from in front (#478): `sword_shield`, `bow`, `fire_staff` or `ember_censer`. It opens no window, not even a hidden one. The sheet has no words, so it can test whether the skills can be told apart; the order is printed |
 | `-hands N` or `-hands NAME` | none | Every character wears the hands of this character, by its number in `-list` or its name: the hands slot showing its own piece (#193). Not for a creature, and not with `-item`. See "The hand" in [models.md](models.md) |
@@ -767,15 +773,15 @@ of.
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does. The ability effects calm down too: fewer motes, less flicker, sway and spin |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-tune-group TEXT` | none | With `-tune`: open the panel on the first group that starts with TEXT, such as `emitters: moves.slam` or `marks: scorch`. See "Tuning the effects" |
-| `-data DIR` | none | Play the clip files, effect settings and movement values (`movement/fluidity.json`, see [Movement and combat fluidity](movement.md)) in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
+| `-data DIR` | none | Play the clip files, effect settings and movement values (`movement/fluidity.json`, see [Movement and combat fluidity](movement.md)) in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. With `-creature-dir`, only the creature's clips are read from it. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-validate DIR` | none | Check every data file in this folder with the game's own readers, print each problem with its file and field, and exit: 0 when all is good, 1 on a problem. No window shows. A part not in the folder is skipped and named. Goes with no other option. See "Checking a data folder" in [Tooling](tooling.md) |
 | `-new NAME` | none | With `-data`: make a new movement, `animation/NAME.json` in the folder, and show it. See "New movements" |
 | `-at LIST` | none | With `-motion`, and `-out` for a sheet, `-snap` for the window's pictures or `-check` for its readouts: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its attack: `start`, `travel`, `hit`, `recover`, `end` or ms from the start of the wind-up |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. With `-at`, at those moments: one moment is one picture, more are a sheet of them. See "Pictures for review" |
 | `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
 | `-frames-out DIR` | none | With `-motion`, `-move` or `-vfx`: save every frame of the movement as numbered PNG files in this folder, with `movement.gif` and, when ffmpeg is on the PATH, `movement.mp4`, and exit. Not with `-out`, `-snap` or `-at`. See "Exporting a movement" |
-| `-fps N` | `60` | With `-frames-out`: frames a second, as the GIF and the video play them, from 1 to 120 |
-| `-slow N` | `1` | With `-frames-out`: N times as many frames over the same movement, so it plays N times slower, from 1 to 16 |
+| `-fps N` | `60` | With `-frames-out`, `-out-gif` or `-out-mp4`: frames a second, as the GIF and the video play them, from 1 to 120. A GIF of `-out-gif` has at most 50 |
+| `-slow N` | `1` | With `-frames-out`, `-out-gif` or `-out-mp4`: N times as many frames over the same movement, so it plays N times slower, from 1 to 16 |
 | `-base NAME` | none | With `-motion`: lay the clip over this movement in place of standing (walk, run, sprint, dodge and others). See "Layers and crossfades" |
 | `-then NAME[,NAME...]` | none | With `-motion`: play this movement after it, to see the crossfade. A list plays each in turn, up to 8. Not with `-effects`. See "Layers and crossfades" |
 | `-blend MS` | the file's | With `-then`: the crossfade time in ms, from 0 to 2000 |
@@ -1477,9 +1483,90 @@ The creatures are read from their files: `models/creatures/<creature>/`
 (the skeleton and the parts; see "Creatures" in [models.md](models.md))
 and their clips in `data/animation/<creature>/` (see "A creature's clips"
 in [animation.md](animation.md)). They are built into the playground: to
-see a change, build it again. When it starts, the playground warns of a
+see a change, build it again, or show the creature's folder with
+`-creature-dir` (see "A creature from a folder"). When it starts, the playground warns of a
 clip that hits and winds up for less than 600 ms. The game draws both in
 a sparring run (see "Creature cues" in [ui.md](ui.md)).
+
+## A creature from a folder
+
+`-creature-dir DIR` shows a creature that is not in the game yet (#556).
+Nothing is built in, no code changes, and nothing in the folder is
+written.
+
+```sh
+./bin/playground --creature-dir DIR --list-anims
+./bin/playground --creature-dir DIR --out-sheet hound.png
+./bin/playground --creature-dir DIR --anim turntable --out-gif turntable.gif
+./bin/playground --creature-dir DIR --anim attack --out-gif attack.gif
+./bin/playground --creature-dir DIR --anim special --out-mp4 special.mp4
+./bin/playground --creature-dir DIR --anim special      # the window
+```
+
+The folder is laid out as `models/creatures/<creature>/` is, and is read
+with the game's own reader, so every rule in "Creatures" in
+[models.md](models.md) holds:
+
+```
+my_hound/
+  creature.json
+  body.vox, head.vox, ...
+  animation/
+    attack.json, special.json, ...
+```
+
+**Which clips are read.** With `-data`, the clips in its
+`animation/my_hound/` (the name of the creature's folder), when that is
+there; otherwise those in the creature's own `animation` folder. The two
+are not mixed. A creature with no clips still has its movements.
+
+**The names `-anim` takes.** `-list-anims` prints them. They work for a
+built-in creature too, with `-model`.
+
+- `stand`, `walk`, `run` and `turn` are made by the creature's gait. A
+  creature from a folder that has a clip of one of these names plays the
+  clip.
+- `attack` is the creature's attack. A creature from a folder has no
+  attack in the game's rules yet, so it is the clip called `attack`, or
+  else its one clip with a `hit`. With several such clips and none called
+  `attack`, the playground stops and names them: ask for one by its name.
+- Any other clip has the name of its file, which is its `action` too:
+  `lunge`, `special`, `hit`. Nothing is guessed: `special` has to be a
+  clip called `special`. An unknown name prints the names there are.
+- `turntable` turns the creature once round, in 4 seconds, in the stance
+  of `-pose` (`stand` unless given, and any clip can be named).
+
+**The GIF and the MP4** play one round and join their start.
+
+- A movement or a looping clip plays a whole number of rounds. Any other
+  clip plays once, holds its last moment for 0.8 seconds and starts again.
+- The length is the clip's own: it is not rounded to the frame rate. A
+  GIF counts in 1/100 s, so its length is the nearest of those.
+- The camera stands still, as far off as it must be to hold the creature
+  in every frame. `-angle` and a named `-cam` choose the side it looks
+  from; a `-cam` of `yaw,pitch,dist` chooses the distance too. `-cam
+  first` is refused.
+- The picture is `640x480` unless `-cell` is given. `-fps`, `-slow` and
+  `-light` work as in "Exporting a movement".
+- The GIF has one set of 255 colours for all its frames, picked from the
+  clip, so that colours do not shimmer.
+- With no ffmpeg on the PATH, `-out-mp4` alone stops with exit code 1.
+  With `-out-gif` too, the GIF is saved, the missing MP4 is told, and the
+  exit code is 0.
+- The game's effects (dust, stars) are drawn on a built-in creature's
+  attack. A creature from a folder has none until the game has its attack.
+
+`-frames-out` works with `-anim` and `-creature-dir` as with `-motion`, for
+the numbered pictures. An option that has no meaning with these is refused
+by name.
+
+**In the window** the creature comes last in the list. It is read again
+when its files are saved, and a mistake is shown at the top while the last
+good one stays. Its clips cannot be changed with the window's own editor:
+change the files.
+
+A mistake in the folder, a missing part, an unknown clip or a file that
+cannot be written stops the command with the reason, and exit code 1.
 
 ## Reading a sheet
 
@@ -1519,9 +1606,9 @@ a sparring run (see "Creature cues" in [ui.md](ui.md)).
   decorations are not in it yet.
 - A creature's voxel parts can be made in an editor, but its source files are
   built into the program. The playground does not load creatures from
-  `-models` or reload their skeletons and parts while it is running;
-  rebuild it to see a change. Its clips are read again from a `-data`
-  folder, as a person's are.
+  `-models`. `-creature-dir` shows one creature from its folder, and reads
+  its skeleton, parts and clips again when they are saved. A built-in
+  creature's clips are read again from a `-data` folder, as a person's are.
 - An item is a weapon or a shield. Armour is still part of a character's
   body: a helmet cannot be moved to another character yet.
 - It needs a graphics card and a desktop session, as the game does. For a

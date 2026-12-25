@@ -68,9 +68,13 @@ func (r row) sign() string {
 // every creature has, then each of its clips that is not its attack's.
 func beastMotions(k *creature.Kind) []string {
 	out := creature.MotionNames()
+	attack, err := attackOf(k)
+	if isExternal(k) && (attack == nil || err != nil) {
+		out = slices.DeleteFunc(out, func(name string) bool { return creature.Motions[name].Attack })
+	}
 	var more []string
 	for name, c := range k.Clips {
-		if c != k.AttackClip && !slices.Contains(out, name) {
+		if c != attack && !slices.Contains(out, name) {
 			more = append(more, name)
 		}
 	}
@@ -85,18 +89,13 @@ func (v *viewer) beastClip() *creature.Clip {
 	if k == nil || v.motion < 0 || v.motion >= len(v.motions) {
 		return nil
 	}
-	name := v.motions[v.motion]
-	if m, ok := creature.Motions[name]; ok {
-		if m.Attack {
-			return k.AttackClip
-		}
-		return nil
-	}
-	return k.Clips[name]
+	return clipOf(k, v.motions[v.motion])
 }
 
 // beastMotion gives the movement of the gait under the clip.
-func (v *viewer) beastMotion() creature.Motion { return creature.Motions[v.motions[v.motion]] }
+func (v *viewer) beastMotion() creature.Motion {
+	return gaitUnder(v.beastClip(), v.motions[v.motion])
+}
 
 // beastPeriod gives how long one playing of a creature's clip is: a loop
 // once round, or an action and the rest after it.
@@ -210,6 +209,10 @@ func (v *viewer) changeBeast(done string, do func(k *creature.Kind, c *creature.
 	k, c, t, ok := v.beastEditing()
 	if !ok {
 		v.ed.say("go to a moment of a clip, and pose (P), to change it", true)
+		return
+	}
+	if isExternal(k) {
+		v.ed.say("a -creature-dir creature is shown as its files are: change its clip's file, and it plays here again", true)
 		return
 	}
 	before := snapshot{bkind: k, bclip: c, bstate: c.State(), bvals: slices.Clone(v.posed.vals)}

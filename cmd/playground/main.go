@@ -118,6 +118,7 @@ func main() {
 	validateDir := flag.String("validate", "", "check every data file in this folder (laid out as the source's data folder) with the game's own readers, print each problem with its file and field, and exit; no window is shown. A part not in the folder is skipped and named")
 	onionSpan := flag.String("onion-range", "", "with -onion paths: draw the paths only from one time to another, in ms from the start, for example 220,410")
 	silhouettes := flag.String("silhouettes", "", "with -out: save the black shape of each skill of a weapon at its hit, with no window (#478): sword_shield, bow, fire_staff or ember_censer")
+	see := addPreviewFlags(flag.CommandLine)
 	var edits []keyEdit
 	addEditFlags(flag.CommandLine, &edits)
 	if err := parseWithJoints(flag.CommandLine, os.Args[1:], &edits); err != nil {
@@ -136,6 +137,22 @@ func main() {
 		os.Exit(runValidate(*validateDir, given, flag.NArg()))
 	}
 	startCounts = *counts
+	if err := see.check(given); err != nil {
+		fmt.Fprintln(os.Stderr, "playground:", err)
+		os.Exit(1)
+	}
+	if see.creatureDir != "" {
+		var err error
+		if outside, err = openExternal(see.creatureDir, *dataDir); err != nil {
+			for _, line := range strictjson.Lines(err) {
+				fmt.Fprintln(os.Stderr, "playground:", line)
+			}
+			os.Exit(1)
+		}
+		for _, w := range outside.kind.Warnings() {
+			fmt.Fprintf(os.Stderr, "playground: %s: %s\n", outside.kind.Name, w)
+		}
+	}
 	if *newMove != "" {
 		if *dataDir == "" {
 			fmt.Fprintln(os.Stderr, "playground: -new writes a clip file: say into which data folder with -data")
@@ -156,7 +173,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "playground:", err)
 		os.Exit(1)
 	}
-	if *dataDir != "" {
+	if *dataDir != "" && outside == nil { // -data has only clips for a creature from a folder
 		d, err := datadir.OpenPlayground(*dataDir, extraVersions)
 		if err != nil {
 			for _, line := range strictjson.Lines(err) {
@@ -172,6 +189,25 @@ func main() {
 	}
 	if flag.NArg() > 0 {
 		fail(fmt.Errorf("unexpected argument %q", flag.Arg(0)))
+	}
+	if see.list {
+		if outside != nil {
+			printAnims(os.Stdout, outside.kind)
+			return
+		}
+		if err := listModelAnims(*models, asked, *model); err != nil {
+			fail(err)
+		}
+		return
+	}
+	if see.anim != "" && !see.exports() {
+		// The window opens on it, as on -motion: a creature's clips have
+		// more names, which are found when the model is.
+		*motion = see.anim
+		if see.anim == turntable {
+			*motion, spinning = *stood, true
+		}
+		given = append(given, "motion")
 	}
 	if *silhouettes != "" {
 		if err := saveSilhouettes(*silhouettes, *out); err != nil {
@@ -237,8 +273,10 @@ func main() {
 	}
 	compareNote(compare)
 	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels, motion: *motion, slow: *slow}
-	if err := checkFrameOptions(export, given); err != nil {
-		fail(err)
+	if !see.exports() { // -fps and -slow are for the clip's file then
+		if err := checkFrameOptions(export, given); err != nil {
+			fail(err)
+		}
 	}
 	r := request{kind: "views", item: -1, motion: *stood, frames: *frames, every: *every, angle: *angle}
 	block, err := pickGround(*materialName, *groundName, has("material"), has("ground"))
@@ -284,7 +322,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := checkCam(spec, has, *viewName, *list || (*out != "" && *motion == "")); err != nil {
+		if err := checkCam(spec, has, *viewName, *list || see.sheet != "" || see.exports() || (*out != "" && *motion == "")); err != nil {
 			fail(err)
 		}
 		if spec.first {
@@ -344,9 +382,36 @@ func main() {
 	default:
 		fail(errors.New("-light must be sun or shade"))
 	}
+	if !has("cell") {
+		switch {
+		case see.sheet != "":
+			*size = sheetCell
+		case see.exports():
+			*size = exportCell
+		}
+	}
 	cellW, cellH, err := parseCell(*size)
 	if err != nil {
 		fail(err)
+	}
+	if see.exports() {
+		e := &exportAsk{previewOptions: *see, models: *models, modelsAsk: asked, model: *model, stance: *stood, fps: *fps, slow: *slow,
+			sun: sun, cellW: cellW, cellH: cellH, cam: cam, angle: *angle, angleGiven: has("angle")}
+		if err := e.check(); err != nil {
+			fail(err)
+		}
+		if err := e.export(); err != nil {
+			fail(err)
+		}
+		return
+	}
+	if see.sheet != "" {
+		*out, r.fit = see.sheet, true
+		if outside != nil {
+			if _, err := resolvePose(outside.kind, outside.kind.Name, r.motion); err != nil {
+				fail(err)
+			}
+		}
 	}
 	if *out == "" && !*list {
 		if *lineup {
@@ -354,7 +419,11 @@ func main() {
 		}
 		// Checked here so that a mistake does not flash a window open.
 		_, creatures := creature.Motions[r.motion] // which it is for is checked when the models are read
-		if _, known := pose.Motions[r.motion]; !known && !creatures {
+		if outside != nil {
+			if _, err := resolveAnim(outside.kind, outside.kind.Name, r.motion); err != nil {
+				fail(err)
+			}
+		} else if _, known := pose.Motions[r.motion]; !known && !creatures && see.anim == "" {
 			fail(fmt.Errorf("there is no movement called %q; the movements are %s", r.motion, strings.Join(pose.MotionNames(), ", ")))
 		}
 		if _, err := focusOn(*part, pose.Standard); err != nil {
@@ -368,7 +437,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, check: *checkOut, compare: compare, vfxSheet: *vfxSheet != ""}); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, anim: see.anim != "", check: *checkOut, compare: compare, vfxSheet: *vfxSheet != ""}); err != nil {
 			fail(err)
 		}
 		return
@@ -429,6 +498,10 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	// The creatures come after the characters, and are chosen as they are.
 	models := append(figure.Load(dir, asked, os.Stderr), figure.LoadCreatures()...)
 	defer func() { figure.Unload(models) }()
+	models, err := addExternal(models)
+	if err != nil {
+		return err
+	}
 	if err := wearHands(models); err != nil {
 		return err
 	}
@@ -465,7 +538,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		fmt.Println("parts:", strings.Join(focusNames, ", "))
 		return nil
 	}
-	which, err := pick(model, names)
+	which, err := pickModel(model, names)
 	if err != nil {
 		return err
 	}
@@ -496,6 +569,9 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			return err
 		}
 		f = creatureFocus(kind, r.motion, float64(cellW)/float64(cellH))
+		if r.fit {
+			r.sights = fitViews(&models[which], cells, r.cam, float64(cellW)/float64(cellH))
+		}
 	} else {
 		if r.telegraph {
 			return checkTelegraph(nil, r.motion)
@@ -596,6 +672,9 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			cam := *r.cam
 			cam.angle = c.angle
 			from, at = f.eyeFor(cam)
+		}
+		if i < len(r.sights) { // -out-sheet, of a creature
+			from, at = r.sights[i].eye()
 		}
 		if c.alone >= 0 {
 			st.draw(shot, showItem(&figure.Display{Item: items[c.alone], Sun: sun}), from, at)
