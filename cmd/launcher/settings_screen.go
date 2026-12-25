@@ -322,7 +322,7 @@ func (u *ui) open(dir, failed, what string) {
 }
 
 // drawBackups draws the copies of a world, each of which can be put back.
-func (u *ui) drawBackups() {
+func (u *ui) drawBackups(enter bool) {
 	k := u.kit
 	x, w := u.content()
 	u.pageHead(x, w, "Backups of "+u.named(u.backOf), "A copy is made by itself before a new version opens the world.")
@@ -332,11 +332,14 @@ func (u *ui) drawBackups() {
 	if u.restoring != "" {
 		u.caps(x+24, panel.Y+24, "PUT A COPY BACK")
 		k.Lines(x+24, panel.Y+48, w-48, "Put back the world of "+describe(u.restoring, time.Local)+"? The world as it is now is copied first, so you can undo this.", kit.Body, kit.Plain, slate.Text)
-		if k.Button(kit.Rect{X: x + 24, Y: panel.Y + 120, W: 220, H: kit.ButtonHeight}, "YES, PUT IT BACK", kit.Primary, true) {
-			u.restore()
-		}
-		if k.Button(kit.Rect{X: x + 24 + 220 + 12, Y: panel.Y + 120, W: 120, H: kit.ButtonHeight}, "NO", kit.Quiet, true) {
+		// NO is the default: it comes first, and Enter is NO.
+		if k.Button(kit.Rect{X: x + 24, Y: panel.Y + 120, W: 140, H: kit.ButtonHeight}, "NO", kit.Primary, true) || (enter && !k.Keys()) {
 			u.restoring = ""
+			u.dropFocus()
+			return
+		}
+		if k.Button(kit.Rect{X: x + 24 + 140 + 12, Y: panel.Y + 120, W: 220, H: kit.ButtonHeight}, "YES, PUT IT BACK", kit.Quiet, true) {
+			u.restore()
 		}
 		return
 	}
@@ -358,6 +361,7 @@ func (u *ui) drawBackups() {
 		if k.Button(kit.Rect{X: x + w - 24 - 140, Y: ry + 4, W: 140, H: kit.ButtonHeight - 8}, "PUT BACK", kit.Quiet, busy == "") {
 			u.say("", false)
 			u.restoring = name
+			u.dropFocus()
 		}
 	}
 	hint := "" // what last happened is under the title

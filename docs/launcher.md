@@ -98,6 +98,12 @@ last went wrong is in a strip over the card.
   saved game there to give it a name. A game with no name is "A friend's
   game".
 - **Host a game** is at the right. **Add a password ›** sets one first.
+- A game with no name of its own is "Friend's game 1", "Friend's game 2" and
+  so on. The name stays with the game, and a grown-up can change it.
+- While you play alone, Friends says so and offers no address: nobody else
+  can join that game.
+- If the computer has no address on a home network, the hosting screen says
+  that the family cannot join yet, and what to do.
 
 The launcher does not look for games on the home network, and there are no
 join codes: the server does not say on the network that it is there. See

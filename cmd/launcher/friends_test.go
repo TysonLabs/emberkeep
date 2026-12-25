@@ -1,10 +1,13 @@
 package main
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/client"
 )
 
@@ -215,5 +218,91 @@ func TestServerExitDuringVolumeDrag(t *testing.T) {
 	u.settle(t, "server exit", func() bool { return u.srv == nil })
 	if u.loud || !u.msgBad || !strings.Contains(u.msg, "address already in use") {
 		t.Fatal("server exit left a pending write or hid the error", u.msg)
+	}
+}
+
+// Astra's review of #541: eight games of v2.6.0 all read "A friend's game".
+func TestGamesWithNoNameAreToldApart(t *testing.T) {
+	u := readyUI(t, false)
+	for i := range recentKept {
+		u.recent = append(u.recent, recent{Addr: fmt.Sprintf("10.0.0.%d", i+1), At: int64(100 - i)})
+	}
+	u.recent[2].Name = "friend's GAME 1" // a name somebody typed is not given twice
+	u.recent[4].Name = u.recent[4].Addr
+	if err := u.save(); err != nil {
+		t.Fatal(err)
+	}
+	u = newUI(u.f, u.dir)
+	names, seen := map[string]string{}, map[string]bool{}
+	for _, g := range u.familyGames(time.Now()) {
+		if low := strings.ToLower(g.name); seen[low] || strings.Contains(g.name, "10.0.0") {
+			t.Errorf("%q is on two cards, or is an address", g.name)
+		} else {
+			seen[low] = true
+		}
+		names[g.addr] = g.name
+	}
+	// Joining the last one puts it first. No game's name changes, also not
+	// when the launcher is started again, and grown-ups see the same name.
+	u.recent = nameGames(addRecent(u.recent, "10.0.0.8", time.Now()))
+	if err := u.save(); err != nil {
+		t.Fatal(err)
+	}
+	again := newUI(u.f, u.dir)
+	if again.recent[0].Addr != "10.0.0.8" {
+		t.Fatal("the game joined last is not first")
+	}
+	for _, g := range again.familyGames(time.Now()) {
+		if g.name != names[g.addr] || again.nameOf(g.addr) != g.name {
+			t.Errorf("%s was %q, and is %q to a child and %q to a grown-up", g.addr, names[g.addr], g.name, again.nameOf(g.addr))
+		}
+	}
+}
+
+// A server for one player listens on this computer only: Friends must not
+// tell the family to join it.
+func TestPlayingAloneIsNotHosting(t *testing.T) {
+	u := readyUI(t, true)
+	u.srv, u.solo = &proc{}, true
+	u.goTo(spotFriends)
+	if u.at != atJoin || u.hosting() {
+		t.Fatalf("Friends while playing alone opened screen %d", u.at)
+	}
+	for _, p := range u.keyHints() {
+		if p[0] == "Enter" {
+			t.Error("Enter is offered while no game can be joined")
+		}
+	}
+	u.solo = false
+	u.goTo(spotFriends)
+	if u.at != atHosting {
+		t.Errorf("Friends while hosting opened screen %d", u.at)
+	}
+}
+
+func TestOnlyAnAddressOthersCanReachIsOffered(t *testing.T) {
+	got := joinable([]string{"127.0.0.1:27400", "[::1]:27400", "localhost:27400", "0.0.0.0:27400", ":27400", "192.168.1.20:27400", "family.example:27400"})
+	if want := []string{"192.168.1.20:27400", "family.example:27400"}; !slices.Equal(got, want) {
+		t.Errorf("offered %v, want %v", got, want)
+	}
+	if joinable([]string{local()}) != nil {
+		t.Error("the address of a game played alone is offered to the family")
+	}
+}
+
+func TestALongNameStaysInItsCard(t *testing.T) {
+	wide := func(s string) float32 { return float32(len(s)) * 10 }
+	name := strings.Repeat("W", 24)
+	text := splitLong("Your family can visit "+name+". Keep on.", 100, wide)
+	for _, line := range kit.Wrap(text, 100, wide) {
+		if wide(line) > 100 {
+			t.Errorf("the line %q is wider than the card", line)
+		}
+	}
+	if strings.ReplaceAll(text, " ", "") != "Yourfamilycanvisit"+name+".Keepon." {
+		t.Errorf("letters were lost: %q", text)
+	}
+	if same := "Keep this computer on"; splitLong(same, 100, wide) != same {
+		t.Error("a text that fits was changed")
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
@@ -39,8 +40,8 @@ func TestSettingsTabsAndTheNewFolderRow(t *testing.T) {
 	if u.moving || u.path.text != "" {
 		t.Error("the new folder row stayed open after going to another place")
 	}
-	if u.tab != tabFiles {
-		t.Error("Settings did not open at the tab last used")
+	if u.tab != tabPlayer {
+		t.Error("Settings opened on the grown-ups' tab: the next player sees that first")
 	}
 	u.openSettings(tabPlayer)
 	if u.tab != tabPlayer || u.moving {
@@ -115,8 +116,9 @@ func TestSettingsChangesTheGamesOwnSettings(t *testing.T) {
 	}
 }
 
-// The settings of v2.6.0 open as they are, and what this launcher adds to
-// them stops no older launcher: it reads what it knows.
+// The settings of v2.6.0 open as they are, and opening them writes nothing.
+// Saved again they are the same, but that a game with no name has one: an
+// older launcher reads what it knows and is not stopped by it.
 func TestTheSettingsOf260OpenUnchanged(t *testing.T) {
 	dir := t.TempDir()
 	was := `{"name":"Ann","join":"192.168.1.20","recent":[{"addr":"192.168.1.20","at":1765800000}],"files":"/games/emberkeep","worlds":[{"id":"main","name":"Pine Hollow"},{"id":"w1","name":"Stonehaven"}],"world":"w1"}`
@@ -130,6 +132,9 @@ func TestTheSettingsOf260OpenUnchanged(t *testing.T) {
 	if worldHome(dir, "main") != dir || worldHome(dir, "w1") != filepath.Join(dir, "worlds", "w1") {
 		t.Error("the worlds are looked for in another place")
 	}
+	if b, err := os.ReadFile(filepath.Join(dir, "launcher.json")); err != nil || string(b) != was {
+		t.Fatalf("opening the settings wrote them: %s, %v", b, err)
+	}
 	if err := u.save(); err != nil {
 		t.Fatal(err)
 	}
@@ -137,8 +142,9 @@ func TestTheSettingsOf260OpenUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := compact(t, b); got != was {
-		t.Errorf("saved again it is\n%s\nwant\n%s", got, was)
+	want := strings.Replace(was, `"at":1765800000`, `"at":1765800000,"name":"Friend's game 1"`, 1)
+	if got := compact(t, b); got != want {
+		t.Errorf("saved again it is\n%s\nwant\n%s", got, want)
 	}
 }
 

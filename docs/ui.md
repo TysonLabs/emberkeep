@@ -3017,7 +3017,14 @@ Code: `cmd/launcher/friends.go`.
 - **Host a game** at the right, with the world's map where there is room.
 - **Hosting:** "Your game is open!", "Ardyn's game • Pine Hollow", three
   steps, the address at 38 with COPY, PLAY and STOP HOSTING. The usual port
-  is left out. STOP HOSTING asks first: STAY is the default.
+  is left out. STOP HOSTING asks first: STAY is the default. With no address
+  another computer can use, three steps to get one are shown and no COPY.
+- **A question** (STOP HOSTING, PUT BACK, REMOVE…) takes the keyboard off
+  every part when it opens. Enter and Esc both give the safe answer; YES
+  needs Tab. `keys_test.go` presses the keys in a real window:
+  `EMBERKEEP_WINDOW_TEST=1 go test ./cmd/launcher -run TestTwoEnters`.
+- **A name somebody typed** is drawn with `lines` or `clip`, so that 24 wide
+  letters stay in the card.
 - **Not built:** finding games on the home network, and join codes. Both
   need the server to answer on the network: see the design on #540.
 
@@ -3043,10 +3050,11 @@ by `cmd/internal/prefs`.
 
 - **For you:** Your keeper, Your name, Volume, Text size, Full screen, one
   row each.
+  The sidebar always opens this tab.
 - **Grown-ups:** THE GAME'S FILES (OPEN FOLDER, CHANGE FOLDER…), CHECK THE
   FILES and LOGS. CHANGE FOLDER… opens a row with CHOOSE…, MOVE and CANCEL.
 - **Backups of a world:** the copies, newest first, each with PUT BACK,
-  which asks first; BACK UP NOW, OPEN FOLDER and BACK under them.
+  which asks first (NO is the default); BACK UP NOW, OPEN FOLDER and BACK under them.
 
 ### What's New
 
