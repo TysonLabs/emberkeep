@@ -31,7 +31,7 @@ Run from the repository's root.
 
 | Command | What it does |
 |---|---|
-| `python3 tools/speech/speech.py check` | Checks the rules below, and that every line's file matches its text and voice. No model. CI runs it. It names the characters who have no voice yet, and does not fail for them |
+| `python3 tools/speech/speech.py check` | Checks the rules below, and that every line's file matches its text and voice. No model. `make gate` runs it. It names the characters who have no voice yet, and does not fail for them |
 | `uv run --locked --script tools/speech/speech.py render` | Makes the lines that are new or changed, of everyone who has a voice. `--only ID` makes one, `--who NAME` a character's, `--force` makes all. `--turns` works in turns of nine minutes under this Mac's `mac-heavy` lock. It may be stopped and run again: it goes on where it was. A line with no good take is named at the end, and tried again with `--retry` |
 | `python3 tools/speech/speech.py list` | Every line with its id, and whether it is recorded. `--who NAME` lists a character's |
 | `python3 tools/speech/speech.py size` | How large the recordings are, and about how large they will be |

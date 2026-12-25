@@ -461,7 +461,7 @@ func (s *scene) drawEchoWheel(g *game) {
 			k.LabelIn(ui.Rect{X: r.X, Y: r.Y + 83, W: r.W, H: 22}, e.Name, ui.Small, ui.Strong, ui.Text)
 		} else {
 			s.echoPicture(e.ID, pic, rl.NewColor(26, 24, 26, 255))
-			k.LabelIn(pic, "?", ui.Title, ui.Display, ui.TextDim)
+			k.LabelIn(pic, "?", ui.Title, ui.Strong, ui.TextDim)
 			for j := range codex.EchoLeaves {
 				s.echoLeaf(r.X+r.W/2+float32(j-1)*22, r.Y+94, 7, j < triedLeaves(h.known, e.ID))
 			}
@@ -477,7 +477,7 @@ func (s *scene) drawEchoWheel(g *game) {
 	if !h.known.Has(e.ID) {
 		title, words, foot = "How do you learn it?", e.Hint, "Dodge it three times in one go, then win"
 	}
-	k.LabelIn(ui.Rect{X: mid.X, Y: mid.Y + 14, W: mid.W, H: 26}, title, ui.Heading, ui.Display, ui.Gold)
+	k.LabelIn(ui.Rect{X: mid.X, Y: mid.Y + 14, W: mid.W, H: 26}, title, ui.Heading, ui.Strong, ui.Gold)
 	k.Lines(mid.X+24, mid.Y+52, mid.W-48, words, ui.Body, ui.Plain, ui.Text)
 	k.LabelIn(ui.Rect{X: mid.X, Y: mid.Y + mid.H - 52, W: mid.W, H: 20}, foot, ui.Small, ui.Strong, ui.Text)
 	k.LabelIn(ui.Rect{X: mid.X, Y: mid.Y + mid.H - 30, W: mid.W, H: 20}, "Just for fun.  Y or Esc closes", ui.Small, ui.Plain, ui.TextDim)

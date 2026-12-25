@@ -350,7 +350,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 		used, over := k.Pressed(box, parts)
 		rl.DrawTexturePro(s.atlas, tileSource(b), s.screen(box), rl.NewVector2(0, 0), 0, rl.White)
 		if over {
-			k.Box(box, clear, ui.Gold, 2)
+			k.SmallBox(box, clear, ui.Gold, ui.SelectWidth)
 			k.ShowTooltip(box, title(b.String()), "Start with this block")
 		}
 		if used {
@@ -407,9 +407,9 @@ func (s *scene) drawPaintSide(g *game, r ui.Rect, parts bool) {
 		used, over := k.Pressed(box, parts)
 		k.Swatch(box, col)
 		if byte(i) == pt.colour {
-			k.Box(ui.Rect{X: box.X - 2, Y: box.Y - 2, W: box.W + 4, H: box.H + 4}, clear, ui.Gold, 2)
+			k.SmallBox(ui.Rect{X: box.X - 2, Y: box.Y - 2, W: box.W + 4, H: box.H + 4}, clear, ui.Gold, ui.SelectWidth)
 		} else if over {
-			k.Box(box, clear, ui.Text, 1)
+			k.SmallBox(box, clear, ui.Text, ui.BorderWidth)
 		}
 		if used {
 			pt.colour = byte(i)
@@ -575,12 +575,12 @@ func (s *scene) drawMyBlocks(g *game, x, y, wide float32) {
 				k.ShowTooltip(box, b.Name, "")
 			}
 		} else {
-			k.Box(box, ui.PanelRaised, ui.Border, 1)
+			k.SmallBox(box, ui.PanelRaised, ui.Border, ui.BorderWidth)
 		}
 		if slot == g.myPage.chosen {
-			k.Box(ui.Rect{X: box.X - 2, Y: box.Y - 2, W: box.W + 4, H: box.H + 4}, clear, ui.Gold, 2)
+			k.SmallBox(ui.Rect{X: box.X - 2, Y: box.Y - 2, W: box.W + 4, H: box.H + 4}, clear, ui.Gold, ui.SelectWidth)
 		} else if over {
-			k.Box(box, clear, ui.Text, 1)
+			k.SmallBox(box, clear, ui.Text, ui.BorderWidth)
 		}
 		if used {
 			if slot == g.myPage.chosen {

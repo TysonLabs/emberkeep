@@ -9,7 +9,7 @@ import (
 
 // A quest that waits (#467, docs/ui.md "Quests"): while a keeper is on none
 // and one is ready, the way to its giver shows as the way of a quest does: a
-// gold star over them and on the small map, the trail, and in the place of
+// gold star over them and on the Map, the trail, and in the place of
 // the objective a soft line. So the end of one quest is never the end of the
 // marks.
 

@@ -33,6 +33,7 @@ type questLog struct {
 	tab    int
 	chosen string // the quest whose page shows
 	first  [bookTabs]int
+	also   int  // the first of the other open steps that shows
 	reveal bool // bring the chosen quest into the list
 }
 
@@ -418,7 +419,7 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 	}
 	s.drawFace(g, q.Giver, ui.Rect{X: r.X, Y: r.Y, W: 96, H: 96})
 	x += 112
-	say(q.Name, ui.Dialog, ui.Display, ui.Gold, 28)
+	say(q.Name, ui.Dialog, ui.Strong, ui.Gold, 28)
 	say("For "+g.castName(q.Giver), ui.Body, ui.Plain, ui.Text, 24)
 	drawQuestState(k, st.state, x, y+2, 20)
 	k.Label(x+28, y+2, questStateWords[st.state], ui.Body, ui.Strong, stateInk(st.state))
@@ -468,7 +469,19 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 					k.Dot(dot.X+7, dot.Y+7, 14, ui.Well, ui.Border, 1)
 				}
 			}
+			if g.quests.journal.Following == q.ID { // the key that shows the way
+				trail := "Trail on"
+				if g.settings.NoTrail {
+					trail = "Trail off"
+				}
+				tx := r.X + r.W - k.Measure(trail, ui.Small, ui.Strong)
+				k.Label(tx, y, trail, ui.Small, ui.Strong, ui.TextDim)
+				tx -= k.KeyCapWidthIn("  ", ui.Small) + 8
+				drawTrailCap(k, tx, y-4)
+				drawTrailSign(k, tx-42, y, !g.settings.NoTrail)
+			}
 			y += 28
+			y = s.drawAlsoOpen(g, g.openSteps(o)[1:], ui.Rect{X: x, Y: y, W: r.X + r.W - x, H: r.Y + r.H - ui.ButtonHeight - 12 - 62 - y})
 		}
 	case questDone:
 		for _, m := range q.Memories {
@@ -485,7 +498,7 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 	}
 	switch {
 	case st.state == questReady:
-		if button("Start", ui.Positive) {
+		if button("Start", ui.Primary) {
 			g.tell(proto.QuestAct{Act: proto.QuestTake, Quest: q.ID})
 		}
 	case st.state == questStarted && g.quests.journal.Following != q.ID:
@@ -589,7 +602,7 @@ func (s *scene) drawStory(g *game, r ui.Rect) {
 		c := ui.Rect{X: r.X + float32(i%2)*(wide+storyGap), Y: top + float32(i/2-*first)*(storyCard+storyGap), W: wide, H: storyCard}
 		if !p.found {
 			k.Box(c, fadedBy(ui.PanelRaised, 0.5), ui.Border, ui.BorderWidth)
-			k.Label(c.X+c.W/2-k.Measure("?", ui.Title, ui.Display)/2, c.Y+30, "?", ui.Title, ui.Display, ui.TextDim)
+			k.Label(c.X+c.W/2-k.Measure("?", ui.Title, ui.Strong)/2, c.Y+30, "?", ui.Title, ui.Strong, ui.TextDim)
 			k.Label(c.X+c.W/2-k.Measure("Not found yet", ui.Small, ui.Strong)/2, c.Y+74, "Not found yet", ui.Small, ui.Strong, ui.TextDim)
 			continue
 		}
@@ -606,4 +619,37 @@ func (s *scene) drawStory(g *game, r ui.Rect) {
 		}
 	}
 	drawScroll(k, ui.Rect{X: r.X + r.W - 6, Y: top, W: 4, H: r.Y + r.H - top}, *first, shown, rows)
+}
+
+// questAlsoTall is a line of the other steps that are open.
+const questAlsoTall = 28
+
+// alsoShown gives which of n other steps show in a height, from first on: at
+// least one, and never past the last.
+func alsoShown(n int, tall float32, first int) (from, to int) {
+	fit := max(1, min(n, int((tall-22-6)/questAlsoTall)))
+	from = max(0, min(first, n-fit))
+	return from, min(n, from+fit)
+}
+
+// drawAlsoOpen lists the other steps that are open now, and gives where what
+// is under them begins. When r has no room for all, the wheel goes through
+// them.
+func (s *scene) drawAlsoOpen(g *game, others []*quest.Step, r ui.Rect) float32 {
+	k := s.hud
+	if len(others) == 0 {
+		return r.Y
+	}
+	log := &g.quests.log
+	from, to := alsoShown(len(others), r.H, log.also+wheelTurns(k, r))
+	log.also = from
+	k.Label(r.X, r.Y, "Also open now", ui.Small, ui.Strong, ui.TextDim)
+	y := r.Y + 22
+	drawScroll(k, ui.Rect{X: r.X + r.W - 4, Y: y, W: 4, H: float32(to-from)*questAlsoTall - 4}, from, to-from, len(others))
+	for _, st := range others[from:to] {
+		s.drawQuestArt(g, st.Icon, st.Kind, r.X+2, y, 24, 1)
+		k.Label(r.X+34, y+4, fitIn(k, st.Objective, ui.Body, ui.Strong, r.W-34-12), ui.Body, ui.Strong, ui.Text)
+		y += questAlsoTall
+	}
+	return y + 6
 }

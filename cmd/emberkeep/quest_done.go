@@ -220,7 +220,7 @@ func (s *scene) drawQuestDone(g *game) {
 		}
 	}
 	y := box.Y + side + 8
-	centred(y, show.name, ui.Dialog, ui.Display, ui.Gold)
+	centred(y, show.name, ui.Dialog, ui.Strong, ui.Gold)
 	centred(y+32, show.does, ui.Body, ui.Strong, ui.Text)
 	y += 60
 	if show.how != "" {
@@ -282,11 +282,12 @@ func (s *scene) drawQuestDone(g *game) {
 	}
 	hold, may := g.holdNow()
 	if show.weapon.Built() && (may || g.progress.Character.Hand == show.weapon) {
-		// Beside each other: the new weapon in hand, and on.
+		// Beside each other: the new weapon in hand, and on. On is the
+		// main button, and Space (#542).
 		b := ui.Rect{X: r.X + 32, Y: button.Y, W: 220, H: button.H}
 		button.X = r.X + r.W - 32 - 76 - button.W
 		if may {
-			if k.ButtonArt(b, "Hold it now", ui.Heading, ui.Primary, true, 0, nil) {
+			if k.ButtonArt(b, "Hold it now", ui.Heading, ui.Quiet, true, 0, nil) {
 				g.holdReward()
 			}
 			k.KeyCap(b.X+b.W+12, b.Y+(b.H-24)/2, "U")
@@ -298,7 +299,7 @@ func (s *scene) drawQuestDone(g *game) {
 	if page+1 < len(pages) {
 		word = "And there is more!"
 	}
-	used := k.ButtonArt(button, word, ui.Heading, ui.Positive, true, 0, nil)
+	used := k.ButtonArt(button, word, ui.Heading, ui.Primary, true, 0, nil)
 	k.KeyCap(button.X+button.W+12, button.Y+(button.H-24)/2, "Space")
 	if used {
 		g.closeReward()

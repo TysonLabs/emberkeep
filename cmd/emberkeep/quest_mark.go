@@ -17,8 +17,8 @@ import (
 // picture hangs over it. Out of sight the pin stands where the way there
 // leaves the keeper's sight, at the stair or the door to take, and a trail
 // of small embers runs along the ground to it: never a pin behind a wall.
-// Off the screen the pin waits at the edge and points. The small map has a
-// gold star.
+// Off the screen the pin waits at the edge and points. The Map has a gold
+// star.
 
 // sees3 says whether nothing solid stands between the camera and a point.
 func (g *game) sees3(at [3]float64) bool {
@@ -339,13 +339,66 @@ func (s *scene) drawQuestMarks(g *game, cam *flycam.Camera) {
 	s.drawPin(s.clearPin(g, s.pinOf(cam, t.pin)), art, or, int(dist3(t.goal, g.player.Pos)/2), g)
 }
 
-// clearPin moves a pin off the tracker, to its left: both are to be seen.
+// clearPin moves a pin off the quest line, to its left, and up over what is at
+// the foot of the screen: both are to be seen.
 func (s *scene) clearPin(g *game, p questPin) questPin {
 	r := g.planTracker(s.hud).r
 	if r.H > 0 && p.x > r.X-pinSide && p.y > r.Y-10 && p.y-pinSide-30 < r.Y+r.H {
 		p.x = r.X - pinSide
 	}
+	boxes := g.footBoxes(s.hud.W(), s.hud.H())
+	if p.edge {
+		p.y = edgePinOver(p, boxes)
+	} else {
+		p.y = pinOver(p.x, p.y, boxes)
+	}
 	return p
+}
+
+// pinPoint is how far a pin's point goes out from the middle of its square,
+// for a direction: through the square's side, whichever way it is.
+func pinPoint(dx, dy float32) float32 {
+	return (pinSide/2)/max(float32(math.Abs(float64(dx))), float32(math.Abs(float64(dy)))) + 12
+}
+
+// edgePinOver lifts a pin at the edge of the screen over what it would hide
+// at the foot, with its point, its dark edge (4) and its bob (3).
+func edgePinOver(p questPin, boxes []ui.Rect) float32 {
+	out := pinPoint(p.dx, p.dy) + 4
+	rx := max(pinSide/2+2, out*float32(math.Abs(float64(p.dx)))) + 3
+	ry := max(pinSide/2+2, out*float32(math.Abs(float64(p.dy)))) + 3
+	y := p.y
+	for _, b := range boxes {
+		if p.x+rx > b.X && p.x-rx < b.X+b.W && y+ry > b.Y {
+			y = b.Y - ry
+		}
+	}
+	return y
+}
+
+// footBoxes are what stands at the foot of the screen: the bar with the
+// prompt over it, the player's health and level, and the buttons.
+func (g *game) footBoxes(w, h float32) []ui.Rect {
+	bar := ui.BarPanel(barCells, w, h)
+	if g.mode == fighting {
+		bar = ui.FightBand(6, w, h)
+	}
+	const prompt = ui.PromptGap + 40
+	top := g.promptTop(h) - prompt
+	menus, _ := microPanel(g.mode, w, h)
+	v := g.vitalsAt(w, h)
+	return []ui.Rect{{X: bar.X, Y: top, W: bar.W, H: h - top}, menus, {X: hudMargin, Y: v.top, W: v.room, H: h - v.top}}
+}
+
+// pinOver lifts a pin at x, y over what it would hide at the foot of the
+// screen. It still points down to its place.
+func pinOver(x, y float32, boxes []ui.Rect) float32 {
+	for _, b := range boxes {
+		if x > b.X-pinSide/2 && x < b.X+b.W+pinSide/2 && y > b.Y {
+			y = b.Y
+		}
+	}
+	return y
 }
 
 // drawPin draws a gold pin with a picture in it: a square with a point down
@@ -370,8 +423,7 @@ func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
 		r.X, r.Y = p.x-pinSide/2+dx*bob, p.y-pinSide/2+dy*bob
 	}
 	cx, cy := r.X+r.W/2, r.Y+r.H/2
-	// The point goes out through the square's side, whichever way it is.
-	out := (pinSide/2)/max(float32(math.Abs(float64(dx))), float32(math.Abs(float64(dy)))) + 12
+	out := pinPoint(dx, dy)
 	point := func(more, half float32, ink rl.Color) {
 		tri(v(cx+dx*(out+more), cy+dy*(out+more)), v(cx-dy*half, cy+dx*half), v(cx+dy*half, cy-dx*half), ink)
 	}
@@ -390,29 +442,6 @@ func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
 		}
 		k.Outline(wx, wy, words, ui.Small, ui.Strong, ui.Cream, 2)
 	}
-}
-
-// drawQuestStar draws the gold star of the quest on the small map: at its
-// place, or at the rim towards it.
-func (s *scene) drawQuestStar(g *game, pic ui.Rect) {
-	t, sc := &g.quests.trail, s.hud.Scale()
-	for _, st := range t.stars {
-		x, y, _ := smallPlace(pic, st.at[0]-g.player.Pos[0], st.at[2]-g.player.Pos[2])
-		drawStar(sc, x, y, 6.5, ui.Ground)
-		drawStar(sc, x, y, 4.5, ui.WarmGold)
-	}
-	if !t.on {
-		return
-	}
-	dx, dz := t.goal[0]-g.player.Pos[0], t.goal[2]-g.player.Pos[2]
-	x, y, out := smallPlace(pic, dx, dz)
-	if out {
-		smallPinMark(sc, x, y, dx, dz, ui.WarmGold)
-		l := math.Hypot(dx, dz)
-		x, y = x-float32(dx/l)*9, y-float32(dz/l)*9
-	}
-	drawStar(sc, x, y, 9, ui.Ground)
-	drawStar(sc, x, y, 6.5, ui.WarmGold)
 }
 
 // tickGrown gives how much of the tick is drawn, from 0 to 1.

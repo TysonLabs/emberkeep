@@ -5,11 +5,10 @@ game design, the architecture decisions, and the roadmap.
 
 ## Commands
 
-- `make gate`: format check, vet, tests, and build. Run it before a pull request.
-- `make ci-mac`: the Mac check before a release. Run it once on main, not on each pull request. It runs `make gate` and the macOS 12 build on the pushed HEAD in a clean
-  checkout and posts the "game (Mac, local)" status on the commit. GitHub runs Windows and Linux on every
-  pull request, and its Mac job only on main, because GitHub has too few Mac runners. A pull request merges
-  when Windows and Linux pass on its head. A release needs `make ci-mac` and GitHub's build of main to pass.
+- `make gate`: format check, spoken lines, vet, tests, and build. Run it before every pull request: GitHub runs no
+  checks, so nothing else tests the change.
+- `make release-check`: the check before a release, on main, on a Mac. It builds every program of a release for the
+  Mac, Windows and Linux from a clean checkout. It runs no tests. A version is tagged only when it passes.
 - `make test`: tests only. Packages under `internal/` need no window.
   Every test in `internal/server` starts with `t.Parallel()` and changes only its own server (docs/tooling.md, "The server's tests").
 - `make run`: start the client.

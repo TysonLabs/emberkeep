@@ -98,19 +98,18 @@ func (s *scene) drawAbilities(g *game, r ui.Rect, f progress.Type, why string) {
 		// line under it, across the tile.
 		x := box.X + 8
 		if draw := s.icons.skill(a.sk.Name); draw != nil {
-			icon := ui.Rect{X: x, Y: box.Y + 8, W: 32, H: 32}
-			k.Box(icon, ui.Panel, ui.Border, 1)
-			draw(pixels(k, icon.Inset(2)), ui.White)
-			x += 32 + 8
+			// The picture is not drawn smaller than its own 48 pixels.
+			draw(pixels(k, ui.Rect{X: x - 2, Y: box.Y + 3, W: 48, H: 48}), ui.White)
+			x += 48 + 6
 		}
-		k.Label(x, box.Y+16, fmt.Sprintf("Lv %d", a.level), ui.Small, ui.Strong, ui.TextDim)
-		k.Label(box.X+8, box.Y+46, fitIn(k, a.sk.Name, ui.Body, ui.Strong, box.W-16), ui.Body, ui.Strong, ui.Text)
+		k.Label(x, box.Y+19, fmt.Sprintf("Lv %d", a.level), ui.Small, ui.Strong, ui.TextDim)
+		k.Label(box.X+8, box.Y+52, fitIn(k, a.sk.Name, ui.Body, ui.Strong, box.W-16), ui.Body, ui.Strong, ui.Text)
 		if tw := twistNames(w, on, a.n); tw != "" { // its Twist, with a star (#477)
-			drawStar(k.Scale(), box.X+15, box.Y+76, 7, ui.Gold)
-			k.Label(box.X+28, box.Y+68, fitIn(k, tw, ui.Small, ui.Strong, box.W-36), ui.Small, ui.Strong, ui.Gold)
+			drawStar(k.Scale(), box.X+15, box.Y+80, 7, ui.Gold)
+			k.Label(box.X+28, box.Y+72, fitIn(k, tw, ui.Small, ui.Strong, box.W-36), ui.Small, ui.Strong, ui.Gold)
 			k.Tooltip(box, a.sk.Name+" · "+tw, skillLine(w.Twisted(on), a.n))
 		} else {
-			k.Label(box.X+8, box.Y+68, fitIn(k, a.sk.Note, ui.Small, ui.Plain, box.W-16), ui.Small, ui.Plain, ui.TextDim)
+			k.Label(box.X+8, box.Y+72, fitIn(k, a.sk.Note, ui.Small, ui.Plain, box.W-16), ui.Small, ui.Plain, ui.TextDim)
 			k.Tooltip(box, a.sk.Name, a.sk.Note)
 		}
 		foot := ui.Rect{X: box.X + 8, Y: box.Y + box.H - 8 - 22, W: box.W - 16, H: 22}
@@ -141,8 +140,8 @@ func (s *scene) lockedSkill(r ui.Rect, a abilityTile) {
 	k := s.hud
 	dashed(k, r, ui.Border)
 	k.Icon(r.X+10, r.Y+14, 18, ui.IconLock, ui.TextDim)
-	k.Label(r.X+8, r.Y+46, fitIn(k, a.sk.Name, ui.Body, ui.Strong, r.W-16), ui.Body, ui.Strong, ui.TextDim)
-	k.Label(r.X+8, r.Y+68, fitIn(k, a.sk.Note, ui.Small, ui.Plain, r.W-16), ui.Small, ui.Plain, ui.TextDim)
+	k.Label(r.X+8, r.Y+52, fitIn(k, a.sk.Name, ui.Body, ui.Strong, r.W-16), ui.Body, ui.Strong, ui.TextDim)
+	k.Label(r.X+8, r.Y+72, fitIn(k, a.sk.Note, ui.Small, ui.Plain, r.W-16), ui.Small, ui.Plain, ui.TextDim)
 	k.Label(r.X+8, r.Y+r.H-8-20, fmt.Sprintf("Reach Level %d", a.level), ui.Small, ui.Strong, ui.TextDim)
 	k.Tooltip(r, a.sk.Name, a.sk.Note)
 }

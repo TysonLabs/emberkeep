@@ -173,11 +173,13 @@ func (s *scene) drawTwists(g *game, r ui.Rect, f progress.Type) {
 		k.Label(r.X+r.W-rpgSecPad-k.Measure(ready, ui.Small, ui.Strong), r.Y+(rpgSecHead-float32(ui.Small))/2+2, ready, ui.Small, ui.Strong, ui.Gold)
 	}
 	rows := twistRows(t, c, f)
-	h := min(48, (in.H-float32(len(rows)-1)*6)/float32(max(1, len(rows))))
 	for i, row := range rows {
-		y := in.Y + float32(i)*(h+6)
-		levelChip(k, ui.Rect{X: in.X, Y: y, W: 64, H: h}, row.level, row.state != twistLocked, row.state == twistDue)
-		if s.twistLine(ui.Rect{X: in.X + 72, Y: y, W: in.W - 72, H: h}, row) {
+		r := twistPlace(in, i, len(rows))
+		if i > 0 {
+			k.Hair(r.X, r.Y, r.W)
+		}
+		levelChip(k, ui.Rect{X: r.X, Y: r.Y + (r.H-24)/2, W: twistChipW, H: 24}, row.level, row.state != twistLocked, row.state == twistDue)
+		if s.twistLine(ui.Rect{X: r.X + twistChipW + 12, Y: r.Y, W: r.W - twistChipW - 12, H: r.H}, row) {
 			v := &g.rpg.skills
 			v.family, v.chosen = f, true // the row's weapon, whatever is held
 			v.choosing, v.place = true, row.at
@@ -185,20 +187,25 @@ func (s *scene) drawTwists(g *game, r ui.Rect, f progress.Type) {
 	}
 }
 
+// twistChipW is the width of a row's level.
+const twistChipW = 64
+
+// twistPlace gives row i of n in the TWISTS section.
+func twistPlace(in ui.Rect, i, n int) ui.Rect {
+	h := min(56, in.H/float32(max(1, n)))
+	return ui.Rect{X: in.X, Y: in.Y + float32(i)*h, W: in.W, H: h}
+}
+
 // twistLine draws a row: the skill at the left; then what is on, with a
-// gold star, a gold edge and "On", or what there is to choose from; and
+// gold star and a gold "On", or what there is to choose from; and
 // the button that opens the choice screen. It says whether it was used.
 func (s *scene) twistLine(r ui.Rect, row twistRow) bool {
 	k := s.hud
-	edge, ink := ui.Border, ui.Text
-	switch row.state {
-	case twistPicked:
-		edge = ui.Gold
-	case twistLocked, twistComing:
+	ink := ui.Text
+	if row.state == twistLocked || row.state == twistComing {
 		ink = ui.TextDim
 	}
-	k.Box(r, ui.PanelRaised, edge, ui.BorderWidth)
-	x := r.X + 8
+	x := r.X
 	if draw := s.icons.skill(row.skill.Name); draw != nil {
 		// At its own size at least (iconNative pixels); a row too low for
 		// it goes without.
@@ -220,10 +227,10 @@ func (s *scene) twistLine(r ui.Rect, row twistRow) bool {
 	words, button := row.says()
 	kind := ui.Quiet
 	if row.state == twistDue {
-		kind = ui.Positive
+		kind = ui.Primary
 	}
-	bh := min(30, r.H-6)
-	btn := ui.Rect{X: r.X + r.W - 8 - 84, Y: r.Y + (r.H-bh)/2, W: 84, H: bh}
+	bh := min(32, r.H-6)
+	btn := ui.Rect{X: r.X + r.W - 84, Y: r.Y + (r.H-bh)/2, W: 84, H: bh}
 	used := k.ButtonArt(btn, button, ui.Small, kind, true, 0, nil)
 	end := btn.X - 10
 	switch row.state {
@@ -338,22 +345,21 @@ func (s *scene) twistCard(r ui.Rect, row *twistRow, i int, why string) bool {
 	on := row.picked == t
 	edge, width := ui.Border, float32(ui.BorderWidth)
 	if on {
-		edge, width = ui.Gold, 3
+		edge, width = ui.Gold, ui.SelectWidth
 	}
 	k.Box(r, ui.PanelRaised, edge, width)
 	pic := ui.Rect{X: r.X + 8, Y: r.Y + 8, W: r.W - 16, H: r.H - twistCardFoot}
-	k.Box(pic, ui.Panel, ui.Border, 1)
 	tint := ui.White
 	if !on && (row.state == twistLocked || !t.Built) {
 		tint = fadedBy(ui.White, 0.6)
 	}
-	s.picture(s.sparArt.twist(t.ID), pic.Inset(1), tint)
+	k.InnerPicture(pic, s.sparArt.twist(t.ID), tint)
 	x, y := r.X+20, pic.Y+pic.H+14
 	if on {
 		drawStar(k.Scale(), x+10, y+float32(ui.Heading)/2, 11, ui.Gold)
 		x += 30
 	}
-	k.Label(x, y, fitIn(k, t.Name, ui.Heading, ui.Display, r.X+r.W-20-x), ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, fitIn(k, t.Name, ui.Heading, ui.Strong, r.X+r.W-20-x), ui.Heading, ui.Strong, ui.Gold)
 	k.Lines(r.X+20, y+float32(ui.Heading)+10, r.W-40, t.Line, ui.Body, ui.Plain, ui.Text)
 	btn := ui.Rect{X: r.X + 20, Y: r.Y + r.H - 16 - 44, W: r.W - 40, H: 44}
 	switch {
@@ -369,7 +375,7 @@ func (s *scene) twistCard(r ui.Rect, row *twistRow, i int, why string) bool {
 	if k.Measure(label, ui.Body, ui.Strong) > btn.W-24 {
 		label = "Pick"
 	}
-	return k.ButtonArt(btn, label, ui.Body, ui.Positive, true, 0, nil)
+	return k.ButtonArt(btn, label, ui.Body, ui.Primary, true, 0, nil)
 }
 
 // twist gives a choice's picture, loaded the first time it shows. One that

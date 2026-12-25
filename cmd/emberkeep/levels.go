@@ -55,7 +55,7 @@ type levels struct {
 	seen    bool // a Progress has come since joining
 	ticks   []xpTick
 	floats  []xpFloat // +XP rising from what gave it (#367 part 4)
-	fill    stripFill // how full the HUD strip's XP bar shows (#367 part 4)
+	fill    stripFill // how full the HUD's XP bar shows (#367 part 4)
 	banners []levelUp // the first shows; the rest wait
 	// wait holds them until the end of a quest is closed: the level of a
 	// weapon nobody has been shown yet says nothing.
@@ -229,7 +229,7 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		alpha = 1
 	}
 	icon := float32(28)
-	words := k.Measure(b.words, ui.Title, ui.Display)
+	words := k.Measure(b.words, ui.Title, ui.Strong)
 	tall := levelBannerHeight(b)
 	if b.more != "" {
 		words = max(words, k.Measure(b.more, ui.Heading, ui.Strong))
@@ -246,10 +246,10 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		drawWeaponIcon(k, ix, iy, icon, b.family, ink)
 	}
 	if b.more == "" {
-		k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Display, ink)
+		k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Strong, ink)
 		return
 	}
-	k.Label(ix+icon+12, r.Y+12, b.words, ui.Title, ui.Display, ink)
+	k.Label(ix+icon+12, r.Y+12, b.words, ui.Title, ui.Strong, ink)
 	cream := ui.Cream
 	cream.A = ink.A
 	k.Label(ix+icon+12, r.Y+r.H-14-float32(ui.Heading), b.more, ui.Heading, ui.Strong, cream)
@@ -393,7 +393,7 @@ func (s *scene) drawTalents(g *game) {
 			edge = ui.Gold
 		}
 		if on {
-			width = 2
+			width = ui.SelectWidth
 		}
 		k.Box(r, ui.PanelRaised, edge, width)
 		if rh < talentDetail {
@@ -404,26 +404,24 @@ func (s *scene) drawTalents(g *game) {
 			continue
 		}
 		side := min(rh-20, 48)
-		k.Box(ui.Rect{X: r.X + 8, Y: r.Y + (rh-side)/2, W: side, H: side}, ui.Panel, ui.Border, 1)
-		drawWeaponIcon(k, r.X+8+side*0.2, r.Y+(rh-side)/2+side*0.2, side*0.6, f, ui.Gold)
-		x := r.X + 8 + side + 10
-		wide := r.X + r.W - 8 - x
-		nameW := wide
-		due := len(combat.Of(f).Due(t, c)) > 0
-		if due {
-			nameW -= k.Measure("Pick one!", ui.Small, ui.Strong) + 28
-		}
-		k.Label(x, r.Y+8, fitIn(k, combat.Of(f).Name, ui.Body, ui.Strong, nameW), ui.Body, ui.Strong, ui.Text)
-		k.Label(x, r.Y+30, fmt.Sprintf("Weapon Level %d", c.Weapons[f].Level), ui.Small, ui.Strong, ui.TextDim)
-		if due {
+		drawWeaponIcon(k, r.X+10+side*0.1, r.Y+(rh-side)/2+side*0.1, side*0.8, f, ui.Gold)
+		x := r.X + 10 + side + 10
+		wide := r.X + r.W - 12 - x
+		k.Label(x, r.Y+10, fitIn(k, combat.Of(f).Name, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
+		level := fmt.Sprintf("Weapon Level %d", c.Weapons[f].Level)
+		if len(combat.Of(f).Due(t, c)) > 0 {
 			w := k.Measure("Pick one!", ui.Small, ui.Strong) + 20
-			pill(k, r.X+r.W-8-w, r.Y+8, "Pick one!", true)
+			pill(k, x+wide-w, r.Y+30, "Pick one!", true)
+			if k.Measure(level, ui.Small, ui.Strong) > wide-w-6 {
+				level = fmt.Sprintf("Level %d", c.Weapons[f].Level)
+			}
 		}
+		k.Label(x, r.Y+34, level, ui.Small, ui.Strong, ui.TextDim)
 		share, words := levelShare(c.Weapons[f].Level, c.Weapons[f].XP, t.WeaponXP)
 		words = strings.TrimSuffix(words, " XP")
 		ww := k.Measure(words, ui.Small, ui.Plain)
-		k.Bar(ui.Rect{X: x, Y: r.Y + rh - 16, W: wide - ww - 8, H: 6}, share, ui.Gold)
-		k.Label(x+wide-ww, r.Y+rh-21, words, ui.Small, ui.Plain, ui.TextDim)
+		k.Bar(ui.Rect{X: x, Y: r.Y + rh - 17, W: wide - ww - 8, H: 6}, share, ui.Gold)
+		k.Label(x+wide-ww, r.Y+rh-22, words, ui.Small, ui.Plain, ui.TextDim)
 		if used {
 			v.family, v.chosen = f, true
 		}
@@ -437,7 +435,7 @@ func (s *scene) drawTalents(g *game) {
 	in := s.section(ab, "ABILITIES", fmt.Sprintf("%s · Weapon Level %d", combat.Of(f).Name, w.Level), skillsGive)
 	s.drawAbilities(g, ui.Rect{X: in.X, Y: in.Y, W: in.W, H: abilitiesTall}, f, why) // #371
 	// The Twists.
-	tr := ui.Rect{X: x, Y: ab.Y + ab.H + 12, W: wide}
+	tr := ui.Rect{X: x, Y: ab.Y + ab.H + rpgGap, W: wide}
 	tr.H = room.Y + room.H - tr.Y
 	s.drawTwists(g, tr, f)
 }
@@ -471,20 +469,18 @@ func (s *scene) talentRow(r ui.Rect, f progress.Type, level int, due bool) {
 	k.Label(x, r.Y+(r.H-float32(ui.Body))/2, fitIn(k, combat.Of(f).Name, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
 }
 
-// levelChip draws a Twist row's "Level n": gold while a pick waits there,
-// dim before the weapon reaches it.
+// levelChip draws a Twist row's "Level n": in a gold pill while a pick
+// waits there, dim before the weapon reaches it.
 func levelChip(k *ui.Kit, r ui.Rect, level int, reached, waits bool) {
-	body, edge, ink := ui.PanelRaised, ui.Border, ui.Text
+	ink := ui.Text
 	switch {
 	case waits:
-		body, edge, ink = ui.WarmGold, ui.WarmGold, ui.TextOnLight
+		k.Inner(r, ui.WarmGold, ui.WarmGold, 0)
+		ink = ui.TextOnLight
 	case !reached:
 		ink = ui.TextDim
 	}
-	k.Box(r, body, edge, ui.BorderWidth)
-	k.Label(r.X+(r.W-k.Measure("Level", ui.Small, ui.Plain))/2, r.Y+r.H/2-float32(ui.Small)-1, "Level", ui.Small, ui.Plain, ink)
-	n := fmt.Sprint(level)
-	k.Label(r.X+(r.W-k.Measure(n, ui.Body, ui.Strong))/2, r.Y+r.H/2, n, ui.Body, ui.Strong, ink)
+	k.LabelIn(r, fmt.Sprintf("Level %d", level), ui.Small, ui.Strong, ink)
 }
 
 // What the levels give, said plainly (#338, #367).

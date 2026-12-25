@@ -16,7 +16,7 @@ import (
 )
 
 // Grinding feels good (#367 part 4): the "+10 XP" that rises from what
-// gave it, the HUD strip's XP bar that fills, the level-up burst of gold
+// gave it, the HUD's XP line that fills, the level-up burst of gold
 // light and its sound cue, the Power number and the Ember-Forged hint on
 // Character. See "Levels" in docs/ui.md.
 
@@ -144,7 +144,7 @@ func (s *scene) drawXPFloats(lv levels, cam *flycam.Camera, still bool) {
 	}
 }
 
-// stripFill is how full the HUD strip's XP bar shows. It fills toward the
+// stripFill is how full the HUD's XP line shows. It fills toward the
 // keeper's XP rather than jumping, so a gain is seen; a level gained
 // fills the bar to the end, shines and starts it again.
 type stripFill struct {

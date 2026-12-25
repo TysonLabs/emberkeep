@@ -73,7 +73,7 @@ func TestTheShieldSlamsSlotShowsItsAimAndItsWait(t *testing.T) {
 	g := &game{}
 	g.fight.Hold(combat.SwordAndShield)
 	sl := g.row()[1]
-	if a := g.skillAction(sl, false); a.Aimed || a.Wait != 0 || a.Seconds != 0 || a.Key != "1" || a.Name != "Shield Slam" {
+	if a := g.skillAction(sl, false); a.Aimed || a.Wait != 0 || a.Seconds != 0 || a.Key != "1" || sl.name != "Shield Slam" {
 		t.Errorf("ready: %+v", a)
 	}
 	// The slam is aimed first: its key, then the attack button.

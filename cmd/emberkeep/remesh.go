@@ -65,7 +65,7 @@ func (s *scene) queue(chunks [][3]int) {
 	// change fall to plain at once, and the others whose light may be
 	// old are made again (docs/detail.md, "Edits").
 	s.detail.changedIn(chunks, s.slice)
-	s.small.m.Forget(chunks)
+	s.whole.m.Forget(chunks)
 	r := &s.again
 	for _, c := range chunks {
 		if r.queued[c] {

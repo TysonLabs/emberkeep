@@ -814,10 +814,10 @@ type readyPlan struct {
 // to play" (screens spec, section 1).
 func planReady(later bool) readyPlan {
 	p := readyPlan{
-		panel:  ui.Rect{X: 380, Y: 200, W: 520, H: 296},
+		panel:  ui.Rect{X: 380, Y: 200, W: 520, H: 304},
 		start:  ui.Rect{X: 500, Y: 356, W: 280, H: 64},
 		back:   ui.Rect{X: 530, Y: 432, W: 220, H: 48},
-		titleY: 256, folkY: 276, folkX: [3]float32{560, 616, 672},
+		titleY: 240, folkY: 276, folkX: [3]float32{560, 616, 672},
 	}
 	if later {
 		p.panel = ui.Rect{X: 380, Y: 160, W: 520, H: 392}
@@ -843,7 +843,7 @@ const (
 
 // The end screen (screens spec, section 5).
 var (
-	endPanel = ui.Rect{X: 360, Y: 112, W: 560, H: 480}
+	endPanel = ui.Rect{X: 360, Y: 112, W: 560, H: 500}
 	endAgain = ui.Rect{X: 500, Y: 464, W: 280, H: 64}
 	endBack  = ui.Rect{X: 530, Y: 540, W: 220, H: 48}
 	endX     = [3]float32{472, 592, 712}
@@ -930,7 +930,7 @@ func (s *scene) drawBanner(sp *sparring, now float64, still bool) {
 	case bannerWon:
 		title, icons = "You did it!", []rl.Texture2D{s.sparArt.lit}
 	}
-	tw := k.Measure(title, bannerTitle, ui.Display)
+	tw := k.Measure(title, bannerTitle, ui.Strong)
 	tagW := float32(0)
 	if tag != "" {
 		tagW = tagWide
@@ -950,10 +950,10 @@ func (s *scene) drawBanner(sp *sparring, now float64, still bool) {
 	if len(icons) > 0 {
 		x += 16 - 8
 	}
-	k.Label(x, r.Y+(bannerTall-float32(bannerTitle))/2, title, bannerTitle, ui.Display, fadedBy(ink, alpha))
+	k.Label(x, r.Y+(bannerTall-float32(bannerTitle))/2, title, bannerTitle, ui.Strong, fadedBy(ink, alpha))
 	if tag != "" {
 		t := ui.Rect{X: x + tw + 12, Y: r.Y + (bannerTall-tagTall)/2, W: tagWide, H: tagTall}
-		k.Box(t, fadedBy(ui.Ember, alpha), fadedBy(ui.Ember, alpha), ui.BorderWidth)
+		k.Box(t, fadedBy(ui.Copper, alpha), fadedBy(ui.Copper, alpha), ui.BorderWidth)
 		k.LabelIn(t, tag, ui.Heading, ui.Strong, fadedBy(ui.TextOnLight, alpha))
 	}
 }
@@ -966,11 +966,11 @@ func (s *scene) drawUpYouGet(alpha float32) {
 	}
 	k := s.hud
 	const words = "Up you get!"
-	w := k.Measure(words, upSize, ui.Display) + 2*upPad
+	w := k.Measure(words, upSize, ui.Strong) + 2*upPad
 	_, y := frame0(k.W(), k.H())
 	r := ui.Rect{X: (k.W() - w) / 2, Y: y + upTop, W: w, H: upTall}
 	k.Box(r, fadedBy(ui.Panel, alpha), fadedBy(ui.Gold, alpha), ui.SelectWidth)
-	k.LabelIn(r, words, upSize, ui.Display, fadedBy(ui.Cream, alpha))
+	k.LabelIn(r, words, upSize, ui.Strong, fadedBy(ui.Cream, alpha))
 }
 
 // sparLens is the camera the world was drawn with, for marks over it.
@@ -1042,7 +1042,7 @@ func (s *scene) drawPlus(sp *sparring, pill ui.Rect, now float64, still bool) {
 		if alpha := holdLook(now-sp.niceAt, niceIn, niceHold, niceOut); alpha > 0 {
 			const words = "Nice moves!"
 			w := k.Measure(words, niceSize, ui.Strong) + 40
-			r := ui.Rect{X: pill.X + 40 - w/2, Y: pill.Y - 112 - 20, W: w, H: 40}
+			r := ui.Rect{X: min(pill.X+40-w/2, k.W()-hudMargin-w), Y: pill.Y - 112 - 20, W: w, H: 40}
 			k.Box(r, fadedBy(ui.Panel, alpha), fadedBy(ui.Gold, alpha), ui.BorderWidth)
 			k.LabelIn(r, words, niceSize, ui.Strong, fadedBy(ui.Gold, alpha))
 		}

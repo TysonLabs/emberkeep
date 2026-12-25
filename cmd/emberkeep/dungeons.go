@@ -374,7 +374,7 @@ func (s *scene) drawDungeonsPage(g *game, x, y, wide, bottom float32) {
 		return
 	}
 	t := dungeonTier()
-	k.Label(x, y, t.Title, ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, t.Title, ui.Heading, ui.Strong, ui.Gold)
 	y += float32(ui.Heading) + 8
 	why := g.dungeonWhy()
 	if why != "" {
@@ -401,9 +401,10 @@ func (s *scene) drawDungeonsPage(g *game, x, y, wide, bottom float32) {
 			ly += float32(ui.Small) + 4
 		}
 		k.Label(nx, ly, levelsWords(d.Levels), ui.Small, ui.Strong, ui.TextDim)
+		// The dungeons are equals: none is the main button (#542).
 		play := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconPlay, ink) }
 		goAt := ui.Rect{X: r.X + r.W - dungeonCardPad - dungeonGoWide, Y: r.Y + (h-ui.ButtonHeight)/2, W: dungeonGoWide, H: ui.ButtonHeight}
-		if k.ButtonArt(goAt, "Go", ui.Heading, ui.Primary, why == "" && !g.busy(), 20, play) {
+		if k.ButtonArt(goAt, "Go", ui.Heading, ui.Quiet, why == "" && !g.busy(), 20, play) {
 			g.guide.party, g.partyNote = d.ID, partyNote{} // "Your Party" first (#326)
 		}
 		y += h + 8
@@ -440,7 +441,7 @@ func (s *scene) drawDungeonsPage(g *game, x, y, wide, bottom float32) {
 	k.Label(nx, ly, levelsWords(end.Levels), ui.Small, ui.Strong, ui.TextDim)
 	play := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconPlay, ink) }
 	goAt := ui.Rect{X: r.X + r.W - dungeonCardPad - dungeonGoWide, Y: r.Y + (h-ui.ButtonHeight)/2, W: dungeonGoWide, H: ui.ButtonHeight}
-	if k.ButtonArt(goAt, "Go", ui.Heading, ui.Primary, g.endWhy() == "" && !g.busy(), 20, play) {
+	if k.ButtonArt(goAt, "Go", ui.Heading, ui.Quiet, g.endWhy() == "" && !g.busy(), 20, play) {
 		g.guide.party, g.partyNote = end.ID, partyNote{}
 	}
 }
@@ -552,14 +553,14 @@ func (s *scene) drawDungeonBanner(g *game, b dungeonBanner, now float64, still b
 			icon = func(x, y float32, c color.RGBA) { drawStar(sc, x+20, y+20, 18, c) }
 		}
 	}
-	if b.short != "" && bannerWidth(1, k.Measure(title, ui.Title, ui.Display), 0) > k.W()-80 {
+	if b.short != "" && bannerWidth(1, k.Measure(title, ui.Title, ui.Strong), 0) > k.W()-80 {
 		title = b.short // the whole words do not fit
 	}
 	size := bannerTitle
-	if line != "" || k.Measure(title, size, ui.Display) > k.W()-200 {
+	if line != "" || k.Measure(title, size, ui.Strong) > k.W()-200 {
 		size = ui.Title
 	}
-	tw := k.Measure(title, size, ui.Display)
+	tw := k.Measure(title, size, ui.Strong)
 	lw := k.Measure(line, ui.Body, ui.Strong)
 	icons := 0
 	if icon != nil {
@@ -592,7 +593,7 @@ func (s *scene) drawDungeonBanner(g *game, b dungeonBanner, now float64, still b
 	if line != "" {
 		x = r.X + (r.W-tw)/2
 	}
-	k.Label(x, r.Y+(bannerTall-float32(size))/2, title, size, ui.Display, fadedBy(ink, alpha))
+	k.Label(x, r.Y+(bannerTall-float32(size))/2, title, size, ui.Strong, fadedBy(ink, alpha))
 	if line != "" {
 		k.Label(r.X+(r.W-lw)/2, r.Y+bannerTall-8, line, ui.Body, ui.Strong, fadedBy(ui.Text, alpha))
 	}
@@ -772,8 +773,7 @@ func (s *scene) drawDungeonClear(g *game) {
 	leave := ui.Rect{X: r.X + r.W/2 + 12, Y: by, W: bw, H: ui.ButtonHeight}
 	loop := func(box ui.Rect, ink color.RGBA) { drawLoop(k.Scale(), box, ink) }
 	home := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconHome, ink) }
-	// Again is warm gold, not copper: orange is for enemy danger (#338).
-	if k.ButtonArt(again, "Again", ui.Heading, ui.Positive, can, 22, loop) {
+	if k.ButtonArt(again, "Again", ui.Heading, ui.Primary, can, 22, loop) {
 		g.dungeonAgain()
 	}
 	if k.ButtonArt(leave, "Leave", ui.Heading, ui.Quiet, can, 22, home) {

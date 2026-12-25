@@ -674,7 +674,7 @@ func (s *scene) drawSettings(g *game) {
 	for _, pr := range l.rows {
 		at, r, shape := pr.at, pr.box, pr.shape
 		if pr.heading != "" {
-			k.Label(pr.headAt.X, pr.headAt.Y, pr.heading, ui.Heading, ui.Display, ui.Gold)
+			k.Label(pr.headAt.X, pr.headAt.Y, pr.heading, ui.Heading, ui.Strong, ui.Gold)
 		}
 		can := g.usable(at)
 		edge, edgeWidth := ui.Border, float32(ui.BorderWidth)

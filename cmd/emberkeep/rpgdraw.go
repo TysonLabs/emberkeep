@@ -52,8 +52,14 @@ func (s *scene) rpgFrame(title, beside, foot string, right func(x, y float32)) (
 	k.Rule(p.X+rpgPad, p.Y+rpgHead+4, p.W-2*rpgPad)
 	k.Rule(p.X+rpgPad, p.Y+p.H-rpgFoot, p.W-2*rpgPad)
 	k.Label(p.X+(p.W-k.Measure(foot, ui.Small, ui.Plain))/2, p.Y+p.H-rpgFoot+(rpgFoot-float32(ui.Small))/2, foot, ui.Small, ui.Plain, ui.TextDim)
-	room := ui.Rect{X: p.X + rpgPad, Y: p.Y + rpgHead + 16, W: p.W - 2*rpgPad, H: p.H - rpgHead - 16 - rpgFoot - 12}
-	return room, closed
+	return rpgRoom(k.W(), k.H()), closed
+}
+
+// rpgRoom gives the room rpgFrame leaves for a menu on a screen of w by h
+// design units.
+func rpgRoom(w, h float32) ui.Rect {
+	p := paneRect(w, h)
+	return ui.Rect{X: p.X + rpgPad, Y: p.Y + rpgHead + 16, W: p.W - 2*rpgPad, H: p.H - rpgHead - 16 - rpgFoot - 12}
 }
 
 // closeButton draws a square button with a cross and reports whether it
@@ -73,14 +79,15 @@ func (s *scene) closeButton(r ui.Rect) bool {
 	return used
 }
 
-// section draws a section's box and its gold title, with words after the
+// section draws a section's box and its gold title (Cinzel is for the
+// menu's own title only, #542), with words after the
 // title and words at its right; it gives the room inside, under the title.
 func (s *scene) section(r ui.Rect, title, after, right string) ui.Rect {
 	k := s.hud
 	k.Box(r, fadedBy(ui.PanelRaised, 0.6), ui.Border, ui.BorderWidth)
-	k.Label(r.X+rpgSecPad, r.Y+(rpgSecHead-float32(ui.Body))/2+2, title, ui.Body, ui.Display, ui.Gold)
+	k.Label(r.X+rpgSecPad, r.Y+(rpgSecHead-float32(ui.Body))/2+2, title, ui.Body, ui.Strong, ui.Gold)
 	if after != "" {
-		x := r.X + rpgSecPad + k.Measure(title, ui.Body, ui.Display) + 12
+		x := r.X + rpgSecPad + k.Measure(title, ui.Body, ui.Strong) + 12
 		k.Label(x, r.Y+(rpgSecHead-float32(ui.Small))/2+2, after, ui.Small, ui.Plain, ui.TextDim)
 	}
 	if right != "" {
@@ -138,63 +145,12 @@ func xpLine(k *ui.Kit, x, y, wide float32, level, xp int, curve [progress.MaxLev
 	k.Label(x+wide-ww, y, words, ui.Small, ui.Plain, ui.TextDim)
 }
 
-// abilityTile draws a weapon's skill: its picture (the action bar's, when
-// it has one), its name and its key; with help, the skill's line under.
-func (s *scene) abilityTile(r ui.Rect, sk combat.Skill, key string, help bool) {
-	k := s.hud
-	k.Box(r, ui.PanelRaised, ui.Border, ui.BorderWidth)
-	side := min(r.H-16, 52)
-	icon := ui.Rect{X: r.X + 8, Y: r.Y + (r.H-side)/2, W: side, H: side}
-	k.Box(icon, ui.Panel, ui.Border, 1)
-	if draw := s.icons.skill(sk.Name); draw != nil {
-		draw(pixels(k, icon.Inset(2)), ui.White)
-	}
-	x := icon.X + icon.W + 10
-	wide := r.X + r.W - 8 - x
-	if !help {
-		k.Label(x, r.Y+r.H/2-float32(ui.Body)-1, fitIn(k, sk.Name, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
-		k.Label(x, r.Y+r.H/2+3, "["+key+"]", ui.Small, ui.Plain, ui.TextDim)
-		return
-	}
-	name := fitIn(k, sk.Name, ui.Body, ui.Strong, wide-k.Measure(" ["+key+"]", ui.Small, ui.Strong))
-	k.Label(x, r.Y+8, name, ui.Body, ui.Strong, ui.Text)
-	k.Label(x+k.Measure(name, ui.Body, ui.Strong)+6, r.Y+10, "["+key+"]", ui.Small, ui.Strong, ui.TextDim)
-	// Two lines at most, the second cut short, so a narrow tile holds it.
-	lines := ui.Wrap(sk.Note, wide, func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) })
-	for i, line := range lines[:min(2, len(lines))] {
-		if i == 1 && len(lines) > 2 {
-			line = fitIn(k, line+" "+strings.Join(lines[2:], " "), ui.Small, ui.Plain, wide)
-		}
-		k.Label(x, r.Y+30+float32(i)*16, line, ui.Small, ui.Plain, ui.TextDim)
-	}
-}
-
 // weaponTags are the weapons' short tags, in the mock-ups' words.
 var weaponTags = [progress.Types]string{
 	progress.SwordShield: "Guard & Smash",
 	progress.Bow:         "Hold to Draw · Long Range",
 	progress.FireStaff:   "Cast & Burn · Mid Range",
 	progress.EmberCenser: "Ranged Wave & Heal",
-}
-
-// skillsOf gives a weapon's two skills on the bar, with their keys: the
-// basic attack and the signature skill.
-func skillsOf(f progress.Type) (out []struct {
-	sk  combat.Skill
-	key string
-}) {
-	w := combat.Of(f)
-	out = append(out, struct {
-		sk  combat.Skill
-		key string
-	}{w.Basic, "LMB"})
-	if len(w.Skills) > 0 {
-		out = append(out, struct {
-			sk  combat.Skill
-			key string
-		}{w.Skills[0], "1"})
-	}
-	return out
 }
 
 // --- Character ---
@@ -226,65 +182,44 @@ func (s *scene) drawCharacter(g *game) {
 	x := left.X + left.W + rpgGap
 	right := room.X + room.W - x
 	// Keeper stats.
-	stats := ui.Rect{X: x, Y: room.Y, W: right, H: rpgSecHead + 64 + rpgSecPad}
+	stats := ui.Rect{X: x, Y: room.Y, W: right, H: rpgSecHead + statH + rpgSecPad}
 	in := s.section(stats, "KEEPER STATS", "", "")
 	// Power first (#367 part 4): one number that rises with the levels
 	// and the gear.
 	power := fmt.Sprint(powerOf(t, pt, kit, c, g.inHand()))
 	st := append([][2]string{{"Power", power}}, keeperStats(t, pt, kit, c, g.inHand())...)
-	tw := (in.W - float32(len(st)-1)*8) / float32(len(st))
+	tw := in.W / float32(len(st))
 	for i, v := range st {
-		r := ui.Rect{X: in.X + float32(i)*(tw+8), Y: in.Y, W: tw, H: 64}
-		edge, ink := ui.Border, ui.Text
+		r := ui.Rect{X: in.X + float32(i)*tw, Y: in.Y, W: tw, H: statH}
+		ink := ui.Text
 		switch v[0] {
 		case "Power":
-			edge, ink = ui.Gold, ui.Gold
+			ink = ui.Gold
 			k.Tooltip(r, "Power", "How strong you are: your damage times the harm you can take. Levels and gear raise it.")
 		case "Health":
 			ink = ui.Good
 		}
-		k.Box(r, ui.PanelRaised, edge, ui.BorderWidth)
-		k.Label(r.X+(r.W-k.Measure(v[0], ui.Small, ui.Plain))/2, r.Y+8, v[0], ui.Small, ui.Plain, ui.TextDim)
-		k.Label(r.X+(r.W-k.Measure(v[1], ui.Heading, ui.Strong))/2, r.Y+30, v[1], ui.Heading, ui.Strong, ink)
+		if i > 0 {
+			k.HairDown(r.X, r.Y+4, r.H-8)
+		}
+		k.Label(r.X+(r.W-k.Measure(v[0], ui.Small, ui.Plain))/2, r.Y+4, v[0], ui.Small, ui.Plain, ui.TextDim)
+		k.Label(r.X+(r.W-k.Measure(v[1], ui.Heading, ui.Strong))/2, r.Y+24, v[1], ui.Heading, ui.Strong, ink)
 	}
 	// The weapon in hand.
-	y := stats.Y + stats.H + 12
+	y := stats.Y + stats.H + rpgGap
 	f := g.inHand()
-	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + 68 + 26 + rpgSecPad}
+	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + equippedH + rpgSecPad}
 	if !f.Built() {
 		s.drawBareHands(g, wb)
 		return
 	}
 	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGivesAt(pt, f, c.Weapons[f].Level))
-	card := ui.Rect{X: in.X, Y: in.Y, W: in.W, H: 68}
-	k.Box(card, ui.PanelRaised, ui.Gold, ui.BorderWidth)
-	ix := card.X + 8
-	for _, a := range skillsOf(f) {
-		box := ui.Rect{X: ix, Y: card.Y + 8, W: 52, H: 52}
-		k.Box(box, ui.Panel, ui.Border, 1)
-		if draw := s.icons.skill(a.sk.Name); draw != nil {
-			draw(pixels(k, box.Inset(2)), ui.White)
-		}
-		ix += 58
-	}
-	bw := float32(150)
-	sw := ui.Rect{X: card.X + card.W - bw - 8, Y: card.Y + (card.H-36)/2, W: bw, H: 36}
-	tx := ix + 6
-	k.Label(tx, card.Y+8, fitIn(k, combat.Of(f).Name, ui.Heading, ui.Strong, sw.X-tx-8), ui.Heading, ui.Strong, ui.Text)
-	k.Label(tx, card.Y+32, fmt.Sprintf("Weapon Level %d", c.Weapons[f].Level), ui.Small, ui.Strong, ui.Gold)
-	xpLine(k, tx, card.Y+48, sw.X-tx-12, c.Weapons[f].Level, c.Weapons[f].XP, pt.WeaponXP)
-	// The words make room at their right for the arrow, drawn over.
-	used := k.ButtonArt(sw, "Switch Weapon      ", ui.Body, ui.Positive, true, 0, nil)
-	ax, ay, sc := sw.X+sw.W-34, sw.Y+sw.H/2, k.Scale()
-	rl.DrawRectangleRec(rl.NewRectangle(ax*sc, (ay-1.2)*sc, 14*sc, 2.4*sc), ui.TextOnLight)
-	rl.DrawTriangle(rl.NewVector2((ax+19)*sc, ay*sc), rl.NewVector2((ax+12)*sc, (ay-6)*sc), rl.NewVector2((ax+12)*sc, (ay+6)*sc), ui.TextOnLight)
-	if used {
+	if s.drawEquipped(g, in, f) {
 		g.openRPG(rpgWeapons)
 		return
 	}
-	k.Label(in.X, card.Y+card.H+8, "Switch any time outside a fight. Quests give you new weapons!", ui.Small, ui.Plain, ui.TextDim)
 	// The Twists picked for it.
-	y = wb.Y + wb.H + 12
+	y = wb.Y + wb.H + rpgGap
 	pb := ui.Rect{X: x, Y: y, W: right, H: room.Y + room.H - y}
 	in = s.section(pb, "ACTIVE TWISTS", "", combat.Of(f).Name)
 	picked := activeTwists(pt, c, f)
@@ -292,29 +227,104 @@ func (s *scene) drawCharacter(g *game) {
 		k.Label(in.X, in.Y+4, "No Twists yet. Reach Weapon Level 3 to pick one!", ui.Small, ui.Plain, ui.TextDim)
 		return
 	}
-	// Two across with their lines while all fit; else three across, names
-	// only, shorter, so every Twist and the mastery show in a small window.
-	cols, gap := 2, float32(8)
-	ch := float32(44)
-	rows := (len(picked) + cols - 1) / cols
-	full := float32(rows)*ch+float32(rows-1)*gap <= in.H
-	if !full {
-		cols, gap = min(3, len(picked)), 6
-		rows = (len(picked) + cols - 1) / cols
-		ch = min(44, (in.H-float32(rows-1)*gap)/float32(rows))
-	}
-	cw := (in.W - float32(cols-1)*gap) / float32(cols)
+	places, lines := activeRows(in, len(picked))
 	for i, pk := range picked {
-		r := ui.Rect{X: in.X + float32(i%cols)*(cw+gap), Y: in.Y + float32(i/cols)*(ch+gap), W: cw, H: ch}
-		k.Box(r, ui.PanelRaised, ui.Gold, ui.BorderWidth)
-		drawStar(k.Scale(), r.X+14, r.Y+r.H/2, min(7, r.H/3), ui.Gold)
-		if full {
-			k.Label(r.X+30, r.Y+5, fitIn(k, pk[0], ui.Body, ui.Strong, r.W-38), ui.Body, ui.Strong, ui.Text)
-			k.Label(r.X+30, r.Y+25, fitIn(k, pk[1], ui.Small, ui.Plain, r.W-38), ui.Small, ui.Plain, ui.TextDim)
+		r := places[i]
+		if lines && i > 0 {
+			k.Hair(r.X, r.Y, r.W)
+		}
+		size := ui.Body
+		if !lines {
+			size = ui.Small
+		}
+		y := r.Y + (r.H-float32(size))/2
+		drawStar(k.Scale(), r.X+8, r.Y+r.H/2, 7, ui.Gold)
+		name := fitIn(k, pk[0], size, ui.Strong, r.W-24)
+		k.Label(r.X+24, y, name, size, ui.Strong, ui.Text)
+		if lines {
+			lx := r.X + 24 + max(120, k.Measure(name, size, ui.Strong)+16)
+			k.Label(lx, y+1, fitIn(k, pk[1], ui.Small, ui.Plain, r.X+r.W-lx), ui.Small, ui.Plain, ui.TextDim)
+		}
+		k.Tooltip(r, pk[0], pk[1])
+	}
+}
+
+// statH is the height of Keeper Stats' columns.
+const statH = 50
+
+// activeRows gives where the n Twists picked go in Active Twists: a row
+// each with its line, or, where they do not all fit (a small window), two
+// across with their names only.
+func activeRows(in ui.Rect, n int) (places []ui.Rect, lines bool) {
+	const row = 30
+	cols, h := 1, float32(row)
+	lines = float32(n)*row <= in.H
+	if !lines {
+		cols = 2
+		h = min(row, in.H/float32((n+1)/2))
+	}
+	w := in.W / float32(cols)
+	for i := range n {
+		places = append(places, ui.Rect{X: in.X + float32(i%cols)*w, Y: in.Y + float32(i/cols)*h, W: w, H: h})
+	}
+	return places, lines
+}
+
+// equippedH is the height of what drawEquipped draws.
+const equippedH = 98
+
+// drawEquipped draws the weapon in hand in Character: its name, level and
+// Switch Weapon, then its basic attack and what is on keys 1 to 4. It
+// reports whether Switch Weapon was used.
+func (s *scene) drawEquipped(g *game, r ui.Rect, f progress.Type) bool {
+	k := s.hud
+	const hint = "Switch any time outside a fight. Quests give you new weapons!"
+	pt, c := progress.Built(), g.progress.Character
+	sw := ui.Rect{X: r.X + r.W - 156, Y: r.Y, W: 156, H: 36}
+	wide := sw.X - r.X - 16
+	k.Label(r.X, r.Y-2, fitIn(k, weaponName(f), ui.Heading, ui.Strong, wide), ui.Heading, ui.Strong, ui.Text)
+	level := fmt.Sprintf("Level %d", c.Weapons[f].Level)
+	lw := k.Measure(level, ui.Small, ui.Strong) + 12
+	k.Label(r.X, r.Y+24, level, ui.Small, ui.Strong, ui.Gold)
+	xpLine(k, r.X+lw, r.Y+24, wide-lw, c.Weapons[f].Level, c.Weapons[f].XP, pt.WeaponXP)
+	// The words make room at their right for the arrow, drawn over.
+	used := k.ButtonArt(sw, "Switch Weapon      ", ui.Body, ui.Primary, true, 0, nil)
+	k.Tooltip(sw, "Switch Weapon", hint)
+	ax, ay, sc := sw.X+sw.W-34, sw.Y+sw.H/2, k.Scale()
+	ink := k.PlayInk()
+	rl.DrawRectangleRec(rl.NewRectangle(ax*sc, (ay-1.2)*sc, 14*sc, 2.4*sc), ink)
+	rl.DrawTriangle(rl.NewVector2((ax+19)*sc, ay*sc), rl.NewVector2((ax+12)*sc, (ay-6)*sc), rl.NewVector2((ax+12)*sc, (ay+6)*sc), ink)
+	// The bar as it is in a fight.
+	const side = 50
+	x := r.X
+	for _, row := range skillRows(pt, c, f) {
+		box := ui.Rect{X: x, Y: r.Y + equippedH - side, W: side, H: side}
+		x += side + 8
+		if row.sk == nil {
+			dashed(k, box, fadedBy(ui.Border, 0.7))
 			continue
 		}
-		k.Label(r.X+26, r.Y+(r.H-float32(ui.Small))/2, fitIn(k, pk[0], ui.Small, ui.Strong, r.W-32), ui.Small, ui.Strong, ui.Text)
+		tint := ui.White
+		if row.level > 0 {
+			tint = fadedBy(ui.White, 0.3)
+		}
+		k.Inner(box, ui.Well, fadedBy(ui.Border, 0.7), ui.BorderWidth)
+		if draw := s.icons.skill(row.sk.Name); draw != nil {
+			draw(pixels(k, box.Inset(1)), tint)
+		}
+		title := row.sk.Name + " [" + row.key + "]"
+		if row.level > 0 {
+			k.Icon(box.X+(side-16)/2, box.Y+(side-16)/2, 16, ui.IconLock, ui.Text)
+			title = fmt.Sprintf("%s · Level %d", row.sk.Name, row.level)
+		} else if row.badge != "" {
+			title += " · " + row.badge
+		}
+		k.Tooltip(box, title, row.line)
 	}
+	if room := r.X + r.W - x - 8; room >= 150 {
+		k.Lines(x+8, r.Y+equippedH-side+4, room, hint, ui.Small, ui.Plain, ui.TextDim)
+	}
+	return used
 }
 
 // activeTwists gives the Twists and the mastery on for a weapon: each its
@@ -345,22 +355,26 @@ func (s *scene) drawWornGear(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 	hint := ui.Rect{X: in.X, Y: in.Y + in.H - pityHintH, W: in.W, H: pityHintH}
 	s.drawPityHint(t, kit, hint)
 	in.H -= pityHintH + 8
-	figW := min(110, in.W*0.24)
+	// In a small window the figure is slim, so the pieces' names fit.
+	figW := float32(110)
+	if in.W < 440 {
+		figW = in.W * 0.17
+	}
 	tileW := (in.W - figW - 16) / 2
 	tileH := min(84, (in.H-3*8)/4)
-	// The figure, plain, between the columns.
+	// The figure, plain, in the middle of the columns' height with its
+	// name under it.
 	cx := in.X + tileW + 8 + figW/2
 	sc := k.Scale()
-	shade := ui.PanelActive
-	body := min(in.H-24, 4*tileH+3*8-24)
-	u := min(body/16, figW/6.4)
-	rl.DrawCircleV(rl.NewVector2(cx*sc, (in.Y+1.6*u)*sc), 1.5*u*sc, shade)
-	k.Box(ui.Rect{X: cx - 1.9*u, Y: in.Y + 3.5*u, W: 3.8 * u, H: 5.5 * u}, shade, shade, 0)
-	k.Box(ui.Rect{X: cx - 3*u, Y: in.Y + 3.7*u, W: 0.9 * u, H: 4.8 * u}, shade, shade, 0)
-	k.Box(ui.Rect{X: cx + 2.1*u, Y: in.Y + 3.7*u, W: 0.9 * u, H: 4.8 * u}, shade, shade, 0)
-	k.Box(ui.Rect{X: cx - 1.8*u, Y: in.Y + 9.2*u, W: 1.6 * u, H: 6.6 * u}, shade, shade, 0)
-	k.Box(ui.Rect{X: cx + 0.2*u, Y: in.Y + 9.2*u, W: 1.6 * u, H: 6.6 * u}, shade, shade, 0)
-	k.Label(cx-k.Measure("Keeper", ui.Small, ui.Strong)/2, in.Y+body+6, "Keeper", ui.Small, ui.Strong, ui.TextDim)
+	shade := fadedBy(ui.Unknown, 0.55)
+	tall := 4*tileH + 3*8
+	u := min((tall-24)/16, figW/6.4)
+	top := in.Y + (tall-16*u-24)/2
+	rl.DrawCircleV(rl.NewVector2(cx*sc, (top+1.6*u)*sc), 1.5*u*sc, shade)
+	for _, b := range [...]ui.Rect{{X: -1.9, Y: 3.5, W: 3.8, H: 5.5}, {X: -3, Y: 3.7, W: 0.9, H: 4.8}, {X: 2.1, Y: 3.7, W: 0.9, H: 4.8}, {X: -1.8, Y: 9.2, W: 1.6, H: 6.6}, {X: 0.2, Y: 9.2, W: 1.6, H: 6.6}} {
+		k.Inner(ui.Rect{X: cx + b.X*u, Y: top + b.Y*u, W: b.W * u, H: b.H * u}, shade, shade, 0)
+	}
+	k.Label(cx-k.Measure("Keeper", ui.Small, ui.Strong)/2, top+16*u+8, "Keeper", ui.Small, ui.Strong, ui.TextDim)
 	for i, slot := range dollLeft {
 		s.slotTile(g, t, kit, slot, ui.Rect{X: in.X, Y: in.Y + float32(i)*(tileH+8), W: tileW, H: tileH})
 	}
@@ -377,42 +391,48 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 	used, over := k.Pressed(r, true)
 	name := strings.ToUpper(t.SlotList[slot].Name)
 	side := min(r.H-20, 44)
-	icon := ui.Rect{X: r.X + 8, Y: r.Y + 10, W: side, H: side}
+	if r.W < 170 {
+		side = min(side, 36)
+	}
+	icon := ui.Rect{X: r.X + 10, Y: r.Y + (r.H-side)/2, W: side, H: side}
 	x := icon.X + side + 10
-	wide := r.X + r.W - 6 - x
+	wide := r.X + r.W - 8 - x
+	ty := r.Y + (r.H-50)/2 // the three lines
 	if !ok {
 		edge := fadedBy(ui.Border, 0.9)
 		if over {
 			edge = ui.Gold
 		}
 		dashed(k, r, edge)
-		dashed(k, icon, fadedBy(ui.Border, 0.7))
-		s.drawSlotIcon(slot, icon.Inset(6), gear.Piece{}, fadedBy(ui.TextDim, 0.5))
-		k.Label(x, r.Y+8, name, ui.Small, ui.Strong, ui.TextDim)
-		k.Label(x, r.Y+24, "Empty", ui.Body, ui.Strong, ui.TextDim)
-		k.Lines(x, r.Y+44, wide, "Find in Spring dungeons!", ui.Small, ui.Plain, ui.TextDim)
+		s.drawSlotIcon(slot, icon.Inset(2), gear.Piece{}, fadedBy(ui.TextDim, 0.5))
+		const find = "Find in Spring dungeons!"
+		if k.Measure(find, ui.Small, ui.Plain) > wide {
+			ty = r.Y + 6 // it takes two lines
+		}
+		k.Label(x, ty, name, ui.Small, ui.Strong, ui.TextDim)
+		k.Label(x, ty+14, "Empty", ui.Body, ui.Strong, ui.TextDim)
+		k.Lines(x, ty+32, wide, find, ui.Small, ui.Plain, ui.TextDim)
 	} else {
-		edge, width := qualityInk(worn.Quality), float32(ui.BorderWidth)
+		edge, width := qualityEdge(worn.Quality), float32(ui.BorderWidth)
 		hand := slot == gear.Weapon
 		if hand {
 			edge = ui.Gold
 		}
 		if over {
-			width = ui.SelectWidth
+			edge, width = ui.Gold, ui.SelectWidth
 		}
 		k.Box(r, ui.PanelRaised, edge, width)
-		k.Box(icon, ui.Panel, edge, 1)
-		s.drawSlotIcon(slot, icon.Inset(6), worn, qualityInk(worn.Quality))
+		s.drawSlotIcon(slot, icon.Inset(2), worn, qualityInk(worn.Quality))
 		s.drawGild(icon.X+icon.W-16, icon.Y+1, worn.Gild)
-		k.Label(x, r.Y+8, name, ui.Small, ui.Strong, ui.TextDim)
+		k.Label(x, ty, name, ui.Small, ui.Strong, ui.TextDim)
 		item, sub, subInk := t.Plain(worn), t.Qualities[worn.Quality].Name, qualityInk(worn.Quality)
 		if hand {
 			f := g.inHand()
 			item = handWords(g.progress.Character, f)
-			sub, subInk = "In hand", ui.Gold
+			sub, subInk = "In Hand", ui.Gold
 		}
-		k.Label(x, r.Y+24, fitIn(k, item, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
-		k.Label(x, r.Y+44, sub, ui.Small, ui.Strong, subInk)
+		k.Label(x, ty+15, fitIn(k, item, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
+		k.Label(x, ty+36, sub, ui.Small, ui.Strong, subInk)
 	}
 	if used {
 		g.openRPG(rpgInventory)
@@ -420,11 +440,20 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot gear.Slot, 
 	}
 }
 
+// qualityEdge is the line round a piece of a quality: its colour, or the
+// panels' own line for a common one.
+func qualityEdge(q gear.Quality) color.RGBA {
+	if q == gear.Common {
+		return ui.Border
+	}
+	return qualityInk(q)
+}
+
 // --- Inventory ---
 
 // The Inventory's found-gear cards, in design units.
 const (
-	foundCardH = 112
+	foundCardH = 124
 	foundGap   = 12
 )
 
@@ -497,7 +526,7 @@ func (s *scene) drawInventory(g *game) {
 		after = t.SlotList[v.slot].Name + " only"
 	}
 	in := s.section(left, "FOUND GEAR", after, right)
-	if v.only && k.TextButton(ui.Rect{X: left.X + rpgSecPad + k.Measure("FOUND GEAR", ui.Body, ui.Display) + 20 + k.Measure(after, ui.Small, ui.Plain), Y: left.Y + 8, W: 72, H: 24}, "Show all", ui.Small, true) {
+	if v.only && k.TextButton(ui.Rect{X: left.X + rpgSecPad + k.Measure("FOUND GEAR", ui.Body, ui.Strong) + 20 + k.Measure(after, ui.Small, ui.Plain), Y: left.Y + 8, W: 72, H: 24}, "Show all", ui.Small, true) {
 		v.only = false
 	}
 	cols := 2
@@ -536,18 +565,17 @@ func (s *scene) drawInventory(g *game) {
 func (s *scene) foundCard(g *game, t *gear.Tuning, kit gear.Kit, p gear.Piece, r ui.Rect, why string) {
 	k := s.hud
 	ink := qualityInk(p.Quality)
-	k.Box(r, ui.PanelRaised, ink, ui.BorderWidth)
-	side := min(r.H-24, 64)
-	icon := ui.Rect{X: r.X + 12, Y: r.Y + 12, W: side, H: side}
-	k.Box(icon, ui.Panel, ink, 1)
-	s.drawSlotIcon(p.Slot, icon.Inset(8), p, ink)
+	k.Box(r, ui.PanelRaised, qualityEdge(p.Quality), ui.BorderWidth)
+	side := min(r.H-24, 56)
+	icon := ui.Rect{X: r.X + 14, Y: r.Y + 14, W: side, H: side}
+	s.drawSlotIcon(p.Slot, icon.Inset(3), p, ink)
 	s.drawGild(icon.X+icon.W-16, icon.Y+1, p.Gild)
-	x := icon.X + side + 12
+	x := icon.X + side + 14
 	wide := r.X + r.W - 12 - x
-	k.Label(x, r.Y+10, fitIn(k, t.Name(p), ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
+	k.Label(x, r.Y+12, fitIn(k, t.Name(p), ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
 	cx := x
-	cx += k.Chip(cx, r.Y+34, t.Qualities[p.Quality].Name, ink) + 6
-	k.Chip(cx, r.Y+34, t.SlotList[p.Slot].Name, ui.TextDim)
+	cx += k.Chip(cx, r.Y+36, t.Qualities[p.Quality].Name, ink) + 6
+	k.Chip(cx, r.Y+36, t.SlotList[p.Slot].Name, ui.TextDim)
 	gain, more := gainWords(t, kit, p, g.inHand())
 	if words := keepsakeWords(p); words != "" {
 		gain, more = words, false
@@ -559,17 +587,17 @@ func (s *scene) foundCard(g *game, t *gear.Tuning, kit gear.Kit, p gear.Piece, r
 	// The gain has the card's whole width above the button, so it reads in
 	// full even in a 1024 by 600 window.
 	bw := float32(92)
-	k.Label(x, r.Y+58, fitIn(k, gain, ui.Small, ui.Strong, wide), ui.Small, ui.Strong, gi)
+	k.Label(x, r.Y+66, fitIn(k, gain, ui.Small, ui.Strong, wide), ui.Small, ui.Strong, gi)
 	if vs := "vs. equipped"; more && k.Measure(vs, ui.Small, ui.Plain) <= wide-bw-8 {
-		k.Label(x, r.Y+80, vs, ui.Small, ui.Plain, ui.TextDim)
+		k.Label(x, r.Y+r.H-32, vs, ui.Small, ui.Plain, ui.TextDim)
 	}
 	btn := ui.Rect{X: r.X + r.W - 12 - bw, Y: r.Y + r.H - 10 - 30, W: bw, H: 30}
-	if k.ButtonArt(btn, equipWords(p), ui.Body, ui.Positive, why == "", 0, nil) && why == "" {
+	if k.ButtonArt(btn, equipWords(p), ui.Body, ui.Quiet, why == "", 0, nil) && why == "" {
 		g.tell(proto.Equip{Piece: p.ID})
 	}
 }
 
-// drawMaterials draws "Crafting Materials": a tile for Ember Essence and
+// drawMaterials draws "Crafting Materials": a row for Ember Essence and
 // each material, the fragments, and a Spring Ember once found; a line
 // about the Hearth; and Visit Hearth.
 func (s *scene) drawMaterials(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
@@ -591,21 +619,20 @@ func (s *scene) drawMaterials(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) 
 		tiles = append(tiles, tile{toastEmber, "Spring Ember", fmt.Sprintf("×%d", kit.Embers), true})
 	}
 	const hearthH = 48
-	foot := float32(hearthH + 56)
-	rows := (len(tiles) + 1) / 2
-	tw := (in.W - 10) / 2
-	th := min(88, (in.H-foot-float32(rows-1)*10)/float32(rows))
 	for i, tl := range tiles {
-		b := ui.Rect{X: in.X + float32(i%2)*(tw+10), Y: in.Y + float32(i/2)*(th+10), W: tw, H: th}
-		k.Box(b, ui.PanelRaised, ui.Border, ui.BorderWidth)
-		alpha := 1.0
-		if !tl.have {
-			alpha = 0.45
+		b := materialRow(in, i, len(tiles), hearthH+56)
+		if i > 0 {
+			k.Hair(b.X, b.Y, b.W)
 		}
-		is := min(28, th-40)
-		s.drawLootIcon(tl.kind, b.X+(b.W-is)/2, b.Y+6, is, alpha)
-		k.Label(b.X+(b.W-k.Measure(tl.name, ui.Small, ui.Strong))/2, b.Y+th-36, tl.name, ui.Small, ui.Strong, ui.Text)
-		k.Label(b.X+(b.W-k.Measure(tl.count, ui.Small, ui.Plain))/2, b.Y+th-19, tl.count, ui.Small, ui.Plain, ui.TextDim)
+		alpha, ink := 1.0, ui.Text
+		if !tl.have {
+			alpha, ink = 0.45, ui.TextDim
+		}
+		is := min(24, b.H-8)
+		s.drawLootIcon(tl.kind, b.X+4, b.Y+(b.H-is)/2, is, alpha)
+		y := b.Y + (b.H-float32(ui.Body))/2
+		k.Label(b.X+42, y, tl.name, ui.Body, ui.Strong, ink)
+		k.Label(b.X+b.W-4-k.Measure(tl.count, ui.Body, ui.Strong), y, tl.count, ui.Body, ui.Strong, ink)
 	}
 	inside := g.at.realm == proto.Dungeon
 	line := "Bring materials to the Hearth to craft and gild stronger gear!"
@@ -614,7 +641,13 @@ func (s *scene) drawMaterials(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) 
 	}
 	hy := in.Y + in.H - hearthH
 	k.Lines(in.X, hy-44, in.W, line, ui.Small, ui.Plain, ui.TextDim)
-	if k.ButtonArt(ui.Rect{X: in.X, Y: hy, W: in.W, H: hearthH}, "Visit Hearth", ui.Heading, ui.Positive, !inside, 0, nil) && !inside {
+	if k.ButtonArt(ui.Rect{X: in.X, Y: hy, W: in.W, H: hearthH}, "Visit Hearth", ui.Heading, ui.Primary, !inside, 0, nil) && !inside {
 		g.openHearthMenu()
 	}
+}
+
+// materialRow gives row i of n of Crafting Materials, over foot.
+func materialRow(in ui.Rect, i, n int, foot float32) ui.Rect {
+	h := min(44, (in.H-foot)/float32(n))
+	return ui.Rect{X: in.X, Y: in.Y + float32(i)*h, W: in.W, H: h}
 }

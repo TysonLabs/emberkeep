@@ -74,7 +74,7 @@ func (g *game) offerAfterSave(slot int, name string) {
 // offerBox gives where the offer's panel and its button are: where a line
 // said goes, above the prompt over the bar, for its words measured.
 func offerBox(w, h float32, words, button float32) (panel, b ui.Rect) {
-	prompt := ui.PromptAbove(fightBandTop(h), 0, w)
+	prompt := ui.PromptAbove(buildBandTop(h), 0, w)
 	const tall = 11 * ui.Grid
 	wide := words + 3*ui.Grid + button + 2*barPad
 	panel = ui.Rect{X: (w - wide) / 2, Y: prompt.Y - barGap - tall, W: wide, H: tall}
