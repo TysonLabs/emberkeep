@@ -194,6 +194,16 @@ func lessonName(q *quest.Quest) string {
 	return weaponName(f)
 }
 
+// During the click delay the disabled buttons report no hover. Remember
+// where the pointer already rests without enabling clicks or changing the art.
+func (t *questTalk) markLesson(k *ui.Kit, r ui.Rect, answer int, over, ring bool) {
+	if t.age < talkGrace {
+		x, y, _ := k.Pointer()
+		over = r.Has(x, y)
+	}
+	t.marks(questKey{answer: answer}, over, ring)
+}
+
 // drawLessons draws the pictures of the lessons. It is false for any other
 // talk.
 func (s *scene) drawLessons(g *game) bool {
@@ -216,7 +226,7 @@ func (s *scene) drawLessons(g *game) bool {
 	for i, q := range all {
 		r := p.cards[i]
 		used, over := k.Pressed(r, ready)
-		t.marks(questKey{answer: i + 1}, over, false)
+		t.markLesson(k, r, i+1, over, false)
 		edge, fill := ui.Border, ui.PanelRaised
 		if over {
 			edge, fill = ui.Gold, ui.PanelActive
@@ -240,7 +250,7 @@ func (s *scene) drawLessons(g *game) bool {
 	}
 	know := k.Button(p.know, wakeKnowIt, ui.Quiet, ready)
 	over, ring := k.Marked()
-	t.marks(questKey{answer: len(all) + 1}, over, ring)
+	t.markLesson(k, p.know, len(all)+1, over, ring)
 	if know {
 		g.pickLesson(len(all) + 1)
 	}

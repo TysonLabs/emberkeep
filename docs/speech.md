@@ -57,7 +57,9 @@ twice. The tool and the game (`internal/quest/speech.go`) work out the same id f
 A line that moves in its talk gets another id. `render` then finds its recording by its words and voice, and does not make it again.
 
 **Answers read aloud.** Two readers, `hero` and `narrator`, say every answer, for players who cannot read yet
-([Sound](audio.md#answers-read-aloud)). They are in `tools/speech/cast.json` and not in the cast of the quests. A new answer needs both: `render` makes them.
+([Sound](audio.md#answers-read-aloud)). See the [reader auditions](../tools/speech/auditions/auditions3.json) for both designs per reader.
+After the owner chooses each voice, `choose.py` adds it to `tools/speech/cast.json`. The readers stay outside the quest cast.
+For each new answer, `render` makes a recording for each approved reader.
 
 **When a line is not said as it is written**, add it to `tools/speech/spoken.json`, by its id. `text` is the text it was written for: when the quest's words
 change, `check` fails until somebody has looked at it again.
@@ -83,7 +85,7 @@ The owner of the game approves each new voice by ear, from two designs on a page
 such as `The Captain: A`. Save it and run `choose.py` with it: it makes the kept voices again, puts them in `cast.json`, renews the test lines
 and makes every line of those characters. It may be stopped and run again.
 
-A character's name here is their id in `data/quests/cast.json`. `"test": true` in `cast.json` marks a voice that speaks only test lines, because nobody approved it.
+A character's name here is their id in `data/quests/cast.json`, except for the readers `hero` and `narrator`. `"test": true` in `cast.json` marks a voice that speaks only test lines, because nobody approved it.
 
 By hand, without a page:
 

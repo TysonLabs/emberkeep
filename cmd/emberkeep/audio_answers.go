@@ -7,12 +7,16 @@ import (
 
 // The answers of a talk, read aloud to a player who cannot read them yet
 // (docs/audio.md "Answers read aloud"): the one that is pointed at, or that
-// the keyboard's ring is on, in the voice picked on the Sound page. It is off
+// the keyboard's ring is on, in the voice picked on the Reading page. It is off
 // until somebody picks one.
 
 // readAfter is how long an answer is pointed at before it is read, in
 // seconds: a pointer on its way to another answer reads none.
 const readAfter = 0.2
+
+// restsWithin is how soon after a line began an answer is pointed at because
+// the pointer lay there already, in seconds. Nobody goes to one that fast.
+const restsWithin = 0.1
 
 // What questTalk.mark says besides the number of an answer, from 1.
 const (
@@ -52,7 +56,10 @@ func (d *director) answerSounds(g *game, dt float64) {
 		d.stopReading()
 		*r = answerHeard{line: line}
 		if line.id != "" {
-			r.rests = d.voice.up < talkGrace
+			// The sound runs before the drawing, so what the first frame
+			// drew is known in the second, however long that took. A mouse
+			// that a talk has just let go may be a frame later still.
+			r.rests = d.voice.frames <= 2 || d.voice.up < restsWithin
 			d.out.Fetch(line.who, line.id)
 		}
 	}

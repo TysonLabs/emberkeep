@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -188,5 +189,36 @@ func TestTheGamesOwnAnswersAreTheOnesRecorded(t *testing.T) {
 	}
 	if len(texts) > 0 {
 		t.Errorf("the game never shows %v", texts)
+	}
+}
+
+func TestPointerAlreadyOnLessonWaitsForPip(t *testing.T) {
+	g := keeperOnTheLand(t)
+	h, frame := listening(t, g)
+	g.settings.Sound.Reader = "hero"
+	g.openWake(wakeWhich)
+	var k ui.Kit // pointer at the origin
+	card := ui.Rect{X: -10, Y: -10, W: 100, H: 100}
+	for range 60 {
+		g.passTalk(1.0 / 60)
+		frame(1.0 / 60)
+		talk := g.quests.talk
+		talk.mark = markNone
+		_, over := k.Pressed(card, talk.age >= talkGrace)
+		talk.markLesson(&k, card, 1, over, false)
+	}
+	if len(h.spoken) != 1 || h.spoken[0].who != "pip" || len(h.ended) != 0 {
+		t.Fatalf("Pip was interrupted: %v, ended %v", h.spoken, h.ended)
+	}
+}
+
+func TestPointerMovesBetweenAnswersDuringClickDelay(t *testing.T) {
+	g := keeperOnTheLand(t)
+	h, frame := listening(t, g)
+	line, answers := asked(t, g, "hero")
+	passes(g, frame, 1, 0.1)
+	passes(g, frame, 2, 0.5)
+	if got := h.said(); !slices.Equal(got, []string{line, answers[1]}) || len(h.ended) != 1 {
+		t.Fatalf("moving to the second answer: said %v, ended %v", got, h.ended)
 	}
 }
