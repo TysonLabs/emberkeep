@@ -1,0 +1,1765 @@
+{
+  "$schema_version": 1,
+  "name": "Heartfire Dragon",
+  "note": "10x colossal raid boss, 61-bone rig: 4-part spine, 8-segment neck, 7-segment wings, feet/toes, 16-segment tail",
+  "voxels_per_block": 8,
+  "vary_shades": true,
+  "smooth": [
+    "#ede3c8",
+    "#ffd23a",
+    "#fff4b0",
+    "#fff6c8"
+  ],
+  "size": {
+    "long": 30.55,
+    "tall": 19.68,
+    "wide": 32,
+    "stand": 7.25
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 19.77
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "pelvis",
+      "parent": "root",
+      "part": "pelvis.vox",
+      "joint": [
+        31,
+        13,
+        20
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "spine_1",
+      "parent": "pelvis",
+      "at": [
+        16,
+        2,
+        0
+      ],
+      "part": "spine_1.vox",
+      "joint": [
+        31,
+        13,
+        22
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "spine_2",
+      "parent": "spine_1",
+      "at": [
+        16,
+        0,
+        0
+      ],
+      "part": "spine_2.vox",
+      "joint": [
+        30,
+        15,
+        20
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "spine_2",
+      "at": [
+        20,
+        0,
+        0
+      ],
+      "part": "body.vox",
+      "joint": [
+        28,
+        43,
+        22
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_1",
+      "parent": "body",
+      "at": [
+        30,
+        16,
+        0
+      ],
+      "part": "neck_1.vox",
+      "joint": [
+        15,
+        19,
+        19
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_2",
+      "parent": "neck_1",
+      "at": [
+        2,
+        8,
+        0
+      ],
+      "part": "neck_2.vox",
+      "joint": [
+        14,
+        19,
+        8
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_3",
+      "parent": "neck_2",
+      "at": [
+        2.5,
+        8,
+        0
+      ],
+      "part": "neck_3.vox",
+      "joint": [
+        14,
+        17.5,
+        8
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_4",
+      "parent": "neck_3",
+      "at": [
+        2.5,
+        7,
+        0
+      ],
+      "part": "neck_4.vox",
+      "joint": [
+        13,
+        17,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_5",
+      "parent": "neck_4",
+      "at": [
+        2.5,
+        7,
+        0
+      ],
+      "part": "neck_5.vox",
+      "joint": [
+        12,
+        17.5,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_6",
+      "parent": "neck_5",
+      "at": [
+        3.5,
+        7,
+        0
+      ],
+      "part": "neck_6.vox",
+      "joint": [
+        12,
+        22,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_7",
+      "parent": "neck_6",
+      "at": [
+        3.5,
+        6,
+        0
+      ],
+      "part": "neck_7.vox",
+      "joint": [
+        11,
+        21.5,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "neck_8",
+      "parent": "neck_7",
+      "at": [
+        4.5,
+        6,
+        0
+      ],
+      "part": "neck_8.vox",
+      "joint": [
+        11,
+        17,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "neck_8",
+      "at": [
+        7,
+        3,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        17,
+        47,
+        11
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "at": [
+        9,
+        -8,
+        0
+      ],
+      "part": "jaw.vox",
+      "joint": [
+        9,
+        35,
+        8
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          10
+        ]
+      }
+    },
+    {
+      "name": "wing_l_shoulder",
+      "parent": "body",
+      "at": [
+        -14,
+        22,
+        -18
+      ],
+      "part": "wing_l_shoulder.vox",
+      "joint": [
+        6,
+        6,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_l_arm",
+      "parent": "wing_l_shoulder",
+      "at": [
+        -2.1,
+        2.8,
+        -14
+      ],
+      "part": "wing_l_arm.vox",
+      "joint": [
+        12,
+        8.1,
+        8.8
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_l_inner",
+      "parent": "wing_l_arm",
+      "at": [
+        -2.1,
+        2.8,
+        -14
+      ],
+      "part": "wing_l_inner.vox",
+      "joint": [
+        12,
+        7.2,
+        8.6
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_l_mid",
+      "parent": "wing_l_inner",
+      "at": [
+        -2.2,
+        2.7,
+        -14
+      ],
+      "part": "wing_l_mid.vox",
+      "joint": [
+        12,
+        7.4,
+        8.3
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_l_outer",
+      "parent": "wing_l_mid",
+      "at": [
+        -3.2,
+        2.4,
+        -16
+      ],
+      "part": "wing_l_outer.vox",
+      "joint": [
+        13,
+        7.6,
+        7.7
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_l_tip",
+      "parent": "wing_l_outer",
+      "at": [
+        -3.6,
+        2.7,
+        -18
+      ],
+      "part": "wing_l_tip.vox",
+      "joint": [
+        14,
+        12.2,
+        6.4
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_l_end",
+      "parent": "wing_l_tip",
+      "at": [
+        -6.3,
+        2.4,
+        -20
+      ],
+      "part": "wing_l_end.vox",
+      "joint": [
+        15,
+        18.5,
+        8.8
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_r_shoulder",
+      "parent": "body",
+      "at": [
+        -14,
+        22,
+        18
+      ],
+      "part": "wing_r_shoulder.vox",
+      "joint": [
+        12,
+        6,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_r_arm",
+      "parent": "wing_r_shoulder",
+      "at": [
+        -2.1,
+        2.8,
+        14
+      ],
+      "part": "wing_r_arm.vox",
+      "joint": [
+        12,
+        8.1,
+        8.8
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_r_inner",
+      "parent": "wing_r_arm",
+      "at": [
+        -2.1,
+        2.8,
+        14
+      ],
+      "part": "wing_r_inner.vox",
+      "joint": [
+        12,
+        7.2,
+        7.6
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_r_mid",
+      "parent": "wing_r_inner",
+      "at": [
+        -2.2,
+        2.7,
+        14
+      ],
+      "part": "wing_r_mid.vox",
+      "joint": [
+        13,
+        6.4,
+        7.3
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_r_outer",
+      "parent": "wing_r_mid",
+      "at": [
+        -3.2,
+        2.4,
+        16
+      ],
+      "part": "wing_r_outer.vox",
+      "joint": [
+        14,
+        6.6,
+        7.7
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_r_tip",
+      "parent": "wing_r_outer",
+      "at": [
+        -3.6,
+        2.7,
+        18
+      ],
+      "part": "wing_r_tip.vox",
+      "joint": [
+        15,
+        12.2,
+        6.4
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "wing_r_end",
+      "parent": "wing_r_tip",
+      "at": [
+        -6.3,
+        2.4,
+        20
+      ],
+      "part": "wing_r_end.vox",
+      "joint": [
+        36,
+        18.5,
+        7.8
+      ],
+      "turns": {
+        "pitch": [
+          -70,
+          70
+        ],
+        "yaw": [
+          -60,
+          60
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "leg_fl_upper",
+      "parent": "body",
+      "at": [
+        12,
+        -6,
+        -22
+      ],
+      "part": "leg_fl_upper.vox",
+      "joint": [
+        8,
+        12,
+        24
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_fl_lower",
+      "parent": "leg_fl_upper",
+      "at": [
+        4,
+        -20,
+        -5
+      ],
+      "part": "leg_fl_lower.vox",
+      "joint": [
+        9,
+        8,
+        23
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_fl_foot",
+      "parent": "leg_fl_lower",
+      "at": [
+        -2,
+        -20,
+        -1
+      ],
+      "part": "leg_fl_foot.vox",
+      "joint": [
+        8,
+        16,
+        12
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_fl_toes",
+      "parent": "leg_fl_foot",
+      "at": [
+        14,
+        -9,
+        0
+      ],
+      "part": "leg_fl_toes.vox",
+      "joint": [
+        8,
+        7,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_bl_upper",
+      "parent": "pelvis",
+      "at": [
+        10,
+        -4,
+        -23
+      ],
+      "part": "leg_bl_upper.vox",
+      "joint": [
+        11,
+        13,
+        24
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_bl_lower",
+      "parent": "leg_bl_upper",
+      "at": [
+        -8,
+        -20,
+        -6
+      ],
+      "part": "leg_bl_lower.vox",
+      "joint": [
+        12,
+        19,
+        23
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_bl_foot",
+      "parent": "leg_bl_lower",
+      "at": [
+        8,
+        -20,
+        0
+      ],
+      "part": "leg_bl_foot.vox",
+      "joint": [
+        8,
+        16,
+        12
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_bl_toes",
+      "parent": "leg_bl_foot",
+      "at": [
+        14,
+        -9,
+        0
+      ],
+      "part": "leg_bl_toes.vox",
+      "joint": [
+        8,
+        7,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_fr_upper",
+      "parent": "body",
+      "at": [
+        12,
+        -6,
+        22
+      ],
+      "part": "leg_fr_upper.vox",
+      "joint": [
+        12,
+        12,
+        24
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_fr_lower",
+      "parent": "leg_fr_upper",
+      "at": [
+        4,
+        -20,
+        5
+      ],
+      "part": "leg_fr_lower.vox",
+      "joint": [
+        7,
+        8,
+        23
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_fr_foot",
+      "parent": "leg_fr_lower",
+      "at": [
+        -2,
+        -20,
+        1
+      ],
+      "part": "leg_fr_foot.vox",
+      "joint": [
+        8,
+        16,
+        12
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_fr_toes",
+      "parent": "leg_fr_foot",
+      "at": [
+        14,
+        -9,
+        0
+      ],
+      "part": "leg_fr_toes.vox",
+      "joint": [
+        8,
+        7,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_br_upper",
+      "parent": "pelvis",
+      "at": [
+        10,
+        -4,
+        23
+      ],
+      "part": "leg_br_upper.vox",
+      "joint": [
+        14,
+        13,
+        24
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_br_lower",
+      "parent": "leg_br_upper",
+      "at": [
+        -8,
+        -20,
+        6
+      ],
+      "part": "leg_br_lower.vox",
+      "joint": [
+        8,
+        19,
+        23
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_br_foot",
+      "parent": "leg_br_lower",
+      "at": [
+        8,
+        -20,
+        0
+      ],
+      "part": "leg_br_foot.vox",
+      "joint": [
+        8,
+        16,
+        12
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_br_toes",
+      "parent": "leg_br_foot",
+      "at": [
+        14,
+        -9,
+        0
+      ],
+      "part": "leg_br_toes.vox",
+      "joint": [
+        8,
+        7,
+        4
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "yaw": [
+          -30,
+          30
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_1",
+      "parent": "pelvis",
+      "at": [
+        -4.0,
+        2,
+        0
+      ],
+      "part": "tail_1.vox",
+      "joint": [
+        13,
+        10.0,
+        16
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_2",
+      "parent": "tail_1",
+      "at": [
+        -5.3,
+        -2.5,
+        0
+      ],
+      "part": "tail_2.vox",
+      "joint": [
+        13,
+        5.3,
+        16.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_3",
+      "parent": "tail_2",
+      "at": [
+        -5.4,
+        -3.0,
+        0
+      ],
+      "part": "tail_3.vox",
+      "joint": [
+        13,
+        5.7,
+        15.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_4",
+      "parent": "tail_3",
+      "at": [
+        -5.3,
+        -1.0,
+        0
+      ],
+      "part": "tail_4.vox",
+      "joint": [
+        12,
+        5.0,
+        15.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_5",
+      "parent": "tail_4",
+      "at": [
+        -5.3,
+        -2.5,
+        0
+      ],
+      "part": "tail_5.vox",
+      "joint": [
+        11,
+        5.3,
+        15.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_6",
+      "parent": "tail_5",
+      "at": [
+        -5.4,
+        -5.0,
+        0
+      ],
+      "part": "tail_6.vox",
+      "joint": [
+        10,
+        5.7,
+        10.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_7",
+      "parent": "tail_6",
+      "at": [
+        -5.3,
+        -1.0,
+        0
+      ],
+      "part": "tail_7.vox",
+      "joint": [
+        9,
+        5.0,
+        9.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_8",
+      "parent": "tail_7",
+      "at": [
+        -5.3,
+        -1.0,
+        0
+      ],
+      "part": "tail_8.vox",
+      "joint": [
+        9,
+        5.3,
+        8.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_9",
+      "parent": "tail_8",
+      "at": [
+        -5.4,
+        0.0,
+        0
+      ],
+      "part": "tail_9.vox",
+      "joint": [
+        8,
+        5.7,
+        8.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_10",
+      "parent": "tail_9",
+      "at": [
+        -5.3,
+        0.5,
+        0
+      ],
+      "part": "tail_10.vox",
+      "joint": [
+        7,
+        5.0,
+        7.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_11",
+      "parent": "tail_10",
+      "at": [
+        -5.3,
+        1.0,
+        0
+      ],
+      "part": "tail_11.vox",
+      "joint": [
+        6,
+        5.3,
+        7.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_12",
+      "parent": "tail_11",
+      "at": [
+        -5.4,
+        4.5,
+        0
+      ],
+      "part": "tail_12.vox",
+      "joint": [
+        6,
+        5.7,
+        11.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_13",
+      "parent": "tail_12",
+      "at": [
+        -5.3,
+        0.5,
+        0
+      ],
+      "part": "tail_13.vox",
+      "joint": [
+        5,
+        5.0,
+        7.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_14",
+      "parent": "tail_13",
+      "at": [
+        -5.3,
+        3.0,
+        0
+      ],
+      "part": "tail_14.vox",
+      "joint": [
+        8,
+        5.3,
+        7.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_15",
+      "parent": "tail_14",
+      "at": [
+        -5.4,
+        4.5,
+        0
+      ],
+      "part": "tail_15.vox",
+      "joint": [
+        8,
+        5.7,
+        8.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "tail_16",
+      "parent": "tail_15",
+      "at": [
+        -5.3,
+        3.0,
+        0
+      ],
+      "part": "tail_16.vox",
+      "joint": [
+        8,
+        5.0,
+        4.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -45,
+          45
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    }
+  ]
+}

@@ -47,6 +47,31 @@
       }
     },
     {
+      "ms": 20,
+      "name": "hold: still hovering before the drift",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 0,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 0,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
       "ms": 220,
       "name": "tell: drifts back and up, glow gathering",
       "ease": "in-out",
