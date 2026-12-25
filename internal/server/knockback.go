@@ -62,7 +62,7 @@ func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
 	}
 	blocks *= 1 - s.stands(t).Resists
 	b, was, turn := t.brain, t.pos, t.brain.turn
-	to := was
+	to, most := was, 0.0
 	steps := math.Ceil(blocks / solidStep)
 	for i := 1.0; i <= steps; i++ {
 		far := blocks * i / steps
@@ -74,13 +74,14 @@ func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
 		// A body it is pushed away from, as the keeper who hit it from up
 		// close, makes room ahead and does not stop it.
 		r := s.room(t, line)
-		if (r[0]-line[0])*dx+(r[2]-line[2])*dz >= -1e-9 {
-			if r, ok = s.leapTo(t, r); ok {
-				to = r
-				continue
-			}
+		if !past && (r[0]-line[0])*dx+(r[2]-line[2])*dz < -1e-9 {
+			break
 		}
-		if !past {
+		// Room that a body makes may lie behind: only what is further counts.
+		got := (r[0]-was[0])*dx + (r[2]-was[2])*dz
+		if r, ok = s.leapTo(t, r); ok && (!past || got > most) {
+			to, most = r, got
+		} else if !past {
 			break
 		}
 	}
