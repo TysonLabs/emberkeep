@@ -371,6 +371,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 	b := t.brain
 	b.landed = true
 	s.tellThing(t, proto.Landed{ID: t.id, At: at})
+	hit := false
 	for _, p := range t.run.players {
 		if !t.run.up(p) || !sameFloor(t, p) {
 			continue
@@ -386,7 +387,9 @@ func (s *Server) landAttack(t *thing, at float64) {
 			}
 			if !s.covered(t, p) { // behind a Little Wall (#480)
 				was := p.health
-				s.harm(p, t, t.hits(harm), at)
+				if s.harm(p, t, t.hits(harm), at) {
+					hit = true
+				}
 				if p.health < was {
 					s.giveSlow(p, b.attack, at)
 				}
@@ -396,6 +399,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 		for _, q := range b.in {
 			if q == p {
 				p.dodges++
+				s.diaryDodge(p, t)             // #622
 				s.lanternAdds(p, lanternDodge) // #485
 				s.tellThing(t, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
 				s.echoDodged(p, t, at) // #486
@@ -403,6 +407,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 			}
 		}
 	}
+	s.diaryAttack(t, hit) // Count once, after hits and dodges can open the fight.
 	// The hit above may have downed the last keeper. Falling removes the
 	// foes immediately, so this vanished attack must not open afterward.
 	if t.run.delve != nil && t.run.phase != proto.DungeonFight {

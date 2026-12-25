@@ -78,6 +78,7 @@ type pocket struct {
 	y    float64                   // the ground's height in its middle
 	home func(pos [3]float64) bool // whether a place is a home, where no pack fights; nil in the Old layout
 	kind []pocketKind
+	own  []pocketKind // kind, but while a playtest scene has others there (scene.go)
 	hash uint64
 
 	// slots are its creatures since it was last filled, those beaten too;
@@ -151,7 +152,7 @@ func (s *Server) makePockets() {
 			if !ok {
 				continue
 			}
-			pk := &pocket{Site: site, zone: z, kind: kinds, dawns: s.dawns}
+			pk := &pocket{Site: site, zone: z, kind: kinds, own: kinds, dawns: s.dawns}
 			if s.land.Layout == hexgrid.Home {
 				pk.home = func(pos [3]float64) bool {
 					return !s.wild(int(math.Floor(pos[0])), int(math.Floor(pos[2])))
@@ -791,7 +792,7 @@ func (s *Server) pocketFight(pk *pocket) {
 			if !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
 				pk.dawn = false // a whole pack's fight starts after that sunrise
 			}
-			s.pocketWhole(pk, tune.Party(there))
+			s.pocketWhole(pk, tune.Party(max(there, s.scene.Party)))
 		}
 	case pk.fought && s.now >= pk.lastIn+tune.HealAfter:
 		pk.fought = false

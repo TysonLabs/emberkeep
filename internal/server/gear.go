@@ -187,6 +187,7 @@ func (s *Server) loot(p *player, from gear.Source) gear.Found {
 		return found
 	}
 	s.keepKit(p, kit)
+	s.diaryLoot(p, found) // #622
 	p.out = append(p.out, proto.Found{Found: found})
 	p.toldGear(proto.ActNone, 0, proto.Kept)
 	return found

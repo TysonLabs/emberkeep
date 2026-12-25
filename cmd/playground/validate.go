@@ -32,6 +32,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/jokebook"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/loot"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -303,6 +304,12 @@ func validate(dir string) validation {
 	v.file(read, zonefile.Name, func(path string, b []byte) error { return v.zones(path, b, tier) }) // the leveling zones (#549)
 	v.file(read, encounter.Name, v.encounters)                                                       // their encounter pockets (#567)
 	v.file(read, homekeep.File, func(path string, b []byte) error { return v.homeKeep(path, b, tier) })
+	v.folder(read, playtest.Dir, func(files fs.FS) []error { // the playtest scenes (#624)
+		if _, err := playtest.Load(files); err != nil {
+			return []error{err}
+		}
+		return nil
+	})
 	v.folder(read, questprop.Dir, v.questProps) // how their things look (#467)
 	// The bodies and movement of the cast (#463, docs/cast.md): all or none.
 	v.folder(read, castmodel.Dir, func(files fs.FS) []error {
@@ -323,7 +330,7 @@ func validate(dir string) validation {
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/, world/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/, playtest/, world/)", dir))
 	}
 	return v
 }

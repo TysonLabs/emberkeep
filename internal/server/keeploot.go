@@ -259,6 +259,7 @@ func (s *Server) win(p *player, w gear.Win) {
 		return
 	}
 	s.keepKit(p, kit)
+	s.diaryLoot(p, found) // #622
 	p.out = append(p.out, proto.Found{Found: found})
 	p.toldGear(proto.ActNone, 0, proto.Kept)
 }

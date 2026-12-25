@@ -14,6 +14,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 )
 
@@ -229,8 +230,8 @@ func worldDir(dir string) string { return filepath.Join(dir, "world") }
 // address of this computer, on the usual port.
 //
 // home is the folder of the world it opens; dir is the launcher's own,
-// where the log is kept.
-func startServer(path, dir, home, password, addr string) (*proc, *served, error) {
+// where the log is kept. playtest has it keep a playtest journal (#622).
+func startServer(path, dir, home, password, addr string, playtest bool) (*proc, *served, error) {
 	world := worldDir(home)
 	if err := os.MkdirAll(world, 0o755); err != nil {
 		return nil, nil, err
@@ -242,6 +243,9 @@ func startServer(path, dir, home, password, addr string) (*proc, *served, error)
 	cmd := exec.Command(path, args...)
 	cmd.Dir = dir
 	cmd.Env = environment(password, logfile.ServerEnv, logOf(dir, "server.log"))
+	if playtest {
+		cmd.Env = append(cmd.Env, journal.ServerEnv+"=1")
+	}
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return nil, nil, err

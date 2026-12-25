@@ -17,6 +17,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/update"
@@ -40,6 +41,9 @@ func TestMain(m *testing.M) {
 		io.Copy(io.Discard, os.Stdin)
 		// What it was started with, for the test to read.
 		os.WriteFile(filepath.Join(os.Args[2], "ended"), []byte(strings.Join(os.Args[1:], " ")+"\n"+os.Getenv(host.PasswordEnv)), 0o644)
+		if os.Getenv(journal.ServerEnv) == "1" {
+			os.WriteFile(filepath.Join(os.Args[2], "journal"), nil, 0o644)
+		}
 		fmt.Fprintln(os.Stdout, "2026/12/15 10:00:09 stopped")
 	case "deaf": // a server that does not stop
 		fmt.Fprintln(os.Stdout, "2026/12/15 10:00:00 "+host.SaysListening+"[::]:27400")
@@ -190,7 +194,7 @@ func TestAGameThatIsRefused(t *testing.T) {
 func TestAServerTheLauncherStarts(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv(actEnv, "server")
-	p, info, err := startServer(os.Args[0], dir, dir, "hearth", "")
+	p, info, err := startServer(os.Args[0], dir, dir, "hearth", "", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -210,10 +214,13 @@ func TestAServerTheLauncherStarts(t *testing.T) {
 	if want := "-dir " + worldDir(dir) + " -stop-with-stdin\nhearth"; err != nil || string(got) != want {
 		t.Errorf("the server was started with %q (%v), want %q", got, err, want)
 	}
+	if _, err := os.Stat(filepath.Join(worldDir(dir), "journal")); err != nil {
+		t.Error("the server was not told to keep a playtest journal")
+	}
 
 	t.Run("that does not stop", func(t *testing.T) {
 		t.Setenv(actEnv, "deaf")
-		p, info, err := startServer(os.Args[0], t.TempDir(), t.TempDir(), "", "")
+		p, info, err := startServer(os.Args[0], t.TempDir(), t.TempDir(), "", "", false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -228,7 +235,7 @@ func TestAServerTheLauncherStarts(t *testing.T) {
 	})
 	t.Run("that cannot listen", func(t *testing.T) {
 		t.Setenv(actEnv, "busy")
-		p, info, err := startServer(os.Args[0], t.TempDir(), t.TempDir(), "", "")
+		p, info, err := startServer(os.Args[0], t.TempDir(), t.TempDir(), "", "", false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -454,7 +461,7 @@ func TestWhereTheLogsGo(t *testing.T) {
 		t.Errorf("the launcher's log holds %q", got)
 	}
 	// A server likewise.
-	s, _, err := startServer(os.Args[0], dir, dir, "", "")
+	s, _, err := startServer(os.Args[0], dir, dir, "", "", false)
 	if err != nil {
 		t.Fatal(err)
 	}

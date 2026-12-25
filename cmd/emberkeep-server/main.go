@@ -29,6 +29,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -106,6 +107,10 @@ func addresses(port int) []string {
 	return out
 }
 
+// journalTime is how long a server that stops waits for the last lines of
+// its playtest journal.
+const journalTime = 3 * time.Second
+
 func run() error {
 	dir := flag.String("dir", ".", "the folder the world is saved in")
 	addr := flag.String("addr", fmt.Sprintf(":%d", host.DefaultPort), "the address to listen on")
@@ -116,6 +121,7 @@ func run() error {
 	logTo := flag.String("log", "", "the file to keep the log in as well as printing it, or none (default: "+logfile.ServerEnv+", then logs/server.log in the world's folder)")
 	dayMinutes := flag.Float64("day-minutes", 0, fmt.Sprintf("how long a whole day and night takes on the land, in real minutes, from %d to %d (default %g; the night is about a quarter of it)", daytime.MinDayMinutes, daytime.MaxDayMinutes, daytime.Built().DayMinutes))
 	leash := flag.Bool("stop-with-stdin", false, "save and stop when standard input ends: for a program that starts the server and must be able to stop it on any system")
+	playtest := flag.Bool("playtest", os.Getenv(journal.ServerEnv) == "1", "keep a playtest journal of fights, falls, XP, loot and quests in the folder playtest of the world's folder: see docs/playtest-journal.md (or set "+journal.ServerEnv+"=1)")
 	flag.Parse()
 	if flag.NArg() > 0 {
 		return fmt.Errorf("unexpected argument %q", flag.Arg(0))
@@ -175,6 +181,20 @@ func run() error {
 			logger.Printf("standard input ended: stopping")
 			stop()
 		}()
+	}
+	if *playtest {
+		path := filepath.Join(*dir, journal.Folder, journal.WorldFile)
+		out := journal.Open(path, logger.Printf)
+		defer func() {
+			// Here nothing else uses the server any more.
+			s.EndJournal()
+			out.Close(journalTime)
+			if n := out.Lost(); n > 0 {
+				logger.Printf("%d lines of the playtest journal could not be kept", n)
+			}
+		}()
+		s.KeepJournal(out)
+		logger.Printf("a playtest journal is kept in %s", path)
 	}
 	err = host.Serve(ctx, ln, s, host.Options{Password: *password, SavePath: path, SaveEvery: *every, Log: logger.Printf})
 	if err != nil {

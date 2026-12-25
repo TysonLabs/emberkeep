@@ -66,6 +66,9 @@ type Prefs struct {
 	Effects       int  // a place in EffectsWords
 	ThirdPerson   bool // the view the game starts in
 	ReducedMotion bool
+	// Playtest is Playtest marks (#622), which only the game changes: a
+	// world the launcher starts then keeps a journal.
+	Playtest bool
 }
 
 // starts are the choices of a game that was never played.
@@ -87,6 +90,7 @@ func Load(path string) Prefs {
 	p.Windowed = isOn(all["windowed"])
 	p.ThirdPerson = isOn(all["third_person"])
 	p.ReducedMotion = isOn(all["reduced_motion"])
+	p.Playtest = isOn(all["playtest"])
 	var sound struct {
 		Off     bool     `json:"off"`
 		Overall *float64 `json:"overall"`

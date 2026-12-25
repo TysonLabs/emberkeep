@@ -29,10 +29,12 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/homecheck"
+	"github.com/TysonLabs/emberkeep/internal/journal"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -81,6 +83,10 @@ type Config struct {
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
 	DayMinutes float64
+	// Playtest makes a world for the playtest scenes (scene.go, #624): only
+	// it lets ApplyScene set a keeper up, and it is never saved. Never a
+	// server for players, or a kept world.
+	Playtest bool
 }
 
 // shown is how the other players are told where a player is.
@@ -225,6 +231,8 @@ func (p *player) onLand() ([3]float64, float64) {
 
 // Server is one world and the players on it.
 type Server struct {
+	playtest bool           // Config.Playtest (#624)
+	scene    playtest.Scene // the one that applies (scene.go): the zero Scene on every other server
 	capacity int
 	land     worldgen.Land
 	hearths  map[int][3]float64 // where each keeper's is, once asked (hearthOf)
@@ -314,6 +322,7 @@ type Server struct {
 	questLands           map[int]*landLook                // quest_home.go
 	questGround          map[int]homecheck.Land
 	samples              map[[3]int][3]int // quest_sample.go: where each is
+	sampled              [][3]int          // and what a playtest scene changed for them and has not told
 	questLast, questNext float64
 	questTold            []toldAll // what the whole server was told of lately (quest_told.go)
 	// partyNews: a party, an invitation, a keeper here or a weapon
@@ -352,6 +361,8 @@ type Server struct {
 	encounters  []*encounter.Tuning
 	testSites   map[string][]encounter.Site
 	testKinds   map[string]int
+
+	diary *diary // the playtest journal (diary.go, #622), nil for none
 }
 
 // Errors that Join gives.
@@ -389,7 +400,7 @@ func New(c Config) (*Server, error) {
 	if c.Generate != nil {
 		fresh = c.Generate
 	}
-	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, generate: c.Generate, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, playtest: c.Playtest, generate: c.Generate, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil
@@ -517,6 +528,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
+	s.diaryHere(p, journal.EventJoin)
 	return p.number, nil
 }
 
@@ -540,6 +552,7 @@ func (s *Server) Leave(who int) {
 	if p == nil {
 		return
 	}
+	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
 	p.landSteps = landHistory{}
