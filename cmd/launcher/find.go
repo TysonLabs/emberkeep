@@ -138,9 +138,19 @@ func (u *ui) meet() {
 	if !slices.EqualFunc(before, u.familyGames(now), func(a, b familyGame) bool { return a.addr == b.addr && a.name == b.name }) {
 		u.cardsAt = now
 		if !u.ff.grown {
-			u.dropFocus() // Enter must not join another game than the one it was on
+			u.leaveCard() // Enter must not join another game than the one it was on
 		}
 	}
+}
+
+// leaveCard takes the keyboard off the part of Friends it is on, as the parts
+// change places. The next Enter was meant for that part: it must not join the
+// first game either, until the player presses Tab or comes back to Friends.
+func (u *ui) leaveCard() {
+	if u.kit != nil && u.kit.Keys() {
+		u.noEnter = true
+	}
+	u.dropFocus()
 }
 
 // looking says whether games on the home network are being looked for. A

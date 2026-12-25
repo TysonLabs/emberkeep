@@ -14,6 +14,29 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 2.7.0
+
+2.7.0 is protocol 32, the same as 2.6.0. Worlds and settings of 2.6.0 open in it.
+Update every computer all the same, so that everyone sees the same screens.
+
+- **Find a game at home (#554).** Host on one computer. Open Friends on another
+  on the same network. Does "Dad's game" come up by itself, and does JOIN work,
+  with and without a password? Say yes if Windows or macOS asks about the network.
+  Press STOP HOSTING: the card must go away.
+- **The launcher's new look (#547).** Can a child find PLAY, Friends and Worlds
+  without help? Try a new name and picture, and a second world.
+- **Updates while it is open (#547).** Leave the launcher open. When a version comes
+  out, PLAY becomes UPDATE. Press it. Does the launcher come back by itself?
+- **Full screen (#547).** Start the game, press Alt-Tab and come back, then F11 twice.
+  Quit and start again: it must open as you left it.
+- **The loading screen (#550).** Start, join a friend, and travel to a dungeon and back.
+  Do you ever come into a land that is not there yet? Does the bar ever stop?
+- **The Map (#548).** Press M on the land. Find your hearth, a friend and your quest.
+  Is anything missing that the small map had?
+- **The new screen (#551).** Can a child find the quest line, their health and the
+  five buttons? Try every menu, and UI size small and extra large.
+- **The sky (#539).** Is it black at the start on Windows? Send `game.log`.
+
 ## What to try in 2.6.0
 
 2.6.0 is protocol 32: it does not play with 1.0.0. Every game and

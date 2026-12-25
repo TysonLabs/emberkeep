@@ -1,10 +1,10 @@
 {
-  "version": "2.6.0",
-  "short": "25 quests & 16 weapons",
+  "version": "2.7.0",
+  "short": "Find family games & a map",
   "cards": [
-    {"picture": "highlights/quests", "title": "25 quests!", "line": "Wake sleepy giants and chase flying books."},
-    {"picture": "highlights/world", "title": "A tiny, detailed world", "line": "Door handles, flower boxes, moss and mushrooms."},
-    {"picture": "highlights/animals", "title": "New animal friends", "line": "Look for a fox and a hedgehog at dusk."},
-    {"picture": "highlights/pip", "title": "Meet Pip!", "line": "A little spark with nearly 300 jokes."}
+    {"picture": "highlights/friends", "title": "Find family games!", "line": "See a game at home? Press JOIN and hop in."},
+    {"picture": "highlights/map", "title": "A map of the land", "line": "Press M to find your hearth and your friends."},
+    {"picture": "highlights/hud", "title": "See more of the world", "line": "Small, tidy buttons. More room for adventure!"},
+    {"picture": "highlights/loading", "title": "Ready, set, go!", "line": "The bar fills up, and in you go."}
   ]
 }

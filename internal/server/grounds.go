@@ -134,6 +134,7 @@ func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, y
 	left := p.in
 	if to == proto.Land {
 		p.pos, p.yaw = p.left, p.leftYaw
+		p.loadsUntil = s.now + loadTime // they may have left it inside a ward
 		p.aim = p.yaw
 	} else {
 		if p.in == proto.Land {

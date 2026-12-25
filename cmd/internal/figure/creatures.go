@@ -45,7 +45,7 @@ func creatureParts(k *creature.Kind) (map[int]*grid, error) {
 // upload set the parts are put on the graphics card, which needs the
 // window open.
 func newCreature(k *creature.Kind, parts map[int]*grid, upload bool) Model {
-	m := Model{Name: k.Name, Note: k.Note, Rig: k.Rig, Kind: k}
+	m := Model{Name: k.Name, Note: k.Note, Rig: k.Rig, Kind: k, halos: creatureHalos(len(k.Rig.Bones), parts)}
 	if upload {
 		v := &voxParts{bones: make([]rl.Mesh, len(k.Rig.Bones))}
 		for bone := range k.Rig.Bones {
@@ -77,4 +77,21 @@ func LoadCreatures() []Model {
 		out = append(out, newCreature(k, parts, true))
 	}
 	return out
+}
+
+// LoadCreature puts one creature on the graphics card that is not among
+// the built-in ones, such as a design's folder the playground was given.
+// The window must be open. Its files are not checked beforehand as the
+// built-in ones are, so a part that cannot be used is an error here.
+// Unload frees it.
+func LoadCreature(k *creature.Kind) (Model, error) {
+	if !ready {
+		setUp()
+		ready = true
+	}
+	parts, err := creatureParts(k)
+	if err != nil {
+		return Model{}, err
+	}
+	return newCreature(k, parts, true), nil
 }

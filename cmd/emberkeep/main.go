@@ -1993,9 +1993,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 	}
 	// stillLoading draws the loading screen between two slow parts of the start.
+	// Each frame forgets that the window was closed in the one before, so
+	// it is kept here: the game then ends as soon as it would begin.
+	closing := false
 	stillLoading := func() {
 		if screen != nil {
+			closing = closing || rl.WindowShouldClose()
 			screen.frame(stepDraw, 0)
+			closing = closing || rl.WindowShouldClose()
 		}
 	}
 	link, welcome, valley, early, err := come()
@@ -2178,7 +2183,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	wantWorkshop := false   // -workshop was given: a screenshot waits for the workshop
 	wantDungeon := false    // -dungeon was given: a screenshot waits for the dungeon
 	var pieceLoad sceneLoad // of a -bench in a quest's set piece
-	for !rl.WindowShouldClose() && !g.menu.quit {
+	for !closing && !rl.WindowShouldClose() && !g.menu.quit {
 		pollDevData(float64(rl.GetFrameTime()))
 		// The Detail setting, or -detail. Between Off and any other the
 		// land is meshed again, as for the look: the faces of dressed

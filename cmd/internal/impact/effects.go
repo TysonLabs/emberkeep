@@ -233,9 +233,16 @@ func LoadFrames() (f Frames, err error) {
 	rl.SetTextureFilter(f.atlas, rl.FilterPoint)
 	f.sprites = textureOf(SpriteSheet())
 	rl.SetTextureFilter(f.sprites, rl.FilterPoint)
-	f.glow = textureOf(GlowPicture())
-	rl.SetTextureFilter(f.glow, rl.FilterBilinear)
+	f.glow = LoadGlow().glow
 	return f, nil
+}
+
+// LoadGlow puts only the soft glow on the graphics card: all DrawHalos
+// needs.
+func LoadGlow() Frames {
+	f := Frames{glow: textureOf(GlowPicture())}
+	rl.SetTextureFilter(f.glow, rl.FilterBilinear)
+	return f
 }
 
 // Unload takes the pictures off the graphics card.

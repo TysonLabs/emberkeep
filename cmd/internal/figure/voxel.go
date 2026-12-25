@@ -45,6 +45,8 @@ type grid struct {
 	// a corner's light.
 	beside    *grid
 	besideOff [3]int
+	// spots are where the part has a halo (halo.go).
+	spots []spot
 }
 
 // cols gives the columns of cells, along x, the part draws: from lo up to
@@ -182,6 +184,7 @@ func (g *grid) mirror() *grid {
 	m.size, m.exact = g.size, g.exact
 	m.cut, m.rowLo, m.rowHi = g.cut, g.rowLo, g.rowHi
 	m.colCut, m.colLo, m.colHi = g.colCut, g.colLo, g.colHi
+	m.spots = mirrorSpots(g.spots)
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {

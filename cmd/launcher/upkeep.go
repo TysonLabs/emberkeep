@@ -75,6 +75,18 @@ func (u *ui) goBack(version string) bool {
 	return true
 }
 
+// olderGame looks for a newer version when a server turned the game away
+// for being old. While others play on a server of this launcher it only
+// looks: a check can start a newer launcher, which would stop that server.
+func (u *ui) olderGame() {
+	u.say("The server is newer than this game. Looking for a newer version...", true)
+	if u.hosting() {
+		u.f.look(true)
+		return
+	}
+	u.f.again()
+}
+
 // tryAgain forgets that a version did not start, and gets it again.
 func (u *ui) tryAgain() {
 	if err := u.f.store.Forgive(); err != nil {

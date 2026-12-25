@@ -1,5 +1,28 @@
 [
   {
+    "version": "2.7.0",
+    "date": "2026-12-25",
+    "title": "Find your family, find your way!",
+    "new": [
+      "Is somebody at home hosting a game? Now it shows up in Friends by itself. Press JOIN and hop in!",
+      "Press M for a map of the whole land. Find your hearth, your friends and your next quest. Roll the mouse wheel to look closer.",
+      "The launcher has a whole new look, with a campfire. Pick a picture for your keeper!",
+      "Watch the bar fill up while your world gets ready. Then in you go!"
+    ],
+    "better": [
+      "More room to see the world! The buttons on the screen are small and tidy now.",
+      "Your quest is one line at the top right, with a gold dot. The big map on M takes the place of the small map.",
+      "Character, Weapons, Inventory, Talents and the Guide all have the same clean look.",
+      "Weapons shows every skill, and which one your Twist changes.",
+      "The game starts in full screen. Press F11 for a window, and it remembers.",
+      "Choose Detail, Effects and Camera view in the launcher, before you play: Settings, Game."
+    ],
+    "fixed": [
+      "Monsters in the Keep cannot hurt you while your world is still loading."
+    ],
+    "grown_ups": "For grown-ups: worlds and settings from 2.6 open in 2.7 as they are. While you host, the launcher answers other launchers on your home network with your player name, the world's name and whether there is a password, and everyone on that network can see them. It stops when you press STOP HOSTING, and a game played alone is never shown. Windows or macOS may ask once if Emberkeep may use the network: say yes on both computers for games to be found. If a game does not show up, type its address in Friends, as before. The launcher now looks for a new version while it is open. PLAY then says UPDATE, and nothing is installed until you press it. Update every computer in the family, and a server program that you run by hand. We know of one Windows computer where the sky is black at the start of the game, and we are looking for the cause."
+  },
+  {
     "version": "2.6.0",
     "date": "2026-12-24",
     "title": "A whole new world!",

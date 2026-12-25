@@ -6,7 +6,7 @@ recordings, and no AI model for effects or music. People speak by [Spoken lines]
 **Built now:** the file formats, their readers and checks, the types and interfaces below, the synth and the sound tool
 ([The synth and the sound tool](soundtool.md)), the mixer, the library, the player and the director. The game plays sound.
 **Not built yet:** marks in the clips: no clip has `events` yet, so a swing follows the blow's
-hit time. Nobody has judged most of the sounds by ear.
+hit time. The game does not play the sounds of a creature's clip either (see [Sounds in a clip](#sounds-in-a-clip)). Nobody has judged most of the sounds by ear.
 
 ## The parts
 
@@ -241,11 +241,14 @@ A clip, a person's or a creature's, may start sounds:
 ```
 
 - `sound` is an event's name. The times are in order, and not after the clip's end; in a loop they are before it. At most 32.
+- A creature's clip may also start effects and cues at a bone, in the same `events`:
+  [Effects and cues at a bone](animation.md#effects-and-cues-at-a-bone).
 - The playground's clip editor keeps them, and refuses to end a clip before its last sound.
 - The director plays a mark when the clip's time passes it: `pose.SoundsBetween(marks, before, now)`. Use the clip's own time. The bow's clip
   waits in its wind-up while the player draws, and its loose is not heard before it is let go.
-- A creature's attack may be stretched to a longer wind-up. `clipAt` in `cmd/emberkeep/creatures.go` gives the clip's own time, so the marks
-  stretch with it. To plan one ahead, `Clip.SoundTime` gives when it comes.
+- **Not built yet: the sounds in a creature's clip.** They are read, checked, kept and listed in the playground, and the game does not play
+  them. A creature's attack makes the sounds the director gives it. When they are built: an attack may be stretched to a longer wind-up, and
+  `Clip.SoundTime` gives when a mark then comes, as it does now for effects at a bone (`cmd/emberkeep/clipevents.go`).
 - A clip that is stopped starts no more sounds, and ends those that loop.
 - Marks are for what the body does: a swing, a grunt, a foot. What a hit lands on comes from the server's event, not from the clip.
 - The server reads the marks with the clip and does nothing with them. The network and the saved world do not change.

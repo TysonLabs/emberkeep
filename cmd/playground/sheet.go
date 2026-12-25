@@ -302,6 +302,10 @@ type request struct {
 	// cam is -cam's camera: its height and distance for every cell. Nil
 	// for the sheet's own.
 	cam *camera
+	// fit asks for a creature's views to be framed by what it fills
+	// (-out-sheet), and sights is then the camera of each cell.
+	fit    bool
+	sights []sight
 }
 
 func (r request) kindOf(model int) *creature.Kind {
@@ -323,24 +327,35 @@ func (r request) moments() error {
 	return nil
 }
 
+// viewCells gives a creature that stands one way, from every side.
+func (r request) viewCells(b *beast) []cell {
+	out := make([]cell, 0, len(rounds))
+	for _, v := range rounds {
+		out = append(out, cell{alone: -1, model: r.model, beast: b, angle: v.angle, label: v.name})
+	}
+	return out
+}
+
 // beastCells gives the cells of a sheet of one creature.
 func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
+	if r.kind == "views" && clipOf(k, r.motion) != nil {
+		b := standing(heldMoment(k, r.motion))
+		return r.viewCells(b), fmt.Sprintf("%s: %s", k.Name, r.motion), nil
+	}
 	m, known := creature.Motions[r.motion]
 	if !known {
 		return nil, "", fmt.Errorf("a creature has no movement called %q; its movements are %s", r.motion, strings.Join(creature.MotionNames(), ", "))
 	}
 	if m.Attack && k.Attack == nil {
+		if isExternal(k) {
+			return nil, "", fmt.Errorf("%s has no attack in the game to draw key by key: save its clip with -anim attack and -out-gif", k.Name)
+		}
 		return nil, "", fmt.Errorf("%s has no attack", k.Name)
 	}
 	a := creature.Animator{Kind: k}
 	if r.kind == "views" {
 		a.Strike(m)
-		b := standing(&a)
-		out := make([]cell, 0, len(rounds))
-		for _, v := range rounds {
-			out = append(out, cell{alone: -1, model: r.model, beast: b, angle: v.angle, label: v.name})
-		}
-		return out, fmt.Sprintf("%s: %s", k.Name, r.motion), nil
+		return r.viewCells(standing(&a)), fmt.Sprintf("%s: %s", k.Name, r.motion), nil
 	}
 	if err := r.moments(); err != nil {
 		return nil, "", err

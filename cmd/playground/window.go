@@ -173,6 +173,10 @@ func (v *viewer) load() {
 	var said bytes.Buffer
 	// The creatures come after the characters, and are chosen as they are.
 	v.models = append(figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said)), figure.LoadCreatures()...)
+	var err error
+	if v.models, err = addExternal(v.models); err != nil {
+		fmt.Fprintln(io.MultiWriter(os.Stderr, &said), "playground:", err)
+	}
 	if err := wearHands(v.models); err != nil {
 		fmt.Fprintln(&said, "playground:", err)
 	}
@@ -301,6 +305,10 @@ func (v *viewer) start() {
 	v.beast = creature.Animator{}
 	if k := v.models[v.model].Kind; k != nil {
 		v.beast.Kind = k
+		if spinning {
+			v.beast = *heldMoment(k, v.motions[v.motion])
+			return
+		}
 		if v.beastClip() != nil {
 			v.showBeast() // a clip is laid out in time, as a person's movement is
 			return
@@ -390,11 +398,13 @@ func (v *viewer) keys() {
 		v.poseKeys() // the arrows choose and turn a joint
 	} else {
 		if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
+			spinning = false
 			v.model = turn(v.model, by, len(v.models))
 			v.chosen = v.names[v.model]
 			v.follow()
 		}
 		if by := btoi(rl.IsKeyPressed(rl.KeyDown)) - btoi(rl.IsKeyPressed(rl.KeyUp)); by != 0 {
+			spinning = false
 			v.motion = turn(v.motion, by, len(v.motions))
 			v.start()
 		}
@@ -500,6 +510,13 @@ func (v *viewer) advance(dt float64) {
 	v.nudge = 0
 	if v.paused {
 		dt = 0
+	}
+	if spinning && v.beast.Kind != nil {
+		if nudge != 0 {
+			dt = float64(nudge) * stepTime
+		}
+		v.clock = max(0, v.clock+dt)
+		return
 	}
 	if v.beast.Kind != nil && v.beastClip() != nil {
 		switch {
@@ -663,6 +680,9 @@ func (v *viewer) look(dt float64) {
 	v.looked = 0
 	if v.watch.settled(stamp(v.dir)) {
 		v.load()
+	}
+	if outside != nil {
+		outside.look(v)
 	}
 }
 
@@ -909,6 +929,7 @@ var poseHelp = []string{
 type windowExtras struct {
 	compare compareOptions // -compare, -compare-data, -compare-mode
 	span    onionRange
+	anim    bool   // the movement is named as -anim names it
 	check   string // -check: write the checks to this file, draw nothing, and end
 	// vfxSheet takes -vfx-sheet's pictures: every ability effect, in
 	// third and first person (abilityfx.go).
@@ -952,9 +973,21 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if err := v.chooseHold(hold); err != nil {
 		return err
 	}
-	which, err := pick(model, v.names)
+	which, err := pickModel(model, v.names)
 	if err != nil {
 		return err
+	}
+	if spinning && v.models[which].Kind == nil {
+		return fmt.Errorf("-anim %s turns a creature, and %s is a character", turntable, v.names[which])
+	}
+	if kind := v.models[which].Kind; extra.anim || isExternal(kind) {
+		resolve := resolveAnim
+		if spinning {
+			resolve = resolvePose
+		}
+		if motion, err = resolve(kind, v.names[which], motion); err != nil {
+			return err
+		}
 	}
 	v.model = which
 	v.chosen = v.names[which]
@@ -1091,6 +1124,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.drawTune()
 			v.words()
 			v.readout()
+			v.drawEventList()
 			v.drawCounts()
 			v.drawBar()
 		}
@@ -1194,12 +1228,17 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		var lift float64
 		v.stance, lift = v.beast.Stance(v.stance)
 		who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Side()), float32(v.beast.Squash())
+		if spinning {
+			who.Yaw = float32(math.Mod(v.clock, turnTime) / turnTime * 2 * math.Pi)
+		}
 		if v.posed.on && v.posed.kind == m.Kind {
 			var shift, side, squash float64
 			v.stance, lift, shift, side, squash = v.beast.Posed(v.posed.valsAt, v.posed.vals, v.stance)
 			who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(shift), float32(side), float32(squash)
 		}
-		act, _, since = v.beast.Attacking()
+		if !spinning {
+			act, _, since = v.beast.Attacking()
+		}
 	} else {
 		f, err = focusOn(focusNames[v.part], m.Body)
 		if v.fx.on && v.part == 0 {
@@ -1242,6 +1281,9 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		shape := blowShape(act, since)
 		s.reach, s.arc, s.wide = shape.ReachWith(length(who.Main)), shape.Arc, shape.Wide
 		s.hit = justHit(act, since)
+	}
+	if p, ok := v.clipPlaying(); ok {
+		s.extra = p.with(s.extra, v.clock, v.fx.seed, v.frames)
 	}
 	if !fx && !(v.telegraph && m.Kind != nil) {
 		st.paint(ground)

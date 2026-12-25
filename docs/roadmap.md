@@ -12,6 +12,7 @@ As of 24 December 2026:
 - **Released:** 2.6.0, on 24 December, with all of 2.0 to 2.5, which were
   never published by themselves. A world of 1.0.0 does not open in it. Players
   get it with the launcher. See [The launcher and releases](launcher.md).
+- **Released:** 2.7.0, on 25 December. Worlds of 2.6.0 open in it.
 
 | Release | What is in it |
 |---|---|
@@ -22,6 +23,7 @@ As of 24 December 2026:
 | 2.4 | 16 weapons, 20 mixes, and quests 7 to 17: the giants and the Odd Jobs |
 | 2.5 | Quests 18 to 25, which end the story ([notes](quests/needs-2.5.md)), and the balance of weapons and XP |
 | 2.6 | What the first playtest of 2.5 asked for (#499 to #507): spoken lines and Pip's jokes, one place for a quest's information, a trail that stays, F as the action key, aiming up and down, shapes that lie on the ground, a hedgehog and a fox |
+| 2.7 | The launcher's new look, updates while it is open and games found on the home network (#540), a small HUD and one look for the menus with a basic Map on M (#542), and a loading screen (#545) |
 
 - **Balanced by robots:** the weapons, the parties and the quests' XP
   ([Balance](balance.md)).

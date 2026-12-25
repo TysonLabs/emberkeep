@@ -94,6 +94,7 @@ type ui struct {
 	found      []lan.Found // the games open on the home network now
 	cardsAt    time.Time   // when the cards of Friends last moved
 	earlyPress bool        // the press of now began before the cards were still
+	noEnter    bool        // the keyboard was taken off a part of Friends: Enter alone joins nothing
 
 	kit  *kit.Kit // the UI kit, while there is a window
 	art  gallery  // the launcher's own pictures
@@ -322,8 +323,7 @@ func (u *ui) watch() {
 				llog.Printf("the game ended")
 				u.say("", false)
 			case endedOlder:
-				u.say("The server is newer than this game. Looking for a newer version...", true)
-				u.f.again()
+				u.olderGame()
 			case endedUnstarted:
 				if !u.goBack(g.version) {
 					u.say(g.why("The game"), true)
@@ -372,6 +372,7 @@ func (u *ui) show(at screen) {
 	}
 	if u.at != at {
 		u.dropFocus()
+		u.noEnter = false
 	}
 	u.at = at
 }
@@ -526,6 +527,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		if rl.IsWindowMinimized() {
 			// Nothing is seen, so nothing is drawn.
 			u.watch()
+			u.keepUp(time.Now())
+			u.followPrefs()
 			u.meet()
 			rl.WaitTime(0.05)
 			rl.PollInputEvents()

@@ -180,6 +180,7 @@ func fromVox(f *voxfile.File, joint [3]float64, smooth map[string]bool, voxelsAB
 	}
 	g := newGrid(nx, ny, nz, float32(float64(nx)-joint[1]), float32(joint[2]), float32(float64(nz)-joint[0]))
 	g.size, g.exact = 1/float32(voxelsABlock), exact
+	var strength []float32 // of each cell's halo; nil for a part with none
 	for _, v := range m.Voxels {
 		p := f.Palette[v.Colour]
 		c := rl.NewColor(p.R, p.G, p.B, 255)
@@ -189,7 +190,17 @@ func fromVox(f *voxfile.File, joint [3]float64, smooth map[string]bool, voxelsAB
 		case smooth[hexOf(c)]:
 			c.A = alphaSmooth
 		}
-		g.set(nx-1-int(v.Y), int(v.Z), nz-1-int(v.X), c)
+		x, y, z := nx-1-int(v.Y), int(v.Z), nz-1-int(v.X)
+		g.set(x, y, z, c)
+		if s := f.Glow(v.Colour); s > 0 {
+			if strength == nil {
+				strength = make([]float32, len(g.cells))
+			}
+			strength[(y*nz+z)*nx+x] = s
+		}
+	}
+	if strength != nil {
+		g.spots = g.spotsOf(strength)
 	}
 	return g, nil
 }

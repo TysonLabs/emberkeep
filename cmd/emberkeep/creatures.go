@@ -185,6 +185,9 @@ type attacking struct {
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
 	shift float64
+	// shown is the latest server time checked for bone marks, in seconds
+	// or negative infinity before the first frame (clipevents.go).
+	shown float64
 }
 
 // end is when the attack's recovery ends, from its start.
@@ -374,7 +377,7 @@ func (g *game) windUp(e proto.WindUp) {
 	// Another shape of an attack already under way (#325): its ground
 	// only.
 	more := b.wind != nil && !b.wind.ended && b.wind.start == e.Start && b.wind.attack == a
-	w := &attacking{attack: a, start: e.Start, from: t.pos, facing: e.Facing, shift: e.WindUp - a.WindUp}
+	w := &attacking{attack: a, start: e.Start, from: t.pos, facing: e.Facing, shift: e.WindUp - a.WindUp, shown: math.Inf(-1)}
 	switch e.Form {
 	case proto.Circle:
 		if !(e.Radius > 0) {
@@ -502,6 +505,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 	g.crossFolk = g.crossFolk[:0]
 	var bodies []*figure.Figure
 	var cues []cue
+	var marks []boneBurst
 	for id, t := range g.things {
 		b := t.beast
 		if b == nil {
@@ -518,6 +522,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			}
 			shrink = s
 		}
+		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {
@@ -545,6 +550,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			continue // one of a quest's cast (#468)
 		}
 		if b.kind != nil {
+			marks = append(marks, frameMarks...)
 			s, lift := b.anim.Stance(b.stance)
 			b.stance = s
 			squash := b.anim.Squash()
@@ -563,6 +569,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			}
 		}
 	}
+	g.startMarks(marks)
 	return bodies, cues
 }
 
@@ -623,6 +630,16 @@ func spawnRing(since float64) float64 {
 		return 0
 	}
 	return math.Min(1, (spawnCue-since)/spawnRingTo)
+}
+
+// drawHalos draws the soft glow round the glowing voxels of the creatures
+// drawn this frame, after everything solid, so that walls hide it (#557).
+func (s *scene) drawHalos(lens rl.Camera3D) {
+	s.halos = s.halos[:0]
+	for _, b := range s.beasts {
+		s.halos = b.Halos(s.halos)
+	}
+	impact.DrawHalos(lens, &s.frames, s.halos)
 }
 
 // modelOf gives the model of a creature, or nil when it has none on the

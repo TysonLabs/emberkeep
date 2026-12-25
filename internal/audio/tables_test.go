@@ -123,7 +123,7 @@ func TestAStemOfAnotherLengthIsRefused(t *testing.T) {
 }
 
 func TestAClipsUnknownSoundIsFound(t *testing.T) {
-	files := fstest.MapFS{"animation/sproutling/hop.json": {Data: []byte(`{"events": [{"ms": 0, "sound": "hits.stone"}, {"ms": 1, "sound": "hits.none"}]}`)}}
+	files := fstest.MapFS{"animation/sproutling/hop.json": {Data: []byte(`{"events": [{"ms": 0, "sound": "hits.stone"}, {"ms": 1, "sound": "hits.none"}, {"ms": 2, "vfx": "arrow", "bone": "jaw"}, {"ms": 3, "cue": "glint", "bone": "jaw"}]}`)}}
 	errs := Built().CheckClips(files)
 	if len(errs) != 1 || errs[0].Error() != `animation/sproutling/hop.json: event 2: there is no sound event "hits.none"` {
 		t.Error(errs)
