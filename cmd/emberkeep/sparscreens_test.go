@@ -693,8 +693,8 @@ func TestEmberGoalsAndWords(t *testing.T) {
 
 func TestTheScreensAreWhereTheSpecPutsThem(t *testing.T) {
 	first, later := planReady(false), planReady(true)
-	if first.panel != (ui.Rect{X: 380, Y: 200, W: 520, H: 296}) || first.start != (ui.Rect{X: 500, Y: 356, W: 280, H: 64}) ||
-		first.back != (ui.Rect{X: 530, Y: 432, W: 220, H: 48}) || first.how != (ui.Rect{}) || first.titleY != 256 {
+	if first.panel != (ui.Rect{X: 380, Y: 200, W: 520, H: 304}) || first.start != (ui.Rect{X: 500, Y: 356, W: 280, H: 64}) ||
+		first.back != (ui.Rect{X: 530, Y: 432, W: 220, H: 48}) || first.how != (ui.Rect{}) || first.titleY != 240 {
 		t.Errorf("the first Ready to spar?: %+v", first)
 	}
 	if later.panel != (ui.Rect{X: 380, Y: 160, W: 520, H: 392}) || later.start.Y != 324 || later.back.Y != 400 ||
@@ -710,6 +710,18 @@ func TestTheScreensAreWhereTheSpecPutsThem(t *testing.T) {
 	for _, c := range []struct{ in, out ui.Rect }{{first.back, first.panel}, {later.how, later.panel}, {teachGo, teachPanel}, {endBack, endPanel}} {
 		if c.in.X < c.out.X || c.in.Y < c.out.Y || c.in.X+c.in.W > c.out.X+c.out.W || c.in.Y+c.in.H > c.out.Y+c.out.H {
 			t.Errorf("%+v is outside its panel %+v", c.in, c.out)
+		}
+	}
+	// The last button of a screen keeps the panel's padding under it, and the
+	// title is clear of the portraits (#542).
+	for _, c := range []struct{ in, out ui.Rect }{{first.back, first.panel}, {later.how, later.panel}, {teachGo, teachPanel}, {endBack, endPanel}} {
+		if gap := c.out.Y + c.out.H - c.in.Y - c.in.H; gap < 24 {
+			t.Errorf("%+v is %v from the foot of its panel, want 24 or more", c.in, gap)
+		}
+	}
+	for _, p := range []readyPlan{first, later} {
+		if p.titleY+20+8 > p.folkY {
+			t.Errorf("the title at %v is on the portraits at %v", p.titleY, p.folkY)
 		}
 	}
 	// The spec's banner widths, from its text widths.

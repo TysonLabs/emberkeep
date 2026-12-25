@@ -231,7 +231,7 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 		g.guide.party = ""
 		return
 	}
-	k.Label(x, y, "Your Party", ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, "Your Party", ui.Heading, ui.Strong, ui.Gold)
 	name := d.Name
 	k.Label(x+wide-k.Measure(name, ui.Body, ui.Strong), y+4, name, ui.Body, ui.Strong, ui.TextDim)
 	y += float32(ui.Heading) + 10
@@ -321,10 +321,19 @@ func (s *scene) drawPartyPage(g *game, x, y, wide, bottom float32, id string) {
 		why = g.endWhy()
 	}
 	play := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconPlay, ink) }
-	if k.ButtonArt(start, "Start!", ui.Heading, ui.Primary, why == "" && !g.busy(), 20, play) {
+	if k.ButtonArt(start, "Start!", ui.Heading, startKind(len(g.party.Invites) > 0), why == "" && !g.busy(), 20, play) {
 		g.partyNote = partyNote{}
 		g.goDungeon(id)
 	}
+}
+
+// startKind gives the look of Start!: the way on, but quiet beside the Join
+// of a friend's party, so that one button is the main one (#542).
+func startKind(invited bool) ui.Kind {
+	if invited {
+		return ui.Quiet
+	}
+	return ui.Primary
 }
 
 // familyRefusal gives the words of a start refused for two weapons of one
@@ -472,7 +481,7 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 	if wind {
 		words = "Hang on!"
 	}
-	tw := k.Measure(words, ui.Title, ui.Display)
+	tw := k.Measure(words, ui.Title, ui.Strong)
 	w := tw + 2*upPad + 56
 	_, y := frame0(k.W(), k.H())
 	r := ui.Rect{X: (k.W() - w) / 2, Y: y + upTop, W: w, H: upTall}
@@ -486,7 +495,7 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()))
 		}
 	}
-	k.Label(ix+56, r.Y+(upTall-float32(ui.Title))/2, words, ui.Title, ui.Display, fadedBy(ui.Cream, alpha))
+	k.Label(ix+56, r.Y+(upTall-float32(ui.Title))/2, words, ui.Title, ui.Strong, fadedBy(ui.Cream, alpha))
 }
 
 // drawKneeling draws a kneeling keeper, side across, in design units.

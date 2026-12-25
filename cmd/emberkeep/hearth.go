@@ -254,7 +254,7 @@ func (s *scene) drawCraft(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 	half := (wide - 32) / 2
 	why := g.gearWhy()
 	// Make a piece.
-	k.Label(x, y, "Make a piece", ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, "Make a piece", ui.Heading, ui.Strong, ui.Gold)
 	cy := s.pickChips(g, t, x, y+32, half)
 	s.drawNamed(x, cy, "", t, gear.Piece{Slot: v.slot, Quality: gear.Common, Line: v.line}, ui.Body, ui.Strong)
 	cy += 26
@@ -272,7 +272,7 @@ func (s *scene) drawCraft(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 
 	// Upgrade to uncommon.
 	ux := x + half + 32
-	k.Label(ux, y, "Upgrade to Uncommon", ui.Heading, ui.Display, ui.Gold)
+	k.Label(ux, y, "Upgrade to Uncommon", ui.Heading, ui.Strong, ui.Gold)
 	k.Label(ux, y+32, "Pick a common piece to upgrade.", ui.Small, ui.Plain, ui.TextDim)
 	uy := y + 56
 	pieces := upgradable(t, kit)
@@ -450,10 +450,10 @@ func (s *scene) drawUpgradeHearth(g *game, x, y, wide float32) {
 	button := ui.Rect{X: x + (wide-240)/2, Y: y + 140, W: 240, H: ui.ButtonHeight}
 	switch {
 	case g.deeds.SeasonDone():
-		centre("Your hearth burns brighter!", y+92, ui.Dialog, ui.Display, ui.Gold)
+		centre("Your hearth burns brighter!", y+92, ui.Dialog, ui.Strong, ui.Gold)
 		k.Button(button, "Hearth upgraded", ui.Quiet, false)
 	case v.ask:
-		centre("Place the Spring Ember in your hearth?", y+92, ui.Dialog, ui.Display, ui.Gold)
+		centre("Place the Spring Ember in your hearth?", y+92, ui.Dialog, ui.Strong, ui.Gold)
 		yes := ui.Rect{X: x + wide/2 - 12 - 180, Y: y + 140, W: 180, H: ui.ButtonHeight}
 		no := ui.Rect{X: x + wide/2 + 12, Y: y + 140, W: 180, H: ui.ButtonHeight}
 		if k.Button(yes, "Yes!", ui.Primary, g.gearWhy() == "") {
@@ -463,13 +463,13 @@ func (s *scene) drawUpgradeHearth(g *game, x, y, wide float32) {
 			v.ask = false
 		}
 	case g.kit().Embers > 0:
-		centre("You brought the Spring Ember home!", y+92, ui.Dialog, ui.Display, ui.Gold)
+		centre("You brought the Spring Ember home!", y+92, ui.Dialog, ui.Strong, ui.Gold)
 		if k.Button(button, "Upgrade Hearth", ui.Primary, g.gearWhy() == "") {
 			v.ask = true
 			g.gear.said = ""
 		}
 	default:
-		centre("Bring the Spring Ember home!", y+92, ui.Dialog, ui.Display, ui.Gold)
+		centre("Bring the Spring Ember home!", y+92, ui.Dialog, ui.Strong, ui.Gold)
 		k.Button(button, "Upgrade Hearth", ui.Primary, false)
 	}
 }
@@ -483,7 +483,7 @@ func (s *scene) drawSeasonDone(g *game, x, y, wide, bottom float32) {
 	}
 	mid := y + (bottom-y)/2
 	s.title(x+wide/2, mid-120, "Season 1 complete!")
-	centre("You brought the Spring Ember home, keeper!", mid-78, ui.Dialog, ui.Display, ui.Cream)
+	centre("You brought the Spring Ember home, keeper!", mid-78, ui.Dialog, ui.Strong, ui.Cream)
 	drawSpringEmber(k.Scale(), x+wide/2-48, mid-36, 96, 1)
 	home := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconHome, ink) }
 	if k.ButtonArt(ui.Rect{X: x + (wide-260)/2, Y: mid + 80, W: 260, H: ui.ButtonHeight}, "Back to hearth", ui.Heading, ui.Primary, true, 22, home) {

@@ -357,13 +357,14 @@ func (s *scene) drawBountiesPage(g *game, x, y, wide float32) {
 		br := ui.Rect{X: bx, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: 160, H: ui.ButtonHeight}
 		switch {
 		case !isTaken:
-			if k.Button(br, "Take it!", ui.Primary, here) && here {
+			// Quiet: a bounty to claim has the copper (#542).
+			if k.Button(br, "Take it!", ui.Quiet, here) && here {
 				g.tell(proto.BountyAct{Act: proto.BountyTake, ID: id})
 			}
 		case taken.Claimed:
 			k.Label(br.X+24, br.Y+(br.H-float32(ui.Body))/2, "Claimed!", ui.Body, ui.Strong, ui.Good)
 		case done:
-			if k.Button(br, "Claim!", ui.Positive, here) && here {
+			if k.Button(br, "Claim!", ui.Primary, here) && here {
 				g.tell(proto.BountyAct{Act: proto.BountyClaim, ID: id})
 			}
 		default:

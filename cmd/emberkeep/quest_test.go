@@ -639,6 +639,24 @@ func TestATalkFitsEveryWindow(t *testing.T) {
 	}
 }
 
+// The answers of a talk look the same, so that no colour gives one away,
+// until the answer was shown. An answer alone is the way on.
+func TestNoColourTellsTheAnswer(t *testing.T) {
+	for n := 1; n <= 6; n++ {
+		for i := range n {
+			for _, shown := range []bool{false, true} {
+				want := ui.Quiet
+				if n == 1 || shown && i == 0 {
+					want = ui.Primary
+				}
+				if got := answerKind(i, n, shown); got != want {
+					t.Errorf("answer %d of %d, shown %v: kind %v, want %v", i+1, n, shown, got, want)
+				}
+			}
+		}
+	}
+}
+
 // F at a thing of the quest picks it up, and at one who waits for the
 // keeper talks.
 func TestTabServesTheQuest(t *testing.T) {

@@ -156,7 +156,7 @@ func (s *scene) codexRow(r ui.Rect, icon ui.Icon, name, note string, selected, f
 func (s *scene) drawCodexTiles(g *game, c *codex.Category, x, y, wide, bottom float32) {
 	k := s.hud
 	v := &g.menu.codex
-	k.Label(x, y, strings.ToUpper(c.Name), ui.Dialog, ui.Display, ui.Gold)
+	k.Label(x, y, strings.ToUpper(c.Name), ui.Dialog, ui.Strong, ui.Gold)
 	n, all := c.Count(g.found)
 	count := fmt.Sprintf("Found %d of %d", n, all)
 	k.Label(x+wide-k.Measure(count, ui.Body, ui.Plain), y+6, count, ui.Body, ui.Plain, ui.TextDim)
@@ -212,7 +212,7 @@ func (s *scene) codexTile(r ui.Rect, e *codex.Entry, found, selected, focused bo
 		drawEntryIcon(k, well.Inset(16), e.Icon, ui.Gold)
 		name = e.Name
 	} else {
-		k.Label(well.X+(well.W-k.Measure("?", ui.Title, ui.Display))/2, well.Y+(well.H-float32(ui.Title))/2-4, "?", ui.Title, ui.Display, ui.Unknown)
+		k.Label(well.X+(well.W-k.Measure("?", ui.Title, ui.Strong))/2, well.Y+(well.H-float32(ui.Title))/2-4, "?", ui.Title, ui.Strong, ui.Unknown)
 		k.Icon(r.X+r.W-22, r.Y+8, 14, ui.IconLock, ui.TextDim)
 	}
 	for k.Measure(name, ui.Body, ui.Strong) > r.W-16 && len(name) > 1 {
@@ -230,7 +230,7 @@ func (s *scene) drawCodexResults(g *game, x, y, wide float32) {
 	k := s.hud
 	v := &g.menu.codex
 	found := codexBook.Search(g.found, v.text)
-	k.Label(x, y, "SEARCH", ui.Dialog, ui.Display, ui.Gold)
+	k.Label(x, y, "SEARCH", ui.Dialog, ui.Strong, ui.Gold)
 	y += 44
 	if len(found) == 0 {
 		k.Label(x, y, "Nothing found. Try another word.", ui.Body, ui.Plain, ui.TextDim)
@@ -284,7 +284,7 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 			k.Rule(card.X+24, fy+28, card.W-48)
 			fy += 30
 		}
-		k.Label(x, y, e.Name, ui.Title, ui.Display, ui.Gold)
+		k.Label(x, y, e.Name, ui.Title, ui.Strong, ui.Gold)
 		y += 52
 		cx := x
 		for _, c := range e.Chips {
@@ -299,7 +299,7 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 		}
 		y += k.Lines(x, y, wide, e.Body, ui.Body, ui.Plain, ui.Text) + 20
 		if len(e.Skills) > 0 {
-			k.Label(x, y, "SKILLS", ui.Heading, ui.Display, ui.Gold)
+			k.Label(x, y, "SKILLS", ui.Heading, ui.Strong, ui.Gold)
 			y += 32
 			for i, sk := range e.Skills {
 				r := ui.Rect{X: x + float32(i)*76, Y: y, W: 64, H: 64}
@@ -312,7 +312,7 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 		}
 		y = drawCodexTwists(k, x, y, wide, e)
 		if len(e.SeeAlso) > 0 {
-			k.Label(x, y, "SEE ALSO", ui.Heading, ui.Display, ui.Gold)
+			k.Label(x, y, "SEE ALSO", ui.Heading, ui.Strong, ui.Gold)
 			y += 32
 			cx, n := x, 0
 			for _, id := range e.SeeAlso {
@@ -338,9 +338,9 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 		}
 	} else {
 		q := "?"
-		k.Label(card.X+(card.W-k.Measure(q, ui.Mark, ui.Display))/2, card.Y+card.H/2-120, q, ui.Mark, ui.Display, ui.Unknown)
+		k.Label(card.X+(card.W-k.Measure(q, ui.Mark, ui.Strong))/2, card.Y+card.H/2-120, q, ui.Mark, ui.Strong, ui.Unknown)
 		k.Icon(card.X+(card.W-32)/2, card.Y+card.H/2+20, 32, ui.IconLock, ui.TextDim)
-		k.Label(x, y, "???", ui.Title, ui.Display, ui.TextDim)
+		k.Label(x, y, "???", ui.Title, ui.Strong, ui.TextDim)
 		y += 52
 		cx := x
 		for _, c := range e.LockedChips {
@@ -357,7 +357,7 @@ func (s *scene) drawCodexPage(g *game, p ui.Rect, top float32) {
 			tall := 48 + k.Lines(0, -1000, inner, e.LockedHint, ui.Body, ui.Plain, color.RGBA{})
 			box := ui.Rect{X: x, Y: y, W: wide, H: tall}
 			k.Box(box, ui.PanelRaised, ui.Border, ui.BorderWidth)
-			k.Label(x+16, y+12, "HINT", ui.Body, ui.Display, ui.Gold)
+			k.Label(x+16, y+12, "HINT", ui.Body, ui.Strong, ui.Gold)
 			k.Lines(x+16, y+36, inner, e.LockedHint, ui.Body, ui.Plain, ui.Text)
 		}
 	}

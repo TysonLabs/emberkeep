@@ -651,7 +651,7 @@ centred on the screen.
   inside what the server accepts (`proto.SparReach`).
 - **During a run** the "Tab Guide" and "F Spar" prompts are hidden and
   Tab does not open the Guide. The mode pill is hidden.
-- **"Ready to spar?":** scrim, panel 520 by 296 at (380, 200), the title
+- **"Ready to spar?":** scrim, panel 520 by 304 at (380, 200), the title
   in 40 px `gold` title face, three 48 px portraits (Sproutling,
   Cinderhound, Brambleback), Start (280 by 64, primary, 24 px, the crossed
   swords 48 px before the word) and Back to hearth (220 by 48, quiet).
@@ -675,7 +675,7 @@ centred on the screen.
   start (`Spar{SparStart}`). Every player in the grounds joins the run.
 - **Wave banners:** a panel 64 high, centred, its top at y 72, 24 padding:
   the wave's creatures as 40 px portraits, 8 apart, then 16 before
-  "Wave N" in 40 px `gold` title face. Wave 4 has an ember "Bonus!" tag,
+  "Wave N" in 40 px `gold` Strong. Wave 4 has an ember "Bonus!" tag,
   75 by 28. "Wave clear!" (three pale stars) and "You did it!" (a lit
   ember) are `cream`. A banner slides in from 40 px above while it fades
   in (240 ms, ease-out), holds 2000 ms, and fades out (200 ms, ease-in).
@@ -683,7 +683,7 @@ centred on the screen.
   `SparClear` (when the cleared wave's dot fills), and "You did it!" with
   `SparWon`.
 - **"Up you get!",** for the downed player only: a panel 96 high, its top
-  at y 236, 2 px gold edge, the words in 56 px `cream` title face. It
+  at y 236, 2 px gold edge, the words in 56 px `cream` Strong. It
   fades in over 120 ms when the player is down, stays while they are
   down, and fades out over 200 ms once they are up, but not before it has
   held 1.5 s. No scrim, no count, no timer. While down the body does not
@@ -706,7 +706,7 @@ centred on the screen.
 - **Health** in a run is the server's: `PlayerHurt` (with the bar's
   trail), `Up` and `Vitals`.
 - **End screen, "Sparring done!",** on the `SparDone` phase: scrim, panel
-  560 by 480 at (360, 112), three 96 px embers (lit for each earned, dark
+  560 by 500 at (360, 112), three 96 px embers (lit for each earned, dark
   for the rest), the clean dodges (a 40 px roll mark and the number in
   36 px), a goal row while the next ember is not earned (a 24 px roll
   mark for each dodge it needs, gold for those done, then "have / need"),
@@ -1547,9 +1547,10 @@ in `cmd/internal/ui/menu.go`.
   Game Guide or a Sparring screen opens during the fade, the fade ends
   at once.
 - **Hub:** 640 wide, centred, a panel. The title MENU, Cinzel Bold 32, gold, 4 px between its
-  letters, with a rule and a small flame, a strip with the player's name
+  letters, with a rule, a strip with the player's name
   and where they play, and three rows: Resume, Settings and Save and
-  Exit, in danger colours, 16 more below. **Esc is for system options
+  Exit, 16 more below. The last row is as calm as the others, with a door
+  icon (#542): a question always comes first, and warns where the world is not saved. **Esc is for system options
   only** (owner decision, 20 December 2026, #337): Statistics (the old
   Progress pane), the Codex, Achievements and Challenges are in the Game
   Guide (Tab), and the keeper's level, gear and Twists are in Character
@@ -1566,8 +1567,10 @@ in `cmd/internal/ui/menu.go`.
 - **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
   work. Enter or Space chooses. A click on a row chooses it. Key hints
   are at the bottom.
-- **Save and Exit** asks "Save and Exit?" in a 480 by 248 box, with Stay
-  (primary) on the keys, so Enter keeps the player in. Left, Right or Tab
+- **Save and Exit** asks "Save and Exit?" (Dialog Strong, gold) in a 480 by 248
+  box, with Stay (Primary) on the keys, so Enter keeps the player in. The
+  other button is Quiet. It is Destructive red only where the world is not
+  saved, as leaving then loses it (`exitKind`). Left, Right or Tab
   move between the two. Leaving ends the game the same way the window's
   close button does, so the launcher's server saves as it always has.
 - **Where the player plays** (from `-join`): a server on this computer is
@@ -2074,7 +2077,7 @@ game only shows what it says.
   once taken a bar with "n / N" (gold, green when done), the reward in a
   line ("+250 XP · 20 Ember Essence · 2 Bright Sap · a piece"; `gold`,
   or `uncommon` when it is an Uncommon weapon), and one big button:
-  "Take it!" (Primary), "Claim!" (Positive, and the card's edge gold)
+  "Take it!" (Quiet: three equals), "Claim!" (Primary, and the card's edge gold)
   when done, "Keep going!" while counting, or "Claimed!" (`good`). Away
   from the board the buttons are dim. At the bottom: "New bounties every
   day at 4:00. Friends in your party near you count with you."
@@ -2172,8 +2175,8 @@ and `travel.go`.
   by 600 window (`guideRowH`). The row for where
   the player is has the note "Here" (Dungeons in a dungeon); Creature
   Workshop has "Soon" (#296: its row comes before it is made). The
-  chosen entry shows at the right: its name, a short text, and its
-  actions. "Tab or Esc closes the Guide" is at the bottom left, or "F, Tab or Esc" on
+  chosen entry shows at the right: its name (Strong, gold), a short text, and its
+  actions. Only the title is in the title face (#542). "Tab or Esc closes the Guide" is at the bottom left, or "F, Tab or Esc" on
   a page that F opened (the Hearth, the board, an arch's party page, Sparring).
 - **Opens at** the entry for where the player is: Sparring in the ring,
   Training grounds in the grounds, Your workshop in the workshop,
@@ -2224,7 +2227,8 @@ and `travel.go`.
   Player Experience lead (`cmd/emberkeep/ideas.go`).
 - **My Blocks (#297):** the entry's words, then the player's 100 slots
   in a 10 by 10 grid (26 a slot, 3 apart): a painted slot is its block's
-  side tile, with its name as a tooltip; an empty one is a raised box.
+  side tile, with its name as a tooltip; an empty one is a raised box with
+  the small radius (`SmallBox`).
   The chosen slot has a gold ring; a second click on it opens the
   painter. At the right: "Block N", its name, then Paint it (Primary;
   "Paint a block" for an empty slot), Make a copy and Forget (Quiet;
@@ -2345,11 +2349,12 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   "Help The Cook" beside one who has a quest that is ready: the Cook, or Pip while
   the Cook sleeps. It goes before the hearth there. What is carried needs
   no key: beside its place it is there.
-- **A talk** is a panel at the foot of the screen: the face of the one who
-  talks, drawn from their figure, their name, and one line of words at a
+- **A talk** is a slate panel with a hairline at the foot of the screen: the face of the one who
+  talks, drawn from their figure, their name (Dialog Strong, gold), and one line of words at a
   time. Next (Space; Enter does it too, and the button says Space), "Tell me more" (M) when there is more to
   tell, Skip (Esc), and up to six answers, each a big button with its number
-  key. The mouse is free while it is open, and the next click after it is not
+  key. Next is Primary, and Tell me more Quiet. Answers are Quiet, so that no colour says
+  which is right; one answer alone is Primary (`answerKind`, #542). The mouse is free while it is open, and the next click after it is not
   a blow. Everyone reads at their own speed: nobody else waits. A talk that
   opens in a fight waits until the keeper was not hurt for 4 seconds. While one is open
   the creatures leave them alone ([Quests](quests.md#how-the-server-plays-a-quest)).
@@ -2362,11 +2367,11 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   and no buttons, and Space goes on. "from far off" stands beside the name of one who
   calls from the other end of the Keep. A small picture may show under
   the quest line for 4 seconds with a sound from far away. After hint 2 the first answer
-  has a bright frame. In a party what each friend answered is a row of chips at
+  is Primary and has a bright frame. In a party what each friend answered is a row of chips at
   the top of the screen, left of the quest line, with your own, until 8 seconds after the last. A step
   may turn the camera up to a face and back.
 - **Small talk** and words are a small caption with a face over
-  the action bar. It takes no key and goes by itself. Hints (nudge, show) are under the quest line.
+  the action bar, a slate panel with the same hairline as a talk. It takes no key and goes by itself. Hints (nudge, show) are under the quest line.
   [Pip's jokes](pip.md) show as small talk does, and go at once when something else
   has a word to say.
 - **The quest book** is the row Quests of the Game Guide, with three pages.
@@ -2390,7 +2395,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the Great Hall. **Each thing given has a page of its own**: the weapon, then the
   keepsake, by its own picture, with "Press I after this, and wear it!", then what is there for good.
   "And there is more!" goes on, and "Hooray!" closes the last, both with Space (or Enter). On a weapon's
-  page "Hold it now" (`U`) takes it in hand. Level banners wait until it is closed. The first talk of the quest
+  page "Hold it now" (`U`, Quiet) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.
 - **The party banner** (`quest_banner.go`), from lesson 5, stands by the
   keeper's own hearth from then on. A small one hangs over the party's cards,
@@ -2453,8 +2458,8 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   gold), then a card for each dungeon (`panelRaised`, full width): its
   name (Body Strong, gold, with a small gold star once the keeper has
   cleared it), its line (Small) and "Best for levels 1–3" (Small Strong,
-  `textDim`), with a Go button (Primary, play icon, 104 wide) at the
-  right. Go opens "Your Party" for that dungeon (#326; see "Parties"),
+  `textDim`), with a Go button (Quiet, as the cards are equals; play icon,
+  104 wide) at the right. Go opens "Your Party" for that dungeon (#326; see "Parties"),
   whose Start! starts a run from anywhere ("Going to the dungeon" shows
   while it comes). The last card is the Elemental's Garden: locked, a
   lock icon, its name dim and "Clear each Spring dungeon once to open!";
@@ -2469,7 +2474,7 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   Hearth and the Weapons menu say "Not inside a dungeon!"; the server
   refuses them too. The
   "Tab Guide" prompt does not show, but Tab opens the Guide at Dungeons.
-- **Banners** at the top, as Sparring's (slide in, hold 2 s, fade; one
+- **Banners** at the top, in Strong as Sparring's (slide in, hold 2 s, fade; one
   after another, never over each other): the start banner with the
   dungeon's name (gold) and its line under it; [lock] "Beat the enemies
   to open the door!" the first time a keeper walks up to a shut door in
@@ -2487,9 +2492,7 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   not fit end with "+N more". Under the rewards, where they went, in
   cream, a line each (#338): "Gear and materials go to your Inventory
   [I].", "Character [P] shows the gear you wear.",
-  "Craft at the Hearth." Then [loop] "Again" (Positive: warm gold
-  `#E6B84C` with dark words, not copper, as orange is for enemy danger;
-  Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
+  "Craft at the Hearth." Then [loop] "Again" (Primary; Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
   dungeon; Leave goes home. Under them, Quiet buttons: "Open Inventory"
   (when gear or materials came), "Open Character" (when gear came) and
   "Visit Hearth". Open Inventory opens Inventory over the clear screen
@@ -2580,7 +2583,8 @@ never "wipe".
   button) at its right while in a party. At the foot: Back (Quiet),
   [friends] "Invite friends" (Quiet; it invites every keeper on the
   server not in the party or invited yet, and cannot be used when there
-  is none or the party is full) and [play] "Start!" (Primary). Start!
+  is none or the party is full) and [play] "Start!" (Primary; Quiet while Join
+  shows, which is then the main button). Start!
   asks the server; the party goes in together. It fits a 1024 by 600
   window.
 - **The HUD** in the top left corner, which no quest moves: a row for each friend in the party
@@ -2591,14 +2595,14 @@ never "wipe".
   gold edge. A keeper alone in a dungeon has [hearth ember] "×2" over
   their health: the second winds left, icon and count, no words.
 - **Down** in a dungeon: no scrim. "Hang on! A friend can help you up!"
-  (Title, Display, cream, in the "Up you get!" box) with a kneeling
+  (Title, Strong, cream, in the "Up you get!" box) with a kneeling
   keeper and, while a friend helps, the sky-blue `#58C4FF` revive ring
   filling round it. Alone, with a second wind coming: [hearth ember]
   "Hang on!", then the banner [hearth ember] "Second wind!" (gold) as
   they get up and the count drops. Helped up by a friend: "Up you get!",
   as in Sparring.
 - **In a ward of the Keep** (#443): coming in, the banner with the
-  ward's name (Title, Display, gold) and "Enemy levels 1 to 3" (Body
+  ward's name (Title, Strong, gold) and "Enemy levels 1 to 3" (Body
   Strong) under it, as a dungeon's start banner; walking out, nothing.
   Down there: "Hang on! A friend can help you up!" with the kneeling
   keeper and the revive ring, as in a dungeon, but no second winds.
@@ -2684,6 +2688,7 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
 - **Layout:** a solid panel up to 1100 by 640, centred. The header has
   Back, the title (CODEX, or CODEX › WEAPONS on a page) and the search box.
+  Only the title is in the title face; headings and names are Strong (#542).
   The categories are at the left with "found / total"; a category's
   entries are tiles at the right, as many columns as fit, with "Found 4 of
   16". Rows that do not fit scroll with the keys, with "More below".

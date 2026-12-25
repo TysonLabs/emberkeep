@@ -418,7 +418,7 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 	}
 	s.drawFace(g, q.Giver, ui.Rect{X: r.X, Y: r.Y, W: 96, H: 96})
 	x += 112
-	say(q.Name, ui.Dialog, ui.Display, ui.Gold, 28)
+	say(q.Name, ui.Dialog, ui.Strong, ui.Gold, 28)
 	say("For "+g.castName(q.Giver), ui.Body, ui.Plain, ui.Text, 24)
 	drawQuestState(k, st.state, x, y+2, 20)
 	k.Label(x+28, y+2, questStateWords[st.state], ui.Body, ui.Strong, stateInk(st.state))
@@ -497,7 +497,7 @@ func (s *scene) drawQuestPage(g *game, q *quest.Quest, r ui.Rect) {
 	}
 	switch {
 	case st.state == questReady:
-		if button("Start", ui.Positive) {
+		if button("Start", ui.Primary) {
 			g.tell(proto.QuestAct{Act: proto.QuestTake, Quest: q.ID})
 		}
 	case st.state == questStarted && g.quests.journal.Following != q.ID:
@@ -601,7 +601,7 @@ func (s *scene) drawStory(g *game, r ui.Rect) {
 		c := ui.Rect{X: r.X + float32(i%2)*(wide+storyGap), Y: top + float32(i/2-*first)*(storyCard+storyGap), W: wide, H: storyCard}
 		if !p.found {
 			k.Box(c, fadedBy(ui.PanelRaised, 0.5), ui.Border, ui.BorderWidth)
-			k.Label(c.X+c.W/2-k.Measure("?", ui.Title, ui.Display)/2, c.Y+30, "?", ui.Title, ui.Display, ui.TextDim)
+			k.Label(c.X+c.W/2-k.Measure("?", ui.Title, ui.Strong)/2, c.Y+30, "?", ui.Title, ui.Strong, ui.TextDim)
 			k.Label(c.X+c.W/2-k.Measure("Not found yet", ui.Small, ui.Strong)/2, c.Y+74, "Not found yet", ui.Small, ui.Strong, ui.TextDim)
 			continue
 		}

@@ -321,6 +321,15 @@ func (w where) exitLabel() string {
 	return "Save and Exit"
 }
 
+// exitKind gives the look of the question's button that leaves: calm when
+// the world is kept, and the red of a warning when leaving loses it (#542).
+func (w where) exitKind() ui.Kind {
+	if w == aloneNoSave {
+		return ui.Destructive
+	}
+	return ui.Quiet
+}
+
 func (w where) question() (title, line string) {
 	switch w {
 	case friends:
@@ -418,7 +427,6 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 			Label:    menuRow[i].label,
 			Icon:     menuRow[i].icon,
 			Soon:     !menuRow[i].works,
-			Danger:   i == rowExit,
 			Selected: i == m.row && !m.asking,
 			Focused:  i == m.row && m.keys && !m.asking,
 		}
@@ -439,15 +447,15 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	a := ui.Rect{X: (k.W() - askWide) / 2, Y: (k.H() - askTall) / 2, W: askWide, H: askTall}
 	k.SolidFrame(a)
 	head, line := w.question()
-	leave, kind := w.exitLabel(), ui.Destructive
+	leave, kind := w.exitLabel(), w.exitKind()
 	if m.askDungeon {
 		// Nothing is lost by leaving a dungeon: no danger colour.
 		head, line, leave, kind = "Leave the dungeon?", "You go home to where you left your land.", "Leave", ui.Quiet
 	}
-	k.Label(a.X+(askWide-k.Measure(head, ui.Dialog, ui.Display))/2, a.Y+32, head, ui.Dialog, ui.Display, ui.Gold)
-	k.Label(a.X+32, a.Y+78, line, ui.Body, ui.Plain, ui.Text)
+	k.Label(a.X+(askWide-k.Measure(head, ui.Dialog, ui.Strong))/2, a.Y+32, head, ui.Dialog, ui.Strong, ui.Gold)
+	k.LabelIn(ui.Rect{X: a.X, Y: a.Y + 74, W: askWide, H: 24}, line, ui.Body, ui.Plain, ui.Text)
 	if !m.askDungeon {
-		k.Label(a.X+32, a.Y+104, "Are you sure?", ui.Body, ui.Plain, ui.Text)
+		k.LabelIn(ui.Rect{X: a.X, Y: a.Y + 100, W: askWide, H: 24}, "Are you sure?", ui.Body, ui.Plain, ui.Text)
 	}
 	by := a.Y + 156
 	if k.Choice(ui.Rect{X: a.X + 32, Y: by, W: askButton, H: ui.ButtonHeight}, "Stay", ui.Primary, !m.leave) {
