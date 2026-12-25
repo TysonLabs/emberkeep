@@ -68,7 +68,13 @@ func woodMeasurement(t *testing.T) *Server {
 }
 
 func measurePockets(t *testing.T, s *Server, full bool) string {
-	for _, pk := range s.packs.pockets {
+	return measurePocketsAt(t, s, s.packs.pockets, nil, full)
+}
+
+// measurePocketsAt is measurePockets with a keeper at each of the sites at,
+// and the others there too.
+func measurePocketsAt(t *testing.T, s *Server, at, others []*pocket, full bool) string {
+	for _, pk := range slices.Concat(at, others) {
 		for i := range pk.kind {
 			pk.kind[i].Count[0] = pk.kind[i].Count[1]
 		}
@@ -77,7 +83,7 @@ func measurePockets(t *testing.T, s *Server, full bool) string {
 		}
 	}
 	var cs []*client
-	for i, pk := range s.packs.pockets {
+	for i, pk := range at {
 		c := join(t, s, fmt.Sprintf("K%d", i))
 		s.at(c.who).safeUntil = math.Inf(1) // never downed: every creature keeps after them
 		stepTo(s, c, offEdge(s, pk, 0))
@@ -93,7 +99,7 @@ func measurePockets(t *testing.T, s *Server, full bool) string {
 	for n := 0; float64(n)*dt < warm+secs; n++ {
 		start := time.Now()
 		for i, c := range cs {
-			pk, a := s.packs.pockets[i], float64(n)*dt*0.8
+			pk, a := at[i], float64(n)*dt*0.8
 			x, z := pk.X+2*math.Cos(a), pk.Z+2*math.Sin(a)
 			y := float64(s.land.Ground(int(math.Floor(x)), int(math.Floor(z))))
 			s.Handle(c.who, proto.Moved{Pos: [3]float64{x, y, z}, Yaw: a})

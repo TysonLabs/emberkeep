@@ -53,7 +53,7 @@ func (l *yardLand) at(x, y, z int) world.BlockID {
 func raise(t testing.TB, seed, stage int) (*Ground, *yardLand) {
 	t.Helper()
 	land := hills(seed)
-	g := NewGround(grid, land)
+	g := NewGround(grid, land, land)
 	l := &yardLand{base: g.Level() - depth}
 	for x := -size; x < size; x++ {
 		for z := -size; z < size; z++ {
@@ -298,7 +298,8 @@ func TestTheLayoutIsTheSameOnEveryMachine(t *testing.T) {
 	t.Parallel()
 	h := fnv.New64a()
 	for seed := range 40 {
-		g := NewGround(grid, func(x, z int) float64 { return float64(200 + roll(fdiv(x, 9), fdiv(z, 9), seed, 20)) })
+		land := func(x, z int) float64 { return float64(200 + roll(fdiv(x, 9), fdiv(z, 9), seed, 20)) }
+		g := NewGround(grid, land, land)
 		for x := -88; x < 88; x++ {
 			for z := -77; z < 77; z++ {
 				fmt.Fprint(h, g.At(x, z), " ")

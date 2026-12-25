@@ -301,9 +301,9 @@ type stretch struct {
 	ax, az, bx, bz float64
 	sways          bool
 	rimB           bool
-	// flatA and flatB are the ends in the open, in the Home layout: there
-	// the roads that meet are all at the ground's own height.
-	flatA, flatB bool
+	// profile is the height of a road of the Home layout, block by block
+	// from a (homeLane.climb).
+	profile []float64
 }
 
 // stretches lists the stretches of road that may pass through a placed
@@ -316,7 +316,7 @@ type stretch struct {
 // same line.
 func (l Land) stretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
 	if l.Layout == hexgrid.Home {
-		return l.homeStretches(g, hex)
+		return l.homeStretches(hex)
 	}
 	var out []stretch
 	hx, hz := g.Centre(hexgrid.Hex{})
@@ -393,31 +393,35 @@ func (l Land) road(g hexgrid.Grid, hex hexgrid.Hex, fx, fz float64) (dist, heigh
 // and never under water. Where it meets the Rim Road it eases to the Rim
 // Road's height.
 func (l Land) stretchHeight(g hexgrid.Grid, st stretch, s, length float64) float64 {
+	if n := len(st.profile); n > 0 {
+		i := min(int(s), n-2)
+		return st.profile[i] + (st.profile[i+1]-st.profile[i])*min(s-float64(i), 1)
+	}
 	ux, uz := (st.bx-st.ax)/length, (st.bz-st.az)/length
 	sum, count := 0.0, 0.0
 	for k := -roadSmooth; k <= roadSmooth; k += 2 {
 		t := math.Min(length, math.Max(0, s+float64(k)))
-		px, pz := st.ax+ux*t, st.az+uz*t
-		if st.sways {
-			px, pz = roadLine(st.ax, st.az, ux, uz, t, length)
-		}
+		px, pz := st.point(ux, uz, t, length)
 		sum += math.Max(dry, l.eased(g, px, pz))
 		count++
 	}
 	h := sum / count
 	hx, hz := g.Centre(hexgrid.Hex{})
 	const meet = 2 * roadSmooth
-	if st.flatA {
-		h += (math.Max(dry, l.eased(g, st.ax, st.az)) - h) * (1 - smoothstep(0, meet, s))
-	}
-	if st.flatB {
-		h += (math.Max(dry, l.eased(g, st.bx, st.bz)) - h) * smoothstep(length-meet, length, s)
-	}
 	if st.rimB {
 		w := smoothstep(length-meet, length, s)
 		h += (l.rimHeight(g, math.Atan2(st.bz-hz, st.bx-hx)) - h) * w
 	}
 	return h
+}
+
+// point is the point on the middle line of a stretch s blocks along it; it
+// runs along the unit vector (ux, uz).
+func (st stretch) point(ux, uz, s, length float64) (x, z float64) {
+	if st.sways {
+		return roadLine(st.ax, st.az, ux, uz, s, length)
+	}
+	return st.ax + ux*s, st.az + uz*s
 }
 
 // rimHeight is the height of the Rim Road at the angle a round the middle
@@ -463,24 +467,32 @@ func roadLine(ax, az, ux, uz, s, length float64) (x, z float64) {
 	return ax + ux*s + uz*sway(s, length), az + uz*s - ux*sway(s, length)
 }
 
+// zoneColumn works out a column of a leveling zone's own ground.
+func (l Land) zoneColumn(hex hexgrid.Hex, fx, fz float64) (c column, ok bool) {
+	switch {
+	case l.inBog(hex):
+		return l.bogColumn(fx, fz), true
+	case l.inMeadow(hex):
+		return l.meadowColumn(fx, fz), true
+	case l.inCrags(hex):
+		return l.cragsColumn(fx, fz), true
+	case l.inAmberwood(hex):
+		return l.amberColumn(fx, fz), true
+	case l.inMountain(hex):
+		return l.mountainColumn(fx, fz), true
+	}
+	return column{}, false
+}
+
 // columnAt works out the column at (x, z). The land must exist there.
 func (l Land) columnAt(g hexgrid.Grid, x, z int) column {
 	fx, fz := float64(x)+0.5, float64(z)+0.5
 	hex := g.At(fx, fz)
-	if l.inBog(hex) {
-		return l.bogColumn(fx, fz)
-	}
-	if l.inMeadow(hex) {
-		return l.meadowColumn(fx, fz)
-	}
-	if l.inCrags(hex) {
-		return l.cragsColumn(fx, fz)
-	}
-	if l.inAmberwood(hex) {
-		return l.amberColumn(fx, fz)
-	}
-	if l.inMountain(hex) {
-		return l.mountainColumn(fx, fz)
+	if c, ok := l.zoneColumn(hex, fx, fz); ok {
+		if l.Layout == hexgrid.Home {
+			return l.onRamp(hex, fx, fz, c)
+		}
+		return c
 	}
 	if l.Layout == hexgrid.Home && l.Layout.InHeart(hex) {
 		return l.homeColumn(x, z)
@@ -657,6 +669,8 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	l.replaceCrags(w, want)
 	l.replaceAmberwood(w, want)
 	l.replaceMountain(w, want)
+	l.layRamps(w, want)
+	l.lightTrails(w, want)
 	for _, h := range hexes {
 		// The heart's own hearth stands in the Keep's Hearthyard
 		// (docs/keep.md), on the Crag.

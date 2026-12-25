@@ -148,14 +148,15 @@ func (l Land) zoneKey() zoneKey {
 // two neighbours, from the one farther from home.
 type homeRoad struct {
 	from, to hexgrid.Hex
-	first    int // the first player whose road home it is
+	first    int // the first player whose road home it is, or 0: a trail
 }
 
 // homeRoads gives the Home layout's roads by each hexagon they touch. Each
 // plot has one road to the Home Hex, over as few hexagons as may be. It goes
 // round every zone but the meadow, the beginners': there the road stops at the
 // border and the meadow's own trails lead on. Of two ways as short it takes
-// the one by an earlier plot, then the one by wild land. The roads depend on
+// the one by an earlier plot, then the one by wild land, but a plot on the way
+// to a zone has its road along that trail (homeTrails). The roads depend on
 // the layout alone, so a road is never taken away.
 var homeRoads = sync.OnceValue(func() map[hexgrid.Hex][]homeRoad {
 	const (
@@ -199,30 +200,23 @@ var homeRoads = sync.OnceValue(func() map[hexgrid.Hex][]homeRoad {
 	}
 	out := map[hexgrid.Hex][]homeRoad{}
 	laid := map[hexgrid.Hex]bool{}
+	lay := func(h hexgrid.Hex, first int) {
+		laid[h] = true
+		r := homeRoad{from: h, to: next[h], first: first}
+		out[r.from], out[r.to] = append(out[r.from], r), append(out[r.to], r)
+	}
+	for _, t := range homeTrails {
+		for i, h := range t.by[1:] {
+			if !laid[h] {
+				next[h] = t.by[i]
+				lay(h, 0)
+			}
+		}
+	}
 	for n := 1; n <= MaxPlayers; n++ {
 		for h := hexgrid.Home.Place(n); h != (hexgrid.Hex{}) && !laid[h]; h = next[h] {
-			laid[h] = true
-			r := homeRoad{from: h, to: next[h], first: n}
-			out[r.from], out[r.to] = append(out[r.from], r), append(out[r.to], r)
+			lay(h, n)
 		}
 	}
 	return out
 })
-
-// homeStretches is stretches in the Home layout.
-func (l Land) homeStretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
-	var out []stretch
-	for _, r := range homeRoads()[hex] {
-		if r.first > l.Players {
-			continue
-		}
-		ax, az := g.Centre(r.from)
-		bx, bz := g.Centre(r.to)
-		if r.to == (hexgrid.Hex{}) {
-			// It ends at the side of the Home Hex, whose own ways go on.
-			bx, bz = (ax+bx)/2, (az+bz)/2
-		}
-		out = append(out, stretch{ax: ax, az: az, bx: bx, bz: bz, sways: true, flatA: !l.hearth(r.from), flatB: !l.hearth(r.to)})
-	}
-	return out
-}

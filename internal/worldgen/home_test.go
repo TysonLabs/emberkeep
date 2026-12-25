@@ -2,7 +2,9 @@ package worldgen
 
 import (
 	"math"
+	"os"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/bog"
@@ -164,54 +166,81 @@ func homeWalk(w *world.World, start [3]int) func(x, y, z int) bool {
 }
 
 // With one player, a family and a full world, everybody walks from the Home
-// Hex to every plot, every wild hexagon, and every site of every zone.
+// Hex to every plot, every wild hexagon, every site of every zone and into
+// every dungeon arch, round the ruin and round the whole Keep. With
+// EMBERKEEP_HOME_SEEDS=24 it tries that many seeds, each with 1 and 18
+// players.
 func TestEveryHomeZoneIsWalkedTo(t *testing.T) {
 	t.Parallel()
-	for _, players := range []int{1, 4, MaxPlayers} {
-		l := FreshHome(testSeed+uint32(players), players)
-		w, g := l.Generate(), l.Grid()
-		walked := homeWalk(w, homeStart(w, l))
-		near := func(x, z float64) bool {
-			for dx := -6; dx <= 6; dx++ {
-				for dz := -6; dz <= 6; dz++ {
-					for y := 1; y < world.WorldSizeY; y++ {
-						if walked(int(x)+dx, y, int(z)+dz) {
-							return true
-						}
+	lands := []Land{FreshHome(testSeed+1, 1), FreshHome(testSeed+4, 4), FreshHome(testSeed+MaxPlayers, MaxPlayers)}
+	if n, _ := strconv.Atoi(os.Getenv("EMBERKEEP_HOME_SEEDS")); n > 0 {
+		lands = nil
+		for seed := range uint32(n) {
+			lands = append(lands, FreshHome(seed, 1), FreshHome(seed, MaxPlayers))
+		}
+	}
+	for _, l := range lands {
+		w := l.Generate()
+		everyHomeWalk(t, l, w)
+		l.KeepStage = MaxKeepStage
+		l.Restamp(w)
+		everyHomeWalk(t, l, w)
+	}
+}
+
+func everyHomeWalk(t *testing.T, l Land, w *world.World) {
+	t.Helper()
+	g := l.Grid()
+	walked := homeWalk(w, homeStart(w, l))
+	if arches := l.KeepArches(); len(arches) != 4 {
+		t.Errorf("%d arches", len(arches))
+	} else {
+		for _, a := range arches {
+			if !walked((a.X0+a.X1)/2, a.Y0, a.Z1-3) {
+				t.Errorf("seed %d, %d players, stage %d: nobody walks into %s", l.Seed, l.Players, l.KeepStage, a.Name)
+			}
+		}
+	}
+	near := func(x, z float64) bool {
+		for dx := -6; dx <= 6; dx++ {
+			for dz := -6; dz <= 6; dz++ {
+				for y := 1; y < world.WorldSizeY; y++ {
+					if walked(int(x)+dx, y, int(z)+dz) {
+						return true
 					}
 				}
 			}
-			return false
 		}
-		for _, h := range l.openHexes() {
-			if x, z := g.Centre(h); (l.Kind(h) == Plot || l.Kind(h) == Wild) && !near(x, z) {
-				t.Errorf("%d players: nobody walks to %v, %v", players, l.Kind(h), h)
-			}
+		return false
+	}
+	for _, h := range l.openHexes() {
+		if x, z := g.Centre(h); (l.Kind(h) == Plot || l.Kind(h) == Wild) && !near(x, z) {
+			t.Errorf("seed %d, %d players, stage %d: nobody walks to %v, %v", l.Seed, l.Players, l.KeepStage, l.Kind(h), h)
 		}
-		sites := map[string][][2]float64{}
-		for _, s := range l.Bog().Sites {
-			sites["bog"] = append(sites["bog"], [2]float64{s.X, s.Z})
-		}
-		for _, s := range l.Meadow().Sites {
-			sites["meadow"] = append(sites["meadow"], [2]float64{s.X, s.Z})
-		}
-		for _, s := range l.Crags().Sites {
-			sites["crags"] = append(sites["crags"], [2]float64{s.X, s.Z})
-		}
-		for _, s := range l.Amberwood().Sites {
-			sites["amberwood"] = append(sites["amberwood"], [2]float64{s.X, s.Z})
-		}
-		for _, s := range l.Mountain().Sites {
-			sites["mountain"] = append(sites["mountain"], [2]float64{s.X, s.Z})
-		}
-		if len(sites) != 5 {
-			t.Fatalf("%d players: %d zones have sites", players, len(sites))
-		}
-		for zone, all := range sites {
-			for i, s := range all {
-				if !near(s[0], s[1]) {
-					t.Errorf("%d players: nobody walks to site %d of the %s", players, i, zone)
-				}
+	}
+	sites := map[string][][2]float64{}
+	for _, s := range l.Bog().Sites {
+		sites["bog"] = append(sites["bog"], [2]float64{s.X, s.Z})
+	}
+	for _, s := range l.Meadow().Sites {
+		sites["meadow"] = append(sites["meadow"], [2]float64{s.X, s.Z})
+	}
+	for _, s := range l.Crags().Sites {
+		sites["crags"] = append(sites["crags"], [2]float64{s.X, s.Z})
+	}
+	for _, s := range l.Amberwood().Sites {
+		sites["amberwood"] = append(sites["amberwood"], [2]float64{s.X, s.Z})
+	}
+	for _, s := range l.Mountain().Sites {
+		sites["mountain"] = append(sites["mountain"], [2]float64{s.X, s.Z})
+	}
+	if len(sites) != 5 {
+		t.Fatalf("seed %d, %d players: %d zones have sites", l.Seed, l.Players, len(sites))
+	}
+	for zone, all := range sites {
+		for i, s := range all {
+			if !near(s[0], s[1]) {
+				t.Errorf("seed %d, %d players, stage %d: nobody walks to site %d of the %s", l.Seed, l.Players, l.KeepStage, i, zone)
 			}
 		}
 	}

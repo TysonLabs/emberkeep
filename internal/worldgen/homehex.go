@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/homehex"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/zoneplan"
 )
 
 // The Home Hex (#549, docs/home-keep.md) is the Heart of the Home layout.
@@ -25,10 +26,34 @@ func (l Land) homeGround() *homehex.Ground {
 		return g.(*homehex.Ground)
 	}
 	cx, cz := homeOrigin()
-	g, _ := homeGrounds.LoadOrStore(l.Seed, homehex.NewGround(l.Grid(), func(x, z int) float64 {
+	land := func(x, z int) float64 {
 		return math.Max(dry, natural(l.Seed, float64(cx+x)+0.5, float64(cz+z)+0.5))
+	}
+	g, _ := homeGrounds.LoadOrStore(l.Seed, homehex.NewGround(l.Grid(), land, func(x, z int) float64 {
+		return l.wayEnd(cx+x, cz+z, land(x, z))
 	}))
 	return g.(*homehex.Ground)
+}
+
+// wayEnd is how high a way out ends, at (x, z) on the Home Hex's side where the
+// land is high. The path of a zone just beyond goes on from there: where its
+// first site is far lower or higher, the way comes to meet it.
+func (l Land) wayEnd(x, z int, high float64) float64 {
+	g, home := l.Grid(), hexgrid.Hex{}
+	full := FreshHome(l.Seed, MaxPlayers)
+	for _, h := range home.Neighbours() {
+		mx, mz := zoneplan.Middle(g, home, h)
+		if math.Hypot(float64(x)+0.5-mx, float64(z)+0.5-mz) > 2 {
+			continue
+		}
+		if dx, dz, walk := zoneDoor(g, full.zoneWalks(h), h, home); walk != nil && !full.inBog(h) {
+			own := full.pathHeights(h, dx, dz, walk)
+			last := len(own) - 1
+			end, room := own[last], trailSteep*max(float64(last-1), 0)
+			return min(max(high, end-room), end+room)
+		}
+	}
+	return high
 }
 
 // homeOrigin is the column at the Home Hex's middle.

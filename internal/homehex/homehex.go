@@ -96,12 +96,14 @@ type Ground struct {
 
 // NewGround works out the ground in the land that would be there without the
 // Home Hex: land gives the height of a column, in blocks, and must be dry.
-func NewGround(g hexgrid.Grid, land func(x, z int) float64) *Ground {
-	fixed := func(x, z int) int { return int(land(x, z)*64 + 0.5) }
-	gr := &Ground{half: int(g.Across()), land: fixed}
+// end gives the same for the end of a way out, at the middle of a side: it is
+// not the land's own where the path beyond could not be walked from there.
+func NewGround(g hexgrid.Grid, land, end func(x, z int) float64) *Ground {
+	fixed := func(h float64) int { return int(h*64 + 0.5) }
+	gr := &Ground{half: int(g.Across()), land: func(x, z int) int { return fixed(land(x, z)) }}
 	lo, hi := 0, 0
 	for i, u := range ways {
-		gr.ends[i] = fixed(fdiv(gr.half*u[0], 2048), fdiv(gr.half*u[1], 2048))
+		gr.ends[i] = fixed(end(fdiv(gr.half*u[0], 2048), fdiv(gr.half*u[1], 2048)))
 		if i == 0 || gr.ends[i] < lo {
 			lo = gr.ends[i]
 		}
