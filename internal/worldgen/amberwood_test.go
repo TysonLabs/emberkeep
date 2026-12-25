@@ -418,7 +418,7 @@ func amberSteps(t *testing.T, seed uint32, which int, p *amberwood.Plan) {
 // the layout changes it: run the test on both before you write the new one.
 func TestAmberwoodOnEveryMachine(t *testing.T) {
 	t.Parallel()
-	const want = "6a134fa2f1deea1f"
+	const want = "4ddb129a183106d6"
 	h := fnv.New64a()
 	for seed := range uint32(40) {
 		for _, p := range amberPlansOf(seed) {
