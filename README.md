@@ -135,7 +135,7 @@ and your hexagon, and cross ponds on plank bridges.
 | B | Change between build mode and fighting mode |
 | Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Not during a Sparring run |
 | P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists |
-| U | Open or close **Weapons**: every weapon you have found, its level and skills, and the shapes of those that quests will give you; **Hold it** changes the weapon in your hand |
+| U | Open or close **Weapons**: every weapon you have found, its level, its basic attack and what is on keys 1 to 4 with your Twists, its mastery, and the shapes of those that quests will give you; **Equip Weapon** changes the weapon in your hand |
 | O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle |
 | Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in |
 | . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer |
@@ -425,7 +425,7 @@ change. The game starts in build mode.
 - **Fighting mode** puts the weapon you hold in your character's hands.
   There are 16. Pip's lessons give the four starter weapons: the Sword &
   Shield, the Bow, the Fire Staff and the Ember Censer. Quests give the
-  other twelve. Press U for Weapons and press **Hold it**
+  other twelve. Press U for Weapons and press **Equip Weapon**
   on one, anywhere outside a fight and outside a dungeon. The
   rest of this list is the Sword & Shield; the others are below it.
 - **Left click swings the sword.** This is the basic attack. It reaches

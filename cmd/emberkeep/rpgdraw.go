@@ -52,8 +52,14 @@ func (s *scene) rpgFrame(title, beside, foot string, right func(x, y float32)) (
 	k.Rule(p.X+rpgPad, p.Y+rpgHead+4, p.W-2*rpgPad)
 	k.Rule(p.X+rpgPad, p.Y+p.H-rpgFoot, p.W-2*rpgPad)
 	k.Label(p.X+(p.W-k.Measure(foot, ui.Small, ui.Plain))/2, p.Y+p.H-rpgFoot+(rpgFoot-float32(ui.Small))/2, foot, ui.Small, ui.Plain, ui.TextDim)
-	room := ui.Rect{X: p.X + rpgPad, Y: p.Y + rpgHead + 16, W: p.W - 2*rpgPad, H: p.H - rpgHead - 16 - rpgFoot - 12}
-	return room, closed
+	return rpgRoom(k.W(), k.H()), closed
+}
+
+// rpgRoom gives the room rpgFrame leaves for a menu on a screen of w by h
+// design units.
+func rpgRoom(w, h float32) ui.Rect {
+	p := paneRect(w, h)
+	return ui.Rect{X: p.X + rpgPad, Y: p.Y + rpgHead + 16, W: p.W - 2*rpgPad, H: p.H - rpgHead - 16 - rpgFoot - 12}
 }
 
 // closeButton draws a square button with a cross and reports whether it
@@ -139,63 +145,12 @@ func xpLine(k *ui.Kit, x, y, wide float32, level, xp int, curve [progress.MaxLev
 	k.Label(x+wide-ww, y, words, ui.Small, ui.Plain, ui.TextDim)
 }
 
-// abilityTile draws a weapon's skill: its picture (the action bar's, when
-// it has one), its name and its key; with help, the skill's line under.
-func (s *scene) abilityTile(r ui.Rect, sk combat.Skill, key string, help bool) {
-	k := s.hud
-	k.Box(r, ui.PanelRaised, ui.Border, ui.BorderWidth)
-	side := min(r.H-16, 52)
-	icon := ui.Rect{X: r.X + 8, Y: r.Y + (r.H-side)/2, W: side, H: side}
-	k.Box(icon, ui.Panel, ui.Border, 1)
-	if draw := s.icons.skill(sk.Name); draw != nil {
-		draw(pixels(k, icon.Inset(2)), ui.White)
-	}
-	x := icon.X + icon.W + 10
-	wide := r.X + r.W - 8 - x
-	if !help {
-		k.Label(x, r.Y+r.H/2-float32(ui.Body)-1, fitIn(k, sk.Name, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
-		k.Label(x, r.Y+r.H/2+3, "["+key+"]", ui.Small, ui.Plain, ui.TextDim)
-		return
-	}
-	name := fitIn(k, sk.Name, ui.Body, ui.Strong, wide-k.Measure(" ["+key+"]", ui.Small, ui.Strong))
-	k.Label(x, r.Y+8, name, ui.Body, ui.Strong, ui.Text)
-	k.Label(x+k.Measure(name, ui.Body, ui.Strong)+6, r.Y+10, "["+key+"]", ui.Small, ui.Strong, ui.TextDim)
-	// Two lines at most, the second cut short, so a narrow tile holds it.
-	lines := ui.Wrap(sk.Note, wide, func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) })
-	for i, line := range lines[:min(2, len(lines))] {
-		if i == 1 && len(lines) > 2 {
-			line = fitIn(k, line+" "+strings.Join(lines[2:], " "), ui.Small, ui.Plain, wide)
-		}
-		k.Label(x, r.Y+30+float32(i)*16, line, ui.Small, ui.Plain, ui.TextDim)
-	}
-}
-
 // weaponTags are the weapons' short tags, in the mock-ups' words.
 var weaponTags = [progress.Types]string{
 	progress.SwordShield: "Guard & Smash",
 	progress.Bow:         "Hold to Draw · Long Range",
 	progress.FireStaff:   "Cast & Burn · Mid Range",
 	progress.EmberCenser: "Ranged Wave & Heal",
-}
-
-// skillsOf gives a weapon's two skills on the bar, with their keys: the
-// basic attack and the signature skill.
-func skillsOf(f progress.Type) (out []struct {
-	sk  combat.Skill
-	key string
-}) {
-	w := combat.Of(f)
-	out = append(out, struct {
-		sk  combat.Skill
-		key string
-	}{w.Basic, "LMB"})
-	if len(w.Skills) > 0 {
-		out = append(out, struct {
-			sk  combat.Skill
-			key string
-		}{w.Skills[0], "1"})
-	}
-	return out
 }
 
 // --- Character ---
@@ -251,39 +206,16 @@ func (s *scene) drawCharacter(g *game) {
 	// The weapon in hand.
 	y := stats.Y + stats.H + 12
 	f := g.inHand()
-	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + 68 + 26 + rpgSecPad}
+	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + equippedH + rpgSecPad}
 	if !f.Built() {
 		s.drawBareHands(g, wb)
 		return
 	}
 	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGivesAt(pt, f, c.Weapons[f].Level))
-	card := ui.Rect{X: in.X, Y: in.Y, W: in.W, H: 68}
-	k.Box(card, ui.PanelRaised, ui.Gold, ui.BorderWidth)
-	ix := card.X + 8
-	for _, a := range skillsOf(f) {
-		box := ui.Rect{X: ix, Y: card.Y + 8, W: 52, H: 52}
-		k.Box(box, ui.Panel, ui.Border, 1)
-		if draw := s.icons.skill(a.sk.Name); draw != nil {
-			draw(pixels(k, box.Inset(2)), ui.White)
-		}
-		ix += 58
-	}
-	bw := float32(150)
-	sw := ui.Rect{X: card.X + card.W - bw - 8, Y: card.Y + (card.H-36)/2, W: bw, H: 36}
-	tx := ix + 6
-	k.Label(tx, card.Y+8, fitIn(k, combat.Of(f).Name, ui.Heading, ui.Strong, sw.X-tx-8), ui.Heading, ui.Strong, ui.Text)
-	k.Label(tx, card.Y+32, fmt.Sprintf("Weapon Level %d", c.Weapons[f].Level), ui.Small, ui.Strong, ui.Gold)
-	xpLine(k, tx, card.Y+48, sw.X-tx-12, c.Weapons[f].Level, c.Weapons[f].XP, pt.WeaponXP)
-	// The words make room at their right for the arrow, drawn over.
-	used := k.ButtonArt(sw, "Switch Weapon      ", ui.Body, ui.Positive, true, 0, nil)
-	ax, ay, sc := sw.X+sw.W-34, sw.Y+sw.H/2, k.Scale()
-	rl.DrawRectangleRec(rl.NewRectangle(ax*sc, (ay-1.2)*sc, 14*sc, 2.4*sc), ui.TextOnLight)
-	rl.DrawTriangle(rl.NewVector2((ax+19)*sc, ay*sc), rl.NewVector2((ax+12)*sc, (ay-6)*sc), rl.NewVector2((ax+12)*sc, (ay+6)*sc), ui.TextOnLight)
-	if used {
+	if s.drawEquipped(g, in, f) {
 		g.openRPG(rpgWeapons)
 		return
 	}
-	k.Label(in.X, card.Y+card.H+8, "Switch any time outside a fight. Quests give you new weapons!", ui.Small, ui.Plain, ui.TextDim)
 	// The Twists picked for it.
 	y = wb.Y + wb.H + 12
 	pb := ui.Rect{X: x, Y: y, W: right, H: room.Y + room.H - y}
@@ -316,6 +248,63 @@ func (s *scene) drawCharacter(g *game) {
 		}
 		k.Label(r.X+26, r.Y+(r.H-float32(ui.Small))/2, fitIn(k, pk[0], ui.Small, ui.Strong, r.W-32), ui.Small, ui.Strong, ui.Text)
 	}
+}
+
+// equippedH is the height of what drawEquipped draws.
+const equippedH = 98
+
+// drawEquipped draws the weapon in hand in Character: its name, level and
+// Switch Weapon, then its basic attack and what is on keys 1 to 4. It
+// reports whether Switch Weapon was used.
+func (s *scene) drawEquipped(g *game, r ui.Rect, f progress.Type) bool {
+	k := s.hud
+	const hint = "Switch any time outside a fight. Quests give you new weapons!"
+	pt, c := progress.Built(), g.progress.Character
+	sw := ui.Rect{X: r.X + r.W - 156, Y: r.Y, W: 156, H: 36}
+	wide := sw.X - r.X - 16
+	k.Label(r.X, r.Y-2, fitIn(k, weaponName(f), ui.Heading, ui.Strong, wide), ui.Heading, ui.Strong, ui.Text)
+	level := fmt.Sprintf("Level %d", c.Weapons[f].Level)
+	lw := k.Measure(level, ui.Small, ui.Strong) + 12
+	k.Label(r.X, r.Y+24, level, ui.Small, ui.Strong, ui.Gold)
+	xpLine(k, r.X+lw, r.Y+24, wide-lw, c.Weapons[f].Level, c.Weapons[f].XP, pt.WeaponXP)
+	// The words make room at their right for the arrow, drawn over.
+	used := k.ButtonArt(sw, "Switch Weapon      ", ui.Body, ui.Primary, true, 0, nil)
+	k.Tooltip(sw, "Switch Weapon", hint)
+	ax, ay, sc := sw.X+sw.W-34, sw.Y+sw.H/2, k.Scale()
+	ink := k.PlayInk()
+	rl.DrawRectangleRec(rl.NewRectangle(ax*sc, (ay-1.2)*sc, 14*sc, 2.4*sc), ink)
+	rl.DrawTriangle(rl.NewVector2((ax+19)*sc, ay*sc), rl.NewVector2((ax+12)*sc, (ay-6)*sc), rl.NewVector2((ax+12)*sc, (ay+6)*sc), ink)
+	// The bar as it is in a fight.
+	const side = 50
+	x := r.X
+	for _, row := range skillRows(pt, c, f) {
+		box := ui.Rect{X: x, Y: r.Y + equippedH - side, W: side, H: side}
+		x += side + 8
+		if row.sk == nil {
+			dashed(k, box, fadedBy(ui.Border, 0.7))
+			continue
+		}
+		tint := ui.White
+		if row.level > 0 {
+			tint = fadedBy(ui.White, 0.3)
+		}
+		k.Inner(box, ui.Well, fadedBy(ui.Border, 0.7), ui.BorderWidth)
+		if draw := s.icons.skill(row.sk.Name); draw != nil {
+			draw(pixels(k, box.Inset(1)), tint)
+		}
+		title := row.sk.Name + " [" + row.key + "]"
+		if row.level > 0 {
+			k.Icon(box.X+(side-16)/2, box.Y+(side-16)/2, 16, ui.IconLock, ui.Text)
+			title = fmt.Sprintf("%s · Level %d", row.sk.Name, row.level)
+		} else if row.badge != "" {
+			title += " · " + row.badge
+		}
+		k.Tooltip(box, title, row.sk.Note)
+	}
+	if room := r.X + r.W - x - 8; room >= 150 {
+		k.Lines(x+8, r.Y+equippedH-side+4, room, hint, ui.Small, ui.Plain, ui.TextDim)
+	}
+	return used
 }
 
 // activeTwists gives the Twists and the mastery on for a weapon: each its

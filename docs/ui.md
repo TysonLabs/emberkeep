@@ -62,7 +62,7 @@ scrollwork, carved frames, wood or parchment.
 | `capFill` | `#14161C` at 94% | Under a fighting bar slot's key cap |
 | `border` | `#7A633E` | The 1 px line of muted gold round a panel or a slot |
 | `gold` | `#D9A962` | A menu's title, small headings, the selected outline |
-| `copper` | `#B87235` to `#965522` from top to foot, edge `gold`, words `#FFFAF2` | The primary button, and `Positive`: a good next step such as Wear it, Hold it, Pick or Again |
+| `copper` | `#B87235` to `#965522` from top to foot, edge `gold`, words `#FFFAF2` | The primary button, and `Positive`: a good next step such as Equip Weapon, Pick or Again |
 | `warmGold` | `#E6B84C` | Gold over the world: stars, the trail, a dot that something waits |
 | `ember` | `#FF8A24` | Danger and warnings only (#540, #542), as reds are. Never decoration |
 | `text` | `#F5F2EC` | Primary text |
@@ -118,7 +118,7 @@ scrollwork, carved frames, wood or parchment.
 
 | Token | Value | Rule |
 |---|---|---|
-| `radius` | 12 px | **Every** panel, slot, button and field. A key cap and a chip are too small for it: 6 px (`ui.SmallRadius`) |
+| `radius` | 12 px | **Every** panel, slot, button and field. A key cap, a chip and a box inside another (`ui.Inner`, so the corners nest) have 6 px (`ui.SmallRadius`) |
 | `borderWidth` | 1 px, 2 px when selected | One weight for all panels |
 | `shadow` | soft, 8 px, black at 40% | Under every panel. Or a very slight inner bevel. One style |
 | `grid` | 4 px | Every padding and margin is a multiple of 4. Prefer 8, 16, 24 |
@@ -1772,11 +1772,13 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   (100, the keeper level's and the gear's, in green), Damage "+n%" (the
   levels' and the gear's together, as the server multiplies them,
   #367), Armour and Essence find "+n%". EQUIPPED
-  WEAPON (what its level gives at the right, see "What levels give"): a gold-edged card with
-  its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
-  520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
-  Weapons; under it "Switch any time outside a fight. Quests give you
-  new weapons!". With bare hands the box says "No weapon yet" with **Get a
+  WEAPON (what its level gives at the right, see "What levels give"): its name, "Level 6", a bar and "210 /
+  520 XP", and **Switch Weapon** (Primary, with an arrow) that opens
+  Weapons. Under them the pictures of its basic attack and of what is on keys
+  1 to 4, as in Weapons (`skillRows`): each tells its name, key and Twist in its
+  tooltip, and one still to come is dim with a padlock. "Switch any time outside
+  a fight. Quests give you new weapons!" stands beside them where there is
+  room, and is Switch Weapon's tooltip. With bare hands the box says "No weapon yet" with **Get a
   weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a
   gold-edged card with a star for each Twist and the mastery picked, two
   across with their lines; where they do not all fit (a 1024 by 600
@@ -1784,24 +1786,40 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
-  while fighting!" (a Sparring run). At the left, YOUR WEAPONS ("4 of 16
-  found"): a row for each family and a cell for each of its four types,
+  while fighting!" (a Sparring run). Drawn after `weapons_menu_modern_v1` (#542);
+  the places come from `planWeapons` and `planWeaponCard`, which a test holds to
+  every window and UI size. At the left ("4 of 16 found"), a row for each
+  family (MELEE, RANGED, MAGIC, SUPPORT) and a cell for each of its four types,
   built or planned (#466). A type the keeper has shows the picture of the
   weapon as it is built (`art/weapon_<id>_48.png`, and the quests' pictures of
-  the first four), with "Lv 6" or "In hand"; one they have not is **the same
-  picture, dark**, with a padlock. A child who cannot read chooses by it. The
-  small icons beside a name elsewhere are `weaponShapes`: the same weapons in
-  thick strokes of one colour. A click chooses a cell (gold edge). At the right, the type
-  chosen: its picture, its name in the gold title face, its tag ("Guard &
+  the first four), with "Lv 6" under it, or "In Hand" in a gold outline; one they
+  have not is **the same picture, dark**, with a padlock. A child who cannot read
+  chooses by it. The small icons beside a name elsewhere are `weaponShapes`: the
+  same weapons in thick strokes of one colour. A click chooses a cell (gold edge).
+  At the right, the type chosen: its picture, its name, its tag ("Guard &
   Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid Range", "Ranged
-  Wave & Heal"), "Weapon Level n" with a gold bar and its XP, its two skills
-  in tiles (picture, name, [LMB] or [1]), and **Hold it** (Positive), or
-  "Holding" (gold outline) for the one in hand. A locked one has "Not yours
+  Wave & Heal"), "Weapon Level n" with a gold bar and its XP, and then:
+  - **Five rows** with hairlines between them (`skillRows`): the basic attack
+    [LMB] and what is on keys [1] to [4], from that weapon's own level and
+    loadout, in hand or not. Each has its picture (left out where the offer to
+    bare hands leaves less than its 48 pixels) and name; its line is in the
+    tooltip. A key still empty has the skill that comes to it, dim, with a
+    padlock and "Level 4". A weapon has a fifth skill beside its basic attack:
+    Talents & Abilities shows all of them.
+  - **The Twist on** for a skill is a gold badge on that skill's row, and so is
+    the mastery picked ("Fork + The Biggest Spoon"). A badge too long to stand
+    beside the name goes under it, with a star.
+  - **Mastery** (`masteryOf`): a bar to the level that opens it and "Level 6 of
+    10", since a mastery has no XP of its own; from there the bar is full, with
+    "Pick one! Press K" or a star and the name of the one picked.
+  - **Equip Weapon** (Primary), or "In Hand" (gold outline) for the one in hand.
+
+  A locked one has "Not yours
   yet" and "Quest: " with the name of the quest that gives it, or "Its quest
   is still to come!". Its name is not told: finding it is the quest's. In the
-  training grounds a locked one that is built has **Try it here!** (Positive), or
-  "Trying it out!" (gold outline) while it is lent (#469). Hold
-  it asks the server (SetWeapon); its Progress puts it in hand, and the best
+  training grounds a locked one that is built has **Try it here!** (Primary), or
+  "Trying it out!" (gold outline) while it is lent (#469). Equip Weapon
+  asks the server (SetWeapon); its Progress puts it in hand, and the best
   weapon of that type in the pack is held. Foot: "U / ESC Close · Quests give
   you new weapons · Level each one up on its own!".
   **With bare hands** a gold box over both says "You need a weapon first. Pip

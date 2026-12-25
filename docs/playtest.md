@@ -626,7 +626,7 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   same key to close, or another to switch. Try the five buttons at
   the bottom right (hold Left Alt in a captured view), and click the level
   at the bottom left.
-- **Change weapons anywhere.** On Your Land, press U and press Hold it
+- **Change weapons anywhere.** On Your Land, press U and press Equip Weapon
   on another weapon (or Switch Weapon in Character). It should work away from the training grounds, and say "Not
   inside a dungeon!" in a dungeon.
 - **Wear gear in one click.** Press I and click Wear it (or Hold it)
