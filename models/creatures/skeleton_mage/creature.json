@@ -1,0 +1,234 @@
+{
+  "$schema_version": 1,
+  "name": "Skeleton Mage",
+  "note": "hooded dark-slate skeleton pyromancer with crimson trim and a glowing ember-orb staff",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e4dcc4"
+  ],
+  "size": {
+    "long": 1.05,
+    "tall": 1.99,
+    "wide": 1.36,
+    "stand": 0.5
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 2.09
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -120,
+          60
+        ],
+        "yaw": "spin",
+        "roll": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        4,
+        4,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": "spin",
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "part": "head.vox",
+      "at": [
+        0,
+        8,
+        0
+      ],
+      "joint": [
+        3,
+        4,
+        0
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "part": "arm_l.vox",
+      "at": [
+        0,
+        7,
+        -4
+      ],
+      "joint": [
+        0,
+        6,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -80,
+          80
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "part": "arm_r.vox",
+      "at": [
+        0,
+        7,
+        4
+      ],
+      "joint": [
+        3,
+        4,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -150,
+          150
+        ],
+        "yaw": [
+          -80,
+          80
+        ],
+        "roll": [
+          -80,
+          80
+        ]
+      }
+    },
+    {
+      "name": "staff",
+      "parent": "arm_r",
+      "part": "staff.vox",
+      "at": [
+        4,
+        -4,
+        3
+      ],
+      "joint": [
+        2,
+        1,
+        11
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "staff_tip",
+      "parent": "staff",
+      "at": [
+        0.2,
+        10.2,
+        0.2
+      ],
+      "turns": {
+        "pitch": [
+          -180,
+          180
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "part": "leg_l.vox",
+      "at": [
+        0,
+        -1,
+        -2
+      ],
+      "joint": [
+        1,
+        3,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "part": "leg_r.vox",
+      "at": [
+        0,
+        -1,
+        2
+      ],
+      "joint": [
+        1,
+        3,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}
