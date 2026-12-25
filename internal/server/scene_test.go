@@ -336,7 +336,9 @@ func TestTheSceneOfLootAndGear(t *testing.T) {
 	if leaders == 0 {
 		t.Error("no leader of the pack is out")
 	}
-	for range 40 { // each rolls by chance
+	// Each roll is by chance, a piece's a small one: 40 rolls had none in one run
+	// of four. No fault but one in the drops makes this many come to nothing.
+	for i := 0; i < 2000 && (p.kit.Materials["crag_crystal_shard"] <= 30 || len(p.drops) == 0); i++ {
 		s.zoneDrops(p, out[0], loot.CragCrystal)
 	}
 	if p.kit.Materials["crag_crystal_shard"] <= 30 || len(p.drops) == 0 {
