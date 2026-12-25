@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -280,6 +281,48 @@ func TestAPinIsNeverOverTheFootOfTheHUD(t *testing.T) {
 			if y := pinOver(w/2, h/2, boxes); y != h/2 {
 				t.Errorf("mode %v, %v: a pin in the middle went to %v", m, size, y)
 			}
+		}
+	}
+}
+
+// A pin at the edge of the screen is over nothing at the foot either, with its
+// point: when the way is behind and below, it stood behind the prompt.
+func TestAnEdgePinIsNeverOverTheFootOfTheHUD(t *testing.T) {
+	for _, m := range []mode{fighting, building} {
+		for _, size := range hudScreens {
+			g := &game{mode: m}
+			w, h := size[0], size[1]
+			boxes := g.footBoxes(w, h)
+			for a := 0.0; a < 2*math.Pi; a += 0.05 {
+				p := placePin(w/2, h/2, w, h, -10, 30*math.Cos(a), 30*math.Sin(a))
+				p.y = edgePinOver(p, boxes)
+				tip := pinPoint(p.dx, p.dy) + 4
+				for _, b := range boxes {
+					if x, y := p.x+p.dx*tip, p.y+p.dy*tip; b.Has(x, y) || b.Has(p.x, p.y+pinSide/2) {
+						t.Fatalf("mode %v, %v: the edge pin %+v is over %+v", m, size, p, b)
+					}
+				}
+			}
+		}
+	}
+}
+
+// Every other open step can be reached in the quest book, however low the
+// screen: The Lullaby opens six at once.
+func TestTheWheelReachesEveryOpenStep(t *testing.T) {
+	for _, tall := range []float32{20, 105, 400} {
+		seen := map[int]bool{}
+		for turn := range 8 {
+			from, to := alsoShown(5, tall, turn)
+			if from >= to || to > 5 {
+				t.Fatalf("%v high, turn %d: %d to %d", tall, turn, from, to)
+			}
+			for i := from; i < to; i++ {
+				seen[i] = true
+			}
+		}
+		if len(seen) != 5 {
+			t.Errorf("%v high: only %d of 5 can be seen", tall, len(seen))
 		}
 	}
 }

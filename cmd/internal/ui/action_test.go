@@ -130,3 +130,13 @@ func TestAnOpenSecondPressShows(t *testing.T) {
 		t.Errorf("%+v", l)
 	}
 }
+
+// The dodge's shade goes down with its wait to nothing, and never stands still.
+func TestTheDodgeShadeGoesToNothing(t *testing.T) {
+	r := Rect{10, 20, 68, 28}
+	for _, wait := range []float32{1, 0.4, 0.2, 0.1, 0} {
+		if got := dodgeShade(r, wait); got.W != r.W*wait || got.X != r.X || got.H != r.H {
+			t.Errorf("wait %v: the shade is %+v", wait, got)
+		}
+	}
+}

@@ -140,6 +140,13 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 	return over
 }
 
+// dodgeShade is the part of the dodge's pill that is shaded, for the share of
+// its wait that is left.
+func dodgeShade(r Rect, wait float32) Rect {
+	r.W *= max(0, min(1, wait))
+	return r
+}
+
 // DodgePill draws the dodge: a small pill with its glyph and its key. Its
 // wait is a shade that draws back to the left, and its edge is gold when a
 // roll is ready. It reports whether the pointer is over it.
@@ -150,7 +157,12 @@ func (k *Kit) DodgePill(r Rect, a Action) (over bool) {
 	k.line(Rect{r.X - 1, r.Y - 1, r.W + 2, r.H + 2}, 1, Ground)
 	k.fill(r, l.body)
 	if l.sweep {
-		k.fill(Rect{r.X, r.Y, max(r.H, r.W*a.Wait), r.H}, CoolShade)
+		// The whole pill's shade, cut to what is left of the wait: a narrow
+		// pill of its own would not fit the round end.
+		c := k.rec(dodgeShade(r, a.Wait))
+		rl.BeginScissorMode(int32(c.X), int32(c.Y), int32(c.Width), int32(c.Height)+1)
+		k.fill(r, CoolShade)
+		rl.EndScissorMode()
 	}
 	k.line(r, BorderWidth, l.edge)
 	const glyph = 22

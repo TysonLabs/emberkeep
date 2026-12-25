@@ -33,6 +33,7 @@ type questLog struct {
 	tab    int
 	chosen string // the quest whose page shows
 	first  [bookTabs]int
+	also   int  // the first of the other open steps that shows
 	reveal bool // bring the chosen quest into the list
 }
 
@@ -623,19 +624,31 @@ func (s *scene) drawStory(g *game, r ui.Rect) {
 // questAlsoTall is a line of the other steps that are open.
 const questAlsoTall = 28
 
-// drawAlsoOpen lists the other steps that are open now, as many as fit in r,
-// and gives where what is under them begins.
+// alsoShown gives which of n other steps show in a height, from first on: at
+// least one, and never past the last.
+func alsoShown(n int, tall float32, first int) (from, to int) {
+	fit := max(1, min(n, int((tall-22-6)/questAlsoTall)))
+	from = max(0, min(first, n-fit))
+	return from, min(n, from+fit)
+}
+
+// drawAlsoOpen lists the other steps that are open now, and gives where what
+// is under them begins. When r has no room for all, the wheel goes through
+// them.
 func (s *scene) drawAlsoOpen(g *game, others []*quest.Step, r ui.Rect) float32 {
 	k := s.hud
-	n := min(len(others), int((r.H-22-6)/questAlsoTall))
-	if n <= 0 {
+	if len(others) == 0 {
 		return r.Y
 	}
+	log := &g.quests.log
+	from, to := alsoShown(len(others), r.H, log.also+wheelTurns(k, r))
+	log.also = from
 	k.Label(r.X, r.Y, "Also open now", ui.Small, ui.Strong, ui.TextDim)
 	y := r.Y + 22
-	for _, st := range others[:n] {
+	drawScroll(k, ui.Rect{X: r.X + r.W - 4, Y: y, W: 4, H: float32(to-from)*questAlsoTall - 4}, from, to-from, len(others))
+	for _, st := range others[from:to] {
 		s.drawQuestArt(g, st.Icon, st.Kind, r.X+2, y, 24, 1)
-		k.Label(r.X+34, y+4, fitIn(k, st.Objective, ui.Body, ui.Strong, r.W-34), ui.Body, ui.Strong, ui.Text)
+		k.Label(r.X+34, y+4, fitIn(k, st.Objective, ui.Body, ui.Strong, r.W-34-12), ui.Body, ui.Strong, ui.Text)
 		y += questAlsoTall
 	}
 	return y + 6

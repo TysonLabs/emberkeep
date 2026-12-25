@@ -319,7 +319,7 @@ func (s *scene) drawEquipped(g *game, r ui.Rect, f progress.Type) bool {
 		} else if row.badge != "" {
 			title += " · " + row.badge
 		}
-		k.Tooltip(box, title, row.sk.Note)
+		k.Tooltip(box, title, row.line)
 	}
 	if room := r.X + r.W - x - 8; room >= 150 {
 		k.Lines(x+8, r.Y+equippedH-side+4, room, hint, ui.Small, ui.Plain, ui.TextDim)

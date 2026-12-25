@@ -346,10 +346,34 @@ func (s *scene) clearPin(g *game, p questPin) questPin {
 	if r.H > 0 && p.x > r.X-pinSide && p.y > r.Y-10 && p.y-pinSide-30 < r.Y+r.H {
 		p.x = r.X - pinSide
 	}
-	if !p.edge {
-		p.y = pinOver(p.x, p.y, g.footBoxes(s.hud.W(), s.hud.H()))
+	boxes := g.footBoxes(s.hud.W(), s.hud.H())
+	if p.edge {
+		p.y = edgePinOver(p, boxes)
+	} else {
+		p.y = pinOver(p.x, p.y, boxes)
 	}
 	return p
+}
+
+// pinPoint is how far a pin's point goes out from the middle of its square,
+// for a direction: through the square's side, whichever way it is.
+func pinPoint(dx, dy float32) float32 {
+	return (pinSide/2)/max(float32(math.Abs(float64(dx))), float32(math.Abs(float64(dy)))) + 12
+}
+
+// edgePinOver lifts a pin at the edge of the screen over what it would hide
+// at the foot, with its point, its dark edge (4) and its bob (3).
+func edgePinOver(p questPin, boxes []ui.Rect) float32 {
+	out := pinPoint(p.dx, p.dy) + 4
+	rx := max(pinSide/2+2, out*float32(math.Abs(float64(p.dx)))) + 3
+	ry := max(pinSide/2+2, out*float32(math.Abs(float64(p.dy)))) + 3
+	y := p.y
+	for _, b := range boxes {
+		if p.x+rx > b.X && p.x-rx < b.X+b.W && y+ry > b.Y {
+			y = b.Y - ry
+		}
+	}
+	return y
 }
 
 // footBoxes are what stands at the foot of the screen: the bar with the
@@ -399,8 +423,7 @@ func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
 		r.X, r.Y = p.x-pinSide/2+dx*bob, p.y-pinSide/2+dy*bob
 	}
 	cx, cy := r.X+r.W/2, r.Y+r.H/2
-	// The point goes out through the square's side, whichever way it is.
-	out := (pinSide/2)/max(float32(math.Abs(float64(dx))), float32(math.Abs(float64(dy)))) + 12
+	out := pinPoint(dx, dy)
 	point := func(more, half float32, ink rl.Color) {
 		tri(v(cx+dx*(out+more), cy+dy*(out+more)), v(cx-dy*half, cy+dx*half), v(cx+dy*half, cy-dx*half), ink)
 	}

@@ -122,6 +122,11 @@ func TestTheTwistsBadgeIsOnItsSkill(t *testing.T) {
 					if r.badge != want {
 						t.Errorf("%s, %s: the row of %s has the badge %q, want %q", f.ID(), tw.ID, r.sk.Name, r.badge, want)
 					}
+					// Its line is the Twist's: a Window lets the keeper's
+					// shots through, and a Little Wall does not.
+					if want != "" && r.line != tw.Line {
+						t.Errorf("%s, %s: the row says %q, want %q", f.ID(), tw.ID, r.line, tw.Line)
+					}
 				}
 				if !found && tw.Skill > 0 {
 					t.Errorf("%s: no row for %s's skill %d", f.ID(), tw.ID, tw.Skill)

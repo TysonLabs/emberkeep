@@ -134,6 +134,7 @@ type skillRow struct {
 	sk    *combat.Skill // nil for a key no skill will fill
 	level int           // the weapon level that brings it, 0 for one that is there
 	badge string        // the Twist and the mastery picked for it, "" for none
+	line  string        // what it does, as its Twist has it
 }
 
 // skillRows gives a weapon's rows for a keeper: the basic attack (LMB) and
@@ -145,9 +146,10 @@ func skillRows(t *progress.Tuning, c progress.Character, f progress.Type) []skil
 		return nil
 	}
 	on := c.TwistsOn(t, f)
+	twisted := w.Twisted(on)
 	level, kept := max(1, c.Weapons[f].Level), c.Loadout[f]
 	now, later := w.Bar(level, kept), w.Bar(progress.MaxLevel, kept)
-	out := []skillRow{{key: "LMB", sk: &w.Basic}}
+	out := []skillRow{{key: "LMB", sk: &w.Basic, line: w.Basic.Note}}
 	for i := range now {
 		r := skillRow{key: fmt.Sprint(i + 1), n: now[i]}
 		if r.n == 0 {
@@ -160,6 +162,9 @@ func skillRows(t *progress.Tuning, c progress.Character, f progress.Type) []skil
 		}
 		if r.n != 0 {
 			r.sk = w.Pick(r.n)
+			if r.line = r.sk.Note; r.level == 0 {
+				r.line = skillLine(twisted, r.n)
+			}
 		}
 		out = append(out, r)
 	}
@@ -458,7 +463,7 @@ func (s *scene) drawSkillRow(r ui.Rect, row skillRow, pics bool) {
 	name := fitIn(k, row.sk.Name, ui.Body, ui.Strong, right-x-keyW)
 	nameW := k.Measure(name, ui.Body, ui.Strong)
 	y := r.Y + (r.H-float32(ui.Body))/2
-	title, line := row.sk.Name, row.sk.Note
+	title, line := row.sk.Name, row.line
 	if row.badge != "" {
 		title += " · " + row.badge
 		if room := right - x - nameW - keyW - 12; k.ChipWidth(row.badge) <= room {
