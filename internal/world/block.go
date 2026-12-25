@@ -89,6 +89,28 @@ const (
 	LeverPulled
 	GoldKey
 	GoldLock
+	// The Bubbling Bog's own (#567, docs/bog.md): dark peat, peat grown
+	// over with moss, the swamp-slate of its outcrops, the glowing pools
+	// (still slime over a bed: it hides what is under it, and keepers and
+	// creatures wade through it), the gnarled cypress's wood and leaves
+	// and the vines that hang from it, weathered planks, the lantern of
+	// the boardwalks, the caps and the stem of the great mushrooms, a
+	// cluster of small ones, and a lily pad. Only the bog is built of
+	// them.
+	Peat
+	PeatMoss
+	SwampSlate
+	BogPool
+	CypressLog
+	CypressLeaves
+	HangingVine
+	BogPlanks
+	BogLantern
+	GlowCapTeal
+	GlowCapLime
+	GlowStem
+	GlowShrooms
+	LilyPad
 
 	blockCount // number of defined block types; keep last
 )
@@ -179,6 +201,22 @@ const (
 	TileLeverPulled
 	TileGoldKey
 	TileGoldLock
+	TilePeat
+	TilePeatMoss
+	TilePeatMossSide
+	TileSwampSlate
+	TileBogPool
+	TileCypressLog
+	TileCypressTop
+	TileCypressLeaves
+	TileHangingVine
+	TileBogPlanks
+	TileBogLantern
+	TileGlowCapTeal
+	TileGlowCapLime
+	TileGlowStem
+	TileGlowShrooms
+	TileLilyPad
 
 	TileCount // number of tiles; keep last
 )
@@ -255,6 +293,21 @@ var blocks = [blockCount]blockInfo{
 	LeverPulled:   {name: "pulled lever", tiles: uniform(TileLeverPulled), light: 4, shape: leverShape(true)},
 	GoldKey:       {name: "gold key", tiles: uniform(TileGoldKey), light: 5, shape: keyShape},
 	GoldLock:      {name: "gold lock", solid: true, opaque: true, tiles: uniform(TileGoldLock), exposed: TileStoneExposed, light: 3},
+	Peat:          {name: "peat", solid: true, opaque: true, tiles: uniform(TilePeat)},
+	PeatMoss:      {name: "mossy peat", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TilePeatMoss, FaceSide: TilePeatMossSide, FaceBottom: TilePeat}},
+	SwampSlate:    {name: "swamp-slate", solid: true, opaque: true, tiles: uniform(TileSwampSlate)},
+	// A pool is opaque but not solid: one block deep, over its bed.
+	BogPool:       {name: "bog pool", opaque: true, tiles: uniform(TileBogPool), light: 9},
+	CypressLog:    {name: "cypress", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileCypressTop, FaceSide: TileCypressLog, FaceBottom: TileCypressTop}},
+	CypressLeaves: {name: "cypress leaves", solid: true, opaque: true, tiles: uniform(TileCypressLeaves)},
+	HangingVine:   {name: "hanging vine", tiles: uniform(TileHangingVine), shape: vineShape},
+	BogPlanks:     {name: "weathered planks", solid: true, opaque: true, tiles: uniform(TileBogPlanks)},
+	BogLantern:    {name: "bog lantern", tiles: [3]Tile{FaceTop: TileLanternTop, FaceSide: TileBogLantern, FaceBottom: TileLanternTop}, light: 2, shape: lanternShape},
+	GlowCapTeal:   {name: "teal glowcap", solid: true, opaque: true, tiles: uniform(TileGlowCapTeal), light: 8},
+	GlowCapLime:   {name: "lime glowcap", solid: true, opaque: true, tiles: uniform(TileGlowCapLime), light: 8},
+	GlowStem:      {name: "glowcap stem", solid: true, opaque: true, tiles: uniform(TileGlowStem)},
+	GlowShrooms:   {name: "small glowcaps", tiles: uniform(TileGlowShrooms), light: 5, shape: shroomShape},
+	LilyPad:       {name: "lily pad", tiles: uniform(TileLilyPad), shape: lilyShape},
 }
 
 // keepBlock is a whole block of the Keep with one tile on every face.
@@ -313,6 +366,27 @@ func barsShape(alongZ bool) *Part {
 		return (z == 3 || z == 4) && upright || z == 3 && (y == 0 || y == Parts-1)
 	})
 }
+
+// The bog's small shapes (#567): three strands of vine that hang the whole
+// height of the cell, three small mushrooms, and a lily pad lying on the
+// pool under it, with the notch every lily pad has.
+var (
+	vineShape = shape(func(x, y, z int) bool {
+		return x == 2 && z == 3 || x == 5 && z == 5 || x == 4 && z == 1 && y >= 2 ||
+			y%4 == 1 && (x == 3 && z == 3 || x == 5 && z == 6) || y%4 == 3 && x == 2 && z == 2
+	})
+	shroomShape = shape(func(x, y, z int) bool {
+		one := func(cx, cz, high, r int) bool {
+			dx, dz := x-cx, z-cz
+			return dx == 0 && dz == 0 && y < high || y == high && dx*dx+dz*dz <= r || y == high+1 && dx == 0 && dz == 0
+		}
+		return one(2, 2, 4, 2) || one(5, 4, 2, 2) || one(2, 6, 1, 1)
+	})
+	lilyShape = shape(func(x, y, z int) bool {
+		dx, dz := 2*x-7, 2*z-7
+		return y == 0 && dx*dx+dz*dz <= 50 && !(dz > 0 && dx >= -dz/2 && dx <= dz/2)
+	})
+)
 
 // shape makes the small cubes of a block's shape.
 func shape(has func(x, y, z int) bool) *Part {

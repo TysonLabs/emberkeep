@@ -34,6 +34,10 @@ var grounds = map[world.BlockID]string{
 	world.KeepStone: "stone", world.KeepStonePale: "stone", world.KeepStoneDark: "stone",
 	world.CragRock: "stone", world.CragRockDark: "stone", world.Flagstone: "stone",
 	world.MossStone: "stone", world.CrackedStone: "stone",
+	world.Peat: "earth", world.PeatMoss: "earth", world.SwampSlate: "stone", world.BogPool: "earth",
+	world.CypressLog: "wood", world.BogPlanks: "wood", world.CypressLeaves: "leaves", world.HangingVine: "leaves",
+	world.LilyPad: "leaves", world.GlowStem: "leaves", world.GlowCapTeal: "leaves", world.GlowCapLime: "leaves",
+	world.GlowShrooms: "leaves", world.BogLantern: "metal",
 }
 
 // groundOf gives what a block sounds like. A keeper's own painted block is
