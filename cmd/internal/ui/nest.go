@@ -2,6 +2,7 @@ package ui
 
 import (
 	"image/color"
+	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
@@ -35,3 +36,28 @@ func (k *Kit) HairDown(x, y, h float32) {
 // PlayInk is the ink of the main button's words, for a shape drawn beside
 // them.
 func (k *Kit) PlayInk() color.RGBA { return k.style().PlayText }
+
+// InnerPicture draws a picture inside another part, with the smaller
+// radius and no line: the middle of it, cut to the box's shape, in a tint
+// (White for the picture as it is). A picture that is not there leaves an
+// empty well.
+func (k *Kit) InnerPicture(r Rect, t rl.Texture2D, tint color.RGBA) {
+	if t.ID == 0 || t.Width == 0 || t.Height == 0 {
+		k.Inner(r, Well, faded(k.style().Edge, HairShare), BorderWidth)
+		return
+	}
+	b := k.rec(r)
+	src := Cover(float32(t.Width), float32(t.Height), r.W, r.H)
+	sx, sy := src.W/b.Width, src.H/b.Height
+	radius := min(k.px(SmallRadius), b.Width/2, b.Height/2)
+	part := func(x, y, w, h float32) {
+		rl.DrawTexturePro(t, rl.NewRectangle(src.X+x*sx, src.Y+y*sy, w*sx, h*sy), rl.NewRectangle(b.X+x, b.Y+y, w, h), rl.Vector2{}, 0, tint)
+	}
+	for y := float32(0); y < radius; y++ {
+		in := corner(radius, y+0.5)
+		part(in, y, b.Width-2*in, 1)
+		part(in, b.Height-y-1, b.Width-2*in, 1)
+	}
+	edge := float32(math.Ceil(float64(radius)))
+	part(0, edge, b.Width, b.Height-2*edge)
+}

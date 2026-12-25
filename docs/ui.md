@@ -1664,7 +1664,8 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   ("Not inside a dungeon!", "Not while fighting!"), with "Put on bar"
   dimmed. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
-  a gold "Pick one!" pill while a Twist or the mastery waits; a click
+  a gold "Pick one!" pill by its level while a Twist or the mastery waits (the
+  level then says "Level n" where the card is narrow); a click
   shows that weapon at the right (the one in hand at first). With a fifth weapon
   (#469) the cards are rows: picture, name, "Lv n" and a gold dot for a pick that
   waits. ABILITIES
@@ -1683,13 +1684,13 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   `-screenshot … -menu talents` takes a picture with a sample keeper.
 - **TWISTS** (#477, `twistpane.go`; "Each one changes what a skill does";
   "1 Twist ready to pick!" in gold while one waits): a row for each of
-  levels 3, 5, 7 and 9 and the mastery at 10. A row has its "Level n"
-  chip (gold while a pick waits), the skill's picture (left out where the
+  levels 3, 5, 7 and 9 and the mastery at 10, with a hairline between two
+  (`twistPlace`, #542). A row has its "Level n" (in a gold pill while a pick waits), the skill's picture (left out where the
   row is lower than its 48 pixels) and name, then what is picked, and a
   button that opens the choice screen:
-  - picked: a gold edge, a star, the Twist's name and line, an "On" pill,
+  - picked: a star, the Twist's name and line, an "On" pill,
     and Change. The star and the word say it without the colour;
-  - waiting: "Parting Gift or Eagle Hop?" and Choose! (Positive);
+  - waiting: "Parting Gift or Eagle Hop?" and Choose! (Primary);
   - above the weapon's level: dim, a padlock, both names, "Reach Level 7"
     and Look;
   - open with nothing built yet: dim, "Coming soon!" and Look.
@@ -1697,9 +1698,9 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   "Bow · Rain of Arrows", and at the right "Choose one! You can't pick
   wrong.", or where a change is made ("Change it for free at any hearth").
   Under it Back, and "Now:" with what the skill does without. Two cards
-  side by side (`twistCards`; a mastery has one to six), each a picture,
-  the Twist's name, one short sentence (at most 60 letters, checked in the
-  data) and "Pick Downpour" (Positive). The one that is on has a gold edge,
+  side by side (`twistCards`; a mastery has one to six), each a picture with
+  the small corners of a part inside another (`ui.InnerPicture`), the Twist's name, one short sentence (at most 60 letters, checked in the
+  data) and "Pick Downpour" (Primary: the choices are equal, so each has one). The one that is on has a gold edge,
   a star by its name and "On" in place of the button. A dimmed button says
   why: "Change it at a hearth", "Reach Level 7", "Coming soon!", or the
   fight. Esc goes back to Talents & Abilities; K closes. A pick goes to the
@@ -1746,18 +1747,21 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   "Keep going?" close it.
 - **The frame** (`rpgFrame`): the Codex's panel (up to 1100 by 640,
   centred, over the scrim). The title at the top left in the gold title
-  face (CHARACTER, WEAPONS, INVENTORY, TALENTS & ABILITIES), what belongs
+  face, which nothing else in a menu uses (#542) (CHARACTER, WEAPONS, INVENTORY, TALENTS & ABILITIES), what belongs
   at the right of the header, and a square close button with a cross.
-  Under a rule, the menu's sections: boxes with a gold title (Body,
-  title face). At the foot, under a rule, the keys and a hint in Small
+  Under a rule, the menu's sections, 16 apart: boxes with a gold title (Body,
+  strong). Inside a section a hairline divides rows and columns (`ui.Hair`,
+  `ui.HairDown`); only what can be clicked, or a piece of gear, has a box of its own. At the foot, under a rule, the keys and a hint in Small
   `textDim` ("P / ESC Close · Click any gear slot to see what fits it in
   Inventory"). Each menu fits a 1024 by 600 window.
 - **Character** (P): the header has "Keeper Level 4" with what it gives
   under it, "Gives +24 Health · +3% Damage" (#338, #367), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
-  Arms and Legs at the left of a plain figure ("Keeper" under it); Hands,
+  Arms and Legs at the left of a plain figure in the grey of
+  what is not known yet, half see-through ("Keeper" under it; slimmer in a small window so the names fit); Hands,
   Charm and Weapon at its right. A slot's tile has its picture, its name
   in capitals, what is worn and its quality in the quality's colour (the
-  tile's edge too). The Weapon tile says "Bow · Lv 6" and "In hand", with
+  tile's edge too, but for a Common piece, whose edge is the panels' line:
+  `qualityEdge`). The Weapon tile says "Bow · Lv 6" and "In Hand", with
   a gold edge. An empty slot is dashed: "Empty", "Find in Spring
   dungeons!". A click on a slot opens Inventory with only that slot's
   pieces ("Show all" lists them all again). At the foot of EQUIPPED GEAR,
@@ -1765,9 +1769,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in
   gold, "Your next Nature Elemental win gives an Ember-Forged piece!"
   (`gear.Tuning.PityLeft`). At the right, KEEPER STATS:
-  five tiles, from the levels and the gear worn with the weapon in hand,
-  all from the server's own sum (`gear.Tuning.Might`): **Power** first,
-  gold-edged with a gold number (#367 part 4: harm times the harm the
+  five columns with hairlines between them, from the levels and the gear worn with the weapon in hand,
+  all from the server's own sum (`gear.Tuning.Might`): **Power** first, with a gold number (#367 part 4: harm times the harm the
   keeper can take, 100 for a new keeper; its tooltip says so), Health
   (100, the keeper level's and the gear's, in green), Damage "+n%" (the
   levels' and the gear's together, as the server multiplies them,
@@ -1779,10 +1782,10 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   tooltip, and one still to come is dim with a padlock. "Switch any time outside
   a fight. Quests give you new weapons!" stands beside them where there is
   room, and is Switch Weapon's tooltip. With bare hands the box says "No weapon yet" with **Get a
-  weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a
-  gold-edged card with a star for each Twist and the mastery picked, two
-  across with their lines; where they do not all fit (a 1024 by 600
-  window), three across with their names only. Or "No Twists yet. Reach
+  weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a row
+  with a star for each Twist and the mastery picked, its name and its line; where
+  they do not all fit (a 1024 by 600 window), two across with their names only
+  (`activeRows`), and the line in the tooltip. Or "No Twists yet. Reach
   Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
@@ -1845,19 +1848,19 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   piece in the pack, two across, a page at a time with ‹ and ›; places
   left on a page are dashed, "Empty slot". A card has the piece's
   picture, its name, its quality in a chip in the quality's colour (the
-  card's edge too) and its slot in a chip, what it gives over the piece
+  card's edge too, but for a Common piece) and its slot in a chip, what it gives over the piece
   worn in green ("+2 Health, +4 Armour", `gainWords`; a weapon as it
   would be held) across the card, "vs. equipped" under it where there is
   room, and **Wear it** (or
-  **Hold it** for a weapon, Positive): one click puts it on. A piece that
+  **Hold it** for a weapon, both Quiet): one click puts it on. A piece that
   gives nothing more says "Not better than yours" in textDim; with
   nothing worn in its slot, it says all it gives. The server's refusal or
   answer shows at the foot of the list ("Not while fighting!", "Not
-  inside a dungeon!"). At the right, CRAFTING MATERIALS: a tile for Ember
+  inside a dungeon!"). At the right, CRAFTING MATERIALS: a row for Ember
   Essence, each material, the fragments ("6 / 10") and, once found, the
   Spring Ember; each its picture, name and "×n", dim at none. Under
   them "Bring materials to the Hearth to craft and gild stronger gear!"
-  and **Visit Hearth** (Positive, full width), which closes Inventory and
+  and **Visit Hearth** (Primary, the menu's one copper button, full width), which closes Inventory and
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
