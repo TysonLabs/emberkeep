@@ -12,6 +12,7 @@
     "shape": "circle",
     "radius": 1.5
   },
+  "leap": true,
   "keys": [
     {
       "ms": 0,
@@ -105,7 +106,7 @@
         "bubble_r.roll": -8,
         "root.squash": 0.66,
         "root.up": -0.1,
-        "root.forward": 1.8
+        "root.forward": 2.0
       }
     },
     {

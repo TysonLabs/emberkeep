@@ -25,16 +25,13 @@ import (
 
 // attackTelegraph gives the telegraph of a creature's attack, begun at 0:
 // the creature stands at the middle of the stage and faces +X. A strip
-// runs from its middle; a circle is where its leap is drawn to land.
+// runs from its middle; a circle is where circleOf says.
 func attackTelegraph(k *creature.Kind) telegraph.Telegraph {
 	a := k.Attack
 	shape := telegraph.Shape{Form: telegraph.Rect, Length: float32(a.Length), Width: float32(a.Width)}
 	switch a.Form {
 	case combat.Circle:
-		shape = telegraph.Shape{Form: telegraph.Circle, Radius: float32(a.Radius), At: [3]float32{float32(leapOf(a)), 0, 0}}
-		if a.Lob > 0 || len(a.Path) == 0 {
-			shape.At[0] = float32(aimedAt(k))
-		}
+		shape = telegraph.Shape{Form: telegraph.Circle, Radius: float32(a.Radius), At: [3]float32{float32(circleOf(k, a)), 0, 0}}
 	case combat.Sector:
 		shape = telegraph.Shape{Form: telegraph.Sector, Radius: float32(a.Radius), Arc: float32(a.Arc)}
 	case combat.Ring:
@@ -57,6 +54,9 @@ func leapOf(a *creature.Attack) float64 {
 func attackReach(a *creature.Attack) float64 {
 	switch a.Form {
 	case combat.Circle:
+		if a.Around {
+			return a.Radius
+		}
 		return leapOf(a) + a.Radius
 	case combat.Sector, combat.Ring:
 		return a.Radius
@@ -64,9 +64,19 @@ func attackReach(a *creature.Attack) float64 {
 	return math.Max(a.Length, leapOf(a)+1)
 }
 
-// aimedAt is where a lob or a slam that stays put is drawn to land: where
-// its target stood, a little ahead of the creature (#325).
-func aimedAt(k *creature.Kind) float64 { return k.Attack.Radius + k.Long/2 + 1 }
+// circleOf is how far ahead of where a creature starts the middle of its
+// attack's circle is drawn: on the creature for one Around it, where its
+// leap lands, or for any other where its target stood, a little ahead of
+// the creature (#325).
+func circleOf(k *creature.Kind, a *creature.Attack) float64 {
+	switch {
+	case a.Around:
+		return 0
+	case a.Leap:
+		return leapOf(a)
+	}
+	return a.Radius + k.Long/2 + 1
+}
 
 // attackFar is the furthest part of an attack preview: its ground, the
 // creature after its travel, or the open cue circling over it.
@@ -76,8 +86,8 @@ func attackFar(k *creature.Kind) float64 {
 	}
 	travel := leapOf(k.Attack)
 	reach := attackReach(k.Attack)
-	if a := k.Attack; a.Form == combat.Circle && (a.Lob > 0 || len(a.Path) == 0) {
-		reach = aimedAt(k) + a.Radius
+	if a := k.Attack; a.Form == combat.Circle {
+		reach = circleOf(k, a) + a.Radius
 	}
 	return max(reach, travel+k.Long/2, travel+k.Over[0]+figure.StarPath+figure.StarOutline)
 }
@@ -93,8 +103,8 @@ const telegraphRise = 0.8
 func attackFocus(k *creature.Kind, aspect float64) focus {
 	f, _ := focusKind("body", k)
 	back, far := k.Long/2, attackFar(k)
-	// A ring is centred on the creature and reaches behind it too.
-	if k.Attack != nil && k.Attack.Form == combat.Ring {
+	// A ring, and a circle Around it, is centred on the creature and reaches behind it too.
+	if k.Attack != nil && (k.Attack.Form == combat.Ring || k.Attack.Around) {
 		back = math.Max(back, k.Attack.Radius)
 	}
 	f.along = (far - back) / 2

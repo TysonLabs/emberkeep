@@ -273,8 +273,8 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 		// its 4.5, the Brambleback's 8), a leap lands on the middle of its
 		// circle, and the rest stand where they are.
 		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8,
-			"Barf Blob": 1.8, "Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.45, "Three-Headed Barf Hound": 2.6}[k.Name]
-		if f := a.Forward(a.WindUp, 5); a.Leap && f != 5 || !a.Leap && f != want {
+			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6}[k.Name]
+		if f := a.Forward(a.WindUp, 5+a.Short); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)
 		}
 	}

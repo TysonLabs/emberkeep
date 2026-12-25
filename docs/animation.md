@@ -142,7 +142,7 @@ its own joints: see "A creature's clips".
 | `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
 | `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every built-in action has it, even one that reaches nothing, such as the block |
 | `hold` | Only in a new movement, and only as `true`: the body stays in the last key's pose after the end (see "Adding a new movement"). Left out, the movement under the clip comes back |
-| `events` | Optional: the sounds the clip starts, `[{"ms": 120, "sound": "weapons.sword_swing"}]`, in time order, at most 32. `ms` is from the start of the clip and not after its end; in a loop it is before the end. `sound` is a sound event's name. Written before `keys`. See "Sounds in a clip" in [Sound](audio.md). A person's clip has sounds only: `vfx`, `cue` and `bone` are for [a creature's clip](#effects-and-cues-at-a-bone) |
+| `events` | Optional: the sounds the clip starts, `[{"ms": 120, "sound": "weapons.sword_swing"}]`, in time order, at most 32. `ms` is from the start of the clip and not after its end; in a loop it is before the end. `sound` is a sound event's name. Written before `keys`. See "Sounds in a clip" in [Sound](audio.md). A person's clip has sounds only: `vfx`, `cue`, `bone` and `at` are for [a creature's clip](#effects-and-cues-at-a-bone) |
 | `keys` | The body at chosen moments, in time order. At least two |
 
 Each key has:
@@ -821,7 +821,7 @@ program with a message that names the file and the key:
   `true`; an action with `loop` or `blend_ms`; `ready.json` written as an
   action, or an action's file written as a stance;
 - a sound in `events` out of order, after the clip's end, or with a badly
-  written name; an empty `events`; a `vfx`, a `cue` or a `bone` in a
+  written name; an empty `events`; a `vfx`, a `cue`, a `bone` or an `at` in a
   person's clip. That the sound exists is checked by a
   test of `internal/audio` and by `playground -validate`;
 - a missing `ease`, an unknown one, or an `ease` on the last key;
@@ -973,10 +973,17 @@ A creature's clip may start an effect or a cue at one of its bones
   moment, write two events with the same `ms`.
 - `ms` follows the same rules as for a sound: in time order, not after the
   clip's end (in a loop, before it), at most 32 events.
-- `bone` is the name of a bone of the creature's rig. It is needed for a
-  `vfx` and a `cue`, and a sound has none. The effect starts at the bone's
+- `bone` names a bone in the creature's rig. Every `cue` and every `vfx`
+  except a ground effect needs one. A sound has none. The effect starts at the bone's
   joint, as the bone is posed at that moment. To start it at another
   place, such as the middle of the mouth, give the creature a bone there.
+- **`"at": "ground"`** in place of `bone` starts a `vfx` in the middle of
+  the circle that the attack hits, a little above the ground:
+  `{ "ms": 1250, "vfx": "bog_hex", "at": "ground" }`. It is for a hit far
+  from the creature's body. Only a clip whose `hit` is a circle may have
+  one, at `hit_ms` or later: until the hit, the telegraph is the only thing
+  that shows on that ground. If another attack reuses the clip, it plays
+  the ground effect only if that attack also hits a circle.
 - **`vfx`** is the name of an effect of
   [abilities.json](#ability-effects) or of a weapon's effect file. It plays
   what that effect shows at its hit, once, and leaves out what it draws on
@@ -998,8 +1005,8 @@ A creature's clip may start an effect or a cue at one of its bones
   | `barf_lob` | clots of slime thrown forward, that arc over and fall | Barf Hound's special, at three jaws |
   | `blob_spit` | one wet glob with drips | Barf Blob's special, at the jaw |
   | `bog_bolt` | a thin, fast, straight bolt | Bog Goblin Mage's attack, at the staff's tip |
-  | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, at the staff |
-  | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both arms |
+  | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, on the ground of its circle |
+  | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both paws |
   | `crag_slam` | dust, slate and pebbles all round, 3.5 blocks | Crag Troll's special |
   | `crystal_slam` | cyan crystal shards and dust all round, 4 blocks | Crystal Troll Boss's special |
   | `bomb_lob` | one iron bomb with a lit fuse, thrown in a low arc | Goblin Sapper's attack, at the bomb |
@@ -1008,11 +1015,12 @@ A creature's clip may start an effect or a cue at one of its bones
   | `crystal_hex` | cyan mist, shards and stars all round, 3 blocks | Goblin Shaman's special, where it hits |
 
   The Crags' four bursts fill the circle of their hit and do not leave it,
-  if they start in its middle. The two shots do not pass the far end or the
-  sides of a strip of 6 x 1.5 blocks. A shot flies the way the bone points as it starts, and a
-  swinging arm turns fast: start `bomb_lob` at 780 ms and `crystal_bolt` at
-  730 ms of the design's clips, just before the hit. At the hit itself both
-  bones point at the ground.
+  if they start in its middle, as `"at": "ground"` does. The two shots do
+  not pass the far end or the sides of a strip of 6 x 1.5 blocks. A shot
+  flies the way the bone points as it starts, and a swinging arm turns
+  fast: start `bomb_lob` at 780 ms and `crystal_bolt` at 730 ms of the
+  design's clips, just before the hit. At the hit itself both bones point
+  at the ground.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no
@@ -1065,8 +1073,8 @@ lines of code beside the clip:
   clip's name. `Kind.Special` and `Kind.SpecialClip` are set from it;
 - `special` in the creature's `manners` row (`internal/server/brain.go`).
 
-**When the server starts it** (`pickSpecial`; the rule is a default for
-Design to confirm). When the creature's next attack may start, it starts
+**When the server starts it** (`pickSpecial`; Design confirmed the rule).
+When the creature's next attack may start, it starts
 its special if all of these hold, and otherwise the attack it would have
 started anyway:
 
@@ -1093,8 +1101,10 @@ Everything that is checked in a person's clip, and:
   turn about, or a value outside its limits;
 - a layer the creature has not got, or a joint outside the clip's layer;
 - an event with none, or more than one, of `sound`, `vfx` and `cue`; a
-  `vfx` or a `cue` with no `bone`, or with a bone the creature has not
-  got; a sound with a `bone`; a cue that is not in the list;
+  `vfx` with neither `bone` nor `at`, a `cue` with no `bone`, a bone the creature has not
+  got; a sound with a `bone`; a cue that is not in the list; an `at` that
+  is not `"ground"`, or that is with a `bone`, on a sound or a cue, in a
+  clip whose hit is not a circle, or before the hit;
 - a `hit` with an unknown shape, a field its shape does not have, or a
   size out of range; a wind-up under 400 ms in a clip with a `hit`;
 - a `leap` without a circle, or whose `root.forward` does not end ahead
