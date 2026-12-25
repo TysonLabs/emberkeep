@@ -201,6 +201,9 @@ type player struct {
 	// and homeAt when, downed in a ward, they wake in the Hearthyard.
 	inWard         *keepWard
 	restAt, homeAt float64
+	// packZone is the zone they were last told of in the packs' ward
+	// (pockets.go, #570).
+	packZone *packZone
 }
 
 // onLand gives where a player stands on the land, or stood when they left
@@ -327,16 +330,16 @@ type Server struct {
 	// creatures, as before interest management: the measure's "before".
 	wardsTellAll bool
 
-	// bog is the encounter pockets of the open land (pockets.go, #567),
+	// packs is the encounter pockets of the open land (pockets.go, #567),
 	// placed on the first tick (pocketsMade); nil with no site. dawns
-	// counts the sunrises since the server started. encounters is
-	// the tuning, testSites the sites and testKinds the kinds of a test, nil
-	// for the game's.
-	bog         *bog
+	// counts the sunrises since the server started. encounters is each zone's
+	// tuning, testSites the sites by zone and testKinds the kinds of a test,
+	// nil for the game's.
+	packs       *landPacks
 	pocketsMade bool
 	dawns       int
-	encounters  *encounter.Tuning
-	testSites   []encounter.Site
+	encounters  []*encounter.Tuning
+	testSites   map[string][]encounter.Site
 	testKinds   map[string]int
 }
 

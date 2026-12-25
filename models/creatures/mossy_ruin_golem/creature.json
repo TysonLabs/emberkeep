@@ -1,0 +1,226 @@
+{
+  "$schema_version": 1,
+  "name": "Mossy Ruin Golem",
+  "note": "ancient overgrown stone guardian, Zone 1 Mossy Meadowlands open-world mini-boss, pale-gold glowing runes and eyes",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [],
+  "size": {
+    "long": 1.81,
+    "tall": 2.84,
+    "wide": 2.94,
+    "stand": 0.875
+  },
+  "stars": {
+    "forward": 0.62,
+    "up": 3.09
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        16.0,
+        10.0,
+        6.0
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          25
+        ],
+        "yaw": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        4.5,
+        18.0,
+        0.0
+      ],
+      "part": "head.vox",
+      "joint": [
+        5.0,
+        7.5,
+        3.0
+      ],
+      "turns": {
+        "pitch": [
+          -25,
+          30
+        ],
+        "yaw": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        0.5,
+        13.5,
+        -14.0
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        4.0,
+        5.5,
+        13.5
+      ],
+      "turns": {
+        "pitch": [
+          -50,
+          160
+        ],
+        "roll": [
+          -40,
+          45
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        0.5,
+        13.5,
+        14.0
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        7.0,
+        5.5,
+        13.5
+      ],
+      "turns": {
+        "pitch": [
+          -50,
+          160
+        ],
+        "roll": [
+          -45,
+          40
+        ]
+      }
+    },
+    {
+      "name": "forearm_l",
+      "parent": "arm_l",
+      "at": [
+        1.0,
+        -9.5,
+        -2.5
+      ],
+      "part": "forearm_l.vox",
+      "joint": [
+        5.5,
+        7.5,
+        13.0
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          60
+        ],
+        "yaw": [
+          -65,
+          65
+        ],
+        "roll": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "name": "forearm_r",
+      "parent": "arm_r",
+      "at": [
+        1.0,
+        -9.5,
+        2.5
+      ],
+      "part": "forearm_r.vox",
+      "joint": [
+        4.5,
+        7.5,
+        13.0
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          60
+        ],
+        "yaw": [
+          -65,
+          65
+        ],
+        "roll": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        -0.5,
+        -2.5,
+        -7.5
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        3.5,
+        7.5,
+        11.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "roll": [
+          -15,
+          15
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        -0.5,
+        -2.5,
+        7.5
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        4.5,
+        7.5,
+        11.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "roll": [
+          -15,
+          15
+        ]
+      }
+    }
+  ]
+}

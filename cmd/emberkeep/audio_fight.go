@@ -162,11 +162,14 @@ type beastSound struct {
 }
 
 // borrowedVoices are the creatures that have no sounds of their own yet and
-// are heard as another: the Bubbling Bog's (#567), by the folder whose
-// sounds they borrow.
+// are heard as another: the Bubbling Bog's (#567) and the Mossy
+// Meadowlands' (#570), by the folder whose sounds they borrow.
 var borrowedVoices = map[int]string{
 	proto.BarfBlob: "mire_newt", proto.BogGoblinMage: "bloom_spitter",
 	proto.SwampBear: "brambleback", proto.BarfHound: "cinderhound",
+
+	proto.AcornSlinger: "sproutling", proto.MossyRuinGolem: "old_rootmother", proto.MeadowSnake: "mire_newt",
+	proto.GlasswingMoth: "bloomwarden", proto.VineLash: "bloom_spitter",
 }
 
 // voiceOf gives the folder a creature's sounds are named after
@@ -248,7 +251,9 @@ func stride(kind int) float64 {
 		return 1.7
 	case proto.BarfHound: // its gait's stride
 		return 3
-	case proto.Seedling:
+	case proto.MeadowSproutling, proto.AcornSlinger, proto.MeadowSnake: // #570
+		return 1.7
+	case proto.Seedling, proto.VineLash, proto.GlasswingMoth: // rooted, or on the wing
 		return math.Inf(1)
 	}
 	return 2.6
@@ -275,7 +280,7 @@ func (d *director) attack(g *game, name string, s *beastSound, w *attacking, at 
 	switch {
 	case w.attack.Lob > 0:
 		thrown = w.start + w.attack.WindUp // the seed leaves, and lands later
-	case w.attack.ID == proto.EmberLunge || w.attack.ID == proto.BrambleRoll:
+	case w.attack.ID == proto.EmberLunge || w.attack.ID == proto.BrambleRoll || w.attack.ID == proto.HornCharge:
 		thrown = w.start + w.attack.Travel // it is heard to run
 	}
 	if !s.struck && now >= thrown {
@@ -402,11 +407,13 @@ func surfaceOf(kind int) string {
 	switch kind {
 	case proto.Dummy:
 		return "hits.dummy"
-	case proto.Brambleback, proto.OldRootmother, proto.NatureElemental:
+	case proto.Brambleback, proto.MeadowBrambleback, proto.OldRootmother, proto.NatureElemental:
 		return "hits.wood"
 	case proto.DrownedGardener:
 		return "hits.water"
-	case proto.Bloomwarden, proto.Seedling:
+	case proto.MossyRuinGolem:
+		return "hits.stone"
+	case proto.Bloomwarden, proto.Seedling, proto.VineLash:
 		return "hits.leaves"
 	}
 	return "hits.soft"

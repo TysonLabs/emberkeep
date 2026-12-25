@@ -32,6 +32,9 @@ const (
 	// wildGallery + ":" + an animal's id is that animal in each of its
 	// poses.
 	wildGallery = "gallery"
+	// wildDucks is a Duck Family on a way across the view, in front of the
+	// camera, to check them in a picture (ducks.go).
+	wildDucks = "ducks"
 )
 
 // wildMode is the -wildlife flag.
@@ -40,7 +43,7 @@ var wildMode = wildOn
 // checkWildMode says whether a -wildlife value is known.
 func checkWildMode(s string) error {
 	switch s {
-	case wildOn, wildOff, wildNight, wildGallery:
+	case wildOn, wildOff, wildNight, wildGallery, wildDucks:
 		return nil
 	}
 	if id, ok := strings.CutPrefix(s, wildGallery+":"); ok {
@@ -50,7 +53,7 @@ func checkWildMode(s string) error {
 			}
 		}
 	}
-	return fmt.Errorf("-wildlife must be on, off, night, gallery or gallery:ANIMAL (fox, hedgehog), not %q", s)
+	return fmt.Errorf("-wildlife must be on, off, night, ducks, gallery or gallery:ANIMAL (fox, hedgehog), not %q", s)
 }
 
 // wildVoxel is the side of one voxel of an animal, in blocks.

@@ -106,6 +106,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/encounter` | The encounter pockets' tuning (#567): reads `data/world/encounters.json` strictly (`Read`, `Built`, `CheckZone`), and what a site is (`Site`). The tools may import it. See "Encounter pockets" |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
 | `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
+| `internal/meadow` | The layout of the Mossy Meadowlands (#570, [The Mossy Meadowlands](meadow.md)): their encounter sites, trails, streams and landmarks from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
+| `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
@@ -980,7 +982,7 @@ In the client:
     the mipmap level itself and stops at `atlas.MaxMipLevel`, where each tile
     is one pixel.
 - Unused cells of the atlas are a muted ground colour.
-- The atlas is 74 tiles a side (2368 pixels): the built-in tiles, then
+- The atlas is 75 tiles a side (2400 pixels): the built-in tiles, then
   three for each custom block (My Blocks, #297), which show a pale canvas
   until painted. See "Custom blocks".
 - Distant blocks fade into the sky colour. The fade starts 45 m away and
@@ -1233,6 +1235,8 @@ storage and the server; the game's painter is described in
   finer (`props_forest.go`, [Trees](trees.md)).
   With Detail on, a meadow and the ponds' shores stand beside the props
   (`cover*.go`, [ground-water.md](ground-water.md)), in the same light.
+  Near a hearth the grass is drawn mown and lighter (`tended.go`,
+  [meadow.md](meadow.md#the-home-beside-it)).
 
 ## Day and night (#400)
 
@@ -1366,6 +1370,21 @@ butterflies and fireflies in the air, and fish in the ponds.
   `-wildlife gallery` with `-screenshot` draws one of each in a row in
   front of the camera, and `-wildlife gallery:fox` (or `gallery:hedgehog`)
   that one in each of its poses.
+- **Duck Families** (#570) are not of this file: they are the creature model
+  `duck_family` on the Mossy Meadowlands' streams, drawn only by the game
+  (`cmd/emberkeep/ducks.go`). The server knows nothing of them, so nothing
+  can aim at one, hit one or be hit by one, and nothing collides with them.
+  `wildlife.NewDucks` makes a round from a stream's points and width: up one
+  side and back down the other, swimming, with a waddle and a rest on the
+  bank. `On` gives the place from the land's time of day, so every player
+  sees them in the same place. The ducklings are part of the one model and
+  follow in a line. Where the bank is built on they turn off to the water in
+  good time, and they swim under a bridge. `duckStand` works that out from
+  the land alone and keeps nothing between frames, so it is the same for
+  every player too. A stream under 8 blocks long has none. `duckStreams` in `ducks.go` gives the
+  streams: none yet, until the meadow's plan does. `-wildlife ducks` with
+  `-screenshot` puts one family on the water in front of the camera, and `-life-at`
+  picks the seconds of its round.
 
 `data/wildlife/wildlife.json` (version 1) holds every number and figure.
 Top level: `visible_cap`, `reach_blocks`, `draw_blocks`, `cell_blocks`,
@@ -2037,8 +2056,16 @@ and the game cannot disagree:
 | Staff Bolt | Bog Goblin Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
+| Headbutt Hop-Lunge | Sproutling (meadow) | circle, radius 1.5 | 0.66–0.88 s, a leap onto the middle of the circle | 0.8 s | to 1.9 s | 2.3 s | 2.5 s |
+| Acorn Lob | Acorn Slinger | strip 6 × 1.5 | to 0.18 blocks by 0.7 s | 0.7 s | to 1.05 s | 1.6 s | 2.8 s |
+| Horn Charge | Brambleback (meadow) | strip 7 × 2 | 0.9–1.56 s to 6.8 blocks | 1.2 s | to 2.1 s | 2.6 s | 3.0 s |
+| Heavy Stone-Fist Sweep | Mossy Ruin Golem | strip 4 × 2.5 | 0.77–1.05 s to 0.48 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.8 s |
+| Coil Strike | Meadow Snake | strip 3 × 1.2 | draws back, darts 1.25 blocks, and back to its place by 1.8 s | 0.7 s | to 1.15 s | 1.8 s | 3.0 s |
+| Prism Swoop | Glasswing Moth | strip 5 × 1.5 | 0.15–0.9 s to 0.85 blocks | 0.72 s | to 0.95 s | 1.6 s | 2.8 s |
+| Vine Whip | Vine Lash | strip 4.5 × 1.5 | sways 0.08 blocks, and back | 0.76 s | to 1.0 s | 1.6 s | 2.5 s |
 
-The last four are the Bubbling Bog's (#567). Their health and girth are in
+The four from the Barf Blob on are the Bubbling Bog's (#567), and the last
+seven the Mossy Meadowlands' (#570, below). The bog's creatures' health and girth are in
 `foes` (`internal/server/spar.go`), and their speed and how near they come
 in `manners` (`internal/server/brain.go`):
 
@@ -2081,8 +2108,44 @@ The four attacks as Design answered (#567):
 - The slime leaves the hound's jaws at 0.95 s and lands 0.55 s later, so the
   hit is at 1.5 s.
 
-Hits on the Brambleback do no harm from the start of its wind-up to its
-hit: it is in its shell (`Attack.Shell`).
+**The Mossy Meadowlands' seven** (#570) are for levels 1 to 3. Every number
+is a proposal for tuning. The meadow's [encounter pockets](#encounter-pockets-567-570)
+bring them out:
+
+| Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
+|---|---|---|---|---|---|---|
+| Sproutling (meadow) | swarm | 14 | 0.5 | 3.5 | as others do | 4, 5 |
+| Acorn Slinger | ranged | 18 | 0.5 | 2.5 | 4.5 | 5.5, 6 |
+| Brambleback (meadow) | bruiser | 60 | 0.8 | 3 | as others do | 6.5, 12 |
+| Mossy Ruin Golem | elite, `big` | 220 | 1.3 | 2 | 3 | 3.5, 16 |
+| Meadow Snake | hit and run | 12 | 0.5 | 5 | as others do | 2.8, 5 |
+| Glasswing Moth | flyer | 20 | 0.5 | 3 | 3.5 | 4.5, 6 |
+| Vine Lash | rooted | 26 | 0.6 | 0 | does not walk | 4.5, 8 |
+
+| Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
+|---|---|---|---|---|---|---|---|
+| Pollen Pop | Sproutling (meadow) | circle round it, radius 2 | 1.0 s | to 1.8 s | 2.3 s | 8 s | 2.2, 6 |
+| Triple-Acorn Scatter | Acorn Slinger | circle round it, radius 2.5 | 1.0 s | to 1.4 s | 2.05 s | 8 s | 2.7, 8 |
+| Thorn-Shake | Brambleback (meadow) | circle round it, radius 2.5 | 1.1 s | to 1.9 s | 2.4 s | 8 s | 2.7, 14 |
+| Ruin Ground-Stomp | Mossy Ruin Golem | circle round it, radius 3.5 | 1.3 s | to 1.95 s | 2.8 s | 9 s | 3.7, 18 |
+| Dazzling Dust | Glasswing Moth | circle round it, radius 2.5 | 1.0 s | to 1.3 s | 2.0 s | 8 s | 2.7, 8 |
+| Blossom Spin-Lash | Vine Lash | circle round it, radius 2.5 | 1.22 s | to 1.5 s | 2.15 s | 8 s | 2.7, 10 |
+
+- The Sproutling and the Brambleback of the meadow are kinds of their own.
+  Those of sparring, the dungeons, the wards and the quests keep the
+  Seedling Hop, the Bramble Roll and all their numbers, with the new models
+  (`TestTheOldSproutlingAndBramblebackAreAsTheyWere`).
+- The Meadow Snake hits and runs (`flee` in `manners`): it comes near,
+  coils and strikes, then slithers off to 6 blocks from its target until it
+  may strike again. `slither` picks the way: straight off, or else the
+  nearest turn to it that is free. It goes round corners and along walls,
+  and never leaves its ground.
+- The Vine Lash is rooted (`rooted` in `manners`): it turns to its target,
+  and neither walks nor is pushed.
+
+Hits on the Brambleback of the older places do no harm from the start of its
+wind-up to its hit: it is in its shell (`Attack.Shell`). The meadow's has no
+shell.
 
 **Request** (tag 8):
 
@@ -2094,11 +2157,11 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #570 adds `MeadowSproutling` 16, `AcornSlinger` 17, `MeadowBrambleback` 18, `MossyRuinGolem` 19, `MeadowSnake` 20, `GlasswingMoth` 21, `VineLash` 22 |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`). A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash`. A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |
@@ -3044,31 +3107,54 @@ open world" in [The Keep](keep.md).
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
 
-## Encounter pockets (#567)
+## Encounter pockets (#567, #570)
 
-Packs of creatures on the open land of The Bubbling Bog, that come back
-(`internal/server/pockets.go`). The numbers are in
+Packs of creatures on the open land of The Bubbling Bog and the Mossy
+Meadowlands, that come back (`internal/server/pockets.go`). The numbers are in
 `data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
 
 The sites are those of the generated land (`Land.Bog`,
-[The Bubbling Bog](bog.md)). A world made before the bog was in the game has
-no bog, so it has no sites, and nothing here runs in it
-([Which worlds have it](bog.md#which-worlds-have-it)). A creature
-with no row in `kindNumbers`, `foes` or `manners` is left out, and a site
-with none is not placed.
+[The Bubbling Bog](bog.md); `Land.Meadow`, [The Mossy Meadowlands](meadow.md)).
+A world made before the bog was in the game has no bog, so it has no sites,
+and nothing here runs in it ([Which worlds have it](bog.md#which-worlds-have-it)).
+The meadow has no hexagons in `data/world/zones.json` yet, so no world of the game has
+its sites. On this land the Sproutling and the Brambleback are the meadow's own kinds
+(`openLandKind`).
+
+A site needs every creature of its role to have a row in `kindNumbers`, `foes`
+and `manners` (`creatureKind`). With one missing it is not placed, so no site
+is filled by halves. `TestTheGameHasEveryCreatureOfAZoneWithLand` fails for a
+zone with hexagons and a creature the game does not have.
 
 - **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
-  pack; `roam`, the round of an elite; `arena`, the mini-boss's. They are
-  placed once, on the first tick (`makePockets`).
+  pack; `roam`, the round of an elite; `arena`, the mini-boss's;
+  `conservatory`, the creatures of the meadow's glass house; `stream`, those of
+  a stream's bank. The bog has none of the last two. They are placed once, on
+  the first tick (`makePockets`), zone by zone. The land gives each zone's
+  sites with the nearest to a way in first, so the zone's `first_pockets`
+  are the first ones a new keeper comes to.
 - **One ward for them all.** A keeper is in one run at a time, and two sites'
-  circles may meet, so every site is part of one `keepWard` with `bog` set,
-  held in `Server.bog` and not among `keepWards`. Its creatures think, wind
+  circles may meet, so every site of every zone is part of one `keepWard` with
+  `packs` set, held in `Server.packs` and not among `keepWards`. Its creatures think, wind
   up, harm, are beaten and are told of as the Keep's wards' are, and a keeper
   who falls there is helped up or wakes in the Hearthyard as in a ward.
   `wardsOnLand` gives it with the Keep's.
+- **Several zones.** Each site goes by its own zone's numbers (`packZone`).
+  `most_awake` is each zone's own, so a full zone never holds up the other. All
+  the zones together never have more than 120 creatures out
+  (`encounter.MaxAwake`). A site comes out whole when there is room for it in
+  both, and otherwise waits. The waiting site nearest to a keeper goes first,
+  and those behind it do not take the room it waits for (`pocketsWake`). No
+  creature is taken away to make room: that comes when a site is cleared or
+  sleeps. Where two
+  zones meet a keeper is in one fight with the creatures of both. They are told
+  the name of one zone at a time (`zoneAt`, `WardState`): that of the nearest
+  site they are at. A site of the other zone must be 8 blocks nearer before
+  the name changes, and it does not change while anybody there is down.
 - **Out of sight.** A sleeping site has no creatures and no cost but a
   distance to each keeper. It wakes when a keeper is within `wake_reach` and
-  nobody is within `clear_reach`, so nothing appears near anybody. A keeper
+  nobody is within `clear_reach`, whichever zone they are in, so nothing
+  appears near anybody. A keeper
   who is inside already, as when they joined there, finds it empty until they
   have been away. `sleep_after_s` after the last one left, it sleeps: those
   beaten stay beaten, the others are whole and in place when it wakes, or
@@ -3098,11 +3184,15 @@ with none is not placed.
 - **Nothing is saved.** A server that starts has every site full and asleep.
 
 **Measured.** Four keepers, each in a pocket of their own with the most it
-has, 48 creatures out: the tick's mean is 0.040 ms and its 99th percentile
-0.069 ms, against 0.022 ms and 0.044 ms with the pockets empty; each keeper is
-sent 22 KB/s, against 3 (25 December 2026, one Mac, Sproutlings in place of
-the bog's creatures; `EMBERKEEP_POCKET_MEASURE=1 go test ./internal/server
--run TestMeasurePockets -v`).
+has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
+`EMBERKEEP_POCKET_MEASURE=1 go test ./internal/server -run TestMeasurePockets
+-v`):
+
+| Keepers | Creatures out | Tick, mean | Tick, 99th percentile | Sent to each |
+|---|---|---|---|---|
+| Four in the bog | 48 | 0.050 ms | 0.076 ms | 26 KB/s |
+| Two in the bog and two in the meadow | 44 | 0.046 ms | 0.073 ms | 23 KB/s |
+| Four, with the pockets empty | 0 | 0.022 ms | 0.044 ms | 3 KB/s |
 
 ## The Keep's loot and bounties (#451, part K10)
 

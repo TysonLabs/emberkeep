@@ -928,7 +928,7 @@ func (l Land) room(g hexgrid.Grid, h hexgrid.Hex, kinds map[hexgrid.Hex]Kind, fx
 		}
 		return k
 	}
-	if k := kind(h); k != Plot && k != Fog && k != Bog {
+	if k := kind(h); k != Plot && k != Fog && k != Bog && k != Meadow {
 		return 0
 	}
 	return caveRoom(g, h, fx, fz)

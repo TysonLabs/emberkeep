@@ -72,13 +72,16 @@ func Load(creatures fs.FS, modelsWhere string, clips fs.FS, clipsWhere string) (
 }
 
 // link gives each kind the attack the game plays from one of its clips,
-// and its special, if it has one.
+// and its special and its wild attack, if it has them.
 // clipsWhere names the clips folder in errors.
 func link(kinds []*Kind, clipsWhere string) error {
 	if err := linkEach(kinds, clipsWhere, attackClips, (*Kind).arm); err != nil {
 		return err
 	}
-	return linkEach(kinds, clipsWhere, specialClips, (*Kind).armSpecial)
+	if err := linkEach(kinds, clipsWhere, specialClips, (*Kind).armSpecial); err != nil {
+		return err
+	}
+	return linkEach(kinds, clipsWhere, wildClips, (*Kind).armWild)
 }
 
 // linkEach gives the kinds the attacks of one table, each with arm.

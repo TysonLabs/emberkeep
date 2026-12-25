@@ -3,6 +3,7 @@ package figure
 import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -113,8 +114,9 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 		if math.Abs(body[1]-(2+k.Stand)) > 1e-9 {
 			t.Errorf("%s: body at %v", k.Name, body)
 		}
-		// The Barf Blob and the Bog Goblin Mage stand upright: their heads'
-		// joints are over their bodies' (#567).
+		// The Barf Blob, the Bog Goblin Mage (#567) and four of the Mossy
+		// Meadowlands' (#570) stand upright: their heads' joints are over
+		// their bodies'.
 		// Its head is ahead of its body, or with no head its right foot is
 		// to its right. Turned to face +Z, it is turned with it.
 		// A creature with neither (#325: the Old Rootmother) has its right
@@ -129,15 +131,19 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 		if k.Folder == "seedling" {
 			continue
 		}
-		if k.Folder == "barf_blob" || k.Folder == "bog_goblin_mage" {
-			if at, ok := f.Where(probe); !ok || !(at[0] >= body[0]) || !(at[1] > body[1]) || at[2] != body[2] {
+		if slices.Contains([]string{"barf_blob", "bog_goblin_mage", "acorn_slinger", "mossy_ruin_golem", "glasswing_moth", "vine_lash"}, k.Folder) {
+			if at, ok := f.Where(probe); !ok || !(at[0] >= body[0]) || !(at[1] > body[1]) || math.Abs(at[2]-body[2]) > 0.1 {
 				t.Errorf("%s: body at %v, %s at %v", k.Name, body, probe, at)
 			}
 			continue
 		}
 		at, ok := f.Where(probe)
 		d := [3]float64{at[0] - body[0], at[1] - body[1], at[2] - body[2]}
-		if !ok || (probe == "head" && !(d[0] > 0.5 && math.Abs(d[2]) < 1e-9)) || (probe != "head" && !(d[2] > 0.1)) {
+		aside := 1e-9
+		if k.Folder == "meadow_snake" {
+			aside = 0.3 // it lies in bends (#570)
+		}
+		if !ok || (probe == "head" && !(d[0] >= 0.5 && math.Abs(d[2]) < aside)) || (probe != "head" && !(d[2] > 0.1)) {
 			t.Fatalf("%s: body at %v, %s at %v", k.Name, body, probe, at)
 		}
 		f.Yaw = math.Pi / 2

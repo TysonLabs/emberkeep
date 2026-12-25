@@ -62,7 +62,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `audio/recipes/*.json` | 1 | `internal/synth` (`recipe.go`) | "Recipes" in [Sound](audio.md) |
 | `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
-| `world/encounters.json` | 1 | `internal/encounter`; its zone and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
+| `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
@@ -106,8 +106,9 @@ The day and night of the land (#400). Each name ends in its unit.
 
 The leveling zones of the land (#549): groups of 1 to 3 hexagons, each with
 a name and a level band, for the map to draw. They are data only: the plots,
-the quests and the dungeons do not change with them. The land does for one zone:
-hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#before-the-zone-gets-its-hexagons). The game
+the quests and the dungeons do not change with them. The land does for two:
+hexagons given to `bubbling_bog` become [the Bubbling Bog](bog.md#before-the-zone-gets-its-hexagons), and those given to
+`mossy_meadowlands` become [the Mossy Meadowlands](meadow.md#before-the-zone-gets-its-hexagons). The game
 reads them with `internal/zones` (`Built`, or `Load` for a folder; with no
 file there are no zones). `zones` is a list, in the order a list shows them.
 Every key is required.
@@ -135,16 +136,19 @@ hexagons, and none of the five has quests yet: that is not decided (#549).
 
 ### world/encounters.json
 
-The encounter pockets of The Bubbling Bog (#567): which creatures come out
-at the bog's sites, and when. Where the sites are is the land's, not this
-file's. Lengths are in blocks (0.5 m), across the ground and from the edge of
-a site's circle; times are in seconds. Every key but `note` is required, and
-every number is a first value for Design.
+The encounter pockets of The Bubbling Bog (#567) and the Mossy Meadowlands
+(#570): which creatures come out at a zone's sites, and when. `zones` is a list
+with one entry for each zone, never two for the same one. Where the sites are
+is the land's, not this file's. Lengths are in blocks (0.5 m), across the ground and from the edge of
+a site's circle; times are in seconds. Every key of an entry but `note`,
+`first_pockets` and the roles is required, and every number is a first value
+for Design. The numbers in the table are the bog's; the meadow's are the same
+but for a `leash` of 10.
 
 | Key | What it is |
 |---|---|
 | `zone` | The id of the zone in `zones.json`. Its name and levels are what a keeper is told as they come to a site |
-| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle |
+| `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle, and the meadow's 30 or more from edge to edge |
 | `wake_reach` | A site wakes for a keeper this near (40), at least 8 more than `clear_reach` |
 | `sleep_after_s` | A site sleeps this long after the last keeper left its wake reach (10) |
 | `leash` | How far its creatures go from it, and from where they can be hurt (12) |
@@ -152,11 +156,25 @@ every number is a first value for Design.
 | `heal_after_s` | With no keeper within the leash this long, its creatures are whole again (10) |
 | `respawn_s` | A cleared site is empty for a time between these two (`[180, 300]`) |
 | `on_return` | What a keeper who comes back within `clear_reach` does to that time: `pause` it, or `reset` it to the start (`pause`) |
-| `most_awake` | The most creatures out in the whole bog, at most 120 (60). A site that would pass it waits |
+| `most_awake` | The most creatures out in the whole zone (60). 1 to 120. A site that would pass it waits. The zones may ask for more than 120 together, but no more than 120 creatures are ever out in all of them: see below |
 | `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`) |
 | `night_speed` | Their speed by night, times that by day (0.9) |
 | `stroll` | With nobody to fight: `speed`, a share of their own, and `rest_s`, how long one that roams stands between two walks |
-| `pocket`, `roam`, `arena` | The creatures of a site of that role |
+| `pocket`, `roam`, `arena`, `conservatory`, `stream` | The creatures of a site of that role. Leave out a role the zone's land has no site of; an empty list is a mistake. The bog has the first three |
+| `first_pockets` | Optional, the meadow's: the first `sites` pockets of the zone, the nearest to a way in, have the creatures of its own `pocket` in place of the others' |
+
+**Never more than 120 in all.** `encounter.MaxAwake` (120) is the most creatures out in
+every zone together. When there is no room, a site waits whole; the waiting site nearest
+to a player comes out first. The limit is there for the data sent, not for the server's
+time: a player near any site that is awake is told of every creature that is out, in all
+the zones. As an indication only, from one run on a busy Mac with 18 players at ten sites:
+
+| Creatures out | Mean tick | Sent to each player |
+|---|---|---|
+| 120 | 0.29 ms | 84 KB/s |
+| 280 | 0.78 ms | 185 KB/s |
+
+To raise it, first send each player only the creatures near them.
 
 Each creature has `creature` (its id), `count` (`[least, most]`, at most 20),
 `night_extra` (so many more by night, never past the most), `levels`

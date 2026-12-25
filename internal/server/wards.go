@@ -54,10 +54,11 @@ type keepWard struct {
 	lastIn float64
 	whole  bool
 
-	// bog is set for the one ward that is no part of the Keep: every
-	// encounter pocket of the land (pockets.go, #567). It uses the name, the
-	// levels, run and watch, and none of the rest.
-	bog *bog
+	// packs is set for the one ward that is no part of the Keep: every
+	// encounter pocket of the land (pockets.go, #567). It uses run and
+	// watch, and none of the rest: its name and levels are those of the zone
+	// each keeper is in.
+	packs *landPacks
 }
 
 // wardSlot is one creature of a ward: what it is and where it comes out,
@@ -308,7 +309,7 @@ func (s *Server) watchAt(p *player, rules *keepplan.Wards) {
 			continue
 		}
 		watch := slices.DeleteFunc(slices.Clone(kw.watch), func(o *player) bool { return o == p })
-		if kw.bog != nil && kw.bog.watches(p.pos) || kw.bog == nil && (s.wardsTellAll || kw.reach(p.pos) <= rules.WatchReach) {
+		if kw.packs != nil && kw.packs.watches(p.pos) || kw.packs == nil && (s.wardsTellAll || kw.reach(p.pos) <= rules.WatchReach) {
 			watch = append(watch, p)
 			slices.SortFunc(watch, func(a, b *player) int { return a.number - b.number })
 		}
@@ -333,8 +334,12 @@ func (s *Server) setKeepers(kw *keepWard, in []*player) {
 			s.leaveWard(p)
 		}
 		p.inWard = kw
-		p.out = append(p.out, proto.WardState{Name: kw.name, Levels: kw.levels})
-		s.countReach(p, kw)
+		if kw.packs != nil {
+			p.packZone = nil // packZones tells them which
+		} else {
+			p.out = append(p.out, proto.WardState{Name: kw.name, Levels: kw.levels})
+			s.countReach(p, kw)
+		}
 		r.players = append(r.players, p)
 		slices.SortFunc(r.players, func(a, b *player) int { return a.number - b.number })
 	}
@@ -440,7 +445,7 @@ func (s *Server) spawnSlot(kw *keepWard, sl *wardSlot, rules *keepplan.Wards) {
 // keeploot.go), its defeat counts on their bounties, and it comes back at
 // its spawn point after a while.
 func (s *Server) wardDefeat(r *run, t *thing) {
-	if r.kw.bog != nil {
+	if r.kw.packs != nil {
 		s.pocketDefeat(r, t)
 		return
 	}
@@ -536,7 +541,7 @@ func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
 // stays where it is rather than leave its ward or climb a wall.
 func (s *Server) wardKeep(t *thing, to [3]float64) [3]float64 {
 	kw := t.run.kw
-	if kw.bog != nil {
+	if kw.packs != nil {
 		return s.pocketKeep(t, to)
 	}
 	if !keepplan.Inside(kw.outline, to[0], to[2]) {

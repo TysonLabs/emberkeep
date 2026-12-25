@@ -111,6 +111,8 @@ func (k *Kind) rearm(c *Clip) error {
 		return k.arm(k.Attack, c)
 	case k.SpecialClip:
 		return k.armSpecial(k.Special, c)
+	case k.WildClip:
+		return k.armWild(k.Wild, c)
 	}
 	return nil
 }
@@ -247,7 +249,7 @@ func (k *Kind) SetHit(c *Clip, t float64) error {
 	if c.Loop {
 		return errors.New("a stance that loops has no hit")
 	}
-	if (c == k.AttackClip || c == k.SpecialClip) && c.hitsAtWindUp() {
+	if (c == k.AttackClip || c == k.SpecialClip || c == k.WildClip) && c.hitsAtWindUp() {
 		return errors.New("this creature's attack hits as its wind-up ends: ctrl 1 moves both")
 	}
 	t = toMS(t)

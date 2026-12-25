@@ -249,8 +249,9 @@ func TestMist(t *testing.T) {
 	if got := l.Placed(); len(got) != hexgrid.HeartHexes+1 || got[0] != [2]float64{mx, mz} || got[hexgrid.HeartHexes] != [2]float64{hx, hz} {
 		t.Errorf("Placed = %v", got)
 	}
-	if got := Fresh(testSeed, MaxPlayers).Placed(); len(got) != hexgrid.HeartHexes+MaxPlayers+len(zoneBog()) || len(got) > MaxPlaced {
-		t.Errorf("a full land has %d placed hexagons, want the Heart's, every plot and the bog's %d, and %d at most", len(got), len(zoneBog()), MaxPlaced)
+	zone := len(zoneBog()) + len(zoneMeadow())
+	if got := Fresh(testSeed, MaxPlayers).Placed(); len(got) != hexgrid.HeartHexes+MaxPlayers+zone || len(got) > MaxPlaced {
+		t.Errorf("a full land has %d placed hexagons, want the Heart's, every plot and the zones' %d, and %d at most", len(got), zone, MaxPlaced)
 	}
 	// Hearths stand in the Keep's Hearthyard and on each plot, not in the
 	// middle of the Heart or on its rings.

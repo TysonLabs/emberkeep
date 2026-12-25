@@ -60,7 +60,7 @@ hexagons alone, so it is the same for every player and stays the same when one j
   `most_awake` (60) lets out, wherever they stand
   (`TestAKeeperAloneNeverMeetsTheMostAwake`). All ten pockets full are up to 124
   creatures: with keepers spread over the whole bog, a site that would go over 60 stays
-  asleep until others sleep.
+  asleep until others sleep, and the one nearest to a keeper comes out first.
 - **Boardwalks** (`Plan.Walks`) join every site, with some loops, and one goes
   to each side where open land lies. They are 4 blocks wide, never step more than one
   block, and have 7 blocks of air over them. Off them a keeper can wade: a pool is one
@@ -124,8 +124,8 @@ may be asked: the zones file says only where a world made now gets the bog.
 
 | Where | What |
 |---|---|
-| `worldgen.Fresh` | The land of a world made now, with the bog where the zones file has it. Only what makes a new world calls it |
-| `worldgen.New` | A land with no bog |
+| `worldgen.Fresh` | The land of a world made now, with the bog and the [meadow](meadow.md) where the zones file has them. Only what makes a new world calls it |
+| `worldgen.New` | A land with no bog and no meadow |
 | `Land.Zones`, `Land.WithZones` | The zones a land has, and a land with those. `WithZones` says no to a zone or a place that no world can have |
 | The save, form 22 | The record of `Land.Zones` (`zones.AppendPlacings`): each zone's id and hexagons. An older form has none, so its world has no bog |
 | `Welcome.Zones`, protocol 33 | The same record. The game makes its land from it: the ground, the fog, the light, the bubbles and the Map |

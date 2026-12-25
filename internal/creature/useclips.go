@@ -70,7 +70,7 @@ func ReadClips(fsys fs.FS, where string) (Clips, error) {
 			}
 		}
 	}
-	for _, ac := range slices.Concat(attackClips, specialClips) {
+	for _, ac := range slices.Concat(attackClips, specialClips, wildClips) {
 		k := named(ac.folder)
 		c := out[k][ac.clip]
 		if c == nil {
@@ -109,5 +109,9 @@ func UseClips(clips Clips) {
 	for _, ac := range specialClips {
 		k := named(ac.folder)
 		_ = k.armSpecial(ac.attack, k.Clips[ac.clip])
+	}
+	for _, ac := range wildClips {
+		k := named(ac.folder)
+		_ = k.armWild(ac.attack, k.Clips[ac.clip])
 	}
 }

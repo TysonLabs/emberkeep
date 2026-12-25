@@ -34,10 +34,11 @@ func (v *validation) zones(path string, b []byte, tier *dungeon.Tier) error {
 		func(id string) bool { return tier.Any(id) != nil })...)
 }
 
-// encounters checks the encounter pockets (#567): the file, then its zone and
-// levels against the folder's zones, or the game's when the folder has none.
+// encounters checks the encounter pockets (#567): the file, then each
+// zone and its levels against the folder's zones, or the game's when the
+// folder has none.
 func (v *validation) encounters(path string, b []byte) error {
-	t, errs := encounter.Read(path, b)
+	all, errs := encounter.Read(path, b)
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}
@@ -55,5 +56,8 @@ func (v *validation) encounters(path string, b []byte) error {
 	if len(errs) > 0 {
 		return nil // the zones' own check says what is wrong with them
 	}
-	return errors.Join(t.CheckZone(path, zones)...)
+	for _, t := range all {
+		errs = append(errs, t.CheckZone(path, zones)...)
+	}
+	return errors.Join(errs...)
 }

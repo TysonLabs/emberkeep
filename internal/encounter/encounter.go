@@ -1,7 +1,7 @@
-// Package encounter reads and checks world/encounters.json, the tuning of a
-// zone's encounter pockets on the open land (#567, The Bubbling Bog): which
-// creatures a pocket has, how far off players must be for it to come back,
-// and after how long. The server runs the pockets (internal/server,
+// Package encounter reads and checks world/encounters.json, the tuning of the
+// zones' encounter pockets on the open land (#567, The Bubbling Bog; #570, The
+// Mossy Meadowlands): which creatures a pocket has, how far off players must
+// be for it to come back, and after how long. The server runs the pockets (internal/server,
 // pockets.go); the design tools check the file too (cmd/playground
 // -validate). See "world/encounters.json" in docs/tooling.md.
 //
@@ -13,6 +13,8 @@ import (
 	"io/fs"
 	"math"
 	"regexp"
+	"slices"
+	"strings"
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/data"
@@ -25,14 +27,18 @@ import (
 const Name = "world/encounters.json"
 
 // version is the version of encounters.json this code reads.
-const version = 1
+const version = 2
 
-// The roles a site has.
+// The roles a site has. A zone need not have sites of each.
 const (
-	Pocket = "pocket" // a pack
-	Roam   = "roam"   // an elite that walks about
-	Arena  = "arena"  // the zone's mini-boss
+	Pocket       = "pocket"       // a pack
+	Roam         = "roam"         // an elite that walks about
+	Arena        = "arena"        // the zone's mini-boss
+	Conservatory = "conservatory" // the meadow's glass house, with creatures of its own
+	Stream       = "stream"       // a bank of a stream
 )
+
+var roles = []string{Pocket, Roam, Arena, Conservatory, Stream}
 
 // Site is one place of the land where creatures may be: a circle round a
 // point on the ground, in blocks.
@@ -56,15 +62,20 @@ const (
 
 // The most the file may ask for: they bound the server's work.
 const (
-	MaxAwake = 120 // creatures awake at once
+	MaxAwake = 120 // creatures awake at once, in one zone and in all of them together
 	MaxCount = 20  // of one creature in a site
 	MaxReach = 256 // blocks
 )
 
-// Tuning is an encounters.json as it is read.
+// file is an encounters.json as it is read.
+type file struct {
+	Version int       `json:"$schema_version"`
+	Zones   []*Tuning `json:"zones"`
+}
+
+// Tuning is one zone's pockets.
 type Tuning struct {
-	Version int    `json:"$schema_version"`
-	Note    string `json:"note,omitempty"`
+	Note string `json:"note,omitempty"`
 	// Zone is the id of the zone (world/zones.json) the pockets are in.
 	Zone string `json:"zone"`
 	// ClearReach is how far from a site's edge every player must be for
@@ -86,7 +97,9 @@ type Tuning struct {
 	// OnReturn what a player who comes back does to the count.
 	Respawn  [2]float64 `json:"respawn_s"`
 	OnReturn string     `json:"on_return"`
-	// MostAwake is the most creatures awake at once in every site.
+	// MostAwake is the most creatures awake at once in every site of the
+	// zone. The zones may ask for more than MaxAwake together: the server
+	// holds them all to it as they come out.
 	MostAwake int `json:"most_awake"`
 	// PartyHealth is how many times healthier the creatures are for 1 to
 	// 4 players at the site as its fight starts.
@@ -95,9 +108,23 @@ type Tuning struct {
 	NightSpeed float64 `json:"night_speed"`
 	Stroll     Stroll  `json:"stroll"`
 
+	// The creatures of a site of each role; none for a role the zone's
+	// land has no site of.
+	Pocket       []Creature `json:"pocket,omitempty"`
+	Roam         []Creature `json:"roam,omitempty"`
+	Arena        []Creature `json:"arena,omitempty"`
+	Conservatory []Creature `json:"conservatory,omitempty"`
+	Stream       []Creature `json:"stream,omitempty"`
+	// FirstPockets makes the first of the zone's pockets gentler, or nil.
+	FirstPockets *FirstPockets `json:"first_pockets,omitempty"`
+}
+
+// FirstPockets is what the first pockets of a zone have in place of the
+// others' creatures. A land gives its sites with the nearest to a way in
+// first.
+type FirstPockets struct {
+	Sites  int        `json:"sites"` // how many pockets
 	Pocket []Creature `json:"pocket"`
-	Roam   []Creature `json:"roam"`
-	Arena  []Creature `json:"arena"`
 }
 
 // Stroll is how creatures walk with nobody to fight: home, or for one that
@@ -128,8 +155,20 @@ func (t *Tuning) Of(role string) []Creature {
 		return t.Roam
 	case Arena:
 		return t.Arena
+	case Conservatory:
+		return t.Conservatory
+	case Stream:
+		return t.Stream
 	}
 	return nil
+}
+
+// OfPocket gives the creatures of the nth pocket of the zone, from 0.
+func (t *Tuning) OfPocket(n int) []Creature {
+	if f := t.FirstPockets; f != nil && n < f.Sites {
+		return f.Pocket
+	}
+	return t.Pocket
 }
 
 // Party gives how many times healthier creatures are for so many players.
@@ -137,21 +176,41 @@ func (t *Tuning) Party(n int) float64 {
 	return t.PartyHealth[max(1, min(n, len(t.PartyHealth)))-1]
 }
 
-// Read reads an encounters.json. name is the file's name, for messages:
-// each error starts with it. A file with a mistake gives no Tuning.
-func Read(name string, b []byte) (*Tuning, []error) {
-	t := new(Tuning)
+// Read reads an encounters.json: each zone's tuning, in the file's order.
+// name is the file's name, for messages: each error starts with it. A file
+// with a mistake gives no Tuning.
+func Read(name string, b []byte) ([]*Tuning, []error) {
+	var f file
 	_, err := strictjson.Version(b, version)
 	if err == nil {
-		err = strictjson.Decode(b, t)
+		err = strictjson.Decode(b, &f)
 	}
 	if err != nil {
 		return nil, []error{fmt.Errorf("%s: %w", name, err)}
 	}
-	if errs := t.check(name); len(errs) > 0 {
+	var errs []error
+	bad := func(format string, a ...any) {
+		errs = append(errs, fmt.Errorf("%s: %s", name, fmt.Sprintf(format, a...)))
+	}
+	if len(f.Zones) == 0 {
+		bad("zones: want a zone or more")
+	}
+	seen := map[string]bool{}
+	for i, t := range f.Zones {
+		if t == nil {
+			bad("zones[%d] is null", i+1)
+			continue
+		}
+		if seen[t.Zone] {
+			bad("zones[%d]: the zone %q is there twice", i+1, t.Zone)
+		}
+		seen[t.Zone] = true
+		errs = append(errs, t.check(fmt.Sprintf("%s: %s", name, t.Zone))...)
+	}
+	if len(errs) > 0 {
 		return nil, errs
 	}
-	return t, nil
+	return f.Zones, nil
 }
 
 var idForm = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
@@ -201,10 +260,22 @@ func (t *Tuning) check(name string) (errs []error) {
 	within("night_speed", t.NightSpeed, 0.5, 1.5)
 	within("stroll speed", t.Stroll.Speed, 0.1, 1)
 	span("stroll rest_s", t.Stroll.Rest, 0, 60)
-	for _, role := range []string{Pocket, Roam, Arena} {
-		list, most := t.Of(role), 0
+	lists := t.lists()
+	if len(lists) == 0 {
+		bad("want the creatures of one role or more: %s", strings.Join(roles, ", "))
+	}
+	if f := t.FirstPockets; f != nil {
+		if f.Sites < 1 || f.Sites > MaxCount {
+			bad("first_pockets: sites %d: want 1 to %d", f.Sites, MaxCount)
+		}
+		if t.Pocket == nil {
+			bad("first_pockets: want pocket too, for the others")
+		}
+	}
+	for _, l := range lists {
+		role, list, most := l.name, l.creatures, 0
 		if len(list) == 0 {
-			bad("%s: want a creature or more", role)
+			bad("%s: want a creature or more, or leave it out: the land has no such site", role)
 		}
 		seen := map[string]bool{}
 		for i, c := range list {
@@ -240,6 +311,24 @@ func (t *Tuning) check(name string) (errs []error) {
 	return errs
 }
 
+// lists gives every list of creatures there is, with its name in the file.
+func (t *Tuning) lists() (out []list) {
+	for _, role := range roles {
+		if of := t.Of(role); of != nil {
+			out = append(out, list{role, of})
+		}
+	}
+	if f := t.FirstPockets; f != nil {
+		out = append(out, list{"first_pockets", f.Pocket})
+	}
+	return out
+}
+
+type list struct {
+	name      string
+	creatures []Creature
+}
+
 // CheckZone checks that the zone is one of zones.json's, and that every
 // creature's levels are in its band.
 func (t *Tuning) CheckZone(name string, zones *zonefile.File) (errs []error) {
@@ -247,11 +336,11 @@ func (t *Tuning) CheckZone(name string, zones *zonefile.File) (errs []error) {
 		if z.ID != t.Zone {
 			continue
 		}
-		for _, role := range []string{Pocket, Roam, Arena} {
-			for i, c := range t.Of(role) {
+		for _, l := range t.lists() {
+			for i, c := range l.creatures {
 				if c.Levels[0] < z.Levels[0] || c.Levels[1] > z.Levels[1] {
-					errs = append(errs, fmt.Errorf("%s: %s[%d] (%s): levels [%d, %d] are outside the zone's, [%d, %d]",
-						name, role, i+1, c.ID, c.Levels[0], c.Levels[1], z.Levels[0], z.Levels[1]))
+					errs = append(errs, fmt.Errorf("%s: %s: %s[%d] (%s): levels [%d, %d] are outside the zone's, [%d, %d]",
+						name, t.Zone, l.name, i+1, c.ID, c.Levels[0], c.Levels[1], z.Levels[0], z.Levels[1]))
 				}
 			}
 		}
@@ -260,8 +349,8 @@ func (t *Tuning) CheckZone(name string, zones *zonefile.File) (errs []error) {
 	return []error{fmt.Errorf("%s: there is no zone %q", name, t.Zone)}
 }
 
-// Built gives the game's own tuning.
-var Built = sync.OnceValue(func() *Tuning {
+// Built gives the game's own tuning, zone by zone.
+var Built = sync.OnceValue(func() []*Tuning {
 	b, err := fs.ReadFile(data.World, Name)
 	if err != nil {
 		panic(err)
@@ -281,5 +370,5 @@ func (s Site) Usable() bool {
 			return false
 		}
 	}
-	return s.Radius > 0 && s.Radius <= MaxReach && (s.Role == Pocket || s.Role == Roam || s.Role == Arena)
+	return s.Radius > 0 && s.Radius <= MaxReach && slices.Contains(roles, s.Role)
 }

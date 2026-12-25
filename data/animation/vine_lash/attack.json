@@ -1,0 +1,229 @@
+{
+  "$schema_version": 1,
+  "action": "attack",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 650,
+    "strike_ms": 350,
+    "recover_ms": 600
+  },
+  "hit_ms": 760,
+  "hit": {
+    "shape": "strip",
+    "length": 4.5,
+    "width": 1.5
+  },
+  "events": [
+    {
+      "ms": 460,
+      "cue": "flare",
+      "bone": "vine_r"
+    },
+    {
+      "ms": 760,
+      "vfx": "vine_snap",
+      "bone": "vine_r"
+    }
+  ],
+  "keys": [
+    {
+      "ms": 0,
+      "name": "ready, rooted in its planter, the strip appears ahead",
+      "ease": "out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": 0,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 0,
+        "vine_r.roll": 0,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 0,
+        "vine_l.roll": 0
+      }
+    },
+    {
+      "ms": 200,
+      "name": "tell: stalk sways back, right tendril starts to curl back",
+      "ease": "in-out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 4,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": 6,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": 4,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 30,
+        "vine_r.roll": 10,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -8,
+        "vine_l.roll": 0
+      }
+    },
+    {
+      "ms": 460,
+      "name": "coil back: stalk leans back, right tendril drawn back and up beside the head (flare cue on vine_r)",
+      "ease": "out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1.03,
+        "body.pitch": 9,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": 14,
+        "upper.yaw": 10,
+        "upper.roll": 0,
+        "head.pitch": 8,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 10,
+        "vine_r.yaw": 85,
+        "vine_r.roll": 35,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -15,
+        "vine_l.roll": 8
+      }
+    },
+    {
+      "ms": 650,
+      "name": "coil held: tendril taut, aimed down the strip",
+      "ease": "in",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1.03,
+        "body.pitch": 10,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": 15,
+        "upper.yaw": 12,
+        "upper.roll": 0,
+        "head.pitch": 8,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 12,
+        "vine_r.yaw": 92,
+        "vine_r.roll": 38,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": -16,
+        "vine_l.roll": 8
+      }
+    },
+    {
+      "ms": 760,
+      "name": "WHIP! right tendril lashes forward in a crisp horizontal snap, stalk lunges forward",
+      "ease": "out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0.08,
+        "root.squash": 0.97,
+        "body.pitch": -8,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": -14,
+        "upper.yaw": -8,
+        "upper.roll": 0,
+        "head.pitch": -10,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": -35,
+        "vine_r.yaw": -75,
+        "vine_r.roll": -5,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 10,
+        "vine_l.roll": -6
+      }
+    },
+    {
+      "ms": 900,
+      "name": "follow through: tendril stretched straight ahead, stalk bowed forward",
+      "ease": "in-out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0.08,
+        "root.squash": 0.98,
+        "body.pitch": -7,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": -12,
+        "upper.yaw": -6,
+        "upper.roll": 0,
+        "head.pitch": -8,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": -30,
+        "vine_r.yaw": -85,
+        "vine_r.roll": -12,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 8,
+        "vine_l.roll": -4
+      }
+    },
+    {
+      "ms": 1250,
+      "name": "recover: tendril droops and curls back out to the side",
+      "ease": "in-out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0.03,
+        "root.squash": 1,
+        "body.pitch": -2,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": -4,
+        "upper.yaw": -2,
+        "upper.roll": 0,
+        "head.pitch": -2,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": -8,
+        "vine_r.yaw": -30,
+        "vine_r.roll": -14,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 2,
+        "vine_l.roll": 0
+      }
+    },
+    {
+      "ms": 1600,
+      "name": "ready",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "upper.pitch": 0,
+        "upper.yaw": 0,
+        "upper.roll": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "head.roll": 0,
+        "vine_r.pitch": 0,
+        "vine_r.yaw": 0,
+        "vine_r.roll": 0,
+        "vine_l.pitch": 0,
+        "vine_l.yaw": 0,
+        "vine_l.roll": 0
+      }
+    }
+  ]
+}

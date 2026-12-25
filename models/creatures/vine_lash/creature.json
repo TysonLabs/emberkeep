@@ -1,0 +1,118 @@
+{
+  "$schema_version": 1,
+  "name": "Vine Lash",
+  "note": "rooted garden vine: mossy terracotta root base, coiled leafy stalk, blossom-bud head, two whip tendrils",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [],
+  "size": {
+    "long": 1.43,
+    "tall": 1.93,
+    "wide": 1.86,
+    "stand": 0.1562
+  },
+  "stars": {
+    "forward": 0.51,
+    "up": 2.02
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        8.0,
+        8.0,
+        3.5
+      ],
+      "turns": {
+        "pitch": "spin",
+        "yaw": "spin",
+        "roll": "spin"
+      }
+    },
+    {
+      "name": "upper",
+      "parent": "body",
+      "at": [
+        0.4,
+        7.5,
+        0.0
+      ],
+      "part": "upper.vox",
+      "joint": [
+        4.0,
+        1.6,
+        3.0
+      ],
+      "turns": {
+        "pitch": "spin",
+        "yaw": "spin",
+        "roll": "spin"
+      }
+    },
+    {
+      "name": "head",
+      "parent": "upper",
+      "at": [
+        -0.4,
+        5.6,
+        0.3
+      ],
+      "part": "head.vox",
+      "joint": [
+        5.7,
+        4.0,
+        3.6
+      ],
+      "turns": {
+        "pitch": "spin",
+        "yaw": "spin",
+        "roll": "spin"
+      }
+    },
+    {
+      "name": "vine_r",
+      "parent": "upper",
+      "at": [
+        -0.6,
+        2.4,
+        2.0
+      ],
+      "part": "vine_r.vox",
+      "joint": [
+        10.0,
+        4.2,
+        4.4
+      ],
+      "turns": {
+        "pitch": "spin",
+        "yaw": "spin",
+        "roll": "spin"
+      }
+    },
+    {
+      "name": "vine_l",
+      "parent": "upper",
+      "at": [
+        -0.6,
+        2.4,
+        -2.0
+      ],
+      "part": "vine_l.vox",
+      "joint": [
+        1.0,
+        4.2,
+        4.4
+      ],
+      "turns": {
+        "pitch": "spin",
+        "yaw": "spin",
+        "roll": "spin"
+      }
+    }
+  ]
+}
