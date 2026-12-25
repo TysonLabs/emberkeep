@@ -1,0 +1,72 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "loot.common": {
+      "about": "A Common piece lands: one soft tap",
+      "seed": 60411,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 320, "ring": 0.6}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime", "ring": 0.4}, "at_ms": 30, "notes": [[74, 0, 0]], "gain": 0.3}
+      ],
+      "peak": 0.5, "vary": {"semitones": 0.2, "gain": 0.1}
+    },
+    "loot.uncommon": {
+      "about": "An Uncommon piece lands: two notes up",
+      "seed": 60412,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 320, "ring": 0.6}, "gain": 0.35, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime", "ring": 0.7}, "at_ms": 30, "notes": [[74, 0.0, 0], [78, 0.11, 0]], "gain": 0.34},
+        {"string": {"bright": 0.6, "ring_ms": 600}, "at_ms": 30, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[62, 0.0, 0], [66, 0.11, 0]], "gain": 0.25}
+      ],
+      "room": {"seconds": 0.8, "size": 1, "damp": 0.4, "wet": 0.2}, "length_ms": 1600, "peak": 0.6, "fade_out_ms": 250
+    },
+    "loot.rare": {
+      "about": "A Rare piece lands: a bright chime of three notes",
+      "seed": 60413,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 320, "ring": 0.6}, "gain": 0.25, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"struck": {"material": "chime", "ring": 1}, "at_ms": 30, "notes": [[74, 0.0, 0], [78, 0.1, 0], [81, 0.2, 0]], "gain": 0.34},
+        {"string": {"bright": 0.6, "ring_ms": 900}, "at_ms": 30, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[62, 0.0, 0], [66, 0.1, 0], [69, 0.2, 0]], "gain": 0.28},
+        {"grains": {"of": "noise", "per_second": 40, "low_hz": 5000, "high_hz": 11000, "grain_ms": 16}, "length_ms": 500, "at_ms": 220, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.3}
+      ],
+      "room": {"seconds": 1.1, "size": 1.1, "damp": 0.38, "wet": 0.28}, "length_ms": 2200, "peak": 0.65, "fade_out_ms": 250
+    },
+    "loot.epic": {
+      "about": "An Epic piece lands: a run of four notes opens into a shimmering chord",
+      "seed": 60414,
+      "bpm": 60,
+      "layers": [
+        {"string": {"bright": 0.6, "ring_ms": 1500}, "at_ms": 30, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[50, 0.0, 0], [57, 0.05, 0], [62, 0.1, 0], [66, 0.15, 0], [69, 0.2, 0]], "gain": 0.35},
+        {"struck": {"material": "chime", "ring": 1.4}, "at_ms": 30, "notes": [[74, 0.0, 0], [78, 0.09, 0], [81, 0.18, 0], [86, 0.27, 0]], "gain": 0.3},
+        {"struck": {"material": "chime", "ring": 1.8}, "at_ms": 430, "notes": [[74, 0, 0], [81, 0.03, 0], [86, 0.06, 0]], "gain": 0.2},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 5000, "high_hz": 11000, "grain_ms": 16}, "length_ms": 1300, "at_ms": 380, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.4},
+        {"tone": {"hz": {"points": [[0, 293.7]], "waves": [{"hz": 5.5263333333333335, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 400, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.12},
+        {"tone": {"hz": {"points": [[0, 440]], "waves": [{"hz": 5.688888888888889, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 400, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.1}
+      ],
+      "room": {"seconds": 1.6, "size": 1.25, "damp": 0.35, "wet": 0.38}, "length_ms": 3000, "peak": 0.72, "fade_out_ms": 250
+    },
+    "loot.legendary": {
+      "about": "A Legendary piece lands: a warm hearth bell, a run of five notes, and a choir",
+      "seed": 60415,
+      "bpm": 60,
+      "layers": [
+        {"struck": {"material": "bell", "hz": 293.7, "ring": 1.2}, "gain": 0.55},
+        {"struck": {"material": "bell", "hz": 146.8, "ring": 1.1}, "gain": 0.4},
+        {"tone": {"hz": {"points": [[0, 73]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.35, 0.12]}, "length_ms": 800, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 140}}, "gain": 0.5},
+        {"string": {"bright": 0.6, "ring_ms": 1900}, "at_ms": 60, "envelope": {"points": {"points": [[0, 0], [2, 1]]}}, "notes": [[50, 0.0, 0], [57, 0.06, 0], [62, 0.12, 0], [66, 0.18, 0], [69, 0.24, 0], [74, 0.3, 0]], "gain": 0.32},
+        {"struck": {"material": "chime", "ring": 1.8}, "at_ms": 220, "notes": [[74, 0.0, 0], [78, 0.1, 0], [81, 0.2, 0], [86, 0.3, 0], [90, 0.4, 0]], "gain": 0.26},
+        {"tone": {"hz": {"points": [[0, 146.8]], "waves": [{"hz": 5.363111111111111, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 300, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.16},
+        {"tone": {"hz": {"points": [[0, 220]], "waves": [{"hz": 5.444444444444445, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 300, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.14},
+        {"tone": {"hz": {"points": [[0, 293.7]], "waves": [{"hz": 5.5263333333333335, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 300, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.16},
+        {"tone": {"hz": {"points": [[0, 370]], "waves": [{"hz": 5.611111111111112, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 300, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.12},
+        {"tone": {"hz": {"points": [[0, 440]], "waves": [{"hz": 5.688888888888889, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 300, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.12},
+        {"tone": {"hz": {"points": [[0, 587.3]], "waves": [{"hz": 5.852555555555556, "depth": 0.006, "in_ms": 400}]}, "harmonics": [1, 0.7, 0.55, 0.3, 0.12, 0.06]}, "length_ms": 2300, "at_ms": 420, "filters": [{"pass": "band", "hz": 700, "q": 0.7}], "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.08},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 5000, "high_hz": 11000, "grain_ms": 16}, "length_ms": 1700, "at_ms": 500, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.35}
+      ],
+      "room": {"seconds": 2, "size": 1.4, "damp": 0.32, "wet": 0.42}, "length_ms": 4200, "peak": 0.8, "fade_out_ms": 1200
+    }
+  }
+}

@@ -475,6 +475,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.sparReset()
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
 				g.guards, g.wards, g.parts, g.giant = nil, nil, partsSeen{}, giantSeen{}
+				g.loot = lootSeen{}
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:

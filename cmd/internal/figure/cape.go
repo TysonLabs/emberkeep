@@ -5,6 +5,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
@@ -18,7 +19,36 @@ import (
 const CapeButtons = 8
 
 // Cape is a cape of one button, for as many keepers as have that button.
-type Cape struct{ collar, cloth *WornItem }
+type Cape struct {
+	collar, cloth *WornItem
+	hinge         rig.Mat // where the cloth hangs from, on the torso's bone
+}
+
+// How far a cape's cloth is off the back, in radians: of one who stands, more
+// for each block a second, and the most.
+const (
+	capeHangs = 0.10
+	capeFlies = 0.055
+	capeMost  = 0.95
+)
+
+// CapeLift gives how far a cape's cloth is off the back at a speed in blocks a
+// second. t is a clock in seconds, for its sway, and still stops the sway.
+func CapeLift(speed, t float64, still bool) float64 {
+	lift := capeHangs + capeFlies*max(0, speed)
+	if !still {
+		lift += 0.03*math.Sin(t*1.7) + min(speed, 12)*0.008*math.Sin(t*11)
+	}
+	return max(capeHangs/2, min(capeMost, lift))
+}
+
+// Unload takes the cape off the graphics card.
+func (c *Cape) Unload() {
+	if c != nil {
+		gpumesh.Free(&c.collar.mesh)
+		gpumesh.Free(&c.cloth.mesh)
+	}
+}
 
 // capeHinge is where the cloth hangs from, on the torso's bone: the back of
 // the shoulders.
@@ -30,6 +60,7 @@ func BlanketCape(button int, upload bool) *Cape {
 	return &Cape{
 		collar: o.wear("Collar", wornBack, rig.Shift(0, 0, 0), capeCollar(((button%CapeButtons)+CapeButtons)%CapeButtons), upload),
 		cloth:  o.wear("Cloth", wornBack, rig.Shift(0, 0, 0), capeCloth(), upload),
+		hinge:  capeHinge,
 	}
 }
 
@@ -40,7 +71,7 @@ func (c *Cape) draw(placed []rig.Mat, lift float64) {
 }
 
 func (c *Cape) clothAt(back rig.Mat, lift float64) rig.Mat {
-	return back.Then(capeHinge).Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -lift}))
+	return back.Then(c.hinge).Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -lift}))
 }
 
 var (

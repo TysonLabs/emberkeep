@@ -82,6 +82,9 @@ func (f *FirstPerson) place() []rig.Mat {
 			f.placed[b] = put.Then(body[b])
 		}
 	}
+	if f.Prop == nil && !f.Build {
+		gripHaft(f.placed, f.main())
+	}
 	return f.placed
 }
 

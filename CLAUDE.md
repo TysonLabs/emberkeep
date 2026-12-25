@@ -5,8 +5,10 @@ game design, the architecture decisions, and the roadmap.
 
 ## Commands
 
-- `make gate`: format check, spoken lines, vet, tests, and build. Run it before every pull request: GitHub runs no
-  checks, so nothing else tests the change.
+- `make quick`: the check before a merge, five minutes at most: format, vet, build, and the tests of what changed. It says
+  what it did not run. GitHub runs no checks, so nothing else tests the change.
+- `make gate`: everything, once per release. Run nothing heavy beside it.
+- `make playtest SCENE="troll level=4 weapon=bow"`: start at an exact place, level and gear (docs/playtesting.md). With no SCENE it lists them.
 - `make release-check`: the check before a release, on main, on a Mac. It builds every program of a release for the
   Mac, Windows and Linux from a clean checkout. It runs no tests. A version is tagged only when it passes.
 - `make test`: tests only. Packages under `internal/` need no window.
@@ -53,6 +55,7 @@ game design, the architecture decisions, and the roadmap.
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-scene crystal_troll -scene-level 4 -scene-weapon bow` starts in a playtest scene, in a world that is not kept; F5 starts it again (#624, `docs/playtest-scenes.md`).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
+  `-loot-demo fountain|beams|card` puts loot on the ground before the start (#604; `fountain,1.2` is 1.2 s after the pop; also in play, with the chimes, and 20 pieces for fountain and beams with `-bench`; `docs/ui.md`, "Loot on the ground").
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
   draws the Settings pane in another window and UI size, and `-menu sound`, `-menu reading` and `-menu pip` its other pages.
@@ -85,7 +88,8 @@ game design, the architecture decisions, and the roadmap.
   movement moment by moment, and with no `-motion` a sheet of the character
   from five sides. `-motion slash` (or chop, thrust, block, cast) shows an
   action with its hit moment and reach. `-item NAME` shows a weapon alone and
-  `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
+  `-hold NAME` puts it in the hand. `-wear bog_hide,bog_walker_boots`
+  dresses it in loot (add `-item "Armour stand"` for the stand in it). `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
   (movements: stand, walk, run, turn, attack); `-motion attack -at 0,800,1200`
   shows its sparring attack at those ms, and `-telegraph` adds
   the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
@@ -100,6 +104,21 @@ game design, the architecture decisions, and the roadmap.
   See `docs/playground.md`. `go run ./cmd/playground -validate DIR` checks
   every data file in a folder with the game's readers; `docs/tooling.md`
   lists the data formats and what a tool may import.
+
+## How we work
+
+Fast rounds and short playtests come before long automatic testing.
+
+- **While building,** run only the tests of what you change, by name, two minutes at most.
+- **Before a merge,** `make quick` passes. A look, a feel or a fight is also played: give the tester a playtest scene and
+  two or three questions. Playtest scenes are the main test of the game.
+- **A review by another model** is for risky changes only: saved worlds, playing together, and updates.
+- **Per release,** run `make gate` and `make release-check` once, then tag. Release small and often.
+- **Hold a release only for** a lost world or lost progress, a game that does not start, join or update, or a quest that
+  cannot be finished. Everything else is fixed in the next one.
+- **Stop any run that passes 10 minutes** (`make gate` aside) and look at why.
+- **Say what was not run** and what nobody has played, in the pull request and the release.
+- **Ask the owner first** before a change takes away or changes something people have in their saved worlds.
 
 ## Rules
 

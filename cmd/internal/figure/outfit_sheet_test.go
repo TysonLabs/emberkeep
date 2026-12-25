@@ -205,8 +205,7 @@ func outfitClip(t testing.TB, name string) (*pose.Action, []byte) {
 func outfitPose(t testing.TB, name string, body pose.Body, at float64) (third, first pose.Pose, off pose.Offsets) {
 	t.Helper()
 	stance, _ := outfitClip(t, name)
-	pose.Moves[name] = stance // an animator plays only a clip that is known
-	defer delete(pose.Moves, name)
+	defer lend(name, stance)() // an animator plays only a clip that is known
 	a := pose.Animator{Body: body}
 	in := pose.Input{Ground: true, Ready: true}
 	a.Settle(pose.Motion{Lead: in, Then: in, Still: 30, Stance: stance})
@@ -341,4 +340,17 @@ func outfitsInEveryLook() [][]*Outfit {
 		rows[3] = append(rows[3], HerbSatchel(GrownPlain, s, false))
 	}
 	return rows
+}
+
+// lend makes a clip a known one, and gives what puts back the one it was.
+func lend(name string, clip *pose.Action) func() {
+	was, had := pose.Moves[name]
+	pose.Moves[name] = clip
+	return func() {
+		if had {
+			pose.Moves[name] = was
+		} else {
+			delete(pose.Moves, name)
+		}
+	}
 }

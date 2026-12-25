@@ -31,6 +31,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/jokebook"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -186,6 +187,7 @@ func validate(dir string) validation {
 		_, err := gearfile.ReadKeepsakes(path, b)
 		return err
 	})
+	v.file(read, loot.File, v.catalogue) // the Loot & Gear catalogue (#604)
 	var tier *dungeon.Tier
 	v.file(read, dungeon.File, func(path string, b []byte) error {
 		var err error

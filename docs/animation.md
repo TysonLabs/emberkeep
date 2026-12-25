@@ -1203,6 +1203,8 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   "Ability effects" below.
 - `beats.json` (#479): the rules every effect shares, see "The four
   beats" below.
+- `loot.json` (#604): the light over a dropped piece of loot, per rarity, see
+  "Loot on the ground" in [ui.md](ui.md#loot-on-the-ground).
 - `feel.json` (#356): the hit-stop and the camera shake of the Bow's,
   the Fire Staff's and the Ember Censer's own hits, per weapon and per
   hit (see "How each weapon's hits feel" below). The Sword & Shield's

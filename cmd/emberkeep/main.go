@@ -380,6 +380,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep:", castErr)
 		os.Exit(2)
 	}
+	if err := parseLootDemo(*lootDemoFlag, joinAddr); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
+	}
 	if err := checkWildMode(wildMode); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
@@ -497,6 +501,7 @@ type game struct {
 	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
 	regrow carving.Regrow // the carved ground growing back (#203)
 	drawn  look           // the look the world is drawn in
+	loot   lootSeen       // the loot on the ground (loot_drops.go, #604)
 	charms charmsSeen     // what keepsakes do (charms.go, #466)
 	echoes echoesSeen     // the Echoes (echoes.go, #486)
 	glows  impact.Glows   // the flashes of light of big hits, shining on the land and the figures
@@ -2697,7 +2702,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		parts.run("follow", func() {
 			sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
 		})
+		g.lootDemo(now, loading.done(), screenshot != "", benchSeconds > 0) // loot_demo.go
 		g.snd.frame(g, sc, sc.volley, loading.done(), float64(rl.GetFrameTime()))
+		sc.loot = g.lootNow(now) // #604
 		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
 		if sc.arms != nil {
 			sc.armsTrail = &g.trail
@@ -2762,7 +2769,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screen != nil {
 			screen.again()
 		}
-		if drawsGameUI(screenshot, demo, g) {
+		if drawsGameUI(screenshot, demo || lootAsked.what != "", g) {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			// The click that opened a menu from the HUD is let go over the
 			// menu: until then the menu only shows.
@@ -2826,6 +2833,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawXPFloats(g.levels, &seen, g.settings.ReducedMotion) // #367 part 4
 				sc.drawLevels(g.levels, g.settings.ReducedMotion)          // #322
 				sc.drawToasts(g, g.settings.ReducedMotion)                 // #323
+				sc.drawLootCard(g, &seen)                                  // #604
 				sc.drawSparOver(g, &seen)
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })

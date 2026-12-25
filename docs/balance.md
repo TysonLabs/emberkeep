@@ -260,6 +260,47 @@ playtest.
   the knight. The guard is 4 creatures for one keeper, 5 for two, 6 for three and 7 for four or more.
   By night a guard or a pack has one more warrior and a vent one more hatchling, never past the most.
 
+## The new loot (#604)
+
+Not in the game yet, and every number is a placeholder in `data/gear/catalogue.json`. All of it is counted, not
+measured. `go test ./internal/loot -v -run 'Strength|Hour'` prints it again.
+
+**How strong a full set is**, in Power ([Architecture](architecture.md), "Season 1 gear"), without levels: a keeper with
+no gear has 100. Attack counts as a weapon's damage percent, defense as armour and health as health. The best gear of
+`gear.json` (every piece ember-forged, with its best rolls) has 284, and 350 fully gilded. At level 10, with the weapon at
+level 10, that is 700 and 843, and no gear is 280.
+
+| Tier | Common | Uncommon (crafted) | Rare | Epic | Crafted, at level 10 | Crafted: attack, defense, health |
+|---|---|---|---|---|---|---|
+| Meadow Copper | 139 | 154 | 171 | 188 | 405 | 8, 21, 18 |
+| Crag Crystal | 182 | 200 | 220 | 240 | 506 | 15, 33, 31 |
+| Bog-Hide | 233 | 255 | 277 | 301 | 623 | 22, 45, 44 |
+| Amber-Gilt | 293 | 318 | 344 | 372 | 756 | 29, 57, 57 |
+| Ashen Obsidian | 362 | 391 | 421 | 452 | 907 | 36, 69, 70 |
+| Heartfire Dragonscale | 441 | 474 | 508 | 544 | 1076 | 43, 81, 83 |
+
+The table is for a one-handed weapon and an off-hand piece. A two-handed weapon is within 2% of it. So crafted Amber-Gilt
+stands between today's best gear plain and gilded, and the last two tiers go past it: their bosses need more
+strength than today's end boss when they are built.
+
+**What an hour gives one keeper.** A pack is 7 ordinary enemies and 1.5 leaders, back 60 to 90 seconds after it falls. A keeper who
+waits by one pack beats 34 an hour (75 seconds to come back and 30 to fight), and one who always has the next pack ready
+beats 60. Both also beat 4 bosses. This count is rougher than the one of the zones' pace above, which walks from site to site and
+uses `loot_chance`: there a keeper finds about 6 to 26 pieces an hour. So the piece chances here are too high. They come down, by
+that count (`internal/server/zonepace_test.go`), when the server gives this loot.
+
+| In an hour | 34 packs | 60 packs |
+|---|---|---|
+| Materials that drop | 70 | 112 |
+| Pieces that drop | 24 | 36 |
+| of them Common, Uncommon | 8.0, 8.4 | 14, 12 |
+| of them Rare, Epic, Legendary | 5.4, 1.3, 1.3 | 6.9, 1.5, 1.7 |
+| Materials if every piece is salvaged | 58 more | 80 more |
+| A whole crafted set (150 materials) | 70 minutes; 128 with no salvage | 47 minutes; 80 with no salvage |
+
+A raid boss gives each keeper 17.5 materials, 3 pieces (Rare or Epic) and a unique. The last tier's material comes from the raid
+alone, so its crafted set is about 9 wins, or 4 with every piece salvaged.
+
 ## Not measured
 
 - Anything with people: fun, whether it is clear, whether a child can name what helped them.
