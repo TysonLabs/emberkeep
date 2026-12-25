@@ -67,3 +67,24 @@ func TestTheTripleBiteIsDrawnShortOfItsTarget(t *testing.T) {
 		}
 	}
 }
+
+func TestAMarkOnTheGroundNeedsACircleWhenTheBossReusesItsClip(t *testing.T) {
+	k := creature.Named("nature_elemental")
+	marksFor(t, k, creature.BoneMark{At: k.AttackClip.Hit, Ground: true, VFX: "bog_hex"})
+	for _, a := range []*creature.Attack{creature.ElementalSweep, creature.ThornWalls, creature.BloomBlast} {
+		w := &attacking{attack: a, start: 2, shift: 0.3}
+		b := beast{kind: k, wind: w}
+		want := 0
+		if a == creature.BloomBlast {
+			w.ground = [3]float64{90, 11, 90}
+			want = 1
+		}
+		hit := w.start + a.WindUp + w.shift
+		if got := b.marksNow(8, hit-0.01, 0.02); len(got) != 0 {
+			t.Errorf("%s burst before the hit", a.Name)
+		}
+		if got := b.marksNow(8, hit+0.01, 0.02); len(got) != want {
+			t.Errorf("%s fired %d ground marks, want %d", a.Name, len(got), want)
+		}
+	}
+}

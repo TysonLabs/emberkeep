@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
@@ -59,6 +60,9 @@ func (b *beast) marksNow(id int, now, dt float64) []boneBurst {
 	from := w.shown
 	w.shown = math.Max(from, now) // the clock's offset can improve, and time go back
 	for i, m := range clip.Marks {
+		if m.Ground && w.attack.Form != combat.Circle {
+			continue // the boss also plays its slam clip for a sweep and walls
+		}
 		due := sinceAt(b.kind, w, m.At)
 		if m.Ground && w.attack.Lob > 0 {
 			due += w.shift // the seed is still in the air

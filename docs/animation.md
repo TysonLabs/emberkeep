@@ -973,8 +973,8 @@ A creature's clip may start an effect or a cue at one of its bones
   moment, write two events with the same `ms`.
 - `ms` follows the same rules as for a sound: in time order, not after the
   clip's end (in a loop, before it), at most 32 events.
-- `bone` is the name of a bone of the creature's rig. It is needed for a
-  `vfx` and a `cue`, and a sound has none. The effect starts at the bone's
+- `bone` names a bone in the creature's rig. Every `cue` and every `vfx`
+  except a ground effect needs one. A sound has none. The effect starts at the bone's
   joint, as the bone is posed at that moment. To start it at another
   place, such as the middle of the mouth, give the creature a bone there.
 - **`"at": "ground"`** in place of `bone` starts a `vfx` in the middle of
@@ -982,7 +982,8 @@ A creature's clip may start an effect or a cue at one of its bones
   `{ "ms": 1250, "vfx": "bog_hex", "at": "ground" }`. It is for a hit far
   from the creature's body. Only a clip whose `hit` is a circle may have
   one, at `hit_ms` or later: until the hit, the telegraph is the only thing
-  that shows on that ground. A `cue` is always at a bone.
+  that shows on that ground. If another attack reuses the clip, it plays
+  the ground effect only if that attack also hits a circle.
 - **`vfx`** is the name of an effect of
   [abilities.json](#ability-effects) or of a weapon's effect file. It plays
   what that effect shows at its hit, once, and leaves out what it draws on
@@ -1084,7 +1085,7 @@ Everything that is checked in a person's clip, and:
   turn about, or a value outside its limits;
 - a layer the creature has not got, or a joint outside the clip's layer;
 - an event with none, or more than one, of `sound`, `vfx` and `cue`; a
-  `vfx` or a `cue` with no `bone`, or with a bone the creature has not
+  `vfx` with neither `bone` nor `at`, a `cue` with no `bone`, a bone the creature has not
   got; a sound with a `bone`; a cue that is not in the list; an `at` that
   is not `"ground"`, or that is with a `bone`, on a sound or a cue, in a
   clip whose hit is not a circle, or before the hit;

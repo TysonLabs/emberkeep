@@ -2062,7 +2062,7 @@ starts them ("A creature's special" in [animation.md](animation.md)):
 | Bog Slam | Mossback Swamp Bear | circle round the bear, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
 | Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.5 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
 
-The four attack as Design answered (#567):
+The four attacks as Design answered (#567):
 
 - The Claw Swipe is as long as the claws reach. The strip and half a
   keeper's width are 3 blocks, so its range is just under that and it hits
@@ -2074,7 +2074,7 @@ The four attack as Design answered (#567):
   stood, and the snout 0.9. It waits at 4.1 blocks for the same reason.
   `WindUp.Radius` tells the game how far away the target stood, so both
   move it as far.
-- The slime leaves the hound's jaws at 0.95 s and lands 0.6 s later, so the
+- The slime leaves the hound's jaws at 0.95 s and lands 0.55 s later, so the
   hit is at 1.5 s.
 
 Hits on the Brambleback do no harm from the start of its wind-up to its
