@@ -60,8 +60,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
   the walks' top 3.
 - **The edge.** Over the last 34 blocks the bog's height and surface pass into those
   of the land beside it. All of it is inside the bog's own hexagons: no block of a
-  neighbour changes (`TestBogLeavesItsNeighbours`), but
-  for leaves that reach into fogged land from the fogged land that is made behind the bog.
+  neighbour changes (`TestBogLeavesItsNeighbours`), but for leaves that reach into
+  fogged land from the fogged land that is made behind the bog.
 - **Whose it is.** A bog hexagon has the kind `worldgen.Bog`: anyone may walk there,
   and nobody may build or dig. The Heart and a plot come before it. So the game's own
   bog may only have hexagons that can never be a plot (`TestNoBogYet`). In ring 4
@@ -96,10 +96,16 @@ menu offers them to a player. The ruins are of the Keep's mossy stone and swamp-
 
 ## What it costs
 
-`-bench 10 -bench-still -hour 23`, 1280x720, high detail, on the M-series Mac the
-game is built on, 2026-12-25: the boardwalk view above takes 5.2 ms a frame (slow 1%
-6.4). A view of the Heart (`-x 962 -z 1050 -face 930,1010`) takes 8.8 ms, and 8.9 ms
-in the game before the bog, so the shader's new parts cost nothing that shows.
+`-bench 10 -bench-still -hour 23`, 1280x720, high detail, 2026-12-25, two runs back to
+back on a Mac that other work kept busy:
+
+| View | Mean frame |
+|---|---|
+| The boardwalk above | 5.9 and 6.8 ms |
+| The Heart (`-x 962 -z 1050 -face 930,1010`) | 9.3 and 9.4 ms |
+| The same view of the Heart in the game before the bog | 9.1 and 9.4 ms |
+
+What the shader's new parts cost outside the bog is within what two runs differ by.
 
 ## Before the zone gets its hexagons
 
