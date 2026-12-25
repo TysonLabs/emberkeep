@@ -595,11 +595,9 @@ func (k *keeper) at(p quest.Place) ([3]float64, bool) {
 		}
 	case quest.InKeep:
 		if p.ID != "" {
-			r, ok := k.land.KeepSecrets().Room(p.ID)
-			return [3]float64{float64(r.X0+r.X1) / 2, float64(r.Y0), float64(r.Z0+r.Z1) / 2}, ok
+			return k.land.KeepRoomPlace(p.ID)
 		}
-		x, y, z := k.land.KeepOrigin()
-		return [3]float64{float64(x) + at[0], float64(y) + at[1], float64(z) + at[2]}, true
+		return k.land.KeepPlace(at)
 	case quest.InHearth, quest.InOwnLand:
 		x, z := k.land.Grid().Centre(k.land.Layout.Place(k.who))
 		return [3]float64{x + at[0], float64(k.land.Ground(int(x), int(z))) + at[1], z + at[2]}, true

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"image"
@@ -14,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 	"github.com/TysonLabs/emberkeep/internal/worldmap"
@@ -23,7 +26,7 @@ import (
 // a picture of the world's land, drawn from the seed in its save. A
 // picture is drawn once, on a goroutine of its own, and kept in
 //
-//	Emberkeep/pictures/<world id>-<seed>-<hexagons>-v<version>.png
+//	Emberkeep/pictures/<world id>-<seed>-<hexagons>[-bog<q>_<r>...][-land<sum>]-v<version>.png
 //
 // so a picture of another seed, or one drawn the old way, is never shown:
 // its name does not match. A world with no save yet, and a world whose
@@ -75,13 +78,31 @@ type picFound struct {
 }
 
 // pictureKey names a land's picture: it changes when the seed, the land's
-// size, where its bog is or the way pictures are drawn changes.
+// size, its layout, where any of its zones is (#599) or the way pictures are
+// drawn changes. The stage of its Home Keep is not in it: the picture is of the
+// land, and shows no building. What a land has not got is not
+// in it, so a world keeps its key, and its kept picture, when the game gets a
+// new zone or layout. The key is part of a file's name, so all but the bog,
+// which was there first, is a short sum.
 func pictureKey(l worldgen.Land) string {
-	bog := ""
-	for _, h := range l.BogHexes() {
-		bog += fmt.Sprintf("-bog%d_%d", h.Q, h.R)
+	bogs, more := "", ""
+	for _, z := range l.Zones() {
+		for _, h := range z.Hexes {
+			if z.ID == bog.ZoneID {
+				bogs += fmt.Sprintf("-bog%d_%d", h[0], h[1])
+			} else {
+				more += fmt.Sprintf(" %s %d %d", z.ID, h[0], h[1])
+			}
+		}
 	}
-	return fmt.Sprintf("%d-%d%s-v%d", l.Seed, l.Players, bog, worldmap.Version)
+	if l.Layout != hexgrid.Old {
+		more += fmt.Sprintf(" layout %d", l.Layout)
+	}
+	if more != "" {
+		sum := sha256.Sum256([]byte(more))
+		more = fmt.Sprintf("-land%x", sum[:8])
+	}
+	return fmt.Sprintf("%d-%d%s%s-v%d", l.Seed, l.Players, bogs, more, worldmap.Version)
 }
 
 // picturePath gives where a world's picture of one land is kept.

@@ -173,21 +173,8 @@ func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
 func (l Land) RestampTelling(w *world.World, changed func(x, y, z int, was, is world.BlockID)) (x0, z0, x1, z1 int) {
 	// The heart and the hexagons round it are made again: trees on land
 	// next to the heart can reach over its edge.
-	near := map[hexgrid.Hex]bool{}
-	for _, h := range l.Layout.Heart() {
-		near[h] = true
-		for _, n := range h.Neighbours() {
-			near[n] = true
-		}
-	}
-	var hexes []hexgrid.Hex
-	for _, h := range l.Hexes() {
-		if near[h] {
-			hexes = append(hexes, h)
-		}
-	}
 	fresh := new(world.World)
-	l.fill(fresh, hexes)
+	l.fill(fresh, l.nearHeart())
 	g := l.Grid()
 	x0, z0, x1, z1 = bounds(g, l.Layout.Heart())
 	for x := x0; x < x1; x++ {

@@ -1550,6 +1550,14 @@ out in `cmd/internal/smallmap` (`whole.go`).
   way to what is in it. Words are drawn only where they are whole and cover no
   mark and no other word: a zone's or a plot's name goes to another place of its
   land when the first is taken.
+- **A world with the Home layout** ([the world's hexagons](world_hex_map.md)) has the
+  Home Keep in place of the Keep: its name with the name of its stage under it where
+  that fits in its hexagon, and its hearth, whose card says the stage too.
+  The land nobody has yet says "The wild", once, where there is room. The plots lie
+  one under the other there, so a friend's name goes outside its hexagon only over
+  the wild. Where the whole world shows, the names of your land and of the Home Keep
+  may go beside their hexagons, never over a friend's land, and the Home Keep's gives way
+  to a zone's that has no other place. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
 - **Marks.** Rest the pointer on one for its name and a line; click it, and a card
   keeps them until you click elsewhere. The list beside the picture says what those
   shown mean. The keeper, their hearth, friends and the next step of the quest are
@@ -1558,7 +1566,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
 | Mark | What it is | Filter |
 |---|---|---|
 | Gold arrow | The keeper, and the way they face | |
-| Copper diamond | Their hearth; with a light in it, the Keep's | |
+| Copper diamond | Their hearth; with a light in it, the Keep's or the Home Keep's | |
 | Gold arch | A dungeon's door | |
 | Gold star | The next step of the quest they follow; a small one, who needs them | Quests |
 | Gold ! in a ring | A quest to take now, over who gives it | Quests |
@@ -2168,7 +2176,9 @@ game only shows what it says.
   Esc shut it). Under the title: "Take a bounty, do it, then come back
   and claim your reward!", then the day's three bounties as cards, one
   for each group ("Near the Hearthyard", "The middle wards", "High in the
-  Keep"; Small Strong, `textDim`). A card has its words (Body Strong),
+  Keep"; in a world with no giant Keep "The meadow", "The crags and the
+  bog", "The amberwood and the mountain", and the board is by the Central
+  Hearth; Small Strong, `textDim`). A card has its words (Body Strong),
   once taken a bar with "n / N" (gold, green when done), the reward in a
   line ("+250 XP · 20 Ember Essence · 2 Bright Sap · a piece"; `gold`,
   or `uncommon` when it is an Uncommon weapon), and one big button:
@@ -2178,7 +2188,7 @@ game only shows what it says.
   day at 4:00. Friends in your party near you count with you."
 - **The bounties taken** stand at the right under the [quest line](#the-quest-tracker),
   with no panel, until they are claimed. A small line for each, with a gold flag: the goal in a few words ("Sproutlings", "Garden",
-  "Chests", "Reach Middle Ward") and "n / N", or "Claim!" in gold when it
+  "Chests", "Reach Middle Ward", or the zone or creature of a bounty in a zone) and "n / N", or "Claim!" in gold when it
   is done. A line that just counted shows in `cream` for 0.4 s. On a low
   screen it shows as many as there is room for, and it waits while a talk is open.
 - Its toasts, [scroll]: "Bounty taken!" with its words; done, the gold
@@ -2738,6 +2748,9 @@ never "wipe".
   Woken in the Hearthyard after a fall: the banner [hearth ember] "You
   woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
   `-x` and `-z` in a ward.
+- **The Home Keep's new stage** (#549): the same banner with the stage's name, and
+  "The Home Keep" under it, once, when the player is on the land. Picture:
+  `-home -home-stage 2 -demo -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
   by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.

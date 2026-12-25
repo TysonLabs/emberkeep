@@ -176,3 +176,98 @@ func TestAPictureKeyTellsTheBog(t *testing.T) {
 		t.Errorf("the keys are %q and %q", a, b)
 	}
 }
+
+// The keys of the worlds players have, letter by letter: a change here draws
+// every kept picture again.
+func TestAPictureKeyStaysForTheLandOfToday(t *testing.T) {
+	bogs := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+	for want, l := range map[string]worldgen.Land{
+		"9-1-v2":                       worldgen.New(9, 1),
+		"9-18-v2":                      worldgen.New(9, 18),
+		"9-1-bog3_1-bog4_0-bog4_-1-v2": worldgen.New(9, 1).WithBog(bogs...),
+	} {
+		if got := pictureKey(l); got != want {
+			t.Errorf("the key is %q, want %q", got, want)
+		}
+	}
+}
+
+// The key tells where each zone is, hexagon by hexagon (#599).
+func TestAPictureKeyTellsEveryZone(t *testing.T) {
+	base, seen := worldgen.New(9, 1), map[string]string{}
+	add := func(what string, l worldgen.Land) {
+		key := pictureKey(l)
+		if was, ok := seen[key]; ok {
+			t.Errorf("%s has the key of %s: %q", what, was, key)
+		}
+		seen[key] = what
+	}
+	add("no zone", base)
+	at := []hexgrid.Hex{{Q: 3, R: 1}, {Q: 4, R: 0}, {Q: 4, R: -1}}
+	for name, with := range map[string]func(...hexgrid.Hex) worldgen.Land{
+		"bog": base.WithBog, "meadow": base.WithMeadow, "crags": base.WithCrags, "amberwood": base.WithAmberwood, "mountain": base.WithMountain,
+	} {
+		if n := len(with(at[0]).Zones()); n != 1 {
+			t.Fatalf("%s: the land has %d zones", name, n)
+		}
+		add(name+" on one hexagon", with(at[0]))
+		add(name+" on another", with(at[1]))
+		if two := with(at[0], at[1]); len(two.Zones()[0].Hexes) == 2 {
+			add(name+" on both", two)
+			add(name+" on others", with(at[0], at[2]))
+		} else if name != "mountain" {
+			t.Errorf("%s has %d hexagons", name, len(two.Zones()[0].Hexes))
+		}
+	}
+}
+
+// The key tells the layout. Home Keeps of two stages have one key as long as
+// they have one picture.
+func TestAPictureKeyTellsTheLayout(t *testing.T) {
+	home := func(stage uint8) worldgen.Land {
+		l, err := worldgen.Make(9, 1, hexgrid.Home, stage, worldgen.FreshHome(9, 1).Zones())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return l
+	}
+	first, last := home(0), home(worldgen.MaxKeepStage)
+	old := first
+	old.Layout = hexgrid.Old // with the same zones on the same hexagons
+	if key := pictureKey(first); key == pictureKey(old) {
+		t.Errorf("both layouts have the key %q", key)
+	}
+	if same := bytes.Equal(worldmap.Draw(first).Pix, worldmap.Draw(last).Pix); same != (pictureKey(first) == pictureKey(last)) {
+		t.Errorf("the pictures of the first and the last stage are the same: %v, and the keys are %q and %q", same, pictureKey(first), pictureKey(last))
+	}
+}
+
+// A Home world's picture, with all its zones, is kept and found again: its
+// file's name is not too long for a disk.
+func TestAHomeWorldsPictureIsKept(t *testing.T) {
+	dir := t.TempDir()
+	home := worldHome(dir, "w123")
+	s, err := server.New(server.Config{Seed: 1<<32 - 1, Capacity: 1, Layout: hexgrid.Home})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&buf); err != nil {
+		t.Fatal(err)
+	}
+	os.MkdirAll(worldDir(home), 0o755)
+	if err := os.WriteFile(filepath.Join(worldDir(home), saveFile), buf.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f := lookPicture(picAsk{dir: dir, id: "w123", home: home}, t.Logf)
+	if f.kind != picPicture {
+		t.Fatalf("found %+v", f.kind)
+	}
+	path := picturePath(dir, "w123", f.key)
+	if name := filepath.Base(path); len(name) > 100 {
+		t.Errorf("the name has %d letters: %s", len(name), name)
+	}
+	if kept, err := readPicture(path); err != nil || !bytes.Equal(kept.Pix, f.img.Pix) {
+		t.Errorf("the picture is not kept: %v", err)
+	}
+}

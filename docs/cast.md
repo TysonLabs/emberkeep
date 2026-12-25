@@ -24,7 +24,7 @@ scenes. The giants a keeper helped sit in the Great Hall
 - The two gate guardians are the Keep's own statues: their figures are only for
   their faces in a talk. Their eyes are always shut and their mouths never move
   (`TestTheStatuesNeverOpenTheirEyes`), and `carved` in `cast.json` keeps them from
-  being drawn in the world.
+  being drawn in the world. A Home world has no Keep, so they are drawn there.
 - Who walks is told ten times a second and drawn on the way between
   (`walked`); who is suddenly more than 6 blocks away is there at once.
 - Nobody starts a step at a giant's boots: where a step or a set piece starts,

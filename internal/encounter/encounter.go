@@ -425,6 +425,18 @@ func (t *Tuning) check(name string) (errs []error) {
 	return errs
 }
 
+// Has says whether a creature is in any of the zone's sites, by its id.
+func (t *Tuning) Has(creature string) bool {
+	for _, l := range t.lists() {
+		for _, c := range l.creatures {
+			if c.ID == creature {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // lists gives every list of creatures there is, with its name in the file.
 func (t *Tuning) lists() (out []list) {
 	for _, role := range roles {

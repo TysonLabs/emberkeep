@@ -3350,8 +3350,8 @@ and reward is each keeper's own.
   to 10, as the Spring dungeons' bands: each band's `drop`, `strong_drop`
   and ward `chest`), the hidden rooms' `secret_chest`, and the wards'
   `chests` (id, ward, column). `data/keep/bounties.json`
-  (`keep.ReadBounties`, checked against the wards, their creatures and
-  `gear.json`): the hour the Keep's day starts, the groups, the board's
+  (`keep.ReadBounties`, checked against the wards, their creatures, the
+  zones' creatures and `gear.json`): the hour the Keep's day starts, the groups, the board's
   and the sharing reach, and the bounties (id, group, the board's line, a
   goal `defeat`, `chest` or `reach`, and a reward). A reward is XP and a
   `gear.Win`: essence, a material at its chance, and a piece at its
@@ -3392,6 +3392,14 @@ and reward is each keeper's own.
   `share_reach_blocks`, counts too, each keeper once. `BountyAct{Claim}`
   at the board, with the goal reached, gives the reward (`XPBounty`).
   Every answer is a `KeepNote`.
+- **Bounties in a Home world (#549).** `Server.offers` asks the land: with a
+  Keep it is `Offers(day)`; without one `HomeOffers(day, can)`, the same
+  turns over `home_bounties`, of which `can` (`Server.hasGoal`) keeps those
+  whose creature is at an encounter site of the zone in this land. The
+  server alone chooses, and tells the game in `KeepLedger`.
+  `countZoneDefeat` (from `pocketDefeat`) counts a zone's creature for the
+  keepers at its site and their friends near. The ledger and the protocol
+  are as they were: an id is in one list only.
 - **The ledger.** `keep.Ledger` is a keeper's own: the day, the bounties
   taken (id, count, claimed) and the chests opened (id, last day), each
   list in id order. A new day takes the bounties away (`Ledger.Today`);

@@ -101,10 +101,17 @@ later stage:
 
 The stage is saved with the world (`Land.KeepStage`, form 23) and is in `Welcome`.
 
-**Not there yet:** a word or a celebration as a stage comes, the family's real trophies
+A stage that comes while a player is there shows the banner of a ward (gold): the stage's
+name, and "The Home Keep" under it. In a dungeon, a workshop or the grounds it waits until they are back on the land.
+Joining a world shows none (`tellKeepRose`). Picture: `-home -home-stage 2 -demo -menu keeprise`.
+The Map shows the stage's name under "The Home Keep".
+
+**Not there yet:** a spoken word or a celebration as a stage comes, the family's real trophies
 and My Blocks on the pedestals, chairs to sit on, and people of the Keep.
 
 ## For the code that uses it
+
+The quests' places stand round the yard, on ground that is free at every stage (`planSites` in `internal/worldgen/keepplace.go`). Whoever builds more in the Home Hex keeps clear of them, or moves them: `TestEveryPlaceOfTheQuestsIsInTheHomeHex` says which.
 
 - `Built().Reached(before, keepers)` gives the stage from the stage before and the
   deeds of **all** the world's keepers, those who are away too.

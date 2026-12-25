@@ -13,6 +13,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/smallmap"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -155,25 +156,36 @@ func (m mapMark) title() string {
 	return m.name
 }
 
+// words is what a kind is called in the list beside the Map of a land.
+func (kind mapKind) words(l worldgen.Land) string {
+	if kind == mapKeep && !l.HasKeep() {
+		return "The Home Keep's hearth"
+	}
+	return mapKindOf[kind].words
+}
+
 func (m mapMark) key() string { return fmt.Sprint(int(m.kind), " ", m.id) }
 
 // mapMarks gives the marks on the Map, the ones to draw over others last.
 func (g *game) mapMarks() []mapMark {
 	var out []mapMark
 	add := func(m mapMark) { out = append(out, m) }
-	if x, _, z, ok := g.land.KeepHearth(); ok {
+	if !g.land.HasKeep() {
+		x, z := g.land.Grid().Centre(hexgrid.Hex{})
+		add(mapMark{kind: mapKeep, x: x, z: z, name: "The Central Hearth", line: "The Home Keep: " + homeKeepStage(g.land.KeepStage)})
+	} else if x, _, z, ok := g.land.KeepHearth(); ok {
 		add(mapMark{kind: mapKeep, x: float64(x) + 0.5, z: float64(z) + 0.5, name: "The Central Hearth", line: "The warm middle of the Keep."})
-		for _, a := range g.land.KeepArches() {
-			name := a.Name
-			if d := dungeonTier().Any(a.Dungeon); d != nil {
-				name = d.Name
-			}
-			add(mapMark{kind: mapArch, x: float64(a.X0+a.X1) / 2, z: float64(a.Z0+a.Z1) / 2, id: a.Name, name: name, line: "A door to a dungeon."})
+	}
+	for _, a := range g.land.KeepArches() {
+		name := a.Name
+		if d := dungeonTier().Any(a.Dungeon); d != nil {
+			name = d.Name
 		}
-		if g.land.HasKeep() {
-			for _, m := range g.wardMarks() {
-				add(m)
-			}
+		add(mapMark{kind: mapArch, x: float64(a.X0+a.X1) / 2, z: float64(a.Z0+a.Z1) / 2, id: a.Name, name: name, line: "A door to a dungeon."})
+	}
+	if g.land.HasKeep() { // else it is the Home Keep, with no wards and no secret rooms (#549)
+		for _, m := range g.wardMarks() {
+			add(m)
 		}
 		for _, r := range g.keepSecrets().Rooms {
 			if g.secrets.finds.HasFound(r.ID) {
@@ -490,7 +502,7 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 		there[one.kind], some[mapKindOf[one.kind].group] = true, true
 	}
 	s.drawMapFilters(m, plan.pills, some, controls)
-	s.drawMapList(plan, there, m.off)
+	s.drawMapList(g.land, plan, there, m.off)
 	if k.Button(plan.far, "–", ui.Quiet, v.to > v.near(0)) && controls {
 		v.zoom(1/mapPress, 0, 0, still)
 	}
@@ -636,14 +648,14 @@ func (s *scene) drawMapFilters(m *mapPane, room ui.Rect, some [mapGroups]bool, c
 }
 
 // drawMapList draws what the marks shown are, the keeper first.
-func (s *scene) drawMapList(plan mapPlan, there [mapKinds]bool, off [mapGroups]bool) {
+func (s *scene) drawMapList(l worldgen.Land, plan mapPlan, there [mapKinds]bool, off [mapGroups]bool) {
 	k, y := s.hud, plan.side.Y
 	for kind := mapKinds - 1; kind >= 0; kind-- {
 		if !there[kind] || off[mapKindOf[kind].group] {
 			continue
 		}
 		s.drawMapMark(kind, plan.side.X+13, y+mapRow/2, -math.Pi/2)
-		k.Label(plan.side.X+34, y+(mapRow-float32(ui.Body))/2, mapKindOf[kind].words, ui.Body, ui.Plain, ui.Text)
+		k.Label(plan.side.X+34, y+(mapRow-float32(ui.Body))/2, kind.words(l), ui.Body, ui.Plain, ui.Text)
 		y += mapRow
 	}
 }
@@ -654,7 +666,8 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 	taken := append(marksRoom(seen, pic), card)
 	var want []mapLabel
 	for _, l := range g.landLabels(v.level()) {
-		out := mapLabel{text: l.text, more: l.more, ink: l.ink}
+		l.more = l.under(g.land.Grid().Side, k.Measure(l.more, ui.Small, ui.Strong), v)
+		out := mapLabel{text: l.text, more: l.more, ink: l.ink, zone: l.zone, yields: l.yields}
 		out.w = max(k.Measure(l.text, ui.Body, ui.Strong), k.Measure(l.more, ui.Small, ui.Strong))
 		for _, p := range l.places(g.land.Grid().Side, out.w, v) {
 			out.at = append(out.at, [2]float32{pic.X + pic.W/2 + p[0], pic.Y + pic.H/2 + p[1]})
@@ -669,7 +682,7 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 			}})
 		}
 	}
-	for _, l := range fitLabels(want, taken, pic) {
+	for _, l := range fitLand(want, taken, pic) {
 		x, r := l.at[0][0], l.rect(l.at[0])
 		k.OutlinedThin(x-k.Measure(l.text, ui.Body, ui.Strong)/2, r.Y+2, l.text, ui.Body, ui.Strong, l.ink)
 		if l.more != "" {

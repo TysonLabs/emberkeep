@@ -71,6 +71,18 @@ func (g *game) wardState(e proto.WardState) {
 	g.wardBanners = append(g.wardBanners, dungeonBanner{kind: wardEnter, say: e.Name, line: wardLine(lo, hi), at: g.now()})
 }
 
+// tellKeepRose shows the name of the Home Keep's new stage, once (#549). A
+// stage often comes as a dungeon is cleared, so it waits until the player is
+// on the land and the land is there. The stage a world has as they join it is
+// no news.
+func (g *game) tellKeepRose() {
+	if !g.keepRose || g.at.realm != proto.Land || g.at.arriving > 0 || g.dungeon != nil {
+		return
+	}
+	g.keepRose = false
+	g.wardBanners = append(g.wardBanners, dungeonBanner{kind: homeKeepRose, say: homeKeepStage(g.land.KeepStage), line: "The Home Keep", at: g.now()})
+}
+
 // wardLine is a ward banner's second line: its enemy levels.
 func wardLine(lo, hi int) string {
 	if lo == hi {
@@ -95,6 +107,7 @@ func (g *game) revivesShown() map[int]reviveShown {
 // marks over friends who are down, and the keeper's own "Hang on!" and
 // "Up you get!".
 func (s *scene) drawWardOver(g *game, cam *flycam.Camera) {
+	g.tellKeepRose()
 	now, still := g.now(), g.settings.ReducedMotion
 	keep := g.wardBanners[:0]
 	for _, b := range g.wardBanners {

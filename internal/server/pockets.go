@@ -835,6 +835,7 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 		}
 	}
 	s.echoWon(there, echoCreature(t)) // #486
+	s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
 	if pk := d.pocket; !slices.ContainsFunc(pk.slots, func(o *wardSlot) bool { return !o.den.beaten }) {
 		pk.cleared, pk.wait = true, pk.respawn
 		for _, p := range r.players {

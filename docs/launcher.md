@@ -631,11 +631,14 @@ the middle; a card shows the middle of the picture.
   does not wait for it: the dusk art is shown until it is ready. The
   launcher keeps it in `pictures/` in the Emberkeep folder, named
   `<world>-<seed>-<hexagons>-v<version>.png`, for example
-  `w1-40613261-12-v1.png`. The next start reads that file and draws
-  nothing.
+  `w1-40613261-12-v1.png`. The hexagons of a bog are in the name too
+  (`-bog3_1`), and `-land` with a short sum stands for the other zones'
+  hexagons and the Home layout (`pictureKey`). The
+  next start reads that file and draws nothing.
 - **Drawn again** only when the name no longer matches: a world with
   another seed (a new world that got the id of a removed one, or a copy
-  of another world put in its folder), more players' land, or a new way
+  of another world put in its folder), more players' land, a zone on
+  other hexagons, or a new way
   of drawing (`worldmap.Version` in `internal/worldmap`). The world's
   older pictures are then removed.
 - **Before the first save** a world has no seed to draw from, so it
@@ -654,7 +657,9 @@ the middle; a card shows the middle of the picture.
 
 The picture is drawn by `internal/worldmap` from the land generator in
 `internal/worldgen`, with no window and no graphics library, so the
-launcher needs neither the game nor a server to make one.
+launcher needs neither the game nor a server to make one. In the Home
+layout ([the world's hexagons](world_hex_map.md)) it shows all of the land,
+Dragon's Mountain Keep in the north too, so a pixel is more land there.
 
 ## What is not built
 

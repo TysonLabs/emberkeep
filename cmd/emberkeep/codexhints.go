@@ -195,7 +195,7 @@ func showHints(g *game, what string) bool {
 		v.open(codexBook.Entry(id))
 		return true
 	}
-	for i, c := range codexBook.Categories {
+	for i, c := range v.shown().Categories {
 		if c.ID == what {
 			v.cat = i
 		}
