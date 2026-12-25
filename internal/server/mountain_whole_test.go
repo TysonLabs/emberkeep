@@ -288,6 +288,9 @@ func TestTheMountainsPacksFightWhereTheyLive(t *testing.T) {
 					if !s.standable(x, y, z) || math.Abs(c.pos[1]-float64(y)) > 1e-6 || pk.away(c.pos) > pk.zone.tune.Leash+1e-6 {
 						t.Fatalf("seed %d, %s: a %s is at %v", seed, pk.ID, sl.kindID, c.pos)
 					}
+					if pk.Role == encounter.Bridge && c.pos[1] < pk.y-8 {
+						t.Fatalf("seed %d: a %s left the bridge, to %v", seed, sl.kindID, c.pos)
+					}
 				}
 				for _, w := range events[proto.WindUp](s, ann.who) {
 					id := uint32(w.ID)
