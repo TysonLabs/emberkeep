@@ -797,6 +797,14 @@ const (
 	BogGoblinMage = 13 // a goblin with a crooked staff: Staff Bolt and Bubbling Hex
 	SwampBear     = 14 // the Mossback Swamp Bear: Heavy Claw Swipe and Bog Slam
 	BarfHound     = 15 // the Three-Headed Barf Hound: Triple-Bite and Slime-Lob
+	// 16 to 22 are kept for the Mossy Meadowlands' (#570), and 23 to 27 for
+	// the Goblin Crags' (#575).
+	// The Whispering Amberwood's (#576).
+	LanternMyconid  = 28 // a walking mushroom with a glowing cap: Cap Bash and Spore Flash
+	HollowScarecrow = 29 // a gourd-headed scarecrow with a scythe: Scythe Sweep and Harvest Whirl
+	// 30 is kept for the Shrine Wisp, whose attack waits on Design.
+	AmberTreant  = 31 // a tall tree guardian: Branch Haymaker and Root Slam
+	ElderOwlbear = 32 // the horned autumn owlbear: Claw Combo and Wing Gust
 )
 
 // Thing says that something that is not a player is in the world, where
@@ -951,6 +959,19 @@ const (
 	BogHex      = 20 // the Bog Goblin Mage's Bubbling Hex: a circle
 	BogSlam     = 21 // the Swamp Bear's Bog Slam: a circle
 	SlimeLob    = 22 // the Barf Hound's Slime-Lob: a circle
+	// 23 to 35 are kept for the Mossy Meadowlands' (#570), and 36 to 45 for
+	// the Goblin Crags' (#575).
+	// The Whispering Amberwood's (#576): each creature's attack, then its
+	// special.
+	CapBash      = 46 // the Lantern Myconid's butt with its cap: a strip
+	SporeFlash   = 47 // the Lantern Myconid's puff: a circle round it
+	ScytheSweep  = 48 // the Hollow Scarecrow's sweep: a strip
+	HarvestWhirl = 49 // the Hollow Scarecrow's spin: a circle round it
+	// 50 and 51 are kept for the Shrine Wisp's Ember Spark and Lure Flash.
+	BranchHaymaker = 52 // the Amber Treant's swing: a strip
+	RootQuake      = 53 // the Amber Treant's Root Slam: a circle round it
+	ClawCombo      = 54 // the Elder Owlbear's swipe: a strip
+	WingGust       = 55 // the Elder Owlbear leaps onto a circle
 )
 
 // The forms of the ground an attack covers, in WindUp. They are the same

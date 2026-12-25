@@ -53,9 +53,9 @@ func TestEveryKindIsWellMade(t *testing.T) {
 		if k.Name == "" || k.Note == "" {
 			t.Errorf("%q has no name or no note", k.Name)
 		}
-		if k.Folder == "seedling" {
+		if k.Folder == "seedling" || k.Folder == "shrine_wisp" { // the wisp's attack waits on Design (#576)
 			if k.Attack != nil {
-				t.Error("a seedling attacks")
+				t.Errorf("%s attacks", k.Name)
 			}
 		} else if k.Attack == nil || k.Act.HitTime() != k.Attack.WindUp || k.Act.Length() != k.Attack.RecoverEnd {
 			t.Errorf("%s: it has no attack, or its timeline is not the attack's", k.Name)
@@ -214,8 +214,8 @@ func TestAnAttack(t *testing.T) {
 			t.Errorf("%s: the attack landed %d times", k.Name, landed)
 		}
 		last := 0.0
-		if p := k.Attack.Path; len(p) > 0 {
-			last = p[len(p)-1].Forward
+		for _, p := range k.Attack.Path {
+			last = max(last, p.Forward) // the myconid springs back (#576)
 		}
 		if math.Abs(forward-last) > 1e-9 {
 			t.Errorf("%s: it went %.2f blocks forwards, and its path goes %.2f", k.Name, forward, last)

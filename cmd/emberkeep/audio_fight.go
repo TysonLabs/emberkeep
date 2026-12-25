@@ -162,11 +162,14 @@ type beastSound struct {
 }
 
 // borrowedVoices are the creatures that have no sounds of their own yet and
-// are heard as another: the Bubbling Bog's (#567), by the folder whose
-// sounds they borrow.
+// are heard as another: the Bubbling Bog's (#567) and the Whispering
+// Amberwood's (#576), by the folder whose sounds they borrow.
 var borrowedVoices = map[int]string{
 	proto.BarfBlob: "mire_newt", proto.BogGoblinMage: "bloom_spitter",
 	proto.SwampBear: "brambleback", proto.BarfHound: "cinderhound",
+
+	proto.LanternMyconid: "sproutling", proto.HollowScarecrow: "drowned_gardener",
+	proto.AmberTreant: "old_rootmother", proto.ElderOwlbear: "brambleback",
 }
 
 // voiceOf gives the folder a creature's sounds are named after
@@ -245,6 +248,8 @@ func stride(kind int) float64 {
 	case proto.Cinderhound:
 		return 2.2
 	case proto.BarfBlob, proto.BogGoblinMage: // #567
+		return 1.7
+	case proto.LanternMyconid, proto.HollowScarecrow: // #576
 		return 1.7
 	case proto.BarfHound: // its gait's stride
 		return 3

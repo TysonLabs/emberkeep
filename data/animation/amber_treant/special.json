@@ -27,6 +27,11 @@
       "ms": 1550,
       "cue": "flare",
       "bone": "body"
+    },
+    {
+      "ms": 1550,
+      "vfx": "root_slam",
+      "at": "ground"
     }
   ],
   "keys": [

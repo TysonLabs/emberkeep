@@ -27,6 +27,11 @@
       "ms": 1000,
       "cue": "flare",
       "bone": "body"
+    },
+    {
+      "ms": 1000,
+      "vfx": "lure_flash",
+      "bone": "body"
     }
   ],
   "keys": [

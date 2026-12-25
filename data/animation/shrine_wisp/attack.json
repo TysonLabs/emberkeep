@@ -18,6 +18,11 @@
       "ms": 500,
       "cue": "flare",
       "bone": "body"
+    },
+    {
+      "ms": 600,
+      "vfx": "ember_spark",
+      "bone": "body"
     }
   ],
   "keys": [

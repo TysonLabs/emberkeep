@@ -90,6 +90,8 @@ file needs no code: the readers read every file there.
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`. The two that lob a seed also have `splat`, for when it lands.
   The Bubbling Bog's four (#567) have no sounds of their own yet and borrow another's: the Barf Blob the Mire Newt's, the Bog Goblin
   Mage the Bloom Spitter's, the Swamp Bear the Brambleback's, the Barf Hound the Cinderhound's (`borrowedVoices` in `audio_fight.go`).
+  So do four of the Whispering Amberwood's (#576): the Lantern-Cap Myconid the Sproutling's, the Hollow-Gourd Scarecrow the
+  Drowned Gardener's, the Amber Treant the Old Rootmother's, the Elder Owlbear the Brambleback's.
 - A boss: `bosses.<attack>_windup` and `_attack`, with the attack's name in `data/dungeons`, `bosses.<boss>_<phase>`,
   `bosses.blossom_mending_<start, loop or end>`, `bosses.fight_start` and `bosses.fight_won`. A boss's attack plays these instead of its
   creature's own `windup` and `attack`.

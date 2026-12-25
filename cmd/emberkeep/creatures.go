@@ -50,6 +50,9 @@ var creatureFolders = map[int]string{
 	// The Bubbling Bog's (#567).
 	proto.BarfBlob: "barf_blob", proto.BogGoblinMage: "bog_goblin_mage",
 	proto.SwampBear: "swamp_bear", proto.BarfHound: "barf_hound",
+	// The Whispering Amberwood's (#576).
+	proto.LanternMyconid: "lantern_myconid", proto.HollowScarecrow: "hollow_scarecrow",
+	proto.AmberTreant: "amber_treant", proto.ElderOwlbear: "elder_owlbear",
 }
 
 // kindOf gives the creature of a kind of thing, or nil for one that is not

@@ -28,6 +28,11 @@
       "ms": 1500,
       "cue": "flare",
       "bone": "body"
+    },
+    {
+      "ms": 1500,
+      "vfx": "wing_gust",
+      "at": "ground"
     }
   ],
   "keys": [
