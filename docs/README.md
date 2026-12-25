@@ -48,6 +48,7 @@
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |
 | [Hosting a server](server.md) | How to run a world for your family or friends, how players join it, where it is saved, how an update upgrades it, and how to back it up |
 | [Playtesting](playtest.md) | How playtesters report what they see (the Playtest report form), and what to try in the current build |
+| [Playtest scenes: the commands](playtesting.md) | `make playtest SCENE="troll level=4"`: start at an exact fight, level, gear, quest step or Keep stage |
 | [A playtest for a family](playtest-family.md) | One page for an evening: what to try, what to watch and what to ask |
 | [Logs](logs.md) | The log each program keeps, where the files are, what is and is not written in them, and what to send when something goes wrong |
 | [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan, and how saved worlds carry forward from one version to the next |
