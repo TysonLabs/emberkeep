@@ -78,7 +78,7 @@ const (
 	// The quests of 2.5 (#472, #473).
 	tUseLasting = 159
 	// A piece taken off (#604).
-	tTakeOff = 160
+	tTakeOff = 173
 	// Loot on the ground (#604).
 	tLootDropped = 170
 	tTakeLoot    = 171
