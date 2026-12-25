@@ -5,7 +5,7 @@ starts it: alone, on a server it starts on this computer, or on someone
 else's server. A player downloads the launcher once. After that the
 launcher keeps the game, the server program and itself current.
 
-![The launcher's Home: a sidebar with Home, Worlds, Friends, What's new and Settings, the player and the version; a greeting; the chosen world with a large PLAY; a WHAT'S NEW card with the newest version, its title, its first new thing and "See all updates"; and a card with HOST A GAME and JOIN A FRIEND](images/launcher.png)
+![The launcher's Home: the sidebar with Home, Worlds, Friends, What's New and Settings, and the player at its foot; the campfire scene; and one card with CONTINUE WORLD, the world's name, PLAY, Play with Family, what is new, and the world's map](images/launcher.png)
 
 **Status.** Built and in use. The first release is 0.1.0, on the
 [releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
@@ -62,31 +62,46 @@ what it needs to explain it: see [Logs](logs.md#loading-that-stops).
    installed at that version, it downloads nothing.
 5. Otherwise it downloads them, and keeps each only if it is exactly the
    size and has exactly the hash the list gives.
-6. It shows three ways to play.
+6. It shows the world to go on with, and PLAY.
 
-If any step fails, the launcher plays the version that is already installed,
-and says why in one line. With no network a player can still play. If no
+If any step fails, the launcher plays the version that is already installed.
+The status under the player's name says "Offline" or "Update failed". With no network a player can still play. If no
 version is installed, the buttons stay grey.
 
-## Three ways to play
+## Ways to play
 
-On the first start the launcher asks for your name: 1 to 24 letters,
-digits, spaces, `-` or `_`. It is what other players see. The launcher
-remembers it; press your name at the bottom of the sidebar to change it.
+On the first start Pip asks for your name: 1 to 24 letters, digits,
+spaces, `-` or `_`. A first name or a nickname is best. It is what other
+players see. You also pick a picture: one of the keepers, or just the
+first letter of your name. It is never a photo, and it is only for the
+launcher. Press your name at the bottom of the sidebar to change them.
 
 | On Home | What it does |
 |---|---|
-| **PLAY** (or Enter) | Opens the chosen world for you only, and starts the game in it. The world is saved. It is the PLAY ALONE of older launchers |
-| **HOST A GAME** | Starts the server program on this computer, with no password, then shows the address others join at, with COPY. Press PLAY there to play on it yourself. To set a password first, host from **Friends** |
-| **JOIN A FRIEND** | Opens **Friends**, where you type the host's address (and the password, if the host set one) and press JOIN. A server under **Recent friends** on Home is joined with one press |
+| **PLAY** (or Enter) | Opens the chosen world for you only, and starts the game in it. The world is saved |
+| **New world** | In place of PLAY while there is no world yet: asks for the first world's name |
+| **Play with Family** | Opens **Friends**, to join a game or host one |
+| **New in 2.6 • …** | Opens **What's New** |
 
-![Friends: a card to host a game, a card to join a friend with the address field and JOIN, and the friends joined before, each with JOIN](images/launcher-join.png)
+Home never shows an address, and no notice for grown-ups leads it. What
+last went wrong is in a strip over the card.
 
-**Friends** (in the sidebar) has both: **Host a game**, with "A password,
-if you want one ›" to set one before hosting, and **Join a friend**, with
-"Password, if your friend set one ›". Under them are the servers joined
-before, newest first, each with JOIN. Enter joins the address typed, or
-the newest server if no address is typed.
+![Play with Family: the games joined before, by name, each with a large JOIN; and a card to host a game](images/launcher-join.png)
+
+**Friends** (in the sidebar) is "Play with Family":
+
+- **Games to join** are at the left, by name, such as "Dad's game", each
+  with one JOIN. The one played last is first, and Enter joins it.
+- **Grown-ups: type an address** opens the fields for an address, a name
+  for the game, and a password. **SAVE** keeps the game for the children
+  to join. **JOIN** joins it now. Only this part shows addresses. Press a
+  saved game there to give it a name. A game with no name is "A friend's
+  game".
+- **Host a game** is at the right. **Add a password ›** sets one first.
+
+The launcher does not look for games on the home network, and there are no
+join codes: the server does not say on the network that it is there. See
+issue #540.
 
 **The launcher stays open while you play.** If the game stops with an
 error, such as a wrong password or a server that is not there, the launcher
@@ -106,16 +121,20 @@ saves the world and stops, and the launcher says "Your world is saved."
   world that is not saved. The launcher says so.
 
 **Worlds.** Home shows the chosen world, with when it was last played.
-**Worlds** in the sidebar opens the list of worlds.
+**Worlds** in the sidebar shows every world, in rows of three.
 
 | On **Worlds** (in the sidebar) | What it does |
 |---|---|
-| **A world's card** (or Left and Right) | Makes that world the chosen one. PLAY and HOST A GAME open it |
-| **New world** card | Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
-| **PLAY** (or Enter) | Plays the chosen world alone |
-| **RENAME** | Gives the chosen world a new name |
-| **BACKUPS** | Shows the chosen world's copies: see [Hosting a server](server.md#the-saved-world) |
-| **REMOVE…** | Takes the chosen world off the list, after a question. The first world cannot be removed |
+| **PLAY** on a card | Chooses that world and plays it alone. Enter plays the chosen one |
+| **A world's card** (or the arrow keys) | Makes that world the chosen one. PLAY on Home and HOST A GAME open it |
+| **+ New world** | Always at the top right. Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
+| **Grown-ups** | Opens a drawer for the chosen world. ‹ and › go to the other worlds |
+
+| In the **Grown-ups** drawer | What it does |
+|---|---|
+| **RENAME** | Gives the world a new name |
+| **BACKUPS** | Shows the world's copies: see [Hosting a server](server.md#the-saved-world) |
+| **REMOVE…** | Takes the world off the list, after a question. The first world cannot be removed |
 
 - The list holds 6 worlds. Remove one to make another.
 - **REMOVE deletes nothing.** The world's folder is moved to
@@ -137,18 +156,16 @@ once whether the server may accept connections: allow it. For a computer
 that hosts all day with no screen, run the server program itself: see
 [Hosting a server](server.md).
 
-**Joining.** The address is the one the host's launcher shows, such as
-`192.168.1.20`. The launcher remembers the last address, and never the
+**Joining by address.** The address is the one the host's launcher shows,
+such as `192.168.1.20`. It leaves out the usual port, `27400`: the game adds
+it. The launcher remembers the last address, and never the
 password.
 
-Under the fields, **Joined before** shows the last three servers that let
-you in, the latest first, with how long ago: today, yesterday, a number of
-days, or long ago. Click one to type its address; then type the password
-if it has one, and press JOIN. A password typed for another server is
-cleared by the click. A server goes in the list only when it has
-let you in: an address that was wrong, or a wrong password, adds nothing.
-The launcher keeps the last eight, each once. A game on the server this
-launcher hosts is not in the list.
+A server goes in the list of games when it has let you in, or when a
+grown-up presses SAVE. An address that was wrong, or a wrong password, adds
+nothing. The launcher keeps the last eight, each once. A password is never
+kept, and one typed for another server is cleared when a saved game is
+pressed. A game on the server this launcher hosts is not in the list.
 
 Your player is known to a server by a key, not by your name: see
 "Join it" in [Hosting a server](server.md).
@@ -165,29 +182,37 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join` (Friends), `files`, `backups`, `worlds`, `news` (What's new), `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `failed` (Home after an update that failed), `name` (the first start), `player` (the name card), `join` and `host` (Friends), `address` (its part for grown-ups), `worlds`, `worlds-grownups`, `worlds-remove`, `backups`, `news` (What's New), `news-grownups`, `settings`, `files`, `move`, `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
 | `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
 
-## What's new
+## What's New
 
-![What's new: the versions on the left, newest first, with the installed one tagged INSTALLED; on the right, the chosen version's day, title, and what is new, better and fixed](images/launcher-news.png)
+![What's New: "New in Emberkeep!" and four cards, each with a picture of the game, a title and one line](images/launcher-news.png)
 
-**What's new** in the sidebar shows what changed in each version.
+**What's New** in the sidebar has two tabs. A gold dot marks it until the
+newest version's news was opened.
 
-- The versions are on the left, newest first, with the day of each. The
-  version of the game that is installed has an INSTALLED tag.
-- The notes of the chosen version are on the right: its title, then
-  NEW, BETTER and FIXED, then a line for grown-ups. An empty part is
-  left out.
-- Up and Down (or Left and Right) choose a version. A click chooses
-  one. The mouse wheel, Page Up and Page Down scroll notes that do not
-  fit. Esc goes Home.
-- What's new opens at the newest version.
+- **Highlights:** three to five pictures of the newest version, each with a
+  title and one line.
+- **Grown-ups:** every note. The versions are on the left, newest first:
+  three, and the rest under "Older versions". The installed one has an
+  INSTALLED tag. The chosen version's notes are on the right: FOR GROWN-UPS
+  first, then NEW, BETTER and FIXED. Up and Down choose a version. The
+  mouse wheel, Page Up and Page Down scroll.
 
-**On Home**, the WHAT'S NEW card shows the newest version, its title and
-its first new thing. "See all updates ›" opens What's new. The card is
-above PLAY WITH FRIENDS. When the window is too low for both cards at
-full height, HOST A GAME and JOIN A FRIEND sit side by side.
+**The highlights** are in `cmd/launcher/highlights.json`, and their pictures
+in `cmd/launcher/art/highlights`:
+
+```json
+{"version": "2.6.0", "short": "25 quests & 16 weapons",
+ "cards": [{"picture": "highlights/quests", "title": "25 quests!", "line": "…"}]}
+```
+
+- `version` is the `version` of the newest entry of `notes.json`. If it is
+  another one, the tab shows that entry's first new things with no
+  pictures. An item that starts with "Grown-ups" is left out of them.
+- `short` is on Home's button after "New in 2.6". It has at most 30
+  letters, a title 24 and a line 50.
 
 **Where the notes come from.** They are in `cmd/launcher/notes.json`,
 which is built into the launcher. They are not a file of the release:
@@ -213,8 +238,9 @@ which is built into the launcher. They are not a file of the release:
 - Every entry shows as a version a player could get. A version that was never
   published has no entry: what was new in it goes in the next one that is. So
   2.0 to 2.5 are in the notes of 2.6.0.
-- Home shows the start of the first item in `new`, and `grown_ups` is drawn
-  last. What everybody must know before they play goes in that first item.
+- What a grown-up must know before the children play goes in `grown_ups`:
+  it is the first thing on the grown-ups' tab, and is not on Home or in the
+  highlights.
 - The content lead writes the `next` entry. Before a release, a pull
   request gives it its version and date: see "Making a release".
 - A test checks that the file reads, and that every entry follows these
@@ -235,7 +261,7 @@ Emberkeep/
     0.4.1/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-server-windows-amd64.exe
-  launcher.json                your name, the last address, the servers you joined, the list of worlds, and the game's folder if you moved it
+  launcher.json                your name and picture, the last address, the games to join and their names, the list of worlds, the version whose news you opened, and the game's folder if you moved it
   player.key                   your player: see "Join it" in Hosting a server
   world/                       the world of the server you host, and its last save before
   backups/                     copies of that world: see WORLD BACKUPS in Hosting a server
@@ -266,24 +292,36 @@ Emberkeep/
   loses nothing.
 - The game is started with the `Emberkeep` folder as its working folder, so
   a `models` folder there is read. See [Making a character](models.md).
-- **OPEN LOGS** in **Settings**, **Files and logs**, opens the `logs` folder. The
+- **OPEN LOGS** in **Settings**, **Grown-ups**, opens the `logs` folder. The
   launcher tells the game and the server to keep their logs there. See
   [Logs](logs.md).
 
-### Settings: your name, and the game's folder
+### Settings, and the game's folder
 
 **Settings** in the sidebar has two tabs.
 
-- **Player** shows your name. **CHANGE** opens the name card, as the
-  player chip at the bottom of the sidebar does.
-- **Files and logs** shows the folder the game's files are in, the
-  version, how much room the files take, and how much room the disk has.
+![Settings: the player's picture, the name, the volume, the text size and full screen](images/launcher-settings.png)
 
-![Settings, Files and logs: the game's folder with OPEN FOLDER and CHANGE FOLDER…, the row for a new folder with CHOOSE…, MOVE and CANCEL, CHECK FILES and OPEN LOGS](images/launcher-settings.png)
+**For you** has what a child changes:
+
+| Setting | What it changes |
+|---|---|
+| Your keeper, Your name | The picture and the name. **CHANGE** opens the name card |
+| Volume | The game's **Everything** slider |
+| Text size | The game's **UI size**, and the launcher's words too. Bigger words need a bigger window than 1280x720 |
+| Full screen | The launcher's window. The game always starts in a window: press F11 in it |
+
+Volume and text size are in the game's own `settings.json`. The launcher
+changes one choice and leaves the rest of the file as it is. It does not
+write over a file it cannot read. Both rest while the game runs, because
+the game writes that file too.
+
+**Grown-ups** shows the folder the game's files are in, the version, how
+much room the files take, and how much room the disk has.
 
 - **OPEN FOLDER** shows the folder in the system's file browser.
 - **CHECK FILES** compares the files with the release now and fetches
-  again what is damaged. The version at the bottom of the sidebar shows how it goes. See
+  again what is damaged. The status under the player's name shows how it goes. See
   "Downloads and damaged files".
 - **OPEN LOGS** opens the folder of log files. See [Logs](logs.md).
 - **CHANGE FOLDER…** takes the game to another folder, for example on a
@@ -362,8 +400,9 @@ A release is made by pushing a version tag. Nothing else publishes one.
 
 **Before the tag**, merge a pull request that renames the `"next"`
 entry of `cmd/launcher/notes.json` to the new version, and adds the
-day. A day before the one of the note below it fails a test, and so the release. What's new then shows the right version and day. If there is no
-`next` entry, add one for the release.
+day. A day before the one of the note below it fails a test, and so the release. What's New then shows the right version and day. If there is no
+`next` entry, add one for the release. Give
+`cmd/launcher/highlights.json` the same version, with its pictures.
 
 ```sh
 git switch main && git pull
@@ -434,7 +473,7 @@ until players have it, then sign with the new key and remove the old one.
 ## Downloads and damaged files
 
 - **The files are checked at each start, and when you press CHECK FILES**
-  in Settings, Files and logs. When the launcher can reach
+  in Settings, Grown-ups. When the launcher can reach
   the releases and the version in use is the newest, it compares the game
   and the server program on disk with the sizes and hashes the signed
   release lists. A file that is missing or differs is fetched again, and
@@ -462,8 +501,8 @@ back by itself:
    seconds, or its file cannot be started at all, the launcher marks it
    `rejected` and makes the version before it the one in use.
 3. The home screen says so. PLAY starts the older version.
-4. The rejected version is not downloaded again. **TRY AGAIN** on
-   the home screen forgets the mark and gets it once more. A newer release
+4. The rejected version is not downloaded again. **Try again** over the
+   player's name forgets the mark and gets it once more. A newer release
    is tried by itself.
 
 A game that a server turned away has not failed to start. The game ends
@@ -497,7 +536,7 @@ by itself is updated by hand: see "Update it" in
   `launcher-window.json` beside `launcher.json`, and it opens that way
   next time. Full screen is not kept.
 - **The new look** (issue #92) is built: a sidebar with Home, Worlds,
-  Friends, What's new and Settings, a readable font, the version as a
+  Friends, What's New and Settings, a readable font, the version as a
   status, the friends joined before, and a picture of each world (see
   "World pictures" below). Still to come: a Discord link. The details are in
   [User interface standards](ui.md#the-launcher).

@@ -436,7 +436,13 @@ func (u *ui) saving() {
 // saves a picture of the window, of the screen named, and ends.
 func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetTraceLogLevel(rl.LogWarning)
-	rl.SetConfigFlags(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint)
+	flags := uint32(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint)
+	if snap != "" {
+		// A window with a title bar is made to fit under the menu bar of a
+		// Mac: a picture of 1920x1080 would be lower than asked for.
+		flags |= rl.FlagWindowUndecorated
+	}
+	rl.SetConfigFlags(flags)
 	rl.InitWindow(kit.RefWidth, kit.RefHeight, "Emberkeep")
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {

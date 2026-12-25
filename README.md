@@ -248,7 +248,7 @@ See [The playground](docs/playground.md).
 
 A small program that gets the newest version of the game, checks that it is
 the real one, and starts it: alone (PLAY), on a server it starts on
-this computer (HOST A GAME), or on someone else's (JOIN A FRIEND). It also
+this computer (HOST A GAME), or on someone else's (JOIN). It also
 keeps itself current. Download it from the
 [newest release](https://github.com/TysonLabs/emberkeep/releases/latest). See
 [The launcher and releases](docs/launcher.md).
