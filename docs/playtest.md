@@ -17,11 +17,11 @@ How playtesters report what they see, and what to try in the current build.
   2.8.0): the game keeps a picture and your note on your computer. See
   [the playtest journal](playtest-journal.md).
 
-## What to try in the next build
+## What to try in 2.9.0
 
-The next build is protocol 35: it does not play with 2.8.0. Every game and server must
-update. Worlds of 2.6.0 to 2.8.0 open in it, but a world that was opened in it does not
-open in 2.8.0 again.
+2.9.0 is protocol 35: it does not play with 2.8.1. Every game and server must
+update. Worlds of 2.6.0 to 2.8.1 open in it, but a world that was opened in it does not
+open in 2.8.1 again.
 
 - **Your old gear (#604).** Open a world of 2.8.0 and press P. Is every piece still
   there, and is your Power no lower? Each Sword & Shield now has a shield of its own.
