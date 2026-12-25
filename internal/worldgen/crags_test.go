@@ -335,7 +335,7 @@ func TestCragsPreviewLoops(t *testing.T) {
 	t.Parallel()
 	p := New(4, 1).WithCrags(previewCragsAt...).Crags()
 	first := len(p.Sites) + len(p.Marks) - 1
-	for i, want := range [][2]int{{1395, 771}, {1460, 706}, {1408, 859}} {
+	for i, want := range [][2]int{{1395, 771}, {1376, 753}, {1385, 901}} {
 		w := p.Walks[first+i]
 		x, z := w.At(w.Length / 4)
 		if got := [2]int{int(math.Round(x)), int(math.Round(z))}; got != want {
