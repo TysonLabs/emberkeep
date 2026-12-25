@@ -688,6 +688,7 @@ func (g *game) sees(e proto.Thing) {
 		}
 		t.beast.since = e.Since
 		t.beast.fading = false // seen again: not gone after all
+		t.beast.death, t.beast.puffs = nil, false
 	}
 }
 
@@ -699,6 +700,9 @@ func (g *game) hurts(e proto.Hurt) {
 	}
 	t.loss.lose(t.health)
 	t.health, t.struck = e.Health, 0
+	if t.beast != nil {
+		t.beast.struck(e.Harm, g.now(), g.settings.ReducedMotion)
+	}
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]
 	}

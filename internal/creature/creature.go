@@ -274,9 +274,13 @@ type Animator struct {
 	// playing is a clip Show lays over the gait in place of the attack's,
 	// or nil. attacking and attackAt then say it is laid, and how far in.
 	playing *Clip
+	// flinching says a flinch lies over all of it, flinchAt seconds in
+	// (react.go).
+	flinching bool
+	flinchAt  float64
 	// Room that is used again each time a clip is laid.
-	vals    []float64
-	touched []bool
+	vals, first, now []float64
+	touched          []bool
 	// toArea is how far the middle of the attack's ground was when the
 	// wind-up began: how far a leap goes. 0 takes the leap the Path is
 	// drawn for.
@@ -384,18 +388,19 @@ func (a *Animator) Attacking() (act *pose.Action, phase pose.Phase, since float6
 	return a.Kind.Act, a.Kind.Act.PhaseAt(a.attackAt), a.attackAt
 }
 
-// Squash is how far the attack squashes or stretches the whole body, up
-// and down about the ground: 1 when it does not.
+// Squash is how far the attack and a flinch squash or stretch the whole
+// body, up and down about the ground: 1 when they do not.
 func (a *Animator) Squash() float64 {
+	more := a.flinchSquash()
 	if !a.attacking {
-		return 1
+		return more
 	}
 	k := a.Kind
 	sq := k.move(MoveSquash)
 	vals, touched := a.room()
 	vals[sq] = 1
 	a.clip().lay(k, a.attackAt, vals, touched)
-	return vals[sq]
+	return vals[sq] * more
 }
 
 // room gives the room to lay a clip in, cleared.
@@ -425,10 +430,10 @@ func (a *Animator) Stars() (show, turn float64) {
 // short, and gives it back.
 func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
 	s, lift := a.gait(s)
-	if !a.attacking {
-		return s, lift
+	if a.attacking {
+		s, lift = a.Kind.Laid(a.clip(), a.attackAt, s, lift, a)
 	}
-	return a.Kind.Laid(a.clip(), a.attackAt, s, lift, a)
+	return a.flinched(s, lift)
 }
 
 // Laid lays a clip over a stance and the root's height above the ground,
@@ -443,6 +448,11 @@ func (k *Kind) Laid(c *Clip, t float64, s rig.Stance, lift float64, room *Animat
 	vals, touched := room.room()
 	k.under(s, lift, vals)
 	c.lay(k, t, vals, touched)
+	return k.set(s, lift, vals, touched)
+}
+
+// set puts the values touched in a stance and the root's height.
+func (k *Kind) set(s rig.Stance, lift float64, vals []float64, touched []bool) (rig.Stance, float64) {
 	for i := range k.Joints {
 		j := &k.Joints[i]
 		if !touched[i] || j.Move != 0 {

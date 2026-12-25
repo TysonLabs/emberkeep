@@ -73,15 +73,17 @@ func (g *game) bossNow() (*bossShown, *seen) {
 }
 
 // overhead gives the things whose health shows over their heads: all but
-// the boss or mini-boss whose bar shows at the top.
+// the boss or mini-boss whose bar shows at the top, and those that lie
+// defeated.
 func (g *game) overhead() map[int]*seen {
-	b, _ := g.bossNow()
-	if b == nil {
-		return g.things
+	boss := -1
+	if b, _ := g.bossNow(); b != nil {
+		boss = b.id
 	}
+	now := g.sclock.server(g.now())
 	out := make(map[int]*seen, len(g.things))
 	for id, t := range g.things {
-		if id != b.id {
+		if id != boss && !t.beast.overDead(now) {
 			out[id] = t
 		}
 	}

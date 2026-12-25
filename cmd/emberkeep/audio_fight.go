@@ -159,6 +159,14 @@ type beastSound struct {
 	landed bool // and where its seed fell
 	openAt float64
 	faded  bool
+
+	// What its clips start (audio_clips.go): its attack's, of the attack
+	// clipOf, its flinch's, of the one that began at flinchAt, and its
+	// fall's. at is the middle of its body.
+	attack, flinch, fall *clipSound
+	clipOf               *attacking
+	flinchAt             float64
+	at                   [3]float64
 }
 
 // borrowedVoices are the creatures that have no sounds of their own yet and
@@ -211,6 +219,8 @@ func (d *director) beastSounds(g *game, now, dt float64) {
 			s.faded = b.fading && now-b.fadeAt > audio.Late
 		}
 		at := up(b.shown, max(b.top, 1)/2)
+		s.at = at
+		d.clipSounds(g, name, s, b, now)
 		if b.fading {
 			if !s.faded {
 				s.faded = true
@@ -242,8 +252,9 @@ func (d *director) beastSounds(g *game, now, dt float64) {
 			}
 		}
 	}
-	for id := range d.beasts {
+	for id, s := range d.beasts {
 		if g.things[id] == nil {
+			d.clipsGone(g, s, now)
 			delete(d.beasts, id)
 		}
 	}
@@ -275,13 +286,18 @@ func stride(kind int) float64 {
 	return 2.6
 }
 
+// attackSounds gives the events of an attack: its wind-up's and its hit's.
+func attackSounds(name string, w *attacking) (windup, strike string) {
+	if boss := bossAttack(w.attack.ID); boss != "" {
+		return "bosses." + boss + "_windup", "bosses." + boss + "_attack"
+	}
+	return name + "_windup", name + "_attack"
+}
+
 // attack hears one attack of a creature from its wind-up to where it lands,
 // at the moments the server gave it.
 func (d *director) attack(g *game, name string, s *beastSound, w *attacking, at [3]float64, id int, now float64) {
-	windup, strike := name+"_windup", name+"_attack"
-	if boss := bossAttack(w.attack.ID); boss != "" {
-		windup, strike = "bosses."+boss+"_windup", "bosses."+boss+"_attack"
-	}
+	windup, strike := attackSounds(name, w)
 	if s.wind != w {
 		s.wind, s.struck, s.landed = w, false, false
 		if !w.ended {

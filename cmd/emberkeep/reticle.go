@@ -65,6 +65,9 @@ func (g *game) reticle(far float64, friends bool) [3]float64 {
 	}
 	for _, t := range g.things {
 		if t.beast != nil {
+			if t.beast.fading {
+				continue // shots go through what is defeated
+			}
 			if k := kindOf(t.kind); k != nil {
 				body(t.beast.shown, (k.Long+k.Wide)/4, max(physics.Height, k.Tall))
 			}

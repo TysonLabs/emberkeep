@@ -1067,7 +1067,12 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
   end of the open time (`Closed.At`, or `Opened.Until` before it comes).
   With Reduced motion they stay in place and only fade.
-- **Defeat** (#204). `Vanished` with `Fade` shrinks the creature to
+- **Defeat** (#204, #639). `Vanished` with `Fade` ends the creature. One
+  with a `death` clip falls first, from the moment of the defeat, at the
+  clip's own speed (1 to 2.1 s), and lies still at its end. It can be
+  walked through and is no target; its health bar goes after the last
+  blow's number. With Reduced motion, in a quest's cast and with no such
+  clip there is no fall. Then it shrinks to
   nothing over 200 ms (ease-in quad), about the ground under it, then it
   is gone. As it starts, 8 soft `#FFF4DC` puffs at 80% and 6 pale
   `#A9D8FF` sparkles rise where it stood; the sparkles rise 0.6 blocks
@@ -1455,8 +1460,16 @@ gold kept for critical blows.
 - **Blows close together** stand apart: each new one 24 px to the side of
   the middle, on the other side from the last.
 - **The target flashes** near white for 80 ms when a blow lands, then is
-  drawn as before at once. It also rocks back, as it did before. This is
-  built for anything that can be struck; today that is the dummy.
+  drawn as before at once: the training dummy, which also rocks back, and
+  every creature (#639), whoever struck it. It starts on the frame the
+  hit-stop starts. Reduced motion keeps it: it is light, not movement.
+- **A creature flinches** (#639) for 250 ms when a blow does harm, if it
+  has a `hurt` clip, over whatever it does; its legs walk on. Never in an
+  attack's wind-up, so a telegraph is not disturbed; a flinch under way
+  stops as one begins. Blows less than 100 ms after a flinch began are
+  part of it. Not with Reduced motion.
+- **A creature badly hurt** (#639), below half its health, wears its
+  `damaged` look, if it has one: see "Looks" in [models.md](models.md).
 - **A creature's level** (#367) shows before its health in words over
   its bar, "Lv 3  36 / 36", Small strong: in `danger` when it is above
   the keeper's level (their blows do less to it), else in `text`. The
@@ -3489,7 +3502,7 @@ Not chosen: see "Open decisions".
 | Game Guide | Tab: what there is to do and the way to each place. See "Game Guide". On the workshop's page, "Blueprints" with "<", "Page N of 13" and ">" at the right of its line: a page of 8 of the 100 slots (the build bar's slot, showing the blueprint's 3D picture, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24) with "Rename" (Quiet, for a filled slot whose name differs) beside it, "Save to N" (Primary, full width; "Replace Blueprint N?" in Destructive after the first click over a filled slot; "Build something to save it", disabled, with an empty workshop), and a row of "Load" (Quiet; "Replace build?" in Destructive after the first click over a build), "Duplicate" (Quiet; to the first empty slot) and "Delete" (Quiet; "Delete it?" in Destructive after the first click). The Blueprints page has the same panel without Save and Load: the library, from anywhere. Save keeps the Guide open, and the slot's name reads "Saving" until the server answers. Below the panel, "Go home" (Quiet). While the keyboard is in the field, the game's letter keys do nothing. A "Tab Guide" key hint above the bar shows beside the hearth, in the grounds and in the workshop | `cmd/emberkeep/guide.go`, `travel.go`, `blueprints.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
-| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
+| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the fall and the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/emberkeep/reactions.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode the player's health at the bottom left; in both modes the Keeper Level, the XP line and the weapon there, the quest line and the bounties at the top right, and the bar of buttons at the bottom right. No small map: the Map (M) has the land. During a Sparring run, the wave dots and clean-dodge counter. See "HUD" | `cmd/emberkeep/hud.go`, `rpg.go`, `quest_tracker.go`, `sparring.go` |
 | Sparring | The ring, "F Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
