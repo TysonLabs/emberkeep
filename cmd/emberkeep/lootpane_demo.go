@@ -74,7 +74,7 @@ func newLootPaneDemo() *lootPaneDemo {
 func (d *lootPaneDemo) view() keeperLoot {
 	return keeperLoot{
 		Worn: d.worn, Pack: d.pack, Materials: d.stuff, Why: d.why, Said: d.said,
-		Equip: d.equip, Craft: d.craft, Salvage: d.salvage,
+		Equip: d.equip, TakeOff: d.takeOff, Craft: d.craft, Salvage: d.salvage,
 		Stand: func(string) { d.said = "It is on your stand now." },
 	}
 }
@@ -102,6 +102,15 @@ func (d *lootPaneDemo) equip(id string) {
 	}
 	d.worn[p.Item.Slot] = &p
 	d.said = "You put it on."
+}
+
+func (d *lootPaneDemo) takeOff(id string) {
+	for slot, p := range d.worn {
+		if p != nil && p.ID == id {
+			d.pack, d.worn[slot] = append(d.pack, *p), nil
+			d.said = "It is in your pack now."
+		}
+	}
 }
 
 func (d *lootPaneDemo) craft(slot loot.Slot, tier loot.Tier, weapon progress.Type) {
@@ -170,7 +179,7 @@ func showLootPane(g *game, what string) bool {
 		p.broken = great
 		p.asking = more == "sure"
 	default:
-		g.closeLoot()
+		g.closeRPG()
 		return false
 	}
 	return true

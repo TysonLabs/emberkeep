@@ -84,7 +84,7 @@ scrollwork, carved frames, wood or parchment.
 - Accents are warm gold or copper. Reds and earth tones are for damage,
   health and important states.
 - Orange and red are never gear colours; they still mark danger and
-  destructive actions, including Break Down.
+  destructive actions, including Salvage.
 - A piece of loot's rarity (#604) has its own five locked colours, always
   beside its badge: see [Loot on the ground](#loot-on-the-ground).
 - Colour is never the only signal. A state also has a shape, an icon or a
@@ -1800,8 +1800,9 @@ on `design/ui-pass-1` at 8bd1ef4). The mock-ups' Boots, Trinket and Rare
 were placeholders. The game shows the ten slots and five rarities of
 [Loot and gear](loot_and_gear.md) (#604). Code: `cmd/emberkeep/rpg.go`
 (the keys, the bar of buttons, and the level at the bottom left),
-`rpgdraw.go` (Character, Weapons, Inventory), `levels.go` (Talents &
-Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
+`lootpane.go` and `keeperloot.go` (Character and Inventory), `keeperpages.go`
+(their pages Stats and Pack), `rpgdraw.go` (what the menus share), `levels.go`
+(Talents & Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
 
 - **Four menus, each with its key:** **Character** (P), **Weapons** (U),
   **Inventory** (I) and **Talents & Abilities** (K). A key opens its
@@ -1815,7 +1816,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   key. C still
   chips in build mode: P, U, I and K were read by nothing before
   (`rpgKeys`, `rpg_test.go`). Opening one closes the Game Guide and the
-  Build Library; Tab closes it and opens the Guide. A Sparring run
+  Build Library. In Character and Inventory, Tab moves focus and Enter chooses.
+  In Weapons and Talents & Abilities, Tab opens the Guide. A Sparring run
   starting, a Sparring screen, Dungeon Clear, the fallen-party screen and
   "Keep going?" close it.
 - **The frame** (`rpgFrame`): the Codex's panel (up to 1100 by 640,
@@ -1825,30 +1827,24 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   Under a rule, the menu's sections, 16 apart: boxes with a gold title (Body,
   strong). Inside a section a hairline divides rows and columns (`ui.Hair`,
   `ui.HairDown`); only what can be clicked, or a piece of gear, has a box of its own. At the foot, under a rule, the keys and a hint in Small
-  `textDim` ("P / ESC Close · Click any gear slot to see what fits it in
-  Inventory"). Each menu fits a 1024 by 600 window.
-- **Character** (P): the header has "Keeper Level 4" with what it gives
-  under it, "Gives +24 Health · +3% Damage" (#338, #367), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("10 slots", #604): Helm, Chest,
-  Legs, Boots and Gloves at the left of a plain figure in the grey of
-  what is not known yet, half see-through ("Keeper" under it; slimmer in a small window so the names fit); Cape,
-  Amulet, Ring, Main Hand and Off-Hand at its right. A slot's tile has its picture, its name
-  in capitals, what is worn and its rarity in the rarity's colour (the
-  tile's edge too, but for a Common piece, whose edge is the panels' line:
-  `qualityEdge`). The Main Hand tile says "Bow · Lv 6" and "In Hand", with
-  a gold edge. An empty slot is dashed: "Empty", "Find in
-  dungeons!", or "Find in a zone!" for the Cape, the Ring and the
-  Off-Hand. A click on a slot opens Inventory with only that slot's
-  pieces ("Show all" lists them all again). At the foot of EQUIPPED GEAR,
-  a card 36 high (#367 part 4): a gold flame and "Epic piece:
-  sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in
-  gold, "Your next Nature Elemental win gives an Epic piece!"
-  (`gear.Tuning.PityLeft`). At the right, KEEPER STATS:
+  `textDim` ("TAB Next · ENTER Choose · ESC Close"). Each menu fits a 1024 by 600 window.
+- **Character** (P) and **Inventory** (I) are one pane with five pages, chosen at
+  the top right: Gear, Stats, Pack, Make and Salvage. P opens Gear and I opens
+  Pack; the key of the page's menu closes it (P for all but Pack). Gear, Make and
+  Salvage are in [the ten slots](#the-keepers-ten-slots-making-and-salvage).
+- **Stats** (`drawKeeperStats`). At the left, KEEPER LEVEL with a gold bar,
+  "120 / 400 XP" and what the level gives, "Gives +24 Health · +3% Damage" (#338,
+  #367). Under it KEEPER STATS:
   five columns with hairlines between them, from the levels and the gear worn with the weapon in hand,
   all from the server's own sum (`gear.Tuning.Might`): **Power** first, with a gold number (#367 part 4: harm times the harm the
   keeper can take, 100 for a new keeper; its tooltip says so), Health
   (100, the keeper level's and the gear's, in green), Damage "+n%" (the
   levels' and the gear's together, as the server multiplies them,
-  #367), Armour and Essence find "+n%". EQUIPPED
+  #367), Armour and Essence find "+n%". Then
+  a card 36 high (#367 part 4): a gold flame and "Epic piece:
+  sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in
+  gold, "Your next Nature Elemental win gives an Epic piece!"
+  (`gear.Tuning.PityLeft`). At the right, EQUIPPED
   WEAPON (what its level gives at the right, see "What levels give"): its name, "Level 6", a bar and "210 /
   520 XP", and **Switch Weapon** (Primary, with an arrow) that opens
   Weapons. Under them the pictures of its basic attack and of what is on keys
@@ -1858,7 +1854,7 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   room, and is Switch Weapon's tooltip. With bare hands the box says "No weapon yet" with **Get a
   weapon**, which opens Weapons, and no Twists show. ACTIVE TWISTS (the weapon's name at the right): a row
   with a star for each Twist and the mastery picked, its name and its line; where
-  they do not all fit (a 1024 by 600 window), two across with their names only
+  they do not all fit, two across with their names only
   (`activeRows`), and the line in the tooltip. Or "No Twists yet. Reach
   Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
@@ -1917,24 +1913,16 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   change anywhere else: on Your Land, in the training grounds and in the
   workshop. Weapons stay fixed inside a dungeon, so a party's rule of no
   two weapons of one family holds (see "Parties").
-- **Inventory** (I): the header has an "Ember Essence: 46" chip. At the
-  left, FOUND GEAR ("9 items · click Wear it to equip"): a card for each
-  piece in the pack, two across, a page at a time with ‹ and ›; places
-  left on a page are dashed, "Empty slot". A card has the piece's
-  picture, its name, its quality in a chip in the quality's colour (the
-  card's edge too, but for a Common piece) and its slot in a chip, what it gives over the piece
-  worn in green ("+2 Health, +4 Armour", `gainWords`; a weapon as it
-  would be held) across the card, "vs. equipped" under it where there is
-  room, and **Wear it** (or
-  **Hold it** for a weapon, both Quiet): one click puts it on. A piece that
-  gives nothing more says "Not better than yours" in textDim; with
-  nothing worn in its slot, it says all it gives. The server's refusal or
+- **Pack** (I, `drawKeeperPack`). At the left, every piece in the pack ("9 of 40"), two
+  across, the newest first, a page at a time with ‹ and ›: its picture, its name,
+  "Better" with the arrow, and **Wear**. A click on a piece shows its card on
+  the Gear page, at its slot. The server's refusal or
   answer shows at the foot of the list ("Not while fighting!", "Not
   inside a dungeon!"). At the right, CRAFTING MATERIALS: a row for Ember
-  Essence, each material, the fragments ("6 / 10") and, once found, the
+  Essence, each material (a zone's once some is found), the fragments ("6 / 10") and, once found, the
   Spring Ember; each its picture, name and "×n", dim at none. Under
-  them "Bring materials to the Hearth to craft and gild stronger gear!"
-  and **Visit Hearth** (Primary, the menu's one copper button, full width), which closes Inventory and
+  them "Gild and upgrade at the Hearth. Use a zone's stuff in Make."
+  and **Visit Hearth** (Primary, full width), which closes the menu and
   opens the Hearth station in the Guide at Your land; in a dungeon it
   cannot be used ("Not inside a dungeon!").
 - **Talents & Abilities** (K): see "Levels".
@@ -1947,8 +1935,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
 - **High lantern** (`quest_high_lantern.go`, #473; reward of quest 22): within 3 blocks of
   one of the two the use key's word is "Up to the wall" or "Down to the stair".
 - **Keepsakes** (`charms.go`, #466; the data is in
-  [Quests](quests.md#keepsakes)): a keepsake's card in Inventory says what it
-  does in place of what it gives. Break Down does not list them. A charm that
+  [Quests](quests.md#keepsakes)): a keepsake's card says what it does,
+  and Salvage does not list them. A charm that
   is used has a quiet pill over the weapon at the bottom left, "Hum  [O]", gold, and dim
   while it waits; O or a click uses it. All keepers near see the same:
   - *Flowers* grow every 0.7 blocks, left and right of the way, in four
@@ -2009,11 +1997,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   see all of your weapons." shows above the bar for 8 s, as soon as the
   keeper has a weapon
   (`seen_weapons_cue` in settings.json, as the Sparring card is kept).
-- `-screenshot … -menu character`, `weapons`, `inventory` or `talents`
-  takes a picture with a sample keeper and kit.
-- **Not built:** armour on the body (#195), giving gear to a friend,
-  traits on pieces, and the real figure of the keeper in Character (a
-  plain figure stands in).
+- `-screenshot … -menu character`, `keeper-stats`, `weapons`, `inventory`,
+  `salvage` or `talents` takes a picture with a sample keeper and kit.
+- **Not built:** giving gear to a friend and applying perk effects.
 
 ### Hearth
 
@@ -2023,7 +2009,7 @@ Built from issue #323, with HearthKeeper's copy. Code:
 - The Hearth station fills the Game Guide's panel, as the painter does.
   It opens from "Hearth" (Primary) on the Guide's "Your land" page, with
   "Make and change your gear." under it, so it works from anywhere, as
-  the Guide's ways do; from Hearth on the Inventory menu (#337); and from
+  the Guide's ways do; from Visit Hearth on the Inventory menu (#337); and from
   the hearth on Your Land: beside it the prompt is "F Hearth", and F
   there opens the Guide's frame with the station open. "‹ Back" or Esc goes back
   to the Guide's page. The server refuses its requests during a fight.
@@ -2032,9 +2018,10 @@ Built from issue #323, with HearthKeeper's copy. Code:
   (a post and a board with a gold flame) and a small anvil, and "Hearth"
   in cream on a dark plate over the signpost when it is near and in
   view. The game draws them: they are not blocks.
-- The header has HEARTH; under the rule, five tabs, each a picture and a
-  name: [anvil] Craft, [fragments] Forge, [gold star] Gild, [arrows]
-  Break Down, [ember] Upgrade Hearth. The open one has a gold edge. The
+- The header has HEARTH; under the rule, four tabs, each a picture and a
+  name: [anvil] Craft, [fragments] Forge, [gold star] Gild, [ember] Upgrade
+  Hearth. Craft, Forge and Gild are for Spring gear. The tiers' gear is made, and
+  every piece salvaged, in Character ([the ten slots](#the-keepers-ten-slots-making-and-salvage)). The open one has a gold edge. The
   last answer shows at the bottom left in `cream` for 2.5 s: "Made!
   Common Bramble Hood", "Forged! …", "Gilded! +2", "Fully gilded! +5",
   "+3 Fragments", "+8 Ember Essence", "Need 4 more fragments", "Not
@@ -2056,11 +2043,6 @@ Built from issue #323, with HearthKeeper's copy. Code:
   chosen five stars, +1 to +5, filled and a little lighter gold each
   step, the cost and "Gild it!". At +5 it says "Fully gilded! +5". With
   none: "Only Epic gear from Spring can be gilded."
-- **Break Down:** the Backpack's pieces, and for the one chosen what it
-  gives ("Gives +3 Fragments" for a second Epic Spring piece of a slot
-  and family, "Gives +4 Bog-Hide" for a piece of a tier, else "Gives +8 Ember Essence") and "Break Down"
-  (Destructive), which asks "Break it down?" with Yes and No. A worn
-  piece is not in the list.
 - **Upgrade Hearth** (#325): the Spring Ember (a green flame in a gold
   ember, with a leaf). Without it, "Bring the Spring Ember home!" and a
   dim "Upgrade Hearth". With it, "You brought the Spring Ember home!" and
@@ -2075,7 +2057,7 @@ Built from issue #323, with HearthKeeper's copy. Code:
   "Your hearth burns brighter!" and "Hearth upgraded" cannot be used.
 - **The hearth on the land** burns with the Spring Ember once upgraded:
   a green glow in the logs, a gold flame over it and a soft warm light.
-- `-screenshot … -menu hearth` (or `forge`, `gild`, `breakdown`,
+- `-screenshot … -menu hearth` (or `forge`, `gild`,
   `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`)
   takes a picture of a tab with the sample kit; `-menu hearthlit` shows
   the upgraded hearth on the land.
@@ -2147,21 +2129,23 @@ with `-screenshot` is that long after the pop. With `-bench`, `fountain` and
 
 ### The keeper's ten slots, making and salvage
 
-Built from issue #604, from the same picture of Design's. **Not in play yet:**
-no key opens it, and only the `-menu` pictures do. Character and Inventory
-still show the seven slots of #323; this pane takes their place when the saved
-gear has the ten slots. Code: `cmd/emberkeep/lootpane.go` (what it may do),
-`lootpane_layout.go`, `lootpane_draw.go` and `lootpane_demo.go`.
+Built from issue #604, from the same picture of Design's. It is the
+Character (P) and Inventory (I) menu. Code: `cmd/emberkeep/lootpane.go` (what it
+may do), `lootpane_layout.go`, `lootpane_draw.go`, `lootpane_demo.go` (made-up
+loot for pictures) and `keeperloot.go` (the keeper's own kit).
 
 The pane holds no gear. Whoever opens it (`openLoot`) gives a function that
 fills a `keeperLoot` each frame: the worn set, the pack, the materials, the
 weapon types that can be made, why nothing can be changed now, the last answer,
-and what to call for Wear, the armour stand, salvage and making.
+and what to call for Wear, Take off, the armour stand, salvage and making. In play
+that is `kitLoot`: the kit as the server last told it, and requests to the
+server. Nothing changes on the pane before the server's answer, and a refusal
+stands under the list in plain words ("Your backpack is full!").
 
-It uses the menus' frame, with three pages at the top right: **Gear**, **Make**
-and **Salvage**. Every part takes the pointer, and Tab and Enter; the corner's
+It uses the menus' frame, with the pages at the top right. **Stats** and
+**Pack** are described above; here are **Gear**, **Make** and **Salvage**. Every part takes the pointer, and Tab and Enter; the corner's
 cross is for the pointer, and Esc closes the pane. Everything that is pressed is
-44 high or more but that cross.
+44 high or more except that cross and the weapon buttons on Stats.
 
 - **Gear.** At the left the keeper stands in what is worn, with five slots on
   each side: Helm, Chest, Legs, Boots and Main Hand; Amulet, Cape, Gloves, Ring
@@ -2171,12 +2155,15 @@ cross is for the pointer, and Esc closes the pane. Everything that is pressed is
   stand Attack, Defense and Health of the whole set, 24 high.
 - **The pack** shows the pieces of the slot chosen, the better ones first. Better
   means that a number goes up and none goes down: then the row says "Better"
-  with the arrow, and its Wear button is the copper one. One press on Wear puts
-  a piece on.
+  with the arrow, and its Wear button is the copper one. One press on Wear asks the server to equip the piece.
+  Gear keeps its card selected until the server equips it. A refusal leaves it selected.
 - **The card** is the ground's (`lootCard.draw`): one look for both. It shows the
   piece under keyboard focus while using Tab, or under the pointer while using
   the mouse, else the one chosen, else the one
   worn, which says "You wear this". A keepsake says "Keepsake" for its rarity.
+- **Take off**, under a worn piece's card, puts it into the pack, and is refused
+  when that is full. A weapon taken off leaves the hands bare, as with no weapon
+  of the type in hand left.
 - **An empty slot** says what goes there. With a weapon for both hands the
   off-hand's tile says "Both hands", and its card names the weapon and says that
   a shield puts it back in the pack.
@@ -2187,11 +2174,15 @@ cross is for the pointer, and Esc closes the pane. Everything that is pressed is
 - **Salvage** lists the pack's pieces, the weakest first in each slot. It says
   what a piece gives before it is pressed. A Rare piece or above asks once more,
   and says it can not come back. Paging through the list clears the choice
-  and cancels the question. What is worn and keepsakes are not listed, and
-  neither is a piece from before the tiers, which gives nothing.
+  and cancels the question. What is worn and keepsakes are not listed. A
+  piece from before the tiers gives Ember Essence, or Fragments for a second Epic
+  of its slot and family.
 - Nothing speaks of a level: a keeper may wear and make anything.
 - The Salvage button and the question's Yes have the danger look, as every
   button that ends something. A number that goes down is `worse`.
+- A signature weapon's or shield's picture is drawn once from its own model
+  (`uniquePicture`). A piece from before the tiers has its slot's or its
+  weapon's picture in its rarity's colour, and a keepsake its own.
 - Only a sword has a model for each tier: another weapon type is drawn as the
   keeper holds it in play, and a signature piece without a model as its tier's.
 - Nothing moves, so reduced motion changes nothing.
@@ -2214,7 +2205,8 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
   "+1 Spring Ember".
 - **Where it went** (#338): a gear toast has a second line in cream,
   "Press I for Inventory to wear it"; essence, material and fragment
-  toasts have "Press I for Inventory · Craft at the Hearth". A toast with
+  toasts have "Press I for Inventory · Craft at the Hearth", and a zone's
+  material "Press P for Character · Make gear with it". A toast with
   a line is 58 high. Gear found also lights the Inventory button's gold
   dot until Inventory is opened (see "Gold dots").
 - An Epic or a Legendary piece is the big moment: a gold banner with a
@@ -2718,7 +2710,7 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   inside a dungeon!" or "Not while fighting!" shows under the title. The
   four cards fit a 1024 by 600 window.
 - **Inside.** The keeper arrives in fighting mode, and stays in it: no
-  Build Bar, no mode pill, no flying. Inventory's Wear and Hold, the
+  Build Bar, no mode pill, no flying. Wear and Take off, the
   Hearth and the Weapons menu say "Not inside a dungeon!"; the server
   refuses them too. The
   "Tab Guide" prompt does not show, but Tab opens the Guide at Dungeons.
@@ -2740,16 +2732,15 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   not fit end with "+N more". Under the rewards, where they went, in
   cream, a line each (#338): "Gear and materials go to your Inventory
   [I].", "Character [P] shows the gear you wear.",
-  "Craft at the Hearth." Then [loop] "Again" (Primary; Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
+  "Craft at the Hearth, or in Character." Then [loop] "Again" (Primary; Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
   dungeon; Leave goes home. Under them, Quiet buttons: "Open Inventory"
   (when gear or materials came), "Open Character" (when gear came) and
-  "Visit Hearth". Open Inventory opens Inventory over the clear screen
-  at what came: the gear of the first piece's slot ("Show all" lists the
-  rest), or all of it, with the materials beside. Open Character opens
-  Character. Esc or the menu's key
+  "Visit Hearth". Open Inventory opens the pack over the clear screen,
+  the newest pieces first, with the materials beside. Open Character opens
+  Character at the slot of the first piece found. Esc or the menu's key
   goes back to the clear screen, and its buttons and Enter wait while a
-  menu is open. Gear cannot be worn inside the dungeon: Wear it and Hold it
-  say "Wear it when you are home!", and Weapons says "Change it when you
+  menu is open. Gear cannot be worn inside the dungeon: the menu
+  says "Wear it when you are home!", and Weapons says "Change it when you
   are home!". Visit Hearth leaves the dungeon, and the
   Hearth station opens once the keeper is home and the land is drawn.
   The server closes the screen after 120 s and takes the keeper home.
@@ -3375,7 +3366,7 @@ Not chosen: see "Open decisions".
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
-| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons at the bottom right and the levels at the bottom left (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is a full screen with zones, quests and filters (#546). The character's geared body remains | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `worldmap.go`, `map_*.go`, `mygear.go`, `levels.go` |
+| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons at the bottom right and the levels at the bottom left (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is a full screen with zones, quests and filters (#546). | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `lootpane*.go`, `keeperloot.go`, `worldmap.go`, `map_*.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set or gamepad support, and the launcher is silent. The game's
@@ -3461,8 +3452,8 @@ request, or a small stack. "Needs" is what must be merged first.
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | **Built:** the Map (M, #542, #546): hexagons, zones, whose land is whose, marks with filters, zoom and drag |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, and Display in the launcher's Settings. The Sound page is built |
-| G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
-| G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the ten slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
+| G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear (#323, #337, #604); a general inventory waits |
+| G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the ten slots around the keeper in what they wear, the stats and the weapon (#323, #337, #604) |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
 | G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, the four skill slots of the loadout (#371), Dodge and their waits are shown; the new skills are built in parts S1 to S4 of [Weapon skills](skills.md) (S1 to S4 built) |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |

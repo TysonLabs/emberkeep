@@ -1335,6 +1335,7 @@ const (
 	ActBreakDown                // BreakDown
 	ActGild                     // Gild
 	ActHearth                   // UpgradeHearth (#325)
+	ActTakeOff                  // TakeOff (#604)
 	// GearActs is how many there are.
 	GearActs
 )
@@ -1344,6 +1345,13 @@ const (
 // tier, once. The answer is a Gear with ActHearth, and the Deeds with the
 // hearth's new tier when it is kept.
 type UpgradeHearth struct{}
+
+// TakeOff asks to take a worn piece off, into the pack (#604). It is refused
+// with PackFull when there is no room. With its weapon off, a keeper's hands
+// are bare. One that is off already is kept.
+type TakeOff struct{ Piece uint32 }
+
+func (TakeOff) request() {}
 
 // Refusal says why a gear request was not kept.
 type Refusal int

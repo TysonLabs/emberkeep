@@ -526,20 +526,6 @@ func (s *scene) charmPill(g *game, p vitalsPlan) {
 	}
 }
 
-// keepsakeWords gives what a piece does when it is a keepsake, or "".
-func keepsakeWords(p gear.Piece) string {
-	if k, ok := gear.KeepsakeOf(p.Keepsake); ok {
-		return k.Words
-	}
-	return ""
-}
-
-// breakable gives the pieces of the pack that Break Down offers: no
-// keepsakes, which are never broken down.
-func breakable(k gear.Kit) []gear.Piece {
-	return slices.DeleteFunc(slices.Clone(k.Pack()), func(p gear.Piece) bool { return p.Keepsake != "" })
-}
-
 // menuFrame gives the frame of a picture at which -menu acts, or -1 with no
 // -menu: just before the end, but a keepsake needs time for what it does.
 func menuFrame(what string) int {
