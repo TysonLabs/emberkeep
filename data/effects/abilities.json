@@ -7816,8 +7816,8 @@
           "aim": "facing",
           "spread_degrees": 0,
           "speed_blocks_s": [
-            52,
-            52
+            54,
+            54
           ],
           "rise_blocks_s2": -100,
           "drag_s": 0,
@@ -7961,8 +7961,8 @@
           "count": 10,
           "jitter_blocks": 0,
           "after": 1,
-          "aim": "around",
-          "spread_degrees": 180,
+          "aim": "back",
+          "spread_degrees": 36,
           "speed_blocks_s": [
             2,
             4.5
