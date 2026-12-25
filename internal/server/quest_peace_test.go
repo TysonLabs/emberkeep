@@ -29,7 +29,7 @@ func fightSteps(t *testing.T) (out [][2]string) {
 // by doing the one before it, as in play.
 func fightOnStep(t *testing.T, id, step string, names ...string) (*Server, []*robot) {
 	t.Helper()
-	s := questServer(t, len(names))
+	s := oldQuestServer(t, len(names))
 	s.quests, s.questStages = quest.Written(), nil
 	q := s.quests.Quest(id)
 	i := q.Step(step)

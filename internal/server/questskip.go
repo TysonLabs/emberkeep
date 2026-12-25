@@ -174,3 +174,12 @@ func (s *Server) standAt(p *player, at quest.Place) {
 // for the robots, and for quests that are not offered yet. Call it before
 // anybody joins.
 func (s *Server) PlayBook(b *quest.Book) { s.quests = b }
+
+// WaitForStages waits until the set pieces of a land without a Keep are made
+// (quest_scene_plan.go). Only the robots need it: their minutes pass in less
+// time than that takes, and a keeper's do not.
+func (s *Server) WaitForStages() {
+	if s.planReady != nil {
+		<-s.planReady
+	}
+}

@@ -78,6 +78,9 @@ func (k *keeper) join() error {
 	if err != nil {
 		return fmt.Errorf("questbot: %s cannot join: %w", k.hello.Name, err)
 	}
+	if s, ok := k.p.s.(interface{ WaitForStages() }); ok {
+		s.WaitForStages()
+	}
 	k.who, k.realm, k.down, k.fights, k.talks = who, proto.Land, false, false, nil
 	k.forget()
 	k.hear()
