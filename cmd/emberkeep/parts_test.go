@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -42,6 +43,49 @@ func TestHasteWalksAsTheServerSays(t *testing.T) {
 	*clock = 103
 	if g.haste() != 1 || len(g.volleyAt(103).parts.keepers) != 0 {
 		t.Errorf("at its end: %v", g.haste())
+	}
+}
+
+// The player's own walk is as slow as the server has it (#578), and only until
+// the moment the server has; the player can read why. A raised shield's or an
+// attack's own slower walk does not add to it, and a haste still counts.
+func TestAChillWalksAsTheServerSays(t *testing.T) {
+	g, clock := partGame()
+	walked := func() float64 {
+		p := g.player
+		at := p.Pos
+		for range 60 {
+			p.Step(g.valley, physics.Input{Forward: 1, AttackShare: g.walkShare(), Haste: g.haste()})
+		}
+		return dist(p.Pos, at)
+	}
+	whole := walked()
+	chill := func(until float64) {
+		g.hear([]proto.Event{proto.Status{Who: me, What: proto.StatusSlow, Amount: creature.ChillPulse.Slow, Until: until, At: *clock}})
+	}
+	chill(101.5)
+	if got := walked() / whole; math.Abs(got-0.75) > 0.02 || g.walkShare() != 0.75 {
+		t.Errorf("chilled, the body walks %v of its way", got)
+	}
+	if w := g.stateWords(); len(w) != 1 || w[0] != "Slow 2" {
+		t.Errorf("the words are %q", w)
+	}
+	if k := g.partsAt(100).keepers; len(k) != 1 || !k[0].slow {
+		t.Errorf("round the body: %+v", k)
+	}
+	*clock = 101
+	chill(102.5) // a new hit: the time starts again, no slower
+	*clock = 102.49
+	if g.walkShare() != 0.75 {
+		t.Errorf("hit again: %v", g.walkShare())
+	}
+	*clock = 102.5
+	if g.walkShare() != 0 || walked() != whole || len(g.stateWords()) != 0 {
+		t.Errorf("at its end: %v, %q", g.walkShare(), g.stateWords())
+	}
+	g.hear([]proto.Event{proto.Status{Who: me, What: proto.StatusSlow, Amount: 0.75, Until: 110, At: 102.5}, proto.Status{Who: me, What: proto.StatusHaste, Amount: 1.2, Until: 110, At: 102.5}})
+	if got := walked() / whole; math.Abs(got-0.9) > 0.02 {
+		t.Errorf("chilled and hastened: %v", got)
 	}
 }
 

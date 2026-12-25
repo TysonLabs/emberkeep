@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
@@ -18,7 +19,11 @@ import (
 // they play, and they claim its reward back at the board. Friends near
 // share the counting. The day starts at DayStarts o'clock, server time;
 // the wards' chests fill again then too. The numbers are in
-// data/keep/bounties.json, checked against the wards and the gear.
+// data/keep/bounties.json, checked against the wards, the zones' creatures
+// and the gear.
+//
+// A world with the Home layout has no giant Keep (#549), so its board has a
+// list of its own, Home: creatures to defeat in the zones.
 
 // BountiesFile is the file's path in the data folder.
 const BountiesFile = "keep/bounties.json"
@@ -27,7 +32,7 @@ const bountiesVersion = 1
 
 // The kinds of a bounty's goal.
 const (
-	GoalDefeat = "defeat" // defeat Count creatures in Ward, of Creature's kind if it names one
+	GoalDefeat = "defeat" // defeat Count creatures in Ward, or in Zone, of Creature's kind if it names one
 	GoalChest  = "chest"  // open Count of the Keep's chests
 	GoalReach  = "reach"  // come into Ward (Count is 1)
 )
@@ -59,6 +64,9 @@ type Bounties struct {
 	BoardReach float64  `json:"board_reach_blocks"`
 	ShareReach float64  `json:"share_reach_blocks"`
 	List       []Bounty `json:"bounties"`
+	// Home is the board's bounties in a world with the Home layout: each is
+	// of a zone, and none of the Keep. No id is in both lists.
+	Home []Bounty `json:"home_bounties,omitempty"`
 }
 
 // Bounty is one bounty. ID is saved: never change or reuse one.
@@ -74,29 +82,44 @@ type Bounty struct {
 type Goal struct {
 	Kind     string `json:"kind"`
 	Ward     string `json:"ward,omitempty"`
+	Zone     string `json:"zone,omitempty"` // of a Home bounty, by its id: "goblin_crags"
 	Creature string `json:"creature,omitempty"`
 	Count    int    `json:"count"`
 }
 
-// Bounty gives a bounty by its id.
+// Bounty gives a bounty of either list by its id.
 func (b *Bounties) Bounty(id string) (Bounty, bool) {
-	for _, o := range b.List {
-		if o.ID == id {
-			return o, true
+	for _, list := range [][]Bounty{b.List, b.Home} {
+		for _, o := range list {
+			if o.ID == id {
+				return o, true
+			}
 		}
 	}
 	return Bounty{}, false
 }
 
-// Offers gives the bounties the board offers on a day, one of each group
-// in group order: each group's bounties in turn, a day each, so the same
-// day gives the same offers on every server with the same file.
+// Offers gives the bounties the board offers on a day in a world with the
+// giant Keep, one of each group in group order: each group's bounties in
+// turn, a day each, so the same day gives the same offers on every server
+// with the same file.
 func (b *Bounties) Offers(day int64) []string {
+	return b.offers(b.List, day, func(Goal) bool { return true })
+}
+
+// HomeOffers gives the bounties the board offers on a day in a world with
+// the Home layout, as Offers does, of those whose goal can be done in that
+// land. A group with none offers none.
+func (b *Bounties) HomeOffers(day int64, can func(Goal) bool) []string {
+	return b.offers(b.Home, day, can)
+}
+
+func (b *Bounties) offers(list []Bounty, day int64, can func(Goal) bool) []string {
 	var out []string
 	for g := 1; g <= b.Groups; g++ {
 		var in []string
-		for _, o := range b.List {
-			if o.Group == g {
+		for _, o := range list {
+			if o.Group == g && can(o.Goal) {
 				in = append(in, o.ID)
 			}
 		}
@@ -112,7 +135,7 @@ func (b *Bounties) Offers(day int64) []string {
 }
 
 // ReadBounties reads and checks data/keep/bounties.json against the
-// wards, the creatures' kinds and the gear's tuning.
+// wards, the creatures' kinds, the game's zones and the gear's tuning.
 func ReadBounties(name string, b []byte, w *Wards, t *gear.Tuning) (*Bounties, error) {
 	bs, err := readBounties(b, w, t)
 	if err != nil {
@@ -136,8 +159,9 @@ func readBounties(b []byte, w *Wards, t *gear.Tuning) (*Bounties, error) {
 }
 
 // check refuses numbers out of their ranges, ids that are not ids or are
-// used twice, groups with no bounty, goals that name no ward or a
-// creature that is not in it, and rewards the gear refuses.
+// used twice, groups with no bounty, goals that name no ward (a Home
+// bounty's, no zone) or a creature that is not in it, and rewards the gear
+// refuses.
 func (b *Bounties) check(w *Wards, t *gear.Tuning) error {
 	var errs []error
 	bad := func(at, format string, args ...any) {
@@ -155,30 +179,52 @@ func (b *Bounties) check(w *Wards, t *gear.Tuning) error {
 	if !(b.ShareReach >= 0 && b.ShareReach <= 128) {
 		bad("share_reach_blocks", "%v is not from 0 to 128", b.ShareReach)
 	}
-	if len(b.List) > MaxBounties {
-		bad("bounties", "%d bounties, at most %d", len(b.List), MaxBounties)
+	if n := len(b.List) + len(b.Home); n > MaxBounties {
+		bad("bounties", "%d bounties with home_bounties, at most %d", n, MaxBounties)
 	}
 	wards := map[string]Ward{}
 	for _, wd := range w.Wards {
 		wards[wd.Name] = wd
 	}
+	zones := map[string]*encounter.Tuning{}
+	for _, z := range encounter.Built() {
+		zones[z.Zone] = z
+	}
 	ids := map[string]bool{}
-	groups := map[int]bool{}
-	for i, o := range b.List {
-		at := fmt.Sprintf("bounties[%d]", i)
-		if !SecretIDOK(o.ID) || ids[o.ID] {
-			bad(at+".id", "%q is not an id (a to z, 0 to 9 and _) or is used twice", o.ID)
+	list := func(name string, bounties []Bounty, goal func(at string, g Goal)) {
+		groups := map[int]bool{}
+		for i, o := range bounties {
+			at := fmt.Sprintf("%s[%d]", name, i)
+			if !SecretIDOK(o.ID) || ids[o.ID] {
+				bad(at+".id", "%q is not an id (a to z, 0 to 9 and _) or is used twice", o.ID)
+			}
+			ids[o.ID] = true
+			if o.Group < 1 || o.Group > b.Groups {
+				bad(at+".group", "%d is not from 1 to groups (%d)", o.Group, b.Groups)
+			}
+			groups[o.Group] = true
+			if o.Text == "" || utf8.RuneCountInString(o.Text) > MaxBountyText {
+				bad(at+".text", "%q is empty or over %d letters", o.Text, MaxBountyText)
+			}
+			goal(at, o.Goal)
+			if o.Goal.Count < 1 || o.Goal.Count > maxGoal {
+				bad(at+".goal.count", "%d is not from 1 to %d", o.Goal.Count, maxGoal)
+			}
+			if err := checkReward(at+".reward", o.Reward, t); err != nil {
+				errs = append(errs, err)
+			}
 		}
-		ids[o.ID] = true
-		if o.Group < 1 || o.Group > b.Groups {
-			bad(at+".group", "%d is not from 1 to groups (%d)", o.Group, b.Groups)
+		for g := 1; g <= b.Groups; g++ {
+			if !groups[g] {
+				bad(name, "no bounty in group %d", g)
+			}
 		}
-		groups[o.Group] = true
-		if o.Text == "" || utf8.RuneCountInString(o.Text) > MaxBountyText {
-			bad(at+".text", "%q is empty or over %d letters", o.Text, MaxBountyText)
-		}
-		g := o.Goal
+	}
+	list("bounties", b.List, func(at string, g Goal) {
 		wd, inWard := wards[g.Ward]
+		if g.Zone != "" {
+			bad(at+".goal.zone", "only a bounty of home_bounties names a zone")
+		}
 		switch g.Kind {
 		case GoalDefeat:
 			if !inWard {
@@ -200,17 +246,21 @@ func (b *Bounties) check(w *Wards, t *gear.Tuning) error {
 		default:
 			bad(at+".goal.kind", "%q is not %s, %s or %s", g.Kind, GoalDefeat, GoalChest, GoalReach)
 		}
-		if g.Count < 1 || g.Count > maxGoal {
-			bad(at+".goal.count", "%d is not from 1 to %d", g.Count, maxGoal)
-		}
-		if err := checkReward(at+".reward", o.Reward, t); err != nil {
-			errs = append(errs, err)
-		}
-	}
-	for g := 1; g <= b.Groups; g++ {
-		if !groups[g] {
-			bad("bounties", "no bounty in group %d", g)
-		}
+	})
+	if len(b.Home) > 0 { // with none, the board of a Home world is empty
+		list("home_bounties", b.Home, func(at string, g Goal) {
+			z := zones[g.Zone]
+			switch {
+			case g.Kind != GoalDefeat:
+				bad(at+".goal.kind", "%q is not %s: a Home world has no wards", g.Kind, GoalDefeat)
+			case g.Ward != "":
+				bad(at+".goal.ward", "a Home world has no wards")
+			case z == nil:
+				bad(at+".goal.zone", "%q is no zone of encounters.json", g.Zone)
+			case g.Creature != "" && !z.Has(g.Creature):
+				bad(at+".goal.creature", "%q is not a creature of %s", g.Creature, g.Zone)
+			}
+		})
 	}
 	return errors.Join(errs...)
 }

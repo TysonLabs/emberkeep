@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -74,6 +75,8 @@ type mapLabel struct {
 	w          float32
 	text, more string // more is a smaller line under them, or ""
 	ink        color.RGBA
+	zone       bool // a zone's name
+	yields     bool // it gives way to a zone's (fitLand)
 }
 
 const mapLabelH = float32(ui.Body) + 4
@@ -105,14 +108,65 @@ func fitLabels(want []mapLabel, taken []ui.Rect, pic ui.Rect) (out []mapLabel) {
 	return out
 }
 
+// fitLand is fitLabels for the land's words: where a zone would have no name
+// because of a label that yields, that label comes after the zones.
+func fitLand(want []mapLabel, taken []ui.Rect, pic ui.Rect) []mapLabel {
+	named := func(ls []mapLabel) (n int) {
+		for _, l := range ls {
+			if l.zone {
+				n++
+			}
+		}
+		return n
+	}
+	out := fitLabels(want, taken, pic)
+	if named(out) == named(want) {
+		return out
+	}
+	var later, first []mapLabel
+	last := 0 // how many of first are up to the last zone
+	for _, l := range want {
+		if l.yields {
+			later = append(later, l)
+			continue
+		}
+		if first = append(first, l); l.zone {
+			last = len(first)
+		}
+	}
+	if after := fitLabels(slices.Insert(first, last, later...), taken, pic); named(after) > named(out) {
+		return after
+	}
+	return out
+}
+
 func overlaps(a, b ui.Rect) bool {
 	return a.X < b.X+b.W && b.X < a.X+a.W && a.Y < b.Y+b.H && b.Y < a.Y+a.H
 }
 
 // landLabels gives the words of the land itself, the most needed first: the
-// keeper's own land, the zones, the Keep, and whose each other plot is.
+// keeper's own land, the Home Keep, the zones, the Keep, whose each other plot
+// is, and the wild.
 func (g *game) landLabels(level mapLevel) (out []landLabel) {
-	grid := g.land.Grid()
+	grid, home := g.land.Grid(), !g.land.HasKeep()
+	// Hexagons with a name lie one under the other in a Home land: a name under
+	// or over its own would be on somebody else's.
+	fits := func(l landLabel) landLabel {
+		if home {
+			taken := func(dz float64) bool {
+				return g.land.Kind(grid.At(l.at[0][0], l.at[0][1]+dz*grid.Side)) != worldgen.Wild
+			}
+			l.notUnder, l.notOver = taken(math.Sqrt(3)-mapAside), taken(-math.Sqrt(3)-mapAside)
+			h := grid.At(l.at[0][0], l.at[0][1])
+			l.noLeft = g.land.Owner(hexgrid.Hex{Q: h.Q - 1, R: h.R + 1}) != 0 || g.land.Owner(hexgrid.Hex{Q: h.Q - 1, R: h.R}) != 0
+			l.noRight = g.land.Owner(hexgrid.Hex{Q: h.Q + 1, R: h.R - 1}) != 0 || g.land.Owner(hexgrid.Hex{Q: h.Q + 1, R: h.R}) != 0
+		}
+		return l
+	}
+	if home { // its marks leave it few places, so it comes before the zones
+		x, z := grid.Centre(hexgrid.Hex{})
+		out = append(out, fits(landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: "The Home Keep", more: homeKeepStage(g.land.KeepStage), ink: ui.Gold, plot: true, beside: true, yields: true}))
+	}
 	for _, z := range mapZones(g.land).All() {
 		if !z.Placed() {
 			continue
@@ -133,7 +187,7 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 		for _, c := range slices.Clone(at) {
 			at = append(at, [2]float64{c[0], c[1] + grid.Side*mapAside}, [2]float64{c[0], c[1] - grid.Side*mapAside})
 		}
-		out = append(out, landLabel{at: at, text: z.Name, more: z.Band(), ink: ui.Cream})
+		out = append(out, landLabel{at: at, text: z.Name, more: z.Band(), ink: ui.Cream, zone: true})
 	}
 	if x, z, _, whole, ok := g.land.KeepFar(); ok && level != mapLocal {
 		// North of its walls, where nothing of it is.
@@ -147,13 +201,30 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 		x, z := grid.Centre(h)
 		l := landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: g.plotName(n), ink: ui.Text, plot: true}
 		if n == me {
-			l.ink = ui.Gold
-			out = slices.Insert(out, 0, l)
+			l.ink, l.beside = ui.Gold, home
+			out = slices.Insert(out, 0, fits(l))
 			continue
 		}
-		out = append(out, l)
+		out = append(out, fits(l))
+	}
+	// The wild is one word, where there is room for it.
+	wild := landLabel{text: "The wild", ink: ui.TextDim}
+	for _, h := range g.land.Hexes() {
+		if g.land.Kind(h) == worldgen.Wild {
+			x, z := grid.Centre(h)
+			wild.at = append(wild.at, [2]float64{x, z})
+		}
+	}
+	if len(wild.at) > 0 {
+		out = append(out, wild)
 	}
 	return out
+}
+
+// homeKeepStage is the name of a stage of the Home Keep, which says how far it
+// is rebuilt.
+func homeKeepStage(stage uint8) string {
+	return homekeep.Built().Stages[min(stage, worldgen.MaxKeepStage)].Name
 }
 
 // landLabel is words at a place of the land, in blocks.
@@ -162,6 +233,21 @@ type landLabel struct {
 	text, more string
 	ink        color.RGBA
 	plot       bool // it keeps inside its hexagon, or goes right under or over it
+
+	notUnder, notOver bool // a plot's that may not go there
+	beside            bool // a plot's that may go beside it too, when all else is taken
+	noLeft, noRight   bool // a keeper owns land on that side
+	zone, yields      bool // as a mapLabel's
+}
+
+// under gives the label's second line, wide wide: a land's that may go beside
+// it says it only where both lines are inside, for out there a long one would
+// be on the next land.
+func (l landLabel) under(side float64, wide float32, v *mapView) string {
+	if l.beside && wide+8 > float32(side*1.5*v.per) {
+		return ""
+	}
+	return l.more
 }
 
 // places gives where the middle of a label w wide may be, from the middle of
@@ -178,9 +264,25 @@ func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32
 			out = append(out, [2]float32{float32(x), float32(up)})
 		}
 		if l.plot {
+			h := (mapLabel{more: l.more}).rect([2]float32{}).H
 			_, under := v.at(p[0], p[1]+side*(0.87-mapAside))
 			_, over := v.at(p[0], p[1]-side*(0.87+mapAside))
-			out = append(out, [2]float32{float32(x), float32(under) + mapLabelH/2 + 2}, [2]float32{float32(x), float32(over) - mapLabelH/2 - 2})
+			if !l.notUnder {
+				out = append(out, [2]float32{float32(x), float32(under) + h/2 + 2})
+			}
+			if !l.notOver {
+				out = append(out, [2]float32{float32(x), float32(over) - h/2 - 2})
+			}
+		}
+		if l.beside {
+			_, mid := v.at(p[0], p[1]-side*mapAside)
+			off := float32(side*v.per) + w/2 + 6
+			if !l.noRight {
+				out = append(out, [2]float32{float32(x) + off, float32(mid)})
+			}
+			if !l.noLeft {
+				out = append(out, [2]float32{float32(x) - off, float32(mid)})
+			}
 		}
 	}
 	return out
@@ -236,16 +338,16 @@ func (s *scene) drawMapLand(g *game, level mapLevel, at func(x, z float64) rl.Ve
 		own := g.land.Owner(h)
 		for _, n := range h.Neighbours() {
 			switch {
-			case h.InHeart() && !n.InHeart():
+			case g.land.Layout.InHeart(h) && !g.land.Layout.InHeart(n):
 				side(h, n, 2, fadedBy(ui.Gold, 0.8))
 			case own != 0 && own != me:
 				side(h, n, 1.5, fadedBy(ui.Cream, 0.6))
 			}
 		}
 	}
-	for _, n := range hexgrid.Place(me).Neighbours() {
-		if g.land.Owner(hexgrid.Place(me)) == me {
-			side(hexgrid.Place(me), n, 2.5, ui.Gold)
+	for _, n := range g.land.Layout.Place(me).Neighbours() {
+		if g.land.Owner(g.land.Layout.Place(me)) == me {
+			side(g.land.Layout.Place(me), n, 2.5, ui.Gold)
 		}
 	}
 	for _, z := range set.All() {

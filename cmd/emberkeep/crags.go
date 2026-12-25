@@ -35,8 +35,8 @@ var (
 func previewCrags(dir string, picture bool, join string, players int) error {
 	hexes, err := previewZone(dir, picture, join, crags.ZoneID)
 	if err == nil {
-		land := worldgen.Fresh(0, players)
-		err = worldgen.CheckCrags(players, append(land.BogHexes(), land.MeadowHexes()...), hexes)
+		land := worldgen.FreshOld(0, players)
+		err = worldgen.CheckCrags(worldgen.New(0, players), append(land.BogHexes(), land.MeadowHexes()...), hexes)
 	}
 	if err != nil {
 		return err

@@ -16,9 +16,11 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -33,6 +35,7 @@ import (
 //	the form (a number), the seed, how many hexagons of land there are,
 //	from form 22, how many bytes the record of the zones whose land it
 //	has takes (#567), then the record that zonefile.AppendPlacings writes,
+//	from form 23, the land's layout and the Home Keep's stage (#549),
 //	the phase of the day (#400; 8 bytes, a float64)
 //	the Keep's Rev (worldgen.Land.KeepRev, #383): its length, then its
 //	bytes
@@ -105,7 +108,11 @@ const (
 	// Form 22 (#567) has the zones whose land the world was made with, each
 	// with its hexagons: the Bubbling Bog, or none. The hexagons are kept too,
 	// as the game's zones file may put a zone elsewhere for later worlds.
-	saveForm = 22
+	//
+	// Form 23 (#549) has the land's layout, a number (hexgrid.Layout), and the
+	// Home Keep's stage, 0 to worldgen.MaxKeepStage. An older world has the Old
+	// layout and stage 0, and keeps them.
+	saveForm = 23
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
@@ -180,10 +187,12 @@ type Snapshot struct {
 	seed    uint32
 	hexes   int
 	zones   []zonefile.Placing // whose land it was made with, and where
-	day     float64            // the phase of the day
-	form    uint64             // the form it is written in: saveForm, or a test's other one
-	keepRev string             // the Keep in the Heart (Land.KeepRev)
-	open    []string           // the Keep's open doors, by room (Server.open)
+	layout  hexgrid.Layout
+	stage   uint8    // the Home Keep's
+	day     float64  // the phase of the day
+	form    uint64   // the form it is written in: saveForm, or a test's other one
+	keepRev string   // the Keep in the Heart (Land.KeepRev)
+	open    []string // the Keep's open doors, by room (Server.open)
 	firsts  codex.Firsts
 	players []savedPlayer
 	at      [][3]int
@@ -196,7 +205,7 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, zones: s.land.Zones(), day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks()}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, zones: s.land.Zones(), layout: s.land.Layout, stage: s.land.KeepStage, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
@@ -231,6 +240,10 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		data := zonefile.AppendPlacings(nil, n.zones)
 		num(uint64(len(data)))
 		b.Write(data)
+	}
+	if n.form >= 23 {
+		num(uint64(n.layout))
+		num(uint64(n.stage))
 	}
 	real(n.day)
 	num(uint64(len(n.keepRev)))
@@ -401,16 +414,26 @@ var upgrades = []upgrade{
 		// decode gives a land with no bog, and nothing here may add one: the
 		// world's chunks are the old land (TestAWorldFromBeforeTheBogHasNone).
 	}},
+	{22, "its land has the Old layout, with the Keep, and no Home Keep to rebuild", func(*loaded) {
+		// decode gives the Old layout and stage 0, and nothing here may change
+		// them: the world's chunks are that land.
+	}},
 }
 
 // savedLand gives the land of a saved world. Its zones are held to the land
 // with every place taken: a player's land never comes over one, however far
 // the world grows (worldgen.Land.Join).
-func savedLand(seed uint32, hexes int, placed []zonefile.Placing) (worldgen.Land, error) {
-	if _, err := worldgen.New(seed, worldgen.MaxPlayers).WithZones(placed); err != nil {
+func savedLand(seed uint32, hexes int, layout, stage uint64, placed []zonefile.Placing) (worldgen.Land, error) {
+	if layout > math.MaxUint8 || stage > math.MaxUint8 {
+		return worldgen.Land{}, fmt.Errorf("its land's layout or its Keep's stage is too big")
+	}
+	of := func(players int) (worldgen.Land, error) {
+		return worldgen.Make(seed, players, hexgrid.Layout(layout), uint8(stage), placed)
+	}
+	if _, err := of(worldgen.MaxPlayers); err != nil {
 		return worldgen.Land{}, err
 	}
-	return worldgen.New(seed, hexes).WithZones(placed)
+	return of(hexes)
 }
 
 // readSaved reads a record that is all of data, unless something failed
@@ -492,6 +515,10 @@ func decode(r io.Reader) (*loaded, error) {
 	if form >= 22 {
 		placed = readSaved(bytes(num(zonefile.MaxPlacingBytes)), &failed, "its zones", zonefile.ReadPlacings)
 	}
+	var layout, stage uint64
+	if form >= 23 {
+		layout, stage = num(math.MaxUint8), num(math.MaxUint8)
+	}
 	day := real()
 	keepRev := string(bytes(num(maxKeepRev)))
 	var open []string
@@ -510,7 +537,7 @@ func decode(r io.Reader) (*loaded, error) {
 	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
 		return bad("its first numbers are wrong")
 	}
-	land, err := savedLand(seed, hexes, placed)
+	land, err := savedLand(seed, hexes, layout, stage, placed)
 	if err != nil {
 		return bad("%v", err)
 	}
@@ -651,6 +678,27 @@ func decode(r io.Reader) (*loaded, error) {
 	return &loaded{form: form, s: s, day: day, keepRev: keepRev, open: open, waiting: waiting}, nil
 }
 
+// offNewGround takes each keeper home who was saved where the land has been
+// made again for more players. In the Home layout a keeper can stand in the
+// wild, and it is somebody's plot now, with its hearth and its road. In the Old
+// layout that land was fog, where nobody stands.
+func (s *Server) offNewGround(before worldgen.Land) {
+	if s.land.Layout != hexgrid.Home || s.land.Players == before.Players {
+		return
+	}
+	for _, p := range s.players {
+		x, z := int(math.Floor(p.pos[0])), int(math.Floor(p.pos[2]))
+		// A road can rise into the side of a keeper on an unchanged column.
+		body := physics.Player{Pos: p.pos}
+		body.Free(s.world)
+		if body.Pos == p.pos && s.land.KindAt(x, z) == before.KindAt(x, z) && s.land.Ground(x, z) == before.Ground(x, z) {
+			continue
+		}
+		hx, hz := s.home(p.number)
+		p.pos = physics.Spawn(s.world, hx, hz).Pos
+	}
+}
+
 // finish makes the world, upgraded to the form written now, a running
 // server: the Heart is made again if the game's Keep is not the world's
 // (worldgen.Land.Restamp, which leaves players' land alone), the doors
@@ -661,6 +709,7 @@ func (l *loaded) finish(capacity int) *Server {
 	if l.keepRev != s.land.KeepRev() {
 		s.restampKeep()
 	}
+	s.raiseHome() // its deeds may bring more than when it was saved (#549)
 	// The doors open again by their rooms' ids, whether the Keep was made
 	// again or not; ids the Keep no longer has are forgotten.
 	for _, id := range l.open {
@@ -673,6 +722,7 @@ func (l *loaded) finish(capacity int) *Server {
 	for _, p := range s.players {
 		p.finds = s.keptFinds(p.finds)
 	}
+	before := s.land
 	for s.land.Players < capacity {
 		next, ok := s.land.Join(s.world)
 		if !ok {
@@ -680,6 +730,7 @@ func (l *loaded) finish(capacity int) *Server {
 		}
 		s.land, s.dirty = next, true
 	}
+	s.offNewGround(before)
 	s.capacity = s.land.Players
 	// The grounds are not saved: they are made new whenever a server starts,
 	// whether the land was generated above or loaded from a save.
@@ -789,7 +840,7 @@ func copyOnce(from, to string) error {
 }
 
 // ReadLand reads only the first numbers of a saved world: its seed, how
-// many players' hexagons it has and where its bog is. It is quick, so a launcher can tell
+// many players' hexagons it has, where its zones are and its layout. It is quick, so a launcher can tell
 // one world's land from another's without loading it. Like Load, it
 // trusts nothing in the file.
 func ReadLand(r io.Reader) (worldgen.Land, error) {
@@ -832,7 +883,16 @@ func ReadLand(r io.Reader) (worldgen.Land, error) {
 			return bad(failed.Error())
 		}
 	}
-	land, err := savedLand(uint32(seed), int(hexes), placed)
+	var layout, stage uint64
+	if form >= 23 {
+		var err1, err2 error
+		layout, err1 = binary.ReadUvarint(b)
+		stage, err2 = binary.ReadUvarint(b)
+		if err1 != nil || err2 != nil {
+			return bad("its land's layout is missing")
+		}
+	}
+	land, err := savedLand(uint32(seed), int(hexes), layout, stage, placed)
 	if err != nil {
 		return bad(err.Error())
 	}

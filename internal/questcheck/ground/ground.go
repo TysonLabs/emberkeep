@@ -18,7 +18,10 @@ import (
 
 // Ground is where a keeper can walk: the Keep with every hidden room open,
 // from the way in at the Hearthyard, and the training grounds. The Keep
-// stands at the same heights in every land, so one land tells of all.
+// stands at the same heights in every land of the Old layout, so one tells of
+// all. A place in a quest's file is on the plan of the Keep, also for a Home
+// world: where it is there is in worldgen.Land.KeepPlace, and the server's
+// tests and the quest robots check that.
 type Ground struct {
 	keep, grounds *walk
 	origin        [3]int // the world's block of a keep place 0, 0, 0
@@ -26,10 +29,10 @@ type Ground struct {
 	plot          float64 // from a hearth to the nearest edge of its land
 }
 
-// New makes a land and walks all of its Keep. It takes a second or
+// New makes a land of the Old layout and walks all of its Keep. It takes a second or
 // two.
 func New() (*Ground, error) {
-	s, err := server.New(server.Config{Seed: 1, Capacity: 1})
+	s, err := server.New(server.Config{Seed: 1, Capacity: 1, OldLayout: true})
 	if err != nil {
 		return nil, err
 	}

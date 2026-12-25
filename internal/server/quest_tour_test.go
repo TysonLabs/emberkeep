@@ -18,7 +18,7 @@ const tour = "scene_tour"
 // tourOn puts keepers on a step of the scene tour, as one party.
 func tourOn(t *testing.T, step string, names ...string) (*Server, []*robot) {
 	t.Helper()
-	s := questServer(t, len(names)+1)
+	s := oldQuestServer(t, len(names)+1)
 	var rs []*robot
 	for _, n := range names {
 		rs = append(rs, newRobot(t, s, n))
@@ -62,7 +62,7 @@ func goesIn(t *testing.T, s *Server, foes bool, rs ...*robot) {
 // and by four together.
 func TestTheSceneTourAlone(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 1)
+	s := oldQuestServer(t, 1)
 	ann := newRobot(t, s, "Ann")
 	ann.finish(tour, 6000)
 	if len(ann.rewards) != 1 || ann.rewards[0].Type != progress.WardingBell || ann.rewards[0].Piece == 0 {
@@ -76,7 +76,7 @@ func TestTheSceneTourAlone(t *testing.T) {
 
 func TestTheSceneTourOverRestarts(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 1)
+	s := oldQuestServer(t, 1)
 	ann := newRobot(t, s, "Ann")
 	ann.ask(proto.QuestAct{Act: proto.QuestTake, Quest: tour})
 	var was quest.Entry
@@ -102,7 +102,7 @@ func TestTheSceneTourOverRestarts(t *testing.T) {
 
 func TestTheSceneTourWithFourAndOneWhoLeaves(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 4)
+	s := oldQuestServer(t, 4)
 	var rs []*robot
 	for _, n := range []string{"Ann", "Bob", "Cat", "Dan"} {
 		rs = append(rs, newRobot(t, s, n))
@@ -401,7 +401,7 @@ func TestTheRopesAreHeldBetweenNotes(t *testing.T) {
 // is told that it was.
 func TestTheWholeServerHearsIt(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 4)
+	s := oldQuestServer(t, 4)
 	ann, bob, eve := newRobot(t, s, "Ann"), newRobot(t, s, "Bob"), newRobot(t, s, "Eve")
 	befriend(ann, bob)
 	ann.onStep(tour, "s_rings")
@@ -616,7 +616,7 @@ func TestAStairThatComesOutElsewhere(t *testing.T) {
 // who takes a seat now comes in, stands, and sits down.
 func TestTheHallSeatsWhoWasHelped(t *testing.T) {
 	t.Parallel()
-	s := questServer(t, 2)
+	s := oldQuestServer(t, 2)
 	b := *s.quests
 	b.Quests = append(slices.Clone(b.Quests), quest.Written().Quests...)
 	s.quests = &b

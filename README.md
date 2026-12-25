@@ -9,8 +9,8 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-The newest release is 2.7.0. It opens the worlds of 2.6.0. A world made in 1.0.0
-does not open in it: start a new world. One to four players on a family's own server can:
+The newest release is 2.8.0. It opens the worlds of 2.6.0 and 2.7.0, but only a new
+world has the new land with its five zones. A world made in 1.0.0 does not open in it. One to four players on a family's own server can:
 
 - **Build** on their own land with half-metre blocks, down to pieces of 3 cm.
 - **Fight** with 16 weapons, each with its own skills and Twists, and mix their
@@ -86,6 +86,8 @@ and your hexagon, and cross ponds on plank bridges.
 | `-crags DIR` | With `-screenshot` or `-bench`: the land has the Goblin Crags on the hexagons `world/zones.json` in this folder gives them, for example `cmd/emberkeep/testdata/crags` ([The Goblin Crags](docs/crags.md)). Never in play or in a saved world |
 | `-amberwood DIR` | With `-screenshot` or `-bench`: the land has the Whispering Amberwood on the hexagons `world/zones.json` in this folder gives it, for example `cmd/emberkeep/testdata/amberwood` with `-bog` and the same folder, as the game's bog lies there ([The Whispering Amberwood](docs/amberwood.md)). Never in play or in a saved world |
 | `-mountain DIR` | With `-screenshot` or `-bench`: the land has Dragon's Mountain Keep on the hexagon `world/zones.json` in this folder gives it, for example `cmd/emberkeep/testdata/mountain` ([Dragon's Mountain Keep](docs/mountain.md)). Never in play or in a saved world |
+| `-old-land` | With no `-join`: the land of a world from before the Home layout of #549, with the giant Keep in the middle. Without it, the land is that of a new world ([The world hex map](docs/world_hex_map.md#the-home-layout-in-the-code)) |
+| `-home-stage 4` | With `-screenshot` or `-bench`: the stage of the Home Keep, 0 (the ruin) to 4 (whole) ([The Home Keep](docs/home-keep.md)) |
 | `-map-zones DIR` | With `-screenshot`: the Map shows the zones of this data folder in place of the game's, for example `cmd/emberkeep/testdata/mapzones` with `-menu map-zones` |
 | `-quest-screen NAME` | With `-screenshot`: show a quest screen with quests made for pictures (#464): `objective`, `count`, `tick`, `talk`, `more`, `answers`, `bubble`, `hint`, `mark`, `edge`, `trail`, `prop`, `done`, `weapon`, `hall` (start in the Great Hall: `-x 896 -z 878 -y 376 -face 896,840`), `wakes` (Pip's hello to a new keeper), `lessons` (the four pictures), `any_order` (three steps at once), `lasting` (all that quests give for good: by the hearth, in the yard, and more at night) or `told` (the ring of light over the Keep) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
@@ -267,9 +269,10 @@ keeps itself current. Download it from the
 The world is made of hexagons of land, 1.25 acres each (see
 [the game design](docs/design.md)).
 
-- **The heart** is in the middle. It belongs to the server: nobody builds
-  there.
-- **Your land** is the hexagon next to it. You start at the hearth at its
+- **The Home Hex** is in the middle, with the ruined Home Keep. It belongs to the server: nobody
+  builds there. A world made before the Home layout has the heart there instead, with the giant
+  Keep: 37 hexagons ([The world hex map](docs/world_hex_map.md#the-home-layout-in-the-code)).
+- **Your land** is a hexagon near it. You start at the hearth at its
   middle. You can break, place and chip blocks anywhere on your own land,
   but for three things: the roads, the open air above a road, and your
   hearth.
@@ -278,10 +281,11 @@ The world is made of hexagons of land, 1.25 acres each (see
 - **Fogged land** lies round the edge: real land that nobody owns yet, seen
   through fog that thickens with distance. You can look at it and cannot
   walk into it or change it. Beyond it there is nothing.
-- **The Bubbling Bog** lies east of the heart, with packs of creatures, bears
-  and the Three-Headed Barf Hound. Anyone may walk there, and nobody may build. Only
-  a world made since the bog came into the game has it: start a new world to see it
-  ([The Bubbling Bog](docs/bog.md)). A pack gives its XP when its last creature falls,
+- **Five zones** lie round them, each with its own creatures: [the Mossy Meadowlands](docs/meadow.md),
+  [the Goblin Crags](docs/crags.md), [the Bubbling Bog](docs/bog.md) with its Three-Headed Barf Hound,
+  [the Whispering Amberwood](docs/amberwood.md) and [Dragon's Mountain Keep](docs/mountain.md). A trail
+  leads to each. Anyone may walk there, and nobody may build. A world made before keeps the land
+  it had: start a new world to see them. A pack gives its XP when its last creature falls,
   and is back a minute or so after you walk on. The Barf Hound takes 3 to 5 minutes.
 
 Animals live on the land: rabbits, squirrels and deer, frogs by the

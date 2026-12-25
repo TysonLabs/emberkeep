@@ -4,13 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
 // byHearth puts the player beside their hearth.
 func byHearth(g *game) {
-	x, z := g.land.Grid().Centre(hexgrid.Place(me))
+	x, z := g.land.Grid().Centre(g.land.Layout.Place(me))
 	g.player.Pos[0], g.player.Pos[2] = x+1, z+1
 }
 
@@ -50,7 +49,7 @@ func TestFOpensTheHearthAndTabTheGuide(t *testing.T) {
 // Tab opens the Guide and uses nothing, at whatever F would use; F closes the
 // board and the arch's page that it opened (#507).
 func TestTabIsOnlyTheGuide(t *testing.T) {
-	g, _, _ := joined(t)
+	g, _, _ := joinedOld(t) // the giant Keep's chest, board and arch
 	c := g.keepLoot.chests[0]
 	x, y, z, _, _ := g.land.KeepBoard()
 	a := g.land.KeepArches()[0]

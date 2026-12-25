@@ -114,39 +114,39 @@ func TestRing(t *testing.T) {
 }
 
 func TestPlaceWindsOutwardsWithoutGapsOrRepeats(t *testing.T) {
-	if Place(0) != (Hex{}) || Place(-3) != (Hex{}) {
+	if Old.Place(0) != (Hex{}) || Old.Place(-3) != (Hex{}) {
 		t.Fatal("the first place is not the heart")
 	}
 	// The order is fixed, because a saved world depends on it: the plots
 	// start in the ring past the Heart, and each ring starts straight
 	// south of the heart (towards +Z), where the Keep's gate faces, and
 	// goes round towards the west.
-	k := HeartRings + 1
+	k := Old.HeartRings() + 1
 	for n, want := range map[int]Hex{1: {0, k}, 2: {-1, k}, 3: {-2, k}, 6 * k: {1, k - 1}, 6*k + 1: {0, k + 1}, 6*k + 2: {-1, k + 1}, 12*k + 6: {1, k}, 12*k + 7: {0, k + 2}} {
-		if got := Place(n); got != want {
+		if got := Old.Place(n); got != want {
 			t.Errorf("place %d is %v, want %v", n, got, want)
 		}
 	}
 	// The Heart is the middle and its rings.
 	placed := map[Hex]int{}
-	for q := -HeartRings; q <= HeartRings; q++ {
-		for r := -HeartRings; r <= HeartRings; r++ {
-			if h := (Hex{q, r}); h.Ring() <= HeartRings {
+	for q := -Old.HeartRings(); q <= Old.HeartRings(); q++ {
+		for r := -Old.HeartRings(); r <= Old.HeartRings(); r++ {
+			if h := (Hex{q, r}); h.Ring() <= Old.HeartRings() {
 				placed[h] = 0
 			}
 		}
 	}
 	last := Hex{}
-	plots := 3*(HeartRings+6)*(HeartRings+7) - (HeartHexes - 1) // six rings past the Heart, whole
+	plots := 3*(Old.HeartRings()+6)*(Old.HeartRings()+7) - (Old.HeartHexes() - 1) // six rings past the Heart, whole
 	for n := 1; n <= plots; n++ {
-		h := Place(n)
+		h := Old.Place(n)
 		if at, taken := placed[h]; taken {
 			t.Fatalf("place %d is %v, which place %d (or the Heart) already has", n, h, at)
 		}
 		// Rings fill in order: ring k holds places 3k(k-1)+1 to 3k(k+1),
 		// counted with the Heart's hexagons.
-		ring, m := h.Ring(), n+HeartHexes-1
-		if ring <= HeartRings || m <= 3*(ring-1)*ring || m > 3*ring*(ring+1) {
+		ring, m := h.Ring(), n+Old.HeartHexes()-1
+		if ring <= Old.HeartRings() || m <= 3*(ring-1)*ring || m > 3*ring*(ring+1) {
 			t.Fatalf("place %d is %v, in ring %d", n, h, ring)
 		}
 		// Every new hexagon touches one placed before it or the Heart, so
@@ -168,55 +168,55 @@ func TestPlaceWindsOutwardsWithoutGapsOrRepeats(t *testing.T) {
 		placed[h] = n
 		last = h
 	}
-	if len(placed) != HeartHexes+plots {
-		t.Fatalf("%d hexagons placed, want %d", len(placed), HeartHexes+plots)
+	if len(placed) != Old.HeartHexes()+plots {
+		t.Fatalf("%d hexagons placed, want %d", len(placed), Old.HeartHexes()+plots)
 	}
 }
 
 func TestTheHeartIsItsRingsOfHexagons(t *testing.T) {
-	if HeartHexes != 1+3*HeartRings*(HeartRings+1) {
-		t.Fatalf("the Heart has %d hexagons for %d rings", HeartHexes, HeartRings)
+	if Old.HeartHexes() != 1+3*Old.HeartRings()*(Old.HeartRings()+1) {
+		t.Fatalf("the Heart has %d hexagons for %d rings", Old.HeartHexes(), Old.HeartRings())
 	}
 	in := 0
-	for q := -HeartRings - 3; q <= HeartRings+3; q++ {
-		for r := -HeartRings - 3; r <= HeartRings+3; r++ {
+	for q := -Old.HeartRings() - 3; q <= Old.HeartRings()+3; q++ {
+		for r := -Old.HeartRings() - 3; r <= Old.HeartRings()+3; r++ {
 			h := Hex{q, r}
-			if h.InHeart() != (h.Ring() <= HeartRings) {
-				t.Fatalf("%v in the Heart is %v", h, h.InHeart())
+			if Old.InHeart(h) != (h.Ring() <= Old.HeartRings()) {
+				t.Fatalf("%v in the Heart is %v", h, Old.InHeart(h))
 			}
-			if h.InHeart() {
+			if Old.InHeart(h) {
 				in++
-				if Index(h) != 0 {
-					t.Fatalf("Index(%v) = %d, but it is the Heart's", h, Index(h))
+				if Old.Index(h) != 0 {
+					t.Fatalf("Old.Index(%v) = %d, but it is the Heart's", h, Old.Index(h))
 				}
 			}
 		}
 	}
-	if in != HeartHexes {
-		t.Fatalf("%d hexagons are in the Heart, want %d", in, HeartHexes)
+	if in != Old.HeartHexes() {
+		t.Fatalf("%d hexagons are in the Heart, want %d", in, Old.HeartHexes())
 	}
 	seen := map[Hex]bool{}
-	for i, h := range Heart() {
-		if !h.InHeart() || seen[h] || i > 0 && h.Ring() < Heart()[i-1].Ring() {
-			t.Fatalf("Heart()[%d] is %v", i, h)
+	for i, h := range Old.Heart() {
+		if !Old.InHeart(h) || seen[h] || i > 0 && h.Ring() < Old.Heart()[i-1].Ring() {
+			t.Fatalf("Old.Heart()[%d] is %v", i, h)
 		}
 		seen[h] = true
 	}
-	if len(seen) != HeartHexes || Heart()[0] != (Hex{}) {
-		t.Fatalf("Heart() has %d hexagons, want %d from the middle", len(seen), HeartHexes)
+	if len(seen) != Old.HeartHexes() || Old.Heart()[0] != (Hex{}) {
+		t.Fatalf("Old.Heart() has %d hexagons, want %d from the middle", len(seen), Old.HeartHexes())
 	}
 }
 
 func TestIndexUndoesPlace(t *testing.T) {
-	for n := 0; n <= 3*(HeartRings+7)*(HeartRings+8)-(HeartHexes-1); n++ { // seven rings past the Heart
-		if got := Index(Place(n)); got != n {
-			t.Fatalf("Index(Place(%d)) = %d", n, got)
+	for n := 0; n <= 3*(Old.HeartRings()+7)*(Old.HeartRings()+8)-(Old.HeartHexes()-1); n++ { // seven rings past the Heart
+		if got := Old.Index(Old.Place(n)); got != n {
+			t.Fatalf("Old.Index(Old.Place(%d)) = %d", n, got)
 		}
 	}
 	for q := -6; q <= 6; q++ {
 		for r := -6; r <= 6; r++ {
-			if h := (Hex{q, r}); !h.InHeart() && Place(Index(h)) != h {
-				t.Fatalf("Place(Index(%v)) = %v", h, Place(Index(h)))
+			if h := (Hex{q, r}); !Old.InHeart(h) && Old.Place(Old.Index(h)) != h {
+				t.Fatalf("Old.Place(Old.Index(%v)) = %v", h, Old.Place(Old.Index(h)))
 			}
 		}
 	}

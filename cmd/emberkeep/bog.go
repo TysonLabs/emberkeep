@@ -36,7 +36,7 @@ const (
 func previewBog(dir string, picture bool, join string, players int) error {
 	hexes, err := previewZone(dir, picture, join, bog.ZoneID)
 	if err == nil {
-		err = worldgen.CheckBog(players, hexes)
+		err = worldgen.CheckBog(worldgen.New(0, players), hexes)
 	}
 	if err != nil {
 		return err

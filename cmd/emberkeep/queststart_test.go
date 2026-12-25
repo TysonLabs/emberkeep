@@ -22,7 +22,7 @@ func TestStartingOnAQuest(t *testing.T) {
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
-	s, err := server.New(server.Config{Seed: 3, Capacity: 1})
+	s, err := server.New(server.Config{Seed: 3, Capacity: 1, OldLayout: true})
 	if err != nil {
 		t.Fatal(err)
 	}

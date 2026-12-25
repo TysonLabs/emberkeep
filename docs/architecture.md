@@ -105,13 +105,15 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/turntable` | The creation studio's turntable (#537): where the camera is and its limits, the views, the block turned over, and which pixel of which side the pointer is on (`Ray.Cube`) or went over (`Across`). Its sides lie as `internal/mesh` draws them, and a test holds the two together. No graphics library dependency. The painter uses it: see "The painter" in [ui.md](ui.md) |
 | `internal/encounter` | The encounter pockets' tuning (#567): reads `data/world/encounters.json` strictly (`Read`, `Built`, `CheckZone`), and what a site is (`Site`). The tools may import it. See "Encounter pockets" |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
-| `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/meadow` | The layout of the Mossy Meadowlands (#570, [The Mossy Meadowlands](meadow.md)): their encounter sites, trails, streams and landmarks from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/crags` | The layout of the Goblin Crags (#575, [The Goblin Crags](crags.md)): their encounter sites, paths, cliffs, camp and crystals from the seed and one to three hexagons, whose order names the parts. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
-| `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. No hexagon has one yet |
+| `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/meadow` | The layout of the Mossy Meadowlands (#570, [The Mossy Meadowlands](meadow.md)): their encounter sites, trails, streams and landmarks from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/crags` | The layout of the Goblin Crags (#575, [The Goblin Crags](crags.md)): their encounter sites, paths, cliffs, camp and crystals from the seed and one to three hexagons, whose order names the parts. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
+| `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
-| `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
+| `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
+| `internal/homekeep` | The Home Keep's rebuild stages (#549, [The Home Keep's stages](home-keep.md)): reads `data/world/home_keep.json` strictly (`Read`, `Built`), gives a world's stage from its keepers' deeds (`Reached`) and what is open at it (`Opens`, `At`) |
+| `internal/homehex` | The Home Hex of the Home layout (#549, [The Home Keep](home-keep.md#the-home-hex)): its ground (`NewGround`), and all that stands in it at each stage of the Home Keep (`Stamp`), with the places of the arches, the board and the pedestals. `internal/worldgen` puts it into the land (`homehex.go`) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
@@ -166,11 +168,19 @@ when the program starts: a built-in file with a mistake stops it.
 - `worldgen.New(seed, players)` is the layout: a `Land`. Its `Kind` says
   what a hexagon is: the `Heart`, a player's `Plot`, `Fog` (generated land
   that touches a placed hexagon), or `Beyond` (nothing). The Heart is
-  37 hexagons: the middle and rings 1 to 3 (`hexgrid.HeartRings`, the one
-  number that sizes it, and `hexgrid.HeartHexes`; `hexgrid.Heart` lists
+  37 hexagons: the middle and rings 1 to 3 (`Layout.HeartRings` and
+  `Layout.HeartHexes` size it; `Layout.Heart` lists
   them). `Owner` gives the player's number. There is room for 18 players
   (`MaxPlayers`): the first 18 of the 24 places of ring 4, round the
-  Heart. `MaxPlaced` (55) is the most placed hexagons.
+  Heart. `MaxPlaced` is the most placed hexagons.
+- That is the Old layout (`hexgrid.Old`), which every world from before #549 Phase 2
+  keeps. A
+  land says which layout it has (`Land.Layout`). The Home layout
+  (`hexgrid.Home`), which every new world has, has one
+  hexagon in the middle, no Keep, and wild land (`Wild`) that nobody owns:
+  [The Home layout](world_hex_map.md#the-home-layout-in-the-code). With
+  seed 7 a server makes such a world in 4.7 to 5.3 s, for 1 to 18 players
+  (Old: 4.1 to 6.8 s), and saves it in 3.0 MB (Old: 2.1 to 2.7 MB).
 - `Land.Generate()` builds the whole world in memory. Measured on an M3
   Max with seed 1 (`#368`): with 1 player, 9,571 chunks, 84 MB of Go
   memory, made in 0.9 s; with 18 players, 12,537 chunks, 110 MB, made in
@@ -1088,7 +1098,7 @@ The way to see something big from far away, built for the Keep (see
 - **Cost.** Measured in [keep.md](keep.md) ("Measured (K4)"): about the
   same frame time in the usual flight, and less from a far plot, where
   the Keep's chunks are not drawn.
-- **`-bench 10 -bench-still -players 18 -x 940 -z 1540`** measures the
+- **`-old-land -bench 10 -bench-still -players 18 -x 940 -z 1540`** measures the
   frames from player 1's plot looking at the Keep; add `-hour 23` for
   the night.
 
@@ -1635,13 +1645,13 @@ in. This replaces the valley the game began with.
   named by axial coordinates with the heart at (0, 0), and are 1.25 acres
   (`hexgrid.PlotAcres`, #368; 5 acres before): a side of 88.25 blocks,
   152.85 blocks across.
-- **Order of placing.** `hexgrid.Place(n)` gives the hexagon of the nth to
+- **Order of placing (Old layout).** `hexgrid.Old.Place(n)` gives the hexagon of the nth to
   arrive: 0 is the heart, then the plots go outwards ring by ring from
   the ring past the Heart (`HeartRings` + 1, ring 4), so each new hexagon
   touches the Heart or one placed before it. Each ring starts at its south corner,
-  `{0, k}`, facing the Keep's gate. `hexgrid.Index` undoes it and gives 0
+  `{0, k}`, facing the Keep's gate. `hexgrid.Old.Index` undoes it and gives 0
   for every hexagon of the Heart. A saved world depends on this order, so
-  it is fixed by a test.
+  it is fixed by a test. The Home layout has a list in place of the spiral.
 - **Built so far:** the geometry; the land generated by hexagon, with
   roads and hearths; fog over the fogged land; a border that stops the
   player; edits limited to the owner; and a player joining. Not yet:
@@ -1948,7 +1958,9 @@ for every pull request:
   upgraded to 20 (#469): the weapon types built since are locked and at level 1. Form 20 is
   upgraded to 21 (#472): no quest says where what was built for it is. Form 21 is
   upgraded to 22 (#567): no zone has land of its own, so the world has no Bubbling
-  Bog ([Which worlds have it](bog.md#which-worlds-have-it)).
+  Bog ([Which worlds have it](bog.md#which-worlds-have-it)). Form 22 is upgraded to 23
+  (#549): the world has the Old layout of the hexagons, and its Home Keep is at stage 0
+  ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)).
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -2195,8 +2207,11 @@ The mountain's attacks (#578) follow the same rules:
 - The Stone Slam is a leap of at most 5 blocks, its range. The gargoyle
   leaps only if it can get there ("A creature's special" in
   [animation.md](animation.md#a-creatures-special)).
-- The Chill Pulse has harm only: nothing slows a player. A game foretells
-  its own keeper's walk, and `physics.Input.Haste` counts only from 1 up.
+- The Chill Pulse slows whom it hurts (`Attack.Slow`, `Attack.SlowFor`): 75%
+  of their walk for 1.5 s, from the hit. The server tells it as `StatusSlow`
+  of the keeper, with its share and its end. A game moves its own keeper, so
+  it takes that share until that moment, as part of
+  `physics.Input.AttackShare` (`walkShare`). The server's own `hasteOf` has the same.
 - The Keep Phantom floats 0.65 blocks over the ground: its bones do, and
   `Thing.Pos` is on the ground as for any creature. Its telegraph lies on
   the ground, and a shot under its hem hits it too.
@@ -3183,9 +3198,12 @@ open world" in [The Keep](keep.md).
   wakes in the Hearthyard after `home_alone_s` (3 s), otherwise after
   `home_wait_s` (8 s) if no friend is helping: `Up` at
   `Land.KeepLanding` with full health, and they settle there (`heed`
-  takes no `Moved` from far away until the game has moved them). Out of
-  every ward for `rest_after_s` (10 s), a keeper's health is whole again
-  (`Vitals`).
+  takes no `Moved` from far away until the game has moved them). Where they
+  wake is saved. A keeper who comes in is told who is down (`tellFallen`):
+  `Downed`, and `Revive` if a friend has begun to help, after the `WardState`
+  with the name. Out of every ward for `rest_after_s` (10 s), a keeper's
+  health is whole again (`Vitals`), also in a world with no Keep, where it is
+  the packs they leave.
 - **XP and drops.** A creature beaten gives every keeper in its ward the
   enemy XP (`awards.enemy`) and their own drop for its level (part K10,
   below).
@@ -3212,7 +3230,7 @@ The sites are those of the generated land (`Land.Bog`,
 `Land.Crags`, [The Goblin Crags](crags.md); `Land.Amberwood`,
 [The Whispering Amberwood](amberwood.md); `Land.Mountain`,
 [Dragon's Mountain Keep](mountain.md)).
-A world made before the bog was in the game has no bog, so it has no sites,
+A world from before the zones were in the game has none, so it has no sites,
 and nothing here runs in it ([Which worlds have it](bog.md#which-worlds-have-it)).
 The meadow, the crags, the Amberwood and the mountain have no hexagons in `data/world/zones.json` yet,
 so no world of the game has their sites. On this land the Sproutling and the Brambleback
@@ -3236,11 +3254,13 @@ zone with hexagons and a creature the game does not have.
   circles may meet, so every site of every zone is part of one `keepWard` with
   `packs` set, held in `Server.packs` and not among `keepWards`. Its creatures think, wind
   up, harm, are beaten and are told of as the Keep's wards' are, and a keeper
-  who falls there is helped up or wakes in the Hearthyard as in a ward.
+  who falls there is helped up or wakes in the Hearthyard as in a ward. As
+  the run is the whole land's, only a keeper who is up at the same site counts
+  as one who may help (`together`): with none, the wait is `home_alone_s`.
   `wardsOnLand` gives it with the Keep's.
 - **Several zones.** Each site goes by its own zone's numbers (`packZone`).
   `most_awake` is each zone's own, so a full zone never holds up another. All
-  the zones together never have more than 120 creatures out
+  the zones together never have more than 160 creatures out
   (`encounter.MaxAwake`). A site comes out whole when there is room for it in
   both, and otherwise waits. The waiting site nearest to a keeper goes first,
   and those behind it do not take the room it waits for (`pocketsWake`). No
@@ -3260,7 +3280,10 @@ zone with hexagons and a creature the game does not have.
   beside it if another body stands there.
 - **What is in it** (`pocketFill`) comes from the land's seed, the site's id
   and how many times it was filled: counts, levels, places and the time it
-  will be empty (`Tuning.RespawnOf`: a boss has a longer one). The hour adds `night_extra`. Creatures with one `share` have one count,
+  will be empty (`Tuning.RespawnOf`: a boss has a longer one). A creature with `by_party` has no roll: its
+  number is by the keepers near as the site comes out (`pocketParty`, `CountFor`), and a site that slept with
+  none beaten is filled again if the party size changed or day turned to night or night to day.
+  The hour adds `night_extra`. Creatures with one `share` have one count,
   and each of that number is one of them. A place is on dry, open ground,
   clear of every body on the land; never on a plot or the Heart's hexagon.
 - **Coming back** (`pocketCount`). When the last creature is beaten the site
@@ -3273,8 +3296,11 @@ zone with hexagons and a creature the game does not have.
 - **The leash.** A creature sees, and can be hurt by, only keepers within
   `leash` of its site and 12 blocks of its height (`thing.minds`), and
   `pocketKeep` holds it to that circle, off the plots and the Heart, a block
-  up or two down at a step. With nobody to fight it walks to its place; an
-  elite walks from place to place in its round (`stroll`).
+  up or two down at a step. In the Home layout a keeper on a plot or the Home
+  Hex is out of its fight even within the leash (`pocket.fights`): a blow that
+  lands after they step home misses, but they still get their share if it is
+  beaten just then. With nobody to fight it walks to
+  its place; an elite walks from place to place in its round (`stroll`).
 - **An ambush.** A creature with a `notice` waits in its place until a keeper
   it can see comes that near to it, or one hurts it (`thing.waiting`). From
   then on the leash alone counts, as for the others, until it has nobody left
@@ -3286,10 +3312,11 @@ zone with hexagons and a creature the game does not have.
   `xp_share` of the enemy XP, less for one above the zone's levels
   (`Tuning.XPFor`). One creature is worth less than one XP, so the server adds it
   up for each site (`player.packXP`) and pays the whole part as the site is cleared, or as the
-  keeper leaves the packs, falls or leaves the game (`payPacks`). What is left
-  over counts for the next pack, and is not saved. Unless `loot` is `none` they
-  roll their own drop for its level too, at its `loot_chance`. It counts on no
-  bounty.
+  keeper leaves the packs, falls or leaves the game (`payPacks`), or as the host stops (`Settle`, before the last save). What is left
+  over counts for the next pack, and is not saved. An autosave pays nothing, so a crash loses the XP of the
+  packs not yet cleared, with whatever else came after the last save. Unless `loot` is `none` they
+  roll their own drop for its level too, at its `loot_chance`, but never for a key of the Keep. It counts on
+  the zone bounties of a Home world (`countZoneDefeat`).
 - **Nothing is saved.** A server that starts has every site full and asleep.
 
 **Measured.** Four keepers, each in a pocket of their own with the most it
@@ -3307,6 +3334,18 @@ has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
 
 In the Amberwood's own run the full bog took 0.055 ms and 0.087 ms, and the wood's empty pockets 0.030 ms and 0.057 ms. In the mountain's run the full bog took 0.055 ms and 0.090 ms, and the mountain's empty sites 0.025 ms and 0.050 ms.
 
+A new-layout world with all five zones, keepers standing among their packs
+(25 December 2026, a busy Mac; `EMBERKEEP_POCKET_MEASURE=1 go test
+./internal/server -run TestMeasureHomeZones -v`):
+
+| Keepers | Creatures out | Tick, mean | Tick, 99th percentile | Sent to each |
+|---|---|---|---|---|
+| Four in one zone | 26 | 0.036 ms | 0.052 ms | 15 KB/s |
+| Four in four zones | 38 | 0.046 ms | 0.114 ms | 11 KB/s |
+| Eighteen in five zones | 115 | 0.259 ms | 0.336 ms | 74 KB/s |
+
+A tick has 50 ms, so creatures need not be sent by distance yet (#595).
+
 ## The Keep's loot and bounties (#451, part K10)
 
 The design is "Loot for each keeper" and "Daily bounties" in
@@ -3318,8 +3357,8 @@ and reward is each keeper's own.
   to 10, as the Spring dungeons' bands: each band's `drop`, `strong_drop`
   and ward `chest`), the hidden rooms' `secret_chest`, and the wards'
   `chests` (id, ward, column). `data/keep/bounties.json`
-  (`keep.ReadBounties`, checked against the wards, their creatures and
-  `gear.json`): the hour the Keep's day starts, the groups, the board's
+  (`keep.ReadBounties`, checked against the wards, their creatures, the
+  zones' creatures and `gear.json`): the hour the Keep's day starts, the groups, the board's
   and the sharing reach, and the bounties (id, group, the board's line, a
   goal `defeat`, `chest` or `reach`, and a reward). A reward is XP and a
   `gear.Win`: essence, a material at its chance, and a piece at its
@@ -3360,6 +3399,14 @@ and reward is each keeper's own.
   `share_reach_blocks`, counts too, each keeper once. `BountyAct{Claim}`
   at the board, with the goal reached, gives the reward (`XPBounty`).
   Every answer is a `KeepNote`.
+- **Bounties in a Home world (#549).** `Server.offers` asks the land: with a
+  Keep it is `Offers(day)`; without one `HomeOffers(day, can)`, the same
+  turns over `home_bounties`, of which `can` (`Server.hasGoal`) keeps those
+  whose creature is at an encounter site of the zone in this land. The
+  server alone chooses, and tells the game in `KeepLedger`.
+  `countZoneDefeat` (from `pocketDefeat`) counts a zone's creature for the
+  keepers at its site and their friends near. The ledger and the protocol
+  are as they were: an id is in one list only.
 - **The ledger.** `keep.Ledger` is a keeper's own: the day, the bounties
   taken (id, count, claimed) and the chests opened (id, last day), each
   list in id order. A new day takes the bounties away (`Ledger.Today`);

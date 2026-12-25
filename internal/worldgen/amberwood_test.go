@@ -27,7 +27,7 @@ var (
 var amberLands = []Land{
 	New(testSeed, 1).WithAmberwood(amberPreviewAt...),
 	New(1, 2).WithCrags(amberCragsAt...).WithAmberwood(amberPreviewAt...),
-	New(7, 3).WithAmberwood(hexgrid.Place(4), hexgrid.Place(5)), // beside a plot
+	New(7, 3).WithAmberwood(hexgrid.Old.Place(4), hexgrid.Old.Place(5)), // beside a plot
 	New(5, 1).WithAmberwood(hexgrid.Hex{Q: 4, R: -2}),
 }
 
@@ -69,7 +69,7 @@ func TestNoAmberwoodYet(t *testing.T) {
 		t.Error("the wood lies over the Heart or a plot")
 	}
 	l = New(1, 4).WithBog(amberBogAt).WithMeadow(amberMeadowAt).WithCrags(amberCragsAt[0])
-	for _, h := range []hexgrid.Hex{hexgrid.Place(1), amberBogAt, amberMeadowAt, amberCragsAt[0]} {
+	for _, h := range []hexgrid.Hex{hexgrid.Old.Place(1), amberBogAt, amberMeadowAt, amberCragsAt[0]} {
 		if l := l.WithAmberwood(h); l.Kind(h) == Amberwood {
 			t.Errorf("the wood lies on %v, which is another's", h)
 		}
@@ -345,7 +345,7 @@ func amberPlansOf(seed uint32) []*amberwood.Plan {
 	final := []hexgrid.Hex{{Q: 1, R: -3}, {Q: 2, R: -3}, {Q: 1, R: -4}}
 	return []*amberwood.Plan{
 		l.WithAmberwood(amberPreviewAt...).Amberwood(),
-		New(seed, 3).WithAmberwood(hexgrid.Place(4), hexgrid.Place(5)).Amberwood(),
+		New(seed, 3).WithAmberwood(hexgrid.Old.Place(4), hexgrid.Old.Place(5)).Amberwood(),
 		l.WithAmberwood(amberMeadowAt).Amberwood(),
 		amberwood.New(seed, l.Grid(), final, func(h hexgrid.Hex) bool { return h.Ring() < 3 }, func(x, z float64) float64 {
 			return natural(seed, x, z)

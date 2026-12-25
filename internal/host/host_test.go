@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/client"
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	"github.com/TysonLabs/emberkeep/internal/identity"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -164,7 +163,7 @@ func newServer(t *testing.T, capacity int) *server.Server {
 // own gives a cell in the air just above the ground of a player's land.
 func own(s *server.Server, who int) [3]int {
 	l := s.Land()
-	x, z := l.Grid().Centre(hexgrid.Place(who))
+	x, z := l.Grid().Centre(l.Layout.Place(who))
 	bx, bz := int(x)+40, int(z)+40
 	return [3]int{bx, l.Ground(bx, bz), bz}
 }

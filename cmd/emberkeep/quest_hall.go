@@ -107,7 +107,7 @@ const hallFar = 200
 // hallAt gives a place of the hall in the world, on its floor. ok is false
 // away from it or in another world.
 func (g *game) hallAt(p [2]float64) (at [3]float64, ok bool) {
-	if g.at.realm != proto.Land || g.valley == nil {
+	if g.at.realm != proto.Land || g.valley == nil || !g.land.HasKeep() {
 		return at, false
 	}
 	x, y, z := g.land.KeepOrigin()

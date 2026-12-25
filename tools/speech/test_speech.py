@@ -98,6 +98,16 @@ class SpeechTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 speech.lines(own, quests, spoken)
 
+    def test_the_words_for_a_home_world_are_lines_of_their_own(self):
+        with tempfile.TemporaryDirectory() as directory:
+            d = Path(directory)
+            (d / "tea.json").write_text(json.dumps({"id": "tea", "talks": [{"id": "cup", "lines": [
+                {"who": "smith", "text": "By the well!", "home": "By the wall!"}, {"who": "pip", "text": "Mine.", "speech": "own", "home": "Ours."}]}],
+                "steps": [{"id": "pour", "hints": {"nudge": "Pour it.", "show": "Up the stair."}, "home": {"objective": "Pour.", "show": "Past the wall."}}]}))
+            got = [(l["id"], l["who"], l["text"]) for l in speech.quest_lines(d)]
+            self.assertEqual([("tea-cup-1", "smith", "By the well!"), ("tea-cup-1-home", "smith", "By the wall!"), ("own", "pip", "Mine."), ("own-home", "pip", "Ours."),
+                              ("tea-pour-nudge", "pip", "Pour it."), ("tea-pour-show", "pip", "Up the stair."), ("tea-pour-show-home", "pip", "Past the wall.")], got)
+
     def check(self, line, text, made=True):
         """What `check` says of one recorded line whose text is now another."""
         with tempfile.TemporaryDirectory() as directory:

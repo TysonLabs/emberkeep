@@ -10,7 +10,7 @@ import (
 // opens, and the second pull does not close it. Later either may close it.
 func TestTwoFriendsPullALeverTogether(t *testing.T) {
 	t.Parallel()
-	s := newServer(t, 2)
+	s := oldServer(t, 2)
 	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
 	r := keepRoom(t, s, "cold_furnace")
 	l := leverOf(t, s, r.ID)

@@ -19,7 +19,7 @@ const lanternReach = 3.0
 // lanternAt gives where one of the two is, and whether the keeper has them
 // and is in their world.
 func (g *game) lanternAt(i int) ([3]float64, bool) {
-	if !g.opened(quest.HighLantern) || g.at.realm != proto.Land || g.valley == nil {
+	if !g.opened(quest.HighLantern) || g.at.realm != proto.Land || g.valley == nil || !g.land.HasKeep() {
 		return [3]float64{}, false
 	}
 	at := quest.HighLanterns[i].At

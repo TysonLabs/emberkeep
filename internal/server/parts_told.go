@@ -114,6 +114,9 @@ func (s *Server) partStates(p *player) (out []proto.Event) {
 	if s.now < k.hasteUntil {
 		out = append(out, proto.Status{Who: p.number, What: proto.StatusHaste, Amount: k.haste, Until: k.hasteUntil, At: s.now})
 	}
+	if s.now < k.slowUntil {
+		out = append(out, proto.Status{Who: p.number, What: proto.StatusSlow, Amount: k.slow, Until: k.slowUntil, At: s.now})
+	}
 	if s.now < k.hiddenUntil {
 		out = append(out, proto.Status{Who: p.number, What: proto.StatusHidden, Until: k.hiddenUntil, At: s.now})
 	}
@@ -266,13 +269,16 @@ func (s *Server) raised(o *solid, f progress.Type, n, look int) {
 }
 
 // fallen takes from a player who went down what the shared parts gave
-// them: their haste and hiding, the shots they keep, their parries and the
+// them: their haste and hiding, a creature's chill, the shots they keep, their parries and the
 // stars of a shape not closed.
 func (s *Server) fallen(p *player) {
 	s.fallMixes(p) // a mix's travelling or ticking result ends with its keeper (#469)
 	k := p.parts
 	if s.now < k.hasteUntil {
 		s.status(p, proto.StatusHaste, 0, 0, 0)
+	}
+	if s.now < k.slowUntil {
+		s.status(p, proto.StatusSlow, 0, 0, 0)
 	}
 	if s.now < k.hiddenUntil {
 		s.status(p, proto.StatusHidden, 0, 0, 0)

@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.8.0",
+    "date": "2026-12-25",
+    "title": "A new land, and a Keep to rebuild!",
+    "new": [
+      "Grown-ups first: your old worlds open and keep everything, but only a NEW world has the new land. In the launcher, go to Worlds and make a new world. Your old one stays safe beside it.",
+      "The Home Keep is a ruin, and your family can rebuild it! Beat the dungeons in turn and bring the Spring Ember home. Piece by piece, the Keep stands again.",
+      "Follow the lanterns to five new places: a flower meadow, goblin crags, a bubbling bog, a golden wood and a dragon's mountain.",
+      "Meet new creatures: hopping Sproutlings, sneaky goblins, Barf Blobs, glowing mushroom folk and more. Look out for the big ones: the Crystal Troll, the Three-Headed Barf Hound and the Elder Owlbear!",
+      "Creatures come in packs. Beat the whole pack together to get your XP. Soon after you leave, a new pack moves in.",
+      "Cannot read yet? Turn on \"Read answers to me\" in Settings, Reading. The game then reads your answers aloud."
+    ],
+    "better": [
+      "The Map on M fills the screen. Drag it, zoom in, and see each place with its name and its levels.",
+      "Paint My Blocks on a turntable. Turn your block round and paint right on it, with stamps, lines and a mirror.",
+      "In a new world, the quest board has new daily bounties about the new creatures.",
+      "The quests know the new land. In a new world, their words tell you the right way."
+    ],
+    "grown_ups": "For grown-ups: worlds from 2.6 and 2.7 open in 2.8 with everything in them. They keep their old land, and the new places are only in a new world. Keepers, levels, gear and blueprints belong to a world, so everyone starts at level 1 in a new one. You can keep both and play either. A world that was opened in 2.8 does not open in 2.7 again. The game keeps a copy from before, next to the save. Update every computer in the family, and a server program that you run by hand: 2.8 and 2.7 cannot play together. A new world has the Home Keep in place of the old giant Keep, so the giant Keep's daily chests and hidden rooms are only in old worlds. The number on the Map is the level a place is made for: the meadow is for levels 1 to 3, and the mountain for 9 and 10. The gate at the top of the mountain stays shut for now. We know of one Windows computer where the sky is black at the start of the game, and we are still looking for the cause."
+  },
+  {
     "version": "2.7.0",
     "date": "2026-12-25",
     "title": "Find your family, find your way!",

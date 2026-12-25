@@ -1,6 +1,8 @@
 package worldgen
 
 import (
+	"fmt"
+	"hash/fnv"
 	"math"
 	"slices"
 	"strings"
@@ -16,13 +18,13 @@ import (
 // and its road, and out in the last ring. The last ones are the game's own.
 var bogLands = []Land{
 	New(testSeed, 1).WithBog(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2}),
-	New(1, 2).WithBog(hexgrid.Place(4), hexgrid.Place(5)),
-	New(7, 4).WithBog(hexgrid.Place(5)),
-	New(99, 3).WithBog(hexgrid.Place(8), hexgrid.Place(9)),
+	New(1, 2).WithBog(hexgrid.Old.Place(4), hexgrid.Old.Place(5)),
+	New(7, 4).WithBog(hexgrid.Old.Place(5)),
+	New(99, 3).WithBog(hexgrid.Old.Place(8), hexgrid.Old.Place(9)),
 	New(4000000000, 18).WithBog(hexgrid.Hex{Q: 0, R: 5}, hexgrid.Hex{Q: 1, R: 4}),
-	Fresh(1, 1),
-	Fresh(7, 2),
-	Fresh(4000000000, MaxPlayers),
+	FreshOld(1, 1),
+	FreshOld(7, 2),
+	FreshOld(4000000000, MaxPlayers),
 }
 
 // bogWorld gives the world of bogLands[i], made once. Do not change it.
@@ -45,11 +47,11 @@ func TestOnlyAFreshLandHasTheGamesBog(t *testing.T) {
 	if len(at) == 0 {
 		t.Fatal("the zones have no place for the bog")
 	}
-	if err := CheckBog(MaxPlayers, at); err != nil {
+	if err := CheckBog(New(0, MaxPlayers), at); err != nil {
 		t.Error(err)
 	}
 	for _, players := range []int{1, 4, MaxPlayers} {
-		l, old := Fresh(1, players), New(1, players)
+		l, old := FreshOld(1, players), New(1, players)
 		if !slices.Equal(l.BogHexes(), at) || l.Bog() == nil {
 			t.Errorf("%d players: a world made now has its bog on %v, want %v", players, l.BogHexes(), at)
 		}
@@ -83,12 +85,12 @@ func TestCheckBog(t *testing.T) {
 		{"one twice", 18, []hexgrid.Hex{h(2, 2), h(3, 1), h(2, 2)}, false},
 		{"in two parts", 18, []hexgrid.Hex{h(1, 3), h(4, -2)}, false},
 		{"the Heart", 18, []hexgrid.Hex{h(0, 0)}, false},
-		{"a player's", 1, []hexgrid.Hex{hexgrid.Place(1)}, false},
-		{"a later player's", 18, []hexgrid.Hex{hexgrid.Place(5)}, false},
-		{"a place nobody has yet", 1, []hexgrid.Hex{hexgrid.Place(5)}, true},
+		{"a player's", 1, []hexgrid.Hex{hexgrid.Old.Place(1)}, false},
+		{"a later player's", 18, []hexgrid.Hex{hexgrid.Old.Place(5)}, false},
+		{"a place nobody has yet", 1, []hexgrid.Hex{hexgrid.Old.Place(5)}, true},
 		{"off the land", 18, []hexgrid.Hex{h(1<<30, 1<<30)}, false},
 	} {
-		if err := CheckBog(c.players, c.at); (err == nil) != c.ok {
+		if err := CheckBog(New(0, c.players), c.at); (err == nil) != c.ok {
 			t.Errorf("%s: %v", c.what, err)
 		}
 	}
@@ -259,7 +261,7 @@ func TestBogSites(t *testing.T) {
 // the bog as it was.
 func TestBogStaysWhenAPlayerJoins(t *testing.T) {
 	t.Parallel()
-	for _, l := range []Land{New(3, 1).WithBog(hexgrid.Place(4), hexgrid.Place(5)), Fresh(3, 1)} {
+	for _, l := range []Land{New(3, 1).WithBog(hexgrid.Old.Place(4), hexgrid.Old.Place(5)), FreshOld(3, 1)} {
 		w := l.Generate()
 		next, ok := l.Join(w)
 		if !ok || next.Bog() != l.Bog() {
@@ -326,6 +328,100 @@ func TestBogHasLandBehindIt(t *testing.T) {
 			for _, n := range h.Neighbours() {
 				if l.Kind(n) == Beyond || !slices.Contains(l.Hexes(), n) {
 					t.Errorf("land %d: nothing lies at %v, beside the bog's %v", i, n, h)
+				}
+			}
+		}
+	}
+}
+
+// bogWays are the boardwalks that come into the bog from outside.
+func bogWays(p *bog.Plan) (out []bog.Walk) {
+	for _, w := range p.Walks {
+		if !p.In(w.AX, w.AZ) {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// TestTheBogsWaysInAreWalked: in both layouts everybody goes in and out by
+// every way without a jump, on its boards (#611).
+func TestTheBogsWaysInAreWalked(t *testing.T) {
+	t.Parallel()
+	for i := range uint32(200) {
+		seed := i*7919 + 3
+		for _, l := range []Land{FreshOld(seed, 1), FreshHome(seed, 1)} {
+			ways, want := bogWays(l.Bog()), 5
+			if l.Layout == hexgrid.Home {
+				want = 7
+			}
+			if len(ways) != want {
+				t.Fatalf("seed %d, layout %d: %d ways in, want %d", seed, l.Layout, len(ways), want)
+			}
+			for _, w := range ways {
+				if in, out := walkedAlong(l, w, false), walkedAlong(l, w, true); !in || !out {
+					t.Errorf("seed %d, layout %d: the way at %.0f,%.0f is walked in %v, out %v", seed, l.Layout, w.AX, w.AZ, in, out)
+				}
+			}
+		}
+	}
+}
+
+// TestTheBogIsLockedButForItsWaysIn: Design has locked the bog's layout (#567),
+// but for the slope of the ways in (#611). The digest is of 40 seeds as they
+// were before that slope: the bog's height, its sites and boardwalks, and each
+// column farther from a way in than its slope reaches. It is the same with
+// GOARCH=arm64 and amd64.
+func TestTheBogIsLockedButForItsWaysIn(t *testing.T) {
+	t.Parallel()
+	const want = "2c9a0fb1b70111f2"
+	h := fnv.New64a()
+	for i := range uint32(40) {
+		for _, l := range []Land{FreshOld(i*7919+3, 1), FreshHome(i*7919+3, 1)} {
+			p, g := l.Bog(), l.Grid()
+			fmt.Fprint(h, p.Base, " ")
+			for _, s := range slices.Concat(p.Sites, p.Ruin) {
+				fmt.Fprint(h, s.ID, int(s.X), int(s.Z), s.Radius, " ")
+			}
+			for _, w := range p.Walks {
+				for s := 0.0; s < w.Length; s += 3 {
+					x, z := w.At(s)
+					fmt.Fprint(h, int(x), int(z), " ")
+				}
+			}
+			ways := bogWays(p)
+			x0, z0, x1, z1 := bounds(g, p.Hexes)
+			for x := x0; x < x1; x += 2 {
+				for z := z0; z < z1; z += 2 {
+					fx, fz := float64(x)+0.5, float64(z)+0.5
+					if !p.In(fx, fz) || slices.ContainsFunc(ways, func(w bog.Walk) bool {
+						d, _, _ := w.Near(fx, fz)
+						return d <= 11
+					}) {
+						continue
+					}
+					c := p.At(fx, fz)
+					fmt.Fprint(h, c.Ground, c.Deck, c.Is, " ")
+				}
+			}
+		}
+	}
+	if got := fmt.Sprintf("%x", h.Sum64()); got != want {
+		t.Errorf("the bog has the digest %s, want %s", got, want)
+	}
+}
+
+// TestNoPoolUnderLowBoards: where a way in rises from low land past a pool
+// beside a site, its boards take the pool's place. Seed 3057 has such a way.
+func TestNoPoolUnderLowBoards(t *testing.T) {
+	t.Parallel()
+	for _, seed := range []uint32{3, 3057} {
+		p := FreshOld(seed, 1).Bog()
+		for _, w := range bogWays(p) {
+			for s := 0.0; s < w.Length; s += 0.5 {
+				x, z := w.At(s)
+				if c := p.At(math.Floor(x)+0.5, math.Floor(z)+0.5); c.Is == bog.Pool && c.Deck > 0 && c.Deck-1 <= c.Ground {
+					t.Errorf("seed %d: a pool at %.0f,%.0f in the boards at %d", seed, x, z, c.Deck)
 				}
 			}
 		}

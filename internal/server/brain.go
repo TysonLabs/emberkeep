@@ -376,12 +376,20 @@ func (s *Server) landAttack(t *thing, at float64) {
 			continue
 		}
 		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) {
+			// A keeper can step home during the wind-up and still be in the attack.
+			if d := t.den(); d != nil && d.pocket.home != nil && d.pocket.home(p.pos) {
+				continue
+			}
 			harm := b.attack.Harm
 			if b.harm > 0 {
 				harm = b.harm
 			}
 			if !s.covered(t, p) { // behind a Little Wall (#480)
+				was := p.health
 				s.harm(p, t, t.hits(harm), at)
+				if p.health < was {
+					s.giveSlow(p, b.attack, at)
+				}
 			}
 			continue
 		}

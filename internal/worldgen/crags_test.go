@@ -25,7 +25,7 @@ var (
 var cragsLands = []Land{
 	New(testSeed, 1).WithCrags(previewCragsAt...),
 	New(1, 2).WithMeadow(meadowNextDoor...).WithCrags(previewCragsAt...),
-	New(7, 3).WithCrags(hexgrid.Place(4), hexgrid.Place(5), hexgrid.Place(6)), // beside a plot
+	New(7, 3).WithCrags(hexgrid.Old.Place(4), hexgrid.Old.Place(5), hexgrid.Old.Place(6)), // beside a plot
 }
 
 var (
@@ -56,7 +56,7 @@ func TestNoCragsYet(t *testing.T) {
 	if !found {
 		t.Errorf("no zone is called %s", crags.ZoneID)
 	}
-	if l := Fresh(1, 4); l.Crags() != nil || l.CragsHexes() != nil {
+	if l := FreshOld(1, 4); l.Crags() != nil || l.CragsHexes() != nil {
 		t.Error("a world made now has crags")
 	}
 	l := New(1, 4)
@@ -67,7 +67,7 @@ func TestNoCragsYet(t *testing.T) {
 	if l := l.WithCrags(final...); l.Crags() != nil || !slices.Equal(l.Hexes(), New(1, 4).Hexes()) {
 		t.Error("the crags lie over the Heart")
 	}
-	for _, h := range []hexgrid.Hex{hexgrid.Place(1), bogNextDoor[1], meadowNextDoor[0]} {
+	for _, h := range []hexgrid.Hex{hexgrid.Old.Place(1), bogNextDoor[1], meadowNextDoor[0]} {
 		if l := l.WithBog(bogNextDoor[1:]...).WithMeadow(meadowNextDoor...).WithCrags(h); l.Kind(h) == Crags {
 			t.Errorf("the crags lie on %v, a player's, the bog's or the meadow's", h)
 		}
@@ -387,7 +387,7 @@ func TestZonesOfTheCrags(t *testing.T) {
 	plain := New(testSeed, 1)
 	turned := []hexgrid.Hex{previewCragsAt[2], previewCragsAt[0], previewCragsAt[1]}
 	all := plain.WithBog(bogNextDoor...).WithMeadow(hexgrid.Hex{Q: 5, R: -4}).WithCrags(previewCragsAt...)
-	for _, l := range []Land{plain, plain.WithCrags(previewCragsAt...), plain.WithCrags(turned...), all, Fresh(testSeed, 1)} {
+	for _, l := range []Land{plain, plain.WithCrags(previewCragsAt...), plain.WithCrags(turned...), all, FreshOld(testSeed, 1)} {
 		if got, err := cragsLands[1].WithZones(l.Zones()); err != nil || got.bog != l.bog || got.meadow != l.meadow || got.crags != l.crags {
 			t.Errorf("%v: %+v, %v", l.Zones(), got, err)
 		}

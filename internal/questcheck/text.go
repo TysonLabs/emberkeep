@@ -90,7 +90,8 @@ func (c *checker) text() {
 			}
 		}
 	}
-	// said checks a bubble, a hint or a Memory.
+	// said checks a bubble, a hint or a Memory; "" is no words for a Home
+	// world (quest.HomeWords).
 	said := func(at, s string) {
 		l := sentences(s)
 		if len(l) > maxSentences {
@@ -103,12 +104,31 @@ func (c *checker) text() {
 		}
 		kind(at, s)
 	}
+	objective := func(at, s string) {
+		kind(at, s)
+		if n := len(sentences(s)); n > 1 {
+			c.bad(at, "%d sentences, and an objective is one thing to do", n)
+		}
+		if strings.ContainsAny(s, "?") {
+			c.advise(at, "it asks something: an objective says what to do")
+		}
+		for _, w := range words(s) {
+			switch plainer, is := hard[w]; {
+			case is:
+				c.advise(at, "%q is a hard word: %s", w, plainer)
+			case utf8.RuneCountInString(w) > longWord && !names[w]:
+				c.advise(at, "%q is a long word: is there a shorter one?", w)
+			}
+		}
+	}
+	homeSteps := q.InHome().Steps
 	kind("name", q.Name)
 	for i, t := range q.Talks {
 		at := fmt.Sprintf("talks[%d]", i+1)
 		plain := 0
 		for j, l := range t.Lines {
 			said(fmt.Sprintf("%s.lines[%d].text", at, j+1), l.Text)
+			said(fmt.Sprintf("%s.lines[%d].home", at, j+1), l.Home)
 			if !l.More {
 				plain++
 			}
@@ -130,20 +150,13 @@ func (c *checker) text() {
 		if s.Hints.Nudge == s.Hints.Show {
 			c.advise(at+".hints", "show says no more than nudge: it is the answer")
 		}
-		o := at + ".objective"
-		kind(o, s.Objective)
-		if n := len(sentences(s.Objective)); n > 1 {
-			c.bad(o, "%d sentences, and an objective is one thing to do", n)
-		}
-		if strings.ContainsAny(s.Objective, "?") {
-			c.advise(o, "it asks something: an objective says what to do")
-		}
-		for _, w := range words(s.Objective) {
-			switch plainer, is := hard[w]; {
-			case is:
-				c.advise(o, "%q is a hard word: %s", w, plainer)
-			case utf8.RuneCountInString(w) > longWord && !names[w]:
-				c.advise(o, "%q is a long word: is there a shorter one?", w)
+		objective(at+".objective", s.Objective)
+		if h := s.Home; h != nil {
+			said(at+".home.nudge", h.Nudge)
+			said(at+".home.show", h.Show)
+			objective(at+".home.objective", h.Objective)
+			if in := homeSteps[i].Hints; in.Nudge == in.Show {
+				c.advise(at+".home", "show says no more than nudge: it is the answer")
 			}
 		}
 		if s.Defeat != nil {

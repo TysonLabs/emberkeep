@@ -97,7 +97,7 @@ type LobStopped struct {
 
 // The states of Status.
 const (
-	StatusSlow     = 0 // it walks slower
+	StatusSlow     = 0 // it walks slower: of a keeper, at Amount of their speed (#578)
 	StatusHeld     = 1 // it cannot walk
 	StatusAsleep   = 2
 	StatusDrowsy   = 3

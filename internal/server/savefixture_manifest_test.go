@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -30,6 +31,10 @@ type fixtureManifest struct {
 	// Zones are the zones whose land the world has (form 22 on): none in an
 	// older one.
 	Zones []zonefile.Placing `json:"zones,omitempty"`
+	// Layout and KeepStage are the land's layout and the Home Keep's stage
+	// (form 23 on): 0 in an older one.
+	Layout    hexgrid.Layout `json:"layout,omitempty"`
+	KeepStage uint8          `json:"keep_stage,omitempty"`
 	// Fine and Fittings are of form 18 on (#459): small cubes, each its
 	// block, its place in it and its type, and fittings with their blocks.
 	Fine     [][7]int         `json:"fine,omitempty"`

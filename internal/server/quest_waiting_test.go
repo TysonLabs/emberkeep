@@ -56,12 +56,14 @@ func TestAQuestThatWaits(t *testing.T) {
 	}
 	ann.enter(s)
 	houses, _ := q.Prop("new_house")
-	x, y, z := s.land.KeepOrigin()
 	var heard []string
 	for _, n := range []int{2, 1} {
-		at := houses.Spots[n-1].Place.At
+		at, ok := s.land.KeepPlace(*houses.Spots[n-1].Place.At)
+		if !ok {
+			t.Fatalf("house %d has no place in this land", n)
+		}
 		ann.talk = nil
-		ann.walk([3]float64{at[0] + float64(x), at[1] + float64(y), at[2] + float64(z)})
+		ann.walk(at)
 		ann.ask(proto.PropAct{Act: proto.PropUse, Quest: q.ID, Prop: "new_house", Spot: n})
 		if ann.talk != nil {
 			heard = append(heard, ann.talk.Talk)

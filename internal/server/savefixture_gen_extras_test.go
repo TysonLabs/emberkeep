@@ -23,10 +23,12 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 	f, _ := keepplan.Finds{}.Take("smiths_key")
 	f, _ = f.Find("herb_nook")
 	p.finds = s.keptFinds(f)
-	if len(p.finds.Keys) != 1 || len(p.finds.Found) != 1 {
+	if s.land.HasKeep() && (len(p.finds.Keys) != 1 || len(p.finds.Found) != 1) {
 		t.Fatalf("the Keep has no smiths_key or herb_nook: %+v", p.finds)
 	}
-	s.open = map[string]bool{"herb_nook": true}
+	if s.land.HasKeep() {
+		s.open = map[string]bool{"herb_nook": true}
+	}
 	m.Open = s.openRooms()
 
 	// Form 17 (#451): each keeper's ledger: a chest opened, a bounty taken.

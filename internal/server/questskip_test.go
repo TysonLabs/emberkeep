@@ -18,7 +18,7 @@ func TestSkipToStep(t *testing.T) {
 	if len(errs) > 0 {
 		t.Fatal(errs)
 	}
-	s := newServer(t, 1)
+	s := oldServer(t, 1)
 	ann := join(t, s, "Ann")
 	if _, err := s.SkipToStep(ann.who, book, "every_kind", 1); err == nil {
 		t.Error("a keeper who is here was moved")

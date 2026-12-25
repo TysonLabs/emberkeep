@@ -37,6 +37,7 @@ type parts struct {
 // keeperParts is what the shared parts keep of a keeper.
 type keeperParts struct {
 	haste, hasteUntil float64 // how many times their speed they run, until when
+	slow, slowUntil   float64 // the share of their speed a chill leaves them, until when (#578)
 	hiddenUntil       float64 // enemies do not see them until then
 	caught            int     // the thrown shots they keep, and the harm of each
 	caughtHarm        int

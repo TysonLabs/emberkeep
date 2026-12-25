@@ -38,15 +38,16 @@ const version = 1
 
 // Limits of what a file may hold.
 const (
-	MaxID        = record.MaxID // the most bytes of an id
-	MaxObjective = 8            // the most words of an objective
-	MaxText      = 160          // the most characters of a line of talk or a hint
-	MaxAnswer    = 48           // the most characters of a choice
-	MaxSteps     = 40           // the most steps of a quest
-	maxName      = 48
-	maxCount     = 99
-	maxMemories  = 3
-	maxTough     = 40
+	MaxID            = record.MaxID // the most bytes of an id
+	MaxObjective     = 8            // the most words of an objective
+	MaxText          = 160          // the most characters of a line of talk or a hint
+	MaxAnswer        = 48           // the most characters of a choice
+	MaxSteps         = 40           // the most steps of a quest
+	maxName          = 48
+	maxObjectiveText = 80 // the most characters of an objective
+	maxCount         = 99
+	maxMemories      = 3
+	maxTough         = 40
 )
 
 // IDOK says whether id is one: 1 to MaxID of a to z, 0 to 9 and _, starting
@@ -93,6 +94,8 @@ type Quest struct {
 	// LeadsTo is a quest a keeper who followed this one is on at once when it
 	// is done: the story goes on where they stand. "" is none.
 	LeadsTo string `json:"leads_to,omitempty"`
+
+	home bool // it has the words of a Home world (Book.Home)
 }
 
 // Teller is who a quest is about, and who tells its Memories: the one who
@@ -116,6 +119,7 @@ type Needs struct {
 type Prop struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
+	Home  string `json:"home,omitempty"` // its name in a Home world (home.go)
 	Model string `json:"model"`
 	// Keep is what of the Keep's own it is, one of keepThings.
 	Keep  string `json:"keep,omitempty"`
@@ -191,6 +195,8 @@ const You = "you"
 type Line struct {
 	Who  string `json:"who"` // one of the cast, or You
 	Text string `json:"text"`
+	// Home is the text in a Home world (home.go), with a recording of its own.
+	Home string `json:"home,omitempty"`
 	// Clip is a movement the speaker makes with it: laugh, think, point...
 	Clip string `json:"clip,omitempty"`
 	// More says that only "Tell me more" shows it: the extra lore.
@@ -249,6 +255,8 @@ type Step struct {
 	// picture.
 	Objective string `json:"objective"`
 	Icon      string `json:"icon"`
+	// Home is what of its words is other in a Home world (home.go).
+	Home *HomeWords `json:"home,omitempty"`
 	// Marker is where the gold mark shows, when it is not where the kind's
 	// own data says.
 	Marker *Place `json:"marker,omitempty"`

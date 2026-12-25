@@ -161,6 +161,24 @@ func (g *game) haste() float64 {
 	return 1
 }
 
+// walkShare gives the share of their speed the player's own body keeps now
+// (physics.Input.AttackShare), or 0 for all of it: the least of those for an
+// attack that plays (#339), a raised shield (#371 S3) and a creature's chill,
+// which is what the server has, until the same moment (#578).
+func (g *game) walkShare() float64 {
+	least := g.attackShare()
+	slow, _, on := g.keeperIs(me, proto.StatusSlow, g.sclock.server(g.now()))
+	if !on {
+		slow = 0
+	}
+	for _, share := range []float64{g.guardShare(), slow} {
+		if share > 0 && (least == 0 || share < least) {
+			least = share
+		}
+	}
+	return least
+}
+
 func (g *game) learnLaid(e proto.Laid) {
 	if g.learnEmber(e) {
 		return

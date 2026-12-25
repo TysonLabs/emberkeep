@@ -21,7 +21,7 @@ import (
 // cragsLand is the game's land for one player with the crags beside its bog,
 // where cmd/emberkeep/testdata/crags has them.
 func cragsLand() worldgen.Land {
-	return worldgen.Fresh(7, 1).WithCrags(hexgrid.Hex{Q: 4, R: -2}, hexgrid.Hex{Q: 4, R: -3}, hexgrid.Hex{Q: 5, R: -3})
+	return worldgen.FreshOld(7, 1).WithCrags(hexgrid.Hex{Q: 4, R: -2}, hexgrid.Hex{Q: 4, R: -3}, hexgrid.Hex{Q: 5, R: -3})
 }
 
 // wholeCrags is a server whose land has the crags and the bog, with the
@@ -309,7 +309,7 @@ func TestAWorldWithNoCragsHasNoGoblins(t *testing.T) {
 			t.Fatal("the crags have hexagons: that is a change of its own (docs/crags.md)")
 		}
 	}
-	for what, s := range map[string]*Server{"new": newServer(t, 1), "old": oldWorld(t, 21, 0)} {
+	for what, s := range map[string]*Server{"new": oldServer(t, 1), "old": oldWorld(t, 21, 0)} {
 		ann := join(t, s, "Ann")
 		for _, z := range ann.welcome.Zones {
 			if z.ID == crags.ZoneID {
@@ -338,7 +338,7 @@ func TestAWorldKeepsItsCrags(t *testing.T) {
 	t.Parallel()
 	// A world is kept only with its zones off every later player's place, which
 	// the preview's [4, -3] is.
-	s := serverOn(t, worldgen.Fresh(7, 1).WithCrags(hexgrid.Hex{Q: 5, R: -3}, hexgrid.Hex{Q: 4, R: -2}))
+	s := serverOn(t, worldgen.FreshOld(7, 1).WithCrags(hexgrid.Hex{Q: 5, R: -3}, hexgrid.Hex{Q: 4, R: -2}))
 	want := s.land.Zones()
 	if len(want) != 2 || want[1].ID != crags.ZoneID {
 		t.Fatalf("the land's zones are %v", want)

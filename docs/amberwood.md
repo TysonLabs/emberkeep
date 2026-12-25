@@ -6,10 +6,10 @@ lantern mushrooms hang from their crowns, stone bridges arch over misty hollows,
 light burns in each mossy shrine. This page is about the land and how it is drawn.
 Its creatures' attacks are in [Architecture](architecture.md).
 
-**No world of the game has an Amberwood yet.** The zone's list of hexagons in
-`data/world/zones.json` is empty. While it is, the generator makes the same land as
-before, block for block (`TestLandAsBeforeTheBog`, `TestNoAmberwoodYet`). The wood is
-made only for a picture or a measurement, with `-amberwood`.
+**Every new world has the wood**, on `[1, -3]`, `[2, -3]` and `[1, -4]`, north of the Home Hex
+([The world hex map](world_hex_map.md)). A world from before #549 Phase 2 has none: its land is the same,
+block for block (`TestLandAsBeforeTheBog`, `TestNoAmberwoodYet`). For a picture elsewhere, `-amberwood` puts it on
+land of the Old layout.
 
 ## Look at it
 
@@ -148,19 +148,15 @@ runs, with other heavy work on the machine: compare the rows, do not read them a
 | In the wood, facing away from the Keep, by night | 3.5, 3.7 |
 | A bridge from the hollow | 3.5, 3.2 |
 
-## Before the zone gets its hexagons
+## Which worlds have it
 
-1. **#549 Phase 2.** `[1, -3]` and `[2, -3]` are the Heart's today, and `[1, -4]` is the
-   hexagon of player 14. The generator never puts the wood on either.
-2. **A new protocol version**, as the chunks then hold blocks an older game does not know
-   ([server.md](server.md#update-it)).
+Every new world, on the hexagons of `homeZones` (`internal/worldgen/home.go`). A world says itself which
+zones it has and where, in its save and to each game that joins
+([The Bubbling Bog](bog.md#which-worlds-have-it)). A world from before #549 Phase 2 keeps its land and never gets the wood.
 
 The Amberwood is the only zone for levels 7 to 9. An older one, `whispering_hollows`, is
 gone from the file (Design, #576). It never had hexagons or land, so no saved world names
 it.
-
-**Saved worlds are ready for it**, as for [the meadow](meadow.md#before-the-zone-gets-its-hexagons):
-a world says itself which zones it has and where, and one from before has no wood.
 
 ## Numbers to tune
 

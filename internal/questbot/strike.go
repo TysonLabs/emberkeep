@@ -47,6 +47,7 @@ func (k *keeper) strike(prop string, h *quest.Hit) {
 	if !k.walk([3]float64{t.Pos[0], k.pos[1], t.Pos[2]}, from) {
 		return
 	}
+	k.reached(prop, t.Spot, false, t.Pos)
 	k.yaw = math.Atan2(t.Pos[2]-k.pos[2], t.Pos[0]-k.pos[0])
 	k.handle(proto.Moved{Pos: k.pos, Yaw: k.yaw, Aim: k.yaw})
 	s := proto.Strike{Yaw: k.yaw, Point: t.Pos, Target: t.Pos, Seed: uint32(t.Spot)}
@@ -78,6 +79,7 @@ func (k *keeper) call(prop string) {
 	if t, ok := k.nearest(prop); !ok {
 		k.toMark(near)
 	} else if k.walk(t.Pos, near) {
+		k.reached(prop, t.Spot, false, t.Pos)
 		k.ask(proto.HoldKey{On: true})
 	}
 }
