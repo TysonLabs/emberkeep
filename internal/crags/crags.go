@@ -181,6 +181,11 @@ func radius(role string) float64 {
 	return pocketRadius
 }
 
+// Snap planned positions to a binary fraction of a block. Fused multiply-add
+// can otherwise change the order of equal-length spokes in zoneplan.Join,
+// which assigns bends and chooses loops by that order.
+func snap(x float64) float64 { return math.Round(x*65536) / 65536 }
+
 // place chooses the sites and the landmarks. Each hexagon is turned so that
 // its sites lie as far as they can from its neighbours', and the arena far
 // from the ways in.
@@ -209,7 +214,7 @@ func (p *Plan) place(doors [][2]hexgrid.Hex) {
 					r = arenaRing
 				}
 				a := turn + 2*math.Pi*float64(way*k)/float64(len(roles))
-				sites = append(sites, Site{Role: role, X: cx + r*math.Cos(a), Z: cz + r*math.Sin(a), Radius: radius(role)})
+				sites = append(sites, Site{Role: role, X: snap(cx + r*math.Cos(a)), Z: snap(cz + r*math.Sin(a)), Radius: radius(role)})
 			}
 			return sites
 		}
@@ -230,7 +235,7 @@ func (p *Plan) place(doors [][2]hexgrid.Hex) {
 			}
 		}
 		p.Sites = append(p.Sites, lay(turn, way)...)
-		m := Mark{Role: [MaxHexes]string{Heap, Camp, Spire}[i], X: cx, Z: cz}
+		m := Mark{Role: [MaxHexes]string{Heap, Camp, Spire}[i], X: snap(cx), Z: snap(cz)}
 		m.Radius = map[string]float64{Heap: heapRadius, Camp: CampRadius, Spire: spireRadius}[m.Role]
 		p.Marks = append(p.Marks, m)
 	}
@@ -291,11 +296,11 @@ func (p *Plan) fits(x, z, r float64) bool {
 }
 
 func (p *Plan) stand(role string, x, z, r, dx, dz float64) {
-	q := Prop{Role: role, X: x, Z: z, Radius: r}
+	q := Prop{Role: role, X: snap(x), Z: snap(z), Radius: r}
 	q.DX, q.DZ = facing(dx, dz)
 	p.Props = append(p.Props, q)
 	if role == Tent || role == Tower || role == Fire {
-		p.flat = append(p.flat, place{x: x, z: z, r: r + 0.5})
+		p.flat = append(p.flat, place{x: q.X, z: q.Z, r: r + 0.5})
 	}
 }
 
@@ -487,6 +492,25 @@ func (p *Plan) blend(x, z float64) float64 {
 // path is the height of a path at a point of its middle line: the floor's,
 // and at the border the land's own.
 func (p *Plan) path(w Walk, s float64) float64 {
+	// An entrance is straight. Spread the climb over the full distance
+	// from the border to the site's edge. Blending with the hillside
+	// near the site can concentrate the climb into two-block steps.
+	if !p.In(w.AX, w.AZ) {
+		for _, a := range p.places {
+			if a.x != w.BX || a.z != w.BZ {
+				continue
+			}
+			// Project the path onto the normal of the shared side.
+			ax, az := p.grid.Centre(p.grid.At(w.AX, w.AZ))
+			bx, bz := p.grid.Centre(p.grid.At(w.BX, w.BZ))
+			outside := p.grid.Outside(p.grid.At(w.BX, w.BZ), w.AX, w.AZ)
+			start := outside * w.Length * p.grid.Across() / ((bx-ax)*(w.BX-w.AX) + (bz-az)*(w.BZ-w.AZ))
+			x, z := w.At(start)
+			low, high := p.natural(x, z), float64(p.Base)+a.high
+			run := max(1, w.Length-a.r-start)
+			return low + (high-low)*min(max((s-start)/run, 0), 1)
+		}
+	}
 	x, z := w.At(s)
 	t := p.blend(x, z)
 	if t >= 1 {
