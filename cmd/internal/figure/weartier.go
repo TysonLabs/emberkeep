@@ -6,7 +6,8 @@ import (
 
 // tierSets are the tiers' colours for the pieces that have no .vox file: the
 // legs, the boots, the gloves and the sleeves are the built-in shapes in the
-// colours of the tier's own files. placeholder: Design has not drawn them.
+// colours of the tier's own files. placeholder: Design draws them later, and
+// agreed to these until then.
 var tierSets = map[string]*gear{
 	"meadow_copper": {
 		tier: 1, cloth: hex(0x6e4b30), clothDark: hex(0x6e4b30), trim: hex(0xe0b96b), legs: hex(0x6e4b30),

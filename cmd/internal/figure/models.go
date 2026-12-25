@@ -34,6 +34,9 @@ type Model struct {
 	// Weapon and Shield are the items the character came with. Either may
 	// be nil. Any character can hold them.
 	Weapon, Shield *Item
+	// wornMain and wornOff are the loot pieces a look put in its hands
+	// (Dress, Hands), or nil.
+	wornMain, wornOff *Item
 	// Cape is the cape it came with (Dress), or nil. A Figure's own Cape is
 	// worn in its place.
 	Cape *Cape

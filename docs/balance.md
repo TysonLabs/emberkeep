@@ -272,7 +272,7 @@ level 10, that is 700 and 843, and no gear is 280.
 | Tier | Common | Uncommon (crafted) | Rare | Epic | Crafted, at level 10 | Crafted: attack, defense, health |
 |---|---|---|---|---|---|---|
 | Meadow Copper | 139 | 154 | 171 | 188 | 405 | 8, 21, 18 |
-| Crag Iron | 182 | 200 | 220 | 240 | 506 | 15, 33, 31 |
+| Crag Crystal | 182 | 200 | 220 | 240 | 506 | 15, 33, 31 |
 | Bog-Hide | 233 | 255 | 277 | 301 | 623 | 22, 45, 44 |
 | Amber-Gilt | 293 | 318 | 344 | 372 | 756 | 29, 57, 57 |
 | Ashen Obsidian | 362 | 391 | 421 | 452 | 907 | 36, 69, 70 |
