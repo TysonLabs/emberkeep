@@ -6,6 +6,7 @@ Two voice designs, A and B, for each character. The owner of the game listens on
 |---|---|---|
 | `auditions.json` | The Old Keeper, the ten giants of the quest scripts, the gate guardian with the scarf, the ghost | Chosen on 24 December 2026. These voices are in `../cast.json` |
 | `auditions2.json` | The guardian with the beard, the burglar, the onion, the two weeds, the lamplighter | Not chosen yet |
+| `auditions3.json` | The Hero and the Narrator, who read the answers of a talk aloud | Not chosen yet |
 
 **A design that was not chosen is not in the game.** The rules of [Spoken lines](../../../docs/speech.md) hold here too, and the tool checks them. Every
 voice is made from the written description in the file, never from a real person.

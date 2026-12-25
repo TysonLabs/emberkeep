@@ -53,7 +53,7 @@ game design, the architecture decisions, and the roadmap.
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
-  draws the Settings pane in another window and UI size, and `-menu sound` and `-menu pip` its other pages.
+  draws the Settings pane in another window and UI size, and `-menu sound`, `-menu reading` and `-menu pip` its other pages.
   `-fight -joke riddle_stick` (or `riddle_stick:answer`) has Pip tell that joke; without `-screenshot`, it is the first he tells (`docs/pip.md`).
   `-menu guide` (with `-demo` to show the HUD)
   draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas`, `-menu blueprints` and `-menu stats` open it at those pages.

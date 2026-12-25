@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/audio"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // The Sound page of the Settings pane, and how loud everything is. The
@@ -23,6 +24,9 @@ type soundSettings struct {
 	// PlayAway keeps the sound while another window is used. The default
 	// is quiet then: "Quiet when away" is on.
 	PlayAway bool `json:"play_away,omitempty"`
+	// Reader is who reads a talk's answers aloud as they are pointed at, one
+	// of quest.Readers. It is left out of the file for the default, nobody.
+	Reader string `json:"reader,omitempty"`
 	// How loud everything is, and each part of it.
 	Overall loudness `json:"overall,omitzero"`
 	Effects loudness `json:"effects,omitzero"`
@@ -105,12 +109,13 @@ func (s soundSettings) tune(m audio.Mixer, focused bool) {
 const (
 	soundDescription   = "Off makes the whole game silent. The sliders stay where you put them."
 	overallDescription = "Makes the whole game louder or quieter."
+	readerDescription  = "For players who are learning to read. In a talk, point at an answer to hear it. Sound must be on."
 	awayDescription    = "On makes the game silent while you use another window."
 	// noDeviceDescription takes the place of soundDescription when the
 	// game found nothing to play on.
 	noDeviceDescription = "No speakers found. Connect some and start the game again."
 	effectsLoudAbout    = "Fights, footsteps, building and buttons."
-	voicesDescription   = "For later: nobody talks yet."
+	voicesDescription   = "Pip, the giants and everyone else who talks."
 	musicDescription    = "The tunes that play."
 	placesDescription   = "Birds, wind, water and fires around you."
 )
@@ -124,6 +129,12 @@ var soundList = []settingRow{
 	{"", setVoices, "Voices", 0, voicesDescription},
 	{"", setMusic, "Music", 0, musicDescription},
 	{"", setPlaces, "Places", 0, placesDescription},
+}
+
+// readingList is the rows of the Reading page: help for those who are
+// learning to read.
+var readingList = []settingRow{
+	{"READING", setReader, "Read answers to me", settingButton, readerDescription},
 }
 
 // soundRows gives the rows of the Sound page as they are now: with no
@@ -201,6 +212,27 @@ func (g *game) setQuietAway(on bool) {
 		return
 	}
 	g.settings.Sound.PlayAway = !on
+	g.keepSettings()
+}
+
+// readerNames are the buttons of "Read answers to me": nobody, and then
+// quest.Readers in their order.
+var readerNames = []string{"Off", "Hero", "Narrator"}
+
+// reader gives the button that is chosen: Off for one that is missing or
+// not known.
+func (s soundSettings) reader() int { return slices.Index(quest.Readers, s.Reader) + 1 }
+
+// setReader picks who reads the answers, by the button, and keeps the choice.
+func (g *game) setReader(i int) {
+	who := ""
+	if i > 0 {
+		who = quest.Readers[i-1]
+	}
+	if g.settings.Sound.Reader == who {
+		return
+	}
+	g.settings.Sound.Reader = who
 	g.keepSettings()
 }
 

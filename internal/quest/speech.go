@@ -3,6 +3,7 @@ package quest
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // The ids of the spoken lines (docs/speech.md). The game works them out from
@@ -36,6 +37,23 @@ func (q *Quest) HintID(step string, show bool) string {
 		return q.ID + "-" + step + "-show"
 	}
 	return q.ID + "-" + step + "-nudge"
+}
+
+// Readers are the voices that may read a talk's answers aloud to the player
+// (docs/speech.md, "Answers read aloud"). They are nobody in the world, so
+// they are not in the cast.
+var Readers = []string{"hero", "narrator"}
+
+// AnswerID gives the id of the recording of an answer of one of the quest's
+// talks, as a reader says it.
+func (q *Quest) AnswerID(reader, talk, choice string) string {
+	return ReadID(reader, q.ID, talk, choice)
+}
+
+// ReadID is the id of a recording of a reader: every reader has the same
+// words, so it starts with who says them.
+func ReadID(reader string, parts ...string) string {
+	return reader + "-" + strings.Join(parts, "-")
 }
 
 // SpokenID is the id of the nth line, from 1, of a talk of a quest.

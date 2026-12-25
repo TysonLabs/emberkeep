@@ -1,0 +1,67 @@
+{
+ "page": "emberkeep-voice-auditions-3",
+ "characters": {
+  "hero": {
+   "name": "The Hero",
+   "part": "Reads the answers in a talk aloud, as if the player says them.",
+   "ref_text": "I am ready! Show me the way, and I will be very brave.",
+   "lines": [
+    "Are you a talking fire?",
+    "It is horrible, and I love you.",
+    "I am not scared at all.",
+    "What happened here, long ago?"
+   ],
+   "options": {
+    "a": {
+     "note": "A bold young woman, ready for anything.",
+     "about": "A bold young woman of twenty, the hero of an adventure. Strong, low, slightly husky alto female voice, sporty and sure of herself, grinning, a Californian American accent. Clear speech, for a children's story.",
+     "speed": 1.0,
+     "pitch": [
+      150,
+      280
+     ]
+    },
+    "b": {
+     "note": "A brave, friendly young man.",
+     "about": "A brave young man of twenty, the hero of an adventure. Strong, round, resonant baritone male voice, bold, friendly and upbeat, a plain American accent. Clear speech, for a children's story.",
+     "speed": 1.0,
+     "pitch": [
+      95,
+      200
+     ]
+    }
+   }
+  },
+  "narrator": {
+   "name": "The Narrator",
+   "part": "Reads the answers in a talk aloud, as someone reading a picture book to the player.",
+   "ref_text": "Once upon a time, there was a small fire that would not go out.",
+   "lines": [
+    "Are you a talking fire?",
+    "It is horrible, and I love you.",
+    "I am not scared at all.",
+    "What happened here, long ago?"
+   ],
+   "options": {
+    "a": {
+     "note": "A warm grandmother with a picture book.",
+     "about": "A warm grandmother of sixty-five reading a picture book aloud. Low, rich, smoky contralto female voice, full and steady, cosy and playful, a soft American Southern accent. Clear speech, for a children's story.",
+     "speed": 1.0,
+     "pitch": [
+      120,
+      225
+     ]
+    },
+    "b": {
+     "note": "A deep, kind storyteller.",
+     "about": "A kind storyteller of fifty reading a grand adventure aloud. Deep, rich, velvety baritone male voice, warm and full of wonder, steady and clear, an American accent. Clear speech, for a children's story.",
+     "speed": 1.0,
+     "pitch": [
+      70,
+      160
+     ]
+    }
+   }
+  }
+ }
+}

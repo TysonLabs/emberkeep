@@ -166,6 +166,30 @@
         "Aaaaah! Oh, I do beg your pardon.",
         "Argh! Oh, I do beg your pardon."
       ]
+    },
+    "hero-better_together-hello-wave": {
+      "text": "(Wave at him.)",
+      "say": "Wave at him."
+    },
+    "hero-polite_weeds-gossips-hello": {
+      "text": "(whisper) Hello.",
+      "say": "Hello."
+    },
+    "hero-polite_weeds-gossips-what": {
+      "text": "WHAT DO THEY SAY?",
+      "say": "What do they say?"
+    },
+    "narrator-better_together-hello-wave": {
+      "text": "(Wave at him.)",
+      "say": "Wave at him."
+    },
+    "narrator-polite_weeds-gossips-hello": {
+      "text": "(whisper) Hello.",
+      "say": "Hello."
+    },
+    "narrator-polite_weeds-gossips-what": {
+      "text": "WHAT DO THEY SAY?",
+      "say": "What do they say?"
     }
   }
 }

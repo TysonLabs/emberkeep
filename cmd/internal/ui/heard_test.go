@@ -19,3 +19,21 @@ func TestHeardCountsReturningToTheSamePart(t *testing.T) {
 		t.Fatalf("returning to the part counted %d moves, want 2", got)
 	}
 }
+
+// Marked tells of the button drawn last, and of no other.
+func TestMarkedIsOfTheLastButton(t *testing.T) {
+	k := Kit{mx: 25, my: 35, keys: true, focus: focus{at: 1}}
+	a, b := Rect{X: 20, Y: 30, W: 120, H: MinTarget}, Rect{X: 220, Y: 30, W: 120, H: MinTarget}
+	k.part(a, true)
+	if over, ring := k.Marked(); !over || ring {
+		t.Errorf("under the pointer: over %v, ring %v", over, ring)
+	}
+	k.part(b, true)
+	if over, ring := k.Marked(); over || !ring {
+		t.Errorf("with the ring: over %v, ring %v", over, ring)
+	}
+	k.part(a, false)
+	if over, ring := k.Marked(); over || ring {
+		t.Errorf("one that cannot be used: over %v, ring %v", over, ring)
+	}
+}

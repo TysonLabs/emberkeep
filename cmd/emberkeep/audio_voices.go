@@ -33,7 +33,8 @@ type spokenLine struct{ who, id string }
 type voiceHeard struct {
 	line  spokenLine
 	age   float64 // of its bubble, in the last frame
-	since float64 // how long it has been on the screen
+	since float64 // how long it has waited for its recording
+	up    float64 // how long it has been on the screen
 	done  bool    // it was begun, or it is too late for it
 	h     audio.Handle
 	// ends is the age of the bubble at which the line is said.
@@ -46,6 +47,7 @@ func (d *director) voiceSounds(g *game, dt float64) {
 	line, age := bubbleLine(g)
 	if line != v.line || age < v.age {
 		d.hush()
+		d.letTalk() // audio_answers.go
 		v.line = line
 		if line.id != "" {
 			for _, l := range nextLines(g) {
@@ -54,6 +56,7 @@ func (d *director) voiceSounds(g *game, dt float64) {
 		}
 	}
 	v.age = age
+	v.up += dt
 	if line.id == "" {
 		return
 	}
@@ -206,6 +209,9 @@ func nextLines(g *game) (out []spokenLine) {
 	}
 	if t.more() {
 		add(g.recording(t, t.talk.Lines[t.at+1], 0))
+	}
+	for _, l := range g.readable() {
+		add(l)
 	}
 	if n := t.after(); n >= 0 {
 		add(g.recording(t, t.talk.Lines[n], 0))

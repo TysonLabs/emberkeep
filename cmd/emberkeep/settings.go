@@ -196,6 +196,8 @@ const (
 	setVoices
 	setMusic
 	setPlaces
+	// The Reading page.
+	setReader
 	// The Pip page.
 	setPipJokes
 )
@@ -208,14 +210,15 @@ const onPages = -1
 const (
 	pageGame = iota
 	pageSound
-	pagePip // pip_jokes.go
+	pageReading // settings_sound.go
+	pagePip     // pip_jokes.go
 )
 
 // settingPages are the pages: their names and their rows.
 var settingPages = []struct {
 	name string
 	rows []settingRow
-}{pageGame: {"Game", settingList}, pageSound: {"Sound", soundList}, pagePip: {"Pip", pipList}}
+}{pageGame: {"Game", settingList}, pageSound: {"Sound", soundList}, pageReading: {"Reading", readingList}, pagePip: {"Pip", pipList}}
 
 // settingsView is the state of the Settings pane.
 type settingsView struct {
@@ -292,7 +295,7 @@ func (g *game) usable(row int) bool {
 	switch {
 	case row == setScreenShake:
 		return !g.settings.ReducedMotion
-	case row == setAway || slides(row):
+	case row == setAway || row == setReader || slides(row):
 		return !g.settings.Sound.Off
 	}
 	return true
@@ -358,6 +361,8 @@ func choices(row int) []string {
 		return uiSizeNames[:]
 	case setPipJokes:
 		return jokeNames
+	case setReader:
+		return readerNames
 	}
 	return []string{"Off", "On"}
 }
@@ -391,6 +396,8 @@ func (g *game) pickChoice(row, i int) {
 		g.setSoundOn(i == 1)
 	case setAway:
 		g.setQuietAway(i == 1)
+	case setReader:
+		g.setReader(i)
 	default:
 		g.setReducedMotion(i == 1)
 	}
@@ -416,6 +423,8 @@ func (g *game) chosen(row int) int {
 		return int(g.settings.uiSize())
 	case setPipJokes:
 		return g.settings.jokes()
+	case setReader:
+		return g.settings.Sound.reader()
 	case setSound:
 		on = !g.settings.Sound.Off
 	case setAway:
