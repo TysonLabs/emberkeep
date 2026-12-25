@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/lootdrop"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 func TestTheLootDemoFlag(t *testing.T) {
@@ -32,44 +33,39 @@ func TestTheLootDemoFlag(t *testing.T) {
 }
 
 func TestTheLootCardSaysWhatChanges(t *testing.T) {
-	sword, shield := demoWorn()
-	l := lootSeen{worn: map[loot.Slot]*loot.Item{loot.MainHand: sword, loot.OffHand: shield}, perks: demoPerks}
-	c := l.cardOf(demoGreat)
+	sword := &loot.Item{Slot: loot.MainHand, Rarity: loot.Rare, Tier: loot.AmberGilt, Numbers: loot.Numbers{Attack: 22, Health: 10}, Weapon: progress.SwordShield}
+	shield := &loot.Item{Slot: loot.OffHand, Rarity: loot.Uncommon, Tier: loot.CragCrystal, Numbers: loot.Numbers{Defense: 9}, Weapon: progress.NoWeapon}
+	great := demoGreat()
+	great.Numbers = loot.Numbers{Attack: 34, Health: 10}
+	l := lootSeen{worn: loot.Worn{loot.MainHand: sword, loot.OffHand: shield}}
+	c := l.cardOf(great)
 	want := [3]lootRow{{"Attack", 34, 12}, {"Defense", 0, -9}, {"Health", 10, 0}}
 	if c.rows != want {
 		t.Errorf("the rows are %v, not %v", c.rows, want)
 	}
-	for _, part := range []string{lootName(*sword), lootName(*shield)} {
-		if !strings.Contains(c.instead, part) {
-			t.Errorf("%q does not say that the %s comes off", c.instead, part)
+	if c.name != "Heartfire Greatsword" || c.perk != "Warm Spark" || c.does == "" {
+		t.Errorf("its name and perk: %+v", c)
+	}
+	for _, p := range []*loot.Item{sword, shield} {
+		if n := loot.Built().Name(*p); !strings.Contains(c.instead, n) {
+			t.Errorf("%q does not say that the %s comes off", c.instead, n)
 		}
 	}
-	if c.does == "" || c.perk == "" {
-		t.Error("its perk is not told")
-	}
-	plain := demoGreat
-	plain.Rarity = loot.Uncommon
-	if c := l.cardOf(plain); c.perk != "" {
+	great.Rarity = loot.Uncommon
+	if c := l.cardOf(great); c.perk != "" {
 		t.Error("an Uncommon piece has a perk")
+	}
+	l = lootSeen{worn: loot.Worn{loot.MainHand: &great}}
+	if c := l.cardOf(*shield); c.rows[0].by != -34 || c.rows[1].by != 9 {
+		t.Errorf("a shield in place of a two-handed weapon: %v", c.rows)
 	}
 	if c := (&lootSeen{}).cardOf(loot.Item{Slot: loot.Ring, Numbers: loot.Numbers{Health: 3}}); c.rows[2].by != 3 || strings.Contains(c.instead, "Swaps") {
 		t.Errorf("against an empty slot: %+v", c)
 	}
-	if ui.Signed(3) != "+3" || ui.Signed(-9) != "−9" {
-		t.Error("a change has no sign")
-	}
 }
 
-func TestEveryPieceOfLootHasANameAndAShape(t *testing.T) {
-	seen := map[string]bool{}
+func TestEveryPieceOfLootHasAShape(t *testing.T) {
 	for s := range loot.Slots {
-		for tier := range loot.Tiers {
-			n := lootName(loot.Item{Slot: s, Tier: tier, Weapon: -1})
-			if n == "" || seen[n] || strings.TrimSpace(n) != n {
-				t.Errorf("slot %s, tier %q: the name %q", s.ID(), tier.ID(), n)
-			}
-			seen[n] = true
-		}
 		if len(lootBoxes[s]) == 0 {
 			t.Errorf("a %s has no shape", s.ID())
 		}

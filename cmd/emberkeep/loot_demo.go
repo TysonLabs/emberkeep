@@ -136,12 +136,11 @@ func (g *game) demoDrops(at float64, seed uint32, bench bool) []lootdrop.Drop {
 		return out
 	}
 	sword, shield := demoWorn()
-	g.loot.worn = map[loot.Slot]*loot.Item{loot.MainHand: sword, loot.OffHand: shield}
-	g.loot.perks = demoPerks
+	g.loot.worn = loot.Worn{loot.MainHand: sword, loot.OffHand: shield}
 	return []lootdrop.Drop{
-		lying(demoGreat, spot(4, 1.3), 0),
-		lying(loot.Item{Slot: loot.Boots, Rarity: loot.Uncommon}, spot(5, 3.4), 1),
-		lying(loot.Item{Slot: loot.Ring, Rarity: loot.Rare}, spot(5.2, -2.2), 2),
+		lying(demoGreat(), spot(4, 1.3), 0),
+		lying(loot.Item{Slot: loot.Boots, Rarity: loot.Uncommon, Tier: loot.MeadowCopper, Weapon: progress.NoWeapon}, spot(5, 3.4), 1),
+		lying(loot.Item{Slot: loot.Ring, Rarity: loot.Rare, Tier: loot.MeadowCopper, Weapon: progress.NoWeapon}, spot(5.2, -2.2), 2),
 	}
 }
 
@@ -154,23 +153,21 @@ func demoItems(n int) []loot.Item {
 	rarities := []loot.Rarity{loot.Common, loot.Uncommon, loot.Legendary, loot.Common, loot.Rare, loot.Uncommon, loot.Epic, loot.Common, loot.Rare, loot.Uncommon}
 	out := make([]loot.Item, n)
 	for i := range out {
-		out[i] = loot.Item{Slot: loot.Slot((i * 3) % int(loot.Slots)), Rarity: rarities[i%len(rarities)], Weapon: progress.NoWeapon}
+		out[i], _ = loot.Built().Piece(loot.Slot((i*3)%int(loot.Slots)), loot.MeadowCopper, rarities[i%len(rarities)], progress.SwordShield)
 	}
 	return out
 }
 
-// demoGreat is the piece of the card: a weapon for both hands, so that one
-// number goes up, one down and one stays. The numbers, and the perk with
-// its words, are of the demo alone.
-var demoGreat = loot.Item{
-	Slot: loot.MainHand, Rarity: loot.Legendary, Tier: loot.HeartfireDragonscale,
-	Numbers: loot.Numbers{Attack: 34, Health: 10}, Perk: "demo_warm_heart",
-	Weapon: progress.NoWeapon, TwoHanded: true,
+// demoGreat is the piece of the card: a boss's weapon for both hands, so that
+// one number goes up and one down.
+func demoGreat() loot.Item {
+	it, _ := loot.Built().Unique("heartfire_greatsword")
+	return it
 }
 
-var demoPerks = map[string]lootPerk{"demo_warm_heart": {"Warm Heart", "Friends near you heal a little when you land a hit."}}
-
+// demoWorn is what the keeper of the card wears.
 func demoWorn() (sword, shield *loot.Item) {
-	return &loot.Item{Slot: loot.MainHand, Rarity: loot.Rare, Tier: loot.AmberGilt, Numbers: loot.Numbers{Attack: 22, Health: 10}, Weapon: progress.NoWeapon},
-		&loot.Item{Slot: loot.OffHand, Rarity: loot.Uncommon, Tier: loot.CragCrystal, Numbers: loot.Numbers{Defense: 9}, Weapon: progress.NoWeapon}
+	a, _ := loot.Built().Piece(loot.MainHand, loot.AmberGilt, loot.Rare, progress.SwordShield)
+	b, _ := loot.Built().Piece(loot.OffHand, loot.CragCrystal, loot.Uncommon, progress.NoWeapon)
+	return &a, &b
 }

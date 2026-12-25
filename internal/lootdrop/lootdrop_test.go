@@ -149,20 +149,3 @@ func TestTheCardIsOfThePieceAimedAtElseTheNearest(t *testing.T) {
 		t.Errorf("with none near: %d", got)
 	}
 }
-
-func TestATwoHandedWeaponIsComparedWithBothHandsAndTheShieldToo(t *testing.T) {
-	sword := &loot.Item{Slot: loot.MainHand, Numbers: loot.Numbers{Attack: 5}}
-	shield := &loot.Item{Slot: loot.OffHand, Numbers: loot.Numbers{Defense: 6}}
-	great := loot.Item{Slot: loot.MainHand, TwoHanded: true, Numbers: loot.Numbers{Attack: 9}}
-	worn := map[loot.Slot]*loot.Item{loot.MainHand: sword, loot.OffHand: shield}
-	if got := loot.ChangeAll(great, TakesOff(great, worn)...); got != (loot.Numbers{Attack: 4, Defense: -6}) {
-		t.Errorf("a two-handed weapon: %+v", got)
-	}
-	if got := TakesOff(*sword, worn); len(got) != 1 || got[0] != sword {
-		t.Errorf("a one-handed weapon takes off %v", got)
-	}
-	worn = map[loot.Slot]*loot.Item{loot.MainHand: &great}
-	if got := loot.ChangeAll(*shield, TakesOff(*shield, worn)...); got != (loot.Numbers{Attack: -9, Defense: 6}) {
-		t.Errorf("a shield in place of a two-handed weapon: %+v", got)
-	}
-}

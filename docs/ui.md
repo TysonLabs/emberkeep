@@ -2137,9 +2137,10 @@ and `loot_card.go`.
   two-handed weapon.
 - **In a fight** there is no card while any danger mark shows. A menu hides it
   too.
+- Names, perks and their words come from `data/gear/catalogue.json`.
 - The pieces themselves are simple shapes for now, one for each slot, drawn
-  by `drawLootPiece` alone. Their names on the card are made from the slot and
-  the material until the pieces have names.
+  by `drawLootPiece` alone: the models of `models/gear` are worn, and none is
+  made to lie on the ground yet.
 
 `-loot-demo fountain`, `beams` or `card` shows each, in play too, where the
 fountain comes again every 6 s with its chimes. `-loot-demo fountain,SECONDS`

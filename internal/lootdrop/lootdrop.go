@@ -285,28 +285,3 @@ func dist(a, b [3]float64) float64 {
 	x, y, z := a[0]-b[0], a[1]-b[1], a[2]-b[2]
 	return math.Sqrt(x*x + y*y + z*z)
 }
-
-// TakesOff gives the worn pieces that come off for item: the one in its
-// slot, for a two-handed weapon the off-hand piece too, and for an off-hand
-// piece the two-handed weapon. An empty slot gives nothing. It is what
-// loot.ChangeAll compares with.
-func TakesOff(item loot.Item, worn map[loot.Slot]*loot.Item) []*loot.Item {
-	var off []*loot.Item
-	add := func(p *loot.Item) {
-		if p != nil {
-			off = append(off, p)
-		}
-	}
-	add(worn[item.Slot])
-	switch item.Slot {
-	case loot.MainHand:
-		if item.TwoHanded {
-			add(worn[loot.OffHand])
-		}
-	case loot.OffHand:
-		if m := worn[loot.MainHand]; m != nil && m.TwoHanded {
-			add(m)
-		}
-	}
-	return off
-}

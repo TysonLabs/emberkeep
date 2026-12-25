@@ -23,13 +23,9 @@ type lootSeen struct {
 	drops []lootdrop.Drop
 	// chimes are the sounds of what was dropped in this frame.
 	chimes []lootdrop.Chime
-	worn   map[loot.Slot]*loot.Item // what the keeper wears, to compare with
-	perks  map[string]lootPerk      // the words of the perks, by id
+	worn   loot.Worn // what the keeper wears, to compare with
 	demo   lootDemo
 }
-
-// lootPerk is a perk in words.
-type lootPerk struct{ name, words string }
 
 // dropLoot shows pieces that were thrown up together.
 func (g *game) dropLoot(drops []lootdrop.Drop) {

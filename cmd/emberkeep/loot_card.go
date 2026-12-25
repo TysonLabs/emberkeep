@@ -8,7 +8,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/loot"
-	"github.com/TysonLabs/emberkeep/internal/lootdrop"
 )
 
 // The card of a piece on the ground (#604, "Loot on the ground" in
@@ -40,53 +39,21 @@ type lootCard struct {
 
 // cardOf puts a piece in words, against what the keeper wears.
 func (l *lootSeen) cardOf(it loot.Item) lootCard {
-	off := lootdrop.TakesOff(it, l.worn)
-	by := loot.ChangeAll(it, off...)
-	c := lootCard{rarity: it.Rarity, name: lootName(it), instead: "You wear nothing here yet"}
+	all := loot.Built()
+	off, by := l.worn.ComesOff(it), l.worn.Change(it)
+	c := lootCard{rarity: it.Rarity, name: all.Name(it), instead: "You wear nothing here yet"}
 	if len(off) > 0 {
 		names := make([]string, len(off))
 		for i, o := range off {
-			names[i] = lootName(*o)
+			names[i] = all.Name(*o)
 		}
 		c.instead = "Swaps out " + strings.Join(names, " and ")
 	}
 	c.rows = [3]lootRow{{"Attack", it.Attack, by.Attack}, {"Defense", it.Defense, by.Defense}, {"Health", it.Health, by.Health}}
-	if p, ok := l.perks[it.Perk]; ok && it.Rarity.HasPerk() {
-		c.perk, c.does = p.name, p.words
+	if p, ok := all.Perk(it.Perk); ok && it.Rarity.HasPerk() {
+		c.perk, c.does = p.Name, p.Words
 	}
 	return c
-}
-
-// lootSlotWords and lootTierWords are a crafted piece's name in words. They
-// are placeholders until package loot has the names.
-var (
-	lootSlotWords = [loot.Slots]string{"Helm", "Chest Piece", "Leggings", "Boots", "Gloves", "Cape", "Amulet", "Ring", "Weapon", "Shield"}
-	lootTierWords = [loot.Tiers]string{"", "Copper", "Crystal", "Hide", "Amber", "Obsidian", "Dragonscale"}
-)
-
-// lootName gives a piece's name: "Dragonscale Helm". A signature piece's is
-// its id in words until it has a name of its own.
-func lootName(it loot.Item) string {
-	if it.Unique != "" {
-		words := strings.Split(it.Unique, "_")
-		for i, w := range words {
-			if w != "" {
-				words[i] = strings.ToUpper(w[:1]) + w[1:]
-			}
-		}
-		return strings.Join(words, " ")
-	}
-	if it.Slot < 0 || it.Slot >= loot.Slots {
-		return ""
-	}
-	name := lootSlotWords[it.Slot]
-	if it.Slot == loot.MainHand && it.Weapon.Built() {
-		name = weaponName(it.Weapon)
-	}
-	if it.Tier > loot.NoTier && it.Tier < loot.Tiers {
-		name = lootTierWords[it.Tier] + " " + name
-	}
-	return name
 }
 
 // showsLootCard says whether there is a card to read now. While a danger
@@ -134,7 +101,11 @@ func (s *scene) drawLootCard(g *game, cam *flycam.Camera) {
 	k.Shape(x+8, y+float32(ui.Body)/2, 8, impact.LootBadge(c.rarity), ink)
 	k.Label(x+24, y-1, c.rarity.Name(), ui.Body, ui.Strong, ink)
 	y += 24
-	k.Label(x, y, fitIn(k, c.name, ui.Heading, ui.Strong, inner), ui.Heading, ui.Strong, ui.Text)
+	size := ui.Heading
+	if k.Measure(c.name, size, ui.Strong) > inner { // the bosses' pieces have long names
+		size = ui.Body
+	}
+	k.Label(x, y, fitIn(k, c.name, size, ui.Strong, inner), size, ui.Strong, ui.Text)
 	y += 28
 	k.Lines(x, y, inner, c.instead, ui.Small, ui.Plain, ui.TextDim)
 	y += insteadTall + 2*ui.Grid
