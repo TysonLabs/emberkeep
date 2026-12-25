@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/prefs"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -353,5 +354,62 @@ func TestAPictureSavesNoSettings(t *testing.T) {
 	g.setReducedMotion(true)
 	if err := saveSettings("", g.settings); err != nil {
 		t.Errorf("saving with no path: %v", err)
+	}
+}
+
+// The launcher writes the game's settings file: every choice it can make is
+// one the game reads as the same choice, and the two start alike.
+func TestTheGameReadsWhatTheLauncherChose(t *testing.T) {
+	path := filepath.Join(t.TempDir(), settingsFile)
+	same := func(when string) {
+		t.Helper()
+		g, l := loadSettings(path), prefs.Load(path)
+		if g.Windowed != l.Windowed || g.ThirdPerson != l.ThirdPerson || g.ReducedMotion != l.ReducedMotion ||
+			int(g.quality()) != l.Effects || detailChoice(g.detailQuality()) != l.Detail {
+			t.Errorf("%s: the game reads %+v, the launcher shows %+v", when, g, l)
+		}
+	}
+	same("no file")
+	for i := range prefs.DetailWords {
+		if err := prefs.SetDetail(path, i); err != nil {
+			t.Fatal(err)
+		}
+		if got := detailChoice(loadSettings(path).detailQuality()); got != i {
+			t.Errorf("Detail %s is read as button %d", prefs.DetailWords[i], got)
+		}
+	}
+	for i := range prefs.EffectsWords {
+		if err := prefs.SetEffects(path, i); err != nil {
+			t.Fatal(err)
+		}
+		if got := int(loadSettings(path).quality()); got != i {
+			t.Errorf("Effects %s is read as button %d", prefs.EffectsWords[i], got)
+		}
+	}
+	for _, set := range []func(string, bool) error{prefs.SetWindowed, prefs.SetThirdPerson, prefs.SetReducedMotion} {
+		if err := set(path, true); err != nil {
+			t.Fatal(err)
+		}
+		same("after a change")
+	}
+}
+
+func TestFullScreenIsKeptForTheNextGame(t *testing.T) {
+	path := filepath.Join(t.TempDir(), settingsFile)
+	g := &game{keepAt: path, settings: loadSettings(path)}
+	if g.settings.Windowed {
+		t.Fatal("a new game starts in a window")
+	}
+	g.setWindowed(false) // as each frame does: nothing changed, so nothing is written
+	if _, err := os.Stat(path); err == nil {
+		t.Error("the file was written with no change")
+	}
+	g.setWindowed(true)
+	if !prefs.Load(path).Windowed {
+		t.Error("F11 to a window was not kept")
+	}
+	g.setWindowed(false)
+	if prefs.Load(path).Windowed {
+		t.Error("F11 back to full screen was not kept")
 	}
 }

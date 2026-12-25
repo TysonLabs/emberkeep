@@ -14,7 +14,7 @@ func TestTheRestOfTheFileIsLeftAlone(t *testing.T) {
 	if err := os.WriteFile(path, []byte(was), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if got := Load(path); got != (Prefs{Volume: 0, Size: Auto}) {
+	if got := Load(path); got.Volume != 0 || got.Size != Auto {
 		t.Fatalf("sound that is off: %+v", got)
 	}
 	if err := SetVolume(path, 65); err != nil {
@@ -23,7 +23,7 @@ func TestTheRestOfTheFileIsLeftAlone(t *testing.T) {
 	if err := SetSize(path, Large); err != nil {
 		t.Fatal(err)
 	}
-	if got := Load(path); got != (Prefs{Volume: 65, Size: Large}) {
+	if got := Load(path); got.Volume != 65 || got.Size != Large {
 		t.Fatalf("after the changes: %+v", got)
 	}
 	var got, want map[string]any
@@ -43,7 +43,7 @@ func TestTheRestOfTheFileIsLeftAlone(t *testing.T) {
 func TestAFileThatIsMissingOrBroken(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "new", File)
-	if got := Load(path); got != (Prefs{Volume: VolumeStart, Size: Auto}) {
+	if got := Load(path); got != starts() {
 		t.Fatalf("no file: %+v", got)
 	}
 	if err := SetVolume(path, 0); err != nil || Load(path).Volume != 0 {
@@ -56,5 +56,33 @@ func TestAFileThatIsMissingOrBroken(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(broken); string(b) != `{"third_person":tr` {
 		t.Errorf("the broken file is now %q", b)
+	}
+}
+
+func TestHowTheGameLooksIsKept(t *testing.T) {
+	path := filepath.Join(t.TempDir(), File)
+	if got := Load(path); got != starts() || got.Windowed {
+		t.Fatalf("a new game starts as %+v, want full screen and the game's own starts", got)
+	}
+	for _, err := range []error{SetWindowed(path, true), SetDetail(path, 3), SetEffects(path, 2), SetThirdPerson(path, true), SetReducedMotion(path, true)} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := Prefs{Volume: VolumeStart, Size: Auto, Windowed: true, Detail: 3, Effects: 2, ThirdPerson: true, ReducedMotion: true}
+	if got := Load(path); got != want {
+		t.Errorf("read back %+v, want %+v", got, want)
+	}
+	if err := SetWindowed(path, false); err != nil || Load(path).Windowed {
+		t.Errorf("full screen was not kept: %v", err)
+	}
+	if SetDetail(path, len(DetailWords)) == nil || SetEffects(path, -1) == nil {
+		t.Error("a choice that is not there was kept")
+	}
+	if err := os.WriteFile(path, []byte(`{"detail":"best","effects":7,"windowed":"yes"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := Load(path); got != starts() {
+		t.Errorf("words that are not known: %+v", got)
 	}
 }

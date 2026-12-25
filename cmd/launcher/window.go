@@ -107,8 +107,6 @@ type ui struct {
 	prefsPath  string       // the game's settings file, or "" for none
 	prefsOld   bool         // a game runs, which may change them
 	loud       bool         // the volume was moved and is not kept yet
-	full       bool         // the window is full screen
-	fullAsk    bool         // the full-screen button was pressed
 	drawer     bool         // the drawer for grown-ups is open on Worlds
 
 	playedAt      map[string]played // when each world was last played
@@ -475,7 +473,7 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	kept := snap == ""
 	if kept {
 		path := filepath.Join(u.dir, winkeep.LauncherFile)
-		win.Restore(path)
+		win.Restore(path, false)
 		defer func() {
 			if err := winkeep.Save(path, win.Kept()); err != nil {
 				llog.Printf("the launcher's window could not be kept: %v", err)
@@ -502,8 +500,7 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		rl.BeginDrawing()
 		u.frame()
 		rl.EndDrawing()
-		win.FollowFrame(kept, fullKey() || u.fullAsk)
-		u.full, u.fullAsk = win.Full(), false
+		win.FollowFrame(kept, fullKey())
 		if snap == "" || (s.stage != ready && s.stage != failed) {
 			continue
 		}
@@ -523,6 +520,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.openSettings(tabFiles)
 			case "settings":
 				u.openSettings(tabPlayer)
+			case "settings-game":
+				u.openSettings(tabGame)
 			case "move":
 				u.openSettings(tabFiles)
 				u.startMove()

@@ -84,7 +84,7 @@ func TestSettingsChangesTheGamesOwnSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	u.keepPrefs(path)
-	if u.prefs != (prefs.Prefs{Volume: 40, Size: prefs.Auto}) {
+	if u.prefs.Volume != 40 || u.prefs.Size != prefs.Auto || !u.prefs.ThirdPerson {
 		t.Fatalf("Settings shows %+v", u.prefs)
 	}
 	// A volume that is still being moved when another place is opened is kept.
@@ -101,7 +101,7 @@ func TestSettingsChangesTheGamesOwnSettings(t *testing.T) {
 	}
 	u.game = nil
 	u.followPrefs()
-	if u.prefs != (prefs.Prefs{Volume: 65, Size: prefs.Large}) {
+	if u.prefs.Volume != 65 || u.prefs.Size != prefs.Large {
 		t.Errorf("after the game Settings shows %+v", u.prefs)
 	}
 	// One that cannot be kept is said, and the true one is shown.
@@ -160,5 +160,22 @@ func TestStartingGameFinishesVolumeDrag(t *testing.T) {
 	u.settle(t, "game exit", func() bool { return u.game == nil })
 	if u.loud || prefs.Load(u.prefsPath).Volume != 35 {
 		t.Fatal("the pending slider change outlived launch")
+	}
+}
+
+func TestTheGameTabKeepsEachChoice(t *testing.T) {
+	path := filepath.Join(t.TempDir(), prefs.File)
+	for _, c := range gameChoices {
+		if at := c.get(prefs.Load(path)); at < 0 || at >= len(c.names) {
+			t.Errorf("%s starts at button %d of %d", c.title, at, len(c.names))
+		}
+		for i := range c.names {
+			if err := c.set(path, i); err != nil {
+				t.Fatal(err)
+			}
+			if got := c.get(prefs.Load(path)); got != i {
+				t.Errorf("%s: %s was kept as button %d", c.title, c.names[i], got)
+			}
+		}
 	}
 }

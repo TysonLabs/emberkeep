@@ -182,7 +182,7 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `failed` (Home after an update that failed), `name` (the first start), `player` (the name card), `join` and `host` (Friends), `address` (its part for grown-ups), `worlds`, `worlds-grownups`, `worlds-remove`, `backups`, `news` (What's New), `news-grownups`, `settings`, `files`, `move`, `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `failed` (Home after an update that failed), `name` (the first start), `player` (the name card), `join` and `host` (Friends), `address` (its part for grown-ups), `worlds`, `worlds-grownups`, `worlds-remove`, `backups`, `news` (What's New), `news-grownups`, `settings`, `settings-game`, `files`, `move`, `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
 | `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
 
 ## What's New

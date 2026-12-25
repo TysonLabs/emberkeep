@@ -20,6 +20,7 @@ type tab int
 
 const (
 	tabPlayer tab = iota // what a child changes
+	tabGame              // how the game looks when it starts
 	tabFiles             // for grown-ups: where the game is kept, the check and the logs
 )
 
@@ -88,11 +89,16 @@ func (u *ui) changePref(err error) {
 func (u *ui) drawSettings(s status, enter bool) {
 	k := u.kit
 	x, w := u.content()
-	names := []string{"For you", "Grown-ups"}
+	names := []string{"For you", "Game", "Grown-ups"}
 	tw := u.tabsWidth(names)
 	line := "Changes are kept as you make them."
-	if u.tab == tabPlayer && u.game != nil {
-		line = "Close the game to change the volume or the text size."
+	if u.game != nil {
+		switch u.tab {
+		case tabPlayer:
+			line = "Close the game to change the volume or the text size."
+		case tabGame:
+			line = "Close the game to change these."
+		}
 	}
 	msg, bad := u.msg, u.msgBad
 	if u.tab == tabFiles {
@@ -106,33 +112,128 @@ func (u *ui) drawSettings(s status, enter bool) {
 	}
 	panel := kit.Rect{X: x, Y: bodyTop, W: w, H: min(k.H()-bodyTop-pageFoot, 500)}
 	k.Card(panel)
-	if u.tab == tabPlayer {
+	switch u.tab {
+	case tabPlayer:
 		u.playerTab(panel)
-		return
+	case tabGame:
+		u.gameTab(panel)
+	default:
+		u.filesTab(panel, s, enter)
 	}
-	u.filesTab(panel, s, enter)
+}
+
+// settingPad is the room at each side of a row of Settings.
+const settingPad = 24
+
+// settingRow draws the name of a row and its line at the left, with a rule
+// over every row but the first, and gives the row's middle.
+func (u *ui) settingRow(p kit.Rect, y, h float32, title, line string) (mid float32) {
+	k, x := u.kit, p.X+settingPad
+	if y > p.Y+8 {
+		k.Rule(x, y, p.W-2*settingPad)
+	}
+	mid = y + h/2
+	k.Label(x, mid-22, title, kit.Heading, kit.Strong, slate.Text)
+	k.Label(x, mid+4, line, kit.Body, kit.Plain, slate.Dim)
+	return mid
+}
+
+// choiceRow draws the buttons of a row, which end at right, with the chosen
+// one in gold. It gives the one pressed, or the chosen one.
+func (u *ui) choiceRow(right, mid float32, names []string, chosen int, idle bool) int {
+	k := u.kit
+	const gap = 8
+	picked, x := chosen, right+gap
+	for _, n := range names {
+		x -= k.Measure(n, kit.Heading, kit.Strong) + 28 + gap
+	}
+	for i, n := range names { // left to right, as Tab goes
+		r := kit.Rect{X: x, Y: mid - 22, W: k.Measure(n, kit.Heading, kit.Strong) + 28, H: 44}
+		used, over, ringed := k.Part(r, idle)
+		body, edge, ink := slate.Raised, slate.Edge, slate.Text
+		switch {
+		case i == chosen:
+			body, edge = slate.Active, slate.Gold
+		case over:
+			body = slate.Hover
+		}
+		if !idle {
+			ink = slate.Dim
+		}
+		k.Box(r, body, edge, kit.BorderWidth)
+		k.LabelIn(r, n, kit.Heading, kit.Strong, ink)
+		if ringed {
+			k.Ring(r)
+		}
+		if used {
+			picked = i
+		}
+		x += r.W + gap
+	}
+	return picked
+}
+
+// gameChoice is a row of the Game tab: a choice of the game's settings.
+type gameChoice struct {
+	title, line string
+	names       []string
+	get         func(prefs.Prefs) int
+	set         func(path string, i int) error
+}
+
+// second gives 1, the second button, for a choice that is on.
+func second(on bool) int {
+	if on {
+		return 1
+	}
+	return 0
+}
+
+// gameChoices are the rows of the Game tab. The game's own Settings has
+// the finer ones.
+var gameChoices = []gameChoice{
+	{"Display", "F11 switches it in the game.", []string{"Full screen", "Window"},
+		func(p prefs.Prefs) int { return second(p.Windowed) },
+		func(path string, i int) error { return prefs.SetWindowed(path, i == 1) }},
+	{"Detail", "Pick a lower one if the game is slow.", prefs.DetailNames,
+		func(p prefs.Prefs) int { return p.Detail }, prefs.SetDetail},
+	{"Effects", "Dust and sparks when hits land.", prefs.EffectsNames,
+		func(p prefs.Prefs) int { return p.Effects }, prefs.SetEffects},
+	{"Camera view", "V switches it in the game.", []string{"First person", "Third person"},
+		func(p prefs.Prefs) int { return second(p.ThirdPerson) },
+		func(path string, i int) error { return prefs.SetThirdPerson(path, i == 1) }},
+	{"Reduced motion", "Less shaking and swaying.", []string{"Off", "On"},
+		func(p prefs.Prefs) int { return second(p.ReducedMotion) },
+		func(path string, i int) error { return prefs.SetReducedMotion(path, i == 1) }},
+}
+
+// gameTab draws how the game looks when it starts. It rests while the game
+// runs, which writes the same file.
+func (u *ui) gameTab(p kit.Rect) {
+	h := (p.H - 16) / float32(len(gameChoices))
+	for i, c := range gameChoices {
+		mid := u.settingRow(p, p.Y+8+float32(i)*h, h, c.title, c.line)
+		was := c.get(u.prefs)
+		if to := u.choiceRow(p.X+p.W-settingPad, mid, c.names, was, u.game == nil); to != was {
+			u.changePref(c.set(u.prefsPath, to))
+		}
+	}
 }
 
 // playerTab draws what a child changes: the picture, the name, the volume,
-// the size of the words and full screen.
+// and the size of the words.
 func (u *ui) playerTab(p kit.Rect) {
 	k := u.kit
-	const pad, avatar = 24, 68
-	x, right := p.X+pad, p.X+p.W-pad
+	const avatar = 68
+	right := p.X + p.W - settingPad
 	top := float32(avatar + 24)
-	row := (p.H - 16 - top) / 4
+	row := (p.H - 16 - top) / 3
 	idle := u.game == nil
-	// Each row has its name and a line at the left; mid is its middle.
 	name := func(i int, title, line string) (mid float32) {
-		y, h := p.Y+8, top
-		if i > 0 {
-			y, h = p.Y+8+top+float32(i-1)*row, row
-			k.Rule(x, y, p.W-2*pad)
+		if i == 0 {
+			return u.settingRow(p, p.Y+8, top, title, line)
 		}
-		mid = y + h/2
-		k.Label(x, mid-22, title, kit.Heading, kit.Strong, slate.Text)
-		k.Label(x, mid+4, line, kit.Body, kit.Plain, slate.Dim)
-		return mid
+		return u.settingRow(p, p.Y+8+top+float32(i-1)*row, row, title, line)
 	}
 
 	mid := name(0, "Your keeper", "Pick a picture.")
@@ -182,41 +283,8 @@ func (u *ui) playerTab(p kit.Rect) {
 		line = "Bigger words need a bigger window."
 	}
 	mid = name(3, "Text size", line)
-	const gap = 8
-	bx := right
-	for i := prefs.Sizes - 1; i >= 0; i-- {
-		bw := k.Measure(prefs.SizeNames[i], kit.Heading, kit.Strong) + 28
-		bx -= bw
-		r := kit.Rect{X: bx, Y: mid - 22, W: bw, H: 44}
-		used, over, ringed := k.Part(r, idle)
-		body, edge, ink := slate.Raised, slate.Edge, slate.Text
-		switch {
-		case i == u.prefs.Size:
-			body, edge = slate.Active, slate.Gold
-		case over:
-			body = slate.Hover
-		}
-		if !idle {
-			ink = slate.Dim
-		}
-		k.Box(r, body, edge, kit.BorderWidth)
-		k.LabelIn(r, prefs.SizeNames[i], kit.Heading, kit.Strong, ink)
-		if ringed {
-			k.Ring(r)
-		}
-		if used && i != u.prefs.Size {
-			u.changePref(prefs.SetSize(u.prefsPath, i))
-		}
-		bx -= gap
-	}
-
-	mid = name(4, "Full screen", "This window. In the game, press F11.")
-	word := "TURN ON"
-	if u.full {
-		word = "TURN OFF"
-	}
-	if k.Button(kit.Rect{X: right - 132, Y: mid - 22, W: 132, H: 44}, word, kit.Quiet, true) {
-		u.fullAsk = true
+	if i := u.choiceRow(right, mid, prefs.SizeNames[:], u.prefs.Size, idle); i != u.prefs.Size {
+		u.changePref(prefs.SetSize(u.prefsPath, i))
 	}
 }
 
