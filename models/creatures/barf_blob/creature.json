@@ -1,0 +1,138 @@
+{
+  "$schema_version": 1,
+  "name": "Barf Blob",
+  "note": "bouncy bog-slime pack enemy of The Bubbling Bog with glowing toxic-lime eyes, blisters and mouth core",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "size": {
+    "long": 1.12,
+    "tall": 0.88,
+    "wide": 1.12,
+    "stand": 0.125
+  },
+  "stars": {
+    "forward": 0.76,
+    "up": 1.18
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        8,
+        8,
+        2
+      ],
+      "turns": {
+        "pitch": [
+          -20,
+          20
+        ],
+        "yaw": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        0,
+        4,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        6,
+        5,
+        1
+      ],
+      "turns": {
+        "pitch": [
+          -25,
+          25
+        ],
+        "yaw": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "at": [
+        3,
+        -4,
+        0
+      ],
+      "part": "jaw.vox",
+      "joint": [
+        4,
+        5,
+        1
+      ],
+      "turns": {
+        "pitch": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "name": "bubble_l",
+      "parent": "head",
+      "at": [
+        -2,
+        3,
+        -4
+      ],
+      "part": "bubble_l.vox",
+      "joint": [
+        0,
+        0,
+        1
+      ],
+      "turns": {
+        "pitch": [
+          -15,
+          15
+        ],
+        "roll": [
+          -15,
+          15
+        ]
+      }
+    },
+    {
+      "name": "bubble_r",
+      "parent": "head",
+      "at": [
+        0,
+        4,
+        3
+      ],
+      "part": "bubble_r.vox",
+      "joint": [
+        2,
+        1,
+        1
+      ],
+      "turns": {
+        "pitch": [
+          -15,
+          15
+        ],
+        "roll": [
+          -15,
+          15
+        ]
+      }
+    }
+  ]
+}
