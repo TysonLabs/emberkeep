@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 )
 
@@ -547,5 +548,159 @@ func TestBrokenAnimationLinkKeepsLastGood(t *testing.T) {
 	}
 	if err := e.read(); err == nil || e.kind != good {
 		t.Fatal("dangling animation link silently removed all clips")
+	}
+}
+
+// addEvents puts events in a clip that draftClip made.
+func addEvents(t *testing.T, path string, events ...map[string]any) {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c map[string]any
+	if err := json.Unmarshal(b, &c); err != nil {
+		t.Fatal(err)
+	}
+	c["events"] = events
+	if b, err = json.Marshal(c); err != nil {
+		t.Fatal(err)
+	}
+	writeAt(t, path, b)
+}
+
+// TestCreatureFolderEffects checks that a clip's event may name an effect
+// of the -data folder's own, that a save of it shows, and that a name there
+// is not is refused with the names there are (#557).
+func TestCreatureFolderEffects(t *testing.T) {
+	built, err := impact.BuiltInAbilities()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { impact.UseAbilities(built) })
+	dir, own := draftCreature(t, nil, []string{"special"}, nil), t.TempDir()
+	addEvents(t, filepath.Join(dir, clipFolder, "special.json"), map[string]any{"ms": 300, "vfx": "barf_lob", "bone": "jaw"})
+	for _, folder := range []string{"", own} {
+		if _, err := openExternal(dir, folder); err == nil || !strings.Contains(err.Error(), `no effect "barf_lob"`) || !strings.Contains(err.Error(), "special.json") || !strings.Contains(err.Error(), "arrow") {
+			t.Errorf("with -data %q: %v", folder, err)
+		}
+	}
+	b, err := os.ReadFile("../../data/effects/abilities.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f map[string]any
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	f["creatures"] = map[string]any{"barf_lob": f["cues"].(map[string]any)["flare"]}
+	if b, err = json.Marshal(f); err != nil {
+		t.Fatal(err)
+	}
+	writeAt(t, filepath.Join(own, "effects", "abilities.json"), b)
+	e := openDraft(t, dir, own)
+	if impact.BurstLife("vfx", "barf_lob") <= 0 {
+		t.Error("the folder's own effect is not in use")
+	}
+	was := e.stamp()
+	writeAt(t, filepath.Join(own, "effects", "abilities.json"), append(b, '\n'))
+	if e.stamp() == was {
+		t.Error("a save of the effects does not show")
+	}
+
+	// A mistake keeps the effects and the creature that were good.
+	keeps := func(what, want string) {
+		t.Helper()
+		good := e.kind
+		if err := e.read(); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v", what, err)
+		}
+		if e.kind != good || impact.BurstLife("vfx", "barf_lob") <= 0 {
+			t.Errorf("%s: the last good creature or its effects are gone", what)
+		}
+	}
+	file := filepath.Join(own, "effects", "abilities.json")
+	addEvents(t, filepath.Join(dir, clipFolder, "special.json"), map[string]any{"ms": 300, "cue": "glint", "bone": "jaw"})
+	cues := f["cues"].(map[string]any)
+	f["cues"] = map[string]any{"flare": cues["flare"]}
+	fewer, err := json.Marshal(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeAt(t, file, fewer)
+	keeps("a cue with no look", `no look for the cue "glint": flare`)
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(own, "gone.json"), file); err != nil {
+		t.Skip("no links here:", err)
+	}
+	keeps("a link to nothing", "abilities.json")
+	writeAt(t, filepath.Join(own, "gone.json"), b)
+	// Only abilities.json is used, so another file's mistake is no matter.
+	writeAt(t, filepath.Join(own, "effects", "weapons", "crossbow.json"), []byte("{"))
+	if err := e.read(); err != nil {
+		t.Errorf("mended: %v", err)
+	}
+}
+
+// TestExportShowsTheClipsEvents checks that a saved clip has its events at
+// their times, and that one near the end goes on into the start, so that
+// the picture joins (#557).
+func TestExportShowsTheClipsEvents(t *testing.T) {
+	impact.SetQuality(impact.High)
+	dir := draftCreature(t, nil, []string{"special"}, []string{"idle"})
+	for _, clip := range []string{"special", "idle"} {
+		addEvents(t, filepath.Join(dir, clipFolder, clip+".json"), map[string]any{"ms": 300, "cue": "glint", "bone": "head"}, map[string]any{"ms": 770, "cue": "flare", "bone": "jaw"})
+	}
+	k := openDraft(t, dir, "").kind
+	for _, name := range []string{"special", "idle"} {
+		p := newClipPlay(k, name, "stand")
+		recent := func(at float64) (n int) {
+			now := p.eventClock(at)
+			for _, m := range p.events().fired(now, 0) {
+				if m.at > now-0.05 {
+					n++
+				}
+			}
+			return n
+		}
+		for _, c := range []struct {
+			at   float64
+			want int
+		}{{0.29, 0}, {0.31, 1}, {0.76, 0}, {0.775, 1}} {
+			if got := recent(c.at); got != c.want {
+				t.Errorf("%s at %v s: %d events have just started, want %d", name, c.at, got, c.want)
+			}
+		}
+		// The first picture follows the last.
+		first, last := p.events().fired(p.eventClock(0), 0), p.events().fired(p.eventClock(p.length), 0)
+		if len(first) == 0 || len(first) != len(last) || first[len(first)-1].where != last[len(last)-1].where {
+			t.Errorf("%s: %d events show at its start and %d at its end", name, len(first), len(last))
+		}
+	}
+	if p := newClipPlay(k, turntable, "stand"); len(p.events().fired(p.eventClock(1), 0)) != 0 {
+		t.Error("a turntable has events")
+	}
+}
+
+// TestExportEventsAreAtTheDrawnBone checks that an event of a saved clip is
+// where its bone is drawn, each time round: the tail sways with the breath,
+// which a loop paces for itself (#557).
+func TestExportEventsAreAtTheDrawnBone(t *testing.T) {
+	dir := draftCreature(t, nil, nil, []string{"idle"})
+	addEvents(t, filepath.Join(dir, clipFolder, "idle.json"), map[string]any{"ms": 300, "cue": "glint", "bone": "tail_tip"})
+	k := openDraft(t, dir, "").kind
+	p := newClipPlay(k, "idle", "stand")
+	model := &figure.Model{Kind: k, Rig: k.Rig}
+	marks := p.events().fired(p.eventClock(p.length), 0)
+	if len(marks) < 2 {
+		t.Fatalf("%d events", len(marks))
+	}
+	for _, m := range marks {
+		at, ok := p.figure(model, m.at).Where("tail_tip")
+		if !ok || math.Abs(at[0]-m.where[0])+math.Abs(at[1]-m.where[1])+math.Abs(at[2]-m.where[2]) > 1e-6 {
+			t.Errorf("the event at %v s is at %v, its bone at %v", m.at, m.where, at)
+		}
 	}
 }

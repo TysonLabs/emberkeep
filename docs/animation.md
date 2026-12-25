@@ -142,7 +142,7 @@ its own joints: see "A creature's clips".
 | `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
 | `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every built-in action has it, even one that reaches nothing, such as the block |
 | `hold` | Only in a new movement, and only as `true`: the body stays in the last key's pose after the end (see "Adding a new movement"). Left out, the movement under the clip comes back |
-| `events` | Optional: the sounds the clip starts, `[{"ms": 120, "sound": "weapons.sword_swing"}]`, in time order, at most 32. `ms` is from the start of the clip and not after its end; in a loop it is before the end. `sound` is a sound event's name. Written before `keys`. See "Sounds in a clip" in [Sound](audio.md) |
+| `events` | Optional: the sounds the clip starts, `[{"ms": 120, "sound": "weapons.sword_swing"}]`, in time order, at most 32. `ms` is from the start of the clip and not after its end; in a loop it is before the end. `sound` is a sound event's name. Written before `keys`. See "Sounds in a clip" in [Sound](audio.md). A person's clip has sounds only: `vfx`, `cue` and `bone` are for [a creature's clip](#effects-and-cues-at-a-bone) |
 | `keys` | The body at chosen moments, in time order. At least two |
 
 Each key has:
@@ -821,7 +821,8 @@ program with a message that names the file and the key:
   `true`; an action with `loop` or `blend_ms`; `ready.json` written as an
   action, or an action's file written as a stance;
 - a sound in `events` out of order, after the clip's end, or with a badly
-  written name; an empty `events`. That the sound exists is checked by a
+  written name; an empty `events`; a `vfx`, a `cue` or a `bone` in a
+  person's clip. That the sound exists is checked by a
   test of `internal/audio` and by `playground -validate`;
 - a missing `ease`, an unknown one, or an `ease` on the last key;
 - anything after the clip.
@@ -883,8 +884,9 @@ The format is a person's clip, with these changes:
   are drawn for a leap as long as their last value, and stretched.
 - **The telegraph rule.** A clip with a `hit` winds up for at least 400
   ms (`windup_ms`), or it is refused. The playground warns under 600 ms.
-- **`events`** are as a person's, written before `keys`. When the game
-  stretches an attack's clip, its sounds stretch with it.
+- **`events`** are written before `keys`, as a person's. An event is a
+  sound, or an effect or a cue at a bone: see
+  [below](#effects-and-cues-at-a-bone).
 - What a key leaves out follows what is under the clip, as for a person:
   the creature's gait. The built-in attacks set every joint in every key,
   as the design's key lists did: each key is a whole pose.
@@ -951,6 +953,76 @@ left out is written at rest, and a height is written as `root.up`, the
 height less the design's standing height. A test checks that the
 creatures still draw so, until their files change.
 
+### Effects and cues at a bone
+
+A creature's clip may start an effect or a cue at one of its bones
+(#557). They are timed events, in `events` with the clip's sounds:
+
+```json
+"events": [
+  { "ms": 120, "sound": "creatures.hound_growl" },
+  { "ms": 300, "cue": "glint", "bone": "head" },
+  { "ms": 780, "vfx": "barf_lob", "bone": "jaw" }
+],
+```
+
+- An event has one of `sound`, `vfx` and `cue`. For two things at the same
+  moment, write two events with the same `ms`.
+- `ms` follows the same rules as for a sound: in time order, not after the
+  clip's end (in a loop, before it), at most 32 events.
+- `bone` is the name of a bone of the creature's rig. It is needed for a
+  `vfx` and a `cue`, and a sound has none. The effect starts at the bone's
+  joint, as the bone is posed at that moment. To start it at another
+  place, such as the middle of the mouth, give the creature a bone there.
+- **`vfx`** is the name of an effect of
+  [abilities.json](#ability-effects) or of a weapon's effect file. It plays
+  what that effect shows at its hit, once, and leaves out what it draws on
+  the ground. An effect that shows nothing in the air at its hit has no
+  name here.
+- A creature's own effects are in the optional `creatures` section of
+  `abilities.json`, after `abilities`: a name, and its `emitters`. Each
+  emitter has `"attach": "socket"`, `"socket": "bone"` and
+  `"when": "cast_start"`, or `"when": "after"` to follow another. With
+  `"aim": "facing"` it flies the way the bone's +X points: the creature's
+  front, turned with the bone. No name of `abilities` may be used again,
+  and nothing may lie on the ground. The shipped file has none yet
+  (`barf_lob` above is only an example).
+- **`cue`** is one of a short list: `glint`, a small pale star, and
+  `flare`, a warm glow with a few sparks. It says "watch this part". Its
+  look is in the `cues` section of `abilities.json`: always in the air, no
+  flash, and at most 1.5 blocks from the bone, so it is never taken for
+  the ground of a hit. The ground telegraph stays the only sign of where
+  and when a hit lands, and a cue never changes it.
+- The effect stays where it started; it does not follow the bone. For a
+  creature that runs, put a cue in the part of the wind-up where it stands.
+- It is drawn a little nearer the eye than the bone, so the body does not
+  hide it.
+- It follows the player's effects quality (off draws none) and Reduced
+  motion, as other effects do.
+
+**What plays in the game.** Only the clip of a creature's attack plays in
+the game, so only its effects and cues show there. When the game stretches
+the clip to a longer wind-up, or to another attack of the creature, their
+times stretch with it. Each starts once in an attack. A cancelled attack
+and a defeated creature start no more. One that a slow frame misses by more
+than 250 ms is left out. The events of a creature's other clips show only
+in the playground. The game does not play the sounds in a creature's clip
+yet: see [Sound](audio.md#sounds-in-a-clip).
+
+The server reads these events with the clip and does nothing with them: no
+hit, harm, time, message or saved world changes.
+
+**In the playground**, the window plays the effects and cues of the
+creature's clip, marks the bone with a small pink cross that fades in 250
+ms, and lists the clip's events with their times on the right. The crosses
+and effects are in every picture of the window (`-snap`, `-frames-out`) and
+in a sheet of the attack (`-motion attack -out`). They are hidden while the
+creature is posed by hand. The same moment always shows the same picture.
+The clip editor keeps the events, and undo brings them back.
+
+`playground -validate` checks the names of effects with the effect files
+in the folder, or the built-in ones, and lists the names there are.
+
 ### What is checked in a creature's clip
 
 Everything that is checked in a person's clip, and:
@@ -958,6 +1030,9 @@ Everything that is checked in a person's clip, and:
 - a joint whose bone the creature has not got, an axis the bone does not
   turn about, or a value outside its limits;
 - a layer the creature has not got, or a joint outside the clip's layer;
+- an event with none, or more than one, of `sound`, `vfx` and `cue`; a
+  `vfx` or a `cue` with no `bone`, or with a bone the creature has not
+  got; a sound with a `bone`; a cue that is not in the list;
 - a `hit` with an unknown shape, a field its shape does not have, or a
   size out of range; a wind-up under 400 ms in a clip with a `hit`;
 - a `leap` without a circle, or whose `root.forward` does not end ahead
@@ -1105,6 +1180,7 @@ effects" in [playground.md](playground.md)).
 | `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes and ribbon points at once of every ability together (past it no new one starts until one ends), `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept, `glow` (`true`, `false`, `false`), whether the soft halos show, and `decals` (`true`, `true`, `false`), whether the pictures on the ground under an area show. Each keeps no more than the one above it |
 | `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0: flames stand still, #479) of each sway and spin. Colours and places stay: they tell the player where an ability is |
 | `abilities` | By name: `arrow`, `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`), `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock), and the weapon skills' own (#371 S5, the list in [skills.md](skills.md), "Effects"): `shield_raise` (its area the guard's arc, a `cone`), `shield_bang`, `spin_slash`, `shield_charge` and `leap_back` (they ride with the dash), `triple_shot`, `piercing_arrow`, `snare` (round a held enemy's feet), `fire_ring`, `flame_line` (each circle along the strip), `fireball`, `fireball_burst`, `meteor_fall` (a projectile from the sky to the circle over the cast), `meteor`, `warm_glow`, `ember_shield`, `ember_ward` (a ring round a warded keeper), `drowsy_smoke` and `rekindle`. A skill's circle round the body, shield, ward, dash or hold is an area whose `cast_start` is its start and `cast_end` its end. Each has its `emitters`, at most 16. Another name is refused |
+| `creatures`, `cues` | Optional (#557): the effects of creatures' own that a clip's `vfx` may name, and the look of the two cues, `flare` and `glint`. See [Effects and cues at a bone](#effects-and-cues-at-a-bone) |
 
 An ability's emitter:
 

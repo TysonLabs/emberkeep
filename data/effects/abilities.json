@@ -7172,5 +7172,163 @@
         }
       ]
     }
+  },
+  "cues": {
+    "flare": {
+      "emitters": [
+        {
+          "kind": "mote",
+          "beat": "gather",
+          "glow_size": 2,
+          "glow_share": 0.5,
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            420,
+            420
+          ],
+          "size_blocks": [
+            0.2,
+            0.7,
+            0.5,
+            0.2
+          ],
+          "alpha": [
+            0.2,
+            0.9,
+            0.6,
+            0
+          ],
+          "colour": [
+            "#FFD9A0",
+            "#FF8A24",
+            "#FF5A1F"
+          ]
+        },
+        {
+          "kind": "spark",
+          "beat": "gather",
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 8,
+          "jitter_blocks": 0,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            1.2,
+            2.2
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 5,
+          "life_ms": [
+            180,
+            300
+          ],
+          "size_blocks": [
+            0.05,
+            0.02
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFE3B0",
+            "#FF8A24"
+          ],
+          "stretch": 4
+        }
+      ]
+    },
+    "glint": {
+      "emitters": [
+        {
+          "kind": "sparkle",
+          "beat": "gather",
+          "frames_s": 10,
+          "glow_size": 2.4,
+          "glow_share": 0.35,
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            0.15,
+            0.6,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#FFF4DC",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 0.6
+        },
+        {
+          "kind": "spark",
+          "beat": "gather",
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 4,
+          "jitter_blocks": 0,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            0.8,
+            1.6
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 5,
+          "life_ms": [
+            140,
+            240
+          ],
+          "size_blocks": [
+            0.035,
+            0.015
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A"
+          ],
+          "stretch": 4
+        }
+      ]
+    }
   }
 }

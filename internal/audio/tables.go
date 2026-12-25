@@ -489,12 +489,15 @@ func (t *Tables) CheckClips(fsys fs.FS) []error {
 			return nil
 		}
 		var clip struct {
-			Events []struct{ Sound string }
+			Events []struct{ Sound, VFX, Cue string }
 		}
 		if json.Unmarshal(b, &clip) != nil {
 			return nil
 		}
 		for i, e := range clip.Events {
+			if e.Sound == "" && (e.VFX != "" || e.Cue != "") {
+				continue // an effect or a cue at a creature's bone
+			}
 			if t.Events[e.Sound] == nil {
 				errs = append(errs, fmt.Errorf("%s: event %d: there is no sound event %q", file, i+1, e.Sound))
 			}

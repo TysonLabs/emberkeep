@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,6 +15,8 @@ import (
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
@@ -111,8 +115,61 @@ func (e *external) read() error {
 	if err != nil {
 		return err
 	}
+	use, err := e.effects(k, from)
+	if err != nil {
+		return err
+	}
+	use()
 	e.kind, e.clips = k, from
 	return nil
+}
+
+// abilitiesFile is where a -data folder keeps the effects a clip's events
+// name.
+const abilitiesFile = "effects/abilities.json"
+
+// effects reads the effects that the clips' events name (#557): those of
+// the -data folder's abilities.json when it has one, else the built-in
+// ones. use puts them in use. An event that names an effect there is not
+// is refused, as it would show nothing, and so is a cue with no look.
+func (e *external) effects(k *creature.Kind, from string) (use func(), err error) {
+	f, err := impact.BuiltInAbilities()
+	if err != nil {
+		return nil, err
+	}
+	use = func() {}
+	if e.data != "" {
+		path := filepath.Join(e.data, filepath.FromSlash(abilitiesFile))
+		// A link to nothing is a mistake, not a file left out.
+		if _, err := os.Lstat(path); err == nil {
+			b, err := os.ReadFile(path)
+			if err != nil {
+				return nil, err
+			}
+			if f, err = impact.ReadAbilities(path, b); err != nil {
+				return nil, err
+			}
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
+		use = func() { impact.UseAbilities(f) }
+	}
+	names, err := impact.ClipEffectsOf(f, data.Effects.ReadFile)
+	if err != nil {
+		return nil, err
+	}
+	for _, clip := range slices.Sorted(maps.Keys(k.Clips)) {
+		for _, m := range k.Clips[clip].Marks {
+			what, name, have := "effect", m.VFX, names.VFX
+			if m.Cue != "" {
+				what, name, have = "look for the cue", m.Cue, names.Cues
+			}
+			if !slices.Contains(have, name) {
+				return nil, fmt.Errorf("%s: the event at %d ms: there is no %s %q: %s", filepath.Join(from, clip+".json"), int(math.Round(m.At*1000)), what, name, strings.Join(have, ", "))
+			}
+		}
+	}
+	return use, nil
 }
 
 // stamp sums up the creature's files as the reader opens them: through a
@@ -134,6 +191,9 @@ func (e *external) stamp() string {
 	}
 	add(e.dir, creature.File)
 	add(e.dir, ".vox")
+	if e.data != "" {
+		add(filepath.Join(e.data, "effects"), filepath.Base(abilitiesFile))
+	}
 	if from, err := e.clipsFrom(); err != nil {
 		fmt.Fprintf(h, "clips error %v", err)
 	} else if from != "" {

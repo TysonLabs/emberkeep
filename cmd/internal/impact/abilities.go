@@ -39,6 +39,11 @@ type AbilitiesFile struct {
 	// Abilities are the effects of each ability, by its name
 	// (AbilityNames). An ability left out shows no effect from here.
 	Abilities map[string]AbilityFile `json:"abilities"`
+	// Creatures are effects of the creatures' own, by any other name, that
+	// a clip's event starts at a bone; Cues are how each cue of a clip
+	// looks, by its name (creature.CueNames). See bonefx.go.
+	Creatures map[string]AbilityFile `json:"creatures,omitempty"`
+	Cues      map[string]AbilityFile `json:"cues,omitempty"`
 }
 
 // AbilityQualityFile is the caps of High, Low and Off.
@@ -135,7 +140,8 @@ type AbilityEmitterFile struct {
 	Area        string    `json:"area,omitempty"`
 	AreaShare   []float64 `json:"area_share,omitempty"`
 	ConeDegrees float64   `json:"cone_degrees,omitempty"`
-	// Socket is the place it sits at, for a socket: weapon_tip or hand.
+	// Socket is the place it sits at, for a socket: weapon_tip or hand, or
+	// bone for a creature's effect or a cue, which has no other.
 	Socket string `json:"socket,omitempty"`
 	// When is when it makes them: loop (all the time the thing it
 	// follows lasts, rate_s a second: a ribbon lays a point of itself
@@ -347,6 +353,7 @@ func (f *AbilitiesFile) check() error {
 			say("abilities has %q: the abilities are %s", name, strings.Join(AbilityNames, ", "))
 		}
 	}
+	problems = append(problems, checkBoneEffects(f)...)
 	return joined(append(problems, checkAbilities(f.Abilities)...))
 }
 
@@ -363,59 +370,66 @@ func joined(problems []string) error {
 // not have is the player's.
 func checkAbilities(abilities map[string]AbilityFile) []string {
 	var problems []string
-	say := func(format string, a ...any) { problems = append(problems, fmt.Sprintf(format, a...)) }
 	for name, a := range abilities {
-		if len(a.Emitters) > 16 {
-			say("abilities.%s has %d emitters: at most 16", name, len(a.Emitters))
+		problems = append(problems, checkEffect("abilities."+name, a, abilitySides[name])...)
+	}
+	return problems
+}
+
+// checkEffect checks one effect, named n in messages, of a side.
+func checkEffect(n string, a AbilityFile, side Side) []string {
+	var problems []string
+	say := func(format string, a ...any) { problems = append(problems, fmt.Sprintf(format, a...)) }
+	if len(a.Emitters) > 16 {
+		say("%s has %d emitters: at most 16", n, len(a.Emitters))
+	}
+	if a.Weapon != "" && !slices.Contains(WeaponNames, a.Weapon) {
+		say("%s.weapon is %q: %s", n, a.Weapon, strings.Join(WeaponNames, ", "))
+	}
+	if g := a.Ground; g != nil {
+		n := n + ".ground"
+		if g.Cubes < 1 || g.Cubes > 100 {
+			say("%s.cubes is %d: from 1 to 100", n, g.Cubes)
 		}
-		if a.Weapon != "" && !slices.Contains(WeaponNames, a.Weapon) {
-			say("abilities.%s.weapon is %q: %s", name, a.Weapon, strings.Join(WeaponNames, ", "))
-		}
-		if g := a.Ground; g != nil {
-			n := "abilities." + name + ".ground"
-			if g.Cubes < 1 || g.Cubes > 100 {
-				say("%s.cubes is %d: from 1 to 100", n, g.Cubes)
-			}
-			for _, p := range []struct {
-				name string
-				v    [2]float64
-				most float64
-			}{{"area_share", g.AreaShare, 1.5}, {"out_blocks_s", g.OutBlocksS, 20}, {"up_blocks_s", g.UpBlocksS, 20}} {
-				if !(p.v[0] >= 0 && p.v[0] <= p.v[1] && p.v[1] <= p.most) {
-					say("%s.%s is %v: the least and the most, from 0 to %v", n, p.name, p.v, p.most)
-				}
-			}
-		}
-		// The big picture is one picture: one flash and one thick trail.
-		flashes, ribbons := 0, 0
-		for _, e := range a.Emitters {
-			if e.Flash {
-				flashes++
-			}
-			if e.Kind == kindRibbon {
-				ribbons++
+		for _, p := range []struct {
+			name string
+			v    [2]float64
+			most float64
+		}{{"area_share", g.AreaShare, 1.5}, {"out_blocks_s", g.OutBlocksS, 20}, {"up_blocks_s", g.UpBlocksS, 20}} {
+			if !(p.v[0] >= 0 && p.v[0] <= p.v[1] && p.v[1] <= p.most) {
+				say("%s.%s is %v: the least and the most, from 0 to %v", n, p.name, p.v, p.most)
 			}
 		}
-		if flashes > 1 {
-			say("abilities.%s has %d flashes: at most one", name, flashes)
+	}
+	// The big picture is one picture: one flash and one thick trail.
+	flashes, ribbons := 0, 0
+	for _, e := range a.Emitters {
+		if e.Flash {
+			flashes++
 		}
-		if ribbons > 1 {
-			say("abilities.%s has %d ribbons: at most one trail", name, ribbons)
+		if e.Kind == kindRibbon {
+			ribbons++
 		}
-		for i := range a.Emitters {
-			n := fmt.Sprintf("abilities.%s.emitters[%d]", name, i+1)
-			problems = append(problems, a.Emitters[i].check(n, abilitySides[name])...)
-			if a.Emitters[i].When != whenAfter {
-				continue
-			}
-			switch to := a.Emitters[i].After; {
-			case to < 1 || to > len(a.Emitters):
-				say("%s.after is %d: one of this ability's emitters, from 1 to %d", n, to, len(a.Emitters))
-			case to == i+1:
-				say("%s.after is itself", n)
-			case a.Emitters[to-1].When == whenAfter || a.Emitters[to-1].Kind == kindRibbon || a.Emitters[to-1].Kind == kindDecal:
-				say("%s.after is %d: an emitter of motes that is not itself after another", n, to)
-			}
+	}
+	if flashes > 1 {
+		say("%s has %d flashes: at most one", n, flashes)
+	}
+	if ribbons > 1 {
+		say("%s has %d ribbons: at most one trail", n, ribbons)
+	}
+	for i := range a.Emitters {
+		n := fmt.Sprintf("%s.emitters[%d]", n, i+1)
+		problems = append(problems, a.Emitters[i].check(n, side)...)
+		if a.Emitters[i].When != whenAfter {
+			continue
+		}
+		switch to := a.Emitters[i].After; {
+		case to < 1 || to > len(a.Emitters):
+			say("%s.after is %d: one of this ability's emitters, from 1 to %d", n, to, len(a.Emitters))
+		case to == i+1:
+			say("%s.after is itself", n)
+		case a.Emitters[to-1].When == whenAfter || a.Emitters[to-1].Kind == kindRibbon || a.Emitters[to-1].Kind == kindDecal:
+			say("%s.after is %d: an emitter of motes that is not itself after another", n, to)
 		}
 	}
 	return problems
@@ -860,9 +874,16 @@ func readyAbilities() {
 			readyAbility(name, a.AbilityFile)
 		}
 	}
+	readyBoneEffects()
 }
 
 func readyAbility(name string, a AbilityFile) {
+	abilityUses[name] = readyEmitters(a)
+	abilityHits[name] = hitMoment(a)
+}
+
+// readyEmitters makes ready an effect's emitters.
+func readyEmitters(a AbilityFile) []*abilityEmitter {
 	ems := make([]*abilityEmitter, len(a.Emitters))
 	for i, e := range a.Emitters {
 		ems[i] = readyAbilityEmitter(e)
@@ -872,13 +893,17 @@ func readyAbility(name string, a AbilityFile) {
 			ems[e.After-1].followers = append(ems[e.After-1].followers, ems[i])
 		}
 	}
-	abilityUses[name] = ems
-	abilityHits[name] = whenCastStart
+	return ems
+}
+
+// hitMoment gives the moment an ability's hit is, when it has no clock.
+func hitMoment(a AbilityFile) string {
 	for _, e := range a.Emitters {
 		if e.Attach == "projectile" && e.When != whenAfter {
-			abilityHits[name] = whenHit // it hits where it stops
+			return whenHit // it hits where it stops
 		}
 	}
+	return whenCastStart
 }
 
 // HasAbility reports whether the abilities.json in use has an effect for
