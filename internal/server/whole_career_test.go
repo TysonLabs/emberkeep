@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -147,7 +147,7 @@ func wholeCareer(t *testing.T, n int) {
 			s.Handle(p.number, proto.SetWeapon{Family: f})
 		}
 		for _, o := range p.kit.Pieces {
-			if o.Slot == gear.Weapon {
+			if o.Slot == loot.MainHand {
 				continue
 			}
 			k, err := p.kit.Equip(o.ID)

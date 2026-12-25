@@ -1,19 +1,22 @@
 {
   "$schema_version": 1,
-  "note": "Season 1 gear (#323): seven slots, three qualities, the Spring tier's materials, costs, drop chances and stat ranges. Starting points to tune by playtest. Stats: damage is a percent more harm from the weapon; armour takes harm down to 100/(100+armour); health adds to the keeper's 100; a charm's essence is a percent more ember essence from drops (a draft charm). The starting cloth and the common weapons give nothing, so a new keeper fights as before gear (Sparring is tuned for that); every other piece is a gain. A piece of another family's armour gives off_family of its armour and health. Each gild level adds gild.step of the piece's stats; gild level n costs gild.costs[n] times gild.unit_essence ember essence. Item names other than the weapons' are drafts for HearthKeeper. The end boss gives an ember-forged piece at ember_forged_chance; ember_forged_pity is the most defeats in a row without one (#367 part 4): the next always gives it, and each keeper's count is saved with their gear.",
+  "note": "Spring gear (#323), the gear from before the tiers of catalogue.json: the ten slots' names (#604), three qualities, the Spring materials, costs, drop chances and stat ranges. Starting points to tune by playtest. Stats: damage is a percent more harm from the weapon; armour takes harm down to 100/(100+armour); health adds to the keeper's 100; an amulet gives health (it was a charm, whose essence number is its health now). A cape, a ring and an off-hand piece have no stats here: they come with the tiers. The starting cloth and the common weapons give nothing, so a new keeper fights as before gear (Sparring is tuned for that); every other piece is a gain. Each gild level adds gild.step of the piece's stats; gild level n costs gild.costs[n] times gild.unit_essence ember essence. Item names other than the weapons' are drafts for HearthKeeper. Epic was called Ember-Forged. PLACEHOLDER, for Design to say which stay beside the tiers: crafting a Spring piece, forging, gilding and the upgrade to Uncommon. The end boss gives an Epic piece at ember_forged_chance; ember_forged_pity is the most defeats in a row without one (#367 part 4): the next always gives it, and each keeper's count is saved with their gear.",
   "slots": [
-    {"id": "weapon", "name": "Weapon", "noun": ""},
-    {"id": "head", "name": "Head", "noun": "Hood"},
+    {"id": "helm", "name": "Helm", "noun": "Hood"},
     {"id": "chest", "name": "Chest", "noun": "Vest"},
-    {"id": "arms", "name": "Arms", "noun": "Sleeves"},
-    {"id": "hands", "name": "Hands", "noun": "Gloves"},
     {"id": "legs", "name": "Legs", "noun": "Leggings"},
-    {"id": "charm", "name": "Charm", "noun": "Charm"}
+    {"id": "boots", "name": "Boots", "noun": "Boots"},
+    {"id": "gloves", "name": "Gloves", "noun": "Gloves"},
+    {"id": "cape", "name": "Cape", "noun": "Cape"},
+    {"id": "amulet", "name": "Amulet", "noun": "Amulet"},
+    {"id": "ring", "name": "Ring", "noun": "Ring"},
+    {"id": "main_hand", "name": "Main Hand", "noun": ""},
+    {"id": "off_hand", "name": "Off-Hand", "noun": "Shield"}
   ],
   "qualities": [
     {"id": "common", "name": "Common"},
     {"id": "uncommon", "name": "Uncommon"},
-    {"id": "ember_forged", "name": "Ember-Forged"}
+    {"id": "epic", "name": "Epic"}
   ],
   "lines": [
     {"id": "melee", "word": "Oakbark"},
@@ -23,16 +26,15 @@
     {"id": "cloth", "word": "Cloth"}
   ],
   "stats": {
-    "weapon": {"damage": [[0, 0], [10, 15], [25, 30]]},
-    "head": {"armour": [[2, 3], [5, 6], [9, 10]], "health": [[0, 0], [2, 4], [5, 7]]},
+    "main_hand": {"damage": [[0, 0], [10, 15], [25, 30]]},
+    "helm": {"armour": [[2, 3], [5, 6], [9, 10]], "health": [[0, 0], [2, 4], [5, 7]]},
     "chest": {"armour": [[4, 5], [9, 11], [15, 18]], "health": [[4, 6], [8, 10], [14, 16]]},
-    "arms": {"armour": [[1, 2], [3, 4], [6, 7]], "health": [[0, 0], [1, 2], [3, 4]]},
-    "hands": {"armour": [[1, 2], [3, 4], [6, 7]], "health": [[0, 0], [1, 2], [3, 4]]},
+    "boots": {"armour": [[1, 2], [3, 4], [6, 7]], "health": [[0, 0], [1, 2], [3, 4]]},
+    "gloves": {"armour": [[1, 2], [3, 4], [6, 7]], "health": [[0, 0], [1, 2], [3, 4]]},
     "legs": {"armour": [[2, 4], [6, 8], [11, 13]], "health": [[2, 3], [4, 6], [8, 10]]},
-    "charm": {"essence": [[5, 5], [10, 10], [15, 15]]}
+    "amulet": {"health": [[5, 5], [10, 10], [15, 15]]}
   },
   "cloth": {"armour": [0, 0], "health": [0, 0]},
-  "off_family": 0.75,
   "gild": {"step": 0.05, "unit_essence": 10, "costs": [1, 3, 9, 27, 81]},
   "materials": [
     {"id": "root_fibre", "name": "Root Fibre", "quality": "common"},

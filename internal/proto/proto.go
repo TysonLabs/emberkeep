@@ -12,6 +12,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -1284,22 +1285,27 @@ const (
 // the family in hand changes with it, as by SetWeapon.
 type Equip struct{ Piece uint32 }
 
-// Craft asks the hearth to make a common piece of a slot and a line. For a
-// weapon, Weapon is its type (protocol 29); one of another family than the
+// Craft asks the hearth to make a piece of a slot. One of a Tier is made of
+// the tier's material, by the recipe of internal/loot, and Rarity is the one
+// the recipe makes: a game that knows another is told NotThat. With no Tier it
+// is a common Spring piece of a Line, and Rarity is Common. For a weapon,
+// Weapon is its type (protocol 29); a Spring one of another family than the
 // line's counts as the line's basic type.
 type Craft struct {
-	Slot   gear.Slot
-	Line   gear.Line
+	Slot   loot.Slot
+	Tier   loot.Tier
+	Rarity loot.Rarity
 	Weapon progress.Type
+	Line   gear.Line
 }
 
-// UpgradePiece asks the hearth to make a common piece uncommon.
+// UpgradePiece asks the hearth to make a common Spring piece uncommon.
 type UpgradePiece struct{ Piece uint32 }
 
-// Forge asks the hearth to forge an ember-forged piece of a slot and a
-// line from fragments. Weapon is as in Craft.
+// Forge asks the hearth to forge an Epic Spring piece of a slot and a line
+// from fragments. Weapon is as in Craft.
 type Forge struct {
-	Slot   gear.Slot
+	Slot   loot.Slot
 	Line   gear.Line
 	Weapon progress.Type
 }
@@ -1307,7 +1313,7 @@ type Forge struct {
 // BreakDown asks the hearth to break a piece in the pack down.
 type BreakDown struct{ Piece uint32 }
 
-// Gild asks the hearth to gild an ember-forged piece one level more.
+// Gild asks the hearth to gild an Epic Spring piece one level more.
 type Gild struct{ Piece uint32 }
 
 func (Equip) request()        {}

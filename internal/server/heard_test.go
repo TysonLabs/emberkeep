@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -135,8 +136,8 @@ func TestTheOthersSeeTwistsAndKeepsakes(t *testing.T) {
 		t.Error("a Twist was not picked, or is not saved")
 	}
 	kit := p.kit
-	kit.Pieces = append(slices.Clone(kit.Pieces), gear.Piece{ID: kit.Next, Slot: gear.Charm, Line: gear.Support, Keepsake: "night_light"})
-	kit.Worn[gear.Charm] = kit.Next
+	kit.Pieces = append(slices.Clone(kit.Pieces), gear.Piece{ID: kit.Next, Slot: loot.Amulet, Line: gear.Support, Keepsake: "night_light"})
+	kit.Worn[loot.Amulet] = kit.Next
 	kit.Next++
 	p.kit = kit
 	s.Tick(0.05)

@@ -1,8 +1,7 @@
 package gear
 
 import (
-	"math"
-
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -44,49 +43,81 @@ func dropsFor(hand progress.Type) progress.Type {
 	return hand
 }
 
-// dropSlot rolls the slot of a piece that drops: any, but never a weapon for
-// a keeper with bare hands, who has not learned to hold one yet (#466).
-func dropSlot(bare bool, r Rand) Slot {
-	if bare {
-		return Head + Slot(r.IntN(int(Slots-Head)))
+// drop gives a keeper a piece that drops for the weapon type hand, in n, a
+// clone: a piece of a tier, or a Spring one for loot.NoTier. weapon asks for a
+// main-hand piece; else it is of any slot, but never a weapon for a keeper with
+// bare hands, who has not learned to hold one yet (#466). One that finds the
+// pack full is broken down at once, and what it gives is found in its place.
+func (n *Kit) drop(t *Tuning, tier loot.Tier, q loot.Rarity, hand progress.Type, bare, weapon bool, r Rand) (f Found) {
+	s := loot.MainHand
+	if !weapon || bare {
+		var slots []loot.Slot
+		for s := range loot.Slots {
+			if (tier != loot.NoTier || Spring(s)) && !(bare && s == loot.MainHand) {
+				slots = append(slots, s)
+			}
+		}
+		s = slots[r.IntN(len(slots))]
 	}
-	return Slot(r.IntN(int(Slots)))
+	var p Piece
+	if it, ok := loot.Built().Piece(s, tier, q, hand); ok {
+		p = PieceOf(it)
+	} else {
+		p = t.roll(s, q, LineOf(hand), hand, r)
+	}
+	if !n.packFull(t) {
+		f.Pieces = []Piece{n.add(p)}
+		return f
+	}
+	b := t.BreakDownGives(*n, p)
+	f.Essence, f.Fragments = b.Essence, b.Fragments
+	if b.Stuff.Count > 0 {
+		f.Materials = map[string]int{b.Stuff.Material: b.Stuff.Count}
+	}
+	return f
+}
+
+// add adds what o found to f.
+func (f *Found) add(o Found) {
+	f.Pieces = append(f.Pieces, o.Pieces...)
+	f.Essence, f.Fragments, f.Embers = f.Essence+o.Essence, f.Fragments+o.Fragments, f.Embers+o.Embers
+	for id, n := range o.Materials {
+		if f.Materials == nil {
+			f.Materials = map[string]int{}
+		}
+		f.Materials[id] += n
+	}
+}
+
+// keep adds the counts of what was found to k, a clone: its pieces are in k
+// already.
+func (k *Kit) keep(f Found) {
+	k.gain(f.Essence, f.Fragments, f.Embers)
+	for id, n := range f.Materials {
+		k.gain(0, 0, 0, loot.Stuff{Material: id, Count: n})
+	}
 }
 
 // Loot rolls what a win of a source gives one keeper with a weapon of
 // hand in their hands, and gives it to them. Each keeper's loot is their
 // own: the server calls it once for each. Loot is for the weapon in hand:
-// a weapon that drops is of that family, and armour of its line.
-// Fragments forge any piece. Ember essence is more by the worn charm's
-// Essence. A piece that finds the pack full is broken down at once, and
-// what it gives is found in its place. The end boss's ember-forged piece
-// comes at its chance, and surely after EmberForgedPity defeats without
-// one (Kit.EndBossDry); a piece broken down for a full pack still counts.
+// a weapon that drops is of that type, and armour of its line. Its pieces are
+// Spring ones, as a dungeon is in no zone with a tier; a zone's win is a Win
+// with its Tier (Reward). Fragments forge any Spring piece. A piece that finds
+// the pack full is broken down at once, and what it gives is found in its
+// place. The end boss's Epic piece comes at its chance, and surely after
+// EmberForgedPity defeats without one (Kit.EndBossDry); a piece broken down for
+// a full pack still counts.
 func (k Kit) Loot(t *Tuning, from Source, hand progress.Type, r Rand) (Kit, Found) {
 	bare := !hand.Built()
 	hand = dropsFor(hand)
 	n := k.clone()
 	var f Found
-	more := 1 + t.Stats(k, hand).Essence/100
-	essence := func(rr Range) {
-		f.Essence += int(math.Round(float64(between(r, rr)) * more))
-	}
 	material := func(d MaterialDrop) {
-		essence(d.Essence)
+		f.Essence = between(r, d.Essence)
 		if r.Float64() < d.Chance {
 			f.Materials = map[string]int{d.Material: between(r, d.Count)}
 		}
-	}
-	piece := func(q Quality) {
-		s := dropSlot(bare, r)
-		p := t.roll(s, q, LineOf(hand), hand, r)
-		if n.packFull(t) {
-			b := t.BreakDownGives(n, p)
-			f.Essence += b.Essence
-			f.Fragments += b.Fragments
-			return
-		}
-		f.Pieces = append(f.Pieces, n.add(p))
 	}
 	l := t.Loot
 	switch from {
@@ -97,34 +128,28 @@ func (k Kit) Loot(t *Tuning, from Source, hand progress.Type, r Rand) (Kit, Foun
 	case FromBoss:
 		material(l.Boss)
 	case FromChest:
-		essence(l.Chest.Essence)
+		f.Essence = between(r, l.Chest.Essence)
 		if r.Float64() < l.Chest.PieceChance {
-			q := Common
+			q := loot.Common
 			if r.Float64() < l.Chest.UncommonShare {
-				q = Uncommon
+				q = loot.Uncommon
 			}
-			piece(q)
+			f.add(n.drop(t, loot.NoTier, q, hand, bare, false, r))
 		}
 	case FromEndBoss:
-		essence(l.EndBoss.Essence)
+		f.Essence, f.Embers = between(r, l.EndBoss.Essence), l.EndBoss.Embers
 		// The chance is rolled every time, so the rolls stay as they
 		// were; the pity makes a dry run's last defeat a sure one.
 		if r.Float64() < l.EndBoss.EmberForgedChance || t.PityLeft(k) == 1 {
-			piece(EmberForged)
+			f.add(n.drop(t, loot.NoTier, loot.Epic, hand, bare, false, r))
 			n.EndBossDry = 0
 		} else {
 			f.Fragments = l.EndBoss.Fragments
 			n.EndBossDry = min(maxCount, n.EndBossDry+1)
 		}
-		f.Embers = l.EndBoss.Embers
 	default:
 		return k, Found{}
 	}
-	n.Essence = min(maxCount, n.Essence+f.Essence)
-	n.Fragments = min(maxCount, n.Fragments+f.Fragments)
-	n.Embers = min(maxCount, n.Embers+f.Embers)
-	for id, c := range f.Materials {
-		n.Materials[id] = min(maxCount, n.Materials[id]+c)
-	}
+	n.keep(f)
 	return n, f
 }

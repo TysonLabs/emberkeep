@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -246,6 +247,9 @@ func (s *Server) wardDrop(p *player, t *thing) {
 	w := b.Drop
 	if t.loot == gear.FromStrongEnemy {
 		w = b.StrongDrop
+	}
+	if d := t.den(); d != nil { // a zone's creature: pieces of its tier (#604)
+		w.Tier, _ = loot.Built().TierOf(d.pocket.zone.tune.Zone)
 	}
 	s.win(p, w)
 	s.keyDrops(p, func(k keepplan.KeyDrop) bool { return k.Ward == t.run.kw.name })

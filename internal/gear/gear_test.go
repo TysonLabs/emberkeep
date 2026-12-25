@@ -2,7 +2,6 @@ package gear
 
 import (
 	"bytes"
-	"encoding/binary"
 	"errors"
 	"math"
 	"math/rand/v2"
@@ -10,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -42,13 +42,17 @@ func TestReadRefuses(t *testing.T) {
 	for _, c := range []struct{ from, to, want string }{
 		{`"costs": [1, 3, 9, 27, 81]`, `"costs": [1, 3, 9, 27]`, "costs"},
 		{`"costs": [1, 3, 9, 27, 81]`, `"costs": [1, 9, 3, 27, 81]`, "gild.costs[3]"},
-		{`{"id": "arms", "name": "Arms", "noun": "Sleeves"},`, `{"id": "legs", "name": "Arms", "noun": "Sleeves"},`, "slots[4]"},
-		{`"charm": {"essence"`, `"charm": {"armour": [[1, 1], [1, 1], [1, 1]], "essence"`, "stats.charm.armour"},
-		{`"head": {"armour": [[2, 3], [5, 6], [9, 10]], `, `"head": {`, "stats.head.armour: missing"},
+		{`{"id": "boots", "name"`, `{"id": "legs", "name"`, "slots[4]"},
+		{`"id": "epic", "name": "Epic"`, `"id": "ember_forged", "name": "Ember-Forged"`, "qualities[3]"},
+		{`"amulet": {"health"`, `"amulet": {"armour": [[1, 1], [1, 1], [1, 1]], "health"`, "stats.amulet.armour"},
+		{`"helm": {"armour": [[2, 3], [5, 6], [9, 10]], `, `"helm": {`, "stats.helm.armour: missing"},
+		{`"amulet": {"health"`, `"ring": {"health"`, "stats: \"amulet\""},
+		{`"amulet": {"health"`, `"charm": {}, "amulet": {"health"`, "stats: \"charm\""},
+		{`"id": "bright_sap"`, `"id": "amber_sap"`, "a tier's material"},
 		{`"chest": {"armour": [[4, 5], [9, 11]`, `"chest": {"armour": [[4, 5], [11, 9]`, "stats.chest.armour[2]"},
 		{`"material": "root_fibre"`, `"material": "root_fiber"`, "loot.enemy.material"},
 		{`"bright_sap": 3`, `"bright_sapp": 3`, "craft.uncommon.materials"},
-		{`"off_family": 0.75`, `"off_family": 1.5`, "off_family"},
+		{`"forge_fragments": 10`, `"off_family": 0.75, "forge_fragments": 10`, "off_family"},
 		{`"forge_fragments": 10`, `"forge_fragments": 2`, "break_down.fragments"},
 		{`"chance": 0.5, "count": [1, 2]`, `"chance": 1.5, "count": [1, 2]`, "loot.enemy.chance"},
 		{`"pack_size": 40`, `"pack_size": 0`, "pack_size"},
@@ -73,16 +77,16 @@ func TestReadRefuses(t *testing.T) {
 func TestStart(t *testing.T) {
 	tn := Built()
 	k := Start(tn, progress.Bow)
-	for s := Head; s <= Legs; s++ {
+	for s := loot.Helm; s <= loot.Gloves; s++ {
 		p, ok := k.WornIn(s)
-		if !ok || p.Line != Cloth || p.Quality != Common {
+		if !ok || p.Line != Cloth || p.Rarity != loot.Common {
 			t.Errorf("slot %d wears %+v, %v", s, p, ok)
 		}
 	}
-	if _, ok := k.WornIn(Charm); ok {
-		t.Error("a new keeper wears a charm")
+	if _, ok := k.WornIn(loot.Amulet); ok {
+		t.Error("a new keeper wears an amulet")
 	}
-	w, ok := k.WornIn(Weapon)
+	w, ok := k.WornIn(loot.MainHand)
 	if f, _ := w.WeaponType(); !ok || f != progress.Bow {
 		t.Errorf("holds %+v", w)
 	}
@@ -100,28 +104,29 @@ func TestStart(t *testing.T) {
 	}
 }
 
-// Armour of another family gives off_family of its numbers; cloth gives
-// all of it to everyone; a weapon counts only in hand; gilding adds step a
-// level.
+// Every piece gives all its numbers to everyone; a weapon counts only in
+// hand; gilding adds step a level to each number.
 func TestStats(t *testing.T) {
 	tn := Built()
-	hood := Piece{ID: 1, Slot: Head, Quality: Uncommon, Line: Ranged, Armour: 10, Health: 4}
-	if s := tn.Of(hood, progress.Bow); s.Armour != 10 || s.Health != 4 {
-		t.Errorf("own family %+v", s)
+	hood := Piece{ID: 1, Slot: loot.Helm, Rarity: loot.Uncommon, Line: Ranged, Numbers: loot.Numbers{Defense: 10, Health: 4}}
+	for f := range progress.Types {
+		if s := tn.Of(hood, f); s != (Stats{Armour: 10, Health: 4}) {
+			t.Errorf("a Bramble Hood with a %s gives %+v", f.ID(), s)
+		}
 	}
-	if s := tn.Of(hood, progress.SwordShield); s.Armour != 10*tn.OffFamily || !OffFamily(hood, progress.SwordShield) {
-		t.Errorf("other family %+v", s)
-	}
-	cloth := Piece{ID: 2, Slot: Head, Line: Cloth, Armour: 1}
-	if s := tn.Of(cloth, progress.FireStaff); s.Armour != 1 || OffFamily(cloth, progress.FireStaff) {
-		t.Errorf("cloth %+v", s)
-	}
-	bow := Piece{ID: 3, Slot: Weapon, Quality: EmberForged, Line: Ranged, Damage: 20, Gild: 2}
+	bow := Piece{ID: 3, Slot: loot.MainHand, Rarity: loot.Epic, Line: Ranged, Type: progress.Bow, Numbers: loot.Numbers{Attack: 20}, Gild: 2}
 	if s := tn.Of(bow, progress.Bow); s.Damage != 20*(1+2*tn.Gild.Step) {
 		t.Errorf("gilded bow %+v", s)
 	}
-	if s := tn.Of(bow, progress.FireStaff); s.Damage != 0 {
+	if s := tn.Of(bow, progress.FireStaff); s != (Stats{}) {
 		t.Errorf("a bow not in hand %+v", s)
+	}
+	if it := tn.Item(bow); it.Attack != 22 || !it.TwoHanded || it.Weapon != progress.Bow {
+		t.Errorf("shown as %+v", it)
+	}
+	ring := Piece{ID: 4, Slot: loot.Ring, Tier: loot.BogHide, Numbers: loot.Numbers{Attack: 4, Defense: 1, Health: 2}}
+	if s := tn.Of(ring, progress.Bow); s != (Stats{Damage: 4, Armour: 1, Health: 2}) {
+		t.Errorf("a ring gives %+v", s)
 	}
 	if Harm(10, 25) != 13 || Harm(0, 25) != 0 || Taken(10, 100) != 5 || Taken(1, 1000) != 1 {
 		t.Errorf("harm %d %d, taken %d %d", Harm(10, 25), Harm(0, 25), Taken(10, 100), Taken(1, 1000))
@@ -142,28 +147,28 @@ func TestHearth(t *testing.T) {
 	tn := Built()
 	k := rich(Start(tn, progress.SwordShield))
 	r := seeded(1)
-	k2, hood, err := k.Craft(tn, Head, Ranged, r)
-	if err != nil || hood.Quality != Common || hood.Line != Ranged || k2.Essence != k.Essence-tn.Craft.Common.Essence || k2.Materials["root_fibre"] != 100-tn.Craft.Common.Materials["root_fibre"] {
+	k2, hood, err := k.Craft(tn, loot.Helm, Ranged, r)
+	if err != nil || hood.Rarity != loot.Common || hood.Line != Ranged || k2.Essence != k.Essence-tn.Craft.Common.Essence || k2.Materials["root_fibre"] != 100-tn.Craft.Common.Materials["root_fibre"] {
 		t.Fatalf("craft: %+v, %v, essence %d", hood, err, k2.Essence)
 	}
 	if k.Essence != 10000 {
 		t.Fatal("crafting changed the kit it was given")
 	}
-	if _, _, err := k.Craft(tn, Head, Cloth, r); !errors.Is(err, ErrSlot) {
+	if _, _, err := k.Craft(tn, loot.Helm, Cloth, r); !errors.Is(err, ErrSlot) {
 		t.Errorf("crafting cloth: %v", err)
 	}
-	if _, _, err := Start(tn, 0).Craft(tn, Head, Ranged, r); !errors.Is(err, ErrCost) {
+	if _, _, err := Start(tn, 0).Craft(tn, loot.Helm, Ranged, r); !errors.Is(err, ErrCost) {
 		t.Errorf("crafting with nothing: %v", err)
 	}
 	k3, up, err := k2.Upgrade(tn, hood.ID, r)
-	if err != nil || up.ID != hood.ID || up.Quality != Uncommon || up.Slot != Head || up.Line != Ranged {
+	if err != nil || up.ID != hood.ID || up.Rarity != loot.Uncommon || up.Slot != loot.Helm || up.Line != Ranged {
 		t.Fatalf("upgrade: %+v, %v", up, err)
 	}
 	if _, _, err := k3.Upgrade(tn, hood.ID, r); !errors.Is(err, ErrQuality) {
 		t.Errorf("upgrading twice: %v", err)
 	}
-	k4, ember, err := k3.Forge(tn, Chest, Magic, r)
-	if err != nil || ember.Quality != EmberForged || k4.Fragments != 100-tn.ForgeFragments {
+	k4, ember, err := k3.Forge(tn, loot.Chest, Magic, r)
+	if err != nil || ember.Rarity != loot.Epic || k4.Fragments != 100-tn.ForgeFragments {
 		t.Fatalf("forge: %+v, %v", ember, err)
 	}
 	spent := 0
@@ -187,10 +192,10 @@ func TestHearth(t *testing.T) {
 	}
 	full := rich(Start(tn, 0))
 	for len(full.Pack()) < tn.PackSize {
-		full, _, _ = full.Forge(tn, Legs, Melee, r)
+		full, _, _ = full.Forge(tn, loot.Legs, Melee, r)
 		full.Fragments = 100
 	}
-	if _, _, err := full.Craft(tn, Head, Ranged, r); !errors.Is(err, ErrPackFull) {
+	if _, _, err := full.Craft(tn, loot.Helm, Ranged, r); !errors.Is(err, ErrPackFull) {
 		t.Errorf("crafting into a full pack: %v", err)
 	}
 }
@@ -200,46 +205,45 @@ func TestHearth(t *testing.T) {
 func TestEquip(t *testing.T) {
 	tn := Built()
 	k := rich(Start(tn, progress.SwordShield))
-	k, hood, _ := k.Craft(tn, Head, Melee, seeded(2))
-	old := k.Worn[Head]
+	k, hood, _ := k.Craft(tn, loot.Helm, Melee, seeded(2))
+	old := k.Worn[loot.Helm]
 	k2, err := k.Equip(hood.ID)
-	if err != nil || k2.Worn[Head] != hood.ID || k2.IsWorn(old) || k.Worn[Head] != old {
+	if err != nil || k2.Worn[loot.Helm] != hood.ID || k2.IsWorn(old) || k.Worn[loot.Helm] != old {
 		t.Fatalf("equip: %v, worn %v", err, k2.Worn)
 	}
 	if _, err := k.Equip(999); !errors.Is(err, ErrNoPiece) {
 		t.Errorf("equip what is not there: %v", err)
 	}
-	k, bow, _ := k.Forge(tn, Weapon, Ranged, seeded(3))
+	k, bow, _ := k.Forge(tn, loot.MainHand, Ranged, seeded(3))
 	k = k.HoldType(tn, progress.Bow)
-	if k.Worn[Weapon] != bow.ID {
-		t.Errorf("holds %d, want the ember-forged bow %d", k.Worn[Weapon], bow.ID)
+	if k.Worn[loot.MainHand] != bow.ID {
+		t.Errorf("holds %d, want the Epic bow %d", k.Worn[loot.MainHand], bow.ID)
 	}
 }
 
-// A second ember-forged piece of a slot and line breaks into fragments;
+// A second Epic piece of a slot and line breaks into fragments;
 // another piece into essence by quality; a worn one does not break.
 func TestBreakDown(t *testing.T) {
 	tn := Built()
 	k := rich(Start(tn, 0))
-	k, a, _ := k.Forge(tn, Hands, Support, seeded(4))
-	k, b, _ := k.Forge(tn, Hands, Support, seeded(5))
+	k, a, _ := k.Forge(tn, loot.Gloves, Support, seeded(4))
+	k, b, _ := k.Forge(tn, loot.Gloves, Support, seeded(5))
 	frag := k.Fragments
 	k2, got, err := k.BreakDown(tn, b.ID)
 	if err != nil || got.Fragments != tn.BreakDown.Fragments || k2.Fragments != frag+got.Fragments {
 		t.Fatalf("a duplicate: %+v, %v", got, err)
 	}
 	_, got, _ = k2.BreakDown(tn, a.ID)
-	if got.Essence != tn.BreakDown.Essence[EmberForged] || got.Fragments != 0 {
+	if got.Essence != tn.BreakDown.Essence[quality(loot.Epic)] || got.Fragments != 0 {
 		t.Errorf("the last one: %+v", got)
 	}
-	if _, _, err := k.BreakDown(tn, k.Worn[Head]); !errors.Is(err, ErrWorn) {
+	if _, _, err := k.BreakDown(tn, k.Worn[loot.Helm]); !errors.Is(err, ErrWorn) {
 		t.Errorf("a worn piece: %v", err)
 	}
 }
 
 // Loot is for the weapon in hand, every source gives essence, the end
-// boss gives a fragment or rarely a finished piece, and a charm adds
-// essence.
+// boss gives a fragment or rarely a finished piece.
 func TestLoot(t *testing.T) {
 	tn := Built()
 	k := Start(tn, progress.FireStaff)
@@ -253,7 +257,7 @@ func TestLoot(t *testing.T) {
 	for i := range 50 {
 		_, f := k.Loot(tn, FromChest, progress.FireStaff, seeded(uint64(100+i)))
 		for _, p := range f.Pieces {
-			if p.Line != Magic || p.Quality == EmberForged {
+			if p.Line != Magic || p.Rarity == loot.Epic {
 				t.Fatalf("a chest gave %+v holding the Fire Staff", p)
 			}
 		}
@@ -267,7 +271,7 @@ func TestLoot(t *testing.T) {
 		t.Errorf("the end boss usually: %+v", f)
 	}
 	k2, f := k.Loot(tn, FromEndBoss, progress.Bow, fixed(0))
-	if len(f.Pieces) != 1 || f.Pieces[0].Quality != EmberForged || f.Pieces[0].Line != Ranged || f.Fragments != 0 {
+	if len(f.Pieces) != 1 || f.Pieces[0].Rarity != loot.Epic || f.Pieces[0].Line != Ranged || f.Fragments != 0 {
 		t.Errorf("the end boss's rare drop: %+v", f)
 	}
 	if k2.Embers != k.Embers+f.Embers || k2.Essence != f.Essence {
@@ -277,15 +281,6 @@ func TestLoot(t *testing.T) {
 	if f.Materials["root_fibre"] < 1 {
 		t.Errorf("an enemy's low roll: %+v", f)
 	}
-	// A charm worn: more essence.
-	ck := rich(k)
-	ck, charm, _ := ck.Craft(tn, Charm, Support, seeded(9))
-	ck, _ = ck.Equip(charm.ID)
-	_, plain := k.Loot(tn, FromBoss, progress.Bow, fixed(0.99))
-	_, more := ck.Loot(tn, FromBoss, progress.Bow, fixed(0.99))
-	if more.Essence <= plain.Essence {
-		t.Errorf("a charm gave %d, none %d", more.Essence, plain.Essence)
-	}
 }
 
 // A full pack breaks a found piece down at once.
@@ -293,7 +288,7 @@ func TestLootIntoAFullPack(t *testing.T) {
 	tn := Built()
 	k := rich(Start(tn, 0))
 	for len(k.Pack()) < tn.PackSize {
-		k, _, _ = k.Craft(tn, Head, Melee, seeded(1))
+		k, _, _ = k.Craft(tn, loot.Helm, Melee, seeded(1))
 		k.Essence, k.Materials["root_fibre"] = 10000, 100
 	}
 	n, f := k.Loot(tn, FromChest, progress.SwordShield, fixed(0))
@@ -307,7 +302,7 @@ func TestLootIntoAFullPack(t *testing.T) {
 func TestRecord(t *testing.T) {
 	tn := Built()
 	k := rich(Start(tn, progress.Bow))
-	k, ember, _ := k.Forge(tn, Arms, Ranged, seeded(7))
+	k, ember, _ := k.Forge(tn, loot.Boots, Ranged, seeded(7))
 	k, _, _ = k.Gild(tn, ember.ID)
 	k, _ = k.Equip(ember.ID)
 	b := k.Append(nil)
@@ -326,15 +321,15 @@ func TestRecord(t *testing.T) {
 		t.Errorf("an unknown material: %v", err)
 	}
 	for name, change := range map[string]func(*Kit){
-		"worn not held":    func(k *Kit) { k.Worn[Charm] = 77 },
-		"worn wrong slot":  func(k *Kit) { k.Worn[Head] = k.Worn[Chest] },
+		"worn not held":    func(k *Kit) { k.Worn[loot.Amulet] = 77 },
+		"worn wrong slot":  func(k *Kit) { k.Worn[loot.Helm] = k.Worn[loot.Chest] },
 		"gilded common":    func(k *Kit) { k.Pieces[0].Gild = 1 },
 		"cloth weapon":     func(k *Kit) { k.Pieces[5].Line = Cloth },
 		"id twice":         func(k *Kit) { k.Pieces[1].ID = k.Pieces[0].ID },
 		"id after next":    func(k *Kit) { k.Pieces[1].ID = k.Next + 3 },
-		"stat too big":     func(k *Kit) { k.Pieces[1].Armour = maxStat + 1 },
+		"stat too big":     func(k *Kit) { k.Pieces[1].Defense = maxStat + 1 },
 		"too many gilds":   func(k *Kit) { k.Pieces[len(k.Pieces)-1].Gild = MaxGild + 1 },
-		"a slot past them": func(k *Kit) { k.Pieces[1].Slot = Slots },
+		"a slot past them": func(k *Kit) { k.Pieces[1].Slot = loot.Slots },
 	} {
 		c := k.clone()
 		change(&c)
@@ -355,7 +350,7 @@ func TestFoundRoundTrip(t *testing.T) {
 	}
 }
 
-// The end boss's Ember-Forged piece is sure after EmberForgedPity defeats
+// The end boss's Epic piece is sure after EmberForgedPity defeats
 // without one (#367 part 4), and the count starts again when one comes.
 func TestEndBossPity(t *testing.T) {
 	tn := Built()
@@ -375,7 +370,7 @@ func TestEndBossPity(t *testing.T) {
 		t.Fatalf("after %d dry defeats, %d left", n, left)
 	}
 	k, f := k.Loot(tn, FromEndBoss, progress.Bow, fixed(0.99))
-	if len(f.Pieces) != 1 || f.Pieces[0].Quality != EmberForged || f.Fragments != 0 || k.EndBossDry != 0 {
+	if len(f.Pieces) != 1 || f.Pieces[0].Rarity != loot.Epic || f.Fragments != 0 || k.EndBossDry != 0 {
 		t.Fatalf("the sure defeat: found %+v, dry %d", f, k.EndBossDry)
 	}
 	// A lucky roll starts the count again too, and other wins leave it.
@@ -389,22 +384,15 @@ func TestEndBossPity(t *testing.T) {
 	}
 }
 
-// The count is saved: form 2 of the record keeps it, and a form 1 record
-// reads with none.
-func TestPityIsSavedAndAnOldRecordReads(t *testing.T) {
+// The count is saved, and a record of a later form is refused.
+func TestPityIsSaved(t *testing.T) {
 	tn := Built()
 	k := Start(tn, progress.Bow)
 	k.EndBossDry = 4
-	got, err := ReadRecord(k.Append(nil), tn)
+	b := k.Append(nil)
+	got, err := ReadRecord(b, tn)
 	if err != nil || got.EndBossDry != 4 || !got.Equal(k) {
 		t.Fatalf("read %+v, %v", got, err)
-	}
-	k.EndBossDry = 0
-	b := k.Append(nil)
-	old := olderRecord(k, 1) // form 1: no count at the end
-	got, err = ReadRecord(old, tn)
-	if err != nil || got.EndBossDry != 0 || !got.Equal(k) {
-		t.Fatalf("a form 1 record: %+v, %v", got, err)
 	}
 	if _, err := ReadRecord(append([]byte{recordForm + 1}, b[1:]...), tn); !errors.Is(err, ErrRecord) {
 		t.Errorf("a later form: %v", err)
@@ -438,9 +426,9 @@ func TestMightAndPower(t *testing.T) {
 	c.Weapons[progress.SwordShield].Level = 7
 	step("weapon level 7", c, Kit{})
 	k := rich(Start(tn, progress.SwordShield))
-	k, ember, _ := k.Forge(tn, Weapon, Melee, seeded(3))
+	k, ember, _ := k.Forge(tn, loot.MainHand, Melee, seeded(3))
 	k, _ = k.Equip(ember.ID)
-	step("an ember-forged sword", c, k)
+	step("an Epic sword", c, k)
 	m := tn.Might(k, c, progress.SwordShield, pt)
 	st := tn.Stats(k, progress.SwordShield)
 	if want := (1 + st.Damage/100) * pt.Harm(c, progress.SwordShield); m.Harm != want {
@@ -449,25 +437,4 @@ func TestMightAndPower(t *testing.T) {
 	if Harm(100, st.Damage) != int(math.Round(100*DamageTimes(st.Damage))) {
 		t.Errorf("Harm and DamageTimes differ")
 	}
-}
-
-// olderRecord is the record forms 1 and 2 wrote: no weapon types and no
-// keepsakes, and in form 1 no count at the end.
-func olderRecord(k Kit, form uint64) []byte {
-	u := binary.AppendUvarint
-	b := u(u(u(u(u(nil, form), uint64(k.Next)), uint64(k.Essence)), uint64(k.Fragments)), uint64(k.Embers))
-	b = u(appendMaterials(b, k.Materials), uint64(len(k.Pieces)))
-	for _, p := range k.Pieces {
-		for _, v := range []int{int(p.ID), int(p.Slot), int(p.Quality), int(p.Line), p.Damage, p.Armour, p.Health, p.Essence, p.Gild} {
-			b = u(b, uint64(v))
-		}
-	}
-	b = u(b, uint64(Slots))
-	for _, id := range k.Worn {
-		b = u(b, uint64(id))
-	}
-	if form >= 2 {
-		b = u(b, uint64(k.EndBossDry))
-	}
-	return b
 }

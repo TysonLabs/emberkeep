@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -112,8 +113,8 @@ func closeBoss(t *testing.T, fs []progress.Type) fightResult {
 		p, f := s.at(w), fs[i]
 		p.char.Hand, p.char.Level = f, expected.keeper
 		p.char.Weapons[f].Unlocked, p.char.Weapons[f].Level = true, expected.weapon
-		p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: 9000, Slot: gear.Weapon, Quality: gear.Uncommon, Line: gear.LineOf(f), Damage: expected.damage})
-		p.kit.Worn[gear.Weapon] = 9000
+		p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: 9000, Slot: loot.MainHand, Rarity: loot.Uncommon, Line: gear.LineOf(f), Numbers: loot.Numbers{Attack: expected.damage}})
+		p.kit.Worn[loot.MainHand] = 9000
 		s.levelHealth(p)
 		setBar(p, f, s.held(p), closeBars[f])
 		ks = append(ks, &simKeeper{who: w, p: p, f: progress.SwordShield, angle: -math.Pi/2 - 0.7*float64(i), from: -1})

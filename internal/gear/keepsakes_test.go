@@ -7,28 +7,29 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 // The six keepsakes of #466 are there, and one is worn as a piece.
 func TestTheKeepsakes(t *testing.T) {
 	tu := Built()
-	want := map[string]Slot{"gardeners_boots": Legs, "borrowed_boo": Charm, "night_light": Charm, "lullaby": Charm, "egg_warmer": Charm, "captains_whistle": Charm}
+	want := map[string]loot.Slot{"gardeners_boots": loot.Legs, "borrowed_boo": loot.Amulet, "night_light": loot.Amulet, "lullaby": loot.Amulet, "egg_warmer": loot.Amulet, "captains_whistle": loot.Amulet}
 	if len(Keepsakes()) != len(want) {
 		t.Errorf("%d keepsakes", len(Keepsakes()))
 	}
 	k := StartBare(tu)
 	for id, slot := range want {
 		n, p, ok := k.GiveKeepsake(tu, id)
-		if !ok || p.Slot != slot || p.Keepsake != id || p.Quality != Uncommon || tu.Name(p) == "" || strings.Contains(tu.Name(p), "Uncommon") {
+		if !ok || p.Slot != slot || p.Keepsake != id || p.Rarity != loot.Uncommon || tu.Name(p) == "" || strings.Contains(tu.Name(p), "Uncommon") {
 			t.Fatalf("%s: %+v, %q", id, p, tu.Name(p))
 		}
 		again, q, _ := n.GiveKeepsake(tu, id)
 		if !again.Equal(n) || q != p {
 			t.Errorf("%s was given twice", id)
 		}
-		if n, _ = n.Equip(p.ID); tu.Stats(n, progress.Bow) != tu.Stats(n, progress.FireStaff) {
-			t.Errorf("%s is off a family", id)
+		if n, _ = n.Equip(p.ID); !n.IsWorn(p.ID) {
+			t.Errorf("%s is not worn", id)
 		}
 		if _, _, err := n.BreakDown(tu, p.ID); err == nil || Giftable(p) {
 			t.Errorf("%s can be lost", id)
@@ -44,7 +45,7 @@ func TestTheKeepsakes(t *testing.T) {
 }
 
 // The Hearth makes a keepsake as strong as the best uncommon piece, once,
-// and never stronger than an ember-forged one.
+// and never stronger than an Epic one.
 func TestAKeepsakeIsRenewedAtTheHearth(t *testing.T) {
 	tu := Built()
 	r := rand.New(rand.NewPCG(1, 2))
@@ -54,11 +55,11 @@ func TestAKeepsakeIsRenewedAtTheHearth(t *testing.T) {
 	}
 	k.Essence, k.Materials = 1000, map[string]int{"bright_sap": 100}
 	n, up, err := k.Upgrade(tu, p.ID, r)
-	st := tu.stats[Legs]
-	if err != nil || up.Armour != st.Armour[Uncommon][1] || up.Health != st.Health[Uncommon][1] || up.Keepsake != p.Keepsake || up.ID != p.ID {
+	st := tu.stats[loot.Legs]
+	if err != nil || up.Defense != st.Armour[quality(loot.Uncommon)][1] || up.Health != st.Health[quality(loot.Uncommon)][1] || up.Keepsake != p.Keepsake || up.ID != p.ID {
 		t.Fatalf("%+v, %v", up, err)
 	}
-	if up.Armour > st.Armour[EmberForged][0] || n.Essence >= k.Essence {
+	if up.Defense > st.Armour[quality(loot.Epic)][0] || n.Essence >= k.Essence {
 		t.Errorf("too strong, or free: %+v", up)
 	}
 	if _, _, err := n.Upgrade(tu, p.ID, r); !errors.Is(err, ErrQuality) || tu.Renewable(up) {
@@ -74,7 +75,7 @@ func TestReadKeepsakesRefusesMistakes(t *testing.T) {
 	}
 	for name, c := range map[string][3]string{
 		"twice":            {`"id": "night_light"`, `"id": "lullaby"`, "twice"},
-		"slot":             {`"slot": "legs"`, `"slot": "weapon"`, "slot"},
+		"slot":             {`"slot": "legs"`, `"slot": "ring"`, "slot"},
 		"line":             {`"line": "support"`, `"line": "cloth"`, "line"},
 		"look":             {`"show": "ghost"`, `"show": "dragon"`, "show"},
 		"kind":             {`"kind": "light"`, `"kind": "smell"`, "kind"},
@@ -108,7 +109,7 @@ func TestBareHands(t *testing.T) {
 			t.Fatal("no reward")
 		}
 		for _, p := range append(f.Pieces, g.Pieces...) {
-			if p.Slot == Weapon {
+			if p.Slot == loot.MainHand {
 				t.Fatalf("a weapon: %+v", p)
 			}
 		}
@@ -116,7 +117,7 @@ func TestBareHands(t *testing.T) {
 	}
 	for len(k.Pack()) < tu.PackSize {
 		k = k.clone()
-		k.add(Piece{Slot: Head, Line: Melee})
+		k.add(Piece{Slot: loot.Helm, Line: Melee})
 	}
 	n, p := k.FirstWeapon(tu, progress.Bow)
 	if f, _ := p.WeaponType(); f != progress.Bow || p.ID == 0 || len(n.Pieces) != len(k.Pieces)+1 {

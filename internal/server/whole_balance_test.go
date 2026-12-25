@@ -12,6 +12,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -185,8 +186,8 @@ func wholePlay(t testing.TB, id string, arena bool, kit wholeKit) wholeRun {
 		p.char.Hand, p.char.Level = f, kit.l.keeper
 		p.char.Weapons[f] = progress.Weapon{Level: kit.l.weapon, Unlocked: true, Twists: kit.tw}
 		if kit.l.damage > 0 {
-			p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: 9000, Slot: gear.Weapon, Quality: gear.Uncommon, Line: gear.LineOf(f), Damage: kit.l.damage})
-			p.kit.Worn[gear.Weapon] = 9000
+			p.kit.Pieces = append(p.kit.Pieces, gear.Piece{ID: 9000, Slot: loot.MainHand, Rarity: loot.Uncommon, Line: gear.LineOf(f), Numbers: loot.Numbers{Attack: kit.l.damage}})
+			p.kit.Worn[loot.MainHand] = 9000
 		}
 		s.levelHealth(p)
 		b := s.wholeMake(p, i, kit)

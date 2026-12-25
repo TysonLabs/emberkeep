@@ -6,25 +6,31 @@ import (
 	"math"
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 // Piece is one piece of gear a keeper owns.
 type Piece struct {
 	// ID names the piece among the keeper's: never 0, never used again.
-	ID      uint32
-	Slot    Slot
-	Quality Quality
-	Line    Line
-	// The rolled stats, whole numbers: Damage for a weapon (a percent
-	// more harm), Armour and Health for armour, Essence for a charm (a
-	// percent more ember essence from drops).
-	Damage, Armour, Health, Essence int
-	// Gild is how many times it is gilded, 0 to MaxGild. Only an
-	// ember-forged piece is gilded.
+	ID     uint32
+	Slot   loot.Slot
+	Rarity loot.Rarity
+	// Tier is what it is made of, loot.NoTier for a Spring piece.
+	Tier loot.Tier
+	// The piece's own numbers, before its gild. An Attack is a percent more
+	// harm, a Defense is armour (Taken).
+	loot.Numbers
+	// Perk is the id of its one perk, "" for none, and Unique that of the
+	// signature piece it is (loot.Unique), "" for any other.
+	Perk, Unique string
+	// Line is a Spring piece's look.
+	Line Line
+	// Gild is how many times it is gilded, 0 to MaxGild. Only an Epic
+	// Spring piece is gilded.
 	Gild int
-	// Type is a weapon's type, of its Line's family; 0 for other pieces.
-	// Ask WeaponType, which sets right a Type of another family.
+	// Type is a main-hand piece's weapon type, a Spring one's of its Line's
+	// family; 0 for other pieces. Ask WeaponType.
 	Type progress.Type
 	// Keepsake is the id of the keepsake the piece is (#466), or "" for an
 	// ordinary piece: named, a keeper's only one, and never broken down or
@@ -33,16 +39,64 @@ type Piece struct {
 }
 
 // WeaponType gives the type of a weapon, and false for other pieces. A
-// Type of another family than the Line's counts as the Line's basic type.
+// Spring weapon's Type of another family than the Line's counts as the Line's
+// basic type.
 func (p Piece) WeaponType() (progress.Type, bool) {
-	if p.Slot != Weapon {
+	if p.Slot != loot.MainHand {
 		return 0, false
+	}
+	if p.Tier != loot.NoTier {
+		return p.Type, p.Type.Built()
 	}
 	f, ok := p.Line.Family()
 	if !ok {
 		return 0, false
 	}
 	return typeIn(f, p.Type), true
+}
+
+// TwoHanded says whether a piece is a weapon that leaves the off hand empty.
+func (p Piece) TwoHanded() bool {
+	if u, ok := loot.Built().Unique(p.Unique); ok {
+		return u.TwoHanded
+	}
+	f, ok := p.WeaponType()
+	return ok && loot.Built().Weapons[f].TwoHanded
+}
+
+// PieceOf gives one of package loot's pieces as a keeper owns it, with no ID
+// yet (Kit.add).
+func PieceOf(it loot.Item) Piece {
+	p := Piece{Slot: it.Slot, Rarity: it.Rarity, Tier: it.Tier, Numbers: it.Numbers, Perk: it.Perk, Unique: it.Unique}
+	if it.Slot == loot.MainHand {
+		p.Type = it.Weapon
+	}
+	return p
+}
+
+// item is the piece as package loot's rules ask for it, before its gild.
+func (p Piece) item() loot.Item {
+	it := loot.Item{Slot: p.Slot, Rarity: p.Rarity, Tier: p.Tier, Numbers: p.Numbers, Perk: p.Perk, Unique: p.Unique,
+		Weapon: progress.NoWeapon, TwoHanded: p.TwoHanded()}
+	if f, ok := p.WeaponType(); ok {
+		it.Weapon = f
+	}
+	return it
+}
+
+// Item gives the piece as the game shows and compares it (loot.Change): its
+// numbers have its gild in them, rounded.
+func (t *Tuning) Item(p Piece) loot.Item {
+	it, more := p.item(), t.gilded(p)
+	for _, n := range []*int{&it.Attack, &it.Defense, &it.Health} {
+		*n = int(math.Round(float64(*n) * more))
+	}
+	return it
+}
+
+// gilded gives how many times its numbers a piece gives for its gild.
+func (t *Tuning) gilded(p Piece) float64 {
+	return 1 + float64(max(0, min(p.Gild, MaxGild)))*t.Gild.Step
 }
 
 // typeIn gives w when it is a built type of a family, else the family's
@@ -54,10 +108,10 @@ func typeIn(f progress.Family, w progress.Type) progress.Type {
 	return f.Basic()
 }
 
-// MadeAs gives the weapon type a piece of a slot and a line is made as when
+// MadeAs gives the weapon type a Spring piece of a slot and a line is made as when
 // w is asked for, as CraftType and ForgeType make it, and false for a piece
 // that is no weapon.
-func MadeAs(s Slot, l Line, w progress.Type) (progress.Type, bool) {
+func MadeAs(s loot.Slot, l Line, w progress.Type) (progress.Type, bool) {
 	return Piece{Slot: s, Line: l, Type: w}.WeaponType()
 }
 
@@ -80,9 +134,10 @@ type Kit struct {
 	// Pieces are every piece, worn or in the pack, in the order got.
 	Pieces []Piece
 	// Worn is the ID of the piece worn in each slot, 0 for none.
-	Worn [Slots]uint32
-	// Materials are counts by material id; a material with none is left
-	// out.
+	// A weapon for both hands is never worn with an off-hand piece (Equip).
+	Worn [loot.Slots]uint32
+	// Materials are counts by material id, gear.json's and the tiers'; a
+	// material with none is left out.
 	Materials map[string]int
 	Essence   int
 	Fragments int
@@ -91,13 +146,13 @@ type Kit struct {
 	// Next is the ID the next piece gets.
 	Next uint32
 	// EndBossDry is how many end-boss defeats in a row gave no
-	// ember-forged piece (#367 part 4): at EndBossDrop.EmberForgedPity
+	// Epic piece (#367 part 4): at EndBossDrop.EmberForgedPity
 	// the next one gives it.
 	EndBossDry int
 }
 
 // PityLeft gives how many more end-boss defeats, at most, until an
-// ember-forged piece is sure: 1 when the next one is.
+// Epic piece is sure: 1 when the next one is.
 func (t *Tuning) PityLeft(k Kit) int {
 	return max(1, t.Loot.EndBoss.EmberForgedPity+1-k.EndBossDry)
 }
@@ -143,8 +198,8 @@ func (k Kit) Piece(id uint32) (Piece, bool) {
 func (k Kit) IsWorn(id uint32) bool { return id != 0 && slices.Contains(k.Worn[:], id) }
 
 // WornIn gives the piece worn in a slot, and false for none.
-func (k Kit) WornIn(s Slot) (Piece, bool) {
-	if s < 0 || s >= Slots {
+func (k Kit) WornIn(s loot.Slot) (Piece, bool) {
+	if s < 0 || s >= loot.Slots {
 		return Piece{}, false
 	}
 	return k.Piece(k.Worn[s])
@@ -161,7 +216,9 @@ func (k Kit) Pack() []Piece {
 	return out
 }
 
-// packFull says whether the pack has no room for another piece.
+// packFull says whether the pack has no room for another piece. It may hold
+// more than PackSize: a gift, a piece that came off and the shields of older
+// Swords & Shields are kept all the same, and only new pieces wait.
 func (k Kit) packFull(t *Tuning) bool { return len(k.Pieces)-k.wornCount() >= t.PackSize }
 
 func (k Kit) wornCount() int {
@@ -192,7 +249,7 @@ func Start(t *Tuning, hand progress.Type) Kit {
 	for f := range progress.Type(progress.Basics) {
 		p := k.add(firstWeapon(t, f))
 		if f == hand {
-			k.Worn[Weapon] = p.ID
+			k.Worn[loot.MainHand] = p.ID
 		}
 	}
 	return k
@@ -202,16 +259,17 @@ func Start(t *Tuning, hand progress.Type) Kit {
 // common cloth set, worn.
 func StartBare(t *Tuning) Kit {
 	k := Kit{}.clone()
-	for s := Head; s <= Legs; s++ {
-		p := k.add(Piece{Slot: s, Quality: Common, Line: Cloth, Armour: t.Cloth.Armour[0], Health: t.Cloth.Health[0]})
-		k.Worn[s] = p.ID
+	for s := range loot.Slots {
+		if Armour(s) {
+			k.Worn[s] = k.add(Piece{Slot: s, Line: Cloth, Numbers: loot.Numbers{Defense: t.Cloth.Armour[0], Health: t.Cloth.Health[0]}}).ID
+		}
 	}
 	return k
 }
 
 // firstWeapon is the plain common weapon a keeper gets with a type.
 func firstWeapon(t *Tuning, f progress.Type) Piece {
-	return Piece{Slot: Weapon, Quality: Common, Line: LineOf(f), Type: f, Damage: t.stats[Weapon].Damage[Common][0]}
+	return Piece{Slot: loot.MainHand, Line: LineOf(f), Type: f, Numbers: loot.Numbers{Attack: t.stats[loot.MainHand].Damage[0][0]}}
 }
 
 // FirstWeapon gives the keeper their first weapon of a type, as a quest
@@ -240,50 +298,29 @@ type Stats struct {
 	Armour float64
 	// Health adds to the keeper's most health.
 	Health float64
-	// Essence is a percent more ember essence from drops.
-	Essence float64
 }
 
 // Add gives the sum of two Stats.
 func (s Stats) Add(o Stats) Stats {
-	return Stats{s.Damage + o.Damage, s.Armour + o.Armour, s.Health + o.Health, s.Essence + o.Essence}
+	return Stats{s.Damage + o.Damage, s.Armour + o.Armour, s.Health + o.Health}
 }
 
-// Of gives what one piece gives a keeper with a weapon of hand in their
-// hands: its rolls and gild. A weapon gives damage only when it is the
-// one in hand. Armour of another family's line gives OffFamily of its
-// armour and health; cloth and charms belong to no family.
+// Of gives what one worn piece gives a keeper with a weapon of hand in their
+// hands: its numbers and its gild. A weapon counts only when it is the one in
+// hand. Every other piece gives all it has to everyone.
 func (t *Tuning) Of(p Piece, hand progress.Type) Stats {
-	more := 1 + float64(max(0, min(p.Gild, MaxGild)))*t.Gild.Step
-	switch {
-	case p.Slot == Weapon:
-		if f, ok := p.WeaponType(); !ok || f != hand {
-			return Stats{}
-		}
-		return Stats{Damage: float64(p.Damage) * more}
-	case p.Slot.Armour():
-		if OffFamily(p, hand) {
-			more *= t.OffFamily
-		}
-		return Stats{Armour: float64(p.Armour) * more, Health: float64(p.Health) * more}
-	case p.Slot == Charm:
-		return Stats{Essence: float64(p.Essence) * more}
+	if f, ok := p.WeaponType(); p.Slot == loot.MainHand && (!ok || f != hand) {
+		return Stats{}
 	}
-	return Stats{}
-}
-
-// OffFamily says whether a piece is armour of another family than the
-// weapon in hand: it fits, but is a bit weaker. A keepsake is at home with
-// every weapon.
-func OffFamily(p Piece, hand progress.Type) bool {
-	return p.Slot.Armour() && p.Keepsake == "" && p.Line != Cloth && p.Line != LineOf(hand)
+	more := t.gilded(p)
+	return Stats{Damage: float64(p.Attack) * more, Armour: float64(p.Defense) * more, Health: float64(p.Health) * more}
 }
 
 // Stats gives what a kit's worn pieces give a keeper with a weapon of
 // hand in their hands.
 func (t *Tuning) Stats(k Kit, hand progress.Type) Stats {
 	var s Stats
-	for slot := Slot(0); slot < Slots; slot++ {
+	for slot := range loot.Slots {
 		if p, ok := k.WornIn(slot); ok {
 			s = s.Add(t.Of(p, hand))
 		}
@@ -317,8 +354,6 @@ type Might struct {
 	Health int
 	// Armour takes the harm of each hit down (Taken).
 	Armour float64
-	// Essence is the percent more ember essence from drops.
-	Essence float64
 }
 
 // Might gives what a keeper with progress c, kit k and a weapon of hand
@@ -326,10 +361,9 @@ type Might struct {
 func (t *Tuning) Might(k Kit, c progress.Character, hand progress.Type, pt *progress.Tuning) Might {
 	st := t.Stats(k, hand)
 	return Might{
-		Harm:    DamageTimes(st.Damage) * pt.Harm(c, hand),
-		Health:  progress.BaseHealth + pt.Health(c.Level) + int(st.Health+0.5),
-		Armour:  st.Armour,
-		Essence: st.Essence,
+		Harm:   DamageTimes(st.Damage) * pt.Harm(c, hand),
+		Health: progress.BaseHealth + pt.Health(c.Level) + int(st.Health+0.5),
+		Armour: st.Armour,
 	}
 }
 
@@ -352,48 +386,53 @@ func Taken(harm int, armour float64) int {
 	return max(1, int(math.Round(float64(harm)*100/(100+armour))))
 }
 
-// Name gives a piece's name on screen: its quality, then its line's word
-// and its slot's noun ("Uncommon Bramble Hood"), or for a weapon its
-// type's name ("Ember-Forged Bow").
+// Name gives a piece's name on screen: its rarity, then its plain name
+// ("Uncommon Bramble Hood", "Epic Bow"). A keepsake and a signature piece have
+// their own name only, as there is one of a kind.
 func (t *Tuning) Name(p Piece) string {
-	if k, ok := KeepsakeOf(p.Keepsake); ok {
-		return k.Name // there is only one
+	if _, ok := KeepsakeOf(p.Keepsake); ok || p.Unique != "" {
+		return t.Plain(p)
 	}
-	return t.Qualities[clampQ(p.Quality)].Name + " " + t.Plain(p)
+	return p.Rarity.Name() + " " + t.Plain(p)
 }
 
-// Plain gives a piece's name without its quality ("Bramble Hood").
+// Plain gives a piece's name without its rarity: the catalogue's for a piece
+// of a tier ("Copper Cap"), a Spring weapon's type's ("Bow"), or a Spring
+// piece's line's word and its slot's noun ("Bramble Hood").
 func (t *Tuning) Plain(p Piece) string {
-	if f, ok := p.WeaponType(); ok {
-		return progress.Built().Weapons[f].Name
-	}
 	if k, ok := KeepsakeOf(p.Keepsake); ok {
 		return k.Name
 	}
+	if p.Tier != loot.NoTier || p.Unique != "" {
+		return loot.Built().Name(p.item())
+	}
+	if f, ok := p.WeaponType(); ok {
+		return progress.Built().Weapons[f].Name
+	}
 	s, l := p.Slot, p.Line
-	if s < 0 || s >= Slots || l < 0 || l >= Lines {
+	if s < 0 || s >= loot.Slots || l < 0 || l >= Lines {
 		return "?"
 	}
 	return t.LineList[l].Word + " " + t.SlotList[s].Noun
 }
 
-func clampQ(q Quality) Quality { return max(0, min(q, Qualities-1)) }
-
 // Errors a change gives. Each has its words on screen in the game.
 var (
 	ErrNoPiece     = errors.New("gear: no such piece")
-	ErrSlot        = errors.New("gear: no such slot or line")
+	ErrSlot        = errors.New("gear: no such piece can be made")
 	ErrPackFull    = errors.New("gear: the backpack is full")
 	ErrCost        = errors.New("gear: not enough to pay for it")
-	ErrQuality     = errors.New("gear: not a piece of that quality")
+	ErrQuality     = errors.New("gear: not a piece of that rarity")
 	ErrFullyGilded = errors.New("gear: fully gilded")
 	ErrWorn        = errors.New("gear: the piece is worn")
 	ErrKeepsake    = errors.New("gear: a keepsake is kept")
 )
 
-// Equip wears a piece from the pack in its slot; what was worn there goes
-// to the pack. A weapon goes in the hands: the server changes the family
-// in hand with it.
+// Equip wears a piece from the pack in its slot, by loot.Worn's rule: what was
+// worn there comes off, a weapon for both hands takes the off-hand piece off,
+// and an off-hand piece takes such a weapon off. What comes off goes to the
+// pack, a full one too: it stays the keeper's. The server changes the weapon
+// type in hand with the main hand.
 func (k Kit) Equip(id uint32) (Kit, error) {
 	p, ok := k.Piece(id)
 	switch {
@@ -402,47 +441,71 @@ func (k Kit) Equip(id uint32) (Kit, error) {
 	case k.Worn[p.Slot] == id:
 		return k, nil
 	}
+	var worn loot.Worn
+	for s := range worn {
+		if w, ok := k.WornIn(loot.Slot(s)); ok {
+			it := w.item()
+			worn[s] = &it
+		}
+	}
 	n := k.clone()
+	for _, off := range worn.ComesOff(p.item()) {
+		n.Worn[off.Slot] = 0
+	}
 	n.Worn[p.Slot] = id
 	return n, nil
 }
 
-// HoldType wears the best weapon of a type from the pack: the one of
-// the highest quality, then damage, then gild, the first got of equals.
-// A kit with no weapon of the type is given back as it is.
+// HoldType wears the best weapon of a type from the pack: the one with the
+// most damage, then the rarest, the first got of equals. A kit with no weapon
+// of the type is given back as it is. A keeper whose weapon leaves the off hand
+// free, and who has nothing there, takes the best off-hand piece of the pack
+// with it: a weapon for both hands put it there, and going back to the sword
+// must not leave them weaker.
 func (k Kit) HoldType(t *Tuning, f progress.Type) Kit {
-	if w, ok := k.WornIn(Weapon); ok {
+	if w, ok := k.WornIn(loot.MainHand); ok {
 		if wf, _ := w.WeaponType(); wf == f {
 			return k
 		}
 	}
-	best, found := Piece{}, false
-	for _, p := range k.Pieces {
-		if pf, ok := p.WeaponType(); !ok || pf != f {
-			continue
-		}
-		if !found || better(t, p, best, f) {
-			best, found = p, true
-		}
-	}
-	if !found {
+	weapon, ok := k.best(func(p Piece) bool { pf, ok := p.WeaponType(); return ok && pf == f },
+		func(p Piece) float64 { return t.Of(p, f).Damage })
+	if !ok {
 		return k
 	}
-	n, _ := k.Equip(best.ID)
+	n, _ := k.Equip(weapon.ID)
+	if weapon.TwoHanded() || n.Worn[loot.OffHand] != 0 {
+		return n
+	}
+	off, ok := n.best(func(p Piece) bool { return p.Slot == loot.OffHand }, func(p Piece) float64 {
+		st := t.Of(p, f)
+		return st.Damage + st.Armour + st.Health
+	})
+	if ok {
+		n, _ = n.Equip(off.ID)
+	}
 	return n
 }
 
-func better(t *Tuning, a, b Piece, hand progress.Type) bool {
-	if a.Quality != b.Quality {
-		return a.Quality > b.Quality
+// best gives the piece of those that has the most of what worth gives, then
+// the rarest, then the first got; false for none.
+func (k Kit) best(is func(Piece) bool, worth func(Piece) float64) (best Piece, found bool) {
+	most := 0.0
+	for _, p := range k.Pieces {
+		if !is(p) {
+			continue
+		}
+		if w := worth(p); !found || w > most || w == most && p.Rarity > best.Rarity {
+			best, most, found = p, w, true
+		}
 	}
-	return t.Of(a, hand).Damage > t.Of(b, hand).Damage
+	return best, found
 }
 
-// craftable says whether a slot and a line may be made at the hearth:
-// any slot, of a family's line (cloth is the start only).
-func craftable(s Slot, l Line) bool {
-	return s >= 0 && s < Slots && l >= Melee && l <= Support
+// craftable says whether a Spring piece of a slot and a line may be made at
+// the hearth: of a family's line (cloth is the start only).
+func craftable(s loot.Slot, l Line) bool {
+	return Spring(s) && l >= Melee && l <= Support
 }
 
 // Payable says whether a kit has enough to pay a cost.
@@ -468,20 +531,20 @@ func (k *Kit) pay(c Cost) {
 	}
 }
 
-// roll gives a new piece of a slot, quality and line with its stats
+// roll gives a new Spring piece of a slot, rarity and line with its numbers
 // rolled within the tuning's ranges. A weapon is of type w, or the line's
 // basic type when w is of another family.
-func (t *Tuning) roll(s Slot, q Quality, l Line, w progress.Type, r Rand) Piece {
-	p := Piece{Slot: s, Quality: q, Line: l, Type: w}
+func (t *Tuning) roll(s loot.Slot, q loot.Rarity, l Line, w progress.Type, r Rand) Piece {
+	p := Piece{Slot: s, Rarity: q, Line: l, Type: w}
 	p.Type, _ = p.WeaponType()
 	st := t.stats[s]
 	in := func(b *ByQuality) int {
 		if b == nil {
 			return 0
 		}
-		return between(r, b[q])
+		return between(r, b[quality(q)])
 	}
-	p.Damage, p.Armour, p.Health, p.Essence = in(st.Damage), in(st.Armour), in(st.Health), in(st.Essence)
+	p.Attack, p.Defense, p.Health = in(st.Damage), in(st.Armour), in(st.Health)
 	return p
 }
 
@@ -499,15 +562,15 @@ func between(r Rand, rr Range) int {
 	return rr[0] + r.IntN(rr[1]-rr[0]+1)
 }
 
-// Craft makes a common piece of a slot and a line, for the common craft
+// Craft makes a common Spring piece of a slot and a line, for the common craft
 // cost. It gives the piece made. A weapon is of the line's basic type.
-func (k Kit) Craft(t *Tuning, s Slot, l Line, r Rand) (Kit, Piece, error) {
+func (k Kit) Craft(t *Tuning, s loot.Slot, l Line, r Rand) (Kit, Piece, error) {
 	return k.CraftType(t, s, l, 0, r)
 }
 
 // CraftType is Craft, with the type a weapon is made as: the line's basic
 // type when w is of another family.
-func (k Kit) CraftType(t *Tuning, s Slot, l Line, w progress.Type, r Rand) (Kit, Piece, error) {
+func (k Kit) CraftType(t *Tuning, s loot.Slot, l Line, w progress.Type, r Rand) (Kit, Piece, error) {
 	switch {
 	case !craftable(s, l):
 		return k, Piece{}, ErrSlot
@@ -518,11 +581,39 @@ func (k Kit) CraftType(t *Tuning, s Slot, l Line, w progress.Type, r Rand) (Kit,
 	}
 	n := k.clone()
 	n.pay(t.Craft.Common)
-	p := n.add(t.roll(s, Common, l, w, r))
+	p := n.add(t.roll(s, loot.Common, l, w, r))
 	return n, p, nil
 }
 
-// Upgrade makes a common piece of a family's line uncommon, for the
+// TierCost gives the piece crafting makes in a slot and a tier, a main-hand
+// one of weapon type w, and what it costs (loot.Catalogue.Recipe). It gives
+// false for a piece that cannot be crafted.
+func TierCost(s loot.Slot, tier loot.Tier, w progress.Type) (loot.Item, Cost, bool) {
+	it, stuff, ok := loot.Built().Recipe(s, tier, w)
+	if !ok {
+		return loot.Item{}, Cost{}, false
+	}
+	return it, Cost{Materials: map[string]int{stuff.Material: stuff.Count}}, true
+}
+
+// CraftTier makes the piece of a slot and a tier that crafting makes, for its
+// tier's material. Nothing is rolled: what it costs and gives is known before.
+func (k Kit) CraftTier(t *Tuning, s loot.Slot, tier loot.Tier, w progress.Type) (Kit, Piece, error) {
+	it, cost, ok := TierCost(s, tier, w)
+	switch {
+	case !ok:
+		return k, Piece{}, ErrSlot
+	case k.packFull(t):
+		return k, Piece{}, ErrPackFull
+	case !k.Payable(cost):
+		return k, Piece{}, ErrCost
+	}
+	n := k.clone()
+	n.pay(cost)
+	return n, n.add(PieceOf(it)), nil
+}
+
+// Upgrade makes a common Spring piece of a family's line uncommon, for the
 // uncommon craft cost: an upgrade of the same slot and line, rolled
 // again, in its place (worn if it was). A keepsake is made as strong as the
 // best uncommon piece of its slot for the same cost, whenever it is weaker:
@@ -532,7 +623,7 @@ func (k Kit) Upgrade(t *Tuning, id uint32, r Rand) (Kit, Piece, error) {
 	switch {
 	case !ok:
 		return k, Piece{}, ErrNoPiece
-	case p.Keepsake != "" && !t.Renewable(p), p.Keepsake == "" && (p.Quality != Common || !craftable(p.Slot, p.Line)):
+	case p.Keepsake != "" && !t.Renewable(p), p.Keepsake == "" && (p.Rarity != loot.Common || p.Tier != loot.NoTier || !craftable(p.Slot, p.Line)):
 		return k, Piece{}, ErrQuality
 	case !k.Payable(t.Craft.Uncommon):
 		return k, Piece{}, ErrCost
@@ -543,22 +634,22 @@ func (k Kit) Upgrade(t *Tuning, id uint32, r Rand) (Kit, Piece, error) {
 	if p.Keepsake != "" {
 		up = t.renewed(p) // never a roll: it is theirs for good
 	} else {
-		up = t.roll(p.Slot, Uncommon, p.Line, p.Type, r)
+		up = t.roll(p.Slot, loot.Uncommon, p.Line, p.Type, r)
 	}
 	up.ID = id
 	n.Pieces[slices.IndexFunc(n.Pieces, func(q Piece) bool { return q.ID == id })] = up
 	return n, up, nil
 }
 
-// Forge makes an ember-forged piece of a slot and a line from
+// Forge makes an Epic Spring piece of a slot and a line from
 // ForgeFragments fragments. Its stats are rolled. A weapon is of the
 // line's basic type.
-func (k Kit) Forge(t *Tuning, s Slot, l Line, r Rand) (Kit, Piece, error) {
+func (k Kit) Forge(t *Tuning, s loot.Slot, l Line, r Rand) (Kit, Piece, error) {
 	return k.ForgeType(t, s, l, 0, r)
 }
 
 // ForgeType is Forge, with the type a weapon is made as, as CraftType's.
-func (k Kit) ForgeType(t *Tuning, s Slot, l Line, w progress.Type, r Rand) (Kit, Piece, error) {
+func (k Kit) ForgeType(t *Tuning, s loot.Slot, l Line, w progress.Type, r Rand) (Kit, Piece, error) {
 	switch {
 	case !craftable(s, l):
 		return k, Piece{}, ErrSlot
@@ -569,39 +660,53 @@ func (k Kit) ForgeType(t *Tuning, s Slot, l Line, w progress.Type, r Rand) (Kit,
 	}
 	n := k.clone()
 	n.Fragments -= t.ForgeFragments
-	p := n.add(t.roll(s, EmberForged, l, w, r))
+	p := n.add(t.roll(s, loot.Epic, l, w, r))
 	return n, p, nil
 }
 
 // Broken says what breaking a piece down gave.
 type Broken struct {
 	Essence, Fragments int
+	// Stuff is some of its tier's material, for a piece of a tier.
+	Stuff loot.Stuff
 }
 
-// Duplicate says whether a kit has another ember-forged piece of the same
-// slot and line as p, and for a weapon the same type. A keepsake is never
-// one, nor makes another piece one.
+// Duplicate says whether a kit has another Epic Spring piece of the same slot
+// and line as p, and for a weapon the same type. A keepsake is never one, nor
+// makes another piece one; nor is the shield of an older Sword & Shield, which
+// nobody forged.
 func (k Kit) Duplicate(p Piece) bool {
-	if p.Quality != EmberForged || p.Keepsake != "" {
+	forged := func(p Piece) bool {
+		return p.Tier == loot.NoTier && p.Rarity == loot.Epic && p.Keepsake == "" && Spring(p.Slot)
+	}
+	if !forged(p) {
 		return false
 	}
 	pw, _ := p.WeaponType()
 	for _, o := range k.Pieces {
-		if ow, _ := o.WeaponType(); o.ID != p.ID && o.Keepsake == "" && o.Quality == EmberForged && o.Slot == p.Slot && o.Line == p.Line && ow == pw {
+		if ow, _ := o.WeaponType(); o.ID != p.ID && forged(o) && o.Slot == p.Slot && o.Line == p.Line && ow == pw {
 			return true
 		}
 	}
 	return false
 }
 
-// BreakDownGives says what breaking a piece down would give: a second
-// ember-forged piece of the same slot and line gives fragments, any other
-// piece ember essence by its quality.
+// BreakDownGives says what breaking a piece down would give: a piece of a tier
+// some of its tier's material (loot.Catalogue.Salvage), a second Epic Spring
+// piece of the same slot and line fragments, and any other piece ember essence
+// by its rarity. The shield of an older Sword & Shield gives what a common
+// piece does, as nobody paid for it.
 func (t *Tuning) BreakDownGives(k Kit, p Piece) Broken {
-	if k.Duplicate(p) {
-		return Broken{Fragments: t.BreakDown.Fragments}
+	if stuff, ok := loot.Built().Salvage(p.item()); ok {
+		return Broken{Stuff: stuff}
 	}
-	return Broken{Essence: t.BreakDown.Essence[clampQ(p.Quality)]}
+	switch {
+	case k.Duplicate(p):
+		return Broken{Fragments: t.BreakDown.Fragments}
+	case !Spring(p.Slot):
+		return Broken{Essence: t.BreakDown.Essence[0]}
+	}
+	return Broken{Essence: t.BreakDown.Essence[quality(p.Rarity)]}
 }
 
 // BreakDown breaks a piece in the pack down. A worn piece is not broken
@@ -619,18 +724,35 @@ func (k Kit) BreakDown(t *Tuning, id uint32) (Kit, Broken, error) {
 	b := t.BreakDownGives(k, p)
 	n := k.clone()
 	n.Pieces = slices.DeleteFunc(n.Pieces, func(q Piece) bool { return q.ID == id })
-	n.Essence = min(maxCount, n.Essence+b.Essence)
-	n.Fragments = min(maxCount, n.Fragments+b.Fragments)
+	n.gain(b.Essence, b.Fragments, 0, b.Stuff)
 	return n, b, nil
 }
 
-// Gild gilds an ember-forged piece one level more, for GildCost essence.
+// gain adds counts to k, a clone, up to the most a record holds.
+func (k *Kit) gain(essence, fragments, embers int, stuff ...loot.Stuff) {
+	k.Essence = min(maxCount, k.Essence+essence)
+	k.Fragments = min(maxCount, k.Fragments+fragments)
+	k.Embers = min(maxCount, k.Embers+embers)
+	for _, s := range stuff {
+		if s.Count > 0 {
+			k.Materials[s.Material] = min(maxCount, k.Materials[s.Material]+s.Count)
+		}
+	}
+}
+
+// Gildable says whether a piece may be gilded at all: an Epic Spring piece that
+// has numbers to raise.
+func Gildable(p Piece) bool {
+	return p.Tier == loot.NoTier && p.Rarity == loot.Epic && Spring(p.Slot)
+}
+
+// Gild gilds an Epic Spring piece one level more, for GildCost essence.
 func (k Kit) Gild(t *Tuning, id uint32) (Kit, Piece, error) {
 	p, ok := k.Piece(id)
 	switch {
 	case !ok:
 		return k, Piece{}, ErrNoPiece
-	case p.Quality != EmberForged:
+	case !Gildable(p):
 		return k, Piece{}, ErrQuality
 	case p.Gild >= MaxGild:
 		return k, Piece{}, ErrFullyGilded
@@ -644,7 +766,7 @@ func (k Kit) Gild(t *Tuning, id uint32) (Kit, Piece, error) {
 	return n, n.Pieces[i], nil
 }
 
-// Giftable says whether a piece may be given to a friend: ember-forged
+// Giftable says whether a piece may be given to a friend: Epic and Legendary
 // gear stays with the keeper who earned it, and so does a keepsake.
 // Giving is not built yet.
-func Giftable(p Piece) bool { return p.Quality != EmberForged && p.Keepsake == "" }
+func Giftable(p Piece) bool { return p.Rarity < loot.Epic && p.Keepsake == "" }
