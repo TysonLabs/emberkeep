@@ -2,10 +2,13 @@ package creature
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -37,7 +40,10 @@ func turnOf(s rig.Stance, bone int, axis rig.Axis) float64 {
 }
 
 // Each built-in clip file reads back as the bytes the playground would
-// write for it, so a save changes only what was changed.
+// write for it, so a save changes only what was changed. The Bubbling Bog's
+// (#567) are Design's files, kept byte for byte: they say the same as the
+// playground would write, with their fields in another order, and -update
+// leaves them alone.
 func TestTheClipFilesAreWrittenAsTheyAre(t *testing.T) {
 	for _, k := range Kinds {
 		for name, c := range k.Clips {
@@ -47,13 +53,19 @@ func TestTheClipFilesAreWrittenAsTheyAre(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := k.WriteClip(c)
-			if *update {
+			designs := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound"}, k.Folder)
+			if *update && !designs {
 				if err := os.WriteFile(file, got, 0o644); err != nil {
 					t.Fatal(err)
 				}
 				continue
 			}
-			if !bytes.Equal(got, b) {
+			if designs {
+				var is, want any
+				if json.Unmarshal(b, &is) != nil || json.Unmarshal(got, &want) != nil || !reflect.DeepEqual(is, want) {
+					t.Errorf("%s says other than what is written for it", file)
+				}
+			} else if !bytes.Equal(got, b) {
 				t.Errorf("%s does not read back as written", file)
 			}
 			again, err := k.ReadClip(file, got)
@@ -125,6 +137,45 @@ func TestTheAttacksComeFromTheirClips(t *testing.T) {
 	}
 }
 
+// A clip may hit after its wind-up's pose ends (#567): the attack hits,
+// and the ground is full, at the clip's hit_ms.
+func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
+	c := Named("bog_goblin_mage").AttackClip
+	if c.WindUp != 0.65 || c.Hit != 0.76 {
+		t.Fatalf("the Staff Bolt's clip winds up for %v and hits at %v", c.WindUp, c.Hit)
+	}
+	if StaffBolt.WindUp != 0.76 || StaffBolt.OpenEnd != 1.15 || StaffBolt.RecoverEnd != 1.65 {
+		t.Errorf("the Staff Bolt hits at %v, open to %v, over at %v", StaffBolt.WindUp, StaffBolt.OpenEnd, StaffBolt.RecoverEnd)
+	}
+	if bolt := c.Marks[len(c.Marks)-1]; bolt.At != StaffBolt.WindUp {
+		t.Errorf("the bolt leaves the staff at %v, and the hit is at %v", bolt.At, StaffBolt.WindUp)
+	}
+	// Every other attack's clip hits as its wind-up ends, as before.
+	for _, ac := range attackClips {
+		if c := named(ac.folder).Clips[ac.clip]; ac.attack != StaffBolt && (c.Hit != c.WindUp || ac.attack.WindUp != c.WindUp) {
+			t.Errorf("%s hits at %v, its clip winds up for %v", ac.attack.Name, ac.attack.WindUp, c.WindUp)
+		}
+	}
+}
+
+// The Bubbling Bog's specials are written in code, for a kind has one
+// attack clip: their ground, times and travel are those of their clips.
+func TestTheBogSpecialsAreTheirClips(t *testing.T) {
+	for _, c := range []struct {
+		a      *Attack
+		folder string
+	}{{BlobSpit, "barf_blob"}, {BogHex, "bog_goblin_mage"}, {BogSlam, "swamp_bear"}, {SlimeLob, "barf_hound"}} {
+		k := Named(c.folder)
+		got := *c.a
+		if err := got.fromClip(k, k.Clips["special"]); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, *c.a) {
+			t.Errorf("%s is %+v, its clip's is %+v", c.a.Name, *c.a, got)
+		}
+	}
+}
+
 // The Spring floor is 650 ms (#339): the old 600 ms Mire Newt lob is
 // refused now.
 func TestASpringAttackClipCannotWindUpUnderSixHundredFiftyMilliseconds(t *testing.T) {
@@ -161,7 +212,7 @@ func TestARingKeepsAReachableSafeMiddle(t *testing.T) {
 
 // A mistake checked only when a clip is made into an attack still names
 // the clip file. ReadClip accepts this hit because it is inside the strike;
-// linking rejects it because a creature's attack lands as its wind-up ends.
+// linking rejects it because the creature would never be open.
 func TestAnAttackLinkErrorNamesTheClipFile(t *testing.T) {
 	kinds, err := BuiltIn()
 	if err != nil {
@@ -171,7 +222,7 @@ func TestAnAttackLinkErrorNamesTheClipFile(t *testing.T) {
 		if k.Folder != "cinderhound" {
 			continue
 		}
-		file := strings.Replace(string(k.WriteClip(k.AttackClip)), `"hit_ms": 800`, `"hit_ms": 900`, 1)
+		file := strings.Replace(string(k.WriteClip(k.AttackClip)), `"hit_ms": 800`, `"hit_ms": 2200`, 1)
 		clip, err := k.ReadClip("lunge.json", []byte(file))
 		if err != nil {
 			t.Fatal(err)
@@ -179,7 +230,7 @@ func TestAnAttackLinkErrorNamesTheClipFile(t *testing.T) {
 		k.Clips["lunge"] = clip
 	}
 	err = link(kinds, "data/animation")
-	if err == nil || !strings.HasPrefix(err.Error(), "data/animation/cinderhound/lunge.json: ") || !strings.Contains(err.Error(), "hit_ms is windup_ms") {
+	if err == nil || !strings.HasPrefix(err.Error(), "data/animation/cinderhound/lunge.json: ") || !strings.Contains(err.Error(), "times are out of order") {
 		t.Errorf("an attack-specific clip mistake: %v", err)
 	}
 }
@@ -221,7 +272,8 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 		// The travel reaches its end at the hit (the hound's 4 blocks of
 		// its 4.5, the Brambleback's 8), a leap lands on the middle of its
 		// circle, and the rest stand where they are.
-		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8}[k.Name]
+		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8,
+			"Barf Blob": 1.8, "Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.45, "Three-Headed Barf Hound": 2.6}[k.Name]
 		if f := a.Forward(a.WindUp, 5); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)
 		}

@@ -4,6 +4,7 @@ import (
 	"image/color"
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -133,15 +134,17 @@ func TestAStrengthChangesNoVoxel(t *testing.T) {
 	}
 }
 
-// The built-in creatures were made before there were halos, and none of
-// them has one until its files ask for it.
+// The first built-in creatures were made before there were halos, and none
+// of them has one until its files ask for it, as the Bubbling Bog's do
+// (#567).
 func TestTheBuiltInCreaturesHaveNoHalo(t *testing.T) {
 	for _, k := range creature.Kinds {
 		parts, err := creatureParts(k)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if h := newCreature(k, parts, false).halos; len(h) != 0 {
+		asks := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound"}, k.Folder)
+		if h := newCreature(k, parts, false).halos; (len(h) != 0) != asks {
 			t.Errorf("%s has %d halos", k.Name, len(h))
 		}
 	}

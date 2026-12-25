@@ -1,0 +1,202 @@
+{
+  "$schema_version": 1,
+  "name": "Bog Goblin Mage",
+  "note": "hunched swamp-goblin caster of The Bubbling Bog with a glowing toxic-lime staff orb",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e8e2d0"
+  ],
+  "size": {
+    "long": 0.99,
+    "tall": 1.61,
+    "wide": 1.36,
+    "stand": 0.375
+  },
+  "stars": {
+    "forward": 0.6,
+    "up": 1.71
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        4,
+        4,
+        3
+      ],
+      "turns": {
+        "pitch": [
+          -20,
+          20
+        ],
+        "yaw": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        1,
+        7,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        7,
+        5,
+        1
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -45,
+          45
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        1,
+        6,
+        -4
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        1,
+        4,
+        6
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        1,
+        6,
+        4
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        3,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "staff",
+      "parent": "arm_r",
+      "at": [
+        3,
+        -3,
+        3
+      ],
+      "part": "staff.vox",
+      "joint": [
+        1,
+        1,
+        9
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "roll": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "staff_tip",
+      "parent": "staff",
+      "at": [
+        0.2,
+        10.3,
+        -0.2
+      ],
+      "turns": {
+        "pitch": [
+          -180,
+          180
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        -2
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0,
+        -1,
+        2
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        1,
+        3,
+        5
+      ],
+      "turns": {
+        "pitch": [
+          -45,
+          45
+        ]
+      }
+    }
+  ]
+}

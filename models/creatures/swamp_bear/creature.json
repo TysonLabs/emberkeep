@@ -1,0 +1,249 @@
+{
+  "$schema_version": 1,
+  "name": "Mossback Swamp Bear",
+  "note": "massive hunched mossy swamp bear, elite bruiser of The Bubbling Bog, glowing toxic-lime eyes and jaw slime",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e8e2d0"
+  ],
+  "size": {
+    "long": 4.49,
+    "tall": 2.55,
+    "wide": 2.3,
+    "stand": 1.375
+  },
+  "stars": {
+    "forward": 1.88,
+    "up": 2.65
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        12,
+        21,
+        14
+      ],
+      "turns": {
+        "pitch": [
+          -25,
+          25
+        ],
+        "yaw": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        19,
+        1,
+        0
+      ],
+      "part": "head.vox",
+      "joint": [
+        8,
+        16,
+        7
+      ],
+      "turns": {
+        "pitch": [
+          -35,
+          35
+        ],
+        "yaw": [
+          -45,
+          45
+        ]
+      }
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "at": [
+        2,
+        -4,
+        0
+      ],
+      "part": "jaw.vox",
+      "joint": [
+        5,
+        13,
+        15
+      ],
+      "turns": {
+        "pitch": [
+          -10,
+          35
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        9,
+        0,
+        -10
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        4,
+        6,
+        21
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        9,
+        0,
+        10
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        5,
+        6,
+        21
+      ],
+      "turns": {
+        "pitch": [
+          -80,
+          80
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        -16,
+        -2,
+        -8
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        4,
+        11,
+        20
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        -16,
+        -2,
+        8
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        4,
+        11,
+        20
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "paw_l",
+      "parent": "arm_l",
+      "at": [
+        1.5,
+        -16.0,
+        -1.0
+      ],
+      "part": "paw_l.vox",
+      "joint": [
+        5.0,
+        12.5,
+        6.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -70,
+          70
+        ],
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    },
+    {
+      "name": "paw_r",
+      "parent": "arm_r",
+      "at": [
+        1.5,
+        -16.0,
+        0.0
+      ],
+      "part": "paw_r.vox",
+      "joint": [
+        5.0,
+        12.5,
+        6.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -70,
+          70
+        ],
+        "roll": [
+          -40,
+          40
+        ]
+      }
+    }
+  ]
+}

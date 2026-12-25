@@ -25,7 +25,9 @@ func TestTheAttacksAreWhole(t *testing.T) {
 		MudLob.ID != proto.MudLob || ThornLob.ID != proto.ThornLob || Splash.ID != proto.Splash || ThornRing.ID != proto.ThornRing ||
 		RootSweep.ID != proto.RootSweep || RootSlam.ID != proto.RootSlam || ElementalSlam.ID != proto.ElementalSlam ||
 		ElementalSweep.ID != proto.ElementalSweep || ThornWalls.ID != proto.ThornWalls || BloomBlast.ID != proto.BloomBlast ||
-		FallingPetals.ID != proto.FallingPetals {
+		FallingPetals.ID != proto.FallingPetals ||
+		BounceSplat.ID != proto.BounceSplat || StaffBolt.ID != proto.StaffBolt || ClawSwipe.ID != proto.ClawSwipe || TripleBite.ID != proto.TripleBite ||
+		BlobSpit.ID != proto.BlobSpit || BogHex.ID != proto.BogHex || BogSlam.ID != proto.BogSlam || SlimeLob.ID != proto.SlimeLob {
 		t.Error("the attacks' numbers are not the protocol's")
 	}
 	if AttackNumbered(0) != nil || AttackNumbered(len(Attacks)+1) != nil {
@@ -52,6 +54,16 @@ func TestTheAttacksTimes(t *testing.T) {
 		{ThornRing, combat.Ring, 6, 0, 0, 5.5, 14, 1.0, 0, 1.8, 2.3, 2.0, 0},
 		{RootSweep, combat.Sector, 7, 0, 0, 6.5, 14, 1.2, 0, 1.9, 2.4, 2.0, 0},
 		{ElementalSlam, combat.Circle, 2.2, 0, 0, 40, 14, 1.2, 0, 2.0, 2.6, 0, 0},
+		// The Bubbling Bog's (#567). The Staff Bolt hits 110 ms after its
+		// clip's wind-up.
+		{BounceSplat, combat.Circle, 1.5, 0, 0, 3, 8, 0.7, 0.5, 1.25, 1.75, 2.0, 2},
+		{StaffBolt, combat.Strip, 0, 6, 1.5, 6, 14, 0.76, 0.65, 1.15, 1.65, 2.5, 0.25},
+		{ClawSwipe, combat.Strip, 0, 4.5, 2.5, 4.5, 20, 0.75, 0.68, 1.3, 1.9, 2.5, 0.6},
+		{TripleBite, combat.Strip, 0, 5, 2.5, 5, 22, 0.7, 0.52, 1.3, 1.8, 2.5, 3},
+		{BlobSpit, combat.Strip, 0, 5, 1.5, 5, 10, 1, 0.92, 1.65, 2.35, 6, 0.2},
+		{BogHex, combat.Circle, 3, 0, 0, 3, 16, 1.25, 1.1, 1.75, 2.3, 8, 0.15},
+		{BogSlam, combat.Circle, 3, 0, 0, 3.5, 24, 1.15, 0, 1.8, 2.55, 8, 0},
+		{SlimeLob, combat.Circle, 2, 0, 0, 6, 20, 1, 0.95, 1.7, 2.3, 7, 0.3},
 	} {
 		a := c.a
 		if a.Form != c.form || a.Radius != c.radius || a.Length != c.length || a.Width != c.width {

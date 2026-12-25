@@ -145,7 +145,7 @@ func (d *director) hurt(g *game, e proto.Hurt) {
 		d.cue("hits.weak_spot", at)
 		d.cue("skills.double_spark_hit", at)
 	}
-	if folder := creatureFolders[t.kind]; folder != "" && how != "burn" && e.Health > 0 {
+	if folder := voiceOf(t.kind); folder != "" && how != "burn" && e.Health > 0 {
 		d.cue("creatures."+folder+"_hurt", at)
 	}
 }

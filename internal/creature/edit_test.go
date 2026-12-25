@@ -99,6 +99,19 @@ func TestARefusedChangeChangesNothing(t *testing.T) {
 	}
 }
 
+// An attack that hits after its wind-up (#567) keeps the two apart: its hit
+// moves by itself, and the attack with it.
+func TestAHitAfterTheWindUpMovesByItself(t *testing.T) {
+	k := freshKind(t, "bog_goblin_mage")
+	c := k.AttackClip
+	if err := k.Edit(c, func() error { return k.SetHit(c, 0.8) }); err != nil {
+		t.Fatal(err)
+	}
+	if c.WindUp != 0.65 || c.Hit != 0.8 || k.Attack.WindUp != 0.8 {
+		t.Errorf("the wind-up ends at %v and the hit is at %v; the attack's at %v", c.WindUp, c.Hit, k.Attack.WindUp)
+	}
+}
+
 // Moving the end of the attack's wind-up moves its hit with it, and the
 // attack the server plays takes the new times at once.
 func TestTheWindUpMovesTheAttack(t *testing.T) {

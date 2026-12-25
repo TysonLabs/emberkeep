@@ -161,12 +161,29 @@ type beastSound struct {
 	faded  bool
 }
 
+// borrowedVoices are the creatures that have no sounds of their own yet and
+// are heard as another: the Bubbling Bog's (#567), by the folder whose
+// sounds they borrow.
+var borrowedVoices = map[int]string{
+	proto.BarfBlob: "mire_newt", proto.BogGoblinMage: "bloom_spitter",
+	proto.SwampBear: "brambleback", proto.BarfHound: "cinderhound",
+}
+
+// voiceOf gives the folder a creature's sounds are named after
+// (creatures.<folder>_hurt), or "" for a thing that is not a creature.
+func voiceOf(kind int) string {
+	if v, ok := borrowedVoices[kind]; ok {
+		return v
+	}
+	return creatureFolders[kind]
+}
+
 // beastSounds hears every creature: it comes, goes about, winds up, hits,
 // is dizzy and pops.
 func (d *director) beastSounds(g *game, now, dt float64) {
 	for id, t := range g.things {
 		b := t.beast
-		folder := creatureFolders[t.kind]
+		folder := voiceOf(t.kind)
 		if b == nil || folder == "" {
 			continue
 		}
@@ -227,6 +244,10 @@ func stride(kind int) float64 {
 		return 1.7
 	case proto.Cinderhound:
 		return 2.2
+	case proto.BarfBlob, proto.BogGoblinMage: // #567
+		return 1.7
+	case proto.BarfHound: // its gait's stride
+		return 3
 	case proto.Seedling:
 		return math.Inf(1)
 	}

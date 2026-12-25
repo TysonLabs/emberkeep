@@ -233,17 +233,17 @@ func (c *Clip) Length() float64 {
 }
 
 // SoundTime gives when a moment of the clip (a sound mark's At) comes in
-// a playing stretched as the game stretches a creature's attack: its
-// wind-up to windUp seconds and its whole length to end seconds. A loop is
-// never stretched.
-func (c *Clip) SoundTime(at, windUp, end float64) float64 {
+// a playing stretched as the game stretches a creature's attack: its hit
+// to hit seconds and its whole length to end seconds. A loop is never
+// stretched.
+func (c *Clip) SoundTime(at, hit, end float64) float64 {
 	if c.Loop {
 		return at
 	}
-	if at <= c.WindUp {
-		return at * windUp / c.WindUp
+	if at <= c.Hit {
+		return at * hit / c.Hit
 	}
-	return windUp + (at-c.WindUp)*(end-windUp)/(c.Length()-c.WindUp)
+	return hit + (at-c.Hit)*(end-hit)/(c.Length()-c.Hit)
 }
 
 // Warning says what is close to wrong with a clip, or "": a clip that hits

@@ -32,10 +32,18 @@ func TestACreaturesClipHasSounds(t *testing.T) {
 }
 
 func TestSoundsStretchWithTheClip(t *testing.T) {
-	c := &Clip{WindUp: 0.8, ms: [3]float64{800, 1400, 400}}
+	c := &Clip{WindUp: 0.8, Hit: 0.8, ms: [3]float64{800, 1400, 400}}
 	for _, v := range []struct{ at, want float64 }{{0, 0}, {0.4, 0.8}, {0.8, 1.6}, {1.7, 2.6}, {2.6, 3.6}} {
 		if got := c.SoundTime(v.at, 1.6, 3.6); math.Abs(got-v.want) > 1e-9 {
 			t.Errorf("%v comes at %v, want %v", v.at, got, v.want)
+		}
+	}
+	// A clip that hits after its wind-up stretches about its hit, as the
+	// game stretches the body: a mark on the hit stays on it (#567).
+	c = &Clip{WindUp: 0.65, Hit: 0.76, ms: [3]float64{650, 500, 500}}
+	for _, v := range []struct{ at, want float64 }{{0.38, 0.6}, {0.76, 1.2}, {1.65, 3}} {
+		if got := c.SoundTime(v.at, 1.2, 3); math.Abs(got-v.want) > 1e-9 {
+			t.Errorf("with a later hit, %v comes at %v, want %v", v.at, got, v.want)
 		}
 	}
 }

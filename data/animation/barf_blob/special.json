@@ -1,0 +1,238 @@
+{
+  "$schema_version": 1,
+  "action": "special",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 1000,
+    "strike_ms": 650,
+    "recover_ms": 700
+  },
+  "hit_ms": 1000,
+  "hit": {
+    "shape": "strip",
+    "length": 5,
+    "width": 1.5
+  },
+  "events": [
+    {
+      "ms": 700,
+      "cue": "flare",
+      "bone": "jaw"
+    },
+    {
+      "ms": 1000,
+      "vfx": "blob_spit",
+      "bone": "jaw"
+    }
+  ],
+  "keys": [
+    {
+      "ms": 0,
+      "name": "ready, the telegraph appears",
+      "ease": "out",
+      "joints": {
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "jaw.pitch": 0,
+        "bubble_l.pitch": 0,
+        "bubble_l.roll": 0,
+        "bubble_r.pitch": 0,
+        "bubble_r.roll": 0,
+        "root.squash": 1,
+        "root.up": 0,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 320,
+      "name": "tell: puff-up begins, dome swells and tilts back, jaw starts to open",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": -4,
+        "body.yaw": 0,
+        "head.pitch": 10,
+        "head.yaw": 0,
+        "jaw.pitch": 12,
+        "bubble_l.pitch": 4,
+        "bubble_l.roll": -5,
+        "bubble_r.pitch": 4,
+        "bubble_r.roll": 5,
+        "root.squash": 1.08,
+        "root.up": 0.02,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 700,
+      "name": "puff-up peak: swollen tall, dome tilted back, jaw wide (flare cue)",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": -8,
+        "body.yaw": 0,
+        "head.pitch": 22,
+        "head.yaw": 0,
+        "jaw.pitch": 34,
+        "bubble_l.pitch": 8,
+        "bubble_l.roll": -10,
+        "bubble_r.pitch": 8,
+        "bubble_r.roll": 10,
+        "root.squash": 1.2,
+        "root.up": 0.04,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 920,
+      "name": "puff held, cheeks full, bubbles trembling",
+      "ease": "in",
+      "joints": {
+        "body.pitch": -9,
+        "body.yaw": 0,
+        "head.pitch": 24,
+        "head.yaw": 0,
+        "jaw.pitch": 38,
+        "bubble_l.pitch": 6,
+        "bubble_l.roll": -12,
+        "bubble_r.pitch": 9,
+        "bubble_r.roll": 8,
+        "root.squash": 1.22,
+        "root.up": 0.04,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "burp: snaps forward and spits a toxic-lime blob from the jaw",
+      "ease": "out",
+      "joints": {
+        "body.pitch": 14,
+        "body.yaw": 0,
+        "head.pitch": -16,
+        "head.yaw": 0,
+        "jaw.pitch": 40,
+        "bubble_l.pitch": -12,
+        "bubble_l.roll": 6,
+        "bubble_r.pitch": -12,
+        "bubble_r.roll": -6,
+        "root.squash": 0.82,
+        "root.up": -0.06,
+        "root.forward": 0.2
+      }
+    },
+    {
+      "ms": 1180,
+      "name": "follow through: slumped forward, jaw hanging, bubbles bobbing",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": 10,
+        "body.yaw": 0,
+        "head.pitch": -10,
+        "head.yaw": 0,
+        "jaw.pitch": 26,
+        "bubble_l.pitch": -6,
+        "bubble_l.roll": -8,
+        "bubble_r.pitch": -8,
+        "bubble_r.roll": 8,
+        "root.squash": 0.9,
+        "root.up": -0.04,
+        "root.forward": 0.2
+      }
+    },
+    {
+      "ms": 1420,
+      "name": "goofy wobble: rocks right, jaw slack",
+      "ease": "linear",
+      "joints": {
+        "body.pitch": 2,
+        "body.yaw": 8,
+        "head.pitch": 4,
+        "head.yaw": 16,
+        "jaw.pitch": 18,
+        "bubble_l.pitch": 8,
+        "bubble_l.roll": 12,
+        "bubble_r.pitch": -6,
+        "bubble_r.roll": 12,
+        "root.squash": 1.06,
+        "root.up": 0,
+        "root.forward": 0.2
+      }
+    },
+    {
+      "ms": 1660,
+      "name": "goofy wobble: rocks left",
+      "ease": "linear",
+      "joints": {
+        "body.pitch": 2,
+        "body.yaw": -8,
+        "head.pitch": -2,
+        "head.yaw": -16,
+        "jaw.pitch": 14,
+        "bubble_l.pitch": -6,
+        "bubble_l.roll": -12,
+        "bubble_r.pitch": 8,
+        "bubble_r.roll": -12,
+        "root.squash": 0.94,
+        "root.up": -0.02,
+        "root.forward": 0.2
+      }
+    },
+    {
+      "ms": 1900,
+      "name": "goofy wobble: smaller rock right",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": 0,
+        "body.yaw": 4,
+        "head.pitch": 2,
+        "head.yaw": 8,
+        "jaw.pitch": 8,
+        "bubble_l.pitch": 3,
+        "bubble_l.roll": 6,
+        "bubble_r.pitch": -3,
+        "bubble_r.roll": 6,
+        "root.squash": 1.02,
+        "root.up": 0,
+        "root.forward": 0.2
+      }
+    },
+    {
+      "ms": 2150,
+      "name": "recover: settling back to ready",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": 0,
+        "body.yaw": -1,
+        "head.pitch": 0,
+        "head.yaw": -3,
+        "jaw.pitch": 3,
+        "bubble_l.pitch": 0,
+        "bubble_l.roll": -2,
+        "bubble_r.pitch": 0,
+        "bubble_r.roll": -2,
+        "root.squash": 0.99,
+        "root.up": 0,
+        "root.forward": 0.2
+      }
+    },
+    {
+      "ms": 2350,
+      "name": "ready",
+      "joints": {
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "jaw.pitch": 0,
+        "bubble_l.pitch": 0,
+        "bubble_l.roll": 0,
+        "bubble_r.pitch": 0,
+        "bubble_r.roll": 0,
+        "root.squash": 1,
+        "root.up": 0,
+        "root.forward": 0.2
+      }
+    }
+  ]
+}

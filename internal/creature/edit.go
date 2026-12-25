@@ -234,14 +234,14 @@ func (c *Clip) setPhases(ms [3]float64, hitMS float64) error {
 }
 
 // SetHit moves the hit of one of the kind's clips to a time in the
-// strike. The kind's attack hits as its wind-up ends, so its hit moves
+// strike. While the kind's attack hits as its wind-up ends, its hit moves
 // only with the end of the wind-up.
 func (k *Kind) SetHit(c *Clip, t float64) error {
 	if c.Loop {
 		return errors.New("a stance that loops has no hit")
 	}
-	if c == k.AttackClip {
-		return errors.New("a creature's attack hits as its wind-up ends: ctrl 1 moves both")
+	if c == k.AttackClip && c.hitsAtWindUp() {
+		return errors.New("this creature's attack hits as its wind-up ends: ctrl 1 moves both")
 	}
 	t = toMS(t)
 	if t < c.WindUp || t > c.OpenEnd() {
