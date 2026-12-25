@@ -155,6 +155,10 @@ type Creature struct {
 	// Notice is how near, in blocks, a keeper must come before it stops
 	// waiting in its place (#578). 0, or left out, is as far as the leash.
 	Notice float64 `json:"notice,omitempty"`
+	// Share is a name for those of a list with one count between them (#576):
+	// the count is rolled once, and each one of it is any of them, all as
+	// likely. "", or left out, is a count of its own.
+	Share string `json:"share,omitempty"`
 }
 
 // Of gives the creatures of a role; none for a role there is none of.
@@ -297,6 +301,7 @@ func (t *Tuning) check(name string) (errs []error) {
 			bad("%s: want a creature or more, or leave it out: the land has no such site", role)
 		}
 		seen := map[string]bool{}
+		sharing := map[string][]Creature{}
 		for i, c := range list {
 			at := fmt.Sprintf("%s[%d] (%s)", role, i+1, c.ID)
 			if !idForm.MatchString(c.ID) {
@@ -324,7 +329,26 @@ func (t *Tuning) check(name string) (errs []error) {
 			if c.Loot != LootNone && c.Loot != LootCommon && c.Loot != LootStrong {
 				bad("%s: loot %q: want %q, %q or %q", at, c.Loot, LootNone, LootCommon, LootStrong)
 			}
+			if c.Share != "" {
+				if !idForm.MatchString(c.Share) {
+					bad("%s: share %q: want small letters, digits and _, a letter first", at, c.Share)
+				}
+				with := sharing[c.Share]
+				sharing[c.Share] = append(with, c)
+				if len(with) > 0 {
+					if one := with[0]; c.Count != one.Count || c.NightExtra != one.NightExtra {
+						bad("%s: count [%d, %d] and night_extra %d: want those of %s, [%d, %d] and %d: the share %q has one count", at,
+							c.Count[0], c.Count[1], c.NightExtra, one.ID, one.Count[0], one.Count[1], one.NightExtra, c.Share)
+					}
+					continue // its count is in most already
+				}
+			}
 			most += c.Count[1]
+		}
+		for i, c := range list {
+			if c.Share != "" && len(sharing[c.Share]) == 1 {
+				bad("%s[%d] (%s): share %q: no other creature here has it: want two or more, or leave it out", role, i+1, c.ID, c.Share)
+			}
 		}
 		if most > t.MostAwake {
 			bad("%s: up to %d creatures, more than most_awake %d: it could never come out", role, most, t.MostAwake)

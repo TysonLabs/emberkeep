@@ -1,0 +1,54 @@
+{
+  "$schema_version": 1,
+  "note": "The Home Keep's rebuild stages (#549), from section 1 of Design's world_zones_and_keeps_spec.md. docs/home-keep.md says how the game uses them. needs is what a keeper of the world must have done: clear a solo dungeon, or bring_ember from the end dungeon and put it in their hearth. opens is a place that a stage builds, and upgrades one that is there already and looks better; no stage locks anything. changes and the lines are Design's words or Tyson's answers, not lines the game shows.",
+  "stages": [
+    {
+      "stage": 0,
+      "name": "The Ruined Keep",
+      "changes": "Crumbled stone walls, open sky, and a dim, flickering Central Hearth, surrounded by the clustered family plots.",
+      "opens": [
+        {"id": "pips_welcome", "name": "Pip's welcome", "line": "Pip greets players here."},
+        {"id": "crafting", "name": "Basic crafting", "line": "Basic crafting is open."},
+        {"id": "sparring_ring", "name": "Sparring ring", "line": "The Sparring ring is open."},
+        {"id": "quest_board", "name": "Bounty & \"What Next, Keeper?\" Board", "line": "The Bounty & \"What Next, Keeper?\" Board is a weathered camp post beside the Hearth."}
+      ]
+    },
+    {
+      "stage": 1,
+      "name": "First Warmth",
+      "needs": {"do": "clear", "dungeon": "root_cellar"},
+      "changes": "Broken courtyard walls mend. Warm lanterns light the paths to every family plot.",
+      "upgrades": [
+        {"id": "quest_board", "line": "The camp post becomes a roofed Keep notice board, in the same place and with the same use."}
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "The Workshop Plaza",
+      "needs": {"do": "clear", "dungeon": "glasshouse"},
+      "changes": "The outer keep courtyard is restored with stone paving and awnings.",
+      "opens": [
+        {"id": "workshop_plaza", "name": "Workshop Plaza", "line": "The Workshop Plaza is built: a place to gather and to show My Blocks and creations. The workshops themselves are open from the start."}
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "The Trophy & Keepsake Hall",
+      "needs": {"do": "clear", "dungeon": "old_tree_hollow"},
+      "changes": "The Keep's main roof and stone arches go up.",
+      "opens": [
+        {"id": "trophy_hall", "name": "Trophy & Keepsake Hall", "line": "The rebuilt hall opens: all the trophies the family has earned, also those from before it, stand on pedestals."}
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "The Restored Home Keep & Feast Hall",
+      "needs": {"do": "bring_ember", "dungeon": "elementals_garden"},
+      "changes": "The Central Hearth blazes bright, and banners fly from the Keep towers.",
+      "opens": [
+        {"id": "feast_hall", "name": "Feast Hall", "line": "The Feast Hall opens, with chairs keepers can actually sit in, for the Spring celebration."},
+        {"id": "lookout_path", "name": "Lookout path", "line": "The lookout path pointing toward the Dragon's Mountain Keep opens."}
+      ]
+    }
+  ]
+}

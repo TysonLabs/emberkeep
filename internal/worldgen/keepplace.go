@@ -36,7 +36,7 @@ type planSite struct {
 // (TestTheKeepsPlacesInTheHomeHex): change the two together.
 var planSites = [...]planSite{
 	{lo: [3]float64{-200, -9, 10}, hi: [3]float64{-190, 9, 25}, from: [3]float64{-196, 0, 18}, to: [2]float64{-74, -15}, wide: 1, deep: 1, tall: 1},           // the Gardener's place
-	{lo: [3]float64{-180, -9, 0}, hi: [3]float64{-149, 9, 30}, from: [3]float64{-163, 0, 16}, to: [2]float64{-66, -8}, wide: 0.8, deep: 0.8, tall: 1},         // the garden: brazier, beds, wheels, the talking flowers
+	{lo: [3]float64{-180, -9, 0}, hi: [3]float64{-149, 9, 30}, from: [3]float64{-163, 0, 16}, to: [2]float64{-70, -14}, wide: 0.8, deep: 0.8, tall: 1},        // the garden: brazier, beds, wheels, the talking flowers
 	{lo: [3]float64{-180, -9, -50}, hi: [3]float64{-150, 9, -25}, from: [3]float64{-166, 0, -38}, to: [2]float64{-71, 8}, wide: 0.5, deep: 0.5, tall: 1},      // the way of the hopping drop
 	{lo: [3]float64{-145, -9, 125}, hi: [3]float64{-135, 9, 135}, from: [3]float64{-140, 0, 130}, to: [2]float64{-66, 0}, wide: 1, deep: 1, tall: 1},          // the Gardener's key by the herb house
 	{lo: [3]float64{-160, -9, -101}, hi: [3]float64{-129, 9, -90}, from: [3]float64{-144, 0, -97}, to: [2]float64{-33, -60}, wide: 1, deep: 1, tall: 1},       // the library: shelves, books, the Librarian
@@ -54,28 +54,28 @@ var planSites = [...]planSite{
 	{lo: [3]float64{155, -9, 66}, hi: [3]float64{161, 9, 90}, from: [3]float64{158, 0, 79}, to: [2]float64{27, 55}, wide: 0.4, deep: 0.4, tall: 1},            // more footprints
 	{lo: [3]float64{124, -9, 76}, hi: [3]float64{139.5, 9, 92}, from: [3]float64{131, 0, 83}, to: [2]float64{-18, 67}, wide: 1, deep: 1, tall: 1},             // the song pictures by the well
 	{lo: [3]float64{85, -9, 85}, hi: [3]float64{105, 9, 112}, from: [3]float64{95, 0, 100}, to: [2]float64{44, 57}, wide: 0.3, deep: 0.3, tall: 1},            // the sproutlings' teapot
-	{lo: [3]float64{140, -147.5, 72}, hi: [3]float64{152, 9, 90}, from: [3]float64{146, 0, 82}, to: [2]float64{23, 38}, wide: 0.6, deep: 0.6, down: -0.13},    // the thread down the well, its spiral laid out on the ground
-	{lo: [3]float64{149, -150, 44}, hi: [3]float64{170, -147, 62}, from: [3]float64{159, -148, 52}, to: [2]float64{33, 60}, wide: 1, deep: 1, tall: 1},        // the thief and the letters in the cavern
+	{lo: [3]float64{140, -147.5, 72}, hi: [3]float64{152, 9, 90}, from: [3]float64{146, 0, 82}, to: [2]float64{34, 39}, wide: 0.6, deep: 0.6, down: -0.13},    // the thread down the well, its spiral laid out on the ground
+	{lo: [3]float64{149, -150, 44}, hi: [3]float64{170, -147, 62}, from: [3]float64{159, -148, 52}, to: [2]float64{33, 61}, wide: 1, deep: 1, tall: 1},        // the thief and the letters in the cavern
 	{lo: [3]float64{158, -150, 18}, hi: [3]float64{178, -147, 31}, from: [3]float64{168, -148, 25}, to: [2]float64{65, 6}, wide: 0.5, deep: 0.5, tall: 1},     // the tangles in the cavern
 	{lo: [3]float64{-30, -50, 280}, hi: [3]float64{30, -10, 295}, from: [3]float64{0, -98, 290}, to: [2]float64{-29, 71}, wide: 0.32, deep: 1, tall: 0.25},    // the gate guardians' faces, over where they stand
 	{lo: [3]float64{-4, -101, 287}, hi: [3]float64{5, -97, 294}, from: [3]float64{0, -98, 290}, to: [2]float64{-29, 71}, wide: 3, deep: 1, tall: 1},           // the Causeway: guardians, star and bread, farther apart since bodies stand there
-	{lo: [3]float64{-10, -108, 308}, hi: [3]float64{-6, -104, 312}, from: [3]float64{-8, -106, 310}, to: [2]float64{15, 59}, wide: 1, deep: 1, tall: 1},       // the stone lamp under the Causeway
+	{lo: [3]float64{-10, -108, 308}, hi: [3]float64{-6, -104, 312}, from: [3]float64{-8, -106, 310}, to: [2]float64{17, 59}, wide: 1, deep: 1, tall: 1},       // the stone lamp under the Causeway
 	{lo: [3]float64{-2, -150, -80}, hi: [3]float64{2, -138, -60}, from: [3]float64{0, -148, -71}, to: [2]float64{12, -62}, wide: 0.5, deep: 0.5, tall: 1},     // the Ember Root
 	{lo: [3]float64{-8, 70, 74}, hi: [3]float64{16, 74, 77}, from: [3]float64{4, 72, 76}, to: [2]float64{-20, -67}, wide: 1, deep: 1, tall: 1},                // the wall-walk: the Mason and the bricks
 	{lo: [3]float64{-6, 30, 64}, hi: [3]float64{1, 34, 68}, from: [3]float64{-2, 32, 66}, to: [2]float64{12, -62}, wide: 1, deep: 1, tall: 1},                 // the top of the great stair
 	{lo: [3]float64{-2, -9, 200}, hi: [3]float64{2, 9, 206}, from: [3]float64{0, 0, 204}, to: [2]float64{13, 56}, wide: 1, deep: 1, tall: 1},                  // the front gate
 	{lo: [3]float64{-20, -9, 124}, hi: [3]float64{25, 9, 136}, from: [3]float64{2, 0, 130}, to: [2]float64{15, 61}, wide: 0.3, deep: 0.3, tall: 1},            // the great stair's foot, the way to supper
-	{lo: [3]float64{-80, 30, -172}, hi: [3]float64{-60, 34, -148}, from: [3]float64{-71, 32, -160}, to: [2]float64{21, -65}, wide: 0.8, deep: 0.8, tall: 1},   // the nursery: the Giant Child, brazier and sling
+	{lo: [3]float64{-80, 30, -172}, hi: [3]float64{-60, 34, -148}, from: [3]float64{-71, 32, -160}, to: [2]float64{22, -65}, wide: 0.8, deep: 0.8, tall: 1},   // the nursery: the Giant Child, brazier and sling
 	{lo: [3]float64{-134, 30, -78}, hi: [3]float64{-120, 34, -54}, from: [3]float64{-127, 32, -66}, to: [2]float64{-63, 14}, wide: 1, deep: 1, tall: 1},       // the hiding places
 	{lo: [3]float64{-82, 30, 38}, hi: [3]float64{-78, 34, 42}, from: [3]float64{-80, 32, 40}, to: [2]float64{-54, 0}, wide: 1, deep: 1, tall: 1},              // the giggling barrel
 	{lo: [3]float64{-42, 30, 64}, hi: [3]float64{-38, 34, 68}, from: [3]float64{-40, 32, 66}, to: [2]float64{-32, 65}, wide: 1, deep: 1, tall: 1},             // the banner with feet
 	{lo: [3]float64{8, -9, -190}, hi: [3]float64{20, 9, -182}, from: [3]float64{14, 0, -186}, to: [2]float64{-14, -47}, wide: 1, deep: 1, tall: 1},            // the Bell-Ringer and brazier
-	{lo: [3]float64{-122, 18, 194}, hi: [3]float64{-99, 30, 205}, from: [3]float64{-110, 20, 199}, to: [2]float64{-35, 55}, wide: 1, deep: 1, tall: 1},        // the soup kitchen: the Cook, brazier and pot
+	{lo: [3]float64{-122, 18, 194}, hi: [3]float64{-99, 30, 205}, from: [3]float64{-110, 20, 199}, to: [2]float64{-37, 55}, wide: 1, deep: 1, tall: 1},        // the soup kitchen: the Cook, brazier and pot
 	{lo: [3]float64{-114, 38, 202}, hi: [3]float64{-110, 42, 206}, from: [3]float64{-112, 40, 204}, to: [2]float64{-29, 57}, wide: 1, deep: 1, tall: 1},       // the carrot over the pot
 	{lo: [3]float64{116, 38, 204}, hi: [3]float64{120, 42, 208}, from: [3]float64{118, 40, 206}, to: [2]float64{27, 62}, wide: 1, deep: 1, tall: 1},           // the rag mouse
-	{lo: [3]float64{-117, -9, 174}, hi: [3]float64{-113, 9, 178}, from: [3]float64{-115, 0, 176}, to: [2]float64{-41, 43}, wide: 1, deep: 1, tall: 1},         // the tureen
-	{lo: [3]float64{-121, 78, 204}, hi: [3]float64{-110, 82, 208}, from: [3]float64{-116, 80, 206}, to: [2]float64{-44, 50}, wide: 1, deep: 1, tall: 1},       // the Stargazer and brazier
-	{lo: [3]float64{-94, 58, 198}, hi: [3]float64{-90, 62, 202}, from: [3]float64{-92, 60, 200}, to: [2]float64{-64, 4}, wide: 1, deep: 1, tall: 1},           // the sun that suns itself
+	{lo: [3]float64{-117, -9, 174}, hi: [3]float64{-113, 9, 178}, from: [3]float64{-115, 0, 176}, to: [2]float64{-42, 42}, wide: 1, deep: 1, tall: 1},         // the tureen
+	{lo: [3]float64{-121, 78, 204}, hi: [3]float64{-110, 82, 208}, from: [3]float64{-116, 80, 206}, to: [2]float64{-46, 51}, wide: 1, deep: 1, tall: 1},       // the Stargazer and brazier
+	{lo: [3]float64{-94, 58, 198}, hi: [3]float64{-90, 62, 202}, from: [3]float64{-92, 60, 200}, to: [2]float64{-63, 5}, wide: 1, deep: 1, tall: 1},           // the sun that suns itself
 	{lo: [3]float64{-86, -9, 166}, hi: [3]float64{-78, 9, 172}, from: [3]float64{-82, 0, 169}, to: [2]float64{-32, 61}, wide: 1, deep: 1, tall: 1},            // the haunted house
 	{lo: [3]float64{-2, 180, -92}, hi: [3]float64{2, 190, -88}, from: [3]float64{0, 144, -90}, wide: 1, deep: 1, tall: 1},                                     // the Spire's bell: in the air over the hearth
 }

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homehex"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -59,36 +60,38 @@ func planPlaces(b *quest.Book) (out []planPlace) {
 	return out
 }
 
-// homeTaken says what of the Home Keep, at any stage, is at a place so many
-// blocks east and south of the Home Hex's middle, "" for none. These are the
-// shapes of internal/homehex with room to stand by them: change the two
-// together.
+// homeTaken says what part of the Home Keep is at a place so many blocks east
+// and south of the Home Hex's middle, at any stage, "" for none: the parts
+// that have open ground in them, which the blocks do not tell. They are those
+// of internal/homehex with room to stand by them: change the two together.
 func homeTaken(x, z float64) string {
 	in := func(x0, x1, z0, z1 float64) bool { return x >= x0 && x <= x1 && z >= z0 && z <= z1 }
 	switch {
 	case in(-45, 45, -37, 33):
-		return "the yard, its walls, towers and halls"
-	case in(7, 14, -47, -37):
-		return "the lookout"
+		return "the yard, its arches, board, landing and halls"
 	case in(-17, 16, 33, 48):
 		return "the plaza and its stalls"
-	}
-	for _, d := range [...][2]float64{{0, -1024}, {887, -512}, {887, 512}, {0, 1024}, {-887, 512}, {-887, -512}} {
-		if out, by := (x*d[0]+z*d[1])/1024, math.Abs(x*d[1]-z*d[0])/1024; out > 0 && by < 8 {
-			return "a way out"
-		}
-	}
-	for _, t := range [...][2]float64{{60, 0}, {52, -10}, {53, 11}, {20, -52}, {33, -47}, {19, 55}, {34, 47}} {
-		if math.Hypot(x-t[0], z-t[1]) < 4 || math.Hypot(x+1+t[0], z-t[1]) < 4 {
-			return "a tree"
-		}
-	}
-	for _, b := range [...][2]float64{{47, 5}, {-48, -5}, {24, 45}, {-25, 44}, {-26, -42}, {27, -41}} {
-		if math.Hypot(x-b[0], z-b[1]) < 2.5 {
-			return "a bush"
-		}
+	case homehex.OnWay(int(math.Floor(x)), int(math.Floor(z))):
+		return "a way out"
 	}
 	return ""
+}
+
+// roomAt reports whether a keeper has a block free all round them at a place,
+// and three high.
+func roomAt(s *Server, at [3]float64) bool {
+	for dx := -1; dx <= 1; dx++ {
+		for dz := -1; dz <= 1; dz++ {
+			x, z := int(math.Floor(at[0]))+dx, int(math.Floor(at[2]))+dz
+			// The ground beside may be a step or two higher.
+			for y := max(int(math.Floor(at[1])), s.land.Ground(x, z)+1); y < int(math.Floor(at[1]))+3; y++ {
+				if s.world.At(x, y, z).Solid() {
+					return false
+				}
+			}
+		}
+	}
+	return true
 }
 
 // walkedFrom gives every cell feet reach on foot from a place on the land,
@@ -133,9 +136,10 @@ func TestEveryPlaceOfTheQuestsIsInTheHomeHex(t *testing.T) {
 		start := [3]float64{float64(x) + 0.5, 0, float64(z) + 12.5}
 		start[1] = float64(s.land.Ground(x, z+12) + 1)
 		start = s.onFloor(proto.Land, start, 8)
-		walked := walkedFrom(s, start, 90)
 		for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
 			s.land.KeepStage = stage
+			s.land.Restamp(s.world)
+			walked := walkedFrom(s, start, 90)
 			for _, pl := range places {
 				name := fmt.Sprintf("seed %d, stage %d: %s %s %s %v%s", seed, stage, pl.quest, pl.step, pl.path, pl.p.At, pl.p.ID)
 				at, ok := s.questPlace(p, nil, "", pl.p)
@@ -152,6 +156,9 @@ func TestEveryPlaceOfTheQuestsIsInTheHomeHex(t *testing.T) {
 				}
 				if what := homeTaken(dx, dz); what != "" {
 					t.Errorf("%s is in %s, at %.1f, %.1f", name, what, dx, dz)
+				}
+				if !roomAt(s, at.at) {
+					t.Errorf("%s has something beside it, at %.1f, %.1f", name, dx, dz)
 				}
 				if c := [3]int{int(math.Floor(at.at[0])), int(math.Floor(at.at[1])), int(math.Floor(at.at[2]))}; !walked[c] {
 					t.Errorf("%s: nobody walks to it, at %.1f, %.1f, %.1f high", name, dx, dz, at.at[1]-start[1])

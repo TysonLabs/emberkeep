@@ -63,6 +63,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
+| `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
@@ -186,6 +187,12 @@ own), `xp_share` (of `awards.enemy` in `progress/tuning.json`) and `loot`:
 `none`, `common` or `strong`, the Keep's drops for its level. It may have a
 `notice` too, 1 to 64 blocks: it waits still until a keeper is that near to it, or
 hurts it. Left out, it goes for a keeper anywhere within the leash.
+
+Creatures of one list may have the same `share`, a short name: they have one count
+between them. It is rolled once, and each one of that number is any of those creatures,
+all as likely. Two or more must have the name, with the same `count` and `night_extra`;
+`most_awake` counts them once. Each keeps its own levels, health, harm, XP and loot. The
+Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
 
 ### The Keep's plan
 

@@ -61,7 +61,7 @@ var creatureFolders = map[int]string{
 	proto.CragTroll: "crag_troll", proto.CrystalTrollBoss: "crystal_troll_boss",
 
 	// The Whispering Amberwood's (#576).
-	proto.LanternMyconid: "lantern_myconid", proto.HollowScarecrow: "hollow_scarecrow",
+	proto.LanternMyconid: "lantern_myconid", proto.HollowScarecrow: "hollow_scarecrow", proto.ShrineWisp: "shrine_wisp",
 	proto.AmberTreant: "amber_treant", proto.ElderOwlbear: "elder_owlbear",
 
 	// The mountain's (#578).

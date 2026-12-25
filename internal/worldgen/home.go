@@ -2,7 +2,7 @@ package worldgen
 
 import (
 	"fmt"
-	"math"
+	"slices"
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/internal/amberwood"
@@ -11,7 +11,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
-	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
 
@@ -27,13 +26,6 @@ const MaxKeepStage = 4
 const (
 	// homeOpen is how many hexagons the middle and rings 1 to 4 have.
 	homeOpen = 1 + 3*4*(4+1)
-	// homeRev names the Home Hex this land makes, as KeepRev names the
-	// Keep: change it when the Home Hex changes, and a saved world's is
-	// made again.
-	homeRev = "home-hex/1"
-	// The Home Hex is level homeLevel blocks round its middle, and eases to
-	// the land beside it by homeEase, inside its sides.
-	homeLevel, homeEase = 42.0, 74.0
 )
 
 // homeZones is where the zones are in the Home layout, by docs/world_hex_map.md.
@@ -58,11 +50,15 @@ func FreshHome(seed uint32, players int) Land {
 	return l
 }
 
-var previewHome bool
+var (
+	previewHome      bool
+	previewKeepStage uint8
+)
 
-// PreviewHome has every Land made after it by Fresh have the Home layout.
-// Only the preview flag -home calls it, before any world is made.
-func PreviewHome(on bool) { previewHome = on }
+// PreviewHome has every Land made after it by Fresh have the Home layout,
+// with the Home Keep at a stage, 0 to MaxKeepStage. Only the preview flags
+// -home and -home-stage call it, before any world is made.
+func PreviewHome(on bool, stage uint8) { previewHome, previewKeepStage = on, min(stage, MaxKeepStage) }
 
 // Make returns the land of a world that is there already, from all that its
 // save and the server's Welcome say of it. It says no to a layout, a stage or
@@ -76,7 +72,20 @@ func Make(seed uint32, players int, layout hexgrid.Layout, stage uint8, zones []
 		return l, fmt.Errorf("the Home Keep has no stage %d in layout %d", stage, layout)
 	}
 	l.Layout, l.KeepStage = layout, stage
-	return l.WithZones(zones)
+	land, err := l.WithZones(zones)
+	if err != nil || layout != hexgrid.Home {
+		return land, err
+	}
+	// The roads and the plots are laid out round these exact places. A zone
+	// added to homeZones once Home worlds are kept needs a rule for the older
+	// ones, or they are refused here.
+	got := land.Zones()
+	for i, want := range homeZones {
+		if i >= len(got) || got[i].ID != want.ID || !slices.Equal(got[i].Hexes, want.Hexes) {
+			return l, fmt.Errorf("the Home layout has the wrong land for %s", want.ID)
+		}
+	}
+	return land, nil
 }
 
 // wild reports whether a hexagon is common land that is nobody's yet.
@@ -134,22 +143,6 @@ func (l Land) zoneKey() zoneKey {
 	}
 	return k
 }
-
-// homeGround is the ground of the Home Hex, h where nothing were done to it:
-// level in the middle, the land's own at the sides, and dry everywhere.
-func (l Land) homeGround(g hexgrid.Grid, h, fx, fz float64) float64 {
-	cx, cz := g.Centre(hexgrid.Hex{})
-	const grass = WaterLevel + beachHeight + 1 // and not sand
-	level := math.Max(grass, natural(l.Seed, cx, cz))
-	h = math.Max(grass, h)
-	return level + (h-level)*smoothstep(homeLevel, homeEase, math.Hypot(fx-cx, fz-cz))
-}
-
-// buildHomeHex builds what stands in the Home Hex. Its ground is laid, level
-// at Ground of the middle for homeLevel blocks round it; the hearth is lit in
-// the middle after this. Nothing stands there yet: part P3 of #549 builds the
-// ruins here, by l.KeepStage, and changes homeRev with them.
-func (l Land) buildHomeHex(*world.World) {}
 
 // homeRoad is a stretch of the Home layout's roads, between the middles of
 // two neighbours, from the one farther from home.
@@ -225,6 +218,10 @@ func (l Land) homeStretches(g hexgrid.Grid, hex hexgrid.Hex) []stretch {
 		}
 		ax, az := g.Centre(r.from)
 		bx, bz := g.Centre(r.to)
+		if r.to == (hexgrid.Hex{}) {
+			// It ends at the side of the Home Hex, whose own ways go on.
+			bx, bz = (ax+bx)/2, (az+bz)/2
+		}
 		out = append(out, stretch{ax: ax, az: az, bx: bx, bz: bz, sways: true, flatA: !l.hearth(r.from), flatB: !l.hearth(r.to)})
 	}
 	return out

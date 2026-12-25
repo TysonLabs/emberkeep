@@ -110,7 +110,8 @@ import (
 // world.LilyPad) in chunks and its creatures on the land, which an older game
 // does not know; and Zones on Welcome, which says where this world has it.
 //
-// Version 34 (#549) has the land's layout and the Home Keep's stage on Welcome.
+// Version 34 (#549) has the land's layout and the Home Keep's stage on Welcome,
+// and KeepStage, for a stage that comes while players are there.
 //
 // In these messages a field Family of type progress.Type is the weapon's
 // type: the first four types were called families until version 29, and the
@@ -563,6 +564,16 @@ type Welcome struct {
 	Chunks int
 }
 
+// KeepStage says that the Home Keep has come to a later stage (protocol 34,
+// #549), 1 to worldgen.MaxKeepStage: a game's land is from now on that of the
+// Welcome with this stage. It comes to every player who is here, after the
+// Chunks that changed, which come only to those on the land: the others get
+// the whole land when they come back to it. Only a world with the Home layout
+// sends it.
+type KeepStage struct {
+	Stage uint8
+}
+
 // Clock says what time of day it is on the land (protocol 20, #400), so
 // every player sees the same hour: Phase is the phase of the day, from 0
 // at sunrise to 1 at the next (internal/daytime), and Length how many
@@ -832,9 +843,9 @@ const (
 	// The Whispering Amberwood's (#576).
 	LanternMyconid  = 28 // a walking mushroom with a glowing cap: Cap Bash and Spore Flash
 	HollowScarecrow = 29 // a gourd-headed scarecrow with a scythe: Scythe Sweep and Harvest Whirl
-	// 30 is kept for the Shrine Wisp, whose attack waits on Design.
-	AmberTreant  = 31 // a tall tree guardian: Branch Haymaker and Root Slam
-	ElderOwlbear = 32 // the horned autumn owlbear: Claw Combo and Wing Gust
+	ShrineWisp      = 30 // a will-o'-wisp in a floating shrine lantern: Ember Spark and Lure Flash
+	AmberTreant     = 31 // a tall tree guardian: Branch Haymaker and Root Slam
+	ElderOwlbear    = 32 // the horned autumn owlbear: Claw Combo and Wing Gust
 	// The mountain's (#578).
 	SkeletonWarrior  = 33 // a skeleton with a sword and a round shield: Sword Chop and Shield Bash
 	SkeletonMage     = 34 // a skeleton with an ember staff: Ember Bolt and Lava Ring
@@ -1023,11 +1034,12 @@ const (
 	CrystalSlam = 45 // the Crystal Troll Boss's slam: a circle round it
 	// The Whispering Amberwood's (#576): each creature's attack, then its
 	// special.
-	CapBash      = 46 // the Lantern Myconid's butt with its cap: a strip
-	SporeFlash   = 47 // the Lantern Myconid's puff: a circle round it
-	ScytheSweep  = 48 // the Hollow Scarecrow's sweep: a strip
-	HarvestWhirl = 49 // the Hollow Scarecrow's spin: a circle round it
-	// 50 and 51 are kept for the Shrine Wisp's Ember Spark and Lure Flash.
+	CapBash        = 46 // the Lantern Myconid's butt with its cap: a strip
+	SporeFlash     = 47 // the Lantern Myconid's puff: a circle round it
+	ScytheSweep    = 48 // the Hollow Scarecrow's sweep: a strip
+	HarvestWhirl   = 49 // the Hollow Scarecrow's spin: a circle round it
+	EmberSpark     = 50 // the Shrine Wisp's spark down a strip
+	LureFlash      = 51 // the Shrine Wisp's flash: a circle round it
 	BranchHaymaker = 52 // the Amber Treant's swing: a strip
 	RootQuake      = 53 // the Amber Treant's Root Slam: a circle round it
 	ClawCombo      = 54 // the Elder Owlbear's swipe: a strip
@@ -1403,6 +1415,7 @@ func (MyBlock) event()       {}
 func (Bar) event()           {}
 func (Welcome) event()       {}
 func (Clock) event()         {}
+func (KeepStage) event()     {}
 func (Chunk) event()         {}
 func (Player) event()        {}
 func (Gone) event()          {}
