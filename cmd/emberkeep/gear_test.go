@@ -101,35 +101,6 @@ func TestLootToasts(t *testing.T) {
 	}
 }
 
-// Compare says Better or Weaker against the worn piece; a weapon is
-// "Hold it".
-func TestCompare(t *testing.T) {
-	tu := gear.Built()
-	k := sampleKit() // wears a common Bramble Vest, holds the Bow
-	var spare gear.Piece
-	for _, p := range k.Pack() {
-		if p.Slot == loot.Chest && p.Line == gear.Melee {
-			spare = p
-		}
-	}
-	c := compare(tu, k, spare, progress.Bow)
-	if len(c) != 3 || c[0].better || c[0].weaker || !c[1].better || !c[2].better {
-		t.Errorf("an uncommon vest beside a common one: %+v", c)
-	}
-	worn, _ := k.WornIn(loot.Chest)
-	weaker := spare
-	weaker.Defense, weaker.Health = 1, 0
-	if c := compare(tu, k, weaker, progress.Bow); !c[1].weaker || c[1].better {
-		t.Errorf("a weaker vest than %+v: %+v", worn, c)
-	}
-	if c := compare(tu, k, worn, progress.Bow); c[0].better || c[0].weaker || !c[0].nothingToMatch {
-		t.Errorf("the worn vest against itself: %+v", c)
-	}
-	if equipWords(gear.Piece{Slot: loot.MainHand}) != "Hold it" || equipWords(spare) != "Wear it" {
-		t.Error("the equip words")
-	}
-}
-
 // Esc in Inventory goes back to play, and in the Hearth back to the
 // Guide's page.
 func TestEscGoesBackFromGearAndTheHearth(t *testing.T) {

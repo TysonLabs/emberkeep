@@ -400,6 +400,7 @@ func showMenu(g *game, what string) {
 		g.gear.last = proto.Gear{Kit: sampleKit()}
 		g.openRPG(pane)
 		demoWeapons(g, what)
+		demoKeeperPage(g, what)
 		if pane == rpgMap {
 			demoMap(g, what)
 		}
@@ -479,6 +480,8 @@ var rpgPictures = map[string]rpgPane{
 	"weapons-bare":   rpgWeapons,
 	"weapons-locked": rpgWeapons,
 	"inventory":      rpgInventory,
+	"keeper-stats":   rpgCharacter,
+	"salvage":        rpgCharacter,
 
 	"inventory-keepsakes": rpgInventory,
 	"talents":             rpgTalents,
@@ -513,7 +516,6 @@ var hearthPictures = map[string]hearthTab{
 	"hearth":        tabCraft,
 	"forge":         tabForge,
 	"gild":          tabGild,
-	"breakdown":     tabBreak,
 	"upgradehearth": tabUpgrade,
 	// #325: the Spring Ember in the pack, the question, the Season 1
 	// complete screen, and the upgraded tab.
@@ -525,7 +527,7 @@ var hearthPictures = map[string]hearthTab{
 
 // showHearth opens the Hearth at a tab, with sampleKit's gear, for a
 // picture: Craft with a common piece chosen to upgrade, Gild on the
-// gilded Epic gloves, Break Down asking about a spare chest.
+// gilded Epic gloves.
 func showHearth(g *game, tab hearthTab, what string) {
 	g.progress.Character = sampleKeeper()
 	g.wield(g.progress.Character.Hand)
@@ -538,13 +540,9 @@ func showHearth(g *game, tab hearthTab, what string) {
 	for _, p := range g.kit().Pieces {
 		switch {
 		case tab == tabCraft && p.Slot == loot.Legs && p.Rarity == loot.Common && p.Line != gear.Cloth,
-			tab == tabGild && gear.Gildable(p),
-			tab == tabBreak && p.Slot == loot.Chest && !g.kit().IsWorn(p.ID):
+			tab == tabGild && gear.Gildable(p):
 			v.sel = p.ID
 		}
-	}
-	if tab == tabBreak {
-		v.confirm = v.sel
 	}
 	if tab == tabCraft {
 		v.page = 1 // the common leggings are on the second page

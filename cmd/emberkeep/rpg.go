@@ -67,7 +67,6 @@ type rpgView struct {
 	// and the menu it opens. Otherwise that same release can use a control
 	// under the button in the newly drawn menu.
 	waitDraw bool
-	gear     gearView    // Inventory's slot filter and page
 	world    mapPane     // what the Map looks at (worldmap.go)
 	weapons  weaponsView // the type Weapons shows
 	skills   skillsView  // the weapon Talents & Abilities shows
@@ -137,7 +136,12 @@ func (g *game) openRPG(p rpgPane) {
 	}
 	g.closeLibrary()
 	g.rpg = rpgView{open: p, stripKeeper: g.rpg.stripKeeper, stripWeapon: g.rpg.stripWeapon}
-	if p == rpgInventory {
+	g.lootPane = lootPane{}
+	switch p { // the keeper's ten slots (#604)
+	case rpgCharacter:
+		g.lootPane = newLootPane(g.kitLoot, lootWear)
+	case rpgInventory:
+		g.lootPane = newLootPane(g.kitLoot, lootPack)
 		g.gearNew = false
 	}
 	g.gear.said = ""
@@ -154,8 +158,16 @@ func (g *game) closeRPG() {
 	if g.rpg.open == rpgMap {
 		g.mapGoes()
 	}
-	g.rpg.open = rpgNone
+	g.rpg.open, g.lootPane = rpgNone, lootPane{}
 	g.settle()
+}
+
+// followPane follows the pane of the ten slots to its other pages: the menu open
+// is the one the page belongs to.
+func (g *game) followPane() {
+	if g.rpg.open = g.lootPane.tab.menu(); g.rpg.open == rpgInventory {
+		g.gearNew = false
+	}
 }
 
 // --- The micro menu bar ---
@@ -402,12 +414,10 @@ func (s *scene) drawStrip(g *game) {
 // drawRPG draws the menu open.
 func (s *scene) drawRPG(g *game) {
 	switch g.rpg.open {
-	case rpgCharacter:
-		s.drawCharacter(g)
+	case rpgCharacter, rpgInventory:
+		s.drawLootPane(g)
 	case rpgWeapons:
 		s.drawWeapons(g)
-	case rpgInventory:
-		s.drawInventory(g)
 	case rpgTalents:
 		s.drawTalents(g)
 	case rpgMap:

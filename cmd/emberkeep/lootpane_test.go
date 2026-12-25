@@ -292,10 +292,10 @@ func TestTheLootPaneIsAMenuAndEscClosesIt(t *testing.T) {
 	if !showLootPane(g, "lootcraft-sure") || !g.inMenu() || !drawsGameUI("x.png", false, g) {
 		t.Fatal("the pane is not open as a menu")
 	}
-	if g.escape(); !g.lootPane.open || g.lootPane.asking {
+	if g.escape(); g.lootPane.view == nil || g.lootPane.asking {
 		t.Fatal("Esc is No to the question first")
 	}
-	if g.escape(); g.lootPane.open || g.inMenu() || g.menu.open {
+	if g.escape(); g.lootPane.view != nil || g.inMenu() || g.menu.open {
 		t.Fatal("Esc did not close the pane alone")
 	}
 	for _, what := range []string{"paperdoll", "paperdoll-pack", "paperdoll-hands", "paperdoll-empty", "paperdoll-busy", "lootcraft", "lootcraft-weapon", "lootcraft-salvage"} {
@@ -303,7 +303,7 @@ func TestTheLootPaneIsAMenuAndEscClosesIt(t *testing.T) {
 			t.Errorf("no picture %q", what)
 		}
 	}
-	if g.closeLoot(); showLootPane(g, "paperdoll-what") || g.lootPane.open {
+	if g.closeRPG(); showLootPane(g, "paperdoll-what") || g.lootPane.view != nil {
 		t.Error("an unknown picture opened the pane")
 	}
 }

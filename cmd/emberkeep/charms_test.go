@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
@@ -274,19 +275,22 @@ func TestTheWeaponTypesOfTheMenu(t *testing.T) {
 	}
 }
 
-// Keepsakes are not offered to Break Down.
-func TestAKeepsakeIsNotOfferedToBreakDown(t *testing.T) {
+// Keepsakes are not offered to salvage.
+func TestAKeepsakeIsNotOfferedToSalvage(t *testing.T) {
 	kit, p, _ := gear.Start(gear.Built(), progress.Bow).GiveKeepsake(gear.Built(), "lullaby")
-	list := breakable(kit)
+	g := fighter()
+	g.gear.last.Kit = kit
+	v := g.kitLoot()
+	list := v.breakable()
 	if len(list) != len(kit.Pack())-1 {
 		t.Errorf("%d of %d", len(list), len(kit.Pack()))
 	}
 	for _, q := range list {
-		if q.ID == p.ID {
+		if q.Keepsake || q.ID == fmt.Sprint(p.ID) {
 			t.Error("the Lullaby is offered")
 		}
 	}
-	if keepsakeWords(p) == "" {
+	if it := v.packed(fmt.Sprint(p.ID)); it == nil || it.Does == "" {
 		t.Error("it says nothing of what it does")
 	}
 }

@@ -17,7 +17,7 @@ import (
 
 // Season 1 gear on screen (#323): what the server last told of the
 // keeper's gear, the words that answer a gear request, and the loot
-// toasts. The panes are mygear.go (Character and Inventory) and hearth.go
+// toasts. The panes are keeperloot.go (Character and Inventory) and hearth.go
 // (the Hearth). Words are HearthKeeper's copy on #323. See "Character,
 // Inventory and Talents & Abilities", "Hearth" and "Loot toasts" in
 // docs/ui.md.
@@ -74,6 +74,7 @@ type toast struct {
 const (
 	gearHint     = "Press I for Inventory to wear it"
 	materialHint = "Press I for Inventory · Craft at the Hearth"
+	zoneHint     = "Press P for Character · Make gear with it" // a zone's material (#604)
 )
 
 // tall is the toast's height.
@@ -98,9 +99,6 @@ func (g *game) learnGear(e proto.Gear) {
 	// Every request answer is terminal for the words of the request before
 	// it. Some kept requests (Equip) deliberately have no success words.
 	g.gear.said, g.gear.saidAge = gearSaid(gear.Built(), old, e), 0
-	if e.Refused == proto.Kept {
-		g.guide.hearth.confirm = 0 // a Break Down asked for is done
-	}
 	g.guide.hearth.ask = false
 	if e.Act == proto.ActHearth && e.Refused == proto.Kept {
 		g.guide.hearth.season = true // #325: Season 1 complete!
@@ -143,6 +141,8 @@ func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
 		return fmt.Sprintf("Gilded! +%d", p.Gild)
 	case proto.ActHearth:
 		return "Your hearth burns brighter!"
+	case proto.ActTakeOff:
+		return "It is in your backpack now."
 	case proto.ActBreakDown:
 		if n := e.Kit.Fragments - old.Fragments; n > 0 {
 			return fragments(n)
@@ -206,7 +206,11 @@ func toastsFor(t *gear.Tuning, f gear.Found) (out []toast, big string) {
 	}
 	for _, id := range materialIDs(t) { // in the data's order, not the map's
 		if n := f.Materials[id]; n > 0 {
-			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, t.MaterialName(id)), hint: materialHint})
+			hint := materialHint
+			if t.Material(id) < 0 {
+				hint = zoneHint
+			}
+			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, t.MaterialName(id)), hint: hint})
 		}
 	}
 	if f.Fragments > 0 {

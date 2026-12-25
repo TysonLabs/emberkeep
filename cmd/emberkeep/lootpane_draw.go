@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"math"
 	"strconv"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -46,20 +47,99 @@ func (a *lootArt) unload() {
 
 // icon gives one of the kit's loot pictures by a name of the caller's.
 func (a *lootArt) icon(name string, png func() []byte) rl.Texture2D {
-	t, ok := a.icons[name]
-	if !ok {
-		if t = ui.LoadIcon(png()); t.ID != 0 {
+	return a.make(name, func() rl.Texture2D {
+		t := ui.LoadIcon(png())
+		if t.ID != 0 {
 			// They are drawn at many sizes: whole pixels at their own, and
 			// even ones below it.
 			rl.GenTextureMipmaps(&t)
 			rl.SetTextureFilter(t, rl.FilterTrilinear)
 		}
+		return t
+	})
+}
+
+// make gives the picture of a name, made when it is first wanted.
+func (a *lootArt) make(name string, how func() rl.Texture2D) rl.Texture2D {
+	t, ok := a.icons[name]
+	if !ok {
+		t = how()
 		if a.icons == nil {
 			a.icons = map[string]rl.Texture2D{}
 		}
 		a.icons[name] = t
 	}
 	return t
+}
+
+// itemIcon draws the picture of a piece the keeper has: its own, if it is one
+// of a kind, or its kind's.
+func (s *scene) itemIcon(p *lootPiece, r ui.Rect, tint color.RGBA) {
+	it := &p.Item
+	if p.Art != "" && drawQuestPainted(s.hud, p.Art, r.X, r.Y, r.W, 1, float32(tint.A)/255) {
+		return
+	}
+	if t := s.lootArt.icons[uniqueIcon+it.Unique]; it.Unique != "" && t.ID != 0 {
+		s.pictureIn(t, r, tint)
+		return
+	}
+	if it.Tier == loot.NoTier {
+		s.springIcon(it, r, tint.A)
+		return
+	}
+	s.pieceIcon(it.Slot, it.Tier, it.Weapon, r, tint)
+}
+
+// uniqueIcon begins the name of a signature piece's picture (lootArt.icons).
+const uniqueIcon = "unique/"
+
+// prepareUniques makes the pictures of the keeper's signature weapons and
+// shields from their own models, each once. A signature piece of another slot
+// keeps its slot's picture.
+func (s *scene) prepareUniques(m *figure.Model, v *keeperLoot) {
+	do := func(p *lootPiece) {
+		if p == nil || p.Item.Unique == "" || p.Item.Slot != loot.MainHand && p.Item.Slot != loot.OffHand {
+			return
+		}
+		s.lootArt.make(uniqueIcon+p.Item.Unique, func() rl.Texture2D { return uniquePicture(m, &p.Item) })
+	}
+	for _, p := range v.Worn {
+		do(p)
+	}
+	for i := range v.Pack {
+		do(&v.Pack[i])
+	}
+}
+
+// uniquePicture draws a signature weapon or shield alone, on nothing, cut to
+// its shape: a weapon leans, so that a long one fills its square.
+func uniquePicture(m *figure.Model, it *loot.Item) rl.Texture2D {
+	var look figure.Look
+	id := modelOfUnique(it.Unique)
+	if id == "" || look.Put(it.Slot, id) != nil {
+		return rl.Texture2D{}
+	}
+	dressed, err := figure.Dress(m, look, true)
+	if err != nil {
+		glog.Printf("the picture of %s: %v", it.Unique, err)
+		return rl.Texture2D{}
+	}
+	defer figure.Unload([]figure.Model{dressed})
+	item := dressed.Weapon
+	up, turn := rl.NewVector3(0.7, 0.7, 0), float32(math.Pi/2)
+	if it.Slot == loot.OffHand {
+		item, up, turn = dressed.Shield, rl.NewVector3(0, 1, 0), 0
+	}
+	if item == nil {
+		return rl.Texture2D{}
+	}
+	// Display stands an item on its foot, in the middle.
+	size := [3]float64{item.Hi[0] - item.Lo[0], item.Hi[1] - item.Lo[1], item.Hi[2] - item.Lo[2]}
+	across := float32(math.Sqrt(size[0]*size[0] + size[1]*size[1] + size[2]*size[2]))
+	mid := rl.NewVector3(0, float32(size[1]/2), 0)
+	return shot(512, 512, rl.Camera3D{
+		Position: rl.NewVector3(0, mid.Y, across*2), Target: mid, Up: up, Fovy: across * 1.05, Projection: rl.CameraOrthographic,
+	}, func() { (&figure.Display{Item: item, Yaw: turn, Sun: 1}).Draw() })
 }
 
 // pieceIcon draws the picture of a piece of a kind in a box.
@@ -79,14 +159,18 @@ func (s *scene) materialIcon(id string, r ui.Rect, tint color.RGBA) {
 	s.pictureIn(s.lootArt.icon("material/"+id, func() []byte { return ui.MaterialIcon(id) }), r, tint)
 }
 
-// prepareLoot makes the picture of the keeper in what is worn, before the
-// frame.
+// prepareLoot makes the pictures of signature pieces, and of the keeper in what
+// is worn, before the frame.
 func (s *scene) prepareLoot(g *game) {
 	p := &g.lootPane
-	if !p.open || p.tab != lootWear || g.model < 0 || g.model >= len(models) {
+	if p.view == nil || g.model < 0 || g.model >= len(models) {
 		return
 	}
 	v := p.view()
+	s.prepareUniques(&models[g.model], &v)
+	if p.tab != lootWear {
+		return
+	}
 	want := lootKeeper{model: g.model, look: v.lookOf(), weapon: progress.NoWeapon, off: v.Worn[loot.OffHand] != nil}
 	if m := v.Worn[loot.MainHand]; m != nil {
 		want.weapon = m.Item.Weapon
@@ -141,16 +225,22 @@ func keeperPicture(m *figure.Model, k lootKeeper) rl.Texture2D {
 	}
 	f.Pose = still.Pose()
 
-	view := rl.LoadRenderTexture(lootShotW, lootShotH)
+	return shot(lootShotW, lootShotH, rl.Camera3D{
+		Position: rl.NewVector3(5, 2.42, 1.8), Target: rl.NewVector3(0, 1.5, 0),
+		Up: rl.NewVector3(0, 1, 0), Fovy: lootShotTall, Projection: rl.CameraOrthographic,
+	}, f.Draw)
+}
+
+// shot takes a picture w by h pixels of what draw draws, on nothing, and cuts
+// it to its shape.
+func shot(w, h int32, from rl.Camera3D, draw func()) rl.Texture2D {
+	view := rl.LoadRenderTexture(w, h)
 	defer rl.UnloadRenderTexture(view)
 	figure.Daylight([3]float32{1, 1, 1}, [3]float32{1, 1, 1})
 	rl.BeginTextureMode(view)
 	rl.ClearBackground(rl.Blank)
-	rl.BeginMode3D(rl.Camera3D{
-		Position: rl.NewVector3(5, 2.42, 1.8), Target: rl.NewVector3(0, 1.5, 0),
-		Up: rl.NewVector3(0, 1, 0), Fovy: lootShotTall, Projection: rl.CameraOrthographic,
-	})
-	f.Draw()
+	rl.BeginMode3D(from)
+	draw()
 	rl.EndMode3D()
 	rl.EndTextureMode()
 	img := rl.LoadImageFromTexture(view.Texture)
@@ -164,16 +254,16 @@ func keeperPicture(m *figure.Model, k lootKeeper) rl.Texture2D {
 	return t
 }
 
-var lootTabNames = [lootTabs]string{"Gear", "Make", "Salvage"}
+var lootTabNames = [lootTabs]string{"Gear", "Stats", "Pack", "Make", "Salvage"}
 
 // drawLootPane draws the pane.
 func (s *scene) drawLootPane(g *game) {
 	k, p := s.hud, &g.lootPane
 	v := p.view()
-	title := [lootTabs]string{"CHARACTER", "MAKE GEAR", "SALVAGE"}[p.tab]
-	turned := p.tab
+	title := [lootTabs]string{"CHARACTER", "STATS", "INVENTORY", "MAKE GEAR", "SALVAGE"}[p.tab]
+	was, turned := p.tab, p.tab
 	room, closed := s.rpgFrame(title, "", "TAB Next  ·  ENTER Choose  ·  ESC Close", func(x, y float32) {
-		const w = 100
+		const w = 92
 		for t := range lootTabs {
 			r := ui.Rect{X: x - float32(lootTabs-t)*(w+8), Y: y - ui.MinTarget/2, W: w, H: ui.MinTarget}
 			if s.lootChoice(r, t == p.tab, true, func(ink color.RGBA) { k.LabelIn(r, lootTabNames[t], ui.Body, ui.Strong, ink) }) {
@@ -182,19 +272,24 @@ func (s *scene) drawLootPane(g *game) {
 		}
 	})
 	if closed {
-		g.closeLoot()
+		g.closeRPG()
 		return
 	}
 	switch p.tab {
 	case lootWear:
 		s.drawLootWear(p, &v, layLootWear(room))
+	case lootStats:
+		s.drawKeeperStats(g, room)
+	case lootPack:
+		s.drawKeeperPack(g, p, &v, room)
 	case lootMake:
 		s.drawLootMake(p, &v, layLootMake(room))
 	case lootBreak:
 		s.drawLootBreak(p, &v, layLootBreak(room))
 	}
-	if turned != p.tab {
+	if turned != was && p.view != nil && p.tab == was { // and nothing on the page went elsewhere
 		p.turn(turned)
+		g.followPane()
 	}
 }
 
@@ -232,7 +327,8 @@ func lootBadge(k *ui.Kit, x, y, size float32, r loot.Rarity) {
 // shape.
 func (s *scene) lootTile(p *lootPiece, r ui.Rect) {
 	s.hud.Box(r, ui.Panel, impact.LootColour(p.Item.Rarity), ui.SelectWidth)
-	s.pieceIcon(p.Item.Slot, p.Item.Tier, p.Item.Weapon, r.Inset(r.W*0.1), ui.White)
+	s.itemIcon(p, r.Inset(r.W*0.1), ui.White)
+	s.drawGild(r.X+4, r.Y+2, p.Gild)
 	lootBadge(s.hud, r.X+r.W-9, r.Y+r.H-9, 6, p.Item.Rarity)
 }
 
@@ -288,7 +384,7 @@ func (s *scene) drawLootSlot(v *keeperLoot, slot loot.Slot, r ui.Rect, chosen bo
 	case slot == loot.OffHand && full != nil:
 		// The weapon for both hands is here too.
 		dashed(k, r, ui.Border)
-		s.pieceIcon(loot.MainHand, full.Item.Tier, full.Item.Weapon, r.Inset(r.W*0.1), fadedBy(ui.White, 0.25))
+		s.itemIcon(full, r.Inset(r.W*0.1), fadedBy(ui.White, 0.25))
 		k.LabelIn(ui.Rect{X: r.X, Y: r.Y, W: r.W, H: r.H/2 + 2}, "Both", ui.Small, ui.Strong, ui.Text)
 		k.LabelIn(ui.Rect{X: r.X, Y: r.Y + r.H/2 - 4, W: r.W, H: r.H / 2}, "hands", ui.Small, ui.Strong, ui.Text)
 	default:
@@ -324,45 +420,52 @@ func (s *scene) drawLootPack(p *lootPane, v *keeperLoot, r ui.Rect) (over *lootP
 	}
 	rows, pages := lootRows(in, 1, len(all))
 	p.page = min(p.page, pages-1)
-	worn := v.worn()
 	for i, it := range all[p.page*rows : min(len(all), (p.page+1)*rows)] {
-		row := lootRowAt(in, 1, i)
-		wear := ui.Rect{X: row.X + row.W - lootWearWide - 6, Y: row.Y + (row.H-ui.MinTarget)/2, W: lootWearWide, H: ui.MinTarget}
-		body := ui.Rect{X: row.X, Y: row.Y, W: wear.X - 6 - row.X, H: row.H}
-		gain := gainOf(worn.Change(it.Item))
-		used, on, ringed := k.Part(body, true)
-		edge, width := ui.Border, float32(ui.BorderWidth)
-		if on || p.piece == it.ID {
-			edge = ui.Gold
-		}
-		if p.piece == it.ID {
-			width = ui.SelectWidth
-		}
-		k.Box(row, ui.PanelRaised, edge, width)
-		s.lootRowWords(it, body, gain)
-		if ringed {
-			k.Ring(body)
-		}
+		used, on := s.lootPackLine(p, v, it, lootRowAt(in, 1, i))
 		if used {
 			p.piece = it.ID
 		}
-		kind := ui.Quiet
-		if gain == lootBetter {
-			kind = ui.Primary
-		}
-		pressed := k.ButtonArt(wear, "Wear", ui.Body, kind, v.Why == "" && v.Equip != nil, 0, nil)
-		wearOver, wearRing := k.Marked()
-		if lootPreview(k.Keys(), on || wearOver, ringed || wearRing) {
+		if on {
 			over = it
-		}
-		if pressed {
-			p.piece = ""
-			v.Equip(it.ID)
 		}
 	}
 	s.lootPager(&p.page, pages, in)
 	s.lootSays(v, in)
 	return over
+}
+
+// lootPackLine draws a piece of the pack with Wear. It says whether the piece
+// was pressed, and whether the pointer or the keyboard is on it.
+func (s *scene) lootPackLine(p *lootPane, v *keeperLoot, it *lootPiece, row ui.Rect) (used, shown bool) {
+	k, worn := s.hud, v.worn()
+	wear := ui.Rect{X: row.X + row.W - lootWearWide - 6, Y: row.Y + (row.H-ui.MinTarget)/2, W: lootWearWide, H: ui.MinTarget}
+	body := ui.Rect{X: row.X, Y: row.Y, W: wear.X - 6 - row.X, H: row.H}
+	gain := gainOf(worn.Change(it.Item))
+	used, on, ringed := k.Part(body, true)
+	edge, width := ui.Border, float32(ui.BorderWidth)
+	if on || p.piece == it.ID {
+		edge = ui.Gold
+	}
+	if p.piece == it.ID {
+		width = ui.SelectWidth
+	}
+	k.Box(row, ui.PanelRaised, edge, width)
+	s.lootRowWords(it, body, gain)
+	if ringed {
+		k.Ring(body)
+	}
+	kind := ui.Quiet
+	if gain == lootBetter {
+		kind = ui.Primary
+	}
+	pressed := k.ButtonArt(wear, "Wear", ui.Body, kind, v.Why == "" && v.Equip != nil, 0, nil)
+	wearOver, wearRing := k.Marked()
+	shown = lootPreview(k.Keys(), on || wearOver, ringed || wearRing)
+	if pressed {
+		p.piece = ""
+		v.Equip(it.ID)
+	}
+	return used, shown
 }
 
 // lootRowWords draws a piece in a list: its picture, its name, and an arrow
@@ -437,6 +540,9 @@ func (s *scene) drawLootPicked(p *lootPane, v *keeperLoot, it *lootPiece, l loot
 	}
 	s.lootCardTop(v.card(it), l.card)
 	worn := v.wears(it.ID)
+	if worn && v.TakeOff != nil && k.ButtonArt(l.acts[0], "Take off", ui.Body, ui.Quiet, v.Why == "", 0, nil) {
+		v.TakeOff(it.ID)
+	}
 	if !worn && k.ButtonArt(l.acts[0], "Wear", ui.Body, ui.Primary, v.Why == "" && v.Equip != nil, 0, nil) {
 		p.piece = ""
 		v.Equip(it.ID)
@@ -572,7 +678,7 @@ func (s *scene) drawLootBreak(p *lootPane, v *keeperLoot, l lootBreakLayout) {
 	}
 	s.lootSays(v, in)
 	it := v.packed(p.broken)
-	stuff, ok := v.gives(it)
+	got, ok := v.gives(it)
 	if !ok {
 		p.asking = false
 		if len(all) > 0 {
@@ -595,9 +701,15 @@ func (s *scene) drawLootBreak(p *lootPane, v *keeperLoot, l lootBreakLayout) {
 		}
 		return
 	}
-	s.materialIcon(stuff.Material, ui.Rect{X: f.X, Y: f.Y + 2, W: 36, H: 36}, ui.White)
-	t, _ := loot.Built().Tier(it.Item.Tier)
-	k.Label(f.X+46, f.Y+12, fitIn(k, fmt.Sprintf("Gives %d %s", stuff.Count, t.Material.Name), ui.Body, ui.Strong, f.W-46), ui.Body, ui.Strong, ui.Text)
+	switch {
+	case got.Fragments > 0:
+		s.drawLootIcon(toastFragment, f.X+4, f.Y+6, 28, 1)
+	case got.Essence > 0:
+		s.drawLootIcon(toastEssence, f.X+4, f.Y+6, 28, 1)
+	default:
+		s.materialIcon(got.Material, ui.Rect{X: f.X, Y: f.Y + 2, W: 36, H: 36}, ui.White)
+	}
+	k.Label(f.X+46, f.Y+12, fitIn(k, "Gives "+got.words(), ui.Body, ui.Strong, f.W-46), ui.Body, ui.Strong, ui.Text)
 	if k.ButtonArt(act, "Salvage", ui.Heading, ui.Destructive, v.Why == "", 24, func(box ui.Rect, _ color.RGBA) {
 		s.pictureIn(s.lootArt.icon("salvage", ui.SalvageIcon), box, ui.White)
 	}) {

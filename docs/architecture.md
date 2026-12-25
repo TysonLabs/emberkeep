@@ -2823,6 +2823,9 @@ the rules of what is worn are those of `internal/loot` (#604,
     pieces.
   - `gear.Giftable` says Epic and Legendary gear stays with its keeper. Giving
     is not built.
+- **Taking off** (`Kit.TakeOff`, the request `TakeOff{Piece}`): a worn piece
+  goes into the pack with nothing in its place. It is refused in a fight, with a
+  full pack (`PackFull`), and for what the hands hold while a weapon is lent.
 - **Where.** The hearth works from anywhere, as the Game Guide that
   opens it does, outside a fight (`Server.mayPick`, as for Twists). Equip
   is refused in a fight too. Dungeons (#324) have their own rule in

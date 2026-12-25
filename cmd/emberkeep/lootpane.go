@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -24,6 +25,11 @@ type lootPiece struct {
 	// it does, in words, where the catalogue has no perk for it.
 	Keepsake bool
 	Does     string
+	Art      string // the picture of a keepsake, by its id
+	Gild     int    // the gold put on it, 0 for none
+	// Essence and Fragments are what salvaging a piece from before the tiers
+	// gives; the catalogue has the rest.
+	Essence, Fragments int
 }
 
 // keeperLoot is all the pane shows and may ask for, as it is this frame.
@@ -39,6 +45,7 @@ type keeperLoot struct {
 	// What the keeper asks for. The answer shows in a later view. One that
 	// is nil is not offered.
 	Equip   func(id string)
+	TakeOff func(id string)
 	Stand   func(id string)
 	Salvage func(id string)
 	Craft   func(slot loot.Slot, tier loot.Tier, weapon progress.Type)
@@ -48,7 +55,9 @@ type keeperLoot struct {
 type lootTab int
 
 const (
-	lootWear lootTab = iota
+	lootWear  lootTab = iota
+	lootStats         // the keeper's levels, stats and weapon (keeperpages.go)
+	lootPack          // all of the pack, and the materials
 	lootMake
 	lootBreak
 	lootTabs
@@ -56,7 +65,6 @@ const (
 
 // lootPane is the pane as it is open.
 type lootPane struct {
-	open bool
 	view func() keeperLoot
 	tab  lootTab
 	// slot is the slot chosen, and piece the pack's piece chosen in it, ""
@@ -75,30 +83,46 @@ type lootPane struct {
 	breakAt int // the page of what can be salvaged
 }
 
-// openLoot opens the pane on a page, over what view gives every frame.
+func newLootPane(view func() keeperLoot, tab lootTab) lootPane {
+	return lootPane{view: view, tab: tab, tier: loot.MeadowCopper, makes: loot.Helm}
+}
+
+// openLoot opens the pane on a page, over what view gives every frame. It is
+// the Character and Inventory of the keeper's menus (rpg.go), which close it.
 func (g *game) openLoot(view func() keeperLoot, tab lootTab) {
-	g.lootPane = lootPane{open: true, view: view, tab: tab, tier: loot.MeadowCopper, makes: loot.Helm}
+	g.openRPG(tab.menu())
+	p := &g.lootPane
+	p.view, p.tab = view, tab
 }
 
-func (g *game) closeLoot() {
-	g.lootPane = lootPane{}
-	g.settle()
-}
-
-// lootEscape is Esc in the pane: No to its question, or else it closes.
-func (g *game) lootEscape() {
-	if g.lootPane.asking {
-		g.lootPane.asking = false
-		return
+// menu is the keeper's menu a page belongs to: its key closes the page.
+func (t lootTab) menu() rpgPane {
+	if t == lootPack {
+		return rpgInventory
 	}
-	g.closeLoot()
+	return rpgCharacter
+}
+
+// lootEscape is Esc in the pane: No to its question. It reports false when
+// there was none, and the pane is to close.
+func (g *game) lootEscape() bool {
+	asking := g.lootPane.asking
+	g.lootPane.asking = false
+	return asking
 }
 
 // turn goes to a page.
-func (p *lootPane) turn(to lootTab) { p.tab, p.asking = to, false }
+func (p *lootPane) turn(to lootTab) { p.tab, p.page, p.asking = to, 0, false }
 
 // pick chooses a slot, and what is worn there.
 func (p *lootPane) pick(slot loot.Slot) { p.slot, p.piece, p.page = slot, "", 0 }
+
+// show goes to a piece of the pack, on the page of its slot.
+func (p *lootPane) show(it *lootPiece) {
+	p.turn(lootWear)
+	p.pick(it.Item.Slot)
+	p.piece = it.ID
+}
 
 // name is a piece's name on screen.
 func (p *lootPiece) name() string {
@@ -236,13 +260,39 @@ func (v *keeperLoot) emptyWords(slot loot.Slot) (head, body string) {
 	return "Nothing here yet", body + " Find one, or make one."
 }
 
+// lootGives is what salvaging a piece gives: some of a tier's material, or for
+// a piece from before the tiers essence or fragments.
+type lootGives struct {
+	loot.Stuff
+	Essence, Fragments int
+}
+
+// words puts it in words: "3 Meadow Copper".
+func (l lootGives) words() string {
+	switch {
+	case l.Fragments == 1:
+		return "1 Fragment"
+	case l.Fragments > 0:
+		return strconv.Itoa(l.Fragments) + " Fragments"
+	case l.Essence > 0:
+		return strconv.Itoa(l.Essence) + " Ember Essence"
+	}
+	for _, t := range loot.Built().TierList {
+		if t.Material.ID == l.Material {
+			return strconv.Itoa(l.Count) + " " + t.Material.Name
+		}
+	}
+	return ""
+}
+
 // gives is what salvaging a piece gives, and whether it can be done: never
 // with a keepsake or a piece that is worn.
-func (v *keeperLoot) gives(p *lootPiece) (loot.Stuff, bool) {
+func (v *keeperLoot) gives(p *lootPiece) (lootGives, bool) {
 	if p == nil || p.Keepsake || v.wears(p.ID) || v.Salvage == nil {
-		return loot.Stuff{}, false
+		return lootGives{}, false
 	}
-	return loot.Built().Salvage(p.Item)
+	stuff, ok := loot.Built().Salvage(p.Item)
+	return lootGives{Stuff: stuff, Essence: p.Essence, Fragments: p.Fragments}, ok || p.Essence > 0 || p.Fragments > 0
 }
 
 // breakable gives the pack's pieces that can be salvaged, slot by slot, the
@@ -357,7 +407,7 @@ func (v *keeperLoot) lookOf() (l figure.Look) {
 		if p == nil {
 			continue
 		}
-		if p.Item.Unique == "" || l.Put(slot, p.Item.Unique) != nil {
+		if u := modelOfUnique(p.Item.Unique); u == "" || l.Put(slot, u) != nil {
 			if l.Put(slot, p.Item.Tier.ID()) != nil {
 				continue // it has no model: the keeper's own clothes show
 			}

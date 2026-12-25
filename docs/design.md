@@ -526,7 +526,7 @@ Open:
 > "ember-forged" is now Epic, the weapon is the Main Hand, arms are Boots, hands
 > are Gloves, and a charm is an Amulet. Essence, fragments, forging and gilding
 > work as before for the gear from before the tiers. Which of them stay is not
-> decided.
+> decided. The tiers' gear is made, and all gear salvaged, in the Character menu.
 
 - **Getting gear is a grind, and it is random.** Players run dungeons
   many times for the pieces they want. What drops is a matter of luck.
