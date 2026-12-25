@@ -1,0 +1,116 @@
+{
+  "$schema_version": 1,
+  "action": "hurt",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 80,
+    "strike_ms": 120,
+    "recover_ms": 300
+  },
+  "hit_ms": 90,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "hit",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0,
+        "root.side": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 0,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 0,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 90,
+      "name": "recoil: knocked back and up, flickering, ribbons whipping",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 14,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0.06,
+        "root.forward": -0.12,
+        "root.side": 0,
+        "root.squash": 0.92,
+        "body.pitch": 12,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 25,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 22,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 24,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 260,
+      "name": "wobble, ribbons swinging back",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 5,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": -0.02,
+        "root.forward": -0.06,
+        "root.side": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 8,
+        "ribbon_l.pitch": -12,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": -10,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    },
+    {
+      "ms": 500,
+      "name": "hovering",
+      "joints": {
+        "root.pitch": 0,
+        "root.yaw": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0,
+        "root.side": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "body.roll": 0,
+        "ribbon_l.pitch": 0,
+        "ribbon_l.yaw": 0,
+        "ribbon_l.roll": 0,
+        "ribbon_r.pitch": 0,
+        "ribbon_r.yaw": 0,
+        "ribbon_r.roll": 0,
+        "tail.pitch": 0,
+        "tail.yaw": 0,
+        "tail.roll": 0
+      }
+    }
+  ]
+}

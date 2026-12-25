@@ -996,9 +996,10 @@ A creature's clip may start an effect or a cue at one of its bones
   `"aim": "facing"` it flies the way the bone's +X points: the creature's
   front, turned with the bone. No name of `abilities` may be used again,
   and nothing may lie on the ground. The shipped file has the bog
-  creatures' five (#567), in toxic lime, and the Mossy Meadowlands' nine
-  (#570), in chestnut, gold, meadow green, stone and pastels. None has
-  danger orange or red:
+  creatures' five (#567), in toxic lime, the Mossy Meadowlands' nine
+  (#570), in chestnut, gold, meadow green, stone and pastels, and the
+  Whispering Amberwood's five (#576), in pale gold, honey, bark brown and
+  deep russet. None has danger orange or red:
 
   | Effect | What it shows | Made for |
   |---|---|---|
@@ -1016,11 +1017,23 @@ A creature's clip may start an effect or a cue at one of its bones
   | `prism_dust` | a ring of pastel glass panes and sparkles | Glasswing Moth's special, at the body |
   | `vine_snap` | a small crack of leaves and petals | Vine Lash's attack, at the right vine |
   | `petal_whirl` | a ring of petals and leaves | Vine Lash's special, at the body |
+  | `ember_spark` | a golden bolt with a short trail, that bursts 6 blocks ahead after 120 ms | Shrine Wisp's attack, at the body |
+  | `lure_flash` | a pale gold ring and sparkles, out to 3 blocks | Shrine Wisp's special, at the body |
+  | `root_slam` | bark, soil, roots and a ring of dust, out to 4 blocks | Amber Treant's special, on the ground of its circle |
+  | `spore_flash` | a puff and a ring of glowing honey spores, out to 2.5 blocks | Lantern Myconid's special, at the cap |
+  | `wing_gust` | leaves, feathers and a ring of wind, out to 3.5 blocks | Elder Owlbear's special, on the ground of its circle |
 
   An emitter has no way to spread its pieces evenly. `acorn_scatter` has
   two unseen motes that each choose a way (`alpha` 0, for 1 ms). Two acorns
   follow the first, one `facing` and one `back`, and the third acorn
   follows the second.
+
+  The five of the amberwood are made for one attack each. `ember_spark`
+  starts 120 ms before its hit, so that it arrives with the hit, and flies
+  straight along the strip that the telegraph shows. The others start at the
+  hit and stay inside its circle. Reduced motion halves the speeds, so there
+  the spark bursts halfway and the rings are smaller.
+
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no
@@ -1062,9 +1075,9 @@ in the folder, or the built-in ones, and lists the names there are.
 ### A creature's special
 
 A creature may have a second attack with a clip of its own, by habit
-`special.json` (#567). The four of the Bubbling Bog have one, and six of the
-Mossy Meadowlands' seven: the Meadow Snake has none. It takes three
-lines of code beside the clip:
+`special.json` (#567). The four of the Bubbling Bog have one, six of the
+Mossy Meadowlands' seven (the Meadow Snake has none), and four of the
+Whispering Amberwood's (#576). It takes three lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
   `Harm` and `Cooldown`. Its ground and times come from the clip, as an

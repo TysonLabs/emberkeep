@@ -1,0 +1,256 @@
+{
+  "$schema_version": 1,
+  "name": "Amber Treant",
+  "note": "Zone 4 Whispering Amberwood elite bruiser: bark tree guardian, glowing amber sap veins, autumn foliage",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#ffc23a",
+    "#fff4c0",
+    "#fff3b0"
+  ],
+  "size": {
+    "long": 1.56,
+    "tall": 3.59,
+    "wide": 3.0,
+    "stand": 1.125
+  },
+  "stars": {
+    "forward": 0.53,
+    "up": 3.84
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        17.0,
+        10.5,
+        5.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -35,
+          35
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        0.0,
+        19.5,
+        0.0
+      ],
+      "part": "head.vox",
+      "joint": [
+        11.0,
+        9.5,
+        5.5
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          30
+        ],
+        "yaw": [
+          -40,
+          40
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        0.0,
+        17.5,
+        -12.5
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        3.5,
+        3.5,
+        14.5
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        0.0,
+        17.5,
+        12.5
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        8.5,
+        3.5,
+        14.5
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_l",
+      "parent": "arm_l",
+      "at": [
+        1.0,
+        -10.5,
+        -3.0
+      ],
+      "part": "forearm_l.vox",
+      "joint": [
+        3.5,
+        6.5,
+        17.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_r",
+      "parent": "arm_r",
+      "at": [
+        1.0,
+        -10.5,
+        3.0
+      ],
+      "part": "forearm_r.vox",
+      "joint": [
+        5.5,
+        6.5,
+        17.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0.0,
+        0.0,
+        -6.0
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        6.0,
+        8.5,
+        19.0
+      ],
+      "turns": {
+        "pitch": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        7.0,
+        8.5,
+        19.0
+      ],
+      "turns": {
+        "pitch": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}

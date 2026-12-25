@@ -816,6 +816,13 @@ const (
 	MeadowSnake       = 20 // it strikes and slithers away: Coil Strike
 	GlasswingMoth     = 21 // a floating stained-glass moth: Prism Swoop and Dazzling Dust
 	VineLash          = 22 // a rooted garden vine: Vine Whip and Blossom Spin-Lash
+	// 23 to 27 are kept for the Goblin Crags' (#575).
+	// The Whispering Amberwood's (#576).
+	LanternMyconid  = 28 // a walking mushroom with a glowing cap: Cap Bash and Spore Flash
+	HollowScarecrow = 29 // a gourd-headed scarecrow with a scythe: Scythe Sweep and Harvest Whirl
+	// 30 is kept for the Shrine Wisp, whose attack waits on Design.
+	AmberTreant  = 31 // a tall tree guardian: Branch Haymaker and Root Slam
+	ElderOwlbear = 32 // the horned autumn owlbear: Claw Combo and Wing Gust
 )
 
 // Thing says that something that is not a player is in the world, where
@@ -984,6 +991,18 @@ const (
 	DazzlingDust = 33 // its Dazzling Dust: a circle round it
 	VineWhip     = 34 // the Vine Lash's whip down a strip
 	SpinLash     = 35 // its Blossom Spin-Lash: a circle round it
+	// 36 to 45 are kept for the Goblin Crags' (#575).
+	// The Whispering Amberwood's (#576): each creature's attack, then its
+	// special.
+	CapBash      = 46 // the Lantern Myconid's butt with its cap: a strip
+	SporeFlash   = 47 // the Lantern Myconid's puff: a circle round it
+	ScytheSweep  = 48 // the Hollow Scarecrow's sweep: a strip
+	HarvestWhirl = 49 // the Hollow Scarecrow's spin: a circle round it
+	// 50 and 51 are kept for the Shrine Wisp's Ember Spark and Lure Flash.
+	BranchHaymaker = 52 // the Amber Treant's swing: a strip
+	RootQuake      = 53 // the Amber Treant's Root Slam: a circle round it
+	ClawCombo      = 54 // the Elder Owlbear's swipe: a strip
+	WingGust       = 55 // the Elder Owlbear leaps onto a circle
 )
 
 // The forms of the ground an attack covers, in WindUp. They are the same

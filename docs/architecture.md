@@ -2059,9 +2059,16 @@ and the game cannot disagree:
 | Coil Strike | Meadow Snake | strip 3 × 1.2 | draws back, darts 1.25 blocks, and back to its place by 1.8 s | 0.7 s | to 1.15 s | 1.8 s | 3.0 s |
 | Prism Swoop | Glasswing Moth | strip 5 × 1.5 | 0.15–0.9 s to 0.85 blocks | 0.72 s | to 0.95 s | 1.6 s | 2.8 s |
 | Vine Whip | Vine Lash | strip 4.5 × 1.5 | sways 0.08 blocks, and back | 0.76 s | to 1.0 s | 1.6 s | 2.5 s |
+| Cap Bash | Lantern-Cap Myconid | strip 2 × 1.5 | 0.22–0.72 s, back a little and then to 1.6 blocks from its target at the nearest, at most 0.45 blocks; it springs back to 0.2 | 0.72 s | to 1.05 s | 1.5 s | 2.0 s |
+| Scythe Sweep | Hollow-Gourd Scarecrow | strip 2.5 × 2 | 0.68–0.82 s, to 1.85 blocks from its target at the nearest, at most 0.35 blocks; it springs back to 0.15 | 0.82 s | to 1.18 s | 1.7 s | 2.0 s |
+| Branch Haymaker | Amber Treant | strip 4.5 × 3 | 1.0–1.35 s, to 2.4 blocks from its target at the nearest, at most 0.35 blocks | 1.15 s | to 1.7 s | 2.4 s | 2.5 s |
+| Claw Combo | Elder Owlbear | strip 4 × 3 | 0.85–1.25 s, to 2.3 blocks from its target at the nearest, at most 0.4 blocks | 0.95 s | to 1.45 s | 2.05 s | 2.5 s |
 
-The four from the Barf Blob on are the Bubbling Bog's (#567), and the last
-seven the Mossy Meadowlands' (#570, below). The bog's creatures' health and girth are in
+
+The four from the Barf Blob on are the Bubbling Bog's (#567), the next
+seven the Mossy Meadowlands' (#570, below), and the last four the
+Whispering Amberwood's (#576). The bog's and the wood's creatures' health
+and girth are in
 `foes` (`internal/server/spar.go`), and their speed and how near they come
 in `manners` (`internal/server/brain.go`):
 
@@ -2071,16 +2078,25 @@ in `manners` (`internal/server/brain.go`):
 | Bog Goblin Mage | caster | 6 | 50 | 0.5 | 2.5 | 4.5 | 6, 14 |
 | Mossback Swamp Bear | elite | 6 | 140 | 1.1 | 3 | 2.85 | 2.95, 20 |
 | Three-Headed Barf Hound | mini-boss | 7 | 300 | 1.8 | 3.5 | 4.1 | 5, 22 |
+| Lantern-Cap Myconid | pack | 7 | 44 | 0.6 | 3.5 | 1.9 | 2.05, 12 |
+| Hollow-Gourd Scarecrow | skirmisher | 8 | 64 | 0.6 | 4 | 2.05 | 2.2, 16 |
+| Amber Treant | elite | 8–9 | 190 | 1.2 | 2 | 2.6 | 2.75, 24 |
+| Elder Owlbear | mini-boss | 9 | 380 | 1.3 | 3 | 2.55 | 2.7, 26 |
 
 These are *estimates*, and the health and harm are those of the level
 shown: what brings one out puts no level band (`Tier.Band`) on them. The
-bear and the hound are `big`: they and any other creature keep both their
-girths between their middles, where the rest keep 1.2 blocks. Nothing
-brings the four out yet.
+bear, the hound, the treant and the owlbear are `big`: they and any other
+creature keep both their girths between their middles, where the rest keep
+1.2 blocks. Nothing brings the Amberwood's four out yet.
+
+The Amberwood's fifth, the Shrine-Bound Will-o'-Wisp, has its model and its
+clips, and no attack: the game does not use it. Its `attack.json` moves it
+back from 0 ms, and a travel starts after 0 ms, so the clip is refused as an
+attack. Kind 30 and the attacks 50 and 51 are kept for it.
 
 Each also has a special with its own clip, `special.json`. The attacks are
-`creature.BlobSpit`, `BogHex`, `BogSlam` and `SlimeLob`, and `pickSpecial`
-starts them ("A creature's special" in [animation.md](animation.md)):
+`creature.BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`, `SporeFlash`,
+`HarvestWhirl`, `RootQuake` and `WingGust`, and `pickSpecial` starts them ("A creature's special" in [animation.md](animation.md)):
 
 | Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
 |---|---|---|---|---|---|---|---|
@@ -2088,6 +2104,10 @@ starts them ("A creature's special" in [animation.md](animation.md)):
 | Bubbling Hex | Bog Goblin Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 6, 16 |
 | Bog Slam | Mossback Swamp Bear | circle round the bear, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
 | Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.5 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
+| Spore Flash | Lantern-Cap Myconid | circle round the myconid, radius 2.5 | 1.0 s | to 1.45 s | 1.9 s | 8 s | 2.7, 16 |
+| Harvest Whirl | Hollow-Gourd Scarecrow | circle round the scarecrow, radius 2.5 | 1.25 s | to 1.45 s | 2.15 s | 7 s | 2.7, 20 |
+| Root Slam (`RootQuake`) | Amber Treant | circle round the treant, radius 4 | 1.55 s | to 2.25 s | 3.15 s | 8 s | 4.2, 29 |
+| Wing Gust | Elder Owlbear | circle, radius 3.5; it leaps onto the middle, 1.05–1.5 s | 1.5 s | to 1.75 s | 2.45 s | 8 s | 3.5, 31 |
 
 The four attacks as Design answered (#567):
 
@@ -2103,6 +2123,13 @@ The four attacks as Design answered (#567):
   move it as far.
 - The slime leaves the hound's jaws at 0.95 s and lands 0.55 s later, so the
   hit is at 1.5 s.
+
+The Amberwood's four attacks stop short in the same way. `Short` leaves
+about 0.9 blocks between the foremost part and where the target stood. It
+scales the whole travel by its farthest point, which is not always its last:
+the myconid and the scarecrow spring back. Their strips are longer than they
+reach, so their ranges are where their whole travel ends short, not the ends
+of the strips.
 
 **The Mossy Meadowlands' seven** (#570) are for levels 1 to 3. Every number
 is a proposal for tuning, and nothing brings them out yet:
@@ -2152,11 +2179,11 @@ shell.
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #570 adds `MeadowSproutling` 16, `AcornSlinger` 17, `MeadowBrambleback` 18, `MossyRuinGolem` 19, `MeadowSnake` 20, `GlasswingMoth` 21, `VineLash` 22 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #570 adds `MeadowSproutling` 16, `AcornSlinger` 17, `MeadowBrambleback` 18, `MossyRuinGolem` 19, `MeadowSnake` 20, `GlasswingMoth` 21, `VineLash` 22; #576 adds `LanternMyconid` 28, `HollowScarecrow` 29, `AmberTreant` 31, `ElderOwlbear` 32 (23 to 27 are kept for #575, and 30 for the Shrine Wisp) |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash`. A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash`; #576 adds 46 to 49 (`CapBash`, `SporeFlash`, `ScytheSweep`, `HarvestWhirl`) and 52 to 55 (`BranchHaymaker`, `RootQuake`, `ClawCombo`, `WingGust`); 36 to 45 are kept for #575, and 50 and 51 for the Shrine Wisp. A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |

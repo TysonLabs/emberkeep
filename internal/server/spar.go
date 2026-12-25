@@ -114,6 +114,12 @@ var foes = map[int]struct {
 	proto.BogGoblinMage: {50, 0.5},
 	proto.SwampBear:     {140, 1.1},
 	proto.BarfHound:     {300, 1.8},
+	// The Whispering Amberwood's (#576), as the bog's: the myconid is
+	// level 7, the scarecrow 8, the treant 8 to 9 and the owlbear 9.
+	proto.LanternMyconid:  {44, 0.6},
+	proto.HollowScarecrow: {64, 0.6},
+	proto.AmberTreant:     {190, 1.2},
+	proto.ElderOwlbear:    {380, 1.3},
 }
 
 // arrival is a creature of a wave and the spawn point it is meant for.
