@@ -143,7 +143,7 @@ func (s *Server) ownSeats(p *player) (out []proto.QuestProp) {
 	}
 	first := hall.At(*pr.Spots[0].Place.At)
 	if p.in == proto.Land {
-		if hall.Copy == nil || hall.Copy.Of != quest.InKeep {
+		if hall.Copy == nil || hall.Copy.Of != quest.InKeep || !s.land.HasKeep() {
 			return nil
 		}
 		x, y, z := s.land.KeepOrigin()

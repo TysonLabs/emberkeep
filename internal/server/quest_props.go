@@ -89,7 +89,7 @@ func (s *Server) questProps(p *player, v questView) []proto.QuestProp {
 	for i := range v.q.Props {
 		pr := &v.q.Props[i]
 		v := v.about(pr.ID) // of steps in any order, the one that wants it
-		if pr.Keep != "" {
+		if s.ofTheKeep(pr) {
 			continue // the Keep has one (quest_keep.go)
 		}
 		if moved, is := s.peopleProps(p, v, pr); is {

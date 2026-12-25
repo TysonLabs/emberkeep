@@ -37,12 +37,9 @@ func demoMap(g *game, what string) {
 		if _, ok := g.folkAt(m.ID); ok || m.Place == nil || m.Place.At == nil || m.Place.In != quest.InKeep {
 			continue
 		}
-		at := *m.Place.At
-		if !g.land.HasKeep() {
-			// Only for the picture: somewhere in the Home Hex.
-			at[0], at[2] = at[0]/8, at[2]/8
+		if at, ok := g.land.KeepPlace(*m.Place.At); ok {
+			g.folk = append(g.folk, castSpot{Key: m.ID, Who: m.ID, At: at})
 		}
-		g.folk = append(g.folk, castSpot{Key: m.ID, Who: m.ID, At: [3]float64{float64(kx) + at[0], at[1], float64(kz) + at[2]}})
 	}
 	keep := func(blocks float64) { shot.x, shot.z, shot.blocks = float64(kx), float64(kz), blocks }
 	switch name := strings.TrimPrefix(what, "map-"); name {

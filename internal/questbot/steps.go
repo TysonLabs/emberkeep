@@ -32,6 +32,9 @@ func (k *keeper) prop(id string) quest.Prop {
 // the thing of the step itself, or the way in to it. False when there is
 // nothing to open.
 func (k *keeper) opens(prop string) bool {
+	if !k.land.HasKeep() {
+		return false // its keys and locks are things like any other
+	}
 	pr, own := k.prop(prop), false
 	for _, sp := range pr.Spots {
 		own = own || sp.Behind != nil
