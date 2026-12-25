@@ -208,8 +208,8 @@ func (p *player) ownHands() {
 
 // locked says whether a gear request is for a weapon the keeper may not
 // have: making one of a type they have not unlocked, wearing one they may not
-// (mayWear), or while one is lent wearing any, or a piece for the off-hand,
-// which could take it off.
+// (mayWear), or while one is lent wearing or taking off any, or a piece for
+// the off-hand.
 func (p *player) locked(r proto.Request) bool {
 	var f progress.Type
 	var weapon bool
@@ -218,6 +218,9 @@ func (p *player) locked(r proto.Request) bool {
 		g, _ := p.kit.Piece(r.Piece)
 		f, weapon = g.WeaponType()
 		return p.lent && (weapon || g.Slot == loot.OffHand) || weapon && !p.mayWear(f)
+	case proto.TakeOff:
+		g, _ := p.kit.Piece(r.Piece)
+		return p.lent && (g.Slot == loot.MainHand || g.Slot == loot.OffHand)
 	case proto.Craft:
 		if r.Tier != loot.NoTier {
 			f, weapon = r.Weapon, r.Slot == loot.MainHand

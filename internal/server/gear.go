@@ -99,6 +99,9 @@ func (s *Server) gearRequest(p *player, r proto.Request) {
 	case proto.Equip:
 		act, id = proto.ActEquip, r.Piece
 		kit, err = p.kit.Equip(r.Piece)
+	case proto.TakeOff:
+		act, id = proto.ActTakeOff, r.Piece
+		kit, err = p.kit.TakeOff(t, r.Piece)
 	case proto.Craft:
 		act = proto.ActCraft
 		kit, made, err = craft(p.kit, t, r, roll)

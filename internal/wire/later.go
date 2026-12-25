@@ -77,9 +77,11 @@ const (
 	tQuestTold    = 158
 	// The quests of 2.5 (#472, #473).
 	tUseLasting = 159
+	// A piece taken off (#604).
+	tTakeOff = 160
 	// Armour stands (#604).
-	tStandAct = 170
-	tStand    = 171
+	tStandAct = 180
+	tStand    = 181
 )
 
 var later = kinds(
@@ -114,6 +116,7 @@ var later = kinds(
 	kind(tTalkAnswered, func(c *codec, m *proto.TalkAnswered) { c.int(&m.Who).id(&m.Quest, &m.Talk, &m.Choice) }),
 	kind(tQuestTold, func(c *codec, m *proto.QuestTold) { c.int(&m.Who).id(&m.Quest, &m.Step).real(&m.At) }),
 	kind(tUseLasting, func(c *codec, m *proto.UseLasting) { c.id(&m.ID) }),
+	kind(tTakeOff, func(c *codec, m *proto.TakeOff) { c.piece(&m.Piece) }),
 	kind(tStandAct, func(c *codec, m *proto.StandAct) {
 		do := int(m.Do)
 		c.int(&do).stand(&m.At).piece(&m.Piece)

@@ -99,7 +99,7 @@ func playingWhere(join string) where {
 // Inventory or Talents & Abilities, a Sparring screen or the Build
 // Library. The player's body stays while one is.
 func (g *game) inMenu() bool {
-	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.lootPane.open || g.stands.pane.open || g.sparUI.open() || g.library.open || g.dungeonModal() || g.echoes.wheel || g.questModal()
+	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.stands.pane.open || g.sparUI.open() || g.library.open || g.dungeonModal() || g.echoes.wheel || g.questModal()
 }
 
 // aimedSkill says a skill is aimed in fighting mode.
@@ -124,12 +124,11 @@ func (g *game) escape() {
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
 		g.closeGameMenu()
+	case g.lootEscape(): // No to the salvage question (#604)
 	case g.rpg.open != rpgNone:
 		if !g.twistBack() { // the choice screen goes back to Talents (#477)
 			g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
 		}
-	case g.lootPane.open:
-		g.lootEscape() // #604
 	case g.stands.pane.open:
 		g.closeStand()
 	case g.questModal():

@@ -481,6 +481,24 @@ func (k Kit) putOn(on [loot.Slots]uint32, p Piece) [loot.Slots]uint32 {
 	return on
 }
 
+// TakeOff takes a worn piece off, into the pack: with no room there it stays
+// on (ErrPackFull). A piece that is in the pack already stays there, so asking
+// twice is the same as once.
+func (k Kit) TakeOff(t *Tuning, id uint32) (Kit, error) {
+	p, ok := k.Piece(id)
+	switch {
+	case !ok:
+		return k, ErrNoPiece
+	case !k.IsWorn(id):
+		return k, nil
+	case k.packFull(t):
+		return k, ErrPackFull
+	}
+	n := k.clone()
+	n.Worn[p.Slot] = 0
+	return n, nil
+}
+
 // HoldType wears the best weapon of a type from the pack: the one with the
 // most damage, then the rarest, the first got of equals. A kit with no weapon
 // of the type is given back as it is. A keeper whose weapon leaves the off hand
