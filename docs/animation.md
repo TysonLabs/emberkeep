@@ -996,7 +996,9 @@ A creature's clip may start an effect or a cue at one of its bones
   `"aim": "facing"` it flies the way the bone's +X points: the creature's
   front, turned with the bone. No name of `abilities` may be used again,
   and nothing may lie on the ground. The shipped file has the bog
-  creatures' five (#567), all in toxic lime with no danger orange or red:
+  creatures' five (#567), in toxic lime, and six for the mountain's five
+  creatures (#578), in amber, pale blue and the grey of stone. None has the
+  danger orange or red:
 
   | Effect | What it shows | Made for |
   |---|---|---|
@@ -1005,6 +1007,19 @@ A creature's clip may start an effect or a cue at one of its bones
   | `bog_bolt` | a thin, fast, straight bolt | Bog Goblin Mage's attack, at the staff's tip |
   | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, on the ground of its circle |
   | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both paws |
+  | `ember_bolt` | one small amber fire-bolt, fast and straight, that bursts at the end | Skeleton Mage's attack, at the staff's tip |
+  | `lava_ring` | a ring of amber flames that opens to 3 blocks | Skeleton Mage's special, on the ground of its circle |
+  | `chill_pulse` | a pale-blue ring of mist and stars that opens to 3 blocks | Keep Phantom's special, at the body |
+  | `spark_breath` | a narrow cone of amber sparks | Cinder Hatchling's special, at the jaw |
+  | `stone_slam` | stone chips and dust all round, 3.5 blocks | Obsidian Gargoyle's special, on the ground of its circle |
+  | `dread_slam` | heavy ash, slabs and amber sparks all round, 3.5 blocks | Ashen Dread Knight's special, on the ground of its circle |
+
+  The mountain's four rings and slams fill the circle of their hit and do
+  not leave it, if they start in its middle. `ember_bolt` stays in a strip
+  of 6 x 1.5 blocks and `spark_breath` in one of 4 x 2.5. Both fly the way
+  the bone points as they start, and at the hit itself both bones point at
+  the ground. Start `ember_bolt` at 730 ms and `spark_breath` at 988 ms of
+  the design's clips, just before the hit.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no
