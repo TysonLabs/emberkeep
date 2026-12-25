@@ -10,6 +10,7 @@
 
 # Screenshots and captures written by the client
 /screenshots/
+/playground-notes/
 *.png
 !docs/**/*.png
 # Pictures the game embeds
