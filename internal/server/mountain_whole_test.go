@@ -362,8 +362,8 @@ func TestTheWarriorsStandInFrontOfTheMages(t *testing.T) {
 	}
 }
 
-// In the game as it is no world has the mountain: not one made now, nor one
-// saved before. None of its creatures comes out where it is to be.
+// No world with the Old layout has the mountain: not one made with it now, nor
+// one saved before. None of its creatures comes out where it is to be.
 func TestAWorldWithNoMountainHasNoneOfItsCreatures(t *testing.T) {
 	t.Parallel()
 	for _, z := range zones.Built().All() {
@@ -371,7 +371,7 @@ func TestAWorldWithNoMountainHasNoneOfItsCreatures(t *testing.T) {
 			t.Fatal("the mountain has hexagons: that is a change of its own (docs/mountain.md)")
 		}
 	}
-	for what, s := range map[string]*Server{"new": newServer(t, 1), "old": oldWorld(t, 21, 0)} {
+	for what, s := range map[string]*Server{"new": oldServer(t, 1), "old": oldWorld(t, 21, 0)} {
 		ann := join(t, s, "Ann")
 		for _, z := range ann.welcome.Zones {
 			if z.ID == mountain.ZoneID {
@@ -396,7 +396,7 @@ func TestAWorldWithNoMountainHasNoneOfItsCreatures(t *testing.T) {
 // one after it is saved and loaded, though the zones file has none.
 func TestAWorldKeepsItsMountain(t *testing.T) {
 	t.Parallel()
-	s := serverOn(t, worldgen.Fresh(7, 1).WithMountain(mountainHex))
+	s := serverOn(t, worldgen.FreshOld(7, 1).WithMountain(mountainHex))
 	want := s.land.Zones()
 	if len(want) != 2 || want[1].ID != mountain.ZoneID {
 		t.Fatalf("the land's zones are %v", want)

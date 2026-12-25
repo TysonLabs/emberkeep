@@ -9,10 +9,10 @@ import (
 )
 
 // feastAt gives a server that plays every written quest, and robots of one
-// party on a step of one.
+// party on a step of one, in an old world: the hall is the giant Keep's.
 func feastAt(t *testing.T, id, step string, names ...string) (*Server, *quest.Quest, []*robot) {
 	t.Helper()
-	s := newServer(t, len(names))
+	s := oldServer(t, len(names))
 	s.PlayBook(quest.Written())
 	q := s.questBook().Quest(id)
 	var out []*robot
