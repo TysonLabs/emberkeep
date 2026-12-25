@@ -21,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -148,6 +149,15 @@ uniform vec3 keepIn;
 // first height of keepHallY to the second.
 uniform vec4 keepHall;
 uniform vec2 keepHallY;
+// The Bubbling Bog (#567, bog.go): the middles of its hexagons and how many
+// there are, 0 for none; the height of its pools; and the lanterns nearest
+// to the camera, each with its strength. There the baked light of glowing
+// blocks is the pools' lime, and the lanterns' own light is added.
+uniform vec2 bogHex[%d];
+uniform int bogCount;
+uniform float bogY;
+uniform vec4 bogLamp[%d];
+uniform vec3 bogMist;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
@@ -226,8 +236,18 @@ void main() {
     // The vertex colour is the light baked in when the chunk was meshed;
     // a hit's flash adds to it (cmd/internal/glow).
     vec3 baked = fragColor.rgb * dayTint;
+    // How deep inside the bog the point is: 0 at its border and outside, 1
+    // from 14 blocks in, and 1 on a side two of its hexagons share, where
+    // each gives a half.
+    float bog = 0.0;
+    for (int i = 0; i < bogCount; i++) {
+        vec2 d = abs(fragPlace - bogHex[i]);
+        bog += clamp(0.5 - (max(d.y, d.x * 0.8660254 + d.y * 0.5) - mist.x) / 28.0, 0.0, 1.0);
+    }
+    bog = clamp(2.0 * bog - 1.0, 0.0, 1.0);
     if (coded > 0.5) {
-        baked = fragColor.b > 0.998 ? faceCol * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
+        vec3 lamps = mix(lampCol, vec3(0.50, 1.05, 0.24), bog);
+        baked = fragColor.b > 0.998 ? mix(faceCol, vec3(1.0), bog) * flick(fragWorld, 0.07) : min(skyCol * fragColor.r + sunCol * fragColor.g + lamps * fragColor.b * flick(fragWorld * 0.15, 0.06), vec3(1.0));
         if (hall.z > 0.0 && fragColor.b <= 0.998) {
             // The great cavern is filled with the ember's warm light, so its
             // far walls and roof show, at every hour.
@@ -246,6 +266,18 @@ void main() {
             }
             baked = min(baked + more * inside, vec3(1.0));
         }
+    }
+    if (coded > 0.5 && bog > 0.0 && fragColor.b <= 0.998) {
+        // The night over the bog is a deep green dusk, never black.
+        baked += (1.0 - 0.75 * min(skyCol.g + sunCol.g, 1.0)) * vec3(0.24, 0.31, 0.27) * bog * (0.4 + 0.6 * fragColor.r);
+        vec3 n = normalize(cross(dFdx(fragWorld), dFdy(fragWorld)));
+        for (int i = 0; i < %d; i++) {
+            vec3 to = bogLamp[i].xyz - fragWorld;
+            float d = length(to);
+            float near = max(1.0 - d / 18.0, 0.0);
+            baked += vec3(1.55, 1.22, 0.70) * bogLamp[i].w * near * near * (0.45 + 0.55 * max(dot(n, to / max(d, 0.01)), 0.0));
+        }
+        baked = min(baked, vec3(1.0));
     }
     // A banner's alpha (254) marks its cloth for the wind: it is drawn whole.
     vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a > 0.99 ? 1.0 : fragColor.a);
@@ -297,6 +329,15 @@ void main() {
         }
     }
     vec3 haze = fogColor;
+    if (bog > 0.0 && fragWorld.y < bogY + 14.0) {
+        // Mist lies low over the bog: thin at the feet, thicker far away.
+        float low = 1.0 - smoothstep(bogY, bogY + 14.0, fragWorld.y);
+        float m = bog * low * 0.42 * smoothstep(14.0, 95.0, fragDepth);
+        if (m > fog) {
+            haze = mix(bogMist, fogColor, fog);
+            fog = m;
+        }
+    }
     if (chasm.w > 0.0 && fragWorld.y < chasmY.x) {
         // In the Chasm a blue-grey mist thickens with depth and darkens
         // towards the floor, so it reads as depth, not as snow; it thins
@@ -338,7 +379,7 @@ func blockFragment() string {
 	span := func(f float32) string { return strconv.FormatFloat(float64(f), 'f', -1, 32) }
 	row := atlas.Size / atlas.TileSize
 	flow := fmt.Sprintf(flowShader, row, row, world.TileFlowDown, row, row)
-	return strings.Replace(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, atlas.Size, span(u1-u0), span(v0-v1), atlas.MaxMipLevel), "// FLOW", flow, 1)
+	return strings.Replace(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, bog.MaxHexes, bogLampsMost, atlas.Size, bogLampsMost, span(u1-u0), span(v0-v1), atlas.MaxMipLevel), "// FLOW", flow, 1)
 }
 
 // drawn is one chunk on the graphics card. A mesh with no vertices is not
@@ -592,8 +633,11 @@ type scene struct {
 	flowTime int32 // the shader's flowTime (flowShader)
 	grain    int32 // the shader's grain: 1 while fine detail is drawn
 	windLoc  int32 // the shader's wind (alive.go)
-	atlas    rl.Texture2D
-	tint     carving.Tint // paints the atlas again when -data changes the tints of carved faces
+	// bog is the Bubbling Bog (bog.go), nil in a land without one.
+	bog    *bogView
+	bogLoc [5]int32
+	atlas  rl.Texture2D
+	tint   carving.Tint // paints the atlas again when -data changes the tints of carved faces
 	// painted is the atlas as it is on the card, and customTiles the
 	// players' own blocks' tiles painted on it (myblocks.go).
 	painted     *image.RGBA
@@ -700,6 +744,7 @@ func newScene() (*scene, error) {
 		windLoc:     rl.GetShaderLocation(shader, "wind"),
 		lifeT:       rl.GetShaderLocation(shader, "lifeT"),
 		farZoneLoc:  rl.GetShaderLocation(shader, "farZone"),
+		bogLoc:      [5]int32{rl.GetShaderLocation(shader, "bogHex"), rl.GetShaderLocation(shader, "bogCount"), rl.GetShaderLocation(shader, "bogY"), rl.GetShaderLocation(shader, "bogLamp"), rl.GetShaderLocation(shader, "bogMist")},
 		farFogLoc:   rl.GetShaderLocation(shader, "farFog"),
 		atlas:       texture,
 		tint:        tint,
@@ -757,6 +802,7 @@ func (s *scene) setLand(l worldgen.Land) {
 	x, z, inner, outer, top, floor, _ := l.KeepMist()
 	rl.SetShaderValue(shader, s.chasm, []float32{x, z, inner, outer}, rl.ShaderUniformVec4)
 	rl.SetShaderValue(shader, s.chasmY, []float32{top, floor}, rl.ShaderUniformVec2)
+	s.setBog(l)
 	s.setFarZone(keepZone(l))
 	s.setKeepLight(keepLightOf(l))
 	var k keepRock
@@ -1088,6 +1134,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	s.work.begin()
 	s.tendDetail(cam)
 	rl.SetShaderValue(shader, s.lifeT, []float32{s.life.flicker()}, rl.ShaderUniformFloat)
+	s.bog.light(s, [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)})
 	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)
 
 	rl.ClearBackground(f.color)
@@ -1298,6 +1345,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	pass.end()
 	if !underwater {
+		s.bog.draw(s, lens, eye)
 		s.alive.drawSpray(lens, s.puff(), s.day.tint, rl.GetTime())
 		s.alive.drawDraughts(lens, s.glow(), eye, s.day.tint, rl.GetTime()) // #444
 		s.alive.drawShafts(eye, s.day.sun, 1-float64(s.day.look.Stars))

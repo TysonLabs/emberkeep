@@ -172,6 +172,7 @@ func main() {
 	hideDevFlag()
 	windowFlag := flag.String("window", "", "with -screenshot or -bench: the size of the window, as WxH from 1024x600 to 5120x2880 (default 1280x720), to check the UI at another scale or to measure a large screen")
 	mapZonesFlag := flag.String("map-zones", "", "with -screenshot and -menu map: a picture of the Map with the zones of world/zones.json in this folder, in place of the game's; never in play")
+	bogFlag := flag.String("bog", "", "with -screenshot or -bench, and no -join: make the land with the Bubbling Bog on the hexagons it has in world/zones.json in this folder, for example cmd/emberkeep/testdata/bog; never in play, and never in a world that is kept (#567, docs/bog.md)")
 	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, hedgehogs, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures; gallery:fox or gallery:hedgehog shows that one in each of its poses)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
@@ -257,6 +258,12 @@ func main() {
 	if *mapZonesFlag != "" {
 		if err := readPictureZones(*mapZonesFlag); err != nil || *screenshot == "" {
 			fmt.Fprintln(os.Stderr, "emberkeep: -map-zones needs -screenshot, and is a data folder with world/zones.json in it:", err)
+			os.Exit(2)
+		}
+	}
+	if *bogFlag != "" {
+		if err := previewBog(*bogFlag, *screenshot != "" || *bench > 0, *join); err != nil {
+			fmt.Fprintln(os.Stderr, "emberkeep: -bog:", err)
 			os.Exit(2)
 		}
 	}

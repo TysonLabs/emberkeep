@@ -255,6 +255,8 @@ func (s *scene) clear() {
 // noLand tells the block shader that there are no hexagons: nothing is in
 // mist. It is for a world that is not the land.
 func (s *scene) noLand() {
+	s.bog = nil // nor the bog
+	s.bogCount(0)
 	rl.SetShaderValue(s.material.Shader, s.placedN, []float32{math.Float32frombits(0)}, rl.ShaderUniformInt)
 	s.setFarZone(farZone{}) // no Keep
 	s.setKeepLight(keepLight{})
