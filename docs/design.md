@@ -527,6 +527,8 @@ Open:
 > are Gloves, and a charm is an Amulet. Essence, fragments, forging and gilding
 > work as before for the gear from before the tiers. Which of them stay is not
 > decided. The tiers' gear is made, and all gear salvaged, in the Character menu.
+> The new pieces of leaders and bosses lie on the ground, for their keeper alone,
+> until F picks them up; nothing left lying is lost.
 
 - **Getting gear is a grind, and it is random.** Players run dungeons
   many times for the pieces they want. What drops is a matter of luck.

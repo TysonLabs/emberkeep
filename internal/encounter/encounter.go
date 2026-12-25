@@ -107,6 +107,10 @@ type Tuning struct {
 	// AboveBand makes the XP of the zone less for a keeper well above its
 	// levels, or is nil.
 	AboveBand *AboveBand `json:"above_band,omitempty"`
+	// PieceShare is what share of the pieces the loot catalogue rolls for the
+	// zone's leaders and bosses drop (#604): less than 1 where they are beaten
+	// often. 0, or left out, is all of them.
+	PieceShare float64 `json:"piece_share,omitempty"`
 	// MostAwake is the most creatures awake at once in every site of the
 	// zone. The zones may ask for more than MaxAwake together: the server
 	// holds them all to it as they come out.
@@ -308,6 +312,7 @@ func (t *Tuning) check(name string) (errs []error) {
 	if t.BossRespawn != nil {
 		span("boss_respawn_s", *t.BossRespawn, 1, 3600)
 	}
+	within("piece_share", t.PieceShare, 0, 1)
 	if a := t.AboveBand; a != nil {
 		within("above_band: free", float64(a.Free), 0, float64(progress.MaxLevel))
 		within("above_band: each", a.Each, 0, 1)

@@ -332,6 +332,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnGear(e)
 		case proto.Found:
 			g.learnFound(e)
+		case proto.LootDropped:
+			g.learnLoot(e) // #604
+		case proto.LootNote:
+			g.lootNote(e)
 		case proto.Secrets:
 			g.learnSecrets(e) // #444
 		case proto.SecretNote:

@@ -1156,7 +1156,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		in.AttackShare = share // and while the shield is raised (#371 S3)
 	}
 	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
-	in = g.weaponMoves(in)
+	in = g.weaponMoves(g.sureFeet(in))
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))

@@ -130,12 +130,14 @@ What is in play (#604):
   Salvage accepts packed pieces except keepsakes. The
   Hearth crafts, forges and gilds Spring pieces ([UI](ui.md#the-keepers-ten-slots-making-and-salvage)).
 - A worn piece of a tier shows on the keeper, in first person and to friends.
+- Leaders and bosses of the zones, and the bosses of the dungeons, drop each keeper's own pieces on the ground. F picks one
+  up, and what is left lying comes to the backpack ([Architecture](architecture.md#loot-on-the-ground-604)).
+- Two perks work: Second Wind and Bog-Walker. The others do nothing yet.
 - A keeper shows spare gear on an Armour Stand on their own land, for all to see. It is a Small Thing of the Build
   Library (Home). F beside it opens its screen ([UI](ui.md), "Armour stands"). Only the owner changes it. One piece goes
   in each slot. A piece on a stand gives no strength, takes no room in the pack and can not be salvaged or worn until it
   is taken off. When the stand goes, all of it is back in the pack, over its size if need be. A keeper may have gear on
   20 stands (placeholder: `gear.MaxStands`).
-- Not yet: what the perks do, and the drops of `catalogue.json` (each keeper's own drops on the ground).
 
 The models and pictures there are:
 

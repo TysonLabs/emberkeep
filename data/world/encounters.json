@@ -28,6 +28,7 @@
 }, {
   "note": "The encounter pockets of The Mossy Meadowlands (#570, workstream D), a starter zone. Every number is a first value for Design and the playtest. The first pockets, nearest the ways in, are gentler. The Duck Families are friendly and are not here.",
   "zone": "mossy_meadowlands",
+  "piece_share": 0.4,
   "clear_reach": 28,
   "wake_reach": 40,
   "sleep_after_s": 10,

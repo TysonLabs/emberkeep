@@ -57,7 +57,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/soundtool` | Renders, draws, checks and compares the game's sounds, plays scene files through the game's mixer to a file, and writes the page on which people vote on them. It opens no window and no audio device. See [The synth and the sound tool](soundtool.md) |
 | `internal/synth` | Makes the samples of a sound from its recipe (`data/audio/recipes`), the same on every computer. No graphics or audio library dependency |
 | `internal/soundstage` | The part of the sound's director that needs no window: loops, beds, bird calls, walls and the music's states over the mixer (`internal/audio`). The game feeds it from `cmd/emberkeep/audio_*.go`, and `cmd/soundtool scene` from a file |
-| `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Gathers the glowing voxels of a creature into the spots its halos sit on (`halo.go`, #557). Dresses a character, or an armour stand, in loot (`wear.go`, `stand.go`, #604). Shared by every program with a window |
+| `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Gathers the glowing voxels of a creature into the spots its halos sit on (`halo.go`, #557). Dresses a character, or an armour stand, in loot (`wear.go`, `stand.go`, #604), and lays a piece on the ground (`lying.go`). Shared by every program with a window |
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
 | `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash, the marks on the ground (`marks.go`, `marks_draw.go`: the trail, the crack ring, which lies in a carved crater through `Effects.Surface`, the ripple, the scorch, the embers), the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Draws the halos of creatures (`halos.go`). Shared by the game and the playground, so the playground previews what the game plays |
@@ -113,7 +113,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. No hexagon has one yet |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
-| `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are not used in play yet. It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
+| `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are the server's loot on the ground ([below](#loot-on-the-ground-604)). It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
@@ -2942,6 +2942,53 @@ field is required, `note` is optional, and the reader is strict):
 
 The numbers are a draft to tune by playtest. The item names other than
 the weapons' are drafts for the Player Experience lead.
+
+## Loot on the ground (#604)
+
+What a zone's leaders and bosses and a dungeon's bosses drop of
+`data/gear/catalogue.json` lies on the ground for one keeper alone
+(`internal/server/grounddrops.go`, `internal/proto/loot.go`).
+
+- **Who rolls.** Each keeper who earned the win has a roll of their own
+  (`loot.Catalogue.Roll`), in the zone's tier: a leader or an elite is
+  `pack_leader` at its `loot_chance`, and a zone's boss is `boss`. An ordinary
+  weapon is of a type the keeper has learned. The tier's material and the
+  essence go to the kit at once. Small creatures drop nothing, so `enemy` is not
+  rolled, and `raid_boss` waits for the raid. The Keep's wards, chests and
+  bounties are as before, with no loot on the ground.
+- **Dungeons.** A mini-boss and an end boss give all that `gear.json` says, to the
+  kit at once: essence, materials, fragments, embers, the ember-forged piece and
+  its count of dry wins. Beside it each keeper has one `boss` roll on the
+  ground. A dungeon is in no zone, so its tier is that of the first zone whose
+  levels reach the boss's (`tierOfLevel`, a placeholder).
+- **Where.** `lootPlaces` walks out from the keeper's feet, one block up or
+  down at a step, and gives the dry ground it reaches: never in a wall, in
+  water or over a chasm. In a zone only what is outside the Heart and the plots
+  and within the site's `leash` counts, and in a dungeon only the boss's room.
+  Each piece takes the place nearest to where the fountain throws it
+  (`lootdrop.Fountain`), a gap from the others. With no such place the pieces go
+  to the kit.
+- **The messages.** `LootDropped` goes to its keeper only: what popped up from
+  where, and for each piece its number, its `loot.Item`, its place, its moment and
+  its seed. `TakeLoot{ID}` asks for one. The server checks that it is theirs,
+  that it still lies there, that they are not down and that they are within 4
+  blocks. `LootNote` answers: taken, the pack is full (it stays;
+  what is worn or on an armour stand does not count), too far (it
+  stays), or no such piece, as for a request that comes twice. After a piece is
+  taken come `Found` and `Gear`.
+- **Nothing is lost.** A piece is on the ground or in the kit, and moves in one
+  step. What still lies goes to the kit, over the pack's size if need be
+  (`sweepLoot`), when the keeper leaves the site, the dungeon or the world they
+  are in, goes down, or leaves the game, and after 180 seconds. A saved world has
+  what lies in the kit already (`wholeKit`), so a server that stops loses none.
+  Only a kit with 2000 pieces, the most its record holds, has it broken down
+  (`gear.Kit.Take`).
+- **After the last boss** the clear screen waits up to 8 seconds more while
+  pieces lie, and then has them all in the haul.
+- **Two perks work.** Second Wind gives 5% of the most health for each enemy
+  that falls in the keeper's fight (`secondWind`). Bog-Walker makes shallow water
+  no slower: the game moves its own body, so it is `physics.Input.Sure`. The others
+  do nothing yet.
 
 ## Dungeon runs (protocol 12, #324)
 

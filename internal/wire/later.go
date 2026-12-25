@@ -79,6 +79,10 @@ const (
 	tUseLasting = 159
 	// A piece taken off (#604).
 	tTakeOff = 160
+	// Loot on the ground (#604).
+	tLootDropped = 170
+	tTakeLoot    = 171
+	tLootNote    = 172
 	// Armour stands (#604).
 	tStandAct = 180
 	tStand    = 181
@@ -198,6 +202,19 @@ var later = kinds(
 	kind(tMotion, func(c *codec, m *proto.Motion) { c.int(&m.What).real(&m.Force) }),
 	kind(tMotioned, func(c *codec, m *proto.Motioned) { c.int(&m.Who, &m.What).real(&m.Force).place(&m.Pos).real(&m.At) }),
 	kind(tBuilt, func(c *codec, m *proto.Built) { c.int(&m.Who, &m.What).block(&m.Block).int(&m.Count).place(&m.Pos) }),
+
+	kind(tLootDropped, func(c *codec, m *proto.LootDropped) {
+		c.place(&m.From)
+		list(c, &m.Drops, proto.MaxDrops, 44, func(d *proto.LootDrop) {
+			it := &d.Item
+			slot, rarity, tier := int(it.Slot), int(it.Rarity), int(it.Tier)
+			c.int(&d.ID, &slot, &rarity, &tier, &it.Attack, &it.Defense, &it.Health)
+			it.Slot, it.Rarity, it.Tier = loot.Slot(slot), loot.Rarity(rarity), loot.Tier(tier)
+			c.id(&it.Perk, &it.Unique).weapon(&it.Weapon).flag(&it.TwoHanded).place(&d.To).real(&d.At).piece(&d.Seed)
+		})
+	}),
+	kind(tTakeLoot, func(c *codec, m *proto.TakeLoot) { c.int(&m.ID) }),
+	kind(tLootNote, func(c *codec, m *proto.LootNote) { c.int(&m.Note, &m.ID) }),
 )
 
 // message is how one kind is written and read.

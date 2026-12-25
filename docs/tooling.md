@@ -159,6 +159,7 @@ are the same, and the meadow's too but for a `leash` of 10.
 | `leash` | How far its creatures go from it, and from where they can be hurt (12; the mountain's 10) |
 | `join_reach` | A keeper this much further out than the leash is told where they are, and can be helped up (16; the mountain's 14) |
 | `heal_after_s` | With no keeper within the leash this long, its creatures are whole again (10) |
+| `piece_share` | Optional, 0 to 1. The share of the pieces of `gear/catalogue.json` that the zone's leaders and bosses drop; 0 or left out is all of them. Less where they are beaten often: [Balance](balance.md#the-new-loot-604) |
 | `respawn_s` | A cleared site is empty for a time between these two (`[60, 90]`). The pace of the game hangs on it, with `xp_share` and `loot_chance`: [Balance](balance.md#the-zones-pace-549) |
 | `boss_respawn_s` | Optional: the same for the zone's boss, in its `arena` or `court` (`[180, 300]`), so that nobody farms one boss. Left out, it is `respawn_s` |
 | `above_band` | Optional: less XP for a keeper above the zone's levels. `free` levels above the highest cost nothing (1), `each` level more takes this share off (0.25), and `least` is always left (0.25). It counts for each keeper alone: a friend within the levels has all of theirs. The Amberwood and the mountain have none, for no keeper is so far above them |
@@ -204,7 +205,7 @@ Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
 
 Every piece of the new loot (#604, [Loot and gear](loot_and_gear.md)): what
 it gives, what it costs to craft, what it gives back and what drops it. The
-game uses all of it but `drops` and what the perks do. A saved world names slots,
+game uses all of it but the `drops` of an `enemy` and a `raid_boss` and what most perks do. A saved world names slots,
 rarities and tiers by their place in the lists, and perks, unique pieces and
 materials by `id`: never remove one, and add new ones at the end. The reader refuses an unknown or missing field, and
 a list that is not whole and in its order. No piece asks for a level, so the

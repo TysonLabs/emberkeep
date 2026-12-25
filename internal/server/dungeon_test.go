@@ -47,7 +47,7 @@ func intoRoom(s *Server, r *run, who, k int) {
 }
 
 // clearRun beats every room of a run, walking into each, and lets the
-// "Dungeon clear!" moment pass.
+// "Dungeon clear!" moment pass, and the wait for loot left on the ground.
 func clearRun(t *testing.T, s *Server, r *run, who int) {
 	t.Helper()
 	pass(s, dungeonBanner+sparCue+0.1)
@@ -66,6 +66,9 @@ func clearRun(t *testing.T, s *Server, r *run, who int) {
 		t.Fatalf("every room beaten, the run is in phase %d", r.phase)
 	}
 	pass(s, dungeonWon+0.05)
+	if r.phase == proto.DungeonWon && len(p.drops) > 0 {
+		pass(s, lootWait) // #604
+	}
 }
 
 func dungeonStates(events []proto.Event) (out []proto.DungeonState) {
