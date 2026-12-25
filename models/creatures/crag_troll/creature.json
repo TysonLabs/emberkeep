@@ -1,0 +1,304 @@
+{
+  "$schema_version": 1,
+  "name": "Crag Troll",
+  "note": "hunched slate-green crag troll, Lv 5-6 regenerating elite bruiser of Goblin Crags, stone-bound timber club",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#e9e0c4"
+  ],
+  "size": {
+    "long": 2.19,
+    "tall": 3.02,
+    "wide": 3.31,
+    "stand": 1.125
+  },
+  "stars": {
+    "forward": 0.78,
+    "up": 3.27
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        20.0,
+        10.0,
+        6.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -35,
+          35
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        4.0,
+        13.5,
+        0.0
+      ],
+      "part": "head.vox",
+      "joint": [
+        11.0,
+        15.0,
+        4.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "at": [
+        6.0,
+        -1.0,
+        0.0
+      ],
+      "part": "jaw.vox",
+      "joint": [
+        6.0,
+        10.0,
+        3.5
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          10
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        1.0,
+        15.0,
+        -14.0
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        4.0,
+        5.0,
+        16.0
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        1.0,
+        15.0,
+        14.0
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        7.0,
+        5.0,
+        16.0
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_l",
+      "parent": "arm_l",
+      "at": [
+        2.0,
+        -12.0,
+        -4.0
+      ],
+      "part": "forearm_l.vox",
+      "joint": [
+        4.0,
+        8.0,
+        15.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_r",
+      "parent": "arm_r",
+      "at": [
+        2.0,
+        -12.0,
+        4.0
+      ],
+      "part": "forearm_r.vox",
+      "joint": [
+        4.0,
+        8.0,
+        15.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "club",
+      "parent": "forearm_r",
+      "at": [
+        3.0,
+        -12.0,
+        0.5
+      ],
+      "part": "club.vox",
+      "joint": [
+        6.5,
+        8.0,
+        5.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -120,
+          120
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0.0,
+        -2.0,
+        -7.5
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        5.5,
+        10.0,
+        16.0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0.0,
+        -2.0,
+        7.5
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        4.5,
+        10.0,
+        16.0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}

@@ -214,8 +214,8 @@ func TestAnAttack(t *testing.T) {
 			t.Errorf("%s: the attack landed %d times", k.Name, landed)
 		}
 		last := 0.0
-		if p := k.Attack.Path; len(p) > 0 {
-			last = p[len(p)-1].Forward
+		for _, p := range k.Attack.Path {
+			last = max(last, p.Forward) // the scavenger springs back (#575)
 		}
 		if math.Abs(forward-last) > 1e-9 {
 			t.Errorf("%s: it went %.2f blocks forwards, and its path goes %.2f", k.Name, forward, last)

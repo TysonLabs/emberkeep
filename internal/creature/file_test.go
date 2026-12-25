@@ -258,7 +258,7 @@ func TestLoadFindsEveryCreature(t *testing.T) {
 	for _, k := range kinds {
 		folders = append(folders, k.Folder)
 	}
-	want := []string{"barf_blob", "barf_hound", "bloom_spitter", "bloomwarden", "bog_goblin_mage", "brambleback", "cinderhound", "drowned_gardener", "mire_newt", "nature_elemental", "old_rootmother", "seedling", "sproutling", "swamp_bear"}
+	want := []string{"barf_blob", "barf_hound", "bloom_spitter", "bloomwarden", "bog_goblin_mage", "brambleback", "cinderhound", "crag_troll", "crystal_troll_boss", "drowned_gardener", "goblin_sapper", "goblin_scavenger", "goblin_shaman", "mire_newt", "nature_elemental", "old_rootmother", "seedling", "sproutling", "swamp_bear"}
 	if err != nil || !slices.Equal(folders, want) || kinds[6].Clips["lunge"] == nil {
 		t.Fatalf("%v %v", kinds, err)
 	}

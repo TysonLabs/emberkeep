@@ -186,7 +186,9 @@ and for the Spring dungeons (#325) the Brambleback, the Mire Newt, the
 Bloom Spitter, the three mini-bosses (the Drowned Gardener, the
 Bloomwarden and the Old Rootmother), the Nature Elemental and its
 Seedling, and for the Bubbling Bog (#567) the Barf Blob, the Bog Goblin
-Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound. The
+Mage, the Mossback Swamp Bear and the Three-Headed Barf Hound, and for
+the Goblin Crags (#575) the Goblin Scavenger, the Goblin Sapper, the
+Goblin Shaman, the Crag Troll and the Crystal Troll Boss. The
 Sproutling and the Cinderhound hold the creatures exactly
 as the code drew them before (#131); a test
 (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
@@ -215,6 +217,10 @@ change its files in the source and build again.
   `design/ui-pass-1`. Each has the clips `attack` and `special`. Their
   clips keep the order of fields Design wrote them in, which the
   playground would change when it saves them.
+- The Goblin Crags' five are Design's own files too, from commit
+  `3d81a2c9` on `design/ui-pass-1`. The Sapper's and the Shaman's
+  `attack.json` and `special.json` have one event more than Design's: the
+  one that starts the bomb's or the crystal's effect.
 - A `creatures` folder in the folder of characters is not read as a
   character. The game reads only the built-in creatures for now.
 

@@ -2033,8 +2033,14 @@ and the game cannot disagree:
 | Staff Bolt | Bog Goblin Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
+| Scrap Slash | Goblin Scavenger | strip 2.5 × 1.5 | 0.6–0.98 s, to 1.55 blocks from its target at the nearest, at most 0.7 blocks, and back to where it stood by 1.55 s | 0.72 s | to 1.1 s | 1.55 s | 2.0 s |
+| Bomb Lob | Goblin Sapper | strip 6 × 1.5 | 0.7–0.82 s to 0.15 blocks | 0.82 s | to 1.15 s | 1.65 s | 2.5 s |
+| Crystal Bolt | Goblin Shaman | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
+| Club Chop | Crag Troll | strip 4 × 2.5 | 0.81–1.07 s, to 3.05 blocks from its target at the nearest, at most 0.45 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.5 s |
+| Maul Chop | Crystal Troll Boss | strip 4.5 × 2.5 | 0.96–1.22 s, to 3.7 blocks from its target at the nearest, at most 0.45 blocks | 1.0 s | to 1.6 s | 2.4 s | 2.5 s |
 
-The last four are the Bubbling Bog's (#567). Their health and girth are in
+The last nine are the Bubbling Bog's four (#567) and the Goblin Crags'
+five (#575). Their health and girth are in
 `foes` (`internal/server/spar.go`), and their speed and how near they come
 in `manners` (`internal/server/brain.go`):
 
@@ -2044,16 +2050,21 @@ in `manners` (`internal/server/brain.go`):
 | Bog Goblin Mage | caster | 6 | 50 | 0.5 | 2.5 | 4.5 | 6, 14 |
 | Mossback Swamp Bear | elite | 6 | 140 | 1.1 | 3 | 2.85 | 2.95, 20 |
 | Three-Headed Barf Hound | mini-boss | 7 | 300 | 1.8 | 3.5 | 4.1 | 5, 22 |
+| Goblin Scavenger | swarm | 4 | 30 | 0.5 | 4 | 2.5 | 2.6, 10 |
+| Goblin Sapper | thrower | 5 | 38 | 0.5 | 2.5 | 4.5 | 6, 12 |
+| Goblin Shaman | caster | 5 | 44 | 0.5 | 2.5 | 4.5 | 6, 13 |
+| Crag Troll | elite | 5–6 | 130 | 1.2 | 2.5 | 2.7 | 3.5, 18 |
+| Crystal Troll Boss | mini-boss | 6 | 280 | 1.5 | 2.5 | 3.3 | 4.15, 22 |
 
 These are *estimates*, and the health and harm are those of the level
 shown: what brings one out puts no level band (`Tier.Band`) on them. The
-bear and the hound are `big`: they and any other creature keep both their
-girths between their middles, where the rest keep 1.2 blocks. Nothing
-brings the four out yet.
+bear, the hound and the two trolls are `big`: they and any other creature
+keep both their girths between their middles, where the rest keep 1.2
+blocks. Nothing brings the nine out yet.
 
 Each also has a special with its own clip, `special.json`. The attacks are
-`creature.BlobSpit`, `BogHex`, `BogSlam` and `SlimeLob`, and `pickSpecial`
-starts them ("A creature's special" in [animation.md](animation.md)):
+`creature.BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`, `SpinLeap`, `BigBomb`,
+`CrystalHex`, `CragSlam` and `CrystalSlam`, and `pickSpecial` starts them ("A creature's special" in [animation.md](animation.md)):
 
 | Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
 |---|---|---|---|---|---|---|---|
@@ -2061,6 +2072,11 @@ starts them ("A creature's special" in [animation.md](animation.md)):
 | Bubbling Hex | Bog Goblin Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 6, 16 |
 | Bog Slam | Mossback Swamp Bear | circle round the bear, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
 | Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.5 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
+| Spin Leap | Goblin Scavenger | circle, radius 2.5; it leaps onto the middle, 0.9–1.45 s | 1.25 s | to 1.5 s | 2.3 s | 7 s | 4, 14 |
+| Big Bomb | Goblin Sapper | circle, radius 3 | 1.25 s | to 1.7 s | 2.25 s | 8 s | 6, 16 |
+| Crystal Hex | Goblin Shaman | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 6, 16 |
+| Crag Slam | Crag Troll | circle round the troll, radius 3.5 | 1.3 s | to 1.95 s | 2.8 s | 8 s | 3.7, 22 |
+| Crystal Slam | Crystal Troll Boss | circle round the troll, radius 4 | 1.5 s | to 2.2 s | 3.15 s | 8 s | 4.2, 25 |
 
 The four attacks as Design answered (#567):
 
@@ -2077,6 +2093,13 @@ The four attacks as Design answered (#567):
 - The slime leaves the hound's jaws at 0.95 s and lands 0.55 s later, so the
   hit is at 1.5 s.
 
+The Goblin Crags' three melee attacks stop short in the same way. `Short`
+leaves 0.9 blocks between the front of the cleaver, club or maul and where
+the target stood. It scales the whole travel by its farthest point, which
+for the scavenger is not its last: it springs back. The trolls' strips are
+longer than their weapons reach, so their ranges are where their whole
+travel ends short, not the ends of the strips.
+
 Hits on the Brambleback do no harm from the start of its wind-up to its
 hit: it is in its shell (`Attack.Shell`).
 
@@ -2090,11 +2113,11 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15; #575 adds `GoblinScavenger` 23, `GoblinSapper` 24, `GoblinShaman` 25, `CragTroll` 26, `CrystalTrollBoss` 27 (16 to 22 are kept for #570) |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`). A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`). #575 adds 36 to 45 (`ScrapSlash`, `SpinLeap`, `BombLob`, `BigBomb`, `CrystalBolt`, `CrystalHex`, `ClubChop`, `CragSlam`, `MaulChop`, `CrystalSlam`; 23 to 35 are kept for #570). A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |

@@ -53,7 +53,8 @@ func TestTheClipFilesAreWrittenAsTheyAre(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := k.WriteClip(c)
-			designs := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound"}, k.Folder)
+			designs := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound",
+				"goblin_scavenger", "goblin_sapper", "goblin_shaman", "crag_troll", "crystal_troll_boss"}, k.Folder)
 			if *update && !designs {
 				if err := os.WriteFile(file, got, 0o644); err != nil {
 					t.Fatal(err)
@@ -150,9 +151,16 @@ func TestAnAttackHitsAtItsClipsHit(t *testing.T) {
 	if bolt := c.Marks[len(c.Marks)-1]; bolt.At != StaffBolt.WindUp {
 		t.Errorf("the bolt leaves the staff at %v, and the hit is at %v", bolt.At, StaffBolt.WindUp)
 	}
-	// Every other attack's clip hits as its wind-up ends, as before.
+	// The goblins of the Crags hit late too (#575). Every other attack's clip
+	// hits as its wind-up ends, as before.
+	for a, hit := range map[*Attack]float64{ScrapSlash: 0.72, BombLob: 0.82, CrystalBolt: 0.76} {
+		if a.WindUp != hit {
+			t.Errorf("%s hits at %v, not %v", a.Name, a.WindUp, hit)
+		}
+	}
+	late := []*Attack{StaffBolt, ScrapSlash, BombLob, CrystalBolt}
 	for _, ac := range attackClips {
-		if c := named(ac.folder).Clips[ac.clip]; ac.attack != StaffBolt && (c.Hit != c.WindUp || ac.attack.WindUp != c.WindUp) {
+		if c := named(ac.folder).Clips[ac.clip]; !slices.Contains(late, ac.attack) && (c.Hit != c.WindUp || ac.attack.WindUp != c.WindUp) {
 			t.Errorf("%s hits at %v, its clip winds up for %v", ac.attack.Name, ac.attack.WindUp, c.WindUp)
 		}
 	}
@@ -273,7 +281,8 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 		// its 4.5, the Brambleback's 8), a leap lands on the middle of its
 		// circle, and the rest stand where they are.
 		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8,
-			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6}[k.Name]
+			"Bog Goblin Mage": 0.25, "Mossback Swamp Bear": 0.3, "Three-Headed Barf Hound": 2.6,
+			"Goblin Scavenger": 0.45, "Goblin Sapper": 0.15, "Goblin Shaman": 0.25, "Crag Troll": 0.35, "Crystal Troll Boss": 0.35}[k.Name]
 		if f := a.Forward(a.WindUp, 5+a.Short); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)
 		}

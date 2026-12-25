@@ -123,8 +123,15 @@ func (a *Attack) Forward(t, toArea float64) float64 {
 		}
 		f *= toArea / last
 	}
-	if last := a.Path[len(a.Path)-1].Forward; a.Short > 0 && toArea > 0 && last > 0 {
-		f *= min(1, max(0, toArea-a.Short)/last)
+	if a.Short > 0 && toArea > 0 {
+		// Its farthest is not always its last: the scavenger springs back.
+		most := 0.0
+		for _, s := range a.Path {
+			most = max(most, s.Forward)
+		}
+		if most > 0 {
+			f *= min(1, max(0, toArea-a.Short)/most)
+		}
 	}
 	return f
 }
@@ -327,6 +334,39 @@ var (
 		WindUp: 1.5, Travel: 0.95, OpenEnd: 1.7, RecoverEnd: 2.3,
 		Path: []Step{{0.95, 0}, {1.05, 0.3}},
 	}
+
+	// The Goblin Crags' (#575), for levels 4 to 6: each creature's attack,
+	// attack.json, and its special, special.json. Their ground, times and
+	// travel are their clips'. Harm is the harm at the creature's own
+	// level, as the bog's is. Short leaves 0.9 blocks between the foremost
+	// part of the body or the weapon and where the target stood.
+
+	// ScrapSlash is the Goblin Scavenger's: it runs in, slashes twice and
+	// springs back to where it stood. Its cleaver is at most 0.66 blocks
+	// ahead of its middle, so it starts from near.
+	ScrapSlash = &Attack{ID: 36, Name: "Scrap Slash", Range: 2.6, Harm: 10, Cooldown: 2.0, Short: 1.55}
+	// SpinLeap is its special: a leap onto the middle of its circle, where
+	// its target stood. The hit is as it comes down, before it lands.
+	SpinLeap = &Attack{ID: 37, Name: "Spin Leap", Range: 4, Harm: 14, Cooldown: 7}
+	// BombLob is the Goblin Sapper's: the bomb leaves its hand just before the hit.
+	BombLob = &Attack{ID: 38, Name: "Bomb Lob", Range: 6, Harm: 12, Cooldown: 2.5}
+	// BigBomb is its special: the burst is where its target stood.
+	BigBomb = &Attack{ID: 39, Name: "Big Bomb", Range: 6, Harm: 16, Cooldown: 8}
+	// CrystalBolt is the Goblin Shaman's: it leaves the staff just before the hit.
+	CrystalBolt = &Attack{ID: 40, Name: "Crystal Bolt", Range: 6, Harm: 13, Cooldown: 2.5}
+	// CrystalHex is its special: the burst is where its target stood.
+	CrystalHex = &Attack{ID: 41, Name: "Crystal Hex", Range: 6, Harm: 16, Cooldown: 8}
+	// ClubChop is the Crag Troll's: its club is at most 2.13 blocks ahead of
+	// its middle. Range is where its whole travel still ends Short, and not
+	// the end of its strip, which is longer than the club reaches.
+	ClubChop = &Attack{ID: 42, Name: "Club Chop", Range: 3.5, Harm: 18, Cooldown: 2.5, Short: 3.05}
+	// CragSlam is its special: a circle round it.
+	CragSlam = &Attack{ID: 43, Name: "Crag Slam", Range: 3.7, Harm: 22, Cooldown: 8, Around: true}
+	// MaulChop is the Crystal Troll Boss's, as ClubChop is the Crag Troll's:
+	// its maul is at most 2.8 blocks ahead of its middle.
+	MaulChop = &Attack{ID: 44, Name: "Maul Chop", Range: 4.15, Harm: 22, Cooldown: 2.5, Short: 3.7}
+	// CrystalSlam is its special: a circle round it.
+	CrystalSlam = &Attack{ID: 45, Name: "Crystal Slam", Range: 4.2, Harm: 25, Cooldown: 8, Around: true}
 )
 
 // attackClip is one attack and the clip it is played from.
@@ -351,6 +391,11 @@ var attackClips = []attackClip{
 	{StaffBolt, "bog_goblin_mage", "attack"},
 	{ClawSwipe, "swamp_bear", "attack"},
 	{TripleBite, "barf_hound", "attack"},
+	{ScrapSlash, "goblin_scavenger", "attack"},
+	{BombLob, "goblin_sapper", "attack"},
+	{CrystalBolt, "goblin_shaman", "attack"},
+	{ClubChop, "crag_troll", "attack"},
+	{MaulChop, "crystal_troll_boss", "attack"},
 }
 
 // specialClips names the clip each special is played from, as attackClips
@@ -361,6 +406,11 @@ var specialClips = []attackClip{
 	{BogHex, "bog_goblin_mage", "special"},
 	{BogSlam, "swamp_bear", "special"},
 	{SlimeLob, "barf_hound", "special"},
+	{SpinLeap, "goblin_scavenger", "special"},
+	{BigBomb, "goblin_sapper", "special"},
+	{CrystalHex, "goblin_shaman", "special"},
+	{CragSlam, "crag_troll", "special"},
+	{CrystalSlam, "crystal_troll_boss", "special"},
 }
 
 // fromClip gives an attack its ground, its times and its travel from a
@@ -396,6 +446,8 @@ var Attacks = []*Attack{
 	ElementalSlam, ElementalSweep, ThornWalls, BloomBlast, FallingPetals,
 	BounceSplat, StaffBolt, ClawSwipe, TripleBite,
 	BlobSpit, BogHex, BogSlam, SlimeLob,
+	ScrapSlash, SpinLeap, BombLob, BigBomb, CrystalBolt, CrystalHex,
+	ClubChop, CragSlam, MaulChop, CrystalSlam,
 }
 
 // AttackNumbered gives the attack with a protocol number, or nil.

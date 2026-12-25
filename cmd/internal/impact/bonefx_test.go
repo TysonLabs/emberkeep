@@ -160,24 +160,40 @@ func TestABurstIsDrawnClearOfTheBody(t *testing.T) {
 	}
 }
 
-// The bog creatures' five effects (#567) are in the shipped file under the
-// names their clips use. They show in the air, follow the effects quality
-// and Reduced motion, and have no danger colour: only the telegraph warns.
-func TestTheBogCreaturesEffects(t *testing.T) {
+// The bog creatures' five effects (#567) and the Goblin Crags' six (#575)
+// are in the shipped file under the names their clips use. They start at
+// the bone, show in the air, follow the effects quality and Reduced motion,
+// and have no danger colour: only the telegraph warns. The one exception is
+// the lit fuse of the bomb in the air.
+func TestTheCreaturesEffects(t *testing.T) {
 	useForTest(t, nil)
 	built := TunedAbilities()
-	if len(built.Creatures) != 5 {
-		t.Errorf("%d creatures' effects, want 5", len(built.Creatures))
+	names := []string{
+		"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam",
+		"big_bomb", "bomb_lob", "crag_slam", "crystal_bolt", "crystal_hex", "crystal_slam",
 	}
+	if len(built.Creatures) != len(names) {
+		t.Errorf("%d creatures' effects, want %d", len(built.Creatures), len(names))
+	}
+	fuses := 0
 	at := [3]float64{3, 40, 4}
-	for _, name := range []string{"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam"} {
+	for _, name := range names {
 		fx, ok := built.Creatures[name]
 		if !ok {
 			t.Errorf("there is no %s", name)
 			continue
 		}
+		if _, taken := built.Abilities[name]; taken {
+			t.Errorf("%s is an ability's name too", name)
+		}
 		for i, em := range fx.Emitters {
-			if where, near, bad := dangerInGradient(em.Colour); bad {
+			if em.When != "after" && (em.Attach != "socket" || em.Socket != "bone" || em.When != "cast_start") {
+				t.Errorf("%s.emitters[%d] starts at %s %s, %s", name, i+1, em.Attach, em.Socket, em.When)
+			}
+			where, near, bad := dangerInGradient(em.Colour)
+			if bad && name == "bomb_lob" && em.Kind == "ember" {
+				fuses++
+			} else if bad {
 				t.Errorf("%s.emitters[%d].%s is near the danger colour %s", name, i+1, where, near)
 			}
 			if em.Flash {
@@ -206,6 +222,9 @@ func TestTheBogCreaturesEffects(t *testing.T) {
 			t.Errorf("%s lasts %v s", name, life)
 		}
 	}
+	if fuses != 2 {
+		t.Errorf("%d emitters are the bomb's lit fuse, want its light and its sparks", fuses)
+	}
 	quality, reducedMotion = High, false
 	// The lob falls, and the bolt keeps its height and is ahead of it.
 	ahead := func(name string) (x, y float64) {
@@ -225,5 +244,115 @@ func TestTheBogCreaturesEffects(t *testing.T) {
 	boltX, boltY := ahead("bog_bolt")
 	if lobX < 0.5 || lobY > -0.1 || boltX < 2*lobX || math.Abs(boltY) > 0.15 {
 		t.Errorf("after 200 ms the lob is %.2f ahead and %.2f up, the bolt %.2f and %.2f", lobX, lobY, boltX, boltY)
+	}
+}
+
+// overLife plays an effect from a place, facing +X, to its end, and gives
+// every mote of every frame, moved so that the place is the origin.
+func overLife(name string, seed uint32, dir [3]float64, see func(t float64, m MoteLook)) {
+	at := [3]float64{3, 40, 4}
+	var e Effects
+	e.Burst("vfx", name, seed, at, dir, 0)
+	for f := 0; f < 90; f++ {
+		for _, m := range e.Motes() {
+			for i := range at {
+				m.Pos[i] -= at[i]
+			}
+			see(float64(f)/60, m)
+		}
+		e.Pass(1.0 / 60)
+	}
+}
+
+// The Goblin Crags' bursts (#575) fill the circle of their hit and do not
+// leave it, whatever the seed: what shows is where the hit was.
+func TestTheCragsBurstsFitTheirCircles(t *testing.T) {
+	useForTest(t, nil)
+	for name, radius := range map[string]float64{"crag_slam": 3.5, "crystal_slam": 4, "big_bomb": 3, "crystal_hex": 3} {
+		for seed := range uint32(40) {
+			far := 0.0
+			var side [4]bool
+			overLife(name, seed, [3]float64{1, 0, 0}, func(_ float64, m MoteLook) {
+				if m.Colour.A < 13 {
+					return // under a twentieth: it cannot be seen
+				}
+				d := math.Hypot(m.Pos[0], m.Pos[2])
+				far = max(far, d+m.Size/2)
+				if d > radius/2 {
+					side[int((math.Atan2(m.Pos[2], m.Pos[0])+math.Pi)/(math.Pi/2))%4] = true
+				}
+			})
+			if far > radius || far < 0.8*radius {
+				t.Errorf("%s, seed %d: it reaches %.2f blocks of a circle of %v", name, seed, far, radius)
+			}
+			if side != [4]bool{true, true, true, true} {
+				t.Errorf("%s, seed %d: it goes out on the sides %v only", name, seed, side)
+			}
+		}
+	}
+}
+
+// The bomb and the crystal bolt fly down their strip of 6 x 1.5 blocks and
+// do not pass its far end or its sides, from where the design's clips have the bomb at 780 ms and the
+// staff's tip at 730. The bomb stays over the ground, with Reduced motion too.
+func TestTheCragsShotsStayInTheirStrips(t *testing.T) {
+	useForTest(t, nil)
+	for _, c := range []struct {
+		name     string
+		from     [3]float64 // the bone, from the creature's feet
+		dir      [3]float64
+		farthest float64 // how far down the strip it must get
+	}{
+		{"bomb_lob", [3]float64{0.03, 1.19, 0}, [3]float64{0.95, 0.30, 0}, 4.5},
+		{"crystal_bolt", [3]float64{0.38, 1.17, 0.45}, [3]float64{1, 0.06, -0.03}, 4.5},
+	} {
+		for _, calm := range []bool{false, true} {
+			reducedMotion = calm
+			for seed := range uint32(40) {
+				far := 0.0
+				overLife(c.name, seed, c.dir, func(at float64, m MoteLook) {
+					if m.Colour.A < 13 {
+						return
+					}
+					x, y, z := m.Pos[0]+c.from[0], m.Pos[1]+c.from[1], m.Pos[2]+c.from[2]
+					far = max(far, x)
+					if x+m.Size/2 > 6 || math.Abs(z)+m.Size/2 > 0.75 {
+						t.Errorf("%s, seed %d: a %s of %.2f is at %.2f along and %.2f across after %.2f s", c.name, seed, m.Kind, m.Size, x, z, at)
+					}
+					if y < 0 {
+						t.Errorf("%s, seed %d, calm %v: a %s is %.2f under the ground after %.2f s", c.name, seed, calm, m.Kind, -y, at)
+					}
+				})
+				if !calm && far < c.farthest {
+					t.Errorf("%s, seed %d: it gets %.2f blocks down its strip", c.name, seed, far)
+				}
+			}
+		}
+	}
+}
+
+// Cyan is the crystals' colour (#575): each of their effects is cyan, or as
+// good as white, or the grey of the rock.
+func TestTheCrystalEffectsAreCyan(t *testing.T) {
+	useForTest(t, nil)
+	for _, name := range []string{"crystal_bolt", "crystal_hex", "crystal_slam"} {
+		cyan := 0
+		for i, em := range TunedAbilities().Creatures[name].Emitters {
+			for _, hex := range em.Colour {
+				c, err := HexColour(hex)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if c.R > c.G || c.G > c.B {
+					t.Errorf("%s.emitters[%d] has %s", name, i+1, hex)
+				}
+				if int(c.B)-int(c.R) > 100 {
+					cyan++
+				}
+			}
+		}
+		if cyan < 3 {
+			t.Errorf("%s has %d cyan stops", name, cyan)
+		}
 	}
 }

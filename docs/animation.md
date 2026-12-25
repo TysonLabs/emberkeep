@@ -996,7 +996,9 @@ A creature's clip may start an effect or a cue at one of its bones
   `"aim": "facing"` it flies the way the bone's +X points: the creature's
   front, turned with the bone. No name of `abilities` may be used again,
   and nothing may lie on the ground. The shipped file has the bog
-  creatures' five (#567), all in toxic lime with no danger orange or red:
+  creatures' five (#567), in toxic lime, and the Goblin Crags' six (#575),
+  in grey stone, dark iron and crystal cyan. Only the lit fuse of
+  `bomb_lob` has danger orange:
 
   | Effect | What it shows | Made for |
   |---|---|---|
@@ -1005,6 +1007,20 @@ A creature's clip may start an effect or a cue at one of its bones
   | `bog_bolt` | a thin, fast, straight bolt | Bog Goblin Mage's attack, at the staff's tip |
   | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, on the ground of its circle |
   | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both paws |
+  | `crag_slam` | dust, slate and pebbles all round, 3.5 blocks | Crag Troll's special |
+  | `crystal_slam` | cyan crystal shards and dust all round, 4 blocks | Crystal Troll Boss's special |
+  | `bomb_lob` | one iron bomb with a lit fuse, thrown in a low arc | Goblin Sapper's attack, at the bomb |
+  | `big_bomb` | a pale burst, smoke and iron scraps all round, 3 blocks | Goblin Sapper's special, where it hits |
+  | `crystal_bolt` | one cyan shard, fast and straight, that breaks at the end | Goblin Shaman's attack, at the staff's tip |
+  | `crystal_hex` | cyan mist, shards and stars all round, 3 blocks | Goblin Shaman's special, where it hits |
+
+  The Crags' four bursts fill the circle of their hit and do not leave it,
+  if they start in its middle, as `"at": "ground"` does. The two shots do
+  not pass the far end or the sides of a strip of 6 x 1.5 blocks. A shot
+  flies the way the bone points as it starts, and a swinging arm turns
+  fast: `bomb_lob` starts at 780 ms and `crystal_bolt` at 730 ms of their
+  clips, just before the hit. At the hit itself both bones point at the
+  ground.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no
@@ -1046,8 +1062,8 @@ in the folder, or the built-in ones, and lists the names there are.
 ### A creature's special
 
 A creature may have a second attack with a clip of its own, by habit
-`special.json` (#567). The four of the Bubbling Bog have one. It takes three
-lines of code beside the clip:
+`special.json` (#567). The four of the Bubbling Bog and the five of
+the Goblin Crags (#575) have one. It takes three lines of code beside the clip:
 
 - its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
   `Harm` and `Cooldown`. Its ground and times come from the clip, as an
