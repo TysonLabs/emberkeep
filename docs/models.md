@@ -329,6 +329,7 @@ parent.
 | `joint` | The point in the part it turns about, as in `model.json`: voxels from the corner along the editor's X, Y and Z |
 | `hidden` | `true`: the part is not drawn unless a look shows it |
 | `turns` | The axes the bone turns about, in the order the turns are made, at most three, each with its least and most in degrees from −180 to 180. `"spin"` in place of the limits lets it go round and round, as a rolling body does |
+| `rest_pitch` | How far the bone is pitched when nothing turns it, in degrees from −180 to 180 (0 when left out). A weapon drawn upright in its part hangs with its head below the hand at about −120 (forward and down) or 120 (behind). The `turns` and the clips' keys count from here, so 0 in a clip is this pose |
 | `mirror_of` | A left bone built from a right one, written with only its `name`. It has the same part, mirrored, its `at` across the body, and the same turns. It hangs from the mirror of the right bone's parent, if there is one: `fore_lower_l` hangs from `fore_upper_l` |
 
 `head`, `jaw` and `tail` are the only names that bring idle movement, and

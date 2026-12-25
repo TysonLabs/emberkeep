@@ -44,6 +44,9 @@ type Bone struct {
 	Name   string
 	Parent int // the place of its parent in the rig, or -1 for the root
 	At     [3]float64
+	// Rest is how far the bone is pitched when nothing turns it, in
+	// radians: a club's head hangs below the hand. Its turns come on top.
+	Rest float64
 }
 
 // Rig is a skeleton. A bone comes after its parent in Bones.
@@ -68,6 +71,9 @@ func New(bones []Bone) (*Rig, error) {
 		}
 		if b.Parent < -1 || b.Parent >= i {
 			return nil, fmt.Errorf("bone %q must come after its parent", b.Name)
+		}
+		if math.IsNaN(b.Rest) || math.IsInf(b.Rest, 0) {
+			return nil, fmt.Errorf("bone %q rests at an angle that is not a number", b.Name)
 		}
 		for _, v := range b.At {
 			if math.IsNaN(v) || math.IsInf(v, 0) {
@@ -156,6 +162,9 @@ func (r *Rig) Place(s Stance, root Mat, out []Mat) []Mat {
 		}
 		if b.At != ([3]float64{}) {
 			m = m.Then(Shift(b.At[0], b.At[1], b.At[2]))
+		}
+		if b.Rest != 0 {
+			m = m.Then(Turned(Turn{Pitch, b.Rest}))
 		}
 		if i < len(s) {
 			for _, t := range s[i] {
