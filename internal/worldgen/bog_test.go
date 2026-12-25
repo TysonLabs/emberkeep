@@ -1,6 +1,8 @@
 package worldgen
 
 import (
+	"fmt"
+	"hash/fnv"
 	"math"
 	"slices"
 	"strings"
@@ -329,5 +331,82 @@ func TestBogHasLandBehindIt(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// bogWays are the boardwalks that come into the bog from outside.
+func bogWays(p *bog.Plan) (out []bog.Walk) {
+	for _, w := range p.Walks {
+		if !p.In(w.AX, w.AZ) {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// TestTheBogsWaysInAreWalked: in both layouts everybody goes in and out by
+// every way without a jump, on its boards (#611).
+func TestTheBogsWaysInAreWalked(t *testing.T) {
+	t.Parallel()
+	for i := range uint32(200) {
+		seed := i*7919 + 3
+		for _, l := range []Land{Fresh(seed, 1), FreshHome(seed, 1)} {
+			ways, want := bogWays(l.Bog()), 5
+			if l.Layout == hexgrid.Home {
+				want = 7
+			}
+			if len(ways) != want {
+				t.Fatalf("seed %d, layout %d: %d ways in, want %d", seed, l.Layout, len(ways), want)
+			}
+			for _, w := range ways {
+				if in, out := walkedAlong(l, w, false), walkedAlong(l, w, true); !in || !out {
+					t.Errorf("seed %d, layout %d: the way at %.0f,%.0f is walked in %v, out %v", seed, l.Layout, w.AX, w.AZ, in, out)
+				}
+			}
+		}
+	}
+}
+
+// TestTheBogIsLockedButForItsWaysIn: Design has locked the bog's layout (#567),
+// but for the slope of the ways in (#611). The digest is of 40 seeds as they
+// were before that slope: the bog's height, its sites and boardwalks, and each
+// column farther from a way in than its slope reaches. It is the same with
+// GOARCH=arm64 and amd64.
+func TestTheBogIsLockedButForItsWaysIn(t *testing.T) {
+	t.Parallel()
+	const want = "2c9a0fb1b70111f2"
+	h := fnv.New64a()
+	for i := range uint32(40) {
+		for _, l := range []Land{Fresh(i*7919+3, 1), FreshHome(i*7919+3, 1)} {
+			p, g := l.Bog(), l.Grid()
+			fmt.Fprint(h, p.Base, " ")
+			for _, s := range slices.Concat(p.Sites, p.Ruin) {
+				fmt.Fprint(h, s.ID, int(s.X), int(s.Z), s.Radius, " ")
+			}
+			for _, w := range p.Walks {
+				for s := 0.0; s < w.Length; s += 3 {
+					x, z := w.At(s)
+					fmt.Fprint(h, int(x), int(z), " ")
+				}
+			}
+			ways := bogWays(p)
+			x0, z0, x1, z1 := bounds(g, p.Hexes)
+			for x := x0; x < x1; x += 2 {
+				for z := z0; z < z1; z += 2 {
+					fx, fz := float64(x)+0.5, float64(z)+0.5
+					if !p.In(fx, fz) || slices.ContainsFunc(ways, func(w bog.Walk) bool {
+						d, _, _ := w.Near(fx, fz)
+						return d <= 11
+					}) {
+						continue
+					}
+					c := p.At(fx, fz)
+					fmt.Fprint(h, c.Ground, c.Deck, c.Is, " ")
+				}
+			}
+		}
+	}
+	if got := fmt.Sprintf("%x", h.Sum64()); got != want {
+		t.Errorf("the bog has the digest %s, want %s", got, want)
 	}
 }

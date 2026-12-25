@@ -449,11 +449,13 @@ func TestTheBogOfAHomeWorldIsLaidOutAsBefore(t *testing.T) {
 }
 
 // walkedAlong says whether a keeper gets from a walk's start outside the bog to
-// its end, or back, without a jump and without leaving its boards.
+// its end, or back, without a jump and without leaving its boards. The land
+// before the bog has none: there they go 8 blocks to each side.
 func walkedAlong(l Land, w bog.Walk, back bool) bool {
 	g := l.Grid()
 	at := func(x, z float64) [2]int { return [2]int{int(math.Floor(x)), int(math.Floor(z))} }
 	start, end := at(w.AX, w.AZ), at(w.BX, w.BZ)
+	height := func(c [2]int) int { return max(l.columnAt(g, c[0], c[1]).height, WaterLevel) }
 	if back {
 		start, end = end, start
 	}
@@ -463,8 +465,8 @@ func walkedAlong(l Land, w bog.Walk, back bool) bool {
 		queue = queue[1:]
 		for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			n := [2]int{c[0] + d[0], c[1] + d[1]}
-			if off, _, _ := w.Near(float64(n[0])+0.5, float64(n[1])+0.5); seen[n] || off > bog.WalkHalf ||
-				l.columnAt(g, n[0], n[1]).height > l.columnAt(g, c[0], c[1]).height+1 {
+			if off, _, _ := w.Near(float64(n[0])+0.5, float64(n[1])+0.5); seen[n] || height(n) > height(c)+1 ||
+				off > bog.WalkHalf && (off > 8 || l.Bog().In(float64(n[0])+0.5, float64(n[1])+0.5)) {
 				continue
 			}
 			seen[n] = true

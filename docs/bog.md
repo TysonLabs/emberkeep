@@ -64,8 +64,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
 - **Coming back.** A cleared pocket or roam is full again after 60 to 90 seconds with nobody
   near, and the arena after 3 to 5 minutes ([Balance](balance.md#the-zones-pace-549)).
 - **Boardwalks** (`Plan.Walks`) join every site, with some loops, and one goes
-  to each side where open land lies. They are 4 blocks wide, never step more than one
-  block, and have 7 blocks of air over them. Off them a keeper can wade: a pool is one
+  to each side where open land lies. They are 4 blocks wide and
+  have 7 blocks of air over them. Off them a keeper can wade: a pool is one
   block deep and does no harm.
 - **Heights** count from `Plan.Base`, the top of the pools' beds: mud 1, islands 2,
   the walks' top 3.
@@ -73,10 +73,21 @@ hexagons alone, so it is the same for every player and stays the same when one j
   of the land beside it. All of it is inside the bog's own hexagons: no block of a
   neighbour changes (`TestBogLeavesItsNeighbours`), but for leaves that reach into
   fogged land from the fogged land that is made behind the bog.
+- **The ways in** each go in an even slope, no step over one block, from the land at
+  the border to the bog's height, or to the first site if that comes sooner (#611).
+  Over a pond they begin level with the water. The ground is eased to the boards for
+  11 blocks to each side (`TestTheBogsWaysInAreWalked`). In a Home world, 2 of the
+  2,000 ways in from `[2, 2]` and `[4, -2]` that were tried need one jump of two
+  blocks: the land there falls about as far as the way is long. The neighbour's own
+  hillside, outside the bog, can be steeper. Of the boardwalks between the sites,
+  about 1 in 250 has a step of more than one block near the border.
+- **What is locked.** Design has settled the layout (#567): the height, the sites, the
+  boardwalks and where the ways come in. `TestTheBogIsLockedButForItsWaysIn` holds all
+  that, and each column farther than 11 blocks from a way in.
 - **More ways in.** A Home world (`docs/world_hex_map.md`) has more open land beside
   the bog. `bog.New` takes those hexagons apart from the first (`more`): their
   boardwalks come last, and change neither the height, the sites, nor the other
-  boardwalks. Each goes to the bog's height in an even slope, inside the bog like the rest of the edge.
+  boardwalks.
 - **Whose it is.** A bog hexagon has the kind `worldgen.Bog`: anyone may walk there,
   and nobody may build or dig. The Heart and a plot come before it. So the game's own
   bog may only have hexagons that can never be a plot

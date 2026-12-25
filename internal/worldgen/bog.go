@@ -209,7 +209,7 @@ func (l Land) Bog() *bog.Plan {
 		// The Heart's Rise fades out before its border, so the land beside
 		// the bog is at its natural height wherever they meet.
 		return natural(l.Seed, x, z)
-	}, WaterLevel+beachHeight))
+	}, WaterLevel, WaterLevel+beachHeight))
 	return p.(*bog.Plan)
 }
 
