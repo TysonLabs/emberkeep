@@ -283,7 +283,7 @@ func (u *ui) keyHints() [][2]string {
 		if u.ff.grown {
 			pairs[2][1] = "Back"
 		}
-		if u.solo || (!u.ff.grown && len(u.recent) == 0) {
+		if u.solo || (!u.ff.grown && len(u.recent) == 0 && len(u.found) == 0) {
 			pairs = pairs[1:]
 		}
 		return pairs

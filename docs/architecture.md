@@ -95,6 +95,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/server` | Owns a world, its land and its players. The one place a block changes. Takes requests, decides by the rules of the land, and tells every player what changed. No window, no network, no graphics library |
 | `internal/update` | Finds a release, checks its signature, downloads a file and checks it, and keeps each version in a folder. No graphics library |
 | `internal/version` | The version a program was built as. A release sets it |
+| `internal/lan` | Finds games on the home network: a launcher that hosts answers a question over UDP. The server has no part in it. No graphics library. See [The launcher](launcher.md) |
 | `internal/logfile` | A program's log file: keeps the logs of the runs before, stops at a size, takes crash output. No graphics library. See [Logs](logs.md) |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `cmd/internal/carving` | How the game and the playground draw carved ground growing back (#203): `Regrow` keeps the blocks the server healed while they rise over `grow_ms`, gives their rising parts and the mend shimmer as meshes (`Geometry`), and says when each is grown (`Due`). `Overlay` uploads and draws the rising parts; `DrawShimmer` draws the shimmer |

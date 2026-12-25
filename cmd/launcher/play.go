@@ -71,7 +71,7 @@ type proc struct {
 	in    *atomic.Bool   // for a game: a server has let it in
 
 	began   time.Time // when it was started
-	version string    // for a game: its version
+	version string    // the version of the game or the server
 	proven  bool      // for a game: its version is noted as one that runs
 }
 

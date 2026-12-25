@@ -3003,17 +3003,27 @@ Code: `cmd/launcher/home.go`.
 
 ### Friends and hosting
 
-Code: `cmd/launcher/friends.go`.
+Code: `cmd/launcher/friends.go`, and `find.go` for the games at home.
 
-- **Play with Family:** a card for each game joined before or saved, by
-  name, with "Last joined yesterday" and one large JOIN. The first is
-  copper. With no games, HOST A GAME is the copper one.
+- **Play with Family:** a card for each game, by name, with one large JOIN.
+  Games open at home come first: "Dad's game", and in green "Open now · Pine
+  Hollow", with "Has a password" and "Version 2.8.0" where they apply. Then
+  the games joined before or saved, with "Last joined yesterday". The first
+  JOIN is copper. With no games, the card says "Looking for games at home…"
+  and HOST A GAME is the copper one. With seven or eight games in a low
+  window, what an open game says is beside its name.
+- **The cards do not move under a press.** They stay while the mouse button
+  or Enter is used. When they move, the keyboard ring is taken off and JOIN
+  rests for 0.7 seconds, so that a press does not join another game.
+- **JOIN on a game with a password** opens the form for grown-ups with the
+  password field ready.
 - **Grown-ups: type an address ›** opens a form in place of the games:
   Address, a name, a password, JOIN, SAVE, BACK, and the saved games with
   their addresses.
 - **Host a game** at the right, with the world's map where there is room.
 - **Hosting:** "Your game is open!", "Ardyn's game • Pine Hollow", three
-  steps, the address at 38 with COPY, PLAY and STOP HOSTING. The usual port
+  steps (press Friends, press JOIN beside the game's name, or type the
+  address), the address at 38 with COPY, PLAY and STOP HOSTING. The usual port
   is left out. STOP HOSTING asks first: STAY is the default. With no address
   another computer can use, three steps to get one are shown and no COPY.
 - **A question** (STOP HOSTING, PUT BACK, REMOVE…) takes the keyboard off
@@ -3022,8 +3032,7 @@ Code: `cmd/launcher/friends.go`.
   `EMBERKEEP_WINDOW_TEST=1 go test ./cmd/launcher -run TestTwoEnters`.
 - **A name somebody typed** is drawn with `lines` or `clip`, so that 24 wide
   letters stay in the card.
-- **Not built:** finding games on the home network, and join codes. Both
-  need the server to answer on the network: see the design on #540.
+- **Not built:** join codes (#540).
 
 ### Worlds
 
@@ -3072,7 +3081,6 @@ Code: `cmd/launcher/news.go`, `highlights.go`. The files are in
 
 | Wanted | State |
 |---|---|
-| Games found on the home network | Decided on 24 December 2026: yes, in its own pull request, with the names of the host and the world (#540) |
 | Join codes | Dropped for now (#540) |
 | The final art: hero, highlights, more keepers | Placeholders, listed in `cmd/launcher/art/README.md` |
 | A Discord link | There is no invitation link yet |
