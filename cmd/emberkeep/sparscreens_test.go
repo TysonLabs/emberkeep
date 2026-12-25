@@ -290,7 +290,7 @@ func TestAgainAndBackToHearthOnTheEndScreen(t *testing.T) {
 
 func TestLeaveSparringIsAMenuRowOnlyDuringARun(t *testing.T) {
 	g, link := sparrer()
-	if g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows-2 {
+	if g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows-3 {
 		t.Error("Leave sparring shows outside a run")
 	}
 	if got := nextRow(rowSettings, 1, g.rowShown); got != rowExit {
@@ -301,7 +301,7 @@ func TestLeaveSparringIsAMenuRowOnlyDuringARun(t *testing.T) {
 		t.Error("a hidden row could be chosen")
 	}
 	state(g, 1, proto.SparFight, 1, 3, 10)
-	if !g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows-1 {
+	if !g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows-2 {
 		t.Error("Leave sparring does not show during a run")
 	}
 	if got := nextRow(rowSettings, 1, g.rowShown); got != rowLeaveSpar {
@@ -325,7 +325,7 @@ func TestLeaveSparringFadesOutAsTheMenuLooked(t *testing.T) {
 	}
 	// The run is over, but the menu fading out keeps its rows, so it does
 	// not jump.
-	if !g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows-1 {
+	if !g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows-2 {
 		t.Error("the menu lost the Leave sparring row as it faded out")
 	}
 	g.menu.pass(menuFade, false)
