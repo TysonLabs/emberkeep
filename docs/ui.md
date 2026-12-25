@@ -2423,7 +2423,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
 - **Steps in any order** (`quest_group.go`) are in the quest book under "Also open now", a line each with
-  its picture; the quest line has the one that is followed. `F` serves the things and the talks of all of them, and each has its tick as it is done.
+  its picture, and the wheel goes through them where there is no room for all; the quest line has the one that is followed. `F` serves the things and the talks of all of them, and each has its tick as it is done.
 - **What everybody is told** (`quest_told.go`): as a party gives the Spire's bell its song back, every keeper reads
   one line and hears the bell, and a ring of gold light goes out over the Keep for those on the land. Until then the bell
   only thuds at dawn and dusk, once the game offers that quest.
