@@ -2766,7 +2766,8 @@ the rules of what is worn are those of `internal/loot` (#604,
 - **Stats** (`Tuning.Of`, `Tuning.Stats`): a piece's attack is a percent
   more harm, and a weapon gives its numbers only while its type is the one in
   hand. Every other piece gives all of its armour and health with every
-  weapon: there is no penalty for another family (#604). Each gild level adds
+  weapon: there is no penalty for another family (#604). Only an off-hand
+  piece gives nothing while a lent weapon takes both hands. Each gild level adds
   `gild.step` (5%) of the piece's numbers.
 - **Perks do nothing yet.** A piece keeps its perk's id, and no perk has an
   effect in play.
@@ -2796,7 +2797,8 @@ the rules of what is worn are those of `internal/loot` (#604,
   `SetWeapon` (Equip Weapon on Weapons) holds the best weapon of the new family in
   the pack (`Kit.HoldType`: the most damage, then the rarest). When that
   leaves the Off-Hand free and empty, it also takes up the best off-hand piece
-  of the pack. A worn
+  of the pack. With no weapon of the type left, the Main Hand is empty, and
+  the Off-Hand too for a two-handed type. A loan changes nothing worn. A worn
   weapon of another family than the one in hand gives no damage.
 - **The hearth** (`Kit.Craft`, `Upgrade`, `Forge`, `BreakDown`,
   `Gild`), all pure, rolls from an injected `gear.Rand`:

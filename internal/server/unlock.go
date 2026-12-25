@@ -165,7 +165,8 @@ func (s *Server) takeUp(p *player, f progress.Type) {
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})
 		s.partyNews = true // the party screen shows each weapon (#326)
 	}
-	if f.Built() {
+	// A loan overlays the worn gear, even if the keeper owns a matching piece.
+	if !p.lent && f.Built() {
 		p.kit = p.kit.HoldType(s.gearTuning(), f)
 	}
 	s.refit(p)

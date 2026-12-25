@@ -17,21 +17,21 @@ type Shown struct {
 // piece only beside a weapon for one hand: a type lent for a run may be neither.
 func (k Kit) Shown(hand progress.Type) (out [loot.Slots]Shown) {
 	for s := range loot.Slots {
-		p, ok := k.WornIn(s)
-		if !ok {
-			continue
+		if p, ok := k.WornIn(s); ok && p.active(hand) {
+			out[s] = Shown{Tier: p.Tier, Unique: p.Unique}
 		}
-		switch s {
-		case loot.MainHand:
-			if f, _ := p.WeaponType(); f != hand {
-				continue
-			}
-		case loot.OffHand:
-			if hand.Built() && loot.Built().Weapons[hand].TwoHanded {
-				continue
-			}
-		}
-		out[s] = Shown{Tier: p.Tier, Unique: p.Unique}
 	}
 	return out
+}
+
+// active says whether a worn piece applies with the weapon actually in hand.
+func (p Piece) active(hand progress.Type) bool {
+	switch p.Slot {
+	case loot.MainHand:
+		f, ok := p.WeaponType()
+		return ok && f == hand
+	case loot.OffHand:
+		return !hand.Built() || !loot.Built().Weapons[hand].TwoHanded
+	}
+	return true
 }

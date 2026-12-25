@@ -307,9 +307,9 @@ func (s Stats) Add(o Stats) Stats {
 
 // Of gives what one worn piece gives a keeper with a weapon of hand in their
 // hands: its numbers and its gild. A weapon counts only when it is the one in
-// hand. Every other piece gives all it has to everyone.
+// hand. A lent two-handed weapon also puts the shield out of use.
 func (t *Tuning) Of(p Piece, hand progress.Type) Stats {
-	if f, ok := p.WeaponType(); p.Slot == loot.MainHand && (!ok || f != hand) {
+	if !p.active(hand) {
 		return Stats{}
 	}
 	more := t.gilded(p)
@@ -320,7 +320,12 @@ func (t *Tuning) Of(p Piece, hand progress.Type) Stats {
 // hand in their hands.
 func (t *Tuning) Stats(k Kit, hand progress.Type) Stats {
 	var s Stats
-	for slot := range loot.Slots {
+	// Keep the old armour order. Adding fractional gild bonuses in a
+	// different order can round a half point of health down after conversion.
+	for _, slot := range [loot.Slots]loot.Slot{
+		loot.MainHand, loot.Helm, loot.Chest, loot.Boots, loot.Gloves, loot.Legs,
+		loot.Amulet, loot.Cape, loot.Ring, loot.OffHand,
+	} {
 		if p, ok := k.WornIn(slot); ok {
 			s = s.Add(t.Of(p, hand))
 		}

@@ -248,3 +248,20 @@ func TestTheRecordOfTheNewModel(t *testing.T) {
 		}
 	}
 }
+
+// A shield gives nothing while a lent weapon takes both hands.
+func TestLentBowSuspendsShieldStats(t *testing.T) {
+	tn := Built()
+	k, shield := with(StartBare(tn), made(t, loot.OffHand, loot.BogHide, loot.Common, 0))
+	k, err := k.Equip(shield.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lent := k.HoldType(tn, progress.Bow)
+	if got := tn.Stats(lent, progress.Bow); got != (Stats{}) {
+		t.Errorf("shield counted with lent bow: %+v", got)
+	}
+	if got := tn.Stats(lent, progress.NoWeapon); got != tn.Of(shield, progress.NoWeapon) || got.Armour == 0 {
+		t.Errorf("shield after returning bow: %+v", got)
+	}
+}

@@ -1835,8 +1835,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   in capitals, what is worn and its rarity in the rarity's colour (the
   tile's edge too, but for a Common piece, whose edge is the panels' line:
   `qualityEdge`). The Main Hand tile says "Bow · Lv 6" and "In Hand", with
-  a gold edge. An empty slot is dashed: "Empty", "Find in Spring
-  dungeons!". A click on a slot opens Inventory with only that slot's
+  a gold edge. An empty slot is dashed: "Empty", "Find in
+  dungeons!", or "Find in a zone!" for the Cape, the Ring and the
+  Off-Hand. A click on a slot opens Inventory with only that slot's
   pieces ("Show all" lists them all again). At the foot of EQUIPPED GEAR,
   a card 36 high (#367 part 4): a gold flame and "Epic piece:
   sure within 3 Nature Elemental wins" in `textDim`, or, gold-edged in

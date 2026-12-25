@@ -385,6 +385,15 @@ func (s *scene) drawWornGear(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 	}
 }
 
+// slotHint says where a piece for an empty slot is found: Spring's dungeons
+// give no cape, ring or off-hand piece. It fits a tile in one line.
+func slotHint(slot loot.Slot) string {
+	if gear.Spring(slot) {
+		return "Find in dungeons!"
+	}
+	return "Find in a zone!"
+}
+
 // slotTile draws a slot of the doll: its picture, its name, what is worn
 // and its quality; an empty slot is dashed, with where to find gear.
 func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot loot.Slot, r ui.Rect) {
@@ -407,7 +416,7 @@ func (s *scene) slotTile(g *game, t *gear.Tuning, kit gear.Kit, slot loot.Slot, 
 		}
 		dashed(k, r, edge)
 		s.drawSlotIcon(slot, icon.Inset(2), gear.Piece{}, fadedBy(ui.TextDim, 0.5))
-		const find = "Find in Spring dungeons!"
+		find := slotHint(slot)
 		if k.Measure(find, ui.Small, ui.Plain) > wide {
 			ty = r.Y + 6 // it takes two lines
 		}
@@ -481,6 +490,10 @@ func gainWords(t *gear.Tuning, kit gear.Kit, p gear.Piece, hand progress.Type) (
 		return t.Of(q, hand)
 	}
 	now := of(p)
+	if p.Slot == loot.OffHand {
+		// Equip puts a two-handed weapon away, so the shield will count.
+		now = t.Of(p, progress.NoWeapon)
+	}
 	was := gear.Stats{}
 	if worn, ok := kit.WornIn(p.Slot); ok {
 		was = of(worn)

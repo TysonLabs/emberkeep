@@ -160,8 +160,12 @@ func craft(k gear.Kit, t *gear.Tuning, r proto.Craft, roll gear.Rand) (gear.Kit,
 // for both hands off: the hands are bare. Their most health follows their gear.
 func (s *Server) keepKit(p *player, kit gear.Kit) {
 	was := p.kit.Worn[loot.MainHand]
+	// An unlocked two-handed type can still be held after its last piece
+	// was broken down. A shield displaces that weapon too.
+	offChanged := kit.Worn[loot.OffHand] != p.kit.Worn[loot.OffHand]
+	displaced := offChanged && p.char.Hand.Built() && loot.Built().Weapons[p.char.Hand].TwoHanded
 	p.kit, s.dirty = kit, true
-	if id := kit.Worn[loot.MainHand]; id != was {
+	if id := kit.Worn[loot.MainHand]; id != was || displaced {
 		f := progress.NoWeapon
 		if w, ok := kit.WornIn(loot.MainHand); ok {
 			f, _ = w.WeaponType()
@@ -191,11 +195,21 @@ func (s *Server) refit(p *player) {
 // holdFamily wears the best weapon of the family in hand from the pack,
 // after a SetWeapon, and tells the keeper their gear when it changed.
 func (s *Server) holdFamily(p *player) {
-	kit := p.kit.HoldType(s.gearTuning(), p.char.Hand)
+	hand := p.char.Hand
+	kit := p.kit.HoldType(s.gearTuning(), hand)
+	// HoldType leaves the old gear alone if no piece of this type remains.
+	// SetWeapon still selects the unlocked type and frees the hands it needs.
+	w, _ := kit.WornIn(loot.MainHand)
+	if f, ok := w.WeaponType(); !ok || f != hand {
+		kit.Worn[loot.MainHand] = 0
+		if loot.Built().Weapons[hand].TwoHanded {
+			kit.Worn[loot.OffHand] = 0
+		}
+	}
 	if kit.Equal(p.kit) {
 		return
 	}
-	s.keepKit(p, kit)
+	p.kit = kit // setWeapon already changed the hand and will refit
 	p.toldGear(proto.ActNone, 0, proto.Kept)
 }
 

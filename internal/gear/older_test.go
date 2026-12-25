@@ -321,3 +321,25 @@ func TestOlderFaultsAreRefused(t *testing.T) {
 	}
 	checkConverted(t, tn, k, got)
 }
+
+// Gilded shares can add up to a half point: the order they are added in tells
+// which way it is rounded.
+func TestConvertedGildsKeepHalfPointOfHealth(t *testing.T) {
+	was := oldKit{
+		next: 6,
+		worn: [7]int{0, 1, 2, 3, 4, 5},
+		pieces: []oldPiece{
+			{id: 1, slot: 1, quality: 2, armour: 9, health: 5},
+			{id: 2, slot: 2, quality: 2, armour: 15, health: 14},
+			{id: 3, slot: 3, quality: 2, armour: 6, health: 3, gild: 2},
+			{id: 4, slot: 4, quality: 2, armour: 6, health: 3, gild: 2},
+			{id: 5, slot: 5, quality: 2, armour: 11, health: 9, gild: 2},
+		},
+	}
+	tn := Built()
+	k, err := ReadRecord(was.record(3), tn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkConverted(t, tn, was, k)
+}

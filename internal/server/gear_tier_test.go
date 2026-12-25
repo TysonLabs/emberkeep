@@ -254,3 +254,35 @@ func TestAZonesCreatureGivesItsTier(t *testing.T) {
 		t.Errorf("a ward gave %v", got)
 	}
 }
+
+// A type taken in hand with no piece of it left gives way to a shield too.
+func TestShieldDisplacesBowAfterSalvage(t *testing.T) {
+	t.Parallel()
+	s, ann, p := bare(t)
+	s.giveWeapon(p, progress.SwordShield)
+	bow, _ := s.giveWeapon(p, progress.Bow)
+	shield := give(s, ann.who, tierPiece(t, loot.OffHand, loot.BogHide, loot.Uncommon, 0))
+	s.Handle(ann.who, proto.BreakDown{Piece: bow})
+	s.Handle(ann.who, proto.SetWeapon{Family: progress.Bow})
+	if p.char.Hand != progress.Bow {
+		t.Fatal("could not select unlocked bow")
+	}
+	s.Handle(ann.who, proto.Equip{Piece: shield})
+	if !p.kit.IsWorn(shield) || p.char.Hand != progress.NoWeapon || p.kit.Worn[loot.MainHand] != 0 {
+		t.Errorf("shield left hand %v and worn %v", p.char.Hand, p.kit.Worn)
+	}
+}
+
+// What a keeper wears is as it was after a loan, also of a type they own.
+func TestLoanOverBareHandsPreservesShield(t *testing.T) {
+	t.Parallel()
+	s, ann, p := bare(t)
+	bow, _ := s.giveWeapon(p, progress.Bow)
+	shield := give(s, ann.who, tierPiece(t, loot.OffHand, loot.BogHide, loot.Uncommon, 0))
+	s.Handle(ann.who, proto.Equip{Piece: shield})
+	s.lend(p, progress.Bow)
+	s.takeBack(p)
+	if p.char.Hand != progress.NoWeapon || !p.kit.IsWorn(shield) || p.kit.IsWorn(bow) {
+		t.Errorf("returning loan left hand %v and worn %v", p.char.Hand, p.kit.Worn)
+	}
+}
