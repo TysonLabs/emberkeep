@@ -1550,7 +1550,8 @@ out in `cmd/internal/smallmap` (`whole.go`).
   mark and no other word: a zone's or a plot's name goes to another place of its
   land when the first is taken.
 - **A world with the Home layout** ([the world's hexagons](world_hex_map.md)) has the
-  Home Keep in place of the Keep: its name with the name of its stage under it, and its hearth.
+  Home Keep in place of the Keep: its name with the name of its stage under it where
+  that fits in its hexagon, and its hearth, whose card says the stage too.
   The land nobody has yet says "The wild", once, where there is room. The plots lie
   one under the other there, so a friend's name goes outside its hexagon only over
   the wild. Nothing of the old Keep is marked or named: no wards, secrets or key doors.

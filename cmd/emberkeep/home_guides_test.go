@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -63,6 +64,9 @@ func TestAHomeMapHasNoMarkOfTheOldKeep(t *testing.T) {
 				arches++
 			case mapKeep:
 				hearth++
+				if want := "The Home Keep: " + homekeep.Built().Stages[stage].Name; m.line != want {
+					t.Errorf("stage %d: the hearth says %q, want %q", stage, m.line, want)
+				}
 				if h := l.Hearths()[0]; math.Hypot(m.x-h[0], m.z-h[1]) > 1 {
 					t.Errorf("stage %d: the middle's hearth is marked at %v %v, and is at %v", stage, m.x, m.z, h)
 				}
@@ -236,6 +240,35 @@ func TestANewStageOfTheHomeKeepIsToldOnce(t *testing.T) {
 	g.hear([]proto.Event{proto.KeepStage{Stage: 4}})
 	if b := told(); len(b) != 0 {
 		t.Errorf("an Old world tells %+v", b)
+	}
+}
+
+// The stage's name is under the Home Keep's only where there is room in the
+// hexagon, and a zone's levels are always under its name.
+func TestAStagesNameStaysInItsHexagon(t *testing.T) {
+	const side, wide = 88, 100
+	home, zone := landLabel{more: "First Warmth", plot: true, beside: true}, landLabel{more: "Lv 1-3"}
+	for per, want := range map[float64]string{0.8: "", 0.83: "First Warmth"} { // 108 is 132 blocks at 0.818
+		v := &mapView{per: per}
+		if got := home.under(side, wide, v); got != want {
+			t.Errorf("at %v the stage's line is %q, want %q", per, got, want)
+		}
+		if got := zone.under(side, wide, v); got != zone.more {
+			t.Errorf("at %v the zone's line is %q", per, got)
+		}
+	}
+}
+
+// The picture of a new stage has its banner.
+func TestThePictureOfANewStage(t *testing.T) {
+	g := keeperOnTheLand(t)
+	g.land = guidesHome(t, 1, 2)
+	showMenu(g, "keeprise")
+	if len(g.wardBanners) != 1 {
+		t.Fatalf("the banners are %+v", g.wardBanners)
+	}
+	if alpha, _ := bannerLook(g.now()-g.wardBanners[0].at, false); alpha < 1 {
+		t.Errorf("the banner shows at %v", alpha)
 	}
 }
 

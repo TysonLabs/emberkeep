@@ -204,6 +204,16 @@ type landLabel struct {
 	left              bool // and there the left comes first: the right is a keeper's
 }
 
+// under gives the label's second line, wide wide: a land's that may go beside
+// it says it only where both lines are inside, for out there a long one would
+// be on the next land.
+func (l landLabel) under(side float64, wide float32, v *mapView) string {
+	if l.beside && wide+8 > float32(side*1.5*v.per) {
+		return ""
+	}
+	return l.more
+}
+
 // places gives where the middle of a label w wide may be, from the middle of
 // the picture in design units. side is a hexagon's.
 func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32) {

@@ -172,7 +172,7 @@ func (g *game) mapMarks() []mapMark {
 	add := func(m mapMark) { out = append(out, m) }
 	if !g.land.HasKeep() {
 		x, z := g.land.Grid().Centre(hexgrid.Hex{})
-		add(mapMark{kind: mapKeep, x: x, z: z, name: "The Central Hearth", line: "The warm middle of the Home Keep."})
+		add(mapMark{kind: mapKeep, x: x, z: z, name: "The Central Hearth", line: "The Home Keep: " + homeKeepStage(g.land.KeepStage)})
 	} else if x, _, z, ok := g.land.KeepHearth(); ok {
 		add(mapMark{kind: mapKeep, x: float64(x) + 0.5, z: float64(z) + 0.5, name: "The Central Hearth", line: "The warm middle of the Keep."})
 	}
@@ -666,6 +666,7 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 	taken := append(marksRoom(seen, pic), card)
 	var want []mapLabel
 	for _, l := range g.landLabels(v.level()) {
+		l.more = l.under(g.land.Grid().Side, k.Measure(l.more, ui.Small, ui.Strong), v)
 		out := mapLabel{text: l.text, more: l.more, ink: l.ink}
 		out.w = max(k.Measure(l.text, ui.Body, ui.Strong), k.Measure(l.more, ui.Small, ui.Strong))
 		for _, p := range l.places(g.land.Grid().Side, out.w, v) {
