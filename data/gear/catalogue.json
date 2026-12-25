@@ -1,0 +1,112 @@
+{
+  "$schema_version": 1,
+  "note": "The Loot & Gear catalogue (#604, docs/loot_and_gear.md; the fields are in docs/tooling.md). Not used in play yet. Locked by the design: the ten slots, the five rarities, the six tiers and their zones, and the names of the six uniques. PLACEHOLDER, to tune by playtest: every number, cost, salvage yield, drop rate and perk chance; the rarity a craft gives; the pieces', materials' and perks' names and words; which weapons are two-handed; and each unique weapon's type and perk, but for the muck and the breath, which the design names. A piece's three numbers are attack, defense and health: start is a common piece of the first tier, and each later tier and each higher rarity adds the same again. Attack is a percent more harm, defense takes harm down to 100/(100+defense), and health adds to the keeper's 100, as damage, armour and health do in gear.json. A two-handed weapon has more attack in place of the off-hand piece's numbers, and costs as much as the two.",
+  "slots": [
+    {"id": "helm", "name": "Helm", "noun": "Helm"},
+    {"id": "chest", "name": "Chest", "noun": "Coat"},
+    {"id": "legs", "name": "Legs", "noun": "Trousers"},
+    {"id": "boots", "name": "Boots", "noun": "Boots"},
+    {"id": "gloves", "name": "Gloves", "noun": "Gloves"},
+    {"id": "cape", "name": "Cape", "noun": "Cape"},
+    {"id": "amulet", "name": "Amulet", "noun": "Amulet"},
+    {"id": "ring", "name": "Ring", "noun": "Ring"},
+    {"id": "main_hand", "name": "Main Hand", "noun": "Weapon"},
+    {"id": "off_hand", "name": "Off-Hand", "noun": "Shield"}
+  ],
+  "weapons": [
+    {"id": "sword_shield", "noun": "Sword", "two_handed": false},
+    {"id": "bow", "noun": "Bow", "two_handed": true},
+    {"id": "fire_staff", "noun": "Fire Staff", "two_handed": true},
+    {"id": "ember_censer", "noun": "Ember Censer", "two_handed": false},
+    {"id": "herb_satchel", "noun": "Herb Satchel", "two_handed": false},
+    {"id": "frost_staff", "noun": "Frost Staff", "two_handed": true},
+    {"id": "great_axe", "noun": "Great Axe", "two_handed": true},
+    {"id": "war_drum", "noun": "War Drum", "two_handed": true},
+    {"id": "sling", "noun": "Sling", "two_handed": false},
+    {"id": "warding_bell", "noun": "Warding Bell", "two_handed": false},
+    {"id": "twin_daggers", "noun": "Twin Daggers", "two_handed": true},
+    {"id": "throwing_axes", "noun": "Throwing Axes", "two_handed": true},
+    {"id": "crossbow", "noun": "Crossbow", "two_handed": true},
+    {"id": "stone_wand", "noun": "Stone Wand", "two_handed": false},
+    {"id": "storm_rod", "noun": "Storm Rod", "two_handed": false},
+    {"id": "spear", "noun": "Spear", "two_handed": true}
+  ],
+  "tiers": [
+    {
+      "id": "meadow_copper", "name": "Meadow Copper", "zone": "mossy_meadowlands", "raid": false,
+      "material": {"id": "meadow_copper_ore", "name": "Copper Ore"},
+      "weapon_word": "Copper",
+      "pieces": {"helm": "Copper Cap", "chest": "Copper Vest", "legs": "Copper Leggings", "boots": "Copper Boots", "gloves": "Copper Gloves", "cape": "Meadow Cape", "amulet": "Clover Amulet", "ring": "Copper Ring", "off_hand": "Copper Shield"}
+    },
+    {
+      "id": "crag_crystal", "name": "Crag Iron", "zone": "goblin_crags", "raid": false,
+      "material": {"id": "crag_crystal_shard", "name": "Crystal Shard"},
+      "weapon_word": "Crystal",
+      "pieces": {"helm": "Crag Iron Helm", "chest": "Crag Iron Breastplate", "legs": "Crag Iron Greaves", "boots": "Crag Iron Boots", "gloves": "Crag Iron Gauntlets", "cape": "Crag Cloak", "amulet": "Crystal Amulet", "ring": "Crystal Ring", "off_hand": "Crystal Shield"}
+    },
+    {
+      "id": "bog_hide", "name": "Bog-Hide", "zone": "bubbling_bog", "raid": false,
+      "material": {"id": "bog_hide_moss_iron", "name": "Bog-Hide"},
+      "weapon_word": "Moss-Iron",
+      "pieces": {"helm": "Bog-Hide Hood", "chest": "Bog-Hide Coat", "legs": "Bog-Hide Trousers", "boots": "Bog-Hide Boots", "gloves": "Bog-Hide Gloves", "cape": "Mossy Cape", "amulet": "Moss-Iron Amulet", "ring": "Moss-Iron Ring", "off_hand": "Moss-Iron Shield"}
+    },
+    {
+      "id": "amber_gilt", "name": "Amber-Gilt", "zone": "whispering_amberwood", "raid": false,
+      "material": {"id": "amber_sap", "name": "Amber Sap"},
+      "weapon_word": "Amber",
+      "pieces": {"helm": "Amber-Gilt Helm", "chest": "Amber-Gilt Coat", "legs": "Amber-Gilt Trousers", "boots": "Amber-Gilt Boots", "gloves": "Amber-Gilt Gloves", "cape": "Lantern Cape", "amulet": "Amber Amulet", "ring": "Amber Ring", "off_hand": "Lantern-Wood Shield"}
+    },
+    {
+      "id": "ashen_obsidian", "name": "Ashen Obsidian", "zone": "dragons_mountain_keep", "raid": false,
+      "material": {"id": "ashen_obsidian_ingot", "name": "Obsidian Ingot"},
+      "weapon_word": "Obsidian",
+      "pieces": {"helm": "Ashen Helm", "chest": "Ashen Breastplate", "legs": "Ashen Greaves", "boots": "Ashen Boots", "gloves": "Ashen Gauntlets", "cape": "Ashen Cloak", "amulet": "Obsidian Amulet", "ring": "Obsidian Ring", "off_hand": "Obsidian Shield"}
+    },
+    {
+      "id": "heartfire_dragonscale", "name": "Heartfire Dragonscale", "zone": "heartfire_dragon", "raid": true,
+      "material": {"id": "heartfire_dragon_scale", "name": "Dragon Scale"},
+      "weapon_word": "Heartfire",
+      "pieces": {"helm": "Dragonscale Helm", "chest": "Dragonscale Breastplate", "legs": "Dragonscale Greaves", "boots": "Dragonscale Boots", "gloves": "Dragonscale Gauntlets", "cape": "Dragonscale Cape", "amulet": "Heartfire Amulet", "ring": "Heartfire Ring", "off_hand": "Dragonscale Shield"}
+    }
+  ],
+  "stats": [
+    {"id": "helm", "cost": 14, "start": [0, 2, 1], "per_tier": [0, 2, 1], "per_rarity": [0, 1, 0]},
+    {"id": "chest", "cost": 20, "start": [0, 4, 4], "per_tier": [0, 3, 2], "per_rarity": [0, 1, 1]},
+    {"id": "legs", "cost": 16, "start": [0, 3, 2], "per_tier": [0, 2, 1], "per_rarity": [0, 1, 0]},
+    {"id": "boots", "cost": 12, "start": [0, 1, 1], "per_tier": [0, 1, 1], "per_rarity": [0, 1, 0]},
+    {"id": "gloves", "cost": 12, "start": [0, 1, 1], "per_tier": [0, 1, 1], "per_rarity": [0, 1, 0]},
+    {"id": "cape", "cost": 14, "start": [0, 1, 2], "per_tier": [0, 1, 2], "per_rarity": [0, 0, 1]},
+    {"id": "amulet", "cost": 12, "start": [0, 0, 4], "per_tier": [0, 0, 4], "per_rarity": [0, 0, 1]},
+    {"id": "ring", "cost": 12, "start": [1, 0, 0], "per_tier": [2, 0, 0], "per_rarity": [1, 0, 0]},
+    {"id": "main_hand", "cost": 22, "start": [4, 0, 0], "per_tier": [5, 0, 0], "per_rarity": [2, 0, 0]},
+    {"id": "off_hand", "cost": 16, "start": [0, 3, 0], "per_tier": [0, 2, 1], "per_rarity": [0, 1, 0]},
+    {"id": "two_handed", "cost": 38, "start": [7, 0, 0], "per_tier": [7, 0, 0], "per_rarity": [3, 0, 0]}
+  ],
+  "craft_rarity": "uncommon",
+  "salvage": [1, 2, 3, 5, 8],
+  "perks": [
+    {"id": "muck_walker", "name": "Muck Walker", "words": "Muck does not slow you down.", "slots": []},
+    {"id": "breath_blocker", "name": "Breath Blocker", "words": "Blocks Heartfire breath.", "slots": []},
+    {"id": "big_shove", "name": "Big Shove", "words": "Your big hits push enemies back.", "slots": ["main_hand"]},
+    {"id": "lantern_light", "name": "Lantern Light", "words": "You light up dark places.", "slots": ["amulet"]},
+    {"id": "second_wind", "name": "Second Wind", "words": "Beat an enemy to get some health back.", "slots": ["chest", "legs"]},
+    {"id": "warm_spark", "name": "Warm Spark", "words": "Your hits throw a spark at one more enemy.", "slots": ["ring"]},
+    {"id": "lucky_finder", "name": "Lucky Finder", "words": "You find more things to craft with.", "slots": ["helm", "boots", "gloves"]},
+    {"id": "good_friend", "name": "Good Friend", "words": "Friends near you get hurt less.", "slots": ["cape", "off_hand"]}
+  ],
+  "uniques": [
+    {"id": "crystal_troll_maul", "name": "Crystal Troll's Heavy Maul", "slot": "main_hand", "tier": "crag_crystal", "weapon": "great_axe", "model": "crystal_troll_maul", "perk": "big_shove"},
+    {"id": "bog_walker_boots", "name": "Bog-Walker Boots", "slot": "boots", "tier": "bog_hide", "model": "bog_walker_boots", "perk": "muck_walker"},
+    {"id": "amber_lantern_staff", "name": "Amber Lantern Staff", "slot": "main_hand", "tier": "amber_gilt", "weapon": "fire_staff", "model": "amber_lantern_staff", "perk": "lantern_light"},
+    {"id": "dread_knight_ashen_blade", "name": "Dread Knight's Ashen Blade", "slot": "main_hand", "tier": "ashen_obsidian", "weapon": "sword_shield", "model": "dread_knight_ashen_blade", "perk": "second_wind"},
+    {"id": "heartfire_dragon_scale_shield", "name": "Heartfire Dragon Scale Shield", "slot": "off_hand", "tier": "heartfire_dragonscale", "model": "heartfire_dragon_scale_shield", "perk": "breath_blocker"},
+    {"id": "heartfire_greatsword", "name": "Heartfire Greatsword", "slot": "main_hand", "tier": "heartfire_dragonscale", "weapon": "great_axe", "model": "heartfire_greatsword", "perk": "warm_spark"}
+  ],
+  "perk_chance": {"rare": 0.5, "epic": 1},
+  "drops": {
+    "enemy": {"material_chance": 0.1, "materials": [1, 1], "pieces": 1, "piece_chance": 0.02, "rarities": [70, 25, 5, 0, 0], "unique_chance": 0},
+    "pack_leader": {"material_chance": 0.4, "materials": [1, 2], "pieces": 1, "piece_chance": 0.2, "rarities": [45, 35, 17, 3, 0], "unique_chance": 0.01},
+    "boss": {"material_chance": 1, "materials": [3, 5], "pieces": 2, "piece_chance": 1, "rarities": [0, 45, 42, 13, 0], "unique_chance": 0.2},
+    "raid_boss": {"material_chance": 1, "materials": [15, 20], "pieces": 3, "piece_chance": 1, "rarities": [0, 0, 60, 40, 0], "unique_chance": 1}
+  }
+}

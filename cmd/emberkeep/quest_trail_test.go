@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
@@ -159,7 +160,7 @@ func TestWhoWearsTheCape(t *testing.T) {
 	if !g.wearsCape(me) || !g.wearsCape(friend) {
 		t.Errorf("the player has it on: %t, and the friend: %t", g.wearsCape(me), g.wearsCape(friend))
 	}
-	if a, b := capeLift(0, 1, true), capeLift(14, 1, true); a >= b || b > capeMost {
+	if a, b := figure.CapeLift(0, 1, true), figure.CapeLift(14, 1, true); a >= b || b > 1 {
 		t.Errorf("it hangs at %.2f, and flies at %.2f", a, b)
 	}
 }

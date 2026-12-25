@@ -64,6 +64,7 @@ func main() {
 	models := flag.String("models", "models", "a folder of characters made in a voxel editor")
 	item := flag.String("item", "", "show this item on its own from every side: its number in -list, or its name")
 	flag.StringVar(&handsFrom, "hands", "", "every character wears the hands of this character, its number or name, to see the hands slot show its own piece")
+	wear := flag.String("wear", "", "every character wears these loot pieces: a tier's id, a boss's piece, or slot=name, with commas between: "+wearNames()+"; with -item \"Armour stand\" the stand wears them")
 	hold := flag.String("hold", "own", "what the character holds: an item's number or name, own for what it came with, or none")
 	motion := flag.String("motion", "", "show this movement moment by moment: "+strings.Join(pose.MotionNames(), ", ")+"; for a creature: "+strings.Join(creature.MotionNames(), ", "))
 	stood := flag.String("pose", "stand", "for a sheet of views or a line-up: the movement to hold the character in")
@@ -217,6 +218,9 @@ func main() {
 			*motion, spinning = *stood, true
 		}
 		given = append(given, "motion")
+	}
+	if wearing, err = lookFrom(*wear); err != nil {
+		fail(err)
 	}
 	if *silhouettes != "" {
 		if err := saveSilhouettes(*silhouettes, *out); err != nil {
@@ -511,6 +515,9 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	if err != nil {
 		return err
 	}
+	if err := wearLook(models); err != nil {
+		return err
+	}
 	if err := wearHands(models); err != nil {
 		return err
 	}
@@ -525,6 +532,14 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		names[i], r.kinds[i] = models[i].Name, models[i].Kind
 	}
 	items := withStarters(figure.Items(models))
+	if item != "" || list {
+		stand, err := figure.NewStand(wearing, true)
+		if err != nil {
+			return err
+		}
+		defer stand.Unload()
+		items = append(items, stand.Item())
+	}
 	itemNames := make([]string, len(items))
 	for i, it := range items {
 		itemNames[i] = it.Name
@@ -688,7 +703,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		if c.alone >= 0 {
 			st.draw(shot, showItem(&figure.Display{Item: items[c.alone], Sun: sun}), from, at)
 		} else {
-			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun}
+			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun, CapeLift: r.fx.flying(r.motion, c.clock)}
 			if b := c.beast; b != nil {
 				who.Stance, who.Lift, who.X, who.Squash = b.stance, b.lift, float32(b.shift), float32(b.squash)
 			} else {

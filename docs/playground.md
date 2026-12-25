@@ -706,6 +706,28 @@ and leaves that character out. Fix the file and save: the character comes
 back. See [Making a character](models.md) for the files a character is made
 of.
 
+## Loot on a character
+
+`-wear` puts Design's loot pieces on a character (#604). Later names go on over earlier ones:
+
+```
+./bin/playground -wear crag_crystal -out crag.png
+./bin/playground -wear bog_hide,bog_walker_boots -motion run -out bog.png
+./bin/playground -wear amber_gilt,helm=none -out amber.png
+./bin/playground -wear crystal_troll_maul -motion great-axe-sweep -out maul.png
+./bin/playground -wear ashen_obsidian -item "Armour stand" -out stand.png
+```
+
+- The tiers are `meadow_copper`, `crag_crystal`, `bog_hide`, `amber_gilt`, `ashen_obsidian` and `heartfire_dragonscale`.
+- The bosses' pieces are `bog_walker_boots`, `crystal_troll_maul`, `amber_lantern_staff`, `dread_knight_ashen_blade`,
+  `heartfire_greatsword` and `heartfire_dragon_scale_shield`.
+- The slots are `helm`, `chest`, `legs`, `boots`, `gloves`, `cape`, `main_hand` and `off_hand`. An amulet and a ring do not show.
+
+`-hold` and `-hands` still work, and go over what `-wear` gives. A weapon for both hands
+leaves the off hand empty. Look at the maul and the greatsword in the `great-axe-` movements, and at
+the staff in the `staff-` ones: in a movement made for another weapon the left hand lets go
+when it cannot reach. Reduced motion stops cape sway while keeping the lift from movement.
+
 ## The three kinds of sheet
 
 | Sheet | Command | What it shows |
@@ -742,6 +764,7 @@ of.
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
 | `-silhouettes WEAPON` | none | With `-out`: save the black shape of the weapon's basic attack and of each skill at its hit, from the side and from in front (#478): `sword_shield`, `bow`, `fire_staff` or `ember_censer`. It opens no window, not even a hidden one. The sheet has no words, so it can test whether the skills can be told apart; the order is printed |
 | `-hands N` or `-hands NAME` | none | Every character wears the hands of this character, by its number in `-list` or its name: the hands slot showing its own piece (#193). Not for a creature, and not with `-item`. See "The hand" in [models.md](models.md) |
+| `-wear NAMES` | none | Every person wears these pieces of loot (#604), with commas between: a tier for all its pieces, a boss's piece for its own slot, or `slot=name` for one slot, with `none` to leave it out. See "Loot on a character" |
 | `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left; the Bow (`"Hunter's bow"`) goes in the left hand alone (#341), on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |

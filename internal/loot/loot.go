@@ -1,7 +1,8 @@
-// Package loot has the words of the Loot & Gear system (#604): the ten
+// Package loot has the rules of the Loot & Gear system (#604): the ten
 // equipment slots, the five rarities, the six material tiers, a piece's
-// three numbers and its perk, and how two pieces compare. The design is in
-// docs/loot_and_gear.md.
+// three numbers and its perk, and how two pieces compare. The Catalogue has
+// every piece, what it costs, what it gives back and what drops it, and
+// Worn is what a keeper wears. The design is in docs/loot_and_gear.md.
 //
 // Nothing here is saved or sent yet: package gear still has the seven slots
 // of #323. It takes these over in a change of its own, with an upgrade of

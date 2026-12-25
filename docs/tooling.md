@@ -58,6 +58,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `weapons/<id>.json`, one for each weapon | 3 | `internal/combat` (`families.go`); its skill levels are checked against `progress/progress.json` (the folder's, else the built-in one) | "Weapon families" in [Architecture](architecture.md) |
 | `weapons/mixes/<id>.json`, one for each mix | 2 | `internal/combat` (`mixes.go`); its skills are checked against the weapons' files (the folder's, else the built-in one) | "Mixes" in [Weapon skills](skills.md#mixes-484) |
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
+| `gear/catalogue.json` | 1 | `internal/loot` (`catalogue.go`); its zones are checked against `world/zones.json` (the folder's, else the built-in one) | "gear/catalogue.json" below |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `audio/recipes/*.json` | 1 | `internal/synth` (`recipe.go`) | "Recipes" in [Sound](audio.md) |
@@ -193,6 +194,28 @@ between them. It is rolled once, and each one of that number is any of those cre
 all as likely. Two or more must have the name, with the same `count` and `night_extra`;
 `most_awake` counts them once. Each keeps its own levels, health, harm, XP and loot. The
 Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
+
+### gear/catalogue.json
+
+Every piece of the new loot (#604, [Loot and gear](loot_and_gear.md)): what
+it gives, what it costs to craft, what it gives back and what drops it. The
+game does not use it yet. The reader refuses an unknown or missing field, and
+a list that is not whole and in its order. No piece asks for a level, so the
+file has no field for one. Words are for a child of six: short and plain.
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people; it says which values are placeholders |
+| `slots[]` | The ten slots, in the order of `internal/loot`: `id`, `name` on screen, and the `noun` for a piece with no name of its own |
+| `weapons[]` | The sixteen weapon types, in the order of `progress.json`: `id`, the `noun` in a piece's name, and `two_handed` |
+| `tiers[]` | The six tiers in order: `id` (the folder of Design's models), `name`, `zone` (an id of `world/zones.json`, or the raid's own id with `raid` true), `material` (`id` and `name`), `weapon_word` (before a weapon's noun: "Copper Bow") and `pieces`, the name of each other slot's piece |
+| `stats[]` | The ten slots in order, then `two_handed`, a main-hand piece that takes both hands. `cost` (1 to 1000) is how much of its tier's material a piece costs. `start`, `per_tier` and `per_rarity` are each attack, defense and health, 0 to 1000 and not all 0. A piece gives `start`, and `per_tier` for each tier after the first, and `per_rarity` for each rarity after Common. Nothing is rolled |
+| `craft_rarity` | The rarity a craft gives: `common` or `uncommon` |
+| `salvage` | How much of its tier's material a piece of each rarity gives back: at least 1, never less than the rarity before, and always less than the cheapest `cost` |
+| `perks[]` | The perks, a closed list (the game needs code for each): `id`, `name`, `words`, and `slots`, whose Rare and Epic pieces may drop with it (none: only uniques have it) |
+| `uniques[]` | The signature pieces, always Legendary: `id`, `name`, `slot`, `tier`, `weapon` (a weapon type, for a main-hand piece only), `model` (the file's name without `.vox`) and `perk` |
+| `perk_chance` | How often a `rare` and an `epic` piece that drops has a perk (0 to 1) |
+| `drops` | For an `enemy`, a `pack_leader`, a `boss` and a `raid_boss`, what each keeper gets: `materials` (least and most) at `material_chance`; `pieces` pieces (0 to 10), each at `piece_chance`, their `rarities` in percent (they make 100, and Legendary is 0); and one of the zone's uniques at `unique_chance`, or an Epic piece in a zone with none |
 
 ### The Keep's plan
 

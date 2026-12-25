@@ -2,12 +2,15 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
 )
@@ -42,6 +45,40 @@ func (v *validation) encounters(path string, b []byte) error {
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}
+	zones, err := v.zoneFile()
+	if zones == nil {
+		return err
+	}
+	for _, t := range all {
+		errs = append(errs, t.CheckZone(path, zones)...)
+	}
+	return errors.Join(errs...)
+}
+
+// catalogue checks the Loot & Gear catalogue (#604): the file, then each
+// tier's zone against the folder's zones, or the game's when the folder has
+// none.
+func (v *validation) catalogue(path string, b []byte) error {
+	c, err := loot.Read(path, b)
+	if err != nil {
+		return err
+	}
+	zones, err := v.zoneFile()
+	if zones == nil {
+		return err
+	}
+	if err := c.CheckZones(func(id string) bool {
+		return slices.ContainsFunc(zones.Zones, func(z zonefile.Zone) bool { return z.ID == id })
+	}); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	return nil
+}
+
+// zoneFile gives the folder's zones, or the game's when the folder has none.
+// It gives nil with no error for zones that do not read: their own check
+// says what is wrong with them.
+func (v *validation) zoneFile() (*zonefile.File, error) {
 	var own []byte
 	var err error
 	if v.has(zonefile.Name) {
@@ -50,14 +87,11 @@ func (v *validation) encounters(path string, b []byte) error {
 		own, err = fs.ReadFile(data.World, zonefile.Name)
 	}
 	if err != nil {
-		return err
+		return nil, err
 	}
 	zones, errs := zonefile.Read(zonefile.Name, own)
 	if len(errs) > 0 {
-		return nil // the zones' own check says what is wrong with them
+		return nil, nil
 	}
-	for _, t := range all {
-		errs = append(errs, t.CheckZone(path, zones)...)
-	}
-	return errors.Join(errs...)
+	return zones, nil
 }

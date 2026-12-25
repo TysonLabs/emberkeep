@@ -120,9 +120,21 @@ What Design still needs to make for this system:
 - [ ] **UI:** the 1-second ground comparison card and the **10-slot paperdoll** character pane.
 - [ ] **Prop:** the **Home Keep Armor Stand**.
 
+What the game's code has of it (#604), shown by the playground and not in play yet:
+
+- Each tier's helm, chest, cape, sword and shield, the six boss pieces and the armour stand, from `models/gear` and
+  `models/props` (see [Making a character](models.md), "The loot pieces"). Look at them with `-wear`
+  ([The playground](playground.md)).
+- The legs, boots and gloves of each tier are the built-in shapes in the tier's colours: placeholders.
+- The icons are in `cmd/internal/ui/art`, by slot, tier, material and rarity (`cmd/internal/ui/looticons.go`). A piece
+  that has no icon of its tier has its slot's Ashen Obsidian one: a placeholder.
+
 ---
 
 ## 8. Open Details (not yet decided; do not block the core loop)
+
+Until they are decided, `data/gear/catalogue.json` holds placeholder values for the drop rates, the salvage yields, the
+costs and the numbers ([Tooling](tooling.md#gearcataloguejson)); [Balance](balance.md) counts what they give.
 
 - Exact drop rates per rarity, and whether Common/Uncommon pieces ever carry a perk (locked: perks are on Rare/Epic/Legendary).
 - Salvage yields per rarity and tier.

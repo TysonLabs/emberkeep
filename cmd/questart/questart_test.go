@@ -27,6 +27,7 @@ func TestTheFilesAreWhatItDraws(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]bool{}
+	want[modelsDir+"/armor_stand.vox"] = true // Design's own, for the loot (#604)
 	for _, f := range list {
 		want[f.path] = true
 		got, err := os.ReadFile(filepath.Join(top, filepath.FromSlash(f.path)))

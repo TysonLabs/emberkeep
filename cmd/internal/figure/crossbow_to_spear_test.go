@@ -95,8 +95,7 @@ func stanceOf(t *testing.T, id, part string) *pose.Action {
 // posed gives a keeper holding a weapon in one of its stances.
 func posed(m *Model, it *Item, stance *pose.Action) (*Figure, *FirstPerson) {
 	// The animator takes only a stance it knows as a new movement.
-	pose.Moves[stance.Name] = stance
-	defer delete(pose.Moves, stance.Name)
+	defer lend(stance.Name, stance)()
 	a := pose.Animator{Body: pose.Standard}
 	still := pose.Input{Ground: true, Ready: true}
 	a.Settle(pose.Motion{Lead: still, Then: still, Still: 30, Stance: stance})
