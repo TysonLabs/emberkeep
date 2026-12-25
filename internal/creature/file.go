@@ -242,6 +242,9 @@ func readKind(folder fs.FS, b []byte) (*Kind, error) {
 	}
 	k.findNamed()
 	k.Joints = jointsOf(k)
+	if k.Life != nil {
+		k.Life.place(k)
+	}
 	return k, nil
 }
 

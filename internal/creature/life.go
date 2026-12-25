@@ -33,6 +33,9 @@ type Life struct {
 	// ActEvery seconds.
 	Acts     []string
 	ActEvery float64
+	// joints is the place in the kind's Joints of each bone's turn about
+	// each axis, or -1.
+	joints [][rig.Yaw + 1]int
 }
 
 // Wave turns a bone to and fro with the breath.
@@ -284,6 +287,21 @@ func (k *Kind) lifeJoint(at, bone, axis string, degrees float64) (int, rig.Axis,
 	return b, a, nil
 }
 
+// place finds the joints the life moves, once the kind has them.
+func (l *Life) place(k *Kind) {
+	l.joints = make([][rig.Yaw + 1]int, len(k.Bones))
+	for b := range l.joints {
+		for x := range l.joints[b] {
+			l.joints[b][x] = -1
+		}
+	}
+	for i := range k.Joints {
+		if j := &k.Joints[i]; j.Move == 0 {
+			l.joints[j.Bone][j.Axis] = i
+		}
+	}
+}
+
 // chance gives a number from 0 to 1 that looks random, the same each time
 // for the same creature, twitch and turn.
 func chance(seed uint64, which, turn, use int) float64 {
@@ -467,11 +485,9 @@ func (a *Animator) live(s rig.Stance, lift float64) (rig.Stance, float64) {
 	vals, touched := a.room()
 	k.under(s, lift, vals)
 	add := func(bone int, axis rig.Axis, v float64) {
-		for i := range k.Joints {
-			if j := &k.Joints[i]; j.Move == 0 && j.Bone == bone && j.Axis == axis {
-				vals[i] += v
-				touched[i] = true
-			}
+		if i := l.joints[bone][axis]; i >= 0 {
+			vals[i] += v
+			touched[i] = true
 		}
 	}
 	still := 1 - a.moving
