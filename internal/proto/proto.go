@@ -981,7 +981,7 @@ const (
 	HopLunge     = 23 // the meadow Sproutling leaps onto a circle
 	PollenPop    = 24 // its Pollen Pop: a circle round it
 	AcornLob     = 25 // the Acorn Slinger's shot down a strip
-	AcornScatter = 26 // its Triple-Acorn Scatter: a circle
+	AcornScatter = 26 // its Triple-Acorn Scatter: a circle round it
 	HornCharge   = 27 // the meadow Brambleback charges down a strip
 	ThornShake   = 28 // its Thorn-Shake: a circle round it
 	StoneSweep   = 29 // the Mossy Ruin Golem's fist: a strip

@@ -2153,7 +2153,7 @@ bring them out:
 | Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
 |---|---|---|---|---|---|---|---|
 | Pollen Pop | Sproutling (meadow) | circle round it, radius 2 | 1.0 s | to 1.8 s | 2.3 s | 8 s | 2.2, 6 |
-| Triple-Acorn Scatter | Acorn Slinger | circle at the target, radius 2.5 | 1.0 s | to 1.4 s | 2.05 s | 8 s | 5.5, 8 |
+| Triple-Acorn Scatter | Acorn Slinger | circle round it, radius 2.5 | 1.0 s | to 1.4 s | 2.05 s | 8 s | 2.7, 8 |
 | Thorn-Shake | Brambleback (meadow) | circle round it, radius 2.5 | 1.1 s | to 1.9 s | 2.4 s | 8 s | 2.7, 14 |
 | Ruin Ground-Stomp | Mossy Ruin Golem | circle round it, radius 3.5 | 1.3 s | to 1.95 s | 2.8 s | 9 s | 3.7, 18 |
 | Dazzling Dust | Glasswing Moth | circle round it, radius 2.5 | 1.0 s | to 1.3 s | 2.0 s | 8 s | 2.7, 8 |
@@ -3168,8 +3168,13 @@ zone with hexagons and a creature the game does not have.
   who falls there is helped up or wakes in the Hearthyard as in a ward.
   `wardsOnLand` gives it with the Keep's.
 - **Several zones.** Each site goes by its own zone's numbers (`packZone`).
-  `most_awake` is each zone's own, so a full zone never holds up the other, and
-  the file may ask for no more than 120 in all the zones together. Where two
+  `most_awake` is each zone's own, so a full zone never holds up the other. All
+  the zones together never have more than 120 creatures out
+  (`encounter.MaxAwake`). A site comes out whole when there is room for it in
+  both, and otherwise waits. The waiting site nearest to a keeper goes first,
+  and those behind it do not take the room it waits for (`pocketsWake`). No
+  creature is taken away to make room: that comes when a site is cleared or
+  sleeps. Where two
   zones meet a keeper is in one fight with the creatures of both. They are told
   the name of one zone at a time (`zoneAt`, `WardState`): that of the nearest
   site they are at. A site of the other zone must be 8 blocks nearer before

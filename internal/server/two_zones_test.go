@@ -3,6 +3,7 @@ package server
 import (
 	"maps"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/daytime"
@@ -263,6 +264,96 @@ func TestAFullZoneLeavesTheOtherItsRoom(t *testing.T) {
 	s.pocketSleep(one)
 	if s.pocketWake(two); !two.awake {
 		t.Error("with room again the meadow's second pocket did not wake")
+	}
+}
+
+// crowdedLand is a server with four sites of up to 20 creatures in each of three
+// zones that ask for 280 awake together, and a keeper in reach of them all.
+func crowdedLand(t *testing.T) (*Server, *client) {
+	t.Helper()
+	s := newServer(t, 1)
+	s.day = daytime.Built().Phase(12)
+	s.testSites = map[string][]encounter.Site{}
+	var all []encounter.Site
+	for i, id := range []string{bogID, meadowID, "whispering_hollows"} {
+		tune := tuneOf(meadowID)
+		tune.Zone, tune.MostAwake, tune.WakeReach, tune.FirstPockets = id, []int{100, 100, 80}[i], 1e6, nil
+		tune.Pocket = slices.Clone(tune.Pocket[:1])
+		tune.Pocket[0].Count = [2]int{16, 20}
+		s.encounters = append(s.encounters, tune)
+		for j := range 4 {
+			site := wildSite(t, s, 60, 45, id+string(rune('1'+j)), encounter.Pocket, all...)
+			all, s.testSites[id] = append(all, site), append(s.testSites[id], site)
+		}
+	}
+	return s, join(t, s, "Ann")
+}
+
+// wholeOrNot fails the test if more creatures are out than may be in all, or
+// a site has some of its own out and not all.
+func wholeOrNot(t *testing.T, s *Server) {
+	t.Helper()
+	if n := len(s.packs.ward.run.foes); n > encounter.MaxAwake {
+		t.Fatalf("%d creatures are out", n)
+	}
+	for _, pk := range s.packs.pockets {
+		if n := out(pk); n != 0 && n != len(pk.slots) {
+			t.Fatalf("%s has %d of %d out", pk.ID, n, len(pk.slots))
+		}
+	}
+}
+
+// Zones that ask for 280 together never have more out than may be in all.
+// The nearest sites are those that came out, whatever their order in the
+// file, and as one is cleared the nearest that waits takes its room.
+func TestAllTheZonesShareTheMostAwake(t *testing.T) {
+	t.Parallel()
+	s, ann := crowdedLand(t)
+	pass(s, 0.1)
+	for range 5 {
+		wholeOrNot(t, s)
+		far, next := 0.0, (*pocket)(nil) // the farthest that is out, and the nearest that waits
+		at := s.at(ann.who).pos
+		var last *pocket
+		for _, pk := range s.packs.pockets {
+			switch d := pk.away(at); {
+			case pk.awake && !pk.cleared && d > far:
+				far, last = d, pk
+			case !pk.awake && !pk.cleared && (next == nil || d < next.away(at)):
+				next = pk
+			}
+		}
+		if last == nil || next == nil || next.away(at) < far {
+			t.Fatalf("%v is out and the nearer %v waits", last, next)
+		}
+		clearOut(s, last)
+		pass(s, 0.1)
+		wholeOrNot(t, s)
+		room := encounter.MaxAwake - len(s.packs.ward.run.foes)
+		if !next.awake && room >= len(next.slots) {
+			t.Fatalf("%s waits with room for %d", next.ID, room)
+		}
+	}
+}
+
+// A near site that waits for room keeps it from a smaller one farther off,
+// and comes out as soon as there is enough.
+func TestANearSiteIsNotStarvedOfRoom(t *testing.T) {
+	t.Parallel()
+	s := apartZones(t, 1, encounter.Pocket, encounter.Pocket, encounter.Roam)
+	one, near, small := s.packs.pockets[1], s.packs.pockets[2], s.packs.pockets[3]
+	s.pocketWake(one)
+	near.zone.tune.MostAwake = out(one) + 2
+	wait := []waker{{small, 90}, {near, 10}}
+	s.pocketsWake(wait)
+	if near.awake || small.awake {
+		t.Fatalf("near %v, small %v", near.awake, small.awake)
+	}
+	s.pocketSleep(one)
+	near.zone.tune.MostAwake = len(near.slots)
+	s.pocketsWake(wait)
+	if out(near) != len(near.slots) || small.awake {
+		t.Errorf("with room %d of the near site's %d are out, small %v", out(near), len(near.slots), small.awake)
 	}
 }
 

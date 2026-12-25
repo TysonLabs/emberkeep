@@ -7,8 +7,10 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // brook is a small world: grass whose top is at 20, with a stream one block
@@ -208,5 +210,57 @@ func BenchmarkTheDucksStand(b *testing.B) {
 	f := wildlife.NewDucks(wildlife.DuckStream{Points: [][2]float64{{4, 32.5}, {60, 32.5}}, Width: 5})
 	for i := range b.N {
 		duckStand(land, f, float64(i%100))
+	}
+}
+
+// Each stream of a generated meadow has a family, which goes along it, in its
+// water or on its bank, all the way round; a land with no meadow has none.
+func TestTheDucksFollowTheMeadowsStreams(t *testing.T) {
+	oldModels := creatureModels
+	t.Cleanup(func() { creatureModels = oldModels })
+	creatureModels = []figure.Model{{Kind: creature.Named("duck_family")}}
+	if got := duckStreams(&game{land: worldgen.Fresh(1, 1)}); len(got) != 0 {
+		t.Errorf("a land with no meadow has %d streams", len(got))
+	}
+	l := worldgen.Fresh(1, 1).WithMeadow(hexgrid.Hex{Q: 1, R: 3}, hexgrid.Hex{Q: 2, R: 2})
+	streams := duckStreams(&game{land: l})
+	if len(streams) != len(l.Meadow().Streams) || len(streams) == 0 {
+		t.Fatalf("%d streams of %d", len(streams), len(l.Meadow().Streams))
+	}
+	valley := l.Generate()
+	land := wildlife.Terrain{W: valley}
+	for i, st := range streams {
+		f := wildlife.NewDucks(st)
+		if f == nil {
+			t.Fatalf("stream %d has no family", i)
+		}
+		seen, wet, all := 0, 0, 0
+		for along := 0.0; along < f.Long(); along += 0.5 {
+			all++
+			pos, ok := duckStand(land, f, along)
+			if !ok {
+				continue
+			}
+			seen++
+			if l.KindAt(int(math.Floor(pos[0])), int(math.Floor(pos[2]))) != worldgen.Meadow {
+				t.Fatalf("stream %d: they are out of the meadow at %v", i, pos)
+			}
+			if _, in, _ := ducksHeight(land, [2]float64{pos[0], pos[2]}); in {
+				wet++
+			}
+		}
+		t.Logf("stream %d: seen at %d of %d places, %d in the water", i, seen, all, wet)
+		if seen < all*9/10 || wet < all/3 {
+			t.Errorf("stream %d: seen at %d of %d places, %d in the water", i, seen, all, wet)
+		}
+		// The game draws the family to a player beside it.
+		g := &game{land: l, valley: valley}
+		g.wall = func() float64 { return 1 }
+		g.day.Set(0.1, 1440, 1)
+		at := f.On(g.day.Phase(1), g.daySeconds())
+		g.player.Pos = [3]float64{at.At[0], 0, at.At[1]}
+		if figs := new(ducks).update(g, true); len(figs) == 0 {
+			t.Errorf("stream %d: the family beside the player is not drawn", i)
+		}
 	}
 }

@@ -380,8 +380,8 @@ var (
 	PollenPop = &Attack{ID: 24, Name: "Pollen Pop", Range: 2.2, Harm: 6, Cooldown: 8, Around: true}
 	// AcornLob is the Acorn Slinger's.
 	AcornLob = &Attack{ID: 25, Name: "Acorn Lob", Range: 5.5, Harm: 6, Cooldown: 2.8}
-	// AcornScatter is its special: three acorns where its target stood.
-	AcornScatter = &Attack{ID: 26, Name: "Triple-Acorn Scatter", Range: 5.5, Harm: 8, Cooldown: 8}
+	// AcornScatter is its special: three acorns fly out round it.
+	AcornScatter = &Attack{ID: 26, Name: "Triple-Acorn Scatter", Range: 2.7, Harm: 8, Cooldown: 8, Around: true}
 	// HornCharge is the meadow Brambleback's. It has no shell up: it can be
 	// hit all the way.
 	HornCharge = &Attack{ID: 27, Name: "Horn Charge", Range: 6.5, Harm: 12, Cooldown: 3}
