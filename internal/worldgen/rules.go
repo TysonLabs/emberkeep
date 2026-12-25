@@ -26,14 +26,14 @@ const (
 	MistBlend = 48.0
 )
 
-// Open reports whether players may stand at (x, z): in the Heart or on any
-// player's land. Fogged land, and where there is no land, are closed.
+// Open reports whether players may stand at (x, z): in the Heart, on any
+// player's land or in the bog. Fogged land, and where there is no land, are closed.
 func (l Land) Open(x, z float64) bool {
 	if math.IsNaN(x) || math.IsNaN(z) || math.IsInf(x, 0) || math.IsInf(z, 0) {
 		return false
 	}
 	k := l.Kind(l.Grid().At(x, z))
-	return k == Heart || k == Plot
+	return k == Heart || k == Plot || k == Bog
 }
 
 // FitsOpen reports whether an axis-aligned square centred at (x, z) lies
@@ -118,7 +118,7 @@ func (l Land) OnHearth(x, z int) bool {
 func (l Land) Mist(x, z float64) float64 {
 	g := l.Grid()
 	nearest := math.Inf(1)
-	for _, h := range l.placedHexes() {
+	for _, h := range append(l.placedHexes(), l.bogLand()...) {
 		nearest = math.Min(nearest, g.Outside(h, x, z))
 	}
 	if nearest <= 0 {
@@ -129,10 +129,10 @@ func (l Land) Mist(x, z float64) float64 {
 }
 
 // Placed lists the middles of the placed hexagons: the Heart's, the
-// middle first, then each player's, in order. There are at most MaxPlaced.
+// middle first, then each player's, in order, then the bog's. There are at most MaxPlaced.
 func (l Land) Placed() [][2]float64 {
 	g := l.Grid()
-	hexes := l.placedHexes()
+	hexes := append(l.placedHexes(), l.bogLand()...)
 	out := make([][2]float64, 0, len(hexes))
 	for _, h := range hexes {
 		x, z := g.Centre(h)
@@ -171,7 +171,8 @@ func (l Land) Join(w *world.World) (Land, bool) {
 	if l.Players >= MaxPlayers {
 		return l, false
 	}
-	next := Land{Seed: l.Seed, Players: l.Players + 1}
+	next := l
+	next.Players++
 	before, after := l.Generate(), next.Generate()
 	x0, z0, x1, z1 := bounds(next.Grid(), next.Hexes())
 	// Trees rooted in the outermost hexagons can hang over these bounds.

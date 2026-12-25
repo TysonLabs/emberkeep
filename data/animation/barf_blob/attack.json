@@ -1,0 +1,206 @@
+{
+  "$schema_version": 1,
+  "action": "attack",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 700,
+    "strike_ms": 550,
+    "recover_ms": 500
+  },
+  "hit_ms": 700,
+  "hit": {
+    "shape": "circle",
+    "radius": 1.5
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "ready, the telegraph appears",
+      "ease": "out",
+      "joints": {
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "jaw.pitch": 0,
+        "bubble_l.pitch": 0,
+        "bubble_l.roll": 0,
+        "bubble_r.pitch": 0,
+        "bubble_r.roll": 0,
+        "root.squash": 1,
+        "root.up": 0,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 240,
+      "name": "tell: squishy crouch begins, dome tilts back, bubbles jiggle",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": 6,
+        "body.yaw": 0,
+        "head.pitch": 10,
+        "head.yaw": 0,
+        "jaw.pitch": 4,
+        "bubble_l.pitch": 8,
+        "bubble_l.roll": -10,
+        "bubble_r.pitch": -6,
+        "bubble_r.roll": 9,
+        "root.squash": 0.86,
+        "root.up": -0.05,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 500,
+      "name": "crouch held low: dome drawn back, bubbles wobbling the other way",
+      "ease": "out",
+      "joints": {
+        "body.pitch": 10,
+        "body.yaw": 0,
+        "head.pitch": 18,
+        "head.yaw": 0,
+        "jaw.pitch": 8,
+        "bubble_l.pitch": -7,
+        "bubble_l.roll": 12,
+        "bubble_r.pitch": 8,
+        "bubble_r.roll": -11,
+        "root.squash": 0.74,
+        "root.up": -0.08,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 620,
+      "name": "spring: high bouncy lunge, stretched tall, jaw wide open",
+      "ease": "in",
+      "joints": {
+        "body.pitch": -8,
+        "body.yaw": 0,
+        "head.pitch": -6,
+        "head.yaw": 0,
+        "jaw.pitch": 38,
+        "bubble_l.pitch": 10,
+        "bubble_l.roll": -6,
+        "bubble_r.pitch": 10,
+        "bubble_r.roll": 6,
+        "root.squash": 1.2,
+        "root.up": 0.55,
+        "root.forward": 0.9
+      }
+    },
+    {
+      "ms": 700,
+      "name": "splat: lands flat on the hit, jaw gaping, bubbles flung forward",
+      "ease": "out",
+      "joints": {
+        "body.pitch": -12,
+        "body.yaw": 0,
+        "head.pitch": -12,
+        "head.yaw": 0,
+        "jaw.pitch": 30,
+        "bubble_l.pitch": -12,
+        "bubble_l.roll": 8,
+        "bubble_r.pitch": -12,
+        "bubble_r.roll": -8,
+        "root.squash": 0.66,
+        "root.up": -0.1,
+        "root.forward": 1.8
+      }
+    },
+    {
+      "ms": 880,
+      "name": "splat rebound: springs back up, wobbling",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": -4,
+        "body.yaw": 0,
+        "head.pitch": 6,
+        "head.yaw": 0,
+        "jaw.pitch": 22,
+        "bubble_l.pitch": 9,
+        "bubble_l.roll": -12,
+        "bubble_r.pitch": 7,
+        "bubble_r.roll": 12,
+        "root.squash": 1.1,
+        "root.up": 0.12,
+        "root.forward": 2.0
+      }
+    },
+    {
+      "ms": 1080,
+      "name": "wobble: settles down, dome rocks forward",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": 5,
+        "body.yaw": 0,
+        "head.pitch": -8,
+        "head.yaw": 6,
+        "jaw.pitch": 14,
+        "bubble_l.pitch": -6,
+        "bubble_l.roll": 8,
+        "bubble_r.pitch": -5,
+        "bubble_r.roll": -9,
+        "root.squash": 0.9,
+        "root.up": -0.03,
+        "root.forward": 2.0
+      }
+    },
+    {
+      "ms": 1300,
+      "name": "wobble: rocks back, smaller",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": -2,
+        "body.yaw": 0,
+        "head.pitch": 5,
+        "head.yaw": -5,
+        "jaw.pitch": 8,
+        "bubble_l.pitch": 4,
+        "bubble_l.roll": -5,
+        "bubble_r.pitch": 3,
+        "bubble_r.roll": 6,
+        "root.squash": 1.04,
+        "root.up": 0.02,
+        "root.forward": 2.0
+      }
+    },
+    {
+      "ms": 1520,
+      "name": "recover: easing back to ready",
+      "ease": "in-out",
+      "joints": {
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "head.pitch": -2,
+        "head.yaw": 2,
+        "jaw.pitch": 3,
+        "bubble_l.pitch": 0,
+        "bubble_l.roll": 2,
+        "bubble_r.pitch": 0,
+        "bubble_r.roll": -2,
+        "root.squash": 0.98,
+        "root.up": 0,
+        "root.forward": 2.0
+      }
+    },
+    {
+      "ms": 1750,
+      "name": "ready",
+      "joints": {
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "head.pitch": 0,
+        "head.yaw": 0,
+        "jaw.pitch": 0,
+        "bubble_l.pitch": 0,
+        "bubble_l.roll": 0,
+        "bubble_r.pitch": 0,
+        "bubble_r.roll": 0,
+        "root.squash": 1,
+        "root.up": 0,
+        "root.forward": 2.0
+      }
+    }
+  ]
+}

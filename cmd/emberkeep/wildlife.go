@@ -213,7 +213,7 @@ const nightHour = 22
 func (w *wild) playersHearths(land worldgen.Land) [][2]float64 {
 	if w.hearths == nil || w.hearthOf != land {
 		w.hearthOf = land
-		w.hearths = land.Placed()[hexgrid.HeartHexes:]
+		w.hearths = land.Placed()[hexgrid.HeartHexes:][:land.Players]
 	}
 	return w.hearths
 }

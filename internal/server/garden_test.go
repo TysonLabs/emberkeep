@@ -200,7 +200,7 @@ func TestTheOldRootmotherSlamsAKeeperOutOfItsSweep(t *testing.T) {
 func TestSpringWindUpsAreAtLeast600ms(t *testing.T) {
 	t.Parallel()
 	for kind, m := range manners {
-		for _, a := range []*creature.Attack{m.attack, m.far} {
+		for _, a := range []*creature.Attack{m.attack, m.far, m.special} {
 			if a != nil && a.WindUp < dungeon.MinWindUp {
 				t.Errorf("kind %d: %s winds up in %v", kind, a.Name, a.WindUp)
 			}
@@ -582,7 +582,7 @@ func TestEveryDungeonShapeKeepsTheFloors(t *testing.T) {
 		}
 	}
 	for _, m := range manners {
-		for _, a := range []*creature.Attack{m.attack, m.far} {
+		for _, a := range []*creature.Attack{m.attack, m.far, m.special} {
 			if a != nil {
 				area, _ := a.Area([3]float64{}, [3]float64{5, 0, 0})
 				check(a.Name, area)

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/data"
@@ -69,7 +70,7 @@ func ReadClips(fsys fs.FS, where string) (Clips, error) {
 			}
 		}
 	}
-	for _, ac := range attackClips {
+	for _, ac := range slices.Concat(attackClips, specialClips) {
 		k := named(ac.folder)
 		c := out[k][ac.clip]
 		if c == nil {
@@ -104,5 +105,9 @@ func UseClips(clips Clips) {
 		k := named(ac.folder)
 		// ReadClips tried the attack on this clip already.
 		_ = k.arm(ac.attack, k.Clips[ac.clip])
+	}
+	for _, ac := range specialClips {
+		k := named(ac.folder)
+		_ = k.armSpecial(ac.attack, k.Clips[ac.clip])
 	}
 }

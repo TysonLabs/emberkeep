@@ -579,9 +579,9 @@ func TestCreatureFolderEffects(t *testing.T) {
 	}
 	t.Cleanup(func() { impact.UseAbilities(built) })
 	dir, own := draftCreature(t, nil, []string{"special"}, nil), t.TempDir()
-	addEvents(t, filepath.Join(dir, clipFolder, "special.json"), map[string]any{"ms": 300, "vfx": "barf_lob", "bone": "jaw"})
+	addEvents(t, filepath.Join(dir, clipFolder, "special.json"), map[string]any{"ms": 300, "vfx": "test_lob", "bone": "jaw"})
 	for _, folder := range []string{"", own} {
-		if _, err := openExternal(dir, folder); err == nil || !strings.Contains(err.Error(), `no effect "barf_lob"`) || !strings.Contains(err.Error(), "special.json") || !strings.Contains(err.Error(), "arrow") {
+		if _, err := openExternal(dir, folder); err == nil || !strings.Contains(err.Error(), `no effect "test_lob"`) || !strings.Contains(err.Error(), "special.json") || !strings.Contains(err.Error(), "arrow") {
 			t.Errorf("with -data %q: %v", folder, err)
 		}
 	}
@@ -593,13 +593,13 @@ func TestCreatureFolderEffects(t *testing.T) {
 	if err := json.Unmarshal(b, &f); err != nil {
 		t.Fatal(err)
 	}
-	f["creatures"] = map[string]any{"barf_lob": f["cues"].(map[string]any)["flare"]}
+	f["creatures"] = map[string]any{"test_lob": f["cues"].(map[string]any)["flare"]}
 	if b, err = json.Marshal(f); err != nil {
 		t.Fatal(err)
 	}
 	writeAt(t, filepath.Join(own, "effects", "abilities.json"), b)
 	e := openDraft(t, dir, own)
-	if impact.BurstLife("vfx", "barf_lob") <= 0 {
+	if impact.BurstLife("vfx", "test_lob") <= 0 {
 		t.Error("the folder's own effect is not in use")
 	}
 	was := e.stamp()
@@ -615,7 +615,7 @@ func TestCreatureFolderEffects(t *testing.T) {
 		if err := e.read(); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v", what, err)
 		}
-		if e.kind != good || impact.BurstLife("vfx", "barf_lob") <= 0 {
+		if e.kind != good || impact.BurstLife("vfx", "test_lob") <= 0 {
 			t.Errorf("%s: the last good creature or its effects are gone", what)
 		}
 	}

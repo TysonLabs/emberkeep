@@ -792,6 +792,11 @@ const (
 	OldRootmother   = 9  // the Hollow's mini-boss: Root Sweep and Root Slam
 	NatureElemental = 10 // the Elemental's Garden's end boss
 	Seedling        = 11 // a seedling the Nature Elemental calls up: it does not attack
+	// The Bubbling Bog's (#567).
+	BarfBlob      = 12 // a small bouncing blob: Bounce-Splat and Burp-Spit
+	BogGoblinMage = 13 // a goblin with a crooked staff: Staff Bolt and Bubbling Hex
+	SwampBear     = 14 // the Mossback Swamp Bear: Heavy Claw Swipe and Bog Slam
+	BarfHound     = 15 // the Three-Headed Barf Hound: Triple-Bite and Slime-Lob
 )
 
 // Thing says that something that is not a player is in the world, where
@@ -937,6 +942,15 @@ const (
 	ThornWalls     = 12 // its thorn walls with gaps
 	BloomBlast     = 13 // its Bloom Blast: a great circle round it
 	FallingPetals  = 14 // its Falling Petals: circles round the keepers
+	// The Bubbling Bog's (#567): each creature's attack, then their specials.
+	BounceSplat = 15 // the Barf Blob bounces and splats: a circle
+	StaffBolt   = 16 // the Bog Goblin Mage's bolt down a strip
+	ClawSwipe   = 17 // the Swamp Bear's Heavy Claw Swipe: a strip
+	TripleBite  = 18 // the Barf Hound's three heads bite down a strip
+	BlobSpit    = 19 // the Barf Blob's Burp-Spit: a strip
+	BogHex      = 20 // the Bog Goblin Mage's Bubbling Hex: a circle
+	BogSlam     = 21 // the Swamp Bear's Bog Slam: a circle
+	SlimeLob    = 22 // the Barf Hound's Slime-Lob: a circle
 )
 
 // The forms of the ground an attack covers, in WindUp. They are the same

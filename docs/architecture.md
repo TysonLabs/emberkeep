@@ -103,7 +103,9 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/footing` | Which ground a shape on the ground lies on: the slopes, steps and edges round its middle, whom it reaches there, and the shape cut to lie on it ("Shapes lie on the ground" in [ui.md](ui.md)). The server judges harm with it and the game draws with it. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/turntable` | The creation studio's turntable (#537): where the camera is and its limits, the views, the block turned over, and which pixel of which side the pointer is on (`Ray.Cube`) or went over (`Across`). Its sides lie as `internal/mesh` draws them, and a test holds the two together. No graphics library dependency. The painter uses it: see "The painter" in [ui.md](ui.md) |
+| `internal/encounter` | The encounter pockets' tuning (#567): reads `data/world/encounters.json` strictly (`Read`, `Built`, `CheckZone`), and what a site is (`Site`). The tools may import it. See "Encounter pockets" |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
+| `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. No hexagon has one yet |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each, none placed yet (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
@@ -2018,7 +2020,7 @@ and the game cannot disagree:
   edge is in. A strip is judged as the shield slam's rectangle is.
 - `creature.Attack` is the timeline of each attack: the hit at `WindUp`,
   open until `OpenEnd`, recovered at `RecoverEnd`, and `Cooldown` after
-  that. `Forward(t)` is how far the creature's middle has moved; the
+  that. `WindUp` is the clip's `hit_ms`. `Forward(t)` is how far the creature's middle has moved; the
   travel starts inside the last part of the wind-up. It may finish after
   the hit, as the Ember Lunge's skid does.
 
@@ -2027,6 +2029,38 @@ and the game cannot disagree:
 | Seedling Hop | Sproutling | circle, radius 1.5 | 0.6–1.0 s, a leap onto the middle of the circle | 1.0 s | to 2.3 s | 2.7 s | 2.0 s |
 | Ember Lunge | Cinderhound | strip 6 × 1.5 | 0.55–0.8 s to 4 blocks, a skid to 4.5 by 1.0 s | 0.8 s | to 2.2 s | 2.6 s | 2.5 s |
 | Bramble Roll | Brambleback (bonus wave) | strip 8 × 2 | 0.6–1.0 s to the far end, speeding up | 1.0 s | to 3.0 s | 3.5 s | 3.0 s |
+| Bounce-Splat | Barf Blob | circle, radius 1.5 | 0.5–0.7 s to 1.8 blocks, to 2 by 0.88 s | 0.7 s | to 1.25 s | 1.75 s | 2.0 s |
+| Staff Bolt | Bog Goblin Mage | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
+| Heavy Claw Swipe | Mossback Swamp Bear | strip 4.5 × 2.5 | 0.68–0.75 s to 0.45 blocks, to 0.6 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
+| Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.7 s to 2.6 blocks, to 3 by 0.9 s | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
+
+The last four are the Bubbling Bog's (#567). Their health and girth are in
+`foes` (`internal/server/spar.go`), and their speed and how near they come
+in `manners` (`internal/server/brain.go`):
+
+| Creature | Role | Level | Health | Girth | Speed | Comes as near as | Attack: range, harm |
+|---|---|---|---|---|---|---|---|
+| Barf Blob | swarm | 5 | 32 | 0.5 | 4 | 2.5 | 3, 8 |
+| Bog Goblin Mage | caster | 6 | 50 | 0.5 | 2.5 | 4.5 | 6, 14 |
+| Mossback Swamp Bear | elite | 6 | 140 | 1.1 | 3 | 3 | 4.5, 20 |
+| Three-Headed Barf Hound | mini-boss | 7 | 300 | 1.8 | 3.5 | 3.5 | 5, 22 |
+
+These are *estimates*, and the health and harm are those of the level
+shown: what brings one out puts no level band (`Tier.Band`) on them. The
+bear and the hound are `big`: they and any other creature keep both their
+girths between their middles, where the rest keep 1.2 blocks. Nothing
+brings the four out yet.
+
+Each also has a special with its own clip, `special.json`. The attacks are
+defined (`creature.BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`), and no
+creature starts one yet:
+
+| Special | Creature | Ground | Hit | Open | Recovered | Cooldown | Range, harm |
+|---|---|---|---|---|---|---|---|
+| Burp-Spit | Barf Blob | strip 5 × 1.5 | 1.0 s | to 1.65 s | 2.35 s | 6 s | 5, 10 |
+| Bubbling Hex | Bog Goblin Mage | circle, radius 3 | 1.25 s | to 1.75 s | 2.3 s | 8 s | 3, 16 |
+| Bog Slam | Mossback Swamp Bear | circle, radius 3 | 1.15 s | to 1.8 s | 2.55 s | 8 s | 3.5, 24 |
+| Slime-Lob | Three-Headed Barf Hound | circle, radius 2 | 1.0 s | to 1.7 s | 2.3 s | 7 s | 6, 20 |
 
 Hits on the Brambleback do no harm from the start of its wind-up to its
 hit: it is in its shell (`Attack.Shell`).
@@ -2041,11 +2075,11 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11; #567 adds `BarfBlob` 12, `BogGoblinMage` 13, `SwampBear` 14, `BarfHound` 15 |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp` |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`) |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |
@@ -2990,6 +3024,65 @@ open world" in [The Keep](keep.md).
 
 **Measured (K9).** See "Built so far" in [The Keep](keep.md) for the tick,
 the CPU and each keeper's bytes a second with 18 keepers.
+
+## Encounter pockets (#567)
+
+Packs of creatures on the open land of The Bubbling Bog, that come back
+(`internal/server/pockets.go`). The numbers are in
+`data/world/encounters.json` ([Tooling](tooling.md#worldencountersjson)).
+
+**Not in the game yet.** The bog has no hexagons in `data/world/zones.json`,
+so it has no sites, and nothing here runs. With hexagons the sites are those
+of the generated land (`Land.Bog`, [The Bubbling Bog](bog.md)). A creature
+with no row in `kindNumbers`, `foes` or `manners` is left out, and a site
+with none is not placed.
+
+- **Sites.** A site (`encounter.Site`) is a circle with a role: `pocket`, a
+  pack; `roam`, the round of an elite; `arena`, the mini-boss's. They are
+  placed once, on the first tick (`makePockets`).
+- **One ward for them all.** A keeper is in one run at a time, and two sites'
+  circles may meet, so every site is part of one `keepWard` with `bog` set,
+  held in `Server.bog` and not among `keepWards`. Its creatures think, wind
+  up, harm, are beaten and are told of as the Keep's wards' are, and a keeper
+  who falls there is helped up or wakes in the Hearthyard as in a ward.
+  `wardsOnLand` gives it with the Keep's.
+- **Out of sight.** A sleeping site has no creatures and no cost but a
+  distance to each keeper. It wakes when a keeper is within `wake_reach` and
+  nobody is within `clear_reach`, so nothing appears near anybody. A keeper
+  who is inside already, as when they joined there, finds it empty until they
+  have been away. `sleep_after_s` after the last one left, it sleeps: those
+  beaten stay beaten, the others are whole and in place when it wakes, or
+  beside it if another body stands there.
+- **What is in it** (`pocketFill`) comes from the land's seed, the site's id
+  and how many times it was filled: counts, levels, places and the time it
+  will be empty. The hour adds `night_extra`. A place is on dry, open ground,
+  clear of every body on the land; never on a plot or the Heart's hexagon.
+- **Coming back** (`pocketCount`). When the last creature is beaten the site
+  is cleared. Its time passes only while every keeper is past `clear_reach`,
+  also with nobody online. Then it is ready to be filled anew.
+- **Sunrise.** `Server.dawns` counts the sunrises that `passDay` passes. A
+  site that somebody came to before a sunrise, cleared or not, is filled anew
+  once after one or more of them, when nobody is within `clear_reach`. A fight
+  begun after the sunrise waits for its own time or the next one.
+- **The leash.** A creature sees, and can be hurt by, only keepers within
+  `leash` of its site and 12 blocks of its height (`thing.minds`), and
+  `pocketKeep` holds it to that circle, off the plots and the Heart, a block
+  up or two down at a step. With nobody to fight it walks to its place; an
+  elite walks from place to place in its round (`stroll`).
+- **Strength.** Health and harm are the kind's own times the file's, with no
+  dungeon band. `party_health` is set as the first keeper comes to a whole
+  pack, not changed in the fight.
+- **XP and drops.** Each keeper at the site gets `xp_share` of the enemy XP
+  and, unless `loot` is `none`, their own drop for its level. It counts on no
+  bounty.
+- **Nothing is saved.** A server that starts has every site full and asleep.
+
+**Measured.** Four keepers, each in a pocket of their own with the most it
+has, 48 creatures out: the tick's mean is 0.040 ms and its 99th percentile
+0.069 ms, against 0.022 ms and 0.044 ms with the pockets empty; each keeper is
+sent 22 KB/s, against 3 (25 December 2026, one Mac, Sproutlings in place of
+the bog's creatures; `EMBERKEEP_POCKET_MEASURE=1 go test ./internal/server
+-run TestMeasurePockets -v`).
 
 ## The Keep's loot and bounties (#451, part K10)
 

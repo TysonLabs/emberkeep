@@ -11,7 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
-// The effects and cues that a creature's attack clip starts at its bones
+// The effects and cues that the clip of a creature's attack starts at its bones
 // (#557, docs/animation.md, "Effects and cues at a bone"). They follow the
 // server's times, as the body does, and are only shown.
 
@@ -29,13 +29,18 @@ type boneBurst struct {
 	clear   float64
 }
 
-// sinceAt gives how many seconds into an attack a moment of its kind's
-// clip comes: clipAt the other way round.
+// sinceAt gives how many seconds into an attack a moment of the clip it
+// plays comes: clipAt the other way round.
 func sinceAt(k *creature.Kind, w *attacking, at float64) float64 {
-	if w.attack == k.Attack && (w.shift == 0 || w.attack.Lob > 0) {
+	ka, _ := k.Played(w.attack)
+	if w.attack == ka && (w.shift == 0 || w.attack.Lob > 0) {
 		return at
 	}
-	return k.AttackClip.SoundTime(at, w.attack.WindUp+w.shift, w.end())
+	wu := w.attack.WindUp + w.shift
+	if at <= ka.WindUp {
+		return at * wu / ka.WindUp
+	}
+	return wu + (at-ka.WindUp)*(w.end()-wu)/(ka.RecoverEnd-ka.WindUp)
 }
 
 // marksNow gives the marks of the creature's attack that came since the
@@ -43,13 +48,17 @@ func sinceAt(k *creature.Kind, w *attacking, at float64) float64 {
 // Sample before move so a late frame only turns and advances to the mark.
 func (b *beast) marksNow(id int, now, dt float64) []boneBurst {
 	w := b.wind
-	if b.kind == nil || w == nil || w.ended || b.fading || b.kind.Attack == nil || b.kind.AttackClip == nil || len(b.kind.AttackClip.Marks) == 0 {
+	if b.kind == nil || w == nil || w.ended || b.fading {
+		return nil
+	}
+	played, clip := b.kind.Played(w.attack)
+	if played == nil || clip == nil || len(clip.Marks) == 0 {
 		return nil
 	}
 	var out []boneBurst
 	from := w.shown
 	w.shown = math.Max(from, now) // the clock's offset can improve, and time go back
-	for i, m := range b.kind.AttackClip.Marks {
+	for i, m := range clip.Marks {
 		due := math.Min(sinceAt(b.kind, w, m.At), w.end())
 		stamp := w.start + due
 		if stamp <= from || stamp > now || now > stamp+marksLate {
@@ -75,7 +84,8 @@ func (b *beast) boneAt(w *attacking, m creature.BoneMark, due, size, dt float64)
 	anim := b.anim
 	anim.Advance(creature.Input{}, dt)
 	// An attack is over at its very end: its last pose is just before.
-	anim.AttackAt(math.Min(m.At, math.Nextafter(b.kind.Attack.RecoverEnd, 0)), w.toArea)
+	played, _ := b.kind.Played(w.attack)
+	anim.PlayAttackAt(w.attack, math.Min(m.At, math.Nextafter(played.RecoverEnd, 0)), w.toArea)
 	stance, lift := anim.Stance(nil)
 	f := w.attack.Forward(due, w.toArea)
 	sin, cos := math.Sincos(w.facing)

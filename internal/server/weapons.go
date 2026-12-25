@@ -269,7 +269,8 @@ func (s *Server) ignite(p *player, t *thing, b *combat.Burn, when float64) {
 
 // mayHurt says whether a player's skill may hurt a thing at a moment: the
 // dummy always, a creature of a sparring run or a dungeon run only when
-// the player is in its run and the creature's spawn cue is over.
+// the player is in its run and the creature's spawn cue is over, and one of
+// an encounter pocket only from where it can go itself (#567).
 func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	if t.in != p.in || t.hidden {
 		return false
@@ -277,7 +278,7 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	if t.kind == proto.Dummy {
 		return true
 	}
-	return t.run != nil && t.run.has(p) && t.active(at)
+	return t.run != nil && t.run.has(p) && t.active(at) && t.minds(p)
 }
 
 // hurt takes harm from a thing for a player's skill, tells everyone, and

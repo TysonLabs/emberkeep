@@ -1,0 +1,7 @@
+{
+  "$schema_version": 1,
+  "note": "Not the game's zones: hexagons made up for tests and pictures of the Bubbling Bog (-bog, docs/bog.md). Where the real ones lie is not decided (#549).",
+  "zones": [
+    {"id": "bubbling_bog", "season": "spring", "name": "The Bubbling Bog", "hexes": [[1, 3], [2, 2]], "levels": [5, 7], "tint": "#d4e04a", "icon": "bubbles", "quests": [], "dungeon": "", "secrets": []}
+  ]
+}

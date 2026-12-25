@@ -47,3 +47,35 @@ func TestTheZonesFileIsChecked(t *testing.T) {
 		}
 	}
 }
+
+// The encounter pockets (#567) are checked, and against the folder's zones.
+func TestTheEncountersFileIsChecked(t *testing.T) {
+	const name = "world/encounters.json"
+	good := shipped(t, name)
+	swap := func(b []byte, from, to string) []byte {
+		t.Helper()
+		out := bytes.Replace(b, []byte(from), []byte(to), 1)
+		if bytes.Equal(out, b) {
+			t.Fatalf("%s is not in the file", from)
+		}
+		return out
+	}
+	zones := shipped(t, "world/zones.json")
+	for what, c := range map[string]struct {
+		files map[string][]byte
+		want  string
+	}{
+		"as shipped":         {map[string][]byte{name: good}, ""},
+		"a mistake":          {map[string][]byte{name: swap(good, `"pause"`, `"stop"`)}, `on_return "stop"`},
+		"no such zone":       {map[string][]byte{name: swap(good, `"bubbling_bog"`, `"dry_bog"`)}, `no zone "dry_bog"`},
+		"the folder's zones": {map[string][]byte{name: good, "world/zones.json": swap(zones, `"bubbling_bog"`, `"wet_bog"`)}, `no zone "bubbling_bog"`},
+	} {
+		v := validate(dataFolder(t, c.files))
+		switch {
+		case c.want == "" && len(v.problems) > 0:
+			t.Errorf("%s: problems %q", what, v.problems)
+		case c.want != "" && (len(v.problems) != 1 || !strings.Contains(v.problems[0], c.want) || !strings.Contains(v.problems[0], "encounters.json")):
+			t.Errorf("%s: problems %q, want one of encounters.json with %q", what, v.problems, c.want)
+		}
+	}
+}

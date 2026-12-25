@@ -220,3 +220,130 @@ func TestMarkExactlyAtRecoveryEnd(t *testing.T) {
 		t.Errorf("at 4.6 got %d glints", n)
 	}
 }
+
+// howl is a special's clip for these tests (#567): the hound throws its head
+// up to a hit at 1 s. One effect starts before the hit and one 50 ms after
+// it, as the Barf Hound's does.
+const howl = `{
+  "$schema_version": 1,
+  "action": "howl",
+  "layer": "full",
+  "phases": {"windup_ms": 1000, "strike_ms": 700, "recover_ms": 600},
+  "hit_ms": 1000,
+  "hit": {"shape": "circle", "radius": 3},
+  "events": [
+    {"ms": 700, "cue": "glint", "bone": "head"},
+    {"ms": 1050, "cue": "glint", "bone": "jaw"}
+  ],
+  "keys": [
+    {"ms": 0, "name": "stand", "ease": "in-out", "joints": {"head.pitch": 0}},
+    {"ms": 1000, "name": "howl", "ease": "in-out", "joints": {"head.pitch": 30}},
+    {"ms": 2300, "name": "stand", "joints": {"head.pitch": 0}}
+  ]
+}`
+
+// howler gives the hound a special for one test, and a game where it starts
+// it at 2 s, winding up for so long.
+func howler(t *testing.T, windUp float64, events script) (*game, func(at float64) *figure.Figure) {
+	t.Helper()
+	k := creature.Cinderhound
+	c, err := k.ReadClip("howl.json", []byte(howl))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &creature.Attack{ID: 900, Name: "Test Howl", Form: proto.Circle, Radius: 3, Around: true, Range: 4, Harm: 5,
+		WindUp: c.WindUp, OpenEnd: c.OpenEnd(), RecoverEnd: c.Length()}
+	attacks := creature.Attacks
+	creature.Attacks = append(attacks[:len(attacks):len(attacks)], a)
+	k.Special, k.SpecialClip = a, c
+	t.Cleanup(func() { creature.Attacks, k.Special, k.SpecialClip = attacks, nil, nil })
+	// Its attack's clip has a mark that must not come.
+	marksFor(t, k, creature.BoneMark{At: 0.1, Cue: "glint", Bone: "tail"})
+	creatureModelsForTest(t)
+	g := fighter()
+	var clock float64
+	g.wall = func() float64 { return clock }
+	feet := [3]float64{90, 11, 90}
+	s := append(script{
+		{1, []proto.Event{proto.Thing{ID: 8, Kind: proto.Cinderhound, Pos: feet, Yaw: 1, Health: 50, Most: 50}}},
+		{2, []proto.Event{proto.WindUp{ID: 8, Attack: a.ID, Form: proto.Circle, At: feet, Facing: 1.1, Radius: 3, Start: 2, WindUp: windUp}}},
+	}, events...)
+	return g, func(at float64) *figure.Figure {
+		bodies, _ := s.play(g, &clock, at)
+		if len(bodies) == 0 {
+			return nil
+		}
+		return bodies[0]
+	}
+}
+
+func TestASpecialPlaysItsOwnClipAndEvents(t *testing.T) {
+	g, to := howler(t, 1, nil)
+	to(2.69)
+	if n, _ := glints(g); n != 0 {
+		t.Fatalf("%d marks before the special's first", n)
+	}
+	who := to(2.7 + justAfter)
+	head, _ := who.Where("head")
+	if n, at := glints(g); n != 1 || !closeTo(at, head, 1e-3) {
+		t.Errorf("at 700 ms %d marks at %v, want one at the head %v", n, at, head)
+	}
+	to(3.04)
+	if n, _ := glints(g); n != 1 {
+		t.Errorf("%d marks at 1040 ms", n)
+	}
+	who = to(3.05 + justAfter) // after the hit at 3
+	jaw, _ := who.Where("jaw")
+	if n, at := glints(g); n != 2 || !closeTo(at, jaw, 1e-3) {
+		t.Errorf("after the hit %d marks at %v, want two, the last at the jaw %v", n, at, jaw)
+	}
+	b := g.things[8].beast
+	want := creature.Animator{Kind: b.kind}
+	want.Show(creature.Motions["stand"], b.kind.SpecialClip, 1.05)
+	pitch := b.kind.JointNamed("head.pitch")
+	if got := b.anim.Values(nil)[pitch]; math.Abs(got-want.Values(nil)[pitch]) > 1e-3 {
+		t.Errorf("its head is pitched %v, want the special's %v", got, want.Values(nil)[pitch])
+	}
+	for at := 3.1; at < 6; at += 0.1 {
+		to(at)
+	}
+	if n, _ := glints(g); n != 2 {
+		t.Errorf("%d marks in all, want 2", n)
+	}
+}
+
+func TestAStretchedSpecialsMarksStretch(t *testing.T) {
+	g, to := howler(t, 2, nil)
+	to(3.39)
+	if n, _ := glints(g); n != 0 {
+		t.Error("the first mark came before its stretched time")
+	}
+	to(3.4 + justAfter)
+	if n, _ := glints(g); n != 1 {
+		t.Errorf("%d marks 1.4 s in, want 1", n)
+	}
+	to(4.04) // the part after the hit is as long as it was
+	if n, _ := glints(g); n != 1 {
+		t.Error("the second mark came early")
+	}
+	who := to(4.05 + justAfter)
+	jaw, _ := who.Where("jaw")
+	if n, at := glints(g); n != 2 || !closeTo(at, jaw, 1e-3) {
+		t.Errorf("after the stretched hit %d marks at %v, want two, the last at %v", n, at, jaw)
+	}
+}
+
+func TestACancelledOrDefeatedSpecialStartsNoMoreEvents(t *testing.T) {
+	for name, stop := range map[string]proto.Event{
+		"cancelled": proto.Cancelled{ID: 8, At: 2.8},
+		"defeated":  proto.Vanished{ID: 8, At: 2.8, Fade: true},
+	} {
+		g, to := howler(t, 1, script{{2.8, []proto.Event{stop}}})
+		for at := 2.0; at < 5; at += 1.0 / 60 {
+			to(at)
+		}
+		if n, _ := glints(g); n != 1 {
+			t.Errorf("%s: %d marks, want the one before it", name, n)
+		}
+	}
+}

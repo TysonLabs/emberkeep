@@ -24,6 +24,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -325,6 +326,18 @@ type Server struct {
 	// wardsTellAll tells every keeper on the land of every ward's
 	// creatures, as before interest management: the measure's "before".
 	wardsTellAll bool
+
+	// bog is the encounter pockets of the open land (pockets.go, #567),
+	// placed on the first tick (pocketsMade); nil with no site. dawns
+	// counts the sunrises since the server started. encounters is
+	// the tuning, testSites the sites and testKinds the kinds of a test, nil
+	// for the game's.
+	bog         *bog
+	pocketsMade bool
+	dawns       int
+	encounters  *encounter.Tuning
+	testSites   []encounter.Site
+	testKinds   map[string]int
 }
 
 // Errors that Join gives.

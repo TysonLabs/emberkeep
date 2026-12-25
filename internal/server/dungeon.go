@@ -365,13 +365,15 @@ func (s *Server) beaten(r *run, room int) bool {
 }
 
 // kindNumbers are the protocol's numbers of the dungeon file's enemy
-// kinds.
+// kinds, and of the Bubbling Bog's creatures (#567).
 var kindNumbers = map[string]int{
 	dungeon.Sproutling: proto.Sproutling, dungeon.Cinderhound: proto.Cinderhound,
 	dungeon.Brambleback: proto.Brambleback, dungeon.MireNewt: proto.MireNewt,
 	dungeon.BloomSpitter: proto.BloomSpitter, dungeon.DrownedGardener: proto.DrownedGardener,
 	dungeon.Bloomwarden: proto.Bloomwarden, dungeon.OldRootmother: proto.OldRootmother,
 	dungeon.NatureElemental: proto.NatureElemental,
+	"barf_blob":             proto.BarfBlob, "bog_goblin_mage": proto.BogGoblinMage,
+	"swamp_bear": proto.SwampBear, "barf_hound": proto.BarfHound,
 }
 
 // spawnRoom brings a room's foes out, each at its spot, facing the way in,

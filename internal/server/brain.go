@@ -28,7 +28,7 @@ const (
 	switchGap = 2.0 // another player must be this much nearer to take a creature's eye
 	crowd     = 3.0 // in a dungeon, each other creature after a keeper makes them seem this much farther (#326)
 	recheck   = 1.0 // seconds between looks for a nearer player
-	apart     = 1.2 // creatures keep their middles this far apart
+	apart     = 1.2 // creatures keep their middles this far apart, a big one farther (manner.big)
 	houndNear = 5.0 // a Cinderhound circles its target no nearer than this
 	houndFar  = 7.0 // and no farther than this
 	closeIn   = 2.5 // a creature that walks to its target stops this near it
@@ -39,12 +39,22 @@ type manner struct {
 	attack *creature.Attack
 	speed  float64
 	circle bool // circles its target while its attack waits, as a Cinderhound does
-	// stand is the nearest a lobber walks to its target, in blocks: it
-	// throws from afar (#325). 0 walks in to closeIn.
+	// stand is the nearest it walks to its target, in blocks: a lobber
+	// throws from afar (#325), and a long body keeps its head out of its
+	// target (#567). 0 walks in to closeIn.
 	stand float64
+	// big is a creature wider than the others make room for: it and any
+	// other creature keep both their girths apart (#567).
+	big bool
 	// far is a second attack for a target out of reach of the first: the
 	// Old Rootmother's Root Slam (#325).
 	far *creature.Attack
+	// special is a second attack with a clip of its own (#567), started in
+	// place of attack by the rule in pickSpecial. Its Range is its own, in
+	// a dungeon too. Its Cooldown is only its own: from the end of its
+	// recovery until the creature may start another. The wait before the
+	// creature's next attack is the same after it as after attack.
+	special *creature.Attack
 }
 
 var manners = map[int]manner{
@@ -58,6 +68,11 @@ var manners = map[int]manner{
 	proto.DrownedGardener: {attack: creature.Splash, speed: 2, stand: 6},
 	proto.Bloomwarden:     {attack: creature.ThornRing, speed: 2.5},
 	proto.OldRootmother:   {attack: creature.RootSweep, speed: 2, far: creature.RootSlam},
+	// The Bubbling Bog's (#567).
+	proto.BarfBlob:      {attack: creature.BounceSplat, special: creature.BlobSpit, speed: 4},
+	proto.BogGoblinMage: {attack: creature.StaffBolt, special: creature.BogHex, speed: 2.5, stand: 4.5},
+	proto.SwampBear:     {attack: creature.ClawSwipe, special: creature.BogSlam, speed: 3, stand: 3, big: true},
+	proto.BarfHound:     {attack: creature.TripleBite, special: creature.SlimeLob, speed: 3.5, stand: 3.5, big: true},
 }
 
 // splashGap is how far apart the middles of the Drowned Gardener's three
@@ -75,9 +90,13 @@ type brain struct {
 	tauntUntil float64
 	looked     float64 // when it last looked for a nearer player
 	ready      float64 // when its next wind-up may start
-	barks      float64 // how long one of a quest's stands and barks first (quest.Foe.Barks)
-	barkTo     float64 // until when, as it is
-	turn       float64 // the way it circles: 1 or -1
+	// When its next special may start, and whether it has made another
+	// attack since its last one (pickSpecial).
+	specialAt float64
+	attacked  bool
+	barks     float64 // how long one of a quest's stands and barks first (quest.Foe.Barks)
+	barkTo    float64 // until when, as it is
+	turn      float64 // the way it circles: 1 or -1
 
 	// The attack under way, if one is.
 	attack *creature.Attack
@@ -117,10 +136,14 @@ func (b *brain) hitAt() float64     { return b.start + b.attack.WindUp + b.shift
 func (b *brain) openAt() float64    { return b.start + b.attack.OpenEnd + b.shift }
 func (b *brain) recoverAt() float64 { return b.start + b.attack.RecoverEnd + b.shift }
 
-// cooldown is how long a creature waits after an attack's recovery.
-func (b *brain) cooldown(a *creature.Attack) float64 {
-	if b.wait > 0 {
-		return b.wait
+// cooldown is how long a creature waits after an attack's recovery, before
+// its next attack of any kind.
+func (t *thing) cooldown(a *creature.Attack) float64 {
+	if t.brain.wait > 0 {
+		return t.brain.wait
+	}
+	if m := manners[t.kind]; a == m.special {
+		a = m.attack
 	}
 	return a.Cooldown
 }
@@ -158,7 +181,7 @@ func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 // recheck seconds, but at once when it has no target who is up.
 func (s *Server) look(t *thing) {
 	b, r := t.brain, t.run
-	canSee := func(p *player) bool { return s.sees(r, p) && sameFloor(t, p) }
+	canSee := func(p *player) bool { return s.sees(r, p) && sameFloor(t, p) && t.minds(p) }
 	if p := s.taunted(t); p != nil && canSee(p) {
 		b.target = p // Shield Bang (#371 S3)
 		return
@@ -208,9 +231,9 @@ func (s *Server) think() {
 			s.thinkRun(r)
 		}
 	}
-	for _, kw := range s.keepWards {
+	for _, kw := range s.wardsOnLand() {
 		if kw.run != nil {
-			s.thinkRun(kw.run) // the Keep's awake wards (#443)
+			s.thinkRun(kw.run) // the Keep's awake wards (#443), and the bog (#567)
 		}
 	}
 	for _, r := range s.questFights {
@@ -281,7 +304,7 @@ func (s *Server) follow(t *thing) {
 		s.tellThing(t, proto.Closed{ID: t.id, At: b.openAt()})
 	}
 	if s.now >= b.recoverAt() {
-		b.ready = b.recoverAt() + b.cooldown(a)
+		b.ready = b.recoverAt() + t.cooldown(a)
 		b.attack, b.in, b.more = nil, nil, nil
 	}
 }
@@ -336,6 +359,10 @@ func (s *Server) roam(t *thing) {
 	}
 	s.look(t)
 	p := b.target
+	if p == nil && t.den() != nil {
+		s.stroll(t) // a pocket's creature goes home (#567)
+		return
+	}
 	if p == nil || !sameFloor(t, p) {
 		return
 	}
@@ -344,9 +371,13 @@ func (s *Server) roam(t *thing) {
 	}
 	m := manners[t.kind]
 	d := flat(p.pos, t.pos)
-	if a := b.pick(m, d); a != nil && s.now >= b.ready && !(a.Lob > 0 && s.hushed(t)) {
-		s.windUp(t, a, p)
-		return
+	if s.now >= b.ready {
+		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pick(m, d)} {
+			if a != nil && !(a.Lob > 0 && s.hushed(t)) {
+				s.windUp(t, a, p)
+				return
+			}
+		}
 	}
 	dt := s.now - b.at
 	if !(dt > 0) {
@@ -372,11 +403,17 @@ func (s *Server) roam(t *thing) {
 		step = min(step, max(0, d-max(closeIn, m.stand)))
 	}
 	step = max(step, 0) // a creature that stays still still makes room
+	s.stride(t, wx, wz, step, speed*dt)
+}
+
+// stride walks a creature a step the way of (wx, wz), making room for the
+// bodies near it, and turns it that way. most is how far it can go now.
+func (s *Server) stride(t *thing, wx, wz, step, most float64) {
 	to := s.room(t, [3]float64{t.pos[0] + wx*step, t.pos[1], t.pos[2] + wz*step})
 	// Making room never takes a creature faster than it moves: what it
 	// cannot do in this tick it does in the next.
-	if d := flat(to, t.pos); d > speed*dt {
-		k := speed * dt / d
+	if d := flat(to, t.pos); d > most {
+		k := most / d
 		to = [3]float64{t.pos[0] + (to[0]-t.pos[0])*k, t.pos[1], t.pos[2] + (to[2]-t.pos[2])*k}
 	}
 	s.moveTo(t, to, math.Atan2(wz, wx))
@@ -388,7 +425,7 @@ func (s *Server) pace(t *thing) float64 {
 	if t.brain.speed > 0 {
 		speed = t.brain.speed
 	}
-	return speed * s.slowAt(t) // what holds it
+	return speed * s.slowAt(t) * s.nightPace(t) // what holds it
 }
 
 // room gives where a creature that wants to go to a place may stand: apart
@@ -414,9 +451,17 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 		to = kept
 		t.brain.turn = -t.brain.turn
 	}
-	for _, o := range t.run.foes {
-		if o != t {
-			push(o.pos, apart)
+	near := t.run.foes
+	if t.den() != nil {
+		near = s.things // on the open land every body counts (#567)
+	}
+	for _, o := range near {
+		switch {
+		case o == t || o.in != t.in || o.hidden:
+		case t.den() == nil:
+			push(o.pos, roomBetween(t, o))
+		case math.Abs(o.pos[1]-t.pos[1]) < 3:
+			push(o.pos, max(roomBetween(t, o), t.girth+o.girth))
 		}
 	}
 	for _, p := range s.players {
@@ -427,6 +472,14 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 		}
 	}
 	return s.keep(t, to)
+}
+
+// roomBetween is how far apart two creatures keep their middles.
+func roomBetween(t, o *thing) float64 {
+	if manners[t.kind].big || manners[o.kind].big {
+		return max(apart, t.girth+o.girth)
+	}
+	return apart
 }
 
 // keep puts a creature's place where its run keeps it: on the sand, or
@@ -487,6 +540,19 @@ func (b *brain) pick(m manner, d float64) *creature.Attack {
 	return nil
 }
 
+// pickSpecial gives the creature's special if it starts it on a target this
+// far away, or nil. It does whenever its next attack may start, the special's
+// own cooldown is over, the target is within the special's range, and it has
+// made another attack since its last special: so it never opens a fight with
+// a special and never makes two in a row. Nothing here is random. The rule
+// is a default for Design to confirm (#567).
+func (b *brain) pickSpecial(m manner, d, now float64) *creature.Attack {
+	if m.special == nil || !b.attacked || now < b.specialAt || d > m.special.Range {
+		return nil
+	}
+	return m.special
+}
+
 // windUp starts an attack on a target: the ground is where the target
 // stands now, and it never moves. A lob hits when its seed lands, its
 // flight after the throw; the Drowned Gardener's splash is three circles
@@ -505,6 +571,12 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	shift := 0.0
 	if a.Lob > 0 {
 		shift = a.Flight(flat(area.At, t.pos))
+	}
+	// Noted as it starts, so a special that is broken off is used up too.
+	if b := t.brain; a == manners[t.kind].special {
+		b.attacked, b.specialAt = false, s.now+a.RecoverEnd+shift+a.Cooldown
+	} else {
+		b.attacked = true
 	}
 	s.startAttack(t, a, facing, areas, shift, 0)
 }

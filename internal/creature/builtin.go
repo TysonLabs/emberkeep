@@ -71,10 +71,19 @@ func Load(creatures fs.FS, modelsWhere string, clips fs.FS, clipsWhere string) (
 	return out, nil
 }
 
-// link gives each kind the attack the game plays from one of its clips.
+// link gives each kind the attack the game plays from one of its clips,
+// and its special, if it has one.
 // clipsWhere names the clips folder in errors.
 func link(kinds []*Kind, clipsWhere string) error {
-	for _, ac := range attackClips {
+	if err := linkEach(kinds, clipsWhere, attackClips, (*Kind).arm); err != nil {
+		return err
+	}
+	return linkEach(kinds, clipsWhere, specialClips, (*Kind).armSpecial)
+}
+
+// linkEach gives the kinds the attacks of one table, each with arm.
+func linkEach(kinds []*Kind, clipsWhere string, table []attackClip, arm func(*Kind, *Attack, *Clip) error) error {
+	for _, ac := range table {
 		var k *Kind
 		for _, kind := range kinds {
 			if kind.Folder == ac.folder {
@@ -89,7 +98,7 @@ func link(kinds []*Kind, clipsWhere string) error {
 		if c == nil {
 			return fmt.Errorf("%s: no clip for the attack %q", file, ac.attack.Name)
 		}
-		if err := k.arm(ac.attack, c); err != nil {
+		if err := arm(k, ac.attack, c); err != nil {
 			return fmt.Errorf("%s: %w", file, err)
 		}
 		if err := k.Check(); err != nil {

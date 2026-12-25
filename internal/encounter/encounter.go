@@ -1,0 +1,285 @@
+// Package encounter reads and checks world/encounters.json, the tuning of a
+// zone's encounter pockets on the open land (#567, The Bubbling Bog): which
+// creatures a pocket has, how far off players must be for it to come back,
+// and after how long. The server runs the pockets (internal/server,
+// pockets.go); the design tools check the file too (cmd/playground
+// -validate). See "world/encounters.json" in docs/tooling.md.
+//
+// It does not use the graphics library.
+package encounter
+
+import (
+	"fmt"
+	"io/fs"
+	"math"
+	"regexp"
+	"sync"
+
+	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/strictjson"
+	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
+)
+
+// Name is where the file is, in the data folder.
+const Name = "world/encounters.json"
+
+// version is the version of encounters.json this code reads.
+const version = 1
+
+// The roles a site has.
+const (
+	Pocket = "pocket" // a pack
+	Roam   = "roam"   // an elite that walks about
+	Arena  = "arena"  // the zone's mini-boss
+)
+
+// Site is one place of the land where creatures may be: a circle round a
+// point on the ground, in blocks.
+type Site struct {
+	ID, Role     string
+	X, Z, Radius float64
+}
+
+// What happens to a cleared pocket's count when a player comes back.
+const (
+	Pause = "pause" // it goes on from there when they are out of range again
+	Reset = "reset" // it starts again
+)
+
+// What a creature drops.
+const (
+	LootNone   = "none"
+	LootCommon = "common"
+	LootStrong = "strong"
+)
+
+// The most the file may ask for: they bound the server's work.
+const (
+	MaxAwake = 120 // creatures awake at once
+	MaxCount = 20  // of one creature in a site
+	MaxReach = 256 // blocks
+)
+
+// Tuning is an encounters.json as it is read.
+type Tuning struct {
+	Version int    `json:"$schema_version"`
+	Note    string `json:"note,omitempty"`
+	// Zone is the id of the zone (world/zones.json) the pockets are in.
+	Zone string `json:"zone"`
+	// ClearReach is how far from a site's edge every player must be for
+	// its count to go on and for its creatures to appear; WakeReach, a
+	// little more, is where its creatures come out and are told.
+	ClearReach float64 `json:"clear_reach"`
+	WakeReach  float64 `json:"wake_reach"`
+	// SleepAfter is how long after the last player left the wake reach a
+	// site sleeps, and HealAfter how long after the last left the pocket
+	// its survivors are whole again.
+	SleepAfter float64 `json:"sleep_after_s"`
+	HealAfter  float64 `json:"heal_after_s"`
+	// Leash is how far past a site's edge its creatures go and see.
+	// JoinReach is how far past that a player counts as being there.
+	Leash     float64 `json:"leash"`
+	JoinReach float64 `json:"join_reach"`
+	// Respawn is the least and the most time a cleared site is empty,
+	// counted only while every player is out of its clear reach, and
+	// OnReturn what a player who comes back does to the count.
+	Respawn  [2]float64 `json:"respawn_s"`
+	OnReturn string     `json:"on_return"`
+	// MostAwake is the most creatures awake at once in every site.
+	MostAwake int `json:"most_awake"`
+	// PartyHealth is how many times healthier the creatures are for 1 to
+	// 4 players at the site as its fight starts.
+	PartyHealth [4]float64 `json:"party_health"`
+	// NightSpeed is the share of their speed creatures walk at by night.
+	NightSpeed float64 `json:"night_speed"`
+	Stroll     Stroll  `json:"stroll"`
+
+	Pocket []Creature `json:"pocket"`
+	Roam   []Creature `json:"roam"`
+	Arena  []Creature `json:"arena"`
+}
+
+// Stroll is how creatures walk with nobody to fight: home, or for one that
+// roams from place to place.
+type Stroll struct {
+	Speed float64    `json:"speed"`  // the share of their speed
+	Rest  [2]float64 `json:"rest_s"` // how long one that roams stands between
+}
+
+// Creature is one kind of creature of a site.
+type Creature struct {
+	ID         string  `json:"creature"`
+	Count      [2]int  `json:"count"`       // the least and the most
+	NightExtra int     `json:"night_extra"` // more by night, never past the most
+	Levels     [2]int  `json:"levels"`      // the least and the most
+	Health     float64 `json:"health"`      // times the kind's own
+	Harm       float64 `json:"harm"`        // times the kind's own
+	XPShare    float64 `json:"xp_share"`    // of an ordinary enemy's XP
+	Loot       string  `json:"loot"`
+}
+
+// Of gives the creatures of a role; none for a role there is none of.
+func (t *Tuning) Of(role string) []Creature {
+	switch role {
+	case Pocket:
+		return t.Pocket
+	case Roam:
+		return t.Roam
+	case Arena:
+		return t.Arena
+	}
+	return nil
+}
+
+// Party gives how many times healthier creatures are for so many players.
+func (t *Tuning) Party(n int) float64 {
+	return t.PartyHealth[max(1, min(n, len(t.PartyHealth)))-1]
+}
+
+// Read reads an encounters.json. name is the file's name, for messages:
+// each error starts with it. A file with a mistake gives no Tuning.
+func Read(name string, b []byte) (*Tuning, []error) {
+	t := new(Tuning)
+	_, err := strictjson.Version(b, version)
+	if err == nil {
+		err = strictjson.Decode(b, t)
+	}
+	if err != nil {
+		return nil, []error{fmt.Errorf("%s: %w", name, err)}
+	}
+	if errs := t.check(name); len(errs) > 0 {
+		return nil, errs
+	}
+	return t, nil
+}
+
+var idForm = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+
+func (t *Tuning) check(name string) (errs []error) {
+	bad := func(format string, a ...any) {
+		errs = append(errs, fmt.Errorf("%s: %s", name, fmt.Sprintf(format, a...)))
+	}
+	within := func(key string, v, lo, hi float64) {
+		if !(v >= lo && v <= hi) {
+			bad("%s %g: want %g to %g", key, v, lo, hi)
+		}
+	}
+	span := func(key string, v [2]float64, lo, hi float64) {
+		if !(v[0] >= lo && v[1] >= v[0] && v[1] <= hi) {
+			bad("%s [%g, %g]: want the least and the most, from %g to %g", key, v[0], v[1], lo, hi)
+		}
+	}
+	if !idForm.MatchString(t.Zone) {
+		bad("zone %q: want small letters, digits and _, a letter first", t.Zone)
+	}
+	within("leash", t.Leash, 0, 64)
+	within("join_reach", t.JoinReach, 0, 64)
+	within("wake_reach", t.WakeReach, 0, MaxReach)
+	// Whoever is in the pocket's reach is in range, and a player crosses
+	// the band between the two reaches in more than one tick.
+	if least := t.Leash + t.JoinReach; !(t.ClearReach >= least) {
+		bad("clear_reach %g: want %g or more, the leash and the join reach", t.ClearReach, least)
+	}
+	if !(t.WakeReach >= t.ClearReach+8) {
+		bad("wake_reach %g: want at least 8 more than clear_reach %g", t.WakeReach, t.ClearReach)
+	}
+	within("sleep_after_s", t.SleepAfter, 0, 600)
+	within("heal_after_s", t.HealAfter, 0, 600)
+	span("respawn_s", t.Respawn, 1, 3600)
+	if t.OnReturn != Pause && t.OnReturn != Reset {
+		bad("on_return %q: want %q or %q", t.OnReturn, Pause, Reset)
+	}
+	if t.MostAwake < 1 || t.MostAwake > MaxAwake {
+		bad("most_awake %d: want 1 to %d", t.MostAwake, MaxAwake)
+	}
+	for i, v := range t.PartyHealth {
+		if !(v >= 1 && v <= 10) || i > 0 && v < t.PartyHealth[i-1] {
+			bad("party_health[%d] %g: want 1 to 10, and no less than the one before", i, v)
+		}
+	}
+	within("night_speed", t.NightSpeed, 0.5, 1.5)
+	within("stroll speed", t.Stroll.Speed, 0.1, 1)
+	span("stroll rest_s", t.Stroll.Rest, 0, 60)
+	for _, role := range []string{Pocket, Roam, Arena} {
+		list, most := t.Of(role), 0
+		if len(list) == 0 {
+			bad("%s: want a creature or more", role)
+		}
+		seen := map[string]bool{}
+		for i, c := range list {
+			at := fmt.Sprintf("%s[%d] (%s)", role, i+1, c.ID)
+			if !idForm.MatchString(c.ID) {
+				bad("%s: creature: want small letters, digits and _, a letter first", at)
+			}
+			if seen[c.ID] {
+				bad("%s: the creature is there twice", at)
+			}
+			seen[c.ID] = true
+			if c.Count[0] < 1 || c.Count[1] < c.Count[0] || c.Count[1] > MaxCount {
+				bad("%s: count [%d, %d]: want the least and the most, from 1 to %d", at, c.Count[0], c.Count[1], MaxCount)
+			}
+			if c.NightExtra < 0 || c.NightExtra > MaxCount {
+				bad("%s: night_extra %d: want 0 to %d", at, c.NightExtra, MaxCount)
+			}
+			if c.Levels[0] < 1 || c.Levels[1] < c.Levels[0] || c.Levels[1] > progress.MaxLevel {
+				bad("%s: levels [%d, %d]: want the least and the most, from 1 to %d", at, c.Levels[0], c.Levels[1], progress.MaxLevel)
+			}
+			within(at+": health", c.Health, 0.1, 20)
+			within(at+": harm", c.Harm, 0.1, 10)
+			within(at+": xp_share", c.XPShare, 0, 5)
+			if c.Loot != LootNone && c.Loot != LootCommon && c.Loot != LootStrong {
+				bad("%s: loot %q: want %q, %q or %q", at, c.Loot, LootNone, LootCommon, LootStrong)
+			}
+			most += c.Count[1]
+		}
+		if most > t.MostAwake {
+			bad("%s: up to %d creatures, more than most_awake %d: it could never come out", role, most, t.MostAwake)
+		}
+	}
+	return errs
+}
+
+// CheckZone checks that the zone is one of zones.json's, and that every
+// creature's levels are in its band.
+func (t *Tuning) CheckZone(name string, zones *zonefile.File) (errs []error) {
+	for _, z := range zones.Zones {
+		if z.ID != t.Zone {
+			continue
+		}
+		for _, role := range []string{Pocket, Roam, Arena} {
+			for i, c := range t.Of(role) {
+				if c.Levels[0] < z.Levels[0] || c.Levels[1] > z.Levels[1] {
+					errs = append(errs, fmt.Errorf("%s: %s[%d] (%s): levels [%d, %d] are outside the zone's, [%d, %d]",
+						name, role, i+1, c.ID, c.Levels[0], c.Levels[1], z.Levels[0], z.Levels[1]))
+				}
+			}
+		}
+		return errs
+	}
+	return []error{fmt.Errorf("%s: there is no zone %q", name, t.Zone)}
+}
+
+// Built gives the game's own tuning.
+var Built = sync.OnceValue(func() *Tuning {
+	b, err := fs.ReadFile(data.World, Name)
+	if err != nil {
+		panic(err)
+	}
+	t, errs := Read(Name, b)
+	if len(errs) > 0 {
+		panic(errs[0])
+	}
+	return t
+})
+
+// Usable says whether a site can hold creatures: a role there is, finite
+// numbers and a circle of some size.
+func (s Site) Usable() bool {
+	for _, v := range []float64{s.X, s.Z, s.Radius} {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return false
+		}
+	}
+	return s.Radius > 0 && s.Radius <= MaxReach && (s.Role == Pocket || s.Role == Roam || s.Role == Arena)
+}

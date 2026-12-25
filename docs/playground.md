@@ -287,8 +287,9 @@ clips" in [Clip files](animation.md).
   and move the creature's keys. **Ctrl 1, 2 and 3** end the wind-up, the
   strike and the clip at the moment shown. **Ctrl Z, Ctrl Y and Ctrl S**
   undo, redo and save, together with any person's clips changed.
-- A creature's attack hits as its wind-up ends, so Ctrl H does not move
-  its hit: Ctrl 1 moves both. The attack the server plays takes the new
+- While a creature's attack hits as its wind-up ends, Ctrl H does not
+  move its hit: Ctrl 1 moves both. The hit of an attack that hits later,
+  as the Staff Bolt does, moves by itself with Ctrl H. The attack the server plays takes the new
   times at once.
 - **The telegraph rule.** The top right shows how long the clip winds up
   for, against the rule: a clip that hits winds up for at least 400 ms.

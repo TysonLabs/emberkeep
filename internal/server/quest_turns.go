@@ -162,7 +162,8 @@ func (s *Server) onlyBarks(t *thing, p *player) bool {
 }
 
 // sameFloor says whether a creature can be bothered with a keeper: one of a
-// quest's never is with somebody on another floor.
+// quest's, or of a pocket on the open land (#567), never is with somebody on
+// another floor.
 func sameFloor(t *thing, p *player) bool {
-	return t.run == nil || t.run.quest == nil || math.Abs(t.pos[1]-p.pos[1]) <= questTall
+	return t.run == nil || t.run.quest == nil && t.den() == nil || math.Abs(t.pos[1]-p.pos[1]) <= questTall
 }

@@ -47,6 +47,9 @@ var creatureFolders = map[int]string{
 	proto.MireNewt: "mire_newt", proto.BloomSpitter: "bloom_spitter", proto.DrownedGardener: "drowned_gardener",
 	proto.Bloomwarden: "bloomwarden", proto.OldRootmother: "old_rootmother",
 	proto.NatureElemental: "nature_elemental", proto.Seedling: "seedling",
+	// The Bubbling Bog's (#567).
+	proto.BarfBlob: "barf_blob", proto.BogGoblinMage: "bog_goblin_mage",
+	proto.SwampBear: "swamp_bear", proto.BarfHound: "barf_hound",
 }
 
 // kindOf gives the creature of a kind of thing, or nil for one that is not
@@ -194,13 +197,14 @@ type attacking struct {
 func (w *attacking) end() float64 { return w.attack.RecoverEnd + w.shift }
 
 // clipAt gives where in its kind's attack clip a creature is, since
-// seconds into its attack. Its own attack plays as made; a lob throws on
+// seconds into its attack. Its own attack and its special play as made; a lob throws on
 // time, and its seed flies after. Another attack with no clip of its own
 // (#325: the Old Rootmother's slam, the Nature Elemental's patterns), or
 // a wind-up of the boss's own length, is its kind's clip stretched: the
 // wind-up to the clip's hit, the rest to its end.
 func clipAt(k *creature.Kind, w *attacking, since float64) float64 {
-	ka, a := k.Attack, w.attack
+	ka, _ := k.Played(w.attack)
+	a := w.attack
 	if a == ka && (w.shift == 0 || a.Lob > 0) {
 		return since
 	}
@@ -591,7 +595,7 @@ func (b *beast) move(t *seen, now, dt float64) {
 			b.turned = pose.Turn(b.turned, w.facing, attackTurn, dt)
 			b.anim.Advance(creature.Input{}, dt)
 			if b.kind != nil {
-				b.anim.AttackAt(clipAt(b.kind, w, since), w.toArea)
+				b.anim.PlayAttackAt(w.attack, clipAt(b.kind, w, since), w.toArea)
 			}
 			return
 		}

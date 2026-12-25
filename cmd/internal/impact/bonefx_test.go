@@ -159,3 +159,71 @@ func TestABurstIsDrawnClearOfTheBody(t *testing.T) {
 		t.Errorf("it passes the eye: %+v", got)
 	}
 }
+
+// The bog creatures' five effects (#567) are in the shipped file under the
+// names their clips use. They show in the air, follow the effects quality
+// and Reduced motion, and have no danger colour: only the telegraph warns.
+func TestTheBogCreaturesEffects(t *testing.T) {
+	useForTest(t, nil)
+	built := TunedAbilities()
+	if len(built.Creatures) != 5 {
+		t.Errorf("%d creatures' effects, want 5", len(built.Creatures))
+	}
+	at := [3]float64{3, 40, 4}
+	for _, name := range []string{"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam"} {
+		fx, ok := built.Creatures[name]
+		if !ok {
+			t.Errorf("there is no %s", name)
+			continue
+		}
+		for i, em := range fx.Emitters {
+			if where, near, bad := dangerInGradient(em.Colour); bad {
+				t.Errorf("%s.emitters[%d].%s is near the danger colour %s", name, i+1, where, near)
+			}
+			if em.Flash {
+				t.Errorf("%s.emitters[%d] flashes", name, i+1)
+			}
+		}
+		count := func(q Quality, calm bool) int {
+			quality, reducedMotion = q, calm
+			var e Effects
+			e.Burst("vfx", name, 7, at, [3]float64{1, 0, 0}, 0)
+			for _, m := range e.Motes() {
+				if onGround(m.Kind) {
+					t.Errorf("%s draws a %s on the ground", name, m.Kind)
+				}
+			}
+			return len(e.Motes())
+		}
+		high, low, calm, off := count(High, false), count(Low, false), count(High, true), count(EffectsOff, false)
+		if !(high > low && low > 0 && high > calm && calm > 0) || off != 0 {
+			t.Errorf("%s: high %d, low %d, reduced motion %d, off %d", name, high, low, calm, off)
+		}
+		if high > 60 { // one special starts up to three
+			t.Errorf("%s makes %d motes", name, high)
+		}
+		if life := BurstLife("vfx", name); life > 1.2 {
+			t.Errorf("%s lasts %v s", name, life)
+		}
+	}
+	quality, reducedMotion = High, false
+	// The lob falls, and the bolt keeps its height and is ahead of it.
+	ahead := func(name string) (x, y float64) {
+		var e Effects
+		e.Burst("vfx", name, 7, at, [3]float64{1, 0, 0}, 0)
+		e.Pass(0.1)
+		e.Pass(0.1)
+		n := 0.0
+		for _, m := range e.Motes() {
+			if m.Kind == "mote" || m.Kind == "spark" {
+				x, y, n = x+m.Pos[0]-at[0], y+m.Pos[1]-at[1], n+1
+			}
+		}
+		return x / n, y / n
+	}
+	lobX, lobY := ahead("barf_lob")
+	boltX, boltY := ahead("bog_bolt")
+	if lobX < 0.5 || lobY > -0.1 || boltX < 2*lobX || math.Abs(boltY) > 0.15 {
+		t.Errorf("after 200 ms the lob is %.2f ahead and %.2f up, the bolt %.2f and %.2f", lobX, lobY, boltX, boltY)
+	}
+}
