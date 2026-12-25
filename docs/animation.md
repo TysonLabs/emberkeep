@@ -1015,11 +1015,12 @@ A creature's clip may start an effect or a cue at one of its bones
   | `crystal_hex` | cyan mist, shards and stars all round, 3 blocks | Goblin Shaman's special, where it hits |
 
   The Crags' four bursts fill the circle of their hit and do not leave it,
-  if they start in its middle. The two shots stay in a strip of 6 x 1.5
-  blocks. A shot flies the way the bone points as it starts, and a
-  swinging arm turns fast: `bomb_lob` starts at 780 ms and `crystal_bolt` at
-  730 ms of their clips, just before the hit. At the hit itself both
-  bones point at the ground.
+  if they start in its middle, as `"at": "ground"` does. The two shots do
+  not pass the far end or the sides of a strip of 6 x 1.5 blocks. A shot
+  flies the way the bone points as it starts, and a swinging arm turns
+  fast: `bomb_lob` starts at 780 ms and `crystal_bolt` at 730 ms of their
+  clips, just before the hit. At the hit itself both bones point at the
+  ground.
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no

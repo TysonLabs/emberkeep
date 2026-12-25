@@ -293,7 +293,7 @@ func TestTheCragsBurstsFitTheirCircles(t *testing.T) {
 }
 
 // The bomb and the crystal bolt fly down their strip of 6 x 1.5 blocks and
-// stay in it, from where the design's clips have the bomb at 780 ms and the
+// do not pass its far end or its sides, from where the design's clips have the bomb at 780 ms and the
 // staff's tip at 730. The bomb stays over the ground, with Reduced motion too.
 func TestTheCragsShotsStayInTheirStrips(t *testing.T) {
 	useForTest(t, nil)
