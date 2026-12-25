@@ -81,6 +81,10 @@ type Config struct {
 	// minutes (#400): from daytime.MinDayMinutes to
 	// daytime.MaxDayMinutes. Zero means the data's (20).
 	DayMinutes float64
+	// Playtest makes a world for the playtest scenes (scene.go, #624): only
+	// it lets ApplyScene set a keeper up, and it is never saved. Never a
+	// server for players, or a kept world.
+	Playtest bool
 }
 
 // shown is how the other players are told where a player is.
@@ -225,6 +229,7 @@ func (p *player) onLand() ([3]float64, float64) {
 
 // Server is one world and the players on it.
 type Server struct {
+	playtest bool // Config.Playtest (#624)
 	capacity int
 	land     worldgen.Land
 	hearths  map[int][3]float64 // where each keeper's is, once asked (hearthOf)
@@ -389,7 +394,7 @@ func New(c Config) (*Server, error) {
 	if c.Generate != nil {
 		fresh = c.Generate
 	}
-	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, generate: c.Generate, day: startPhase(), dayLength: length}
+	s := &Server{capacity: c.Capacity, land: land, world: fresh(land), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo), armed: c.Armed, allWeapons: c.AllWeapons, quests: c.Quests, playtest: c.Playtest, generate: c.Generate, day: startPhase(), dayLength: length}
 	s.openGrounds()
 	s.startWater()
 	return s, nil

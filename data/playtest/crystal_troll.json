@@ -1,0 +1,11 @@
+{
+  "$schema_version": 1,
+  "id": "crystal_troll",
+  "name": "The Crystal Troll",
+  "do": "Walk ahead and fight the Crystal Troll.",
+  "ask": ["Could you see each attack coming?", "Did the fight take too long, or was it over too soon?"],
+  "level": 6,
+  "weapons": [{"id": "sword_shield"}, {"id": "bow"}, {"id": "fire_staff"}, {"id": "herb_satchel"}],
+  "place": {"zone": "goblin_crags", "site": "arena"},
+  "hour": 11
+}
