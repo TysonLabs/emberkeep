@@ -88,7 +88,8 @@ func FuzzReadRecord(f *testing.F) {
 	k, _, _ = k.CraftTier(tn, loot.OffHand, loot.BogHide, 0)
 	relic, _ := loot.Built().Unique(loot.Built().Uniques[0].ID)
 	k.add(PieceOf(relic))
-	k.add(Piece{Slot: loot.Amulet, Line: Support, Keepsake: "night_light"})
+	light := k.add(Piece{Slot: loot.Amulet, Line: Support, Keepsake: "night_light"})
+	k, _ = k.Show(place(1), light.ID)
 	f.Add(k.Append(nil))
 	f.Fuzz(func(t *testing.T, b []byte) {
 		k, err := ReadRecord(b, tn)
