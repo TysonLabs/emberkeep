@@ -111,9 +111,17 @@ func TestABubbleOpensOnSafeGround(t *testing.T) {
 			}
 			switch where {
 			case "water":
-				for y := range 2 {
-					s.world.Set(int(math.Floor(at[0])), int(at[1])+y, int(math.Floor(at[2])), world.Water)
+				// A tub, or it runs down to the safe ground.
+				x, y, z := int(math.Floor(at[0])), int(at[1]), int(math.Floor(at[2]))
+				for dx := -1; dx <= 1; dx++ {
+					for dz := -1; dz <= 1; dz++ {
+						for dy := range 2 {
+							s.world.Set(x+dx, y+dy, z+dz, world.Stone)
+						}
+					}
 				}
+				s.world.Set(x, y, z, world.Water)
+				s.world.Set(x, y+1, z, world.Water)
 			case "air":
 				at[1] += 6
 			}
