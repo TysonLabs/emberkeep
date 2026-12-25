@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
@@ -88,6 +89,23 @@ const (
 	// Armour stands (#604).
 	tStandAct = 180
 	tStand    = 181
+	// Protocol 36 (proto/feats.go).
+	tBlock      = 182
+	tDuelAct    = 183
+	tHeroicAct  = 184
+	tWarp       = 185
+	tPing       = 186
+	tArrivalAct = 187
+	tUseFitting = 188
+	tParried    = 189
+	tDuel       = 190
+	tDuelScores = 191
+	tHeroic     = 192
+	tBestTimes  = 193
+	tWaystones  = 194
+	tWarpNote   = 195
+	tPinged     = 196
+	tArrival    = 197
 )
 
 var later = kinds(
@@ -218,6 +236,30 @@ var later = kinds(
 	}),
 	kind(tTakeLoot, func(c *codec, m *proto.TakeLoot) { c.int(&m.ID) }),
 	kind(tLootNote, func(c *codec, m *proto.LootNote) { c.int(&m.Note, &m.ID) }),
+	kind(tBlock, func(c *codec, m *proto.Block) { c.flag(&m.On) }),
+	kind(tDuelAct, func(c *codec, m *proto.DuelAct) { c.int(&m.Act, &m.Who, &m.Size).flag(&m.EqualGear) }),
+	kind(tHeroicAct, func(c *codec, m *proto.HeroicAct) { c.id(&m.Boss).flag(&m.On) }),
+	kind(tWarp, func(c *codec, m *proto.Warp) { c.id(&m.Waystone).int(&m.Who) }),
+	kind(tPing, func(c *codec, m *proto.Ping) { c.int(&m.What).place(&m.At) }),
+	kind(tArrivalAct, func(c *codec, m *proto.ArrivalAct) { c.int(&m.Act).weapon(&m.Type) }),
+	kind(tUseFitting, func(c *codec, m *proto.UseFitting) { c.fitting(&m.Cell, &m.Fitting).flag(&m.Open) }),
+	kind(tParried, func(c *codec, m *proto.Parried) { c.int(&m.Who, &m.Thing).real(&m.At) }),
+	kind(tDuel, func(c *codec, m *proto.Duel) {
+		c.int(&m.Run, &m.Phase, &m.Teams[0][0], &m.Teams[0][1], &m.Teams[1][0], &m.Teams[1][1])
+		c.flag(&m.EqualGear).int(&m.Score[0], &m.Score[1]).real(&m.From, &m.Until)
+	}),
+	kind(tDuelScores, func(c *codec, m *proto.DuelScores) {
+		list(c, &m.Scores, proto.MaxDuelScores, 3, func(s *proto.DuelScore) { c.int(&s.Who, &s.Wins, &s.Streak) })
+	}),
+	kind(tHeroic, func(c *codec, m *proto.Heroic) { c.id(&m.Boss).flag(&m.On).int(&m.Who).real(&m.From) }),
+	kind(tBestTimes, func(c *codec, m *proto.BestTimes) { record(c, &m.Bests, feats.Bests.Append, feats.ReadBests) }),
+	kind(tWaystones, func(c *codec, m *proto.Waystones) {
+		record(c, &m.Lit, feats.Waystones.Append, feats.ReadWaystones)
+		c.id(&m.New).int(&m.Who)
+	}),
+	kind(tWarpNote, func(c *codec, m *proto.WarpNote) { c.int(&m.Note).id(&m.Waystone).int(&m.Who) }),
+	kind(tPinged, func(c *codec, m *proto.Pinged) { c.int(&m.Who, &m.What).place(&m.At).real(&m.Until) }),
+	kind(tArrival, func(c *codec, m *proto.Arrival) { c.small((*uint8)(&m.Phase)).flag(&m.Lit).real(&m.From, &m.Until) }),
 )
 
 // message is how one kind is written and read.
@@ -385,6 +427,16 @@ func (c *codec) shown(v *[loot.Slots]gear.Shown) *codec {
 		tier := int(v[i].Tier)
 		c.int(&tier).id(&v[i].Unique)
 		v[i].Tier = loot.Tier(tier)
+	}
+	return c
+}
+
+// fitting is a fitting and the block it is in, as in PlaceFitting.
+func (c *codec) fitting(cell *[3]int, f *world.Fitting) *codec {
+	if c.in != nil {
+		*cell, *f = c.in.cell(), c.in.fitting()
+	} else {
+		c.out = fitting(c.out, *cell, *f)
 	}
 	return c
 }

@@ -19,7 +19,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in the next build
 
-The next build is protocol 35: it does not play with 2.8.0. Every game and server must
+The next build is protocol 36 and save form 25: it does not play with 2.8.0, nor with a build of protocol 35. Every game and server must
 update. Worlds of 2.6.0 to 2.8.0 open in it, but a world that was opened in it does not
 open in 2.8.0 again.
 
