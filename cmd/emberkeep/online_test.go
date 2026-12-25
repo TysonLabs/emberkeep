@@ -130,7 +130,7 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	oldPlayers, oldJoin := startPlayers, joinAddr
 	startPlayers, joinAddr = 2, ""
 	defer func() { startPlayers, joinAddr = oldPlayers, oldJoin }()
-	link, welcome, valley, rest, err := enter(5)
+	link, welcome, valley, rest, err := enter(5, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

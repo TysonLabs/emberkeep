@@ -171,6 +171,10 @@ type player struct {
 	down, settling bool
 	downAt, upAt   float64
 	safeUntil      float64
+	// loadsUntil is until when a player who joined may still be at the
+	// loading screen (#545): nothing hurts them before their game first
+	// says where they stand, or this time.
+	loadsUntil float64
 	// In a dungeon run (#326): how far a friend has helped them up, from
 	// 0 to 1, whether a friend stands by now, and whether they get up by
 	// a second wind.
@@ -465,6 +469,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, s.dayClock())
 	p.out = p.toldBlueprints(p.out)
 	p.out = s.toldBlocks(p.out)
+	p.loadsUntil = s.now + loadTime
 	p.barSeq = 0
 	p.out = append(p.out, proto.Bar{Slots: p.bar})
 	p.ownHands()
@@ -493,6 +498,10 @@ func (s *Server) home(number int) (x, z float64) {
 	d := math.Hypot(hx-x, hz-z)
 	return x + (hx-x)/d*9, z + (hz-z)/d*9
 }
+
+// loadTime is the longest a player who joined is kept from harm while their
+// game loads the world, in seconds.
+const loadTime = 60
 
 // Leave takes a player off the server. Their land stays theirs.
 func (s *Server) Leave(who int) {
@@ -581,6 +590,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	}
 	switch r := r.(type) {
 	case proto.Moved:
+		p.loadsUntil = 0 // their game shows them the world
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !(math.Abs(r.Rise) <= math.Pi/2) || !s.heed(p, r.Pos) {
 			return 0
 		}
@@ -596,6 +606,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		s.stance(p, r.Fighting)
 		return 0
 	case proto.Strike:
+		p.loadsUntil = 0
 		s.strike(p, r)
 		return 0
 	case proto.Roll:

@@ -354,7 +354,7 @@ func TestAServerAgreesWithAnEditOffTheGrid(t *testing.T) {
 	oldPlayers, oldJoin := startPlayers, joinAddr
 	startPlayers, joinAddr = 2, ""
 	defer func() { startPlayers, joinAddr = oldPlayers, oldJoin }()
-	link, welcome, valley, _, err := enter(5)
+	link, welcome, valley, _, err := enter(5, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -373,7 +373,7 @@ func TestTheTrailIsInTheWorldsOfQuests(t *testing.T) {
 	}{{"small_fire", 4}, {"better_together", 2}, {"house_went_boo", 4}, {"careful_scratches", 5}} {
 		t.Run(fmt.Sprintf("%s_%d", c.quest, c.step), func(t *testing.T) {
 			startQuest, startQuestStep, startY, startAtWelcome = c.quest, c.step, math.NaN(), true
-			link, w, valley, early, err := enter(3)
+			link, w, valley, early, err := enter(3, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

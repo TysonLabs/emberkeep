@@ -258,6 +258,43 @@ func TestAWardCreatureTargetsMovesTelegraphsAndHarmsAKeeper(t *testing.T) {
 	}
 }
 
+// A keeper may leave the game inside a ward and come back there. Nothing
+// hurts them before their game has loaded the land and says where they
+// stand (#545), and it cannot stay that way for ever.
+func TestAKeeperWhoIsStillLoadingIsNotHurtInAWard(t *testing.T) {
+	t.Parallel()
+	s := wardServer(t, 1)
+	ann := join(t, s, "Ann")
+	kw := wardNamed(t, s, "Garden Ward")
+	stepTo(s, ann, wardSpot(t, s, kw, true, 3, 40, 15))
+	p := s.at(ann.who)
+	spot := p.pos
+	s.Leave(ann.who)
+	if _, err := s.Join(proto.Hello{Version: proto.Version, Name: "Ann", Key: p.key}); err != nil {
+		t.Fatal(err)
+	}
+	if p.pos != spot {
+		t.Fatalf("Ann came back at %v, not where they left, %v", p.pos, spot)
+	}
+	pass(s, 0.1)
+	if len(kw.run.foes) == 0 {
+		t.Fatal("no creature woke")
+	}
+	foe := kw.run.foes[0]
+	if s.harm(p, foe, 1, s.now) {
+		t.Error("hurt while the land was loading")
+	}
+	until := p.loadsUntil
+	s.Handle(ann.who, proto.Moved{Pos: p.pos})
+	if !s.harm(p, foe, 1, s.now) {
+		t.Error("not hurt after their game said where they stand")
+	}
+	p.loadsUntil = until
+	if !s.harm(p, foe, 1, until) {
+		t.Error("a game that never says a word is kept from harm for ever")
+	}
+}
+
 // A ward's creatures have its levels, and are as strong as the dungeon
 // band of their level: a deeper ward's are stronger, and a fresh keeper
 // does less harm to them.
