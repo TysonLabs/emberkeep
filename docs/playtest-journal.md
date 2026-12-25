@@ -36,7 +36,7 @@ In the folder `playtest` of the game's own folder, beside `settings.json`:
 
 `marks.jsonl` has one JSON line for each mark (`"event":"mark"`) and one for each note
 (`"event":"note"`, with the `id` of its mark). The pictures are beside it, at most 1600
-pixels wide. To delete all of it, delete the folder. The game makes a new one.
+pixels wide. To delete all of it, delete the folder, or see [The page](#the-page). The game makes a new one.
 
 **The limits:** 300 pictures, the oldest go first, and their words stay. `marks.jsonl` grows
 to 8 MB, then becomes `marks.older.jsonl`, and a new one starts.
@@ -91,5 +91,39 @@ and how many attacks landed on somebody. The training dummies are no creatures.
 The file has the same limit as the marks: 8 MB, and one older file. The server never waits
 for the disk: when the disk refuses, it says so once in its log, and the game goes on.
 
-The code: `internal/journal` has the lines and the writer, `internal/server/diary.go` what the
+## The page
+
+```text
+go run ./cmd/playtest page
+```
+
+It reads what this computer kept: the player's own folder and each world of the launcher. It
+writes `playtest.html`, one file with the pictures in it, which opens in any browser and asks
+for nothing from elsewhere. Look through it before you send it to somebody: it has the
+players' names, their notes and the pictures.
+
+| Option | What it does |
+|---|---|
+| `-o <file>` | The page to write. Default `playtest.html` |
+| `-days <n>` | How many days back it goes. Default 7. 0 takes everything |
+| `-delete` | Deletes what is kept, after a list of the folders and a question. It writes no page |
+| folders | Read these instead: a world's folder, or a `playtest` folder a friend sent |
+
+For each time the server ran, the page has:
+
+- each win over a creature 3 levels or more above the keepers, and how it was done: how far
+  away and how high they stood, their dodges and blocks, the attacks made and how many hit,
+- each fight of 10 seconds or more in which no creature attacked,
+- the marks, with the picture, the note, and what the journal wrote in the minute before,
+- the fights by the keepers' levels and weapons against the creature, and each fight,
+- falls, and for each keeper the XP an hour and the time between fights,
+- quest steps that were open for 5 minutes or more, or needed the answer,
+- quiet stretches: 2 minutes or more with no fight, XP, loot or quest step,
+- slow places, and everything in order.
+
+A mark finds its world by the world's seed, and its moment by the server's clock, which the
+game knows. So two computers may differ by up to 10 minutes. A mark of a world whose journal
+is not here is at the end of the page.
+
+The code: `internal/playtestpage` makes the page, `internal/journal` has the lines and the writer, `internal/server/diary.go` what the
 server notes, and `cmd/emberkeep/slow.go` and `marks.go` what the game does.

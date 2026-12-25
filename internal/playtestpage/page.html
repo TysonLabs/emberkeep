@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberkeep playtest</title>
+<style>
+:root { color-scheme: light dark; --page: #faf7f2; --ink: #29231c; --dim: #6d6254; --line: #ddd3c4; --card: #fff; --accent: #a34f12; --bad: #a32020; --good: #2d6a35; }
+@media (prefers-color-scheme: dark) { :root { --page: #1b1815; --ink: #ece4d8; --dim: #a99d8c; --line: #3d362e; --card: #25211c; --accent: #f0a35c; --bad: #f08a80; --good: #8fcf94; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1200px; padding: 24px 20px 80px; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+h2 { font-size: 21px; margin: 48px 0 2px; padding-top: 16px; border-top: 2px solid var(--accent); }
+h3 { font-size: 16px; margin: 28px 0 8px; }
+p { margin: 4px 0; }
+.dim, small { color: var(--dim); }
+.won { color: var(--good); font-weight: 600; } .fell, .fall { color: var(--bad); font-weight: 600; }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--card); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 6px 10px; border: 1px solid var(--line); overflow-wrap: anywhere; min-width: 56px; }
+th { font-size: 13px; color: var(--dim); font-weight: 600; overflow-wrap: normal; }
+.call { background: var(--card); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+.mark { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 12px 0; }
+.mark img { width: 100%; border-radius: 4px; display: block; }
+.mark div { overflow-wrap: anywhere; }
+.note { font-size: 18px; font-weight: 600; margin: 4px 0 8px; white-space: pre-wrap; }
+@media (max-width: 760px) { .mark { grid-template-columns: minmax(0, 1fr); } }
+ul { margin: 4px 0; padding-left: 20px; }
+details { margin: 12px 0; } summary { cursor: pointer; font-weight: 600; }
+.at { color: var(--dim); display: inline-block; min-width: 56px; }
+.story p { margin: 0; overflow-wrap: anywhere; }
+.story .mark-line { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Emberkeep playtest</h1>
+<p class="dim">Made {{.Made}}{{with .Since}}, of what was kept since {{.}}{{end}}. Times are minutes and seconds since the server started.</p>
+{{if .Bad}}<p class="dim">{{.Bad}} lines could not be read and are left out.</p>{{end}}
+{{if not (or .Sessions .Alone .AloneSlow)}}<p>Nothing was kept in that time. <code>-days 0</code> takes everything.</p>{{end}}
+{{range .Sessions}}
+<h2>{{.When}}</h2>
+<p class="dim">{{.Long}} long{{if .Version}}, version {{.Version}}{{end}}{{if .Lost}}. The first lines are gone, so its marks could not be found{{else}}, seed {{.Seed}}{{end}}.</p>
+{{if .Wins}}<h3>Won over a much stronger creature</h3>{{range .Wins}}<p class="call">{{.}}</p>{{end}}{{end}}
+{{if .Idle}}<h3>No creature attacked</h3>{{range .Idle}}<p class="call">{{.}}</p>{{end}}{{end}}
+{{if .Marks}}<h3>Marks</h3>{{template "marks" .Marks}}{{end}}
+{{if .Table}}<h3>Fights, by level against creature</h3>
+<div class="wide"><table>
+<tr><th>Keeper's level</th><th>Weapon</th><th>Against</th><th>Fights</th><th>Won</th><th>Fell</th><th>Broken off</th><th>Length</th><th>Health lost</th><th>Lowest health</th><th>Dodges</th><th>Blocks</th><th>Attacks made</th><th>Attacks that hit</th><th>Stood, in blocks</th></tr>
+{{range .Table}}<tr><td>{{.Level}}</td><td>{{.Weapons}}</td><td>{{.Foes}}</td><td>{{.Fights}}</td><td>{{.Won}}</td><td>{{.Fell}}</td><td>{{.Left}}</td><td>{{.Long}}</td><td>{{.Lost}}</td><td>{{.Least}}</td><td>{{.Dodges}}</td><td>{{.Blocks}}</td><td>{{.Made}}</td><td>{{.Landed}}</td><td>{{.Stood}}</td></tr>
+{{end}}</table></div>
+<p class="dim">Length, health lost, dodges and blocks are the average of a fight. Lowest health is the lowest in any of them. Attacks are the creatures', in all of them.</p>
+<details><summary>Each fight</summary>
+<div class="wide"><table>
+<tr><th>At</th><th>Where</th><th>Length</th><th>End</th><th>Keepers</th><th>Creatures</th></tr>
+{{range .Fights}}<tr><td>{{.At}}</td><td>{{.Place}}</td><td>{{.Long}}</td><td class="{{.End}}">{{.End}}</td>
+<td>{{range .Keepers}}<p><strong>{{.Who}}</strong>: took {{.Gave}}, lost {{.Took}}, lowest {{.Lowest}}; {{.Dodges}} dodges, {{.Blocks}} blocks, {{.Falls}} falls; {{.Stood}}{{with .Skills}}<br><small>{{.}}</small>{{end}}</p>{{end}}</td>
+<td>{{range .Creatures}}<p>{{.}}</p>{{end}}</td></tr>
+{{end}}</table></div></details>{{end}}
+{{if .Falls}}<h3>Falls</h3><div class="wide"><table><tr><th>At</th><th>Who</th><th>To</th><th>Last hit</th><th>Where</th></tr>
+{{range .Falls}}<tr><td>{{.At}}</td><td>{{.Who}}</td><td>{{.By}}</td><td>{{.Harm}}</td><td>{{.Place}}</td></tr>{{end}}</table></div>{{end}}
+{{if .Keepers}}<h3>Keepers</h3><div class="wide"><table>
+<tr><th>Keeper</th><th>Level</th><th>Here for</th><th>XP an hour</th><th>XP</th><th>Loot</th><th>Fights won</th><th>Falls</th><th>Between fights</th><th>Fights with</th></tr>
+{{range .Keepers}}<tr><td>{{.Name}}</td><td>{{.Levels}}</td><td>{{.Here}}</td><td>{{.PerHour}}</td><td>{{.XP}}{{with .From}}<br><small>{{.}}</small>{{end}}</td><td>{{.Loot}}</td><td>{{.Won}} of {{.Fights}}</td><td>{{.Falls}}</td><td>{{.Between}}</td><td>{{.Weapons}}</td></tr>
+{{end}}</table></div>{{end}}
+{{if .Steps}}<h3>Quest steps open for long</h3><div class="wide"><table><tr><th>Who</th><th>Quest</th><th>Step</th><th>Open for</th><th>Hints</th><th></th></tr>
+{{range .Steps}}<tr><td>{{.Who}}</td><td>{{.Quest}}</td><td>{{.Step}}</td><td>{{.Long}}</td><td>{{.Hints}}</td><td>{{.End}}</td></tr>{{end}}</table></div>{{end}}
+{{if .Quiet}}<h3>Quiet stretches</h3><p class="dim">Two minutes or more with no fight, XP, loot or quest step. Building counts as quiet.</p>
+<div class="wide"><table><tr><th>From</th><th>Who</th><th>Length</th><th>After they</th><th>Until they</th></tr>
+{{range .Quiet}}<tr><td>{{.At}}</td><td>{{.Who}}</td><td>{{.Long}}</td><td>{{.After}}</td><td>{{.Before}}</td></tr>{{end}}</table></div>{{end}}
+{{if .Slow}}<h3>Slow places</h3>{{template "slow" .Slow}}{{end}}
+{{if .Story}}<details><summary>Everything, in order</summary><div class="story">
+{{if .StoryCut}}<p class="dim">The first {{.StoryCut}} lines are left out.</p>{{end}}
+{{template "story" .Story}}</div></details>{{end}}
+{{end}}
+{{if or .Alone .AloneSlow}}<h2>Worlds whose journal is not here</h2>
+<p class="dim">Marks and slow moments of a world somebody else hosts, or that kept no journal.</p>
+{{if .Alone}}{{template "marks" .Alone}}{{end}}{{if .AloneSlow}}<h3>Slow places</h3>{{template "slow" .AloneSlow}}{{end}}{{end}}
+<h2>Where this is kept</h2>
+<p>All of it is only in these folders. <code>go run ./cmd/playtest page -delete</code> deletes it.</p>
+<ul>{{range .Folders}}<li><code>{{.}}</code></li>{{end}}</ul>
+</body>
+</html>
+{{define "marks"}}{{range .}}<div class="mark"><div>{{if .Picture}}<img src="{{.Picture}}" alt="The screen when {{.Who}} marked this">{{else}}<p class="dim">The picture is gone.</p>{{end}}</div>
+<div><p class="dim">{{.At}}, {{.Who}}, {{.Place}}</p>
+<p class="note">{{if .Note}}{{.Note}}{{else}}<span class="dim">No note</span>{{end}}</p>
+<p>{{.State}}</p>
+{{with .Quest}}<p><strong>Quest:</strong> {{.}}</p>{{end}}
+{{if .Near}}<p><strong>Near:</strong></p><ul>{{range .Near}}<li>{{.}}</li>{{end}}</ul>{{end}}
+{{if .Before}}<p><strong>Just before:</strong></p><div class="story">{{template "story" .Before}}</div>{{end}}
+</div></div>
+{{end}}{{end}}
+{{define "slow"}}<div class="wide"><table><tr><th>Where</th><th>Whose game</th><th>Times</th><th>Fewest frames a second</th><th>Longest frame</th></tr>
+{{range .}}<tr><td>{{.Place}}</td><td>{{.Who}}</td><td>{{.Times}}</td><td>{{.FPS}}</td><td>{{.WorstMS}} ms</td></tr>{{end}}</table></div>{{end}}
+{{define "story"}}{{range .}}<p{{if eq .Kind "mark"}} class="mark-line"{{else if eq .Kind "fall"}} class="fall"{{end}}><span class="at">{{.At}}</span> {{.Text}}</p>
+{{end}}{{end}}
