@@ -996,7 +996,9 @@ A creature's clip may start an effect or a cue at one of its bones
   `"aim": "facing"` it flies the way the bone's +X points: the creature's
   front, turned with the bone. No name of `abilities` may be used again,
   and nothing may lie on the ground. The shipped file has the bog
-  creatures' five (#567), all in toxic lime with no danger orange or red:
+  creatures' five (#567), in toxic lime, and the amberwood creatures' five
+  (#576), in pale gold, honey, bark brown and deep russet. None has danger
+  orange or red:
 
   | Effect | What it shows | Made for |
   |---|---|---|
@@ -1005,6 +1007,18 @@ A creature's clip may start an effect or a cue at one of its bones
   | `bog_bolt` | a thin, fast, straight bolt | Bog Goblin Mage's attack, at the staff's tip |
   | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, on the ground of its circle |
   | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both paws |
+  | `ember_spark` | a golden bolt with a short trail, that bursts 6 blocks ahead after 120 ms | Shrine Wisp's attack, at the body |
+  | `lure_flash` | a pale gold ring and sparkles, out to 3 blocks | Shrine Wisp's special, at the body |
+  | `root_slam` | bark, soil, roots and a ring of dust, out to 4 blocks | Amber Treant's special, on the ground of its circle |
+  | `spore_flash` | a puff and a ring of glowing honey spores, out to 2.5 blocks | Lantern Myconid's special, at the cap |
+  | `wing_gust` | leaves, feathers and a ring of wind, out to 3.5 blocks | Elder Owlbear's special, on the ground of its circle |
+
+  The five of the amberwood are made for one attack each. `ember_spark`
+  starts 120 ms before its hit, so that it arrives with the hit, and flies
+  straight along the strip that the telegraph shows. The others start at the
+  hit and stay inside its circle. Reduced motion halves the speeds, so there
+  the spark bursts halfway and the rings are smaller.
+
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no

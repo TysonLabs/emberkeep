@@ -160,17 +160,21 @@ func TestABurstIsDrawnClearOfTheBody(t *testing.T) {
 	}
 }
 
-// The bog creatures' five effects (#567) are in the shipped file under the
-// names their clips use. They show in the air, follow the effects quality
+// The effects of the creatures of the bog (#567) and of the amberwood
+// (#576) are in the shipped file under the names their clips use. They show in the air, follow the effects quality
 // and Reduced motion, and have no danger colour: only the telegraph warns.
-func TestTheBogCreaturesEffects(t *testing.T) {
+func TestTheCreaturesEffects(t *testing.T) {
 	useForTest(t, nil)
 	built := TunedAbilities()
-	if len(built.Creatures) != 5 {
-		t.Errorf("%d creatures' effects, want 5", len(built.Creatures))
+	names := []string{
+		"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam",
+		"ember_spark", "lure_flash", "root_slam", "spore_flash", "wing_gust",
+	}
+	if len(built.Creatures) != len(names) {
+		t.Errorf("%d creatures' effects, want %d", len(built.Creatures), len(names))
 	}
 	at := [3]float64{3, 40, 4}
-	for _, name := range []string{"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam"} {
+	for _, name := range names {
 		fx, ok := built.Creatures[name]
 		if !ok {
 			t.Errorf("there is no %s", name)
@@ -225,5 +229,86 @@ func TestTheBogCreaturesEffects(t *testing.T) {
 	boltX, boltY := ahead("bog_bolt")
 	if lobX < 0.5 || lobY > -0.1 || boltX < 2*lobX || math.Abs(boltY) > 0.15 {
 		t.Errorf("after 200 ms the lob is %.2f ahead and %.2f up, the bolt %.2f and %.2f", lobX, lobY, boltX, boltY)
+	}
+}
+
+// The wisp's spark leaves 120 ms before the hit, flies straight along the
+// strip that the telegraph shows, and bursts at the strip's end (6 blocks)
+// as the hit lands. It never bends to a side.
+func TestTheEmberSparkArrivesWithTheHit(t *testing.T) {
+	useForTest(t, nil)
+	const strip, wide = 6, 1.5
+	at := [3]float64{3, 40, 4}
+	for seed := range uint32(20) {
+		var e Effects
+		e.Burst("vfx", "ember_spark", seed, at, [3]float64{1, 0, 0}, 0)
+		lead := 0.0
+		for ms := 10; ms <= 180; ms += 10 {
+			e.Pass(0.01)
+			ahead := 0.0
+			for _, m := range e.Motes() {
+				if side := math.Abs(m.Pos[2] - at[2]); side > wide/2 {
+					t.Errorf("seed %d, %d ms: a %s is %.2f to the side", seed, ms, m.Kind, side)
+				}
+				if m.Kind == "mote" {
+					ahead = max(ahead, m.Pos[0]-at[0])
+				}
+				if m.Kind == "ember" { // the burst where it arrives
+					if ms < 110 {
+						t.Errorf("seed %d: it bursts at %d ms", seed, ms)
+					}
+					if far := m.Pos[0] - at[0]; far < strip-1 || far > strip+1 {
+						t.Errorf("seed %d, %d ms: it bursts %.2f ahead", seed, ms, far)
+					}
+				}
+			}
+			if ms <= 100 && ahead <= lead {
+				t.Errorf("seed %d, %d ms: it is %.2f ahead, after %.2f", seed, ms, ahead, lead)
+			}
+			lead = ahead
+		}
+		if !slices.ContainsFunc(e.Motes(), func(m MoteLook) bool { return m.Kind == "ember" }) {
+			t.Errorf("seed %d: nothing bursts at the strip's end", seed)
+		}
+	}
+}
+
+// The four specials of the amberwood hit a circle. Their waves go out on
+// every side, nearly to its edge and not past it, so what a player sees is
+// never wider than the telegraph. Nothing starts under the ground, 0.4
+// blocks under the middle of a ground effect.
+func TestTheAmberwoodRingsFillTheirCircles(t *testing.T) {
+	useForTest(t, nil)
+	at := [3]float64{3, 40, 4}
+	for name, radius := range map[string]float64{"lure_flash": 3, "root_slam": 4, "spore_flash": 2.5, "wing_gust": 3.5} {
+		for seed := range uint32(20) {
+			var e Effects
+			e.Burst("vfx", name, seed, at, [3]float64{1, 0, 0}, 0)
+			for _, m := range e.Motes() {
+				if m.Pos[1] < at[1]-0.4 {
+					t.Errorf("%s: a %s starts %.2f under the middle", name, m.Kind, at[1]-m.Pos[1])
+				}
+			}
+			far, side := 0.0, [4]bool{}
+			for range 60 {
+				e.Pass(1.0 / 60)
+				for _, m := range e.Motes() {
+					x, z := m.Pos[0]-at[0], m.Pos[2]-at[2]
+					out := math.Hypot(x, z)
+					if out > radius {
+						t.Errorf("%s, seed %d: a %s is %.2f out, past the circle of %v", name, seed, m.Kind, out, radius)
+					}
+					if m.Kind == "mote" {
+						far = max(far, out)
+						if out > radius/2 {
+							side[int((math.Atan2(z, x)+math.Pi)/(math.Pi/2))%4] = true
+						}
+					}
+				}
+			}
+			if far < 0.8*radius || side != [4]bool{true, true, true, true} {
+				t.Errorf("%s, seed %d: the wave is %.2f out of %v, on the sides %v", name, seed, far, radius, side)
+			}
+		}
 	}
 }
