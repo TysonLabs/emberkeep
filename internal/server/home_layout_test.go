@@ -70,7 +70,7 @@ func TestOtherWorldsKeepTheOldLayout(t *testing.T) {
 		t.Errorf("a new world's land is %+v", l)
 	}
 	s := oldWorld(t, 22, 0)
-	if w := join(t, s, "Ann").welcome; s.land.Layout != hexgrid.Old || w.Layout != hexgrid.Old || w.KeepStage != 0 {
+	if w := join(t, s, "Ann").welcome; s.land.Layout != hexgrid.Old || hexgrid.Layout(w.Layout) != hexgrid.Old || w.KeepStage != 0 {
 		t.Errorf("a form 22 world is %+v, and its Welcome %+v", s.land, w)
 	}
 }
