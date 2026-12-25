@@ -26,8 +26,8 @@ const (
 
 var eventInk = rl.NewColor(255, 60, 220, 255)
 
-// clipPlay is a creature's clip played over and over from 0.
-type clipPlay struct {
+// eventPlay is a creature's clip played over and over from 0.
+type eventPlay struct {
 	kind   *creature.Kind
 	motion creature.Motion // the gait under it
 	clip   *creature.Clip
@@ -43,15 +43,22 @@ type firedMark struct {
 	clear     float64
 }
 
+// lasting is how long after its start a mark of the clip can still affect
+// the picture, in seconds.
+func (p eventPlay) lasting() float64 {
+	last := 3.0 // keep recent history for shared caps
+	for _, m := range p.clip.Marks {
+		last = max(last, impact.BurstLife(m.Name()))
+	}
+	return last
+}
+
 // fired gives the recent marks that can still affect the picture, oldest first.
-func (p clipPlay) fired(now float64, seed uint32) []firedMark {
+func (p eventPlay) fired(now float64, seed uint32) []firedMark {
 	if p.clip == nil || len(p.clip.Marks) == 0 {
 		return nil
 	}
-	eventsLast := 3.0 // keep recent history for shared caps
-	for _, m := range p.clip.Marks {
-		eventsLast = max(eventsLast, impact.BurstLife(m.Name()))
-	}
+	eventsLast := p.lasting()
 	var out []firedMark
 	last, _ := beastCycle(p.clip, now)
 	for start := last; start >= 0 && start+p.clip.Length() >= now-eventsLast; start -= beastPeriod(p.clip) {
@@ -76,7 +83,7 @@ func (p clipPlay) fired(now float64, seed uint32) []firedMark {
 
 // boneAt gives where a mark's bone is as the mark starts, and the way it
 // points: the creature in the middle of the stage, facing +X.
-func (p clipPlay) boneAt(m creature.BoneMark) (at, to [3]float64, ok bool) {
+func (p eventPlay) boneAt(m creature.BoneMark) (at, to [3]float64, ok bool) {
 	a := creature.Animator{Kind: p.kind}
 	a.Show(p.motion, p.clip, m.At)
 	stance, lift := a.Stance(nil)
@@ -117,7 +124,7 @@ func eventEffects(marks []firedMark, now float64) *impact.Effects {
 
 // with adds the events of the play at a time to what is drawn with the
 // creature.
-func (p clipPlay) with(extra func(rl.Camera3D), now float64, seed uint32, frames *impact.Frames) func(rl.Camera3D) {
+func (p eventPlay) with(extra func(rl.Camera3D), now float64, seed uint32, frames *impact.Frames) func(rl.Camera3D) {
 	marks := p.fired(now, seed)
 	if len(marks) == 0 {
 		return extra
@@ -155,12 +162,12 @@ func drawEventMarks(marks []firedMark, now float64) {
 
 // clipPlaying gives the creature's clip that the window plays, or false
 // for none, and while the creature is posed by hand or defeated.
-func (v *viewer) clipPlaying() (clipPlay, bool) {
+func (v *viewer) clipPlaying() (eventPlay, bool) {
 	c := v.beastClip()
 	if c == nil || v.posed.on || v.fx.defeat {
-		return clipPlay{}, false
+		return eventPlay{}, false
 	}
-	return clipPlay{kind: v.beast.Kind, motion: v.beastMotion(), clip: c}, true
+	return eventPlay{kind: v.beast.Kind, motion: v.beastMotion(), clip: c}, true
 }
 
 // eventWords lists the clip's events with their times, in time order, and

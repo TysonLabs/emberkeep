@@ -215,6 +215,22 @@ func (p *clipPlay) figure(model *figure.Model, t float64) *figure.Figure {
 	return &figure.Figure{Model: model, Stance: stance, Lift: lift, X: float32(a.Shift()), Z: float32(a.Side()), Squash: float32(a.Squash()), Yaw: float32(yaw)}
 }
 
+// events gives the playing of the clip's effects and cues (#557): none for
+// a movement with no clip.
+func (p *clipPlay) events() eventPlay {
+	return eventPlay{kind: p.kind, motion: gaitUnder(p.clip, p.name), clip: p.clip}
+}
+
+// eventClock gives the time to show the events at, t seconds into the
+// playing: as if the clip had played over and over before, so an effect
+// that lasts past the end goes on into the start, and the picture joins.
+func (p *clipPlay) eventClock(t float64) float64 {
+	if p.clip == nil {
+		return t
+	}
+	return t + p.length*math.Ceil(p.events().lasting()/p.length)
+}
+
 // points gives every place the creature fills over n frames, with the
 // stars a built-in creature's attack ends in.
 func (p *clipPlay) points(model *figure.Model, n int) [][3]float64 {
@@ -452,6 +468,7 @@ func (e *exportAsk) export() error {
 		if p.clip != nil && p.clip == p.kind.AttackClip && t <= p.clip.Length() {
 			s.extra = beastCues(p.kind, t, float64(who.X), false, world.Grass, 0, &puffs)
 		}
+		s.extra = p.events().with(s.extra, p.eventClock(t), 0, &puffs)
 		st.draw(shot, s, from, at)
 		return readShot(shot, e.cellW, e.cellH)
 	}

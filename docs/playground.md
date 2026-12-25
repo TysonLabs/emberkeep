@@ -773,7 +773,7 @@ of.
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does. The ability effects calm down too: fewer motes, less flicker, sway and spin |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-tune-group TEXT` | none | With `-tune`: open the panel on the first group that starts with TEXT, such as `emitters: moves.slam` or `marks: scorch`. See "Tuning the effects" |
-| `-data DIR` | none | Play the clip files, effect settings and movement values (`movement/fluidity.json`, see [Movement and combat fluidity](movement.md)) in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. With `-creature-dir`, only the creature's clips are read from it. See "Trying changes without building the game" in [Clip files](animation.md) |
+| `-data DIR` | none | Play the clip files, effect settings and movement values (`movement/fluidity.json`, see [Movement and combat fluidity](movement.md)) in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. With `-creature-dir`, only the creature's clips and `effects/abilities.json` are read from it. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-validate DIR` | none | Check every data file in this folder with the game's own readers, print each problem with its file and field, and exit: 0 when all is good, 1 on a problem. No window shows. A part not in the folder is skipped and named. Goes with no other option. See "Checking a data folder" in [Tooling](tooling.md) |
 | `-new NAME` | none | With `-data`: make a new movement, `animation/NAME.json` in the folder, and show it. See "New movements" |
 | `-at LIST` | none | With `-motion`, and `-out` for a sheet, `-snap` for the window's pictures or `-check` for its readouts: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its attack: `start`, `travel`, `hit`, `recover`, `end` or ms from the start of the wind-up |
@@ -1553,6 +1553,11 @@ built-in creature too, with `-model`.
 - With no ffmpeg on the PATH, `-out-mp4` alone stops with exit code 1.
   With `-out-gif` too, the GIF is saved, the missing MP4 is told, and the
   exit code is 0.
+- A clip's effects and cues at a bone (see "Effects and cues at a bone" in
+  [animation.md](animation.md)) are drawn, each with its small pink mark at
+  the bone. A creature from a folder may use effects of its own: put them in
+  `creatures` in the `effects/abilities.json` of a `-data` folder. A name
+  that no effect has is refused, and the names there are are listed.
 - The game's effects (dust, stars) are drawn on a built-in creature's
   attack. A creature from a folder has none until the game has its attack.
 
