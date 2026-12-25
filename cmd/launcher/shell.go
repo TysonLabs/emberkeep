@@ -492,6 +492,7 @@ func (u *ui) tryUpdate(s status) {
 	case s.rejected != "":
 		u.tryAgain()
 	default:
+		u.say("", false) // a look under way is not answered any more
 		u.f.again()
 	}
 }

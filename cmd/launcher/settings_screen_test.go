@@ -121,12 +121,17 @@ func TestSettingsChangesTheGamesOwnSettings(t *testing.T) {
 // older launcher reads what it knows and is not stopped by it.
 func TestTheSettingsOf260OpenUnchanged(t *testing.T) {
 	dir := t.TempDir()
-	was := `{"name":"Ann","join":"192.168.1.20","recent":[{"addr":"192.168.1.20","at":1765800000}],"files":"/games/emberkeep","worlds":[{"id":"main","name":"Pine Hollow"},{"id":"w1","name":"Stonehaven"}],"world":"w1"}`
+	files := filepath.Join(t.TempDir(), "emberkeep") // a full path on every system
+	inFile, err := json.Marshal(files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	was := `{"name":"Ann","join":"192.168.1.20","recent":[{"addr":"192.168.1.20","at":1765800000}],"files":` + string(inFile) + `,"worlds":[{"id":"main","name":"Pine Hollow"},{"id":"w1","name":"Stonehaven"}],"world":"w1"}`
 	if err := os.WriteFile(filepath.Join(dir, "launcher.json"), []byte(was), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	u := newUI(&flow{}, dir)
-	if u.firstRun || u.name.text != "Ann" || u.world != "w1" || u.named("w1") != "Stonehaven" || len(u.worlds) != 2 || u.files != "/games/emberkeep" || len(u.recent) != 1 || u.noWorld() {
+	if u.firstRun || u.name.text != "Ann" || u.world != "w1" || u.named("w1") != "Stonehaven" || len(u.worlds) != 2 || u.files != files || len(u.recent) != 1 || u.noWorld() {
 		t.Fatalf("2.6.0's settings opened as %+v", u)
 	}
 	if worldHome(dir, "main") != dir || worldHome(dir, "w1") != filepath.Join(dir, "worlds", "w1") {

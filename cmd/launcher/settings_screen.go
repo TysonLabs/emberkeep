@@ -333,6 +333,7 @@ func (u *ui) filesTab(p kit.Rect, s status, enter bool) {
 	k.Label(x, row+24, "Looks for a newer version, or repairs damaged files.", kit.Small, kit.Plain, slate.Dim)
 	if k.Button(kit.Rect{X: bx - 172, Y: row - 4, W: 172, H: kit.ButtonHeight}, "CHECK FILES", kit.Quiet, idle) {
 		llog.Printf("a check of the files was asked for")
+		u.say("", false) // a look under way is not answered any more
 		u.f.again()
 		u.goTo(spotHome) // Home shows how the check goes
 		return

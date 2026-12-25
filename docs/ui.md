@@ -3083,7 +3083,8 @@ Code: `cmd/launcher/news.go`, `highlights.go`. The files are in
 
 | Wanted | State |
 |---|---|
-| Games found on the home network, and join codes | Waits for a decision on #540 |
+| Games found on the home network | Decided on 24 December 2026: yes, in its own pull request, with the names of the host and the world (#540) |
+| Join codes | Dropped for now (#540) |
 | The final art: hero, highlights, more keepers | Placeholders, listed in `cmd/launcher/art/README.md` |
 | A Discord link | There is no invitation link yet |
 

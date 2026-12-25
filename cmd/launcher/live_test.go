@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -342,5 +343,89 @@ func TestHomeShowsFailedDownload(t *testing.T) {
 	st := settle(t, f)
 	if line, _ := u.homeLine(st); !strings.Contains(line, "could not be downloaded") || st.behind == offline {
 		t.Fatalf("Home says %q, %+v", line, st)
+	}
+}
+
+// A new version that crashes while others play on this launcher's server
+// does not begin a check, which could start a newer launcher and stop it.
+func TestGoingBackWhileHostingDoesNotUpdate(t *testing.T) {
+	u, f, s := liveUI(t)
+	upTo(t, f, s, "0.2.0")
+	s.publish("0.3.0", "the game, 0.3.0", priv)
+	s.addLauncher(t, "the launcher, 0.3.0")
+	f.launcher = "0.2.0"
+	f.swap = func(string) error { t.Error("the launcher was replaced while hosting"); return nil }
+	u.srv = &proc{}
+	if !u.goBack("0.2.0") {
+		t.Fatal("not gone back")
+	}
+	settle(t, f)
+	ageLook(f, lookEvery)
+	if st := lookNow(t, u, func() { u.keepUp(time.Now()) }); st.stage != ready || st.version != "0.1.0" || st.newer != "0.3.0" {
+		t.Errorf("while hosting: %+v", st)
+	}
+}
+
+// slowEnd is a download that sends a part and then waits to be stopped,
+// and a disk that takes a moment to keep what came.
+type slowEnd struct {
+	liveSite
+	name  string
+	begun chan struct{}
+}
+
+func (d slowEnd) RoundTrip(r *http.Request) (*http.Response, error) {
+	if r.URL.Path != "/"+d.name {
+		return d.liveSite.RoundTrip(r)
+	}
+	return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: &slowBody{ctx: r.Context(), begun: d.begun}}, nil
+}
+
+type slowBody struct {
+	ctx   context.Context
+	begun chan struct{}
+	sent  bool
+}
+
+func (b *slowBody) Read(p []byte) (int, error) {
+	if !b.sent {
+		b.sent = true
+		return copy(p, "the g"), nil
+	}
+	close(b.begun)
+	<-b.ctx.Done()
+	time.Sleep(50 * time.Millisecond)
+	return 0, b.ctx.Err()
+}
+
+func (b *slowBody) Close() error { return nil }
+
+// Closing the launcher during an UPDATE keeps what was downloaded.
+func TestClosingDuringAnUpdateKeepsWhatCame(t *testing.T) {
+	u, f, s := liveUI(t)
+	s.publish("0.2.0", "the game, 0.2.0", priv)
+	lookNow(t, u, u.checkNow)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	name, begun := update.FileName(update.Client, f.os, f.arch), make(chan struct{})
+	f.ctx, f.source.Client.Transport = ctx, slowEnd{liveSite{s}, name, begun}
+	u.update()
+	<-begun
+	cancel() // the window was closed
+	f.rest(3 * time.Second)
+	parts, _ := filepath.Glob(filepath.Join(f.store.VersionDir("0.2.0"), "*part*"))
+	if len(parts) != 1 {
+		all, _ := filepath.Glob(filepath.Join(f.store.VersionDir("0.2.0"), "*"))
+		t.Errorf("what is left of the download: %v", all)
+	}
+}
+
+func TestTryAgainTakesTheWaitingWordsAway(t *testing.T) {
+	u, f, _ := liveUI(t)
+	u.say("Looking for a newer version…", false)
+	u.tryUpdate(status{stage: ready, version: "0.1.0", behind: updateFailed})
+	settle(t, f)
+	if u.msg != "" {
+		t.Errorf("still says %q", u.msg)
 	}
 }

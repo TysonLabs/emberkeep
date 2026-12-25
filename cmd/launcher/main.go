@@ -154,8 +154,7 @@ func run() error {
 		return nil
 	}
 	f.ctx = ctx // for the checks the window asks for later
-	finished := make(chan struct{})
-	go func() { f.run(ctx); close(finished) }()
+	go f.run(ctx)
 	u := newUI(f, *dir)
 	// The game's own settings, which Settings changes some of. A picture
 	// shows the ones in the launcher's folder, and touches no others.
@@ -166,11 +165,7 @@ func run() error {
 	}
 	again, err := window(u, *snap, *snapOf, *snapAt)
 	cancel()
-	// A download that was stopped is left to end, so no half file is kept.
-	select {
-	case <-finished:
-	case <-time.After(3 * time.Second):
-	}
+	f.rest(3 * time.Second)
 	if err != nil || !again {
 		if err != nil {
 			llog.Printf("stopped with an error: %v", err)
