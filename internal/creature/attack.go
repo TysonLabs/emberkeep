@@ -367,7 +367,8 @@ var (
 	// CragSlam is its special: a circle round it.
 	CragSlam = &Attack{ID: 43, Name: "Crag Slam", Range: 3.7, Harm: 22, Cooldown: 8, Around: true}
 	// MaulChop is the Crystal Troll Boss's, as ClubChop is the Crag Troll's:
-	// the head of its mace lands 3.4 to 5.3 blocks ahead of its middle.
+	// the head of its mace lands 3.4 to 5.3 blocks ahead of where it stood,
+	// and its strip reaches as far.
 	MaulChop = &Attack{ID: 44, Name: "Maul Chop", Range: 4.15, Harm: 22, Cooldown: 2.5, Short: 3.7}
 	// CrystalSlam is its special: a circle round it.
 	CrystalSlam = &Attack{ID: 45, Name: "Crystal Slam", Range: 4.2, Harm: 25, Cooldown: 8, Around: true}

@@ -2087,7 +2087,7 @@ and the game cannot disagree:
 | Bomb Lob | Goblin Sapper | strip 6 × 1.5 | 0.7–0.82 s to 0.15 blocks | 0.82 s | to 1.15 s | 1.65 s | 2.5 s |
 | Crystal Bolt | Goblin Shaman | strip 6 × 1.5 | 0.65–0.76 s to 0.25 blocks | 0.76 s | to 1.15 s | 1.65 s | 2.5 s |
 | Club Chop | Crag Troll | strip 4 × 2.5 | 0.81–1.07 s, to 3.05 blocks from its target at the nearest, at most 0.45 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.5 s |
-| Maul Chop | Crystal Troll Boss | strip 4.5 × 2.5 | 0.96–1.22 s, to 3.7 blocks from its target at the nearest, at most 0.45 blocks | 1.0 s | to 1.6 s | 2.4 s | 2.5 s |
+| Maul Chop | Crystal Troll Boss | strip 5.3 × 2.5 | 0.96–1.22 s, to 3.7 blocks from its target at the nearest, at most 0.45 blocks | 1.0 s | to 1.6 s | 2.4 s | 2.5 s |
 | Cap Bash | Lantern-Cap Myconid | strip 1.65 × 1.5 | 0.22–0.72 s, back a little and then to 1.6 blocks from its target at the nearest, at most 0.45 blocks; it springs back to 0.2 | 0.72 s | to 1.05 s | 1.5 s | 2.0 s |
 | Scythe Sweep | Hollow-Gourd Scarecrow | strip 1.75 × 2 | 0.68–0.82 s, to 1.85 blocks from its target at the nearest, at most 0.35 blocks; it springs back to 0.15 | 0.82 s | to 1.18 s | 1.7 s | 2.0 s |
 | Ember Spark | Shrine-Bound Will-o'-Wisp | strip 6 × 1.5 | from 0.02 s 0.27 blocks back, then 0.6–0.72 s to 0.3 blocks ahead; it drifts back to 0.15 | 0.72 s | to 1.05 s | 1.5 s | 2.5 s |
