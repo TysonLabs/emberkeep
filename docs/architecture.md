@@ -3221,10 +3221,10 @@ has (25 December 2026, one busy Mac, other creatures in place of the meadow's;
 |---|---|---|---|---|
 | Four in the bog | 48 | 0.050 ms | 0.076 ms | 26 KB/s |
 | Two in the bog and two in the meadow | 44 | 0.046 ms | 0.073 ms | 23 KB/s |
-| Four in the Amberwood (#576), with the Mac busy | 48 | 0.085 ms | 0.124 ms | 31 KB/s |
+| Four in the Amberwood (#576), with the Mac busy | 48 | 0.082 ms | 0.117 ms | 31 KB/s |
 | Four, with the pockets empty | 0 | 0.022 ms | 0.044 ms | 3 KB/s |
 
-In the Amberwood run, the four empty pockets took 0.031 ms on average and 0.058 ms at the 99th percentile.
+In the Amberwood's own run the full bog took 0.055 ms and 0.087 ms, and the wood's empty pockets 0.030 ms and 0.057 ms.
 
 ## The Keep's loot and bounties (#451, part K10)
 
