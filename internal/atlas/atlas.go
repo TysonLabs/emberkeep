@@ -690,6 +690,24 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileGlassAqua:     paleGlass(rgb{0.50, 0.88, 0.90}),
 	world.TileGlassLavender: paleGlass(rgb{0.76, 0.66, 0.96}),
 	world.TileGlassGold:     paleGlass(rgb{0.98, 0.92, 0.62}),
+
+	world.TileCragEarth:       cragEarth,
+	world.TileTerracotta:      strata(terracottaMid, 170),
+	world.TileTerracottaPale:  strata(rgb{0.665, 0.470, 0.375}, 175),
+	world.TileTerracottaDark:  strata(terracottaMid.scale(0.72), 180),
+	world.TileCragScree:       cragScree,
+	world.TileQuarrySlate:     quarrySlate,
+	world.TileQuarrySlateDark: quarrySlateDark,
+	world.TileCrystalVein:     crystalVein,
+	world.TileCyanCrystal:     crystal,
+	world.TileCrystalShards:   crystalShards,
+	world.TileScrapMetal:      scrapMetal,
+	world.TileScrapPlate:      scrapPlate,
+	world.TileTentHide:        tentHide(rgb{0.54, 0.47, 0.36}, 161),
+	world.TileTentHideDark:    tentHide(rgb{0.36, 0.35, 0.31}, 163),
+	world.TileGoblinEmbers:    goblinEmbers,
+	world.TileCragScrub:       cragScrub,
+	world.TileStakeTip:        stakeTip,
 }
 
 func channel(v float64) uint8 {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -95,6 +96,41 @@ func TestTheShippedMeadowIsTheEpics(t *testing.T) {
 		if c.Levels != [2]int{1, 1} || c.Health >= 1 || c.Harm >= 1 {
 			t.Errorf("the first pockets' %s is not gentle", c.ID)
 		}
+	}
+}
+
+// The crags' are their epic's (#575): packs of 5 to 10 goblins, most of them
+// Scavengers, with exactly one Shaman; a roaming Crag Troll; the Crystal Troll
+// Boss; back in 3 to 5 minutes, each creature at its own level of 4 to 6.
+func TestTheShippedCragsAreTheEpics(t *testing.T) {
+	c := built(t, "goblin_crags")
+	type row struct {
+		id     string
+		count  [2]int
+		levels [2]int
+	}
+	for role, want := range map[string][]row{
+		Pocket: {{"goblin_scavenger", [2]int{3, 7}, [2]int{4, 4}}, {"goblin_sapper", [2]int{1, 2}, [2]int{5, 5}}, {"goblin_shaman", [2]int{1, 1}, [2]int{5, 5}}},
+		Roam:   {{"crag_troll", [2]int{1, 1}, [2]int{5, 6}}},
+		Arena:  {{"crystal_troll_boss", [2]int{1, 1}, [2]int{6, 6}}},
+	} {
+		var got []row
+		for _, x := range c.Of(role) {
+			got = append(got, row{x.ID, x.Count, x.Levels})
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: %v, want %v", role, got, want)
+		}
+	}
+	least, most := 0, 0
+	for _, x := range c.Pocket {
+		least, most = least+x.Count[0], most+x.Count[1]
+	}
+	if least != 5 || most != 10 {
+		t.Errorf("a pack is %d to %d goblins", least, most)
+	}
+	if c.Respawn != [2]float64{180, 300} || c.Conservatory != nil || c.Stream != nil || c.FirstPockets != nil {
+		t.Errorf("respawn %v, conservatory %v, stream %v, first pockets %v", c.Respawn, c.Conservatory, c.Stream, c.FirstPockets)
 	}
 }
 

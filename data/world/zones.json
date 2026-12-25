@@ -27,6 +27,18 @@
       "secrets": []
     },
     {
+      "id": "goblin_crags",
+      "season": "spring",
+      "name": "Goblin Crags",
+      "hexes": [],
+      "levels": [4, 6],
+      "tint": "#6c8fb8",
+      "icon": "goblin_banner",
+      "quests": [],
+      "dungeon": "",
+      "secrets": []
+    },
+    {
       "id": "bubbling_bog",
       "season": "spring",
       "name": "The Bubbling Bog",

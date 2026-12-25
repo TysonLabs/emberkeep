@@ -135,8 +135,9 @@ func TestAStrengthChangesNoVoxel(t *testing.T) {
 }
 
 // The first built-in creatures were made before there were halos, and none
-// of them has one until its files ask for it, as the Bubbling Bog's
-// (#567) and three of the Mossy Meadowlands' (#570) do.
+// of them has one until its files ask for it, as the Bubbling Bog's (#567),
+// three of the Mossy Meadowlands' (#570) and three of the Goblin Crags'
+// (#575) do.
 func TestTheBuiltInCreaturesHaveNoHalo(t *testing.T) {
 	for _, k := range creature.Kinds {
 		parts, err := creatureParts(k)
@@ -144,7 +145,8 @@ func TestTheBuiltInCreaturesHaveNoHalo(t *testing.T) {
 			t.Fatal(err)
 		}
 		asks := slices.Contains([]string{"barf_blob", "bog_goblin_mage", "swamp_bear", "barf_hound",
-			"mossy_ruin_golem", "glasswing_moth", "vine_lash"}, k.Folder)
+			"mossy_ruin_golem", "glasswing_moth", "vine_lash",
+			"goblin_sapper", "goblin_shaman", "crystal_troll_boss"}, k.Folder)
 		if h := newCreature(k, parts, false).halos; (len(h) != 0) != asks {
 			t.Errorf("%s has %d halos", k.Name, len(h))
 		}

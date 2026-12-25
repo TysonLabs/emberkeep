@@ -11,6 +11,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/bog"
+	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -35,14 +36,14 @@ func readPictureZones(dir string) error {
 	return nil
 }
 
-// mapZones gives the zones of a land: the game's, with the bog and
-// the meadow where this world has them, or nowhere in a world made before
+// mapZones gives the zones of a land: the game's, with the bog,
+// the meadow and the crags where this world has them, or nowhere in a world made before
 // there was one.
 func mapZones(l worldgen.Land) *zones.Set {
 	if pictureZones != nil {
 		return pictureZones
 	}
-	return zones.Built().With(bog.ZoneID, l.BogHexes()).With(meadow.ZoneID, l.MeadowHexes())
+	return zones.Built().With(bog.ZoneID, l.BogHexes()).With(meadow.ZoneID, l.MeadowHexes()).With(crags.ZoneID, l.CragsHexes())
 }
 
 // mapEdge gives the two ends of the side between a hexagon and a neighbour,

@@ -2,6 +2,7 @@ package creature
 
 import (
 	"bytes"
+	"math"
 	"strings"
 	"testing"
 )
@@ -126,6 +127,37 @@ func TestTheBogSpecialsStartWhereDesignSays(t *testing.T) {
 		}
 		if strings.Join(got, ", ") != strings.Join(want, ", ") {
 			t.Errorf("%s: %v, want %v", folder, got, want)
+		}
+	}
+}
+
+// The goblins' throws leave the hand and the staff 40 and 30 ms before the
+// hit, while the bone still points ahead; their bursts are on the ground
+// they hit, at the hit (#575).
+func TestTheGoblinsEffectsStartAtTheirHits(t *testing.T) {
+	for _, c := range []struct {
+		clip  *Clip
+		a     *Attack
+		vfx   string
+		place string
+		early float64
+	}{
+		{Named("goblin_sapper").AttackClip, BombLob, "bomb_lob", "bomb", 0.04},
+		{Named("goblin_sapper").SpecialClip, BigBomb, "big_bomb", "ground", 0},
+		{Named("goblin_shaman").AttackClip, CrystalBolt, "crystal_bolt", "staff_tip", 0.03},
+		{Named("goblin_shaman").SpecialClip, CrystalHex, "crystal_hex", "ground", 0},
+	} {
+		n := 0
+		for _, m := range c.clip.Marks {
+			if m.VFX != "" {
+				n++
+				if m.VFX != c.vfx || m.Place() != c.place || math.Abs(c.a.WindUp-m.At-c.early) > 1e-9 {
+					t.Errorf("%s starts %s at %s at %v s; want %s at %s at %v s", c.a.Name, m.VFX, m.Place(), m.At, c.vfx, c.place, c.a.WindUp-c.early)
+				}
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s starts %d effects", c.a.Name, n)
 		}
 	}
 }

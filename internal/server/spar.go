@@ -114,6 +114,13 @@ var foes = map[int]struct {
 	proto.BogGoblinMage: {50, 0.5},
 	proto.SwampBear:     {140, 1.1},
 	proto.BarfHound:     {300, 1.8},
+	// The Goblin Crags' (#575), at their own level too: the scavenger 4,
+	// the sapper and the shaman 5, the Crag Troll 5 to 6, the boss 6.
+	proto.GoblinScavenger:  {30, 0.5},
+	proto.GoblinSapper:     {38, 0.5},
+	proto.GoblinShaman:     {44, 0.5},
+	proto.CragTroll:        {130, 1.2},
+	proto.CrystalTrollBoss: {280, 1.5},
 }
 
 // arrival is a creature of a wave and the spawn point it is meant for.

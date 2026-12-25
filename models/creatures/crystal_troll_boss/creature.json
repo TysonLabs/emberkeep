@@ -1,0 +1,306 @@
+{
+  "$schema_version": 1,
+  "name": "Crystal Troll Boss",
+  "note": "towering dark-slate armored troll boss, glowing cyan crystals on shoulders, back and crown, crystal war-maul",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [
+    "#ddd6be",
+    "#5ff0ff",
+    "#e8feff"
+  ],
+  "size": {
+    "long": 3.31,
+    "tall": 4.09,
+    "wide": 4.31,
+    "stand": 1.375
+  },
+  "stars": {
+    "forward": 1.23,
+    "up": 4.34
+  },
+  "bones": [
+    {
+      "name": "root",
+      "turns": {
+        "pitch": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "body",
+      "parent": "root",
+      "part": "body.vox",
+      "joint": [
+        23.0,
+        12.0,
+        7.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -35,
+          35
+        ],
+        "roll": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "at": [
+        4.0,
+        17.5,
+        0.0
+      ],
+      "part": "head.vox",
+      "joint": [
+        12.0,
+        16.0,
+        4.5
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -50,
+          50
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "at": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "part": "jaw.vox",
+      "joint": [
+        6.0,
+        11.0,
+        3.5
+      ],
+      "turns": {
+        "pitch": [
+          -30,
+          10
+        ]
+      }
+    },
+    {
+      "name": "arm_l",
+      "parent": "body",
+      "at": [
+        1.0,
+        18.0,
+        -15.0
+      ],
+      "part": "arm_l.vox",
+      "joint": [
+        4.0,
+        6.0,
+        17.0
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "arm_r",
+      "parent": "body",
+      "at": [
+        1.0,
+        18.0,
+        15.0
+      ],
+      "part": "arm_r.vox",
+      "joint": [
+        8.0,
+        6.0,
+        17.0
+      ],
+      "turns": {
+        "pitch": [
+          -170,
+          170
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_l",
+      "parent": "arm_l",
+      "at": [
+        2.0,
+        -13.0,
+        -4.5
+      ],
+      "part": "forearm_l.vox",
+      "joint": [
+        4.5,
+        9.0,
+        18.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "forearm_r",
+      "parent": "arm_r",
+      "at": [
+        2.0,
+        -13.0,
+        4.5
+      ],
+      "part": "forearm_r.vox",
+      "joint": [
+        4.5,
+        9.0,
+        18.0
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -90,
+          90
+        ]
+      }
+    },
+    {
+      "name": "maul",
+      "parent": "forearm_r",
+      "at": [
+        4.0,
+        -14.5,
+        5.5
+      ],
+      "part": "maul.vox",
+      "joint": [
+        14.0,
+        10.0,
+        17.5
+      ],
+      "turns": {
+        "pitch": [
+          -120,
+          120
+        ],
+        "yaw": [
+          -90,
+          90
+        ],
+        "roll": [
+          -120,
+          120
+        ]
+      }
+    },
+    {
+      "name": "leg_l",
+      "parent": "body",
+      "at": [
+        0.0,
+        -2.0,
+        -8.0
+      ],
+      "part": "leg_l.vox",
+      "joint": [
+        6.0,
+        11.0,
+        20.0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    },
+    {
+      "name": "leg_r",
+      "parent": "body",
+      "at": [
+        0.0,
+        -2.0,
+        8.0
+      ],
+      "part": "leg_r.vox",
+      "joint": [
+        6.0,
+        11.0,
+        20.0
+      ],
+      "turns": {
+        "pitch": [
+          -60,
+          60
+        ],
+        "roll": [
+          -25,
+          25
+        ]
+      }
+    }
+  ]
+}
