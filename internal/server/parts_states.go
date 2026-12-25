@@ -88,7 +88,7 @@ func (b *brain) thrown(at float64) bool { return b.attack.Lob > 0 && at >= b.sta
 // interrupt makes a creature lose the attack it is winding up.
 func (s *Server) interrupt(t *thing, at float64) {
 	if b := t.brain; b.winding() && !b.thrown(at) {
-		s.giveUp(t, at, at+b.cooldown(b.attack))
+		s.giveUp(t, at, at+t.cooldown(b.attack))
 	}
 }
 

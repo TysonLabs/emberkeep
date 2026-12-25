@@ -22,7 +22,7 @@ type Attack struct {
 	Name string
 
 	Form   int     // combat.Circle, combat.Strip, combat.Sector or combat.Ring
-	Radius float64 // of a circle: it is centred where the target stood when the wind-up started; a sector's reach; a ring's outer edge
+	Radius float64 // of a circle: it is centred where the target stood when the wind-up started, or on the creature (Around); a sector's reach; a ring's outer edge
 	Length float64 // of a strip, from the creature's middle towards where the target stood
 	Width  float64 // of a strip, across
 	Arc    float64 // of a sector, from the creature's middle towards where the target stood, in radians
@@ -36,6 +36,9 @@ type Attack struct {
 	OpenEnd    float64 // the end of the open window, which starts at the hit
 	RecoverEnd float64 // the end of the recovery
 	Cooldown   float64 // after RecoverEnd, before the next wind-up may start
+	// Of a special (Kind.Special), Cooldown is how long after RecoverEnd it
+	// waits before the creature may use it again: long enough that its
+	// ordinary attack comes between more than once.
 	// Shell says that hits from the start of the wind-up to the hit take no
 	// health: the creature is curled up.
 	Shell bool
@@ -48,6 +51,9 @@ type Attack struct {
 	// middle of its circle, wherever that is. Path is then drawn for a leap
 	// as long as its last step, and Forward stretches it to the real one.
 	Leap bool
+	// Around says that a circle is centred on the creature, as a burst
+	// round its body is, and not on where its target stood.
+	Around bool
 	// Lob is the speed of a seed the creature lobs at WindUp, in blocks a
 	// second, or 0. A lobbed seed flies in an arc onto the circle, so the
 	// hit is later than WindUp by its flight (Flight): enemy projectiles
@@ -114,15 +120,15 @@ func (a *Attack) Forward(t, toArea float64) float64 {
 // Area gives the ground the attack covers, for a creature whose feet are
 // at from and whose target stood at aim when the wind-up started. A strip
 // runs from the creature towards aim. A circle is centred on aim, on the
-// creature's ground. facing is the way from the creature to aim, which a
+// creature's ground, or on the creature for one Around it. facing is the way from the creature to aim, which a
 // game shows the creature turning to.
 func (a *Attack) Area(from, aim [3]float64) (area combat.Area, facing float64) {
 	facing = math.Atan2(aim[2]-from[2], aim[0]-from[0])
 	area = combat.Area{Form: a.Form, Facing: facing, Radius: a.Radius, Length: a.Length, Width: a.Width, Arc: a.Arc, Inner: a.Inner}
-	if a.Form == combat.Circle {
+	if a.Form == combat.Circle && !a.Around {
 		area.At = [3]float64{aim[0], from[1], aim[2]}
 	} else {
-		area.At = from // a strip, a sector and a ring start at the creature
+		area.At = from // a strip, a sector, a ring and a circle Around it start at the creature
 	}
 	return area, facing
 }
@@ -140,6 +146,8 @@ func (a *Attack) Check() error {
 		return fmt.Errorf("attack %q: a ring needs a radius and an inner radius and nothing else", a.Name)
 	case a.Form < combat.Circle || a.Form > combat.Ring:
 		return fmt.Errorf("attack %q has form %d", a.Name, a.Form)
+	case a.Around && (a.Form != combat.Circle || a.Leap || a.Lob != 0):
+		return fmt.Errorf("attack %q: only a circle that is not leapt or lobbed onto is around the creature", a.Name)
 	case a.Lob != 0 && !(a.Lob >= LobSlowest && a.Lob <= LobFastest && a.Form == combat.Circle):
 		return fmt.Errorf("attack %q: a lob flies at %v to %v blocks a second onto a circle", a.Name, LobSlowest, LobFastest)
 	case !(a.Range > 0) || a.Harm <= 0:
@@ -247,12 +255,15 @@ var (
 	}
 )
 
-// attackClips names the clip each attack is played from: the creature's
-// folder and the clip's name.
-var attackClips = []struct {
+// attackClip is one attack and the clip it is played from.
+type attackClip struct {
 	attack       *Attack
 	folder, clip string
-}{
+}
+
+// attackClips names the clip each attack is played from: the creature's
+// folder and the clip's name.
+var attackClips = []attackClip{
 	{SeedlingHop, "sproutling", "hop"},
 	{EmberLunge, "cinderhound", "lunge"},
 	{BrambleRoll, "brambleback", "roll"},
@@ -263,6 +274,11 @@ var attackClips = []struct {
 	{RootSweep, "old_rootmother", "sweep"},
 	{ElementalSlam, "nature_elemental", "slam"},
 }
+
+// specialClips names the clip each special is played from, as attackClips
+// does for each attack: the second attack of a creature that has a
+// special.json (#567). No creature built in has one yet.
+var specialClips = []attackClip{}
 
 // fromClip gives an attack its ground, its times and its travel from a
 // clip: the hit ends the wind-up, the strike is the time the creature is

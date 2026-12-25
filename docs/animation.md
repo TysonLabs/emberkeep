@@ -985,8 +985,16 @@ A creature's clip may start an effect or a cue at one of its bones
   `"when": "cast_start"`, or `"when": "after"` to follow another. With
   `"aim": "facing"` it flies the way the bone's +X points: the creature's
   front, turned with the bone. No name of `abilities` may be used again,
-  and nothing may lie on the ground. The shipped file has none yet
-  (`barf_lob` above is only an example).
+  and nothing may lie on the ground. The shipped file has the bog
+  creatures' five (#567), all in toxic lime with no danger orange or red:
+
+  | Effect | What it shows | Made for |
+  |---|---|---|
+  | `barf_lob` | clots of slime thrown forward, that arc over and fall | Barf Hound's special, at three jaws |
+  | `blob_spit` | one wet glob with drips | Barf Blob's special, at the jaw |
+  | `bog_bolt` | a thin, fast, straight bolt | Bog Goblin Mage's attack, at the staff's tip |
+  | `bog_hex` | a cloud that bursts out all round | Bog Goblin Mage's special, at the staff |
+  | `bog_slam` | slime, clods of peat and mist | Swamp Bear's special, at both arms |
 - **`cue`** is one of a short list: `glint`, a small pale star, and
   `flare`, a warm glow with a few sparks. It says "watch this part". Its
   look is in the `cues` section of `abilities.json`: always in the air, no
@@ -1000,8 +1008,10 @@ A creature's clip may start an effect or a cue at one of its bones
 - It follows the player's effects quality (off draws none) and Reduced
   motion, as other effects do.
 
-**What plays in the game.** Only the clip of a creature's attack plays in
-the game, so only its effects and cues show there. When the game stretches
+**What plays in the game.** Only the clips of a creature's attack and of
+its [special](#a-creatures-special) play in the game, so only their effects
+and cues show there: the special's when it makes its special, the attack's
+for every other attack. An event after the hit plays too. When the game stretches
 the clip to a longer wind-up, or to another attack of the creature, their
 times stretch with it. Each starts once in an attack. A cancelled attack
 and a defeated creature start no more. One that a slow frame misses by more
@@ -1022,6 +1032,40 @@ The clip editor keeps the events, and undo brings them back.
 
 `playground -validate` checks the names of effects with the effect files
 in the folder, or the built-in ones, and lists the names there are.
+
+### A creature's special
+
+A creature may have a second attack with a clip of its own, by habit
+`special.json` (#567). No creature built in has one yet. It takes three
+lines of code beside the clip:
+
+- its `Attack` in `internal/creature/attack.go`: name, number, `Range`,
+  `Harm` and `Cooldown`. Its ground and times come from the clip, as an
+  attack's do. A circle is centred where the target stood; with
+  `Around: true` it is centred on the creature;
+- its row in `specialClips` there: the attack, the creature's folder and the
+  clip's name. `Kind.Special` and `Kind.SpecialClip` are set from it;
+- `special` in the creature's `manners` row (`internal/server/brain.go`).
+
+**When the server starts it** (`pickSpecial`; the rule is a default for
+Design to confirm). When the creature's next attack may start, it starts
+its special if all of these hold, and otherwise the attack it would have
+started anyway:
+
+1. It has made another attack since its last special. So it never opens a
+   fight with its special, and never makes two in a row.
+2. The special's `Cooldown` is over. It counts from the end of the last
+   special's recovery, and a special that was broken off is used up too.
+3. The target is within the special's `Range`, in a dungeon too.
+4. It is not a lob while the creature is held from throwing.
+
+Nothing is random. The wait before the next attack is the same after a
+special as after the creature's attack: a special's `Cooldown` is only its
+own. The game knows which clip to play from the attack's number in
+`WindUp`. A creature with no special attacks as it always did.
+
+The clip editor's changes to `special.json` give the special its new times,
+as with the attack's clip.
 
 ### What is checked in a creature's clip
 

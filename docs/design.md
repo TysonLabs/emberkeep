@@ -1101,6 +1101,11 @@ the same moves of the players give the same run.
   [architecture](architecture.md). The creature's middle travels as the
   attack's path says: the Sproutling lands on the middle of its circle,
   the Cinderhound lunges 4 blocks and skids to 4.5.
+- **Specials (#567):** a creature with a second clip of its own starts its
+  special in place of an attack now and then: only after another attack,
+  once the special's own cooldown is over, and with its target in the
+  special's range. No creature here has one yet. The rule is in
+  [animation.md](animation.md#a-creatures-special).
 - **The hit:** a player is hit if they are in the ground at both of their
   last two Moved reports. Out of it at either counts as out, which is
   fair to a game whose last report came late. A player who is down, or

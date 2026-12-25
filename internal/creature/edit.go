@@ -81,15 +81,13 @@ func (c *Clip) KeyBefore(t float64) int {
 
 // Edit makes a change to one of the kind's clips. A change that fails, or
 // leaves a clip the game cannot read, is taken back, and its error says
-// why. A change to the clip of the kind's attack gives the attack its new
-// times.
+// why. A change to the clip of the kind's attack or special gives that
+// attack its new times.
 func (k *Kind) Edit(c *Clip, change func() error) error {
 	before := c.State()
 	undo := func() {
 		c.SetState(before)
-		if c == k.AttackClip {
-			_ = k.arm(k.Attack, c)
-		}
+		_ = k.rearm(c)
 	}
 	if err := change(); err != nil {
 		undo()
@@ -99,11 +97,20 @@ func (k *Kind) Edit(c *Clip, change func() error) error {
 		undo()
 		return err
 	}
-	if c == k.AttackClip {
-		if err := k.arm(k.Attack, c); err != nil {
-			undo()
-			return err
-		}
+	if err := k.rearm(c); err != nil {
+		undo()
+		return err
+	}
+	return nil
+}
+
+// rearm gives the attack that is played from a clip the clip's times again.
+func (k *Kind) rearm(c *Clip) error {
+	switch c {
+	case k.AttackClip:
+		return k.arm(k.Attack, c)
+	case k.SpecialClip:
+		return k.armSpecial(k.Special, c)
 	}
 	return nil
 }
@@ -240,7 +247,7 @@ func (k *Kind) SetHit(c *Clip, t float64) error {
 	if c.Loop {
 		return errors.New("a stance that loops has no hit")
 	}
-	if c == k.AttackClip {
+	if c == k.AttackClip || c == k.SpecialClip {
 		return errors.New("a creature's attack hits as its wind-up ends: ctrl 1 moves both")
 	}
 	t = toMS(t)

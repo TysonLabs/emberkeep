@@ -95,6 +95,30 @@ type Kind struct {
 	Attack     *Attack
 	AttackClip *Clip
 	Act        *pose.Action
+	// Special is a second attack with a clip of its own, SpecialClip, or
+	// nil for none (#567). The server starts it now and then in place of
+	// Attack. Set both with armSpecial.
+	Special     *Attack
+	SpecialClip *Clip
+}
+
+// Played gives the attack and the clip that one of the creature's attacks
+// is played from: its special's own, and its Attack's for every other (see
+// Attack.Own). Both are nil for a kind with no attack.
+func (k *Kind) Played(a *Attack) (*Attack, *Clip) {
+	if a != nil && a == k.Special {
+		return k.Special, k.SpecialClip
+	}
+	return k.Attack, k.AttackClip
+}
+
+// armSpecial gives a kind its special, played from one of its clips.
+func (k *Kind) armSpecial(a *Attack, c *Clip) error {
+	if err := a.fromClip(k, c); err != nil {
+		return err
+	}
+	k.Special, k.SpecialClip = a, c
+	return nil
 }
 
 // arm gives a kind its attack, played from one of its clips.
@@ -177,6 +201,20 @@ func (k *Kind) Check() error {
 		}
 		if k.Clips[k.AttackClip.Name] != k.AttackClip {
 			return fmt.Errorf("creature %q: its attack's clip %q is not one of its clips", k.Name, k.AttackClip.Name)
+		}
+	}
+	if (k.Special == nil) != (k.SpecialClip == nil) {
+		return fmt.Errorf("creature %q: a special needs its clip, and a clip its special: give it with armSpecial", k.Name)
+	}
+	if k.Special != nil {
+		if k.Attack == nil || k.Special == k.Attack || k.SpecialClip == k.AttackClip {
+			return fmt.Errorf("creature %q: a special is a second attack with a clip of its own, beside its attack", k.Name)
+		}
+		if err := k.Special.Check(); err != nil {
+			return fmt.Errorf("creature %q: %w", k.Name, err)
+		}
+		if k.Clips[k.SpecialClip.Name] != k.SpecialClip {
+			return fmt.Errorf("creature %q: its special's clip %q is not one of its clips", k.Name, k.SpecialClip.Name)
 		}
 	}
 	return nil
@@ -286,6 +324,20 @@ func (a *Animator) AttackAt(since, toArea float64) {
 	a.attacking, a.attackAt, a.playing = true, since, nil
 	if toArea >= 0 && !math.IsInf(toArea, 0) {
 		a.toArea = toArea
+	}
+}
+
+// PlayAttackAt is AttackAt for whichever of its attacks the creature makes:
+// its special plays its own clip, and every other its attack's. since is in
+// that clip's own time.
+func (a *Animator) PlayAttackAt(which *Attack, since, toArea float64) {
+	a.AttackAt(since, toArea)
+	if a.Kind == nil || which == nil || which != a.Kind.Special {
+		return
+	}
+	a.attacking = since >= 0 && since < which.RecoverEnd
+	if a.attacking {
+		a.attackAt, a.playing = since, a.Kind.SpecialClip
 	}
 }
 

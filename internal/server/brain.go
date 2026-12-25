@@ -45,6 +45,12 @@ type manner struct {
 	// far is a second attack for a target out of reach of the first: the
 	// Old Rootmother's Root Slam (#325).
 	far *creature.Attack
+	// special is a second attack with a clip of its own (#567), started in
+	// place of attack by the rule in pickSpecial. Its Range is its own, in
+	// a dungeon too. Its Cooldown is only its own: from the end of its
+	// recovery until the creature may start another. The wait before the
+	// creature's next attack is the same after it as after attack.
+	special *creature.Attack
 }
 
 var manners = map[int]manner{
@@ -75,9 +81,13 @@ type brain struct {
 	tauntUntil float64
 	looked     float64 // when it last looked for a nearer player
 	ready      float64 // when its next wind-up may start
-	barks      float64 // how long one of a quest's stands and barks first (quest.Foe.Barks)
-	barkTo     float64 // until when, as it is
-	turn       float64 // the way it circles: 1 or -1
+	// When its next special may start, and whether it has made another
+	// attack since its last one (pickSpecial).
+	specialAt float64
+	attacked  bool
+	barks     float64 // how long one of a quest's stands and barks first (quest.Foe.Barks)
+	barkTo    float64 // until when, as it is
+	turn      float64 // the way it circles: 1 or -1
 
 	// The attack under way, if one is.
 	attack *creature.Attack
@@ -117,10 +127,14 @@ func (b *brain) hitAt() float64     { return b.start + b.attack.WindUp + b.shift
 func (b *brain) openAt() float64    { return b.start + b.attack.OpenEnd + b.shift }
 func (b *brain) recoverAt() float64 { return b.start + b.attack.RecoverEnd + b.shift }
 
-// cooldown is how long a creature waits after an attack's recovery.
-func (b *brain) cooldown(a *creature.Attack) float64 {
-	if b.wait > 0 {
-		return b.wait
+// cooldown is how long a creature waits after an attack's recovery, before
+// its next attack of any kind.
+func (t *thing) cooldown(a *creature.Attack) float64 {
+	if t.brain.wait > 0 {
+		return t.brain.wait
+	}
+	if m := manners[t.kind]; a == m.special {
+		a = m.attack
 	}
 	return a.Cooldown
 }
@@ -281,7 +295,7 @@ func (s *Server) follow(t *thing) {
 		s.tellThing(t, proto.Closed{ID: t.id, At: b.openAt()})
 	}
 	if s.now >= b.recoverAt() {
-		b.ready = b.recoverAt() + b.cooldown(a)
+		b.ready = b.recoverAt() + t.cooldown(a)
 		b.attack, b.in, b.more = nil, nil, nil
 	}
 }
@@ -344,9 +358,13 @@ func (s *Server) roam(t *thing) {
 	}
 	m := manners[t.kind]
 	d := flat(p.pos, t.pos)
-	if a := b.pick(m, d); a != nil && s.now >= b.ready && !(a.Lob > 0 && s.hushed(t)) {
-		s.windUp(t, a, p)
-		return
+	if s.now >= b.ready {
+		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pick(m, d)} {
+			if a != nil && !(a.Lob > 0 && s.hushed(t)) {
+				s.windUp(t, a, p)
+				return
+			}
+		}
 	}
 	dt := s.now - b.at
 	if !(dt > 0) {
@@ -487,6 +505,19 @@ func (b *brain) pick(m manner, d float64) *creature.Attack {
 	return nil
 }
 
+// pickSpecial gives the creature's special if it starts it on a target this
+// far away, or nil. It does whenever its next attack may start, the special's
+// own cooldown is over, the target is within the special's range, and it has
+// made another attack since its last special: so it never opens a fight with
+// a special and never makes two in a row. Nothing here is random. The rule
+// is a default for Design to confirm (#567).
+func (b *brain) pickSpecial(m manner, d, now float64) *creature.Attack {
+	if m.special == nil || !b.attacked || now < b.specialAt || d > m.special.Range {
+		return nil
+	}
+	return m.special
+}
+
 // windUp starts an attack on a target: the ground is where the target
 // stands now, and it never moves. A lob hits when its seed lands, its
 // flight after the throw; the Drowned Gardener's splash is three circles
@@ -505,6 +536,12 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	shift := 0.0
 	if a.Lob > 0 {
 		shift = a.Flight(flat(area.At, t.pos))
+	}
+	// Noted as it starts, so a special that is broken off is used up too.
+	if b := t.brain; a == manners[t.kind].special {
+		b.attacked, b.specialAt = false, s.now+a.RecoverEnd+shift+a.Cooldown
+	} else {
+		b.attacked = true
 	}
 	s.startAttack(t, a, facing, areas, shift, 0)
 }
