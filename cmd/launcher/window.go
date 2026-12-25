@@ -15,6 +15,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/lan"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/version"
 )
@@ -87,7 +88,12 @@ type ui struct {
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
-	calling string   // the name a grown-up typed for that game, or ""
+	calling string   // the name to keep for that game, or ""
+
+	net        *homeNet    // finding games at home; nil for none
+	found      []lan.Found // the games open on the home network now
+	cardsAt    time.Time   // when the cards of Friends last moved
+	earlyPress bool        // the press of now began before the cards were still
 
 	kit  *kit.Kit // the UI kit, while there is a window
 	art  gallery  // the launcher's own pictures
@@ -280,6 +286,7 @@ func (u *ui) serve(password, addr string) bool {
 		llog.Printf("the version that opened the world was not noted: %v", err)
 	}
 	llog.Printf("started the server %s, process %d, listening on %q, on the world %q in %s", s.server, p.cmd.Process.Pid, addr, u.named(u.world), home)
+	p.version = s.version
 	u.srv, u.info = p, info
 	u.say("", false)
 	if copied != "" {
@@ -346,6 +353,9 @@ func (u *ui) stopServer() {
 	if u.srv == nil {
 		return
 	}
+	if u.net != nil {
+		u.net.closeHost() // nobody new comes while the world is saved
+	}
 	if err := u.srv.stop(stopTime); err != nil {
 		llog.Printf("%s (%v)", u.srv.why("The server"), err)
 		u.say(u.srv.why("The server"), true)
@@ -391,6 +401,7 @@ func (u *ui) selectRecent(addr string) {
 func (u *ui) frame() {
 	u.pics.take()
 	u.watch()
+	u.meet()
 	u.keepUp(time.Now())
 	u.chosen()
 	if rl.IsKeyPressed(rl.KeyEscape) {
@@ -440,8 +451,8 @@ func (u *ui) frame() {
 // saving shows, at once, that the world is being saved: stopping a server
 // can take a moment, and nothing else is drawn meanwhile.
 func (u *ui) saving() {
-	if !rl.IsWindowReady() {
-		return // a launcher with no window, as in a test
+	if !rl.IsWindowReady() || rl.IsWindowMinimized() {
+		return // a launcher with no window, as in a test, or one nobody sees
 	}
 	k := u.kit
 	for range 2 { // both buffers, so it shows whichever is presented
@@ -461,7 +472,8 @@ func (u *ui) saving() {
 // saves a picture of the window, of the screen named, and ends.
 func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetTraceLogLevel(rl.LogWarning)
-	flags := uint32(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint)
+	// It runs while it is minimized too: a game it hosts begins and ends then.
+	flags := uint32(rl.FlagVsyncHint | rl.FlagWindowResizable | rl.FlagMsaa4xHint | rl.FlagWindowAlwaysRun)
 	if snap != "" {
 		// A window with a title bar is made to fit under the menu bar of a
 		// Mac: a picture of 1920x1080 would be lower than asked for.
@@ -500,12 +512,24 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetExitKey(0) // Escape does not close a window with fields in it
 	defer u.stopServer()
 	defer u.pics.unload()
+	if kept { // a picture asks nothing of the network
+		u.net = newHomeNet()
+		defer u.net.close()
+	}
 	defer func() { u.picker.close() }() // the window for a folder does not outlive this one
 	settled, asked := 0, false
 	for !rl.WindowShouldClose() && !u.quit {
 		s := u.f.status()
 		if s.stage == restarting {
 			return true, nil
+		}
+		if rl.IsWindowMinimized() {
+			// Nothing is seen, so nothing is drawn.
+			u.watch()
+			u.meet()
+			rl.WaitTime(0.05)
+			rl.PollInputEvents()
+			continue
 		}
 		rl.BeginDrawing()
 		u.frame()
@@ -523,6 +547,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.show(atJoin)
 			case "host":
 				u.show(atHost)
+			case "join-found":
+				u.preview(snapOf)
 			case "address":
 				u.show(atJoin)
 				u.openGrown()
@@ -599,6 +625,12 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 // A snapshot must not save a world selection or mark the news as seen.
 func (u *ui) preview(screen string) {
 	switch screen {
+	case "join-found":
+		u.show(atJoin)
+		u.found = []lan.Found{
+			{Game: lan.Game{ID: "1", Host: "Dad", World: "Pine Hollow", Version: u.f.status().version}, Addr: "192.168.1.20:27400"},
+			{Game: lan.Game{ID: "2", Host: "Maya", World: "Stonehaven", Version: u.f.status().version, Password: true}, Addr: "192.168.1.21:27400"},
+		}
 	case "worlds-remove":
 		u.show(atWorlds)
 		if len(u.worlds) > 1 {
