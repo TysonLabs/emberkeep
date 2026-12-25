@@ -31,9 +31,6 @@ func TestZonesAreNamedOnTheirLand(t *testing.T) {
 	for _, l := range g.landLabels(mapWorld) {
 		labels[l.text] = l
 	}
-	if own := labels["Your land"]; len(own.at) != 2 {
-		t.Errorf("your land's name has the places %v", own.at)
-	}
 	placed := 0
 	for _, z := range set.All() {
 		l, ok := labels[z.Name]
@@ -101,5 +98,23 @@ func TestLabelsKeepClear(t *testing.T) {
 	}, []ui.Rect{{X: 90, Y: 190, W: 20, H: 20}}, pic)
 	if len(got) != 2 || got[0].text != "first" || got[1].at[0] != [2]float32{200, 250} {
 		t.Errorf("%+v", got)
+	}
+}
+
+// Whose a plot is stands in its hexagon where there is room, else right under
+// it or over it, and the keeper's own land comes before all other words.
+func TestAPlotsNameHasPlacesOutsideIt(t *testing.T) {
+	withZones(t)
+	g := fighter()
+	own := g.landLabels(mapWorld)[0]
+	if own.text != "Your land" {
+		t.Fatalf("the first words are %q", own.text)
+	}
+	v, side := aMap(own.at[0][0], own.at[0][1]), g.land.Grid().Side
+	if got := own.places(side, 1, v); len(got) != 3 || got[0][1] >= got[1][1] || got[2][1] >= got[0][1] {
+		t.Errorf("narrow words may be at %v", got)
+	}
+	if got := own.places(side, 5000, v); len(got) != 2 {
+		t.Errorf("words too wide for it may be at %v", got)
 	}
 }

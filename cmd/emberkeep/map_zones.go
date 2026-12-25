@@ -100,7 +100,7 @@ func overlaps(a, b ui.Rect) bool {
 }
 
 // landLabels gives the words of the land itself, the most needed first: the
-// zones, the Keep, and whose each plot is.
+// keeper's own land, the zones, the Keep, and whose each other plot is.
 func (g *game) landLabels(level mapLevel) (out []landLabel) {
 	grid := g.land.Grid()
 	for _, z := range mapZones().All() {
@@ -135,9 +135,11 @@ func (g *game) landLabels(level mapLevel) (out []landLabel) {
 			continue
 		}
 		x, z := grid.Centre(h)
-		l := landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}, {x, z - grid.Side*mapAside}}, text: g.plotName(n), ink: ui.Text, plot: true}
+		l := landLabel{at: [][2]float64{{x, z + grid.Side*mapAside}}, text: g.plotName(n), ink: ui.Text, plot: true}
 		if n == me {
 			l.ink = ui.Gold
+			out = slices.Insert(out, 0, l)
+			continue
 		}
 		out = append(out, l)
 	}
@@ -150,6 +152,23 @@ type landLabel struct {
 	text, more string
 	ink        color.RGBA
 	plot       bool // it keeps inside its hexagon, or goes right under or over it
+}
+
+// places gives where the middle of a label w wide may be, from the middle of
+// the picture in design units. side is a hexagon's.
+func (l landLabel) places(side float64, w float32, v *mapView) (out [][2]float32) {
+	for _, p := range l.at {
+		x, y := v.at(p[0], p[1])
+		if !l.plot || w+8 <= float32(side*1.5*v.per) {
+			out = append(out, [2]float32{float32(x), float32(y)})
+		}
+		if l.plot {
+			_, under := v.at(p[0], p[1]+side*(0.87-mapAside))
+			_, over := v.at(p[0], p[1]-side*(0.87+mapAside))
+			out = append(out, [2]float32{float32(x), float32(under) + mapLabelH/2 + 2}, [2]float32{float32(x), float32(over) - mapLabelH/2 - 2})
+		}
+	}
+	return out
 }
 
 // mapAside is how far under or over a hexagon's middle its words may be, in

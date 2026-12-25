@@ -635,16 +635,8 @@ func (s *scene) drawMapLabels(g *game, seen []mapSeen, card, pic ui.Rect) {
 	for _, l := range g.landLabels(v.level()) {
 		out := mapLabel{text: l.text, more: l.more, ink: l.ink}
 		out.w = max(k.Measure(l.text, ui.Body, ui.Strong), k.Measure(l.more, ui.Small, ui.Strong))
-		for i, p := range l.at {
-			px, py := v.at(p[0], p[1])
-			if side := g.land.Grid().Side; l.plot && out.w+8 > float32(side*1.5*v.per) {
-				// Right under its hexagon, which is too small for them, or
-				// right over it.
-				way := float64(1 - 2*i)
-				_, py = v.at(p[0], p[1]+way*side*(0.87-mapAside))
-				py += way * float64(mapLabelH/2+2)
-			}
-			out.at = append(out.at, [2]float32{pic.X + pic.W/2 + float32(px), pic.Y + pic.H/2 + float32(py)})
+		for _, p := range l.places(g.land.Grid().Side, out.w, v) {
+			out.at = append(out.at, [2]float32{pic.X + pic.W/2 + p[0], pic.Y + pic.H/2 + p[1]})
 		}
 		want = append(want, out)
 	}
