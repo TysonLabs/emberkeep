@@ -403,7 +403,7 @@ func TestMountainHeightsAreWhole(t *testing.T) {
 // to the layout changes it: run the test on both before you write the new one.
 func TestMountainOnEveryMachine(t *testing.T) {
 	t.Parallel()
-	const want = "79fe39316c3aae1f"
+	const want = "70bb3173d2819568"
 	h := fnv.New64a()
 	for seed := range uint32(40) {
 		l := New(seed, 1).WithMountain(mountainAt)

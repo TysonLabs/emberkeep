@@ -234,7 +234,7 @@ func (p *Plan) ways(door float64) {
 	for _, s := range []float64{1, -1} {
 		walk(2.5, s*4, -17, yard, s*19.5, SideGate, yard)
 		walk(2.5, s*19.5, SideGate, yard, s*43, 0, terrace)
-		turn := math.Round(chasm + (terrace-chasm)*0.47) // the way out of the chasm
+		turn := chasm + (terrace-chasm)*0.47 // the way out of the chasm
 		walk(2.5, s*34, 42, chasm, s*51, 34, turn)
 		walk(2.5, s*51, 34, turn, s*56, 15, terrace)
 	}
@@ -426,7 +426,7 @@ func (p *Plan) near(x, z float64) (free, y float64, is uint8) {
 		case 7, 11:
 			s = max(0, (s-1.6)*w.Length/(w.Length-1.6))
 		}
-		if d -= w.Half; d < free && free > 0 || d <= 0 && (!on || (i == 7 || i == 11) && d < free) {
+		if d -= w.Half; d < free && free > 0 || d <= 0 && !on {
 			on = d <= 0
 			if i == 3 || free <= 0 && is == Paved {
 				is = Paved
