@@ -145,7 +145,7 @@ func (u *ui) drawWorlds(s status, enter bool) {
 		u.playWorld(u.world)
 	}
 	if u.drawer {
-		u.drawDrawer(open)
+		u.drawDrawer(open, enter)
 	}
 }
 
@@ -185,7 +185,7 @@ func (u *ui) worldCardAt(r kit.Rect, w world, now time.Time, choose, can bool) b
 
 // drawDrawer draws the drawer for grown-ups, at the right: what can be
 // done with the chosen world besides playing it.
-func (u *ui) drawDrawer(open bool) {
+func (u *ui) drawDrawer(open, enter bool) {
 	k := u.kit
 	sc := k.Scale()
 	side := sideWidth(k.W())
@@ -224,10 +224,12 @@ func (u *ui) drawDrawer(open bool) {
 	k.Label(x, y, playedWords(u.playedNow(u.world), time.Now())+" · "+facts, kit.Small, kit.Plain, slate.Dim)
 	y += 30
 	if u.removing {
-		y += k.Lines(x, y, w, "Remove "+u.named(u.world)+" from the list?", kit.Heading, kit.Strong, slate.Text) + 6
+		y += u.lines(x, y, w, "Remove "+u.named(u.world)+" from the list?", kit.Heading, kit.Strong, slate.Text) + 6
 		y += k.Lines(x, y, w, "Its files are kept in the folder worlds/removed, so it can come back.", kit.Body, kit.Plain, slate.Dim) + 14
-		if k.Button(kit.Rect{X: x, Y: y, W: w, H: 52}, "NO, KEEP IT", kit.Quiet, true) {
-			u.removing = false
+		if k.Button(kit.Rect{X: x, Y: y, W: w, H: 52}, "NO, KEEP IT", kit.Quiet, true) || (enter && !k.Keys()) {
+			u.removing = false // the default: Enter keeps it
+			u.dropFocus()
+			return
 		}
 		if k.Button(kit.Rect{X: x, Y: y + 64, W: w, H: 52}, "YES, REMOVE IT", kit.Destructive, true) {
 			u.dropWorld()
@@ -248,6 +250,7 @@ func (u *ui) drawDrawer(open bool) {
 	if k.Button(kit.Rect{X: x, Y: y, W: w, H: 52}, "REMOVE…", kit.Destructive, !open && u.world != firstWorld) {
 		u.say("", false)
 		u.removing = true
+		u.dropFocus()
 	}
 	note, ink := "The files are kept, so it can come back.", slate.Dim
 	switch {
@@ -261,7 +264,7 @@ func (u *ui) drawDrawer(open bool) {
 	case open:
 		note = "Close the game and stop the server first."
 	}
-	k.Lines(x, y+66, w, note, kit.Body, kit.Plain, ink)
+	u.lines(x, y+66, w, note, kit.Body, kit.Plain, ink)
 }
 
 // closeDrawer puts the drawer away.

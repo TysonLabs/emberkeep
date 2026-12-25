@@ -31,6 +31,8 @@ func TestMain(m *testing.M) {
 	switch os.Getenv(actEnv) {
 	case "":
 		os.Exit(m.Run())
+	case "window": // a launcher whose keys are pressed: see keys_test.go
+		pressKeys()
 	case "server": // as the server program: says where it listens, stops with its standard input
 		// The server program writes its log to standard output.
 		fmt.Fprintln(os.Stdout, "2026/12/15 10:00:00 "+host.SaysListening+"[::]:27400")

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"image/color"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -58,7 +59,7 @@ func (u *ui) goTo(p spot) {
 	case spotWorlds:
 		u.show(atWorlds)
 	case spotFriends:
-		if u.srv != nil {
+		if u.hosting() {
 			u.show(atHosting)
 		} else {
 			u.show(atJoin)
@@ -66,9 +67,13 @@ func (u *ui) goTo(p spot) {
 	case spotNews:
 		u.openNews()
 	case spotSettings:
-		u.show(atFiles)
+		u.openSettings(tabPlayer) // what a child changes comes first
 	}
 }
+
+// hosting says whether this launcher runs a server for others to join. The
+// server of a game played alone is not one: only this computer reaches it.
+func (u *ui) hosting() bool { return u.srv != nil && !u.solo }
 
 func (u *ui) dismissQuestions() {
 	u.say("", false)
@@ -233,35 +238,86 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 	u.playerChip(s, nothingRuns, w)
 }
 
-// hints draws the keys of the screen at the bottom right. Home has none:
-// its buttons say it all.
-func (u *ui) hints() {
-	k := u.kit
-	pairs := [][2]string{{"Tab", "Move"}, {"Esc", "Home"}}
+// splitLong puts a space in each word wider than a line, where the line is
+// full: a name of 24 wide letters then stays inside its card.
+func splitLong(text string, width float32, measure func(string) float32) string {
+	words := strings.Split(text, " ")
+	for i, word := range words {
+		if measure(word) <= width {
+			continue
+		}
+		var out, line []rune
+		for _, r := range word {
+			if len(line) > 0 && measure(string(line)+string(r)) > width {
+				out, line = append(append(out, line...), ' '), nil
+			}
+			line = append(line, r)
+		}
+		words[i] = string(append(out, line...))
+	}
+	return strings.Join(words, " ")
+}
+
+// lines draws wrapped text that has a name somebody typed in it.
+func (u *ui) lines(x, y, w float32, text string, size kit.Size, face kit.Face, ink color.RGBA) float32 {
+	text = splitLong(text, w, func(s string) float32 { return u.kit.Measure(s, size, face) })
+	return u.kit.Lines(x, y, w, text, size, face, ink)
+}
+
+// keyHints gives the keys of the screen and what each does now, which is
+// what an open question or the screen Esc goes back to makes of it. Home
+// has none: its buttons say it all.
+func (u *ui) keyHints() [][2]string {
 	switch u.at {
 	case atHome:
-		return
+		return nil
 	case atName:
-		pairs = [][2]string{{"Enter", "Save"}, {"Esc", "Home"}}
 		if u.firstRun {
-			pairs = [][2]string{{"Enter", "Start"}, {"Esc", "Quit"}}
+			return [][2]string{{"Enter", "Start"}, {"Esc", "Quit"}}
 		}
+		return [][2]string{{"Enter", "Save"}, {"Esc", "Home"}}
 	case atJoin, atHost:
-		pairs = [][2]string{{"Enter", "Join"}, {"Tab", "Move"}, {"Esc", "Home"}}
+		pairs := [][2]string{{"Enter", "Join"}, {"Tab", "Move"}, {"Esc", "Home"}}
 		if u.ff.grown {
 			pairs[2][1] = "Back"
-		} else if len(u.recent) == 0 {
+		}
+		if u.solo || (!u.ff.grown && len(u.recent) == 0) {
 			pairs = pairs[1:]
 		}
+		return pairs
 	case atHosting:
-		pairs = [][2]string{{"Enter", "Play"}, {"Esc", "Home"}}
-	case atWorlds:
-		pairs = [][2]string{{"Enter", "Play"}, {"arrows", "Choose"}, {"Esc", "Home"}}
-		if u.drawer {
-			return // the drawer covers them
+		if u.ff.stopAsk {
+			return [][2]string{{"Enter", "Stay"}, {"Tab", "Move"}, {"Esc", "Stay"}}
 		}
+		return [][2]string{{"Enter", "Play"}, {"Tab", "Move"}, {"Esc", "Home"}}
+	case atWorlds:
+		if u.drawer {
+			return nil // the drawer covers them
+		}
+		return [][2]string{{"Enter", "Play"}, {"arrows", "Choose"}, {"Esc", "Home"}}
 	case atWorldName:
-		pairs = [][2]string{{"Enter", "OK"}, {"Esc", "Worlds"}}
+		if u.firstFromHome {
+			return [][2]string{{"Enter", "OK"}, {"Esc", "Home"}}
+		}
+		return [][2]string{{"Enter", "OK"}, {"Esc", "Worlds"}}
+	case atBackups:
+		if u.restoring != "" {
+			return [][2]string{{"Enter", "No"}, {"Tab", "Move"}, {"Esc", "No"}}
+		}
+	case atFiles:
+		if u.moving {
+			return [][2]string{{"Tab", "Move"}, {"Esc", "Back"}}
+		}
+	}
+	return [][2]string{{"Tab", "Move"}, {"Esc", "Home"}}
+}
+
+// hints draws them at the bottom right.
+func (u *ui) hints() {
+	k := u.kit
+	pairs := u.keyHints()
+	if len(pairs) == 0 {
+		return
 	}
 	// "arrows" is the Left and Right arrow caps: the faces have no arrows.
 	capWidth := func(key string) float32 {
@@ -303,7 +359,7 @@ func (u *ui) pageHead(x, w float32, title, line string) {
 			ink = kit.Danger
 		}
 	}
-	k.Lines(x, pageTop+46, w, line, kit.Body, kit.Plain, ink)
+	u.lines(x, pageTop+46, w, line, kit.Body, kit.Plain, ink)
 }
 
 // caps draws a small gold heading in wide capitals.

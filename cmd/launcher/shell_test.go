@@ -169,3 +169,35 @@ func TestSnapshotLeavesWorldAndNewsAlone(t *testing.T) {
 		}
 	}
 }
+
+func TestTheKeyHintsSayWhatTheKeysDoNow(t *testing.T) {
+	hint := func(u *ui, key string) string {
+		for _, p := range u.keyHints() {
+			if p[0] == key {
+				return p[1]
+			}
+		}
+		return ""
+	}
+	u := readyUI(t, false)
+	u.show(atHosting)
+	if hint(u, "Enter") != "Play" || hint(u, "Esc") != "Home" {
+		t.Errorf("hosting: %v", u.keyHints())
+	}
+	u.ff.stopAsk = true
+	if hint(u, "Enter") != "Stay" || hint(u, "Esc") != "Stay" {
+		t.Errorf("STOP HOSTING asked: %v", u.keyHints())
+	}
+	u.dismissQuestions()
+	u.show(atHome)
+	u.newWorld()
+	if hint(u, "Esc") != "Home" {
+		t.Errorf("the first world, from Home: %v", u.keyHints())
+	}
+	u.escape()
+	u.show(atWorlds)
+	u.newWorld()
+	if hint(u, "Esc") != "Worlds" {
+		t.Errorf("a world, from Worlds: %v", u.keyHints())
+	}
+}

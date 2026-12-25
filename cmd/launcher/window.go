@@ -146,7 +146,7 @@ func newUI(f *flow, dir string) *ui {
 	u.firstRun = firstRun
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
-	u.recent, u.seenNews, u.avatar = set.Recent, set.SeenNews, set.Avatar
+	u.recent, u.seenNews, u.avatar = nameGames(set.Recent), set.SeenNews, set.Avatar
 	u.prefs = prefs.Load("") // until window says where the game keeps them
 	u.notes, u.build = loadNotes(), version.Version
 	u.high = highlightsOf(u.notes, u.build)
@@ -203,7 +203,7 @@ func (u *ui) joined() {
 	if u.joining == "" || u.game == nil || !u.game.letIn() {
 		return
 	}
-	u.recent = addRecent(u.recent, u.joining, time.Now())
+	u.recent = nameGames(addRecent(u.recent, u.joining, time.Now()))
 	if strings.TrimSpace(u.calling) != "" {
 		u.recent = keepRecent(u.recent, u.joining, u.calling)
 	}
@@ -359,10 +359,18 @@ func (u *ui) show(at screen) {
 	if u.loud { // a volume that was still being moved is kept
 		u.keepVolume()
 	}
-	if u.kit != nil && u.at != at {
-		u.kit.DropFocus()
+	if u.at != at {
+		u.dropFocus()
 	}
 	u.at = at
+}
+
+// dropFocus takes the keyboard off every part. A question does it when it
+// opens: the Enter that asked it must not also answer it.
+func (u *ui) dropFocus() {
+	if u.kit != nil {
+		u.kit.DropFocus()
+	}
 }
 
 // Drawing. Each of these draws one thing and says whether it was clicked.
@@ -414,7 +422,7 @@ func (u *ui) frame() {
 	case atFiles:
 		u.drawSettings(s, enter)
 	case atBackups:
-		u.drawBackups()
+		u.drawBackups(enter)
 	case atNews:
 		u.drawNews(s)
 	}

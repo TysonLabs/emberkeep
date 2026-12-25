@@ -119,7 +119,7 @@ func (u *ui) keepGame() {
 		return
 	}
 	was := u.recent
-	u.recent = keepRecent(u.recent, u.addr.text, u.ff.name.Text)
+	u.recent = nameGames(keepRecent(u.recent, u.addr.text, u.ff.name.Text))
 	if err := u.save(); err != nil {
 		u.recent = was
 		u.say("The game could not be saved: "+err.Error(), true)
@@ -302,11 +302,13 @@ func (u *ui) drawHost(r kit.Rect, s status) {
 	u.caps(x, r.Y+20, "YOUR OWN GAME")
 	k.Label(x, r.Y+44, "Host a game", kit.Dialog, kit.Strong, slate.Text)
 	say := "Your family can visit " + u.named(u.world) + ". Keep this computer on while they play."
-	if s.stage == ready && s.server == "" {
+	if u.solo {
+		say = "You are playing in " + u.named(u.world) + " on your own. Close the game first. Then you can host."
+	} else if s.stage == ready && s.server == "" {
 		say = "This version cannot host on this kind of computer."
 	}
 	y := r.Y + 82
-	y += k.Lines(x, y, w, say, kit.Body, kit.Plain, slate.Dim) + 14
+	y += u.lines(x, y, w, say, kit.Body, kit.Plain, slate.Dim) + 14
 	can := u.canPlay(s) && s.server != "" && u.srv == nil
 	button := kit.Rect{X: x, Y: r.Y + r.H - 22 - 58, W: w, H: 58}
 	// The world that is hosted, where the window is high enough.
@@ -327,7 +329,7 @@ func (u *ui) drawHost(r kit.Rect, s status) {
 	if len(u.recent) == 0 && !ff.grown {
 		kind = kit.Primary
 	}
-	if u.srv != nil {
+	if u.hosting() {
 		if u.bigButton(button, "SHOW YOUR GAME", kind, true) {
 			u.say("", false)
 			u.at = atHosting
@@ -348,6 +350,57 @@ func shortAddress(addr string) string {
 	return h
 }
 
+// joinable gives the addresses another computer can use. One that means
+// "this computer" is none: typed there, it is the other computer itself.
+func joinable(addrs []string) []string {
+	var out []string
+	for _, a := range addrs {
+		h, _, err := net.SplitHostPort(a)
+		if err != nil {
+			h = a
+		}
+		if ip := net.ParseIP(h); h == "" || strings.EqualFold(h, "localhost") || (ip != nil && (ip.IsLoopback() || ip.IsUnspecified())) {
+			continue
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
+// drawAddress draws where the family joins, with COPY. It has no address
+// until the server says where it is.
+func (u *ui) drawAddress(cx, y, cw float32, addrs []string) {
+	k := u.kit
+	shown := "…" // until the server says where it is
+	if len(addrs) > 0 {
+		shown = shortAddress(addrs[0])
+	}
+	box := kit.Rect{X: cx, Y: y, W: min(cw-154, 460), H: 66}
+	k.Box(box, slate.Well, slate.Edge, kit.BorderWidth)
+	size := kit.Size(38)
+	for size > kit.Body && k.Measure(shown, size, kit.Strong) > box.W-40 {
+		size--
+	}
+	k.LabelIn(box, shown, size, kit.Strong, slate.Gold)
+	if k.Button(kit.Rect{X: box.X + box.W + 14, Y: y, W: 140, H: 66}, "COPY", kit.Quiet, len(addrs) > 0) {
+		rl.SetClipboardText(shown)
+		u.say("Copied. Send it to your family.", false)
+	}
+	y += 78
+	pass := "There is no password."
+	if u.hostPass.text != "" {
+		pass = "They need the password too."
+	}
+	if len(addrs) > 1 {
+		var more []string
+		for _, a := range addrs[1:] {
+			more = append(more, shortAddress(a))
+		}
+		pass += " If that address does not work, try " + strings.Join(more, " or ") + "."
+	}
+	k.Label(cx, y, u.clip(pass, cw, kit.PillText, kit.Plain), kit.PillText, kit.Plain, slate.Dim)
+}
+
 // drawHosting draws the game this launcher hosts: how the family joins,
 // PLAY and STOP HOSTING.
 func (u *ui) drawHosting(s status, enter bool) {
@@ -357,10 +410,14 @@ func (u *ui) drawHosting(s status, enter bool) {
 	if u.info != nil {
 		listening, addrs = u.info.state()
 	}
+	addrs = joinable(addrs)
+	apart := listening && len(addrs) == 0 // no other computer can reach this one
 	world := u.named(u.world)
 	name, _ := u.player()
 	if !listening {
 		u.pageHead(x, w, "Starting your game…", "A new world takes a few seconds to make.")
+	} else if apart {
+		u.pageHead(x, w, "Your game is open!", "Only this computer can play in it now.")
 	} else {
 		u.pageHead(x, w, "Your game is open!", "Your family can join now.")
 	}
@@ -380,46 +437,28 @@ func (u *ui) drawHosting(s status, enter bool) {
 	y += 46
 	k.Rule(cx, y, cw)
 	y += 18
-	u.caps(cx, y, "HOW TO JOIN")
-	y += 24
-	for i, step := range []string{
+	head, steps := "HOW TO JOIN", []string{
 		"On the other computer, press Friends.",
 		"Ask a grown-up to press \"Grown-ups: type an address\".",
 		"Type this, then press JOIN:",
-	} {
+	}
+	if apart {
+		head, steps = "YOUR FAMILY CANNOT JOIN YET", []string{
+			"Ask a grown-up to connect this computer to your home Wi-Fi.",
+			"Press STOP HOSTING.",
+			"Then host your game again.",
+		}
+	}
+	u.caps(cx, y, head)
+	y += 24
+	for i, step := range steps {
 		k.Label(cx, y, strconv.Itoa(i+1), kit.Body, kit.Strong, slate.Gold)
 		k.Label(cx+22, y, u.clip(step, cw-22, kit.Body, kit.Plain), kit.Body, kit.Plain, slate.Text)
 		y += 24
 	}
-	y += 8
-	if len(addrs) == 0 {
-		addrs = []string{local()}
+	if !apart {
+		u.drawAddress(cx, y+8, cw, addrs)
 	}
-	shown := shortAddress(addrs[0])
-	box := kit.Rect{X: cx, Y: y, W: min(cw-154, 460), H: 66}
-	k.Box(box, slate.Well, slate.Edge, kit.BorderWidth)
-	size := kit.Size(38)
-	for size > kit.Body && k.Measure(shown, size, kit.Strong) > box.W-40 {
-		size--
-	}
-	k.LabelIn(box, shown, size, kit.Strong, slate.Gold)
-	if k.Button(kit.Rect{X: box.X + box.W + 14, Y: y, W: 140, H: 66}, "COPY", kit.Quiet, listening) {
-		rl.SetClipboardText(shown)
-		u.say("Copied. Send it to your family.", false)
-	}
-	y += 78
-	pass := "There is no password."
-	if u.hostPass.text != "" {
-		pass = "They need the password too."
-	}
-	if len(addrs) > 1 {
-		var more []string
-		for _, a := range addrs[1:] {
-			more = append(more, shortAddress(a))
-		}
-		pass += " If that address does not work, try " + strings.Join(more, " or ") + "."
-	}
-	k.Label(cx, y, u.clip(pass, cw, kit.PillText, kit.Plain), kit.PillText, kit.Plain, slate.Dim)
 
 	y = card.Y + card.H - 24 - 56
 	if u.ff.stopAsk {
@@ -428,6 +467,7 @@ func (u *ui) drawHosting(s status, enter bool) {
 		k.Label(cx, y-28, "Stop hosting? Everyone goes home, and the world is saved.", kit.Body, kit.Strong, slate.Text)
 		if u.bigButton(kit.Rect{X: cx, Y: y, W: 200, H: 56}, "STAY", kit.Primary, true) || (enter && !k.Keys()) {
 			u.ff.stopAsk = false
+			u.dropFocus()
 			return
 		}
 		if k.Button(kit.Rect{X: cx + 214, Y: y, W: 220, H: 56}, "YES, STOP HOSTING", kit.Destructive, true) {
@@ -444,5 +484,6 @@ func (u *ui) drawHosting(s status, enter bool) {
 	}
 	if k.Button(kit.Rect{X: cx + 254, Y: y, W: 200, H: 56}, "STOP HOSTING", kit.Quiet, u.srv != nil && u.game == nil) {
 		u.ff.stopAsk = true
+		u.dropFocus()
 	}
 }

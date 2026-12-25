@@ -66,6 +66,31 @@ func addRecent(list []recent, addr string, now time.Time) []recent {
 	return out
 }
 
+// nameGames gives each game with no name of its own a name, such as
+// "Friend's game 2", so that a child can tell the cards apart. The name is
+// kept like one that was typed: it stays when the order changes, and a
+// grown-up sees it and can change it. An address is not a name.
+func nameGames(list []recent) []recent {
+	out := append([]recent(nil), list...)
+	taken := map[string]bool{}
+	for i, r := range out {
+		if strings.EqualFold(r.Name, r.Addr) || anAddress.MatchString(r.Name) {
+			out[i].Name = ""
+		}
+		taken[strings.ToLower(out[i].Name)] = true
+	}
+	n := 1
+	for i := range out {
+		for out[i].Name == "" {
+			if name := fmt.Sprintf("Friend's game %d", n); !taken[strings.ToLower(name)] {
+				out[i].Name = name
+			}
+			n++
+		}
+	}
+	return out
+}
+
 // keepRecent gives the list with a server named. One that is in it stays in
 // its place; one that is not is put first, as never joined.
 func keepRecent(list []recent, addr, name string) []recent {
