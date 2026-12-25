@@ -159,3 +159,14 @@ func TestADungeonHasNoBubbles(t *testing.T) {
 		t.Errorf("down %v in a dungeon, with %d bubbles", g.downed(), len(g.bubblesNow()))
 	}
 }
+
+func TestBubbleGoneOnReconnect(t *testing.T) {
+	g := keeperOnTheLand(t)
+	friend := proto.Player{Who: me + 1, Name: "Bo"}
+	g.hear([]proto.Event{proto.WardState{Name: "Garden Ward"}, friend,
+		proto.Downed{Who: friend.Who, UpAt: 12}, proto.Revive{Who: friend.Who, Share: 0.5},
+		proto.Gone{Who: friend.Who}, friend})
+	if len(g.bubblesNow()) != 0 || len(g.ward.revives) != 0 {
+		t.Fatal("Bo returned standing but still has a bubble or revive ring")
+	}
+}

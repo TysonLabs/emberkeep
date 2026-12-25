@@ -33,7 +33,8 @@ func (r *run) opensAt(p *player, rules *keepplan.Wards) float64 {
 		if !o.down {
 			return p.downAt + rules.Bubble
 		}
-		at = min(at, o.downAt+rules.Bubble)
+		// Their deadline may already have moved up with a keeper who left.
+		at = min(at, o.bubbleUntil)
 	}
 	return at
 }
@@ -61,8 +62,7 @@ func (s *Server) openBubbles(kw *keepWard, rules *keepplan.Wards) {
 	}
 }
 
-// openBubble gets a keeper up by themselves, whole, on safe ground. The
-// keepers near the ward see where.
+// openBubble gets a keeper up by themselves, whole, on safe ground.
 func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 	fell, hearth := p.pos, false
 	switch {
@@ -78,11 +78,8 @@ func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 	}
 	p.resetVitals()
 	p.prev, p.settling, p.safeUntil = p.pos, true, s.now+s.revive().Safe
-	up := proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil}
-	s.tellOf(kw.run, up)
-	if !slices.Contains(kw.watch, p) {
-		p.out = append(p.out, up)
-	}
+	// To the whole land, as delveUp: one who saw the fall may be away since.
+	s.tellIn(p.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.pos != fell {
 		s.dirty = true // where they stand is saved
 		s.watchAt(p, rules)
@@ -119,6 +116,12 @@ func (s *Server) fought(pos [3]float64) bool {
 // small pieces of a build are ground too.
 func (s *Server) firm(pos [3]float64) bool {
 	b := physics.Player{Pos: pos}
+	// A block placed here since the last visit can stop a downward
+	// step just like a floor, even when the body is inside the block.
+	b.Free(s.world)
+	if b.Pos != pos {
+		return false
+	}
 	b.Step(s.world, physics.Input{})
 	x, y, z := int(math.Floor(pos[0])), int(math.Floor(pos[1])), int(math.Floor(pos[2]))
 	return b.OnGround && !b.Swimming && !s.world.At(x, y, z).Liquid() &&

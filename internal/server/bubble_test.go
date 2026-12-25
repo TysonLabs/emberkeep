@@ -279,3 +279,82 @@ func TestTheOldKeeperHoldsABubble(t *testing.T) {
 		t.Error("the bubble did not open once it was let go")
 	}
 }
+
+func TestAllDownKeepFirstBubbleTimeAfterDisconnect(t *testing.T) {
+	t.Parallel()
+	s, pk, cs := bubbleSite(t, "Ann", "Bob", "Cat")
+	stepTo(s, cs[0], offEdge(s, pk, -1))
+	stepTo(s, cs[1], offEdge(s, pk, 5))
+	pass(s, 0.1)
+	ann, bob, cat := s.at(cs[0].who), s.at(cs[1].who), s.at(cs[2].who)
+	s.knockDown(ann, s.now)
+	pass(s, 3)
+	s.knockDown(bob, s.now)
+	want := ann.bubbleUntil
+	if bob.bubbleUntil != want {
+		t.Fatal("Bob did not share Ann's deadline")
+	}
+	s.Leave(ann.number)
+	stepTo(s, cs[2], offEdge(s, pk, -1))
+	pass(s, 1)
+	s.Events(cat.number)
+	s.knockDown(cat, s.now)
+	if d := events[proto.Downed](s, cat.number); len(d) != 1 || d[0].UpAt != want {
+		t.Fatalf("Cat heard %+v, want Bob's opening time %v", d, want)
+	}
+	pass(s, want-s.now+0.1)
+	if bob.down || cat.down {
+		t.Fatal("Bob and Cat did not get up together")
+	}
+}
+
+func TestBubbleSkipsGroundBuiltOver(t *testing.T) {
+	t.Parallel()
+	s, pk, cs := bubbleSite(t, "Ann", "Bob")
+	p := s.at(cs[0].who)
+	cell := own(s, cs[1].who)
+	safe := [3]float64{float64(cell[0]) + 0.5, float64(cell[1]), float64(cell[2]) + 0.5}
+	stepTo(s, cs[0], safe)
+	pass(s, 0.1)
+	stepTo(s, cs[0], offEdge(s, pk, -1))
+	pass(s, 0.1)
+	if p.safeSpot == nil || *p.safeSpot != safe {
+		t.Fatal("Ann did not remember the spot on Bob's plot")
+	}
+	s.knockDown(p, s.now)
+	if s.Handle(cs[1].who, proto.Place{Cell: cell, Size: 1, Block: world.Brick}) != 1 {
+		t.Fatal("Bob could not build on his plot")
+	}
+	pass(s, 12.2)
+	if p.down || p.pos == safe {
+		t.Fatalf("Ann down %v at %v after a block filled the remembered spot", p.down, p.pos)
+	}
+}
+
+func TestBubbleEndsAcrossWardWatchBoundary(t *testing.T) {
+	t.Parallel()
+	s := wardServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	garden, middle := wardNamed(t, s, "Garden Ward"), wardNamed(t, s, "Middle Ward")
+	stepTo(s, ann, wardSpot(t, s, garden, true, 3, 40, 15))
+	stepTo(s, bob, middle.slots[4].at)
+	p, q := s.at(ann.who), s.at(bob.who)
+	p.safeUntil, q.safeUntil = 1e9, 1e9
+	pass(s, 0.1)
+	if q.inWard != middle || !slices.Contains(garden.watch, q) {
+		t.Fatal("Bob is not watching the Garden from the Middle Ward")
+	}
+	s.Events(bob.who)
+	s.knockDown(p, s.now)
+	if len(events[proto.Downed](s, bob.who)) == 0 {
+		t.Fatal("Bob missed Ann's fall")
+	}
+	stepTo(s, bob, middle.slots[0].at)
+	pass(s, 12.2)
+	if q.inWard != middle || slices.Contains(garden.watch, q) {
+		t.Fatal("Bob did not leave watch range within the Middle Ward")
+	}
+	if len(events[proto.Up](s, bob.who)) == 0 {
+		t.Fatal("Bob saw Ann fall but never saw her get up")
+	}
+}

@@ -3344,7 +3344,10 @@ open world" in [The Keep](keep.md).
   `Moved` from far away until the game has moved them), and where they get
   up is saved. A keeper who comes in is told who is down (`tellFallen`):
   `Downed`, and `Revive` if a friend has begun to help, after the `WardState`
-  with the name. In a dungeon and in Sparring none of this holds: `UpAt` is
+  with the name. `Up` goes to everyone on the land, as one who saw the fall
+  may have walked out of the ward's reach since, and the game forgets a
+  friend's fall and revive ring on `Gone`.
+  In a dungeon and in Sparring none of this holds: `UpAt` is
   0 in the one, and the revive takes `party.revive.seconds`. Out of every ward for `rest_after_s` (10 s), a keeper's
   health is whole again (`Vitals`), also in a world with no Keep, where it is
   the packs they leave.
