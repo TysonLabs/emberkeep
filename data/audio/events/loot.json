@@ -1,0 +1,10 @@
+{
+  "$schema_version": 1,
+  "events": {
+    "loot.common": {"recipe": "loot.common", "group": "effects", "variations": 3, "gain": 0.3, "distance": {"near": 6, "far": 30}, "most": 2, "gap_ms": 120, "priority": 60},
+    "loot.uncommon": {"recipe": "loot.uncommon", "group": "effects", "variations": 1, "gain": 0.34, "distance": {"near": 6, "far": 30}, "most": 2, "gap_ms": 150, "priority": 70},
+    "loot.rare": {"recipe": "loot.rare", "group": "effects", "variations": 1, "gain": 0.42, "distance": {"near": 6, "far": 40}, "most": 2, "gap_ms": 200, "priority": 80},
+    "loot.epic": {"recipe": "loot.epic", "group": "effects", "variations": 1, "gain": 0.52, "distance": {"near": 6, "far": 50}, "most": 1, "gap_ms": 400, "priority": 90, "duck": 0.2},
+    "loot.legendary": {"recipe": "loot.legendary", "group": "effects", "variations": 1, "gain": 0.64, "distance": {"near": 6, "far": 64}, "most": 1, "gap_ms": 800, "priority": 97, "duck": 0.35}
+  }
+}

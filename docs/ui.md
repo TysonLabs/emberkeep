@@ -72,6 +72,8 @@ scrollwork, carved frames, wood or parchment.
 | `dangerPanel` | `#3A1B17` | The body of a destructive button |
 | `dangerText` | `#F2B8AE` | The words on a destructive button |
 | `good` | `#6CC46C` | Up to date, learned, online |
+| `better` | `#3CD070` | A number of a piece of loot that goes up against what is worn (#604), always with an arrow up and a plus sign |
+| `worse` | `#F0717A` | One that goes down: a soft rose, always with an arrow down and a minus sign. Never orange or red |
 | `ground` | `#14161C` | Behind everything, where there is no world |
 | `well` | `#0F1116` | The empty part of a bar |
 | `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
@@ -87,6 +89,8 @@ scrollwork, carved frames, wood or parchment.
   and `gold`, always beside the quality's word. Orange and red are never
   gear quality colours; they still mark danger and destructive actions,
   including Break Down.
+- A piece of loot's rarity (#604) has its own five locked colours, always
+  beside its badge: see [Loot on the ground](#loot-on-the-ground).
 - Colour is never the only signal. A state also has a shape, an icon or a
   word, so the colour-blind modes in Settings need no redesign.
 
@@ -2078,6 +2082,71 @@ Built from issue #323, with HearthKeeper's copy. Code:
   `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`)
   takes a picture of a tab with the sample kit; `-menu hearthlit` shows
   the upgraded hearth on the land.
+
+### Loot on the ground
+
+Built from issue #604, from Design's picture
+(`design/loot/loot_ui_and_beams_mockup.png` on `design/ui-pass-1`). The rules
+are in [Loot and gear](loot_and_gear.md). Nothing drops in play yet: the
+server sends no loot, and `-loot-demo` shows it. Code: `internal/lootdrop`
+(the flight, which chime, which card), `cmd/internal/impact/loot.go` and
+`loot_draw.go` (the light), `cmd/emberkeep/loot_drops.go`, `loot_piece.go`
+and `loot_card.go`.
+
+- **The flight.** A drop is a piece, where it starts, where it lands, when,
+  and a seed. Where it is at a moment follows from those alone, so whoever
+  makes the drop chooses where it lands. It goes up, comes down at 80% of the
+  way, and takes two small bounces: about 1.5 s. The rarer, the higher (1.4 to
+  3.8 blocks).
+- **The fountain.** Pieces pop up 0.06 s after each other, the best one last,
+  each with a few sparks, and land at least 1.5 blocks apart.
+- **The beam** rises in 0.35 s once a piece lies: in its rarity's colour with
+  a paler middle, and a pool of light on the ground. The numbers are in
+  `data/effects/loot.json`, which is refused unless each rarity is taller and
+  at least as wide and strong as the one before.
+
+| Rarity | Colour | Beam | Badge |
+|---|---|---|---|
+| Common | `#E6EAF2` | 2 blocks | Dot |
+| Uncommon | `#3CD070` | 2.8 | Shield |
+| Rare | `#4BA3FF` | 3.6 | Diamond |
+| Epic | `#A56BFF` | 4.6 | Hexagon |
+| Legendary | `#F5C451` | 6 | Star |
+
+- **The badge** hangs in the beam, with a dark edge, and stands on the card
+  beside the rarity's word: colour is never the only signal.
+- The beams are drawn before the enemies' telegraphs, so no light covers a
+  danger mark. With no danger mark they are drawn after the water, so that a
+  beam in front of water shows too. At most the 48 nearest are drawn.
+- **Effects quality.** Every quality draws the beam and the badge, as they
+  say something. The added glow is for High; the sparkles and sparks are half
+  at Low and none at Off.
+- **Reduced motion.** A piece lies where it lands from the start, its beam
+  stands at once, its sparkles stand still, and no sparks fly.
+- **The chimes** are a ladder, each richer and louder than the last (see
+  [Sound](audio.md)). Of a fountain the best rarity's is heard in full as its
+  piece lands, and before it at most two others at a quarter of the loudness.
+- **The card** shows for a piece within 6 blocks: the one aimed at, else the
+  nearest, and never two. It is 264 wide, at the left, half way up: clear of
+  the middle, the health and the toasts. Its edge is the rarity's colour. It has
+  the badge and the rarity's word, the piece's name, what comes off for it,
+  then Attack, Defense and Health: the piece's own number, and what it
+  changes, `better` with an arrow up or `worse` with an arrow down and a minus
+  sign. No change has no arrow. A perk's name and words are under a line. A
+  two-handed weapon is compared with both hands, and an off-hand piece with a
+  two-handed weapon.
+- **In a fight** there is no card while any danger mark shows. A menu hides it
+  too.
+- Names, perks and their words come from `data/gear/catalogue.json`.
+- The pieces themselves are simple shapes for now, one for each slot, drawn
+  by `drawLootPiece` alone: the models of `models/gear` are worn, and none is
+  made to lie on the ground yet.
+
+`-loot-demo fountain`, `beams` or `card` shows each, in play too, where the
+fountain comes again every 6 s with its chimes. `-loot-demo fountain,SECONDS`
+with `-screenshot` is that long after the pop. With `-bench`, `fountain` and
+`beams` show 20 pieces: `-bench 20 -bench-still -loot-demo beams -bench-parts`, and again with
+`-bench-skip loot`.
 
 ### Loot toasts
 
