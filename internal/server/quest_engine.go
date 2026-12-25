@@ -120,12 +120,17 @@ func (v questView) key() string {
 	return v.q.ID + "/" + v.s.ID
 }
 
-// questBook gives the quests the server plays: the game's, or a test's.
+// questBook gives the quests the server plays: the game's, or a test's, and
+// in a Home world with its own marks (quest.HomeWords).
 func (s *Server) questBook() *quest.Book {
-	if s.quests != nil {
-		return s.quests
+	b := s.quests
+	if b == nil {
+		b = quest.Built()
 	}
-	return quest.Built()
+	if !s.land.HasKeep() {
+		return b.Home()
+	}
+	return b
 }
 
 // ownView gives the step a keeper is on in a quest they took.

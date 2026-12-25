@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // Every model is made of pieces that are there, belongs to a quest, and
@@ -37,6 +38,13 @@ func TestTheModelsAreWhole(t *testing.T) {
 			for _, part := range slices.Concat(m.Here, m.Done) {
 				if part.Spot > len(p.Spots) {
 					t.Errorf("%s: %s has no spot %d", q.ID, p.ID, part.Spot)
+				}
+				if _, there := q.Prop(part.Stands); part.Stands != "" && part.Stands != OnGround && !there {
+					t.Errorf("%s: %s: %s stands on %q, which is no thing of the quest", q.ID, p.Model, part.Piece, part.Stands)
+				}
+				// A set piece looks the same in every world.
+				if part.Layout+part.Stands != "" && slices.ContainsFunc(p.Spots, func(s quest.Spot) bool { return s.Place.In == quest.InScene }) {
+					t.Errorf("%s: %s: %s is another in a Home world, and the %s is in a set piece", q.ID, p.Model, part.Piece, p.ID)
 				}
 				from, until := q.Step(part.From), q.Step(part.Until)
 				if part.From != "" && from < 0 || part.Until != "" && until < 0 || part.Until != "" && until <= from {
@@ -142,5 +150,51 @@ func TestAFileThatIsWrongIsRefused(t *testing.T) {
 	one := &fstest.MapFile{Data: []byte(`{"$schema_version":1,"models":{"a":{"here":[{"piece":"b"}]}}}`)}
 	if _, err := Load(fstest.MapFS{"questprops/a.json": one, "questprops/b.json": one}); err == nil {
 		t.Error("one name in two files is taken")
+	}
+}
+
+// A part may be for one layout of the world, and in a Home world its height
+// may count from the ground under it or from another thing's floor.
+func TestAPartHasItsPlaceInAHomeWorld(t *testing.T) {
+	t.Parallel()
+	models := Models{"mark": {Here: []Part{{Piece: "high", Layout: "old"}, {Piece: "low", Layout: "home"}, {Piece: "both"}}}}
+	q := &quest.Quest{}
+	for _, c := range []struct {
+		q    *quest.Quest
+		want []string
+	}{{q, []string{"high", "both"}}, {q.InHome(), []string{"low", "both"}}} {
+		parts, _ := models.Looks(c.q, "mark", Now{})
+		got := []string{}
+		for _, p := range parts {
+			got = append(got, p.Piece)
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("home %v shows %v, not %v", c.q.IsHome(), got, c.want)
+		}
+	}
+
+	// The ground is one block at 9 under the part, and falls away beside it.
+	w := new(world.World)
+	w.Set(4, 9, 4, world.Dirt)
+	at := [3]float64{4.5, 13, 4.5}
+	other := func(prop string) (float64, bool) { return 21, prop == "anvil" }
+	for _, c := range []struct {
+		stands string
+		home   bool
+		at     [3]float64
+		want   float64
+	}{
+		{"", true, at, 13},
+		{OnGround, true, at, 10},
+		{OnGround, true, [3]float64{4.5, 6, 4.5}, 10},
+		{OnGround, true, [3]float64{8.5, 13, 8.5}, 13},
+		{OnGround, false, at, 13},
+		{"anvil", true, at, 21},
+		{"anvil", false, at, 13},
+		{"gone", true, at, 13},
+	} {
+		if got := (Part{Stands: c.stands}).Floor(w, c.home, c.at, other); got != c.want {
+			t.Errorf("one that stands on %q at %v (home %v) counts from %v, not %v", c.stands, c.at, c.home, got, c.want)
+		}
 	}
 }

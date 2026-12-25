@@ -176,13 +176,13 @@
         {"piece": "quest_sprout_small"}
       ],
       "done": [
-        {"piece": "quest_sprout_small", "at": [0, 0, 44]},
-        {"piece": "quest_sprout_father", "at": [-40, 0, 52]},
-        {"piece": "quest_sprout_mother", "at": [-18, 0, 56]},
-        {"piece": "quest_sprout_girl", "at": [22, 0, 54]},
-        {"piece": "quest_sprout_boy", "at": [38, 0, 50]},
-        {"piece": "quest_move_button", "at": [62, 0, 40]},
-        {"piece": "quest_move_thimble", "at": [78, 0, 24]}
+        {"piece": "quest_sprout_small", "at": [0, 0, 44], "stands": "ground"},
+        {"piece": "quest_sprout_father", "at": [-40, 0, 52], "stands": "ground"},
+        {"piece": "quest_sprout_mother", "at": [-18, 0, 56], "stands": "ground"},
+        {"piece": "quest_sprout_girl", "at": [22, 0, 54], "stands": "ground"},
+        {"piece": "quest_sprout_boy", "at": [38, 0, 50], "stands": "ground"},
+        {"piece": "quest_move_button", "at": [62, 0, 40], "stands": "ground"},
+        {"piece": "quest_move_thimble", "at": [78, 0, 24], "stands": "ground"}
       ]
     },
     "brick_hole": {
@@ -235,10 +235,10 @@
     "hood_light": {
       "scenery": true, "sometimes": true,
       "here": [
-        {"piece": "quest_hood_glow", "times": 4, "at": [-240, 704, 0], "turn": 3, "from": "psst", "until": "silly_dance"},
-        {"piece": "quest_hood_glow", "times": 4, "at": [240, 704, 0], "turn": 1, "from": "silly_dance", "until": "barking"},
-        {"piece": "quest_hood_glow", "times": 4, "at": [-240, 704, 0], "turn": 3, "from": "barking"},
-        {"piece": "quest_hood_glow", "times": 4, "at": [240, 704, 0], "turn": 1, "from": "eyes", "until": "not_to_see"}
+        {"piece": "quest_hood_glow", "times": 4, "at": [-240, 704, 0], "turn": 3, "from": "psst", "until": "silly_dance", "layout": "old"},
+        {"piece": "quest_hood_glow", "times": 4, "at": [240, 704, 0], "turn": 1, "from": "silly_dance", "until": "barking", "layout": "old"},
+        {"piece": "quest_hood_glow", "times": 4, "at": [-240, 704, 0], "turn": 3, "from": "barking", "layout": "old"},
+        {"piece": "quest_hood_glow", "times": 4, "at": [240, 704, 0], "turn": 1, "from": "eyes", "until": "not_to_see", "layout": "old"}
       ]
     },
     "painted_star": {"scenery": true, "here": [{"piece": "quest_star_flagstone"}]},

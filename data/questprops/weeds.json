@@ -8,9 +8,12 @@
       "done": [
         {"piece": "weeds_brazier_lit"},
         {"piece": "weeds_brazier_flames", "at": [0, 40, 0]},
-        {"piece": "weeds_bed_sun", "at": [256, 0, 128], "from": "beds"},
-        {"piece": "weeds_bed_moon", "at": [160, 0, 160], "from": "beds"},
-        {"piece": "weeds_bed_drop", "at": [64, 0, 192], "from": "beds"}
+        {"piece": "weeds_bed_sun", "at": [256, 0, 128], "from": "beds", "layout": "old"},
+        {"piece": "weeds_bed_sun", "at": [205, 0, 102], "from": "beds", "layout": "home", "stands": "ground"},
+        {"piece": "weeds_bed_moon", "at": [160, 0, 160], "from": "beds", "layout": "old"},
+        {"piece": "weeds_bed_moon", "at": [128, 0, 128], "from": "beds", "layout": "home", "stands": "ground"},
+        {"piece": "weeds_bed_drop", "at": [64, 0, 192], "from": "beds", "layout": "old"},
+        {"piece": "weeds_bed_drop", "at": [51, 0, 154], "from": "beds", "layout": "home", "stands": "ground"}
       ]
     },
     "weeds_flower_sun": {"here": [{"piece": "weeds_flower_sun"}], "done": [{"piece": "weeds_flower_sun", "at": [0, 13, 0]}]},
@@ -18,8 +21,8 @@
     "weeds_flower_drop": {"here": [{"piece": "weeds_flower_drop"}], "done": [{"piece": "weeds_flower_drop", "at": [0, 13, 0]}]},
     "weeds_flower_hops": {"here": [{"piece": "weeds_flower_drop"}]},
     "weeds_wheel": {
-      "here": [{"piece": "weeds_wheel"}, {"piece": "weeds_runnel_straight_dry", "at": [24, 0, 0]}],
-      "done": [{"piece": "weeds_wheel", "turn": 1}, {"piece": "weeds_runnel_straight_wet", "at": [24, 0, 0]}]
+      "here": [{"piece": "weeds_wheel"}, {"piece": "weeds_runnel_straight_dry", "at": [24, 0, 0], "stands": "ground"}],
+      "done": [{"piece": "weeds_wheel", "turn": 1}, {"piece": "weeds_runnel_straight_wet", "at": [24, 0, 0], "stands": "ground"}]
     },
     "weeds_thirsty": {"here": [{"piece": "weeds_thirsty"}], "done": [{"piece": "weeds_thirsty_glad"}]}
   }

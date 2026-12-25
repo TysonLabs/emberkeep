@@ -11,7 +11,8 @@ import (
 )
 
 // Robots finish every quest of the game in a Home land too, where no Keep is
-// (#549), alone and as four.
+// (#549), alone and as four. On the way every trail ends at what its step
+// wants (reach_test.go), and every thing stands on the ground (stand_test.go).
 func TestRobotsFinishEveryQuestAtHome(t *testing.T) {
 	t.Parallel()
 	book := quest.Built()
@@ -21,7 +22,8 @@ func TestRobotsFinishEveryQuestAtHome(t *testing.T) {
 			if testing.Short() && i > 0 {
 				t.Skip("-short plays the first quest only")
 			}
-			playIt(t, book, q.ID, hexgrid.Home)
+			_, reached := playIt(t, book, q.ID, hexgrid.Home, stands(t, q))
+			marked(t, q, reached)
 		})
 	}
 }

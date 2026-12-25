@@ -409,6 +409,9 @@ func (q *Quest) places(do func(at string, p *Place)) {
 		if s.Marker != nil {
 			do(at+".marker", s.Marker)
 		}
+		if s.Home != nil && s.Home.Marker != nil {
+			do(at+".home.marker", s.Home.Marker)
+		}
 		path := func(at string, ps []Place) {
 			for j := range ps {
 				do(fmt.Sprintf("%s[%d]", at, j+1), &ps[j])

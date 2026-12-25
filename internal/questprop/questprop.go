@@ -52,7 +52,21 @@ type Part struct {
 	Look  int  `json:"look,omitempty"`
 	Fixed bool `json:"fixed,omitempty"`
 	Ray   bool `json:"ray,omitempty"`
+	// Layout is the only layout of the world it is there in (#549): "old",
+	// with the giant Keep, or "home". "" is both.
+	Layout string `json:"layout,omitempty"`
+	// Stands says what At's height is over in a Home world, whose ground is
+	// not level: "ground" is the ground right under the part, and the id of
+	// another thing of the quest is that thing's floor. "" is the floor of
+	// its own thing, as everywhere in the Old layout.
+	Stands string `json:"stands,omitempty"`
 }
+
+// OnGround is Stands for a part on the ground under it.
+const OnGround = "ground"
+
+// layouts are what Layout may be.
+var layouts = []string{"", "old", "home"}
 
 // Model is how a thing looks: Here while it is still to do, or is scenery,
 // and Done after. A file with no done has it look the same, and an empty one
@@ -161,7 +175,7 @@ func load(files fs.FS) (Models, Cues, error) {
 				return out, cues, fmt.Errorf("%s: %s: here has no piece, and it is not within another", name, id)
 			}
 			for _, p := range slices.Concat(m.Here, m.Done) {
-				if p.Piece == "" || p.Turn < 0 || p.Turn > 3 || p.Spot < 0 || p.Nth < 0 || p.Look < 0 || p.Times < 0 || p.Times > 16 || !slices.Contains(states, p.When) {
+				if p.Piece == "" || p.Turn < 0 || p.Turn > 3 || p.Spot < 0 || p.Nth < 0 || p.Look < 0 || p.Times < 0 || p.Times > 16 || !slices.Contains(states, p.When) || !slices.Contains(layouts, p.Layout) {
 					return out, cues, fmt.Errorf("%s: %s: %+v wants a piece, a turn from 0 to 3 and a spot from 1", name, id, p)
 				}
 			}
@@ -190,6 +204,9 @@ func (m Models) Looks(q *quest.Quest, model string, now Now) (parts []Part, ok b
 	}
 	named := now.State != "" && slices.ContainsFunc(all, func(p Part) bool { return p.When == now.State })
 	for _, p := range all {
+		if p.Layout != "" && (p.Layout == "home") != q.IsHome() {
+			continue
+		}
 		if named != (p.When == now.State && now.State != "") || p.When != "" && !named || p.Nth != 0 && p.Nth != now.Nth || p.Look != 0 && p.Look != now.Look+1 {
 			continue
 		}

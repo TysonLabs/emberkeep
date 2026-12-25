@@ -358,3 +358,28 @@ func TestAStacksCountIsWhole(t *testing.T) {
 		}
 	}
 }
+
+// The arches of a Home world are nearer to each other on the whole Map than a
+// mark is wide to the pointer: each is found at its own place.
+func TestThePointerFindsTheNearestMark(t *testing.T) {
+	plan := planWorldMap(1280, 720)
+	var arches []mapMark
+	for _, a := range guidesKeeper(guidesHome(t, 0, 0)).mapMarks() {
+		if a.kind == mapArch {
+			arches = append(arches, a)
+		}
+	}
+	if len(arches) < 2 {
+		t.Fatalf("%d arches", len(arches))
+	}
+	v := opened(float64(plan.pic.W), float64(plan.pic.H), 896, 896)
+	seen := seeMarks(arches, v, plan.pic, [mapGroups]bool{})
+	for i, one := range seen {
+		if got := markAt(seen, one.x, one.y); got != i {
+			t.Errorf("the pointer on %q finds %d, not %d", one.marks[0].id, got, i)
+		}
+	}
+	if two := []mapSeen{{x: 10}, {x: 10}}; markAt(two, 10, 0) != 1 {
+		t.Error("of two as near, the one on top is not found")
+	}
+}
