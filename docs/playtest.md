@@ -27,6 +27,8 @@ open in 2.8.0 again.
   there, and is your Power no lower? Each Sword & Shield now has a shield of its own.
 - **Loot on the ground (#604).** Win a fight and pick up what drops. Leave one piece,
   quit, and open the world again: the piece must be in your pack.
+- **A short way in (#604).** `make playtest SCENE="loot"` starts beside a goblin pack in tiered gear, with pieces to
+  wear and to salvage. Can you tell which piece is better, and what salvage gives?
 - **Armour stands (#604).** Put one on your land and dress it. Does a friend see it, and
   is it still dressed after you open the world again?
 

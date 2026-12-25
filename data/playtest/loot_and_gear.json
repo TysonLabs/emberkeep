@@ -1,0 +1,26 @@
+{
+  "$schema_version": 2,
+  "id": "loot_and_gear",
+  "name": "Loot and gear",
+  "do": "Beat the goblins and pick up the loot (F). Then wear, make and salvage gear (P and I).",
+  "ask": ["Could you tell which piece was better?", "Was anything about making or salvage hard to find?"],
+  "level": 6,
+  "weapons": [{"id": "sword_shield"}, {"id": "bow"}, {"id": "great_axe"}],
+  "gear": [
+    {"slot": "main_hand", "tier": "meadow_copper", "rarity": "uncommon", "weapon": "sword_shield"},
+    {"slot": "off_hand", "tier": "crag_crystal", "rarity": "uncommon"},
+    {"slot": "helm", "tier": "meadow_copper", "rarity": "common"},
+    {"slot": "chest", "tier": "crag_crystal", "rarity": "rare", "perk": "second_wind"},
+    {"unique": "bog_walker_boots"},
+    {"slot": "main_hand", "tier": "crag_crystal", "rarity": "epic", "weapon": "bow", "perk": "big_shove", "pack": true},
+    {"unique": "crystal_troll_maul", "pack": true},
+    {"slot": "amulet", "tier": "crag_crystal", "rarity": "rare", "perk": "lantern_light", "pack": true},
+    {"slot": "ring", "tier": "meadow_copper", "rarity": "common", "pack": true},
+    {"slot": "gloves", "tier": "meadow_copper", "rarity": "uncommon", "pack": true},
+    {"slot": "helm", "rarity": "epic", "line": "melee", "gild": 1, "pack": true}
+  ],
+  "essence": 200,
+  "materials": {"meadow_copper_ore": 30, "crag_crystal_shard": 30},
+  "place": {"zone": "goblin_crags", "site": "pocket"},
+  "hour": 11
+}
