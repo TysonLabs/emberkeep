@@ -203,7 +203,7 @@ func (s *Server) Snapshot() *Snapshot {
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds, p.finds, p.ledger, p.journal, p.known, p.looks})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, s.wholeKit(p), p.deeds, p.finds, p.ledger, p.journal, p.known, p.looks})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendRuns(nil, c[0], c[1], c[2]))

@@ -100,6 +100,7 @@ func laterMessages() []any {
 		filled[proto.CodexNote](), filled[proto.Mixed](), filled[proto.Emote](), proto.Emote{}, filled[proto.Emoted](),
 		filled[proto.Lantern](), filled[proto.HoldKey](), filled[proto.KeyHeld](), filled[proto.OldKeeper](),
 		filled[proto.Motion](), filled[proto.Motioned](), filled[proto.Built](),
+		filled[proto.LootDropped](), proto.LootDropped{}, filled[proto.TakeLoot](), filled[proto.LootNote](),
 	}
 }
 

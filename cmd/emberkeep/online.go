@@ -330,8 +330,15 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnProgress(e)
 		case proto.Gear:
 			g.learnGear(e)
+			if lootAsked.what == "" { // the demo has a set of its own
+				g.loot.worn = lootWorn(gear.Built(), e.Kit) // #604
+			}
 		case proto.Found:
 			g.learnFound(e)
+		case proto.LootDropped:
+			g.learnLoot(e) // #604
+		case proto.LootNote:
+			g.lootNote(e)
 		case proto.Secrets:
 			g.learnSecrets(e) // #444
 		case proto.SecretNote:
@@ -465,7 +472,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.sparReset()
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
 				g.guards, g.wards, g.parts, g.giant = nil, nil, partsSeen{}, giantSeen{}
-				g.loot = lootSeen{}
+				g.loot = lootSeen{worn: lootWorn(gear.Built(), g.kit())}
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:

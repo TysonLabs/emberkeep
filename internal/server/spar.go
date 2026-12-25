@@ -501,6 +501,7 @@ func (s *Server) defeat(t *thing, at float64) {
 		s.telegraphCancelled(t, at)
 	}
 	s.tellThing(t, proto.Vanished{ID: t.id, At: at, Fade: true})
+	s.secondWind(r, t) // #604
 	if r != nil && r.quest != nil {
 		s.questCalm(r, t) // #462
 		return

@@ -97,60 +97,19 @@ func TestAFullSetsStrength(t *testing.T) {
 	}
 }
 
-// What an hour gives (docs/balance.md has the table; -v prints it). An hour
-// is so many packs of 7 ordinary enemies and 1.5 leaders, and four bosses.
-func TestAnHourOfLoot(t *testing.T) {
+// What a raid boss gives one keeper (docs/balance.md). What an hour in a zone
+// gives is counted by TestTheZonesKeepTheirPace of internal/server.
+func TestARaidBossesLoot(t *testing.T) {
 	c := Built()
 	r := rand.New(rand.NewPCG(60, 90))
-	type hourly struct {
-		stuff, back float64
-		pieces      [Rarities]float64
-	}
 	const rolls = 200000
-	per := func(from Source, tier Tier) (h hourly) {
-		for range rolls {
-			haul := c.Roll(from, tier, progress.AllBuilt(), r)
-			h.stuff += float64(haul.Stuff.Count) / rolls
-			for _, it := range haul.Items {
-				h.pieces[it.Rarity] += 1.0 / rolls
-				back, _ := c.Salvage(it)
-				h.back += float64(back.Count) / rolls
-			}
-		}
-		return h
+	stuff, pieces := 0.0, 0.0
+	for range rolls {
+		haul := c.Roll(FromRaidBoss, HeartfireDragonscale, progress.AllBuilt(), r)
+		stuff += float64(haul.Stuff.Count) / rolls
+		pieces += float64(len(haul.Items)) / rolls
 	}
-	set := 0
-	for s := range Slots {
-		_, cost, _ := c.Recipe(s, BogHide, progress.SwordShield)
-		set += cost.Count
+	if math.Abs(stuff-17.5) > 0.1 || math.Abs(pieces-4) > 0.01 {
+		t.Errorf("a raid boss gives %.1f materials and %.2f pieces, want 17.5 and 4", stuff, pieces)
 	}
-	enemy, leader, boss := per(FromEnemy, BogHide), per(FromPackLeader, BogHide), per(FromBoss, BogHide)
-	for _, packs := range []float64{34, 60} {
-		var h hourly
-		for _, x := range []struct {
-			hourly
-			n float64
-		}{{enemy, 7 * packs}, {leader, 1.5 * packs}, {boss, 4}} {
-			h.stuff += x.stuff * x.n
-			h.back += x.back * x.n
-			for i := range h.pieces {
-				h.pieces[i] += x.pieces[i] * x.n
-			}
-		}
-		all := 0.0
-		for _, n := range h.pieces {
-			all += n
-		}
-		minutes := 60 * float64(set) / (h.stuff + h.back)
-		t.Logf("%.0f packs an hour: %.0f materials, %.1f pieces %.1f, %.0f more from salvage; a set costs %d: %.0f minutes, %.0f with no salvage",
-			packs, h.stuff, all, h.pieces, h.back, set, minutes, 60*float64(set)/h.stuff)
-		if minutes < 45 || minutes > 120 {
-			t.Errorf("%.0f packs an hour: a crafted set takes %.0f minutes, want 45 to 120", packs, minutes)
-		}
-		if all < 10 || all > 40 {
-			t.Errorf("%.0f packs an hour: %.0f pieces, want 10 to 40", packs, all)
-		}
-	}
-	raid := per(FromRaidBoss, HeartfireDragonscale)
-	t.Logf("a raid boss: %.1f materials, pieces %.2f", raid.stuff, raid.pieces)
 }

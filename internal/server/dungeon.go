@@ -94,6 +94,9 @@ type delve struct {
 	winds, windsMost int
 	// boss is the end boss's fight, once its arena's foes are out (#325).
 	boss *bossFight
+	// lootBy is until when the clear screen waits for loot on the ground
+	// to be picked up (#604).
+	lootBy float64
 	// hauls are what the run gave each keeper.
 	hauls map[*player]*haul
 }
@@ -268,6 +271,7 @@ func (s *Server) quitDungeon(p *player) {
 	if r == nil || r.delve == nil {
 		return
 	}
+	s.sweepLoot(p) // #604
 	r.players = slices.DeleteFunc(r.players, func(o *player) bool { return o == p })
 	delete(r.delve.hauls, p)
 	delete(r.delve.near, p)
@@ -317,6 +321,10 @@ func (s *Server) delveTick(r *run) {
 		case proto.DungeonStart:
 			s.spawnRoom(r, dv.room, at)
 		case proto.DungeonWon:
+			if s.now < r.delve.lootBy && slices.ContainsFunc(r.players, func(p *player) bool { return len(p.drops) > 0 }) {
+				r.until = min(r.delve.lootBy, s.now+0.1) // they may still pick up what dropped (#604)
+				continue
+			}
 			s.clearScreen(r, at)
 		case proto.DungeonClear, proto.DungeonFell:
 			// The clear screen, or "Try again?", has shown long enough:
@@ -472,6 +480,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 	for _, p := range r.players {
 		s.award(r, p, s.tuning().Awards.Enemy, xpFrom{proto.XPEnemy, t.pos})
 		s.lootFor(r, p, t.loot)
+		s.bossDrops(r, p, t) // #604
 	}
 	if len(r.foes) > 0 || r.phase != proto.DungeonFight {
 		return
@@ -564,6 +573,7 @@ func (s *Server) dungeonWon(r *run, at float64) {
 		}
 	}
 	s.clearSeedlings(r)
+	dv.lootBy = at + dungeonWon + lootWait
 	s.enterPhase(r, proto.DungeonWon, dv.room, at, at+dungeonWon)
 	s.giantFeast(r) // #485
 }
@@ -648,6 +658,7 @@ func (s *Server) delveRoll(p *player) {
 // gave them.
 func (s *Server) clearScreen(r *run, at float64) {
 	for _, p := range r.players {
+		s.sweepLoot(p) // #604
 		h := r.delve.hauls[p]
 		if h == nil {
 			h = &haul{}

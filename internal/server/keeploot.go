@@ -248,8 +248,14 @@ func (s *Server) wardDrop(p *player, t *thing) {
 	if t.loot == gear.FromStrongEnemy {
 		w = b.StrongDrop
 	}
-	if d := t.den(); d != nil { // a zone's creature: pieces of its tier (#604)
-		w.Tier, _ = loot.Built().TierOf(d.pocket.zone.tune.Zone)
+	if d := t.den(); d != nil {
+		if tier, ok := loot.Built().TierOf(d.pocket.zone.tune.Zone); ok {
+			// A creature of a zone with a tier (#604): the pieces and the
+			// materials are the catalogue's, and the essence is the band's.
+			s.win(p, gear.Win{Essence: w.Essence})
+			s.zoneDrops(p, t, tier)
+			return
+		}
 	}
 	s.win(p, w)
 	s.keyDrops(p, func(k keepplan.KeyDrop) bool { return k.Ward == t.run.kw.name })

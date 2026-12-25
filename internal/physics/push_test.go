@@ -132,3 +132,21 @@ func TestAPushIsNotMadeWhileWading(t *testing.T) {
 		t.Errorf("at %v, want no push from %v while wading", p.Pos, before)
 	}
 }
+
+// Water round the feet makes the walk slower, but not for a sure-footed body.
+func TestSureFeetAreNotSlowInShallowWater(t *testing.T) {
+	far := func(water world.BlockID, sure bool) float64 {
+		w := arena()
+		fill(w, 56, ground, 56, 90, ground+1, 72, water)
+		p := Spawn(w, 60, 64)
+		start := p.Pos
+		for range 60 {
+			p.Step(w, Input{Forward: 1, Sure: sure})
+		}
+		return math.Hypot(p.Pos[0]-start[0], p.Pos[2]-start[2])
+	}
+	dry, slow, sure := far(world.Air, false), far(world.Water, false), far(world.Water, true)
+	if slow > dry*0.9 || math.Abs(sure-dry) > 0.01 {
+		t.Errorf("in a second %.2f blocks dry, %.2f in water and %.2f in water with sure feet", dry, slow, sure)
+	}
+}

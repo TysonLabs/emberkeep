@@ -126,6 +126,8 @@ type player struct {
 	// kit is the keeper's gear (gear.go, #323). A Kit is never changed
 	// in place, so it is shared with snapshots.
 	kit gear.Kit
+	// drops are the pieces that lie on the ground for them alone (grounddrops.go).
+	drops []*groundDrop
 	// lent says that a quest lent the weapon type in hand (unlock.go), over
 	// lentOver, which they held before. Not saved.
 	lent     bool
@@ -530,6 +532,7 @@ func (s *Server) Leave(who int) {
 	if p == nil {
 		return
 	}
+	s.sweepLoot(p) // #604
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
 	p.landSteps = landHistory{}
@@ -672,6 +675,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.Touch:
 		s.askStraw(p, r.ID) // #484
 		s.ownAsked(p, r.ID) // #469
+		return 0
+	case proto.TakeLoot: // #604
+		s.takeLoot(p, r.ID)
 		return 0
 	case proto.OpenChest:
 		s.openKeepChest(p, r.ID)

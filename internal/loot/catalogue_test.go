@@ -41,7 +41,7 @@ func TestAMistakeInTheCatalogueIsRefused(t *testing.T) {
 		{`"perk_chance": {"rare": 0.5`, `"perk_chance": {"rare": 1.5`, "perk_chance.rare"},
 		{`[70, 25, 5, 0, 0]`, `[70, 25, 6, 0, 0]`, "drops.enemy.rarities"},
 		{`[70, 25, 5, 0, 0]`, `[70, 25, 0, 0, 5]`, "drops.enemy.rarities"},
-		{`"materials": [3, 5]`, `"materials": [5, 3]`, "drops.boss.materials"},
+		{`"material_chance": 1, "materials": [1, 2]`, `"material_chance": 1, "materials": [5, 3]`, "drops.boss.materials"},
 	} {
 		bad := strings.Replace(good, c.old, c.now, 1)
 		if bad == good {
