@@ -31,6 +31,9 @@ type Attack struct {
 
 	Range float64 // a creature starts a wind-up when its target is this near, between middles
 	Harm  int     // the health a hit takes from a player
+	// Slow is the share of their speed a player whose health the hit takes
+	// keeps for SlowFor seconds (#578), or 0: it slows nobody.
+	Slow, SlowFor float64
 
 	WindUp     float64 // the hit
 	Travel     float64 // when the creature's middle starts to move: inside the wind-up
@@ -426,9 +429,9 @@ var (
 	LavaRing = &Attack{ID: 59, Name: "Lava Ring", Range: 6, Harm: 21, Cooldown: 8}
 	// PhantomReach is the Keep Phantom's: it drifts back a little after.
 	PhantomReach = &Attack{ID: 60, Name: "Phantom Reach", Range: 2.55, Harm: 16, Cooldown: 2.5, Short: 1.36}
-	// ChillPulse is its special: a circle round it. It has harm only, for
-	// nothing slows a player.
-	ChillPulse = &Attack{ID: 61, Name: "Chill Pulse", Range: 3.3, Harm: 19, Cooldown: 8, Around: true}
+	// ChillPulse is its special: a circle round it, whose chill slows whom
+	// it hurts, gently and for a moment (#578).
+	ChillPulse = &Attack{ID: 61, Name: "Chill Pulse", Range: 3.3, Harm: 19, Cooldown: 8, Around: true, Slow: 0.75, SlowFor: 1.5}
 	// DreadCleave is the Ashen Dread-Knight's: its greatsword is at most
 	// 1.27 blocks ahead of its middle at the height of a keeper.
 	DreadCleave = &Attack{ID: 62, Name: "Dread Cleave", Range: 2.95, Harm: 27, Cooldown: 2.8, Short: 1.85}

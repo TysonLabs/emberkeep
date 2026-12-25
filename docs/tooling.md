@@ -199,6 +199,13 @@ all as likely. Two or more must have the name, with the same `count` and `night_
 `most_awake` counts them once. Each keeps its own levels, health, harm, XP and loot. The
 Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
 
+A creature may have `"by_party": true`. Its number is then not rolled: it is the least of
+`count` for one keeper, the most for four or more, and evenly between for two and three.
+`night_extra` comes on top, never past the most. The keepers who count are those within
+`wake_reach` and `join_reach` together of the site's edge as it comes out
+([the mountain's guard](mountain.md#creatures-and-packs)). Creatures of one `share` all have it, or none.
+Left out, the number is rolled. Only the warriors and mages of the mountain's `bridge` have it.
+
 ### The Keep's plan
 
 `data/keep/keep.json` lays out the Keep in the Heart (#383, #419, #420,

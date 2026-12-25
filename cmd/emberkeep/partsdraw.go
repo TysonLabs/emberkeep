@@ -54,6 +54,7 @@ type keeperLook struct {
 	yaw    float64
 	mine   bool
 	haste  bool
+	slow   bool // a creature's chill (#578)
 	hidden bool
 	keeps  int
 }
@@ -101,7 +102,8 @@ func (g *game) partsAt(now float64) partsLook {
 		k := keeperLook{at: at, yaw: yaw, mine: who == me, keeps: g.keeps(who)}
 		_, _, k.haste = g.keeperIs(who, proto.StatusHaste, now)
 		_, _, k.hidden = g.keeperIs(who, proto.StatusHidden, now)
-		if k.haste || k.hidden || k.keeps > 0 {
+		_, _, k.slow = g.keeperIs(who, proto.StatusSlow, now)
+		if k.haste || k.slow || k.hidden || k.keeps > 0 {
 			out.keepers = append(out.keepers, k)
 		}
 	}
@@ -272,16 +274,22 @@ func drawKeeperStates(k keeperLook, now float64) {
 			}
 		}
 	}
-	if k.hidden {
-		n, tall := 10, physics.Height
-		if k.mine {
-			n, tall = 6, 0.7 // round the shins, so that it does not hide the view
-		}
+	smoke := func(n int, tall float64, colour rl.Color, alpha uint8) {
 		for i := range n {
 			s, c := math.Sincos(float64(i)*2.4 + now*0.7)
 			at := [3]float64{k.at[0] + c*0.8, k.at[1] + 0.25 + tall*float64(i)/float64(n) + 0.08*math.Sin(now*2+float64(i)), k.at[2] + s*0.8}
-			orb(v3(at), float32(0.34+0.08*float64(i%3)), 6, 8, faint(partCream, 80))
+			orb(v3(at), float32(0.34+0.08*float64(i%3)), 6, 8, faint(colour, alpha))
 		}
+	}
+	const shins = 0.7 // smoke this high does not hide the view
+	switch {
+	case k.hidden && k.mine:
+		smoke(6, shins, partCream, 80)
+	case k.hidden:
+		smoke(10, physics.Height, partCream, 80)
+	}
+	if k.slow {
+		smoke(8, shins, iceShade, 170) // the chill clings to the feet it slows (#578)
 	}
 	for i := range k.keeps {
 		s, c := math.Sincos(float64(i)*2*math.Pi/float64(k.keeps) + now*2.5)
@@ -508,6 +516,9 @@ func (g *game) stateWords() (out []string) {
 	say := func(word string, left float64) { out = append(out, fmt.Sprintf("%s %d", word, int(math.Ceil(left)))) }
 	if _, left, on := g.keeperIs(me, proto.StatusHaste, now); on {
 		say("Fast", left)
+	}
+	if _, left, on := g.keeperIs(me, proto.StatusSlow, now); on {
+		say("Slow", left)
 	}
 	if _, left, on := g.keeperIs(me, proto.StatusHidden, now); on {
 		say("Hidden", left)

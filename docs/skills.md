@@ -433,6 +433,7 @@ the ground write no depth, so a creature's telegraph always lies on top.
 | A thrown shot stopped | `LobStopped`, with the `Ground` it was thrown at | Its seed and its circle go, the others stay; a cream puff, or a gold one when it is turned back |
 | Shots kept | `Status` `StatusKeeps`, `Amount` how many | Gold sparks round the keeper; "Caught 2" by the player's health |
 | Haste | `Status` `StatusHaste`, `Amount` how many times as fast | Gold arrowheads at the heels; "Fast 3" by the health. The player's own walk is faster (`physics.Input.Haste`) to the same moment as on the server |
+| Slow, of a keeper (#578: the Keep Phantom's chill) | `Status` `StatusSlow`, `Amount` the share of their speed they keep | Icy smoke round the feet; "Slow 2" by the health. The player's own walk is slower (`physics.Input.AttackShare`) to the same moment as on the server |
 | Hidden | `Status` `StatusHidden` | Cream smoke round the keeper; "Hidden 2" by the health |
 | Wander, drowsy, asleep | `Status` of a creature | A curl, one z, or three over its head |
 

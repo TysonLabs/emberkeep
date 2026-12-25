@@ -581,7 +581,8 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   still takes, in sky `#58C4FF`, until it is used up or over.
   Over it, quiet, one above the other: the weapon in hand, a charm that is
   used, and in gold what a friend's skill gave the player (#480): "Fast 3" and
-  "Hidden 2" with the seconds left, "Caught 2" with the shots kept.
+  "Hidden 2" with the seconds left, "Caught 2" with the shots kept. "Slow 2" is
+  a creature's chill (#578).
 - **The dodge,** in fighting mode: the small pill after the fighting bar's tiles.
   Its look is in "Action bar".
 - **The reticule,** in both modes: the light cross with a dark edge at
