@@ -109,8 +109,14 @@ func (g *game) passTrail(dt float64) {
 		return
 	}
 	if best := t.nearest(marks, g.player.Pos); !t.on || best != t.goal || whose != t.quest {
-		if whose != t.quest && best != t.goal {
+		newPin := best != t.goal && (whose == waypointWay || t.quest == waypointWay)
+		if newPin || whose != t.quest && best != t.goal {
 			t.path = nil // that way leads to something else
+		}
+		if newPin {
+			// A replacement pin is a different destination, even nearby.
+			t.next, t.hold, t.failed = nil, 0, false
+			t.pin = [3]float64{}
 		}
 		if t.next != nil && dist3(t.next.goal, best) > trailMoved {
 			t.next = nil

@@ -333,6 +333,11 @@ func seeMarks(marks []mapMark, v *mapView, pic ui.Rect, off [mapGroups]bool) (ou
 			lift = mapStem // its point is at the place
 		}
 		x, y, beyond := mapPlace(pic, v, m.x, m.z, lift)
+		if beyond && m.kind == mapSpot {
+			// A click inside the picture can be closer to the edge than mapReach.
+			dx, dy := v.at(m.x, m.z)
+			beyond = math.Abs(dx) > v.w/2 || math.Abs(dy) > v.h/2
+		}
 		if beyond && !kind.pin {
 			continue
 		}

@@ -81,6 +81,16 @@ func (g *game) waypointFloor(x, y, z float64) [3]float64 {
 			return p.middle()
 		}
 	}
+	// A pit can be deeper than pathFloor looks below the original land.
+	for p[1] = int(ground); p[1] > 0; p[1]-- {
+		free, stands := pathOpen(g.valley, p)
+		if !free {
+			break
+		}
+		if stands {
+			return p.middle()
+		}
+	}
 	return [3]float64{x, ground, z}
 }
 

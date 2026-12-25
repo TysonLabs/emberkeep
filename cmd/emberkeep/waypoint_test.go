@@ -384,3 +384,50 @@ func TestTheWaypointsCardFits(t *testing.T) {
 		}
 	}
 }
+
+func TestMovingWaypointStopsLeadingToOldPin(t *testing.T) {
+	g, old, pass := waypointWalk(t)
+	g.putWaypoint("", old[0], 0, old[2])
+	pass()
+	trailEnds(t, g, "before moving", old, true)
+	if !g.putWaypoint("", old[0]-80, 0, old[2]) {
+		t.Fatal("replacement refused")
+	}
+	g.passQuests(0.02)
+	for _, dot := range g.quests.trail.dots {
+		if dot.want && dot.at[0] > g.player.Pos[0] {
+			t.Fatal("still leading east while searching for the pin to the west")
+		}
+	}
+}
+
+func TestWaypointInDeepExcavation(t *testing.T) {
+	g := fighter()
+	x, z := wayX+40, wayZ+30
+	floor := g.land.Ground(x, z) - 32
+	for dx := -4; dx <= 4; dx++ {
+		for dz := -4; dz <= 4; dz++ {
+			g.valley.Set(x+dx, floor-1, z+dz, world.Stone)
+		}
+	}
+	if !g.putWaypoint("", float64(x)+0.5, 0, float64(z)+0.5) || g.waypoint.at[1] != float64(floor) {
+		t.Fatalf("pin at %v, want floor at %d", g.waypoint.at, floor)
+	}
+}
+
+func TestWaypointSpotByMapEdge(t *testing.T) {
+	g, see, at := waypointMap(t)
+	v := &g.rpg.world.view
+	x, z := v.block(40, -v.h/2+6)
+	px, py := at(x, z)
+	g.mapClick(see(), px, py, x, z)
+	if g.rpg.world.chosen != spotKey {
+		t.Fatal("open spot not selected")
+	}
+	for _, s := range see() {
+		if s.has(spotKey) {
+			return
+		}
+	}
+	t.Fatal("the selected spot has no mark for its card")
+}
