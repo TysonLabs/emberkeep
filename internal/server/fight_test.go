@@ -178,7 +178,7 @@ func TestABlowLandsAtItsMoment(t *testing.T) {
 	// which is still past the hit moment.
 	before := s.now
 	s.Tick(3600)
-	if s.now-before != maxTick {
+	if s.now-before != MaxTick {
 		t.Errorf("an hour's stand counted %v s", s.now-before)
 	}
 	if got := heard(s, ann.who); len(got) != 1 {
@@ -349,7 +349,7 @@ func TestTheComboStepsLandAtTheirMomentOnTheCombo(t *testing.T) {
 				t.Fatalf("Bob heard %v", got)
 			}
 			if c.after > 0.01 {
-				for left := c.after - 0.005; left > 0; left -= 0.5 { // a Tick is at most maxTick
+				for left := c.after - 0.005; left > 0; left -= 0.5 { // a Tick is at most MaxTick
 					s.Tick(math.Min(left, 0.5))
 				}
 				if got := heard(s, ann.who); len(got) != 0 {

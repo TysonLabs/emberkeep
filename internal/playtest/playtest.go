@@ -322,6 +322,9 @@ func (s *Scene) Check() error {
 	s.checkWeapons(bad, level)
 	s.checkGear(bad)
 	s.checkPlace(bad)
+	if s.Place != nil && s.Place.Dungeon != "" && len(s.Weapons) == 0 {
+		bad("place: a dungeon needs a weapon")
+	}
 	if s.Hour != nil && !(*s.Hour >= 0 && *s.Hour < 24) {
 		bad("hour %g: want 0 up to 24", *s.Hour)
 	}

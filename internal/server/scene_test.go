@@ -3,10 +3,13 @@ package server
 import (
 	"bytes"
 	"errors"
+	"math"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // sceneServer gives a playtest server with one keeper.
@@ -56,6 +59,7 @@ func TestSceneSetsUpAndStartsAgain(t *testing.T) {
 	troll := sceneTroll(t)
 	scene := troll.AtLevel(4)
 	scene = scene.WithWeapon("bow")
+	seen := map[int]bool{}
 	for round := range 2 {
 		if err := s.ApplyScene(p.number, scene); err != nil {
 			t.Fatal(err)
@@ -70,6 +74,20 @@ func TestSceneSetsUpAndStartsAgain(t *testing.T) {
 		}
 		if p.char.Level != 4 || p.char.Hand.ID() != "bow" || p.health != p.most() {
 			t.Errorf("round %d: level %d, %s in hand, health %v of %v", round, p.char.Level, p.char.Hand.ID(), p.health, p.most())
+		}
+		// The game of the keeper has the troll that is out, and no other.
+		for _, e := range s.Events(p.number) {
+			switch e := e.(type) {
+			case proto.Thing:
+				seen[e.ID] = e.Kind == out[0].kind
+			case proto.Vanished:
+				delete(seen, e.ID)
+			}
+		}
+		for id, troll := range seen {
+			if troll && id != out[0].id {
+				t.Errorf("round %d: the game still shows the troll of the last round", round)
+			}
 		}
 		// Spoil it all: the next round sets it back.
 		out[0].health, p.health, p.char.Level = 1, 1, 1
@@ -103,6 +121,36 @@ func TestSceneFromADungeonAndBack(t *testing.T) {
 	}
 	if _, out := sceneOut(t, s, troll); len(out) == 0 {
 		t.Error("no troll after the dungeon")
+	}
+}
+
+// A scene past a build puts up a sample of it. The game hears of it, and what
+// the tester changed on it stays when the scene starts again.
+func TestSceneKeepsWhatWasBuiltOnASample(t *testing.T) {
+	t.Parallel()
+	s, p := sceneServer(t)
+	s.Events(p.number)
+	scene := sceneTroll(t)
+	scene.Done = []string{"large_chair"}
+	if err := s.ApplyScene(p.number, scene); err != nil {
+		t.Fatal(err)
+	}
+	chunks := 0
+	for _, e := range s.Events(p.number) {
+		if _, ok := e.(proto.Chunk); ok {
+			chunks++
+		}
+	}
+	at := s.sampleChair(p.number)
+	if chunks == 0 || !s.world.At(at[0], at[1]-1, at[2]).Solid() {
+		t.Fatalf("no chair, or the game was not told of it: %d chunks", chunks)
+	}
+	s.world.Set(at[0], at[1], at[2], world.Brick)
+	if err := s.ApplyScene(p.number, scene); err != nil {
+		t.Fatal(err)
+	}
+	if s.world.At(at[0], at[1], at[2]) != world.Brick {
+		t.Error("the scene took away what the tester built")
 	}
 }
 
@@ -143,5 +191,68 @@ func TestSceneHasOtherCreaturesAndNoHarm(t *testing.T) {
 	}
 	if _, out := sceneOut(t, s, scene); len(out) != 0 {
 		t.Errorf("%d creatures in a scene with none", len(out))
+	}
+}
+
+// The troll goes for a keeper who came as the game does it: in the scene
+// before they join, and again with the scene started again.
+func TestSceneCreaturesHurtTheKeeper(t *testing.T) {
+	t.Parallel()
+	s, p := sceneServer(t)
+	scene := sceneTroll(t)
+	scene = scene.AtLevel(4)
+	if err := s.ApplyScene(p.number, scene); err != nil {
+		t.Fatal(err)
+	}
+	s.Leave(p.number)
+	if _, err := s.Join(proto.Hello{Version: proto.Version, Name: "Ann", Key: [32]byte{1}}); err != nil {
+		t.Fatal(err)
+	}
+	for round := range 2 {
+		s.Handle(p.number, proto.Moved{Pos: p.pos})
+		_, out := sceneOut(t, s, scene)
+		if len(out) == 0 {
+			t.Fatalf("round %d: no troll", round)
+		}
+		hurt := false
+		for range 400 { // 20 seconds, always in front of it
+			at := s.onFloor(p.in, [3]float64{out[0].pos[0] + 2.5, out[0].pos[1] + 1, out[0].pos[2]}, 4)
+			s.Handle(p.number, proto.Moved{Pos: at})
+			s.Tick(0.05)
+			if hurt = p.health < p.most(); hurt {
+				break
+			}
+		}
+		if !hurt {
+			t.Errorf("round %d: the troll never hurt a keeper who stood by it", round)
+		}
+		if err := s.ApplyScene(p.number, scene); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// A quest's step at a thing in the Home Hex starts before it, not in it.
+func TestSceneOfAQuestStartsBeforeItsThing(t *testing.T) {
+	t.Parallel()
+	for _, id := range []string{"one_boot", "last_brick", "polite_weeds"} {
+		s, p := sceneServer(t)
+		s.Leave(p.number)
+		book := quest.Written()
+		at, err := s.SkipToStep(p.number, book, id, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		place, ok := book.Quest(id).StartsAt(0)
+		if ok {
+			place, ok = book.Cast.Settle(place)
+		}
+		spot, found := s.questPlace(p, nil, "", place)
+		if !ok || !found {
+			t.Fatalf("%s: its first step is nowhere", id)
+		}
+		if d := math.Hypot(at[0]-spot.at[0], at[2]-spot.at[2]); d < 2 || d > 4 {
+			t.Errorf("%s: the keeper starts %.1f blocks from the thing", id, d)
+		}
 	}
 }
