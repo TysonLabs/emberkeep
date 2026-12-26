@@ -151,6 +151,9 @@ func TestEverySiteOfTheMountainComesBack(t *testing.T) {
 			pass(s, 0.1)
 			for n := 0.0; pk.cleared && n < pk.respawn+1; n++ {
 				s.alarm(p, first(next)) // she goes on hitting one
+				if next.arena != nil {
+					next.arena.last = s.now // which a boss's fight goes on by (#670)
+				}
 				pass(s, 1)
 				if !next.awake || !next.fought {
 					t.Fatalf("seed %d: the fight at %s ended", seed, next.ID)

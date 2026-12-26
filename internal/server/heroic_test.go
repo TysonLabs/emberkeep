@@ -277,7 +277,7 @@ func TestBestTimesAreKeptByWay(t *testing.T) {
 		pass(s, 0.3) // the clock has not started
 		if party {
 			s.hurt(s.at(ann.who), boss, 1, s.now)
-			stepTo(s, bob, offEdge(s, pk, 1)) // in the middle of it
+			stepTo(s, bob, offEdge(s, pk, -1)) // in the middle of it
 			s.Tick(0.05)
 			putWarp(s, bob, [3]float64{1, 200, 1}) // and gone again
 			pk.challenge.hit = false               // time it from here
@@ -363,7 +363,7 @@ func TestAGivenUpFightHasNoTime(t *testing.T) {
 	if pk.fought || pk.challenge.hit || len(s.bests) != 0 {
 		t.Fatalf("it is still fought: %+v, %v", pk.challenge, s.bests)
 	}
-	stepTo(s, ann, offEdge(s, pk, 1))
+	stepTo(s, ann, offEdge(s, pk, -1))
 	s.Tick(0.05)
 	strikeDown(s, ann, boss, 20)
 	if len(s.bests) != 1 || s.bests[0].MS != 20_000 || s.bests[0].Party {
@@ -371,22 +371,26 @@ func TestAGivenUpFightHasNoTime(t *testing.T) {
 	}
 }
 
-// A keeper who comes back in the same fight is no second keeper.
+// A keeper who comes back in the same fight is no second keeper. A friend keeps
+// the fight going meanwhile (#670).
 func TestOneWhoComesBackIsNoParty(t *testing.T) {
 	t.Parallel()
-	s, pk, _, cs := trollServer(t, "Ann")
+	s, pk, _, cs := trollServer(t, "Ann", "Bob")
 	ann := cs[0]
 	boss := meetBoss(t, s, ann, pk)
+	stepTo(s, cs[1], offEdge(s, pk, -1))
+	s.Tick(0.05)
+	s.scene.NoHarm = true
 	s.hurt(s.at(ann.who), boss, 1, s.now)
 	s.Leave(ann.who)
 	pass(s, 1)
 	if _, err := s.Join(hello("Ann")); err != nil {
 		t.Fatal(err)
 	}
-	putWarp(s, ann, offEdge(s, pk, 1))
+	putWarp(s, ann, offEdge(s, pk, -1))
 	s.Tick(0.05)
 	strikeDown(s, ann, boss, 5)
-	if len(s.bests) != 1 || s.bests[0].Party || len(s.bests[0].Names) != 1 || s.bests[0].MS < 6000 {
+	if len(s.bests) != 1 || !slices.Equal(s.bests[0].Names, []string{"Ann", "Bob"}) || s.bests[0].MS < 6000 {
 		t.Errorf("kept %+v", s.bests)
 	}
 }

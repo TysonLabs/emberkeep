@@ -305,10 +305,9 @@ func TestTheStatesShow(t *testing.T) {
 	}
 }
 
-// Until their features are built, this game shows nothing of the messages and
-// the state of protocol 37 for potions, health orbs and boss arenas, on the
-// land and with its boss bar.
-func TestTheEventsOfProtocolThirtySevenShowNothingYet(t *testing.T) {
+// Potions, orbs and an arena say nothing of a creature or of others' states. A
+// boss's bar is in TestTheBarOfABossOfTheLand.
+func TestTheEventsOfProtocolThirtySevenLeaveTheRestAlone(t *testing.T) {
 	creatureModelsForTest(t)
 	g, _ := partGame()
 	g.sees(proto.Thing{ID: 9, Kind: proto.AcornSlinger, Pos: [3]float64{ownX + 8, 11, ownZ}, Health: 10, Most: 10})
@@ -324,7 +323,6 @@ func TestTheEventsOfProtocolThirtySevenShowNothingYet(t *testing.T) {
 		proto.OrbGone{ID: 77, Why: -1},
 		proto.Arena{Boss: 9, At: g.player.Pos, Radius: 1, From: 100, Inside: []int{me}},
 		proto.Arena{Boss: 9, At: g.player.Pos, Radius: -1, Until: 101},
-		proto.Boss{ID: 9, Kind: proto.AcornSlinger, Phase: proto.PhaseThorns, Health: 5},
 	})
 	p := g.volleyAt(101).parts
 	if len(p.keepers)+len(p.minds)+len(g.stateWords()) != 0 || g.player.Pos != pos || g.vitals.health != vitals {
