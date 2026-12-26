@@ -2254,6 +2254,19 @@ bring them out:
   and never leaves its ground.
 - The Vine Lash is rooted (`rooted` in `manners`): it turns to its target,
   and neither walks nor is pushed.
+- The Acorn Slinger has ways of his own (`antics` in `manners`, `slinger.go`). Each mood is a `Status` of his, and a game plays a
+  clip of his for it (`cmd/emberkeep/moods.go`). Their lengths are the same, and a test holds them together.
+
+  | What | When | What a keeper sees |
+  |---|---|---|
+  | Out of acorns | after his third attack | `StatusEmpty` 0.9 s: he pats his satchel. `StatusPanics` 0.9 s: he runs. `StatusDigs` 2.4 s: he digs, open. Then he has three again |
+  | Gloats | he hit somebody | `StatusGloats` 2.4 s, inside the wait before his next attack: he shakes his tail |
+  | Bolts | a keeper within 2.8 blocks, 1.8 in company | `StatusPanics` 0.55 s at 11 blocks a second; then he shoots at once. After two, `StatusPuffed` 2.4 s, open. Rested, he strikes once before he bolts again, and that near it may be his scatter: he never walks up for it |
+  | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, a `Shot`, then 4 harm to him and `StatusDazed` 2.6 s, open |
+  | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, where he can still shoot |
+  | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared |
+
+  His hop shot and spin shot are Acorn Lob with another clip (`life.also`): each game picks the same one from the attack's seed.
 
 Hits on the Brambleback of the older places do no harm from the start of its
 wind-up to its hit: it is in its shell (`Attack.Shell`). The meadow's has no
