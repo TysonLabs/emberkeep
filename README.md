@@ -152,10 +152,11 @@ and your hexagon, and cross ponds on plank bridges.
 | O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle |
 | Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in |
 | , (the comma key) | In a party: open the wheel of signs for your friends. 1 is **Follow me!**, 2 is **Look here!** (what you look at), 3 is **Need heal!** |
+| Backspace | In a party, with all your friends on the land far away: warp to them. A box under their names says so |
 | . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer |
 | I | Open or close **Inventory**: the gear you found, with **Wear** on each piece, your crafting materials, and Visit Hearth |
 | K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I, K and M change from one to another; Esc closes them. The buttons at the bottom right open them too, and the Guide |
-| M | Open or close the **Map**: the whole land from above, with everything built on it, you, your friends, quests, secrets and danger. Drag to move, roll the wheel or press + and - to look closer, point at a mark for its name. Right-click the land or a mark to put your own waypoint there, and the trail leads to it in blue; right-click it again to clear it. Click a lit Waystone, then **Fast Travel**, to go there at once. Only on the land |
+| M | Open or close the **Map**: the whole land from above, with everything built on it, you, your friends, quests, secrets and danger. Drag to move, roll the wheel or press + and - to look closer, point at a mark for its name. Right-click the land or a mark to put your own waypoint there, and the trail leads to it in blue; right-click it again to clear it. Click a lit Waystone, then **Fast Travel**, to go there at once; click a friend in your party, then **Warp**, to go to them. Only on the land |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start |
 | F4, F7, F8 | In a playtest world (`-scene`) only: open or close the [playtest panel](docs/ui.md#playtest-panel), and start the scene again a level lower or higher |
@@ -220,7 +221,9 @@ a crouch, and swims, and its head follows where you look.
 
 Left Shift is a dodge roll: a fast tumble the way you are moving, or the way
 your character looks when you stand still. You cannot steer or jump during
-it, and the next roll is ready 1.3 s after the last one started.
+it, and the next roll is ready 1.3 s after the last one started. In the
+middle of a roll no creature's attack touches you, so you can roll through
+one. The start and the end of the roll are open.
 
 In first person, backwards is slower than forwards and you can only sprint
 forwards.
@@ -549,6 +552,8 @@ change. The game starts in build mode.
 - A dodge roll that starts before your blow lands cancels it: it hits
   nothing and digs nothing, and a cancelled shield slam does not count
   down. A roll after the hit changes nothing.
+- Jump, and land a melee hit as you fall: it does a quarter more harm, and
+  its number is gold.
 - While an attack plays (a swing, a shot, a cast or a skill, with any
   weapon) you move at a little under half speed. A dodge roll still rolls
   at full speed, and full speed comes back as soon as the attack ends.

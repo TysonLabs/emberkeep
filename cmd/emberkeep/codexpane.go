@@ -538,6 +538,7 @@ var rpgPictures = map[string]rpgPane{
 	"map-spot":            rpgMap,
 	"map-waystone":        rpgMap,
 	"map-friends":         rpgMap,
+	"map-friend":          rpgMap,
 	"map-zones":           rpgMap,
 	"map-no-quests":       rpgMap,
 	"map-no-family":       rpgMap,

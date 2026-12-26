@@ -9,16 +9,22 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/amberwood"
 	"github.com/TysonLabs/emberkeep/internal/audio"
+	"github.com/TysonLabs/emberkeep/internal/bog"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/crags"
 	"github.com/TysonLabs/emberkeep/internal/detail"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/meadow"
+	"github.com/TysonLabs/emberkeep/internal/mountain"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/soundstage"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
+	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // heardList stands in for the stage: it writes down what it is told, and a
@@ -567,6 +573,59 @@ func TestZonesAndWalls(t *testing.T) {
 	for _, tier := range []string{"root_cellar", "glasshouse", "old_tree_hollow", dungeonTier().End.ID} {
 		if !slices.Contains(audio.Zones, tier) {
 			t.Errorf("the dungeon %s has no zone", tier)
+		}
+	}
+}
+
+// Each leveling zone is heard on its own hexagons, before the shore that its
+// pools would make and after a cave and a hearth; not in a dungeon, a workshop
+// or on the grounds; and only when the sounds' list of zones has it.
+func TestTheLevelingZonesAreHeardOnTheirHexagons(t *testing.T) {
+	g := fighter()
+	g.land, g.valley = guidesHome(t, 4, 0), new(world.World)
+	p := new(placesHeard)
+	p.make(g)
+	p.wet = shoreCells + 1
+	all, grid := mapZones(g.land).All(), g.land.Grid()
+	for i := range all {
+		z := &all[i]
+		p.names[z.ID] = false
+		for _, h := range z.Hexes {
+			x, zz := grid.Centre(h)
+			at := [3]float64{x, float64(g.land.Ground(int(x), int(zz))) + 2, zz}
+			if got := p.zonesNow(g, at); !slices.Equal(got, []string{"shore", "land"}) {
+				t.Errorf("%s has no sounds yet, and at %v it is %v", z.ID, h, got)
+			}
+			p.names[z.ID] = true
+			if got := p.zonesNow(g, at); !slices.Equal(got, []string{z.ID, "shore", "land"}) {
+				t.Errorf("on %v of %s it is %v", h, z.ID, got)
+			}
+			under := at
+			under[1] -= 20
+			g.valley.Set(int(math.Floor(x)), int(under[1])+4, int(math.Floor(zz)), world.Stone)
+			if got := p.zonesNow(g, under); got[0] != "cavern" {
+				t.Errorf("in a cave under %v it is %v", h, got)
+			}
+			for _, r := range [...]int{proto.Dungeon, proto.Workshop, proto.Grounds} {
+				g.at.realm = r
+				if got := p.zonesNow(g, at); slices.Contains(got, z.ID) {
+					t.Errorf("realm %v sounds like %s", r, z.ID)
+				}
+			}
+			g.at.realm = proto.Land
+			p.names[z.ID] = false
+		}
+		p.names[z.ID] = true
+	}
+	for _, id := range []string{bog.ZoneID, meadow.ZoneID, crags.ZoneID, amberwood.ZoneID, mountain.ZoneID} {
+		if i := slices.IndexFunc(all, func(z zones.Zone) bool { return z.ID == id }); i < 0 || !all[i].Placed() {
+			t.Errorf("%s has no hexagon to be heard on", id)
+		}
+	}
+	for _, h := range g.land.Hearths() {
+		at := [3]float64{h[0], float64(g.land.Ground(int(h[0]), int(h[1]))) + 2, h[1]}
+		if got := p.zonesNow(g, at); got[0] != "hearth" {
+			t.Errorf("by a hearth it is %v", got)
 		}
 	}
 }

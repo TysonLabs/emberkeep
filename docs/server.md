@@ -70,15 +70,19 @@ Where they stand is `Land.Waystones` ([Where](world_hex_map.md#waystones)).
 - **Travel.** `Warp` names a zone, or nothing for home. The keeper is put on free ground within 5 blocks of the
   arrival place: no block, raised wall or pillar, no creature and no other keeper is in it, so two who arrive at once stand side by side.
   They are safe for as long as after getting up. Everyone gets `Up`. The game has the whole land already.
+- **To a friend** (#609, `warpfriend.go`). `Warp` with `Who` takes the keeper beside a friend of their party who is on the
+  land, wherever the friend is as the server hears of it, also when the friend fights or is knocked out. The place is on the friend's
+  floor or up to 8 blocks under it, on firm and dry ground, 1 block or more from every danger mark, and with no wall
+  or floor between the two. With no such place it is by the friend's last safe ground, if that is within 40 blocks: it may be outside the room the friend is in now.
 - **Quiet ground.** No pack fights a keeper within 6 blocks of the arrival place, and none can be hurt from there (`waystoneQuiet`), as on a plot.
 - **Refused**, with a `WarpNote`, and nothing changes:
 
 | Note | When |
 |---|---|
 | `WarpDanger` | The keeper is down, has a blow under way, is fighting quest foes, has a creature after them, or is within 4 blocks of a danger mark |
-| `WarpNoPlace` | They are not on the land (a dungeon, a workshop, the training grounds, a scene), the world has no such zone, or no free ground is there |
+| `WarpNoPlace` | They are not on the land (a dungeon, a workshop, the training grounds, a scene), the world has no such zone, or no free ground is there. Or the friend is not on the land |
 | `WarpUnlit` | Nobody has lit it |
-| `WarpNobody` | It is to a friend (`Who`): not built yet |
+| `WarpNobody` | It is to a friend (`Who`) who is not here or not in their party, or to themselves |
 
 ## Update it
 
@@ -88,7 +92,8 @@ version is protocol 36: the messages for blocking and parrying (`Block`, `Parrie
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
 (`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
-waystones' messages, to travel ([Fast travel](#fast-travel)). **No feature uses the others yet**: this server ignores
+waystones' messages, to travel ([Fast travel](#fast-travel)). `Hurt.Crit` says that a blow landed in the
+fall of a jump (`CritJump`, #635). **No feature uses the others yet**: this server ignores
 those requests and sends none of those events (#609, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
 (`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
 `LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of

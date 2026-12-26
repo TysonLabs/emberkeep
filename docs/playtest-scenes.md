@@ -85,6 +85,8 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 
+**The scene for the dodge roll and the jump strike** is `roll_and_jump`: one slow Amber Treant in a pocket of the meadow. Roll through its swings, then strike in the fall of a jump and look for the gold number.
+
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 
 ## What applying one does

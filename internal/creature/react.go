@@ -65,6 +65,15 @@ func (k *Kind) LookOf(staggered bool, health, most int) string {
 	return ""
 }
 
+// HasLook says whether the kind has a look by a name.
+func (k *Kind) HasLook(name string) bool {
+	if k == nil {
+		return false
+	}
+	_, ok := k.Looks[name]
+	return ok
+}
+
 // FlinchAt puts the creature since seconds into a flinch, over whatever
 // else it does. A time outside the flinch ends it, and a kind with no
 // hurt clip never flinches.

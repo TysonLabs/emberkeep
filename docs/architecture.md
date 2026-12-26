@@ -501,7 +501,9 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - A dodge roll (`Input.Roll`) is a burst of 9.5 m/s for 0.42 s along the
   ground: the way the body is moving, or else the way it faces. It cannot be
   steered, cut short or jumped out of. The next one may start 1.3 s after the
-  last one started. There is no roll in the air or in deep water.
+  last one started. There is no roll in the air or in deep water. The
+  middle of a roll is untouchable (#635, "The dodge roll" in
+  [movement.md](movement.md)).
   `Player.Rolling` reports how far through it is.
 - A blow's forward step (`Input.Push`, #235) moves the body on the ground
   by a set distance in a tick, sliding along walls like walking but never
@@ -2843,7 +2845,8 @@ placeholder for Design and the playtest.
   without a drain, and when a ward is made whole.
 - The games are told with the messages they know: `Cancelled`, `Status` held
   and `Status` open, a keeper who arrives too. `StatusStaggered` (protocol
-  36) is not sent yet: the change that turns poise on sends it.
+  36) is not sent yet: the change that turns poise on sends it. The game
+  shows it already (#635): see "Creature cues" in [ui.md](ui.md).
 
 ## Season 1 gear (protocol 12, #323)
 
@@ -3569,7 +3572,16 @@ zone with hexagons and a creature the game does not have.
   left to fight and is whole. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
-  pack, not changed in the fight.
+  pack.
+- **Who comes and goes** (#609, `partyscale.go`). In the fight health follows
+  the keepers within the leash and `join_reach` who are not safe at home. It
+  grows at once, and falls only 10 s after each one goes, so that nobody makes a
+  boss weak by a step out and in. It changes by 0.6 of the creature's own
+  health a second, in steps of a quarter of a second, and each creature keeps the exact share it has left:
+  coming and going never heals or beats one, and its bar does not jump. Harm,
+  XP, drops and the number of creatures stay. The Keep's wards of an old land do the
+  same. Dungeons, sparring and a quest's foes do not. The 0.6 and the 10 s
+  are placeholders.
 - **XP and drops.** Each keeper at the site as a creature falls earns its
   `xp_share` of the enemy XP, less for one above the zone's levels
   (`Tuning.XPFor`). One creature is worth less than one XP, so the server adds it

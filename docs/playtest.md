@@ -34,6 +34,20 @@ in it does not open in 2.9.0 again. Try a copy of a world.
 - **Three signs (#609).** In a party press the comma key, then 1, 2 or 3: Follow me!, Look here! and Need heal!. Can
   you tell the three apart by shape and by ear? Is comma easy to reach? Is a wait of 3 seconds right, and 6 seconds to
   see a sign?
+- **To your friends at once (#609).** In a party, press M, click a friend and press Warp. Then let one player join late:
+  does the box "Warp to Party" come, and is Backspace a good key? Try it while your friend swims, stands on a roof,
+  fights or is knocked out. You must never land in a wall, a creature or a danger mark.
+- **A fight that grows with you (#609).** Start on a pack or a boss alone, and let friends come and go. Its health bar
+  must not jump, and nobody may heal or weaken it by a walk out and in. Is it too hard for one when the
+  others have left? Harm does not grow.
+
+One person can try the last two on one computer: start a server and two games in windows, each with its own key.
+
+```sh
+./bin/emberkeep-server -dir /tmp/two-keepers
+./bin/emberkeep -join localhost -name Ann -key /tmp/ann.key
+./bin/emberkeep -join localhost -name Bo -key /tmp/bo.key
+```
 
 ## What to try in 2.9.0
 

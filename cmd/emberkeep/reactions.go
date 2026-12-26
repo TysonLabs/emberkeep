@@ -16,8 +16,8 @@ type blows struct {
 	// struckAt is when a blow last landed, and flinchAt when the flinch
 	// that shows began, on this game's clock. 0 is never.
 	struckAt, flinchAt float64
-	// staggered says its poise is broken. Nothing sets it yet: the
-	// server's word for it comes with #639's poise.
+	// staggered says its poise is broken (game.reels). The server says so
+	// only once #639's poise is on.
 	staggered bool
 	// death is the clip it falls with before it shrinks away, or nil to
 	// shrink at once. puffs says its puffs are still to come, and seed

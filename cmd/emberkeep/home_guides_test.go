@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
+	"github.com/TysonLabs/emberkeep/internal/zones"
 )
 
 // What tells and sends a player, in a world with the Home layout (#549): it
@@ -369,6 +370,10 @@ func TestAHomeLandSoundsLikeNoKeep(t *testing.T) {
 		return p, zones
 	}
 	const arch = "keep.arch_hum"
+	leveling := map[string]bool{} // the land's own zones (#607)
+	for _, z := range zones.Built().All() {
+		leveling[z.ID] = true
+	}
 	for stage := uint8(0); stage <= worldgen.MaxKeepStage; stage++ {
 		p, zones := hear(guidesHome(t, 4, stage))
 		for _, f := range p.fixed {
@@ -380,7 +385,7 @@ func TestAHomeLandSoundsLikeNoKeep(t *testing.T) {
 			t.Errorf("stage %d: %d falls, in the Keep %v", stage, len(p.falls), p.inKeep)
 		}
 		for z := range zones {
-			if z != "land" && z != "friend" && z != "hearth" {
+			if z != "land" && z != "friend" && z != "hearth" && !leveling[z] {
 				t.Errorf("stage %d: it sounds like %q", stage, z)
 			}
 		}

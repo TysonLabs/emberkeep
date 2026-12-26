@@ -220,8 +220,11 @@ func TestTheDamagedLookFollowsTheHealth(t *testing.T) {
 		staggered bool
 		want      string
 	}{{49, false, creature.DamagedLook}, {80, false, ""}, {30, false, creature.DamagedLook}, {30, true, creature.StaggeredLook}, {50, false, ""}} {
-		b.staggered = c.staggered
-		r.game.hear([]proto.Event{proto.Thing{ID: 5, Kind: proto.GoblinScavenger, Pos: r.things[5].pos, Health: c.health, Most: 100}})
+		until := 0.0
+		if c.staggered {
+			until = r.clock + 9
+		}
+		r.game.hear([]proto.Event{proto.Status{Thing: 5, What: proto.StatusStaggered, Until: until, At: r.clock}, proto.Thing{ID: 5, Kind: proto.GoblinScavenger, Pos: r.things[5].pos, Health: c.health, Most: 100}})
 		if got := r.at(r.clock + 0.1).Look; got != c.want {
 			t.Errorf("at %d of 100, staggered %v, it wears %q, want %q", c.health, c.staggered, got, c.want)
 		}

@@ -321,7 +321,9 @@ func (Lantern) event()   {}
 func (KeyHeld) event()   {}
 func (OldKeeper) event() {}
 
-// What only a sound needs (../audio's plan). It changes nothing.
+// What a keeper's body does. It is for the others' sounds (../audio's plan),
+// and the server takes two of them for more: a quest's jumps, and the
+// untouchable middle of a dodge roll (#635).
 
 // The motions of Motion.
 const (
@@ -331,8 +333,8 @@ const (
 	Motions    = 3
 )
 
-// Motion says that the player jumped or landed. A roll is Roll, of which
-// the server tells the others by itself.
+// Motion says that the player jumped, landed or started a dodge roll. Roll
+// is another word: that a blow is given up for it.
 type Motion struct {
 	What  int
 	Force float64 // how hard a landing was, 0 to 1

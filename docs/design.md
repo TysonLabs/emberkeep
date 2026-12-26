@@ -926,8 +926,16 @@ allies only.
 - No skill is best at everything.
 - Enemy melee reaches at most 3.5 blocks, less than the player's swing.
 
-**11. Dodge.** A dodge roll gets the player out of shapes. The dodge
-rules do not change. These rules define no invulnerability frames.
+**11. Dodge.** A dodge roll gets the player out of shapes. In the middle
+of a roll no attack of a creature touches the player, telegraphed or not
+(#635, decided by the owner): they may roll through a sweep. The start
+and the end of the roll are open. A roll through an attack is a clean
+dodge. The times are data: "The dodge roll" in [Movement](movement.md).
+
+**A hit in the fall of a jump** (#635). A melee hit that lands while the
+player falls from a jump does a quarter more harm, and its number is
+gold. A shot, a spot on the ground and a fall off a ledge get nothing.
+See "The jump strike" in [Movement](movement.md).
 
 **A roll cancels the player's own blow before its hit.** Decided 17
 December 2026 (#202, option b, approved by the owner). A player cannot

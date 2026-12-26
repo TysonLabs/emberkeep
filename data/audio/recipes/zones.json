@@ -1,0 +1,185 @@
+{
+  "$schema_version": 1,
+  "recipes": {
+    "zones.meadow_breeze": {
+      "about": "Mossy Meadowlands: a soft breeze that goes through tall grass, and moves from one side to the other",
+      "seed": 60701,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 15000, "filters": [{"pass": "low", "hz": {"points": [[0, 470]], "waves": [{"hz": 0.121, "depth": 0.5, "phase": 0.1}, {"hz": 0.29, "depth": 0.25}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.68]]}, "waves": [{"hz": 0.149, "depth": 0.4, "phase": 0.1}]}, "gain": 0.42, "pan": -1},
+        {"noise": {"colour": "pink"}, "length_ms": 15000, "filters": [{"pass": "low", "hz": {"points": [[0, 470]], "waves": [{"hz": 0.121, "depth": 0.5, "phase": 0.45}, {"hz": 0.31, "depth": 0.25, "phase": 0.3}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.68]]}, "waves": [{"hz": 0.149, "depth": 0.4, "phase": 0.5}]}, "gain": 0.42, "pan": 1},
+        {"noise": {"colour": "pink"}, "length_ms": 15000, "filters": [{"pass": "band", "hz": {"points": [[0, 2300]], "waves": [{"hz": 0.149, "depth": 0.25, "phase": 0.1}]}, "q": 0.7}], "envelope": {"points": {"points": [[0, 0.4]]}, "waves": [{"hz": 0.149, "depth": 0.75, "phase": 0.1}, {"hz": 0.53, "depth": 0.2}]}, "gain": 0.13, "pan": -0.7},
+        {"noise": {"colour": "pink"}, "length_ms": 15000, "filters": [{"pass": "band", "hz": {"points": [[0, 2500]], "waves": [{"hz": 0.149, "depth": 0.25, "phase": 0.5}]}, "q": 0.7}], "envelope": {"points": {"points": [[0, 0.4]]}, "waves": [{"hz": 0.149, "depth": 0.75, "phase": 0.5}, {"hz": 0.47, "depth": 0.2}]}, "gain": 0.13, "pan": 0.7},
+        {"grains": {"of": "noise", "per_second": 34, "low_hz": 3000, "high_hz": 8000, "grain_ms": 14}, "length_ms": 14700, "envelope": {"points": {"points": [[0, 0.45]]}, "waves": [{"hz": 0.149, "depth": 0.9, "phase": 0.3}]}, "gain": 0.1, "pan": -0.2}
+      ],
+      "length_ms": 15000, "loop": {"cross_ms": 1500}, "peak": 0.5
+    },
+    "zones.crags_wind": {
+      "about": "Goblin Crags: wind in a canyon, a little hollow, that whistles softly round the rocks",
+      "seed": 60702,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 16000, "filters": [{"pass": "low", "hz": {"points": [[0, 300]], "waves": [{"hz": 0.113, "depth": 0.4, "phase": 0.1}, {"hz": 0.27, "depth": 0.2}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 0.131, "depth": 0.35, "phase": 0.1}]}, "gain": 0.46, "pan": -1},
+        {"noise": {"colour": "pink"}, "length_ms": 16000, "filters": [{"pass": "low", "hz": {"points": [[0, 300]], "waves": [{"hz": 0.127, "depth": 0.4, "phase": 0.5}, {"hz": 0.25, "depth": 0.2, "phase": 0.3}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 0.139, "depth": 0.35, "phase": 0.55}]}, "gain": 0.46, "pan": 1},
+        {"noise": {"colour": "pink"}, "length_ms": 16000, "filters": [{"pass": "band", "hz": {"points": [[0, 392]], "waves": [{"hz": 0.097, "depth": 0.1, "phase": 0.2}]}, "q": 12}], "envelope": {"points": {"points": [[0, 0.4]]}, "waves": [{"hz": 0.131, "depth": 0.75, "phase": 0.1}, {"hz": 0.41, "depth": 0.2}]}, "gain": 1.5, "pan": -0.6},
+        {"noise": {"colour": "pink"}, "length_ms": 16000, "filters": [{"pass": "band", "hz": {"points": [[0, 523]], "waves": [{"hz": 0.083, "depth": 0.1, "phase": 0.6}]}, "q": 14}], "envelope": {"points": {"points": [[0, 0.35]]}, "waves": [{"hz": 0.109, "depth": 0.75, "phase": 0.55}, {"hz": 0.37, "depth": 0.2}]}, "gain": 1.1, "pan": 0.6}
+      ],
+      "length_ms": 16000, "loop": {"cross_ms": 1500}, "peak": 0.5
+    },
+    "zones.bog_muck": {
+      "about": "The Bubbling Bog: slow, thick bubbles that come up through the muck, under wet and heavy air",
+      "seed": 60703,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 15000, "filters": [{"pass": "low", "hz": {"points": [[0, 260]], "waves": [{"hz": 0.11, "depth": 0.3, "phase": 0.1}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 0.12, "depth": 0.25, "phase": 0.1}]}, "gain": 0.34, "pan": -1},
+        {"noise": {"colour": "pink"}, "length_ms": 15000, "filters": [{"pass": "low", "hz": {"points": [[0, 260]], "waves": [{"hz": 0.13, "depth": 0.3, "phase": 0.5}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.7]]}, "waves": [{"hz": 0.11, "depth": 0.25, "phase": 0.5}]}, "gain": 0.34, "pan": 1},
+        {"grains": {"of": "bubbles", "per_second": 2.4, "low_hz": 170, "high_hz": 430, "grain_ms": 95}, "length_ms": 14600, "gain": 0.34, "pan": -0.55},
+        {"grains": {"of": "bubbles", "per_second": 2.0, "low_hz": 150, "high_hz": 380, "grain_ms": 110}, "length_ms": 14600, "gain": 0.34, "pan": 0.5},
+        {"grains": {"of": "bubbles", "per_second": 3.2, "low_hz": 480, "high_hz": 1100, "grain_ms": 34}, "length_ms": 14600, "gain": 0.1, "pan": 0.1}
+      ],
+      "length_ms": 15000, "loop": {"cross_ms": 1500}, "peak": 0.5
+    },
+    "zones.bog_night": {
+      "about": "The Bubbling Bog after dark: many small crickets, near and far, on both sides",
+      "seed": 60704,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": 1, "harmonics": [1, 0.1]}, "notes": [[103, 0.4, 0.042], [103, 0.458, 0.042], [103, 0.516, 0.042], [103, 1.55, 0.042], [103, 1.608, 0.042], [103, 1.666, 0.042], [103, 2.7, 0.042], [103, 2.758, 0.042], [103, 2.816, 0.042], [103, 3.95, 0.042], [103, 4.008, 0.042], [103, 4.066, 0.042], [103, 5.1, 0.042], [103, 5.158, 0.042], [103, 5.216, 0.042], [103, 6.2, 0.042], [103, 6.258, 0.042], [103, 6.316, 0.042], [103, 7.4, 0.042], [103, 7.458, 0.042], [103, 7.516, 0.042], [103, 8.55, 0.042], [103, 8.608, 0.042], [103, 8.666, 0.042], [103, 9.65, 0.042], [103, 9.708, 0.042], [103, 9.766, 0.042], [103, 10.8, 0.042], [103, 10.858, 0.042], [103, 10.916, 0.042], [103, 11.9, 0.042], [103, 11.958, 0.042], [103, 12.016, 0.042]], "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.14, "pan": -0.6},
+        {"tone": {"hz": 1, "harmonics": [1, 0.1]}, "notes": [[106, 0.9, 0.042], [106, 0.958, 0.042], [106, 1.016, 0.042], [106, 2.3, 0.042], [106, 2.358, 0.042], [106, 2.416, 0.042], [106, 3.4, 0.042], [106, 3.458, 0.042], [106, 3.516, 0.042], [106, 4.7, 0.042], [106, 4.758, 0.042], [106, 4.816, 0.042], [106, 6.7, 0.042], [106, 6.758, 0.042], [106, 6.816, 0.042], [106, 7.9, 0.042], [106, 7.958, 0.042], [106, 8.016, 0.042], [106, 9.2, 0.042], [106, 9.258, 0.042], [106, 9.316, 0.042], [106, 10.3, 0.042], [106, 10.358, 0.042], [106, 10.416, 0.042], [106, 12.4, 0.042], [106, 12.458, 0.042], [106, 12.516, 0.042]], "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.11, "pan": 0.65},
+        {"tone": {"hz": 1, "harmonics": [1, 0.1]}, "notes": [[108, 1.9, 0.042], [108, 1.958, 0.042], [108, 2.016, 0.042], [108, 4.3, 0.042], [108, 4.358, 0.042], [108, 4.416, 0.042], [108, 5.6, 0.042], [108, 5.658, 0.042], [108, 5.716, 0.042], [108, 8.2, 0.042], [108, 8.258, 0.042], [108, 8.316, 0.042], [108, 11.3, 0.042], [108, 11.358, 0.042], [108, 11.416, 0.042]], "envelope": {"swell": {"top": 0.4, "sharp": 1}}, "gain": 0.055, "pan": 0.1}
+      ],
+      "length_ms": 14000, "loop": {"cross_ms": 1500}, "peak": 0.3
+    },
+    "zones.amber_wind": {
+      "about": "Whispering Amberwood: autumn wind in dry leaves, a dry whisper that comes and goes",
+      "seed": 60705,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 16000, "filters": [{"pass": "low", "hz": {"points": [[0, 360]], "waves": [{"hz": 0.117, "depth": 0.4, "phase": 0.1}, {"hz": 0.28, "depth": 0.2}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.68]]}, "waves": [{"hz": 0.137, "depth": 0.4, "phase": 0.1}]}, "gain": 0.4, "pan": -1},
+        {"noise": {"colour": "pink"}, "length_ms": 16000, "filters": [{"pass": "low", "hz": {"points": [[0, 360]], "waves": [{"hz": 0.117, "depth": 0.4, "phase": 0.5}, {"hz": 0.3, "depth": 0.2, "phase": 0.3}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.68]]}, "waves": [{"hz": 0.137, "depth": 0.4, "phase": 0.5}]}, "gain": 0.4, "pan": 1},
+        {"grains": {"of": "noise", "per_second": 85, "low_hz": 1900, "high_hz": 5200, "grain_ms": 11}, "length_ms": 15700, "envelope": {"points": {"points": [[0, 0.45]]}, "waves": [{"hz": 0.137, "depth": 0.75, "phase": 0.1}, {"hz": 0.41, "depth": 0.2}]}, "gain": 0.2, "pan": -0.6},
+        {"grains": {"of": "noise", "per_second": 85, "low_hz": 2200, "high_hz": 6000, "grain_ms": 11}, "length_ms": 15700, "envelope": {"points": {"points": [[0, 0.45]]}, "waves": [{"hz": 0.137, "depth": 0.75, "phase": 0.5}, {"hz": 0.47, "depth": 0.2, "phase": 0.4}]}, "gain": 0.2, "pan": 0.6},
+        {"noise": {"colour": "pink"}, "length_ms": 16000, "filters": [{"pass": "band", "hz": {"points": [[0, 1500]], "waves": [{"hz": 0.137, "depth": 0.2, "phase": 0.3}]}, "q": 0.8}], "envelope": {"points": {"points": [[0, 0.4]]}, "waves": [{"hz": 0.137, "depth": 0.8, "phase": 0.3}]}, "gain": 0.1, "pan": 0}
+      ],
+      "length_ms": 16000, "loop": {"cross_ms": 1500}, "peak": 0.5
+    },
+    "zones.mountain_rumble": {
+      "about": "Dragon's Mountain Keep: the mountain turns over in its sleep far below, and a thin wind goes high above",
+      "seed": 60706,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 17000, "filters": [{"pass": "high", "hz": 55, "q": 0.7}, {"pass": "low", "hz": {"points": [[0, 125]], "waves": [{"hz": 0.09, "depth": 0.25, "phase": 0.1}]}, "q": 0.7}], "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.1, "depth": 0.3, "phase": 0.1}, {"hz": 0.23, "depth": 0.15}]}, "gain": 1.3, "pan": -0.8},
+        {"noise": {"colour": "pink"}, "length_ms": 17000, "filters": [{"pass": "high", "hz": 55, "q": 0.7}, {"pass": "low", "hz": {"points": [[0, 125]], "waves": [{"hz": 0.08, "depth": 0.25, "phase": 0.6}]}, "q": 0.7}], "envelope": {"points": {"points": [[0, 0.72]]}, "waves": [{"hz": 0.09, "depth": 0.3, "phase": 0.55}, {"hz": 0.21, "depth": 0.15, "phase": 0.3}]}, "gain": 1.3, "pan": 0.8},
+        {"noise": {"colour": "pink"}, "length_ms": 17000, "filters": [{"pass": "band", "hz": {"points": [[0, 1250]], "waves": [{"hz": 0.093, "depth": 0.3, "phase": 0.2}]}, "q": 2.2}], "envelope": {"points": {"points": [[0, 0.35]]}, "waves": [{"hz": 0.119, "depth": 0.85, "phase": 0.2}]}, "gain": 0.16, "pan": -0.9},
+        {"noise": {"colour": "pink"}, "length_ms": 17000, "filters": [{"pass": "band", "hz": {"points": [[0, 1500]], "waves": [{"hz": 0.107, "depth": 0.3, "phase": 0.7}]}, "q": 2.2}], "envelope": {"points": {"points": [[0, 0.35]]}, "waves": [{"hz": 0.101, "depth": 0.85, "phase": 0.7}]}, "gain": 0.14, "pan": 0.9}
+      ],
+      "length_ms": 17000, "loop": {"cross_ms": 1500}, "peak": 0.5
+    },
+    "zones.bee": {
+      "about": "A bumblebee goes by and does not stop",
+      "seed": 60711,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 196], [900, 212], [1900, 176]], "ratio": true, "waves": [{"hz": 1.6, "depth": 0.04}, {"hz": 9, "depth": 0.015}]}, "harmonics": [1, 0.6, 0.4, 0.22, 0.1]}, "length_ms": 1900, "filters": [{"pass": "low", "hz": 1300, "q": 0.7}], "envelope": {"swell": {"top": 0.45, "sharp": 1.5}}, "gain": 0.5, "vary": {"semitones": 2.5, "gain": 0.2}}
+      ],
+      "peak": 0.4, "fade_out_ms": 120, "vary": {"semitones": 1.5, "gain": 0.2}
+    },
+    "zones.crystal_chime": {
+      "about": "Goblin Crags: far crystals ring when the wind touches them, two high notes and a low one",
+      "seed": 60712,
+      "layers": [
+        {"struck": {"material": "chime", "hz": 1318.5, "ring": 1.4, "twin": 1.003}, "gain": 0.3, "vary": {"semitones": 2, "at_ms": 60}},
+        {"struck": {"material": "chime", "hz": 1975.5, "ring": 1.2}, "at_ms": 340, "gain": 0.2, "vary": {"semitones": 2, "at_ms": 110}},
+        {"struck": {"material": "chime", "hz": 987.8, "ring": 1.7}, "at_ms": 760, "gain": 0.24, "vary": {"semitones": 2, "at_ms": 140}}
+      ],
+      "room": {"seconds": 2.6, "size": 1.8, "damp": 0.3, "wet": 0.55}, "peak": 0.45, "vary": {"gain": 0.25}
+    },
+    "zones.scree": {
+      "about": "A few small stones slide down a slope and come to rest",
+      "seed": 60713,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 38, "low_hz": 500, "high_hz": 2400, "grain_ms": 12}, "length_ms": 900, "envelope": {"swell": {"top": 0.25, "sharp": 1.2}}, "gain": 0.7},
+        {"struck": {"material": "stone", "hz": 620}, "at_ms": 180, "gain": 0.3, "vary": {"semitones": 4, "at_ms": 60}},
+        {"struck": {"material": "stone", "hz": 760}, "at_ms": 470, "gain": 0.22, "vary": {"semitones": 4, "at_ms": 80}},
+        {"struck": {"material": "stone", "hz": 840}, "at_ms": 780, "gain": 0.13, "vary": {"semitones": 4, "at_ms": 90}}
+      ],
+      "room": {"seconds": 1.3, "size": 1.6, "damp": 0.5, "wet": 0.3}, "peak": 0.45, "vary": {"semitones": 2, "gain": 0.25}
+    },
+    "zones.goblin_clatter": {
+      "about": "Goblins at home, a long way off: a pot, a plank and another pot. Somebody dropped the lid",
+      "seed": 60714,
+      "layers": [
+        {"recipe": {"name": "base.clank", "speed": 1.35}, "filters": [{"pass": "low", "hz": 2200, "q": 0.7}], "gain": 0.4, "vary": {"semitones": 3, "gain": 0.25}},
+        {"recipe": {"name": "base.knock", "speed": 1.1}, "at_ms": 260, "filters": [{"pass": "low", "hz": 1800, "q": 0.7}], "gain": 0.45, "vary": {"semitones": 3, "gain": 0.25, "at_ms": 60}},
+        {"recipe": {"name": "base.clank", "speed": 1.6}, "at_ms": 520, "filters": [{"pass": "low", "hz": 2400, "q": 0.7}], "gain": 0.3, "vary": {"semitones": 3, "gain": 0.25, "at_ms": 60}},
+        {"struck": {"material": "metal", "hz": 610, "ring": 0.5}, "at_ms": 900, "gain": 0.2, "vary": {"semitones": 3, "at_ms": 80}},
+        {"struck": {"material": "metal", "hz": 640, "ring": 0.4}, "at_ms": 1060, "gain": 0.15, "vary": {"semitones": 3, "at_ms": 60}},
+        {"struck": {"material": "metal", "hz": 655, "ring": 0.3}, "at_ms": 1160, "gain": 0.1, "vary": {"semitones": 3, "at_ms": 40}}
+      ],
+      "room": {"seconds": 1.8, "size": 1.8, "damp": 0.6, "wet": 0.5}, "peak": 0.45, "vary": {"semitones": 1.5, "gain": 0.25}
+    },
+    "zones.muck_bubble": {
+      "about": "The Bubbling Bog: one fat bubble comes up, and bursts with a soft plop",
+      "seed": 60715,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 95], [210, 250]], "ratio": true}, "harmonics": [1, 0.25, 0.08]}, "length_ms": 230, "envelope": {"swell": {"top": 0.7, "sharp": 1.2}}, "gain": 0.7, "vary": {"semitones": 4, "gain": 0.2}},
+        {"tone": {"hz": {"points": [[0, 260], [60, 520]], "ratio": true}, "harmonics": [1, 0.1]}, "at_ms": 215, "length_ms": 110, "envelope": {"hit": {"attack_ms": 4, "decay_ms": 28}}, "gain": 0.5, "vary": {"semitones": 4, "at_ms": 15}},
+        {"grains": {"of": "bubbles", "per_second": 16, "low_hz": 220, "high_hz": 700, "grain_ms": 45}, "length_ms": 420, "at_ms": 240, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 160}}, "gain": 0.3}
+      ],
+      "peak": 0.5, "fade_out_ms": 80, "vary": {"semitones": 2, "gain": 0.25}
+    },
+    "zones.lantern_chime": {
+      "about": "Whispering Amberwood: small lanterns touch in the wind, and ring warm and low",
+      "seed": 60716,
+      "layers": [
+        {"struck": {"material": "bell", "hz": 587.3, "ring": 0.35, "twin": 1.002}, "gain": 0.32, "vary": {"at_ms": 40, "gain": 0.2}},
+        {"struck": {"material": "chime", "hz": 880, "ring": 1.0}, "at_ms": 230, "gain": 0.26, "vary": {"at_ms": 80, "gain": 0.3}},
+        {"struck": {"material": "chime", "hz": 740, "ring": 1.1}, "at_ms": 610, "gain": 0.22, "vary": {"at_ms": 120, "gain": 0.3}}
+      ],
+      "room": {"seconds": 1.6, "size": 1.3, "damp": 0.55, "wet": 0.35}, "peak": 0.42, "vary": {"semitones": 0.6, "gain": 0.25}
+    },
+    "zones.leaf_fall": {
+      "about": "A few dry leaves come down and settle",
+      "seed": 60717,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 30, "low_hz": 2000, "high_hz": 6200, "grain_ms": 16}, "length_ms": 1500, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5},
+        {"noise": {"colour": "pink"}, "length_ms": 1300, "filters": [{"pass": "band", "hz": {"points": [[0, 2600], [1300, 1300]], "ratio": true}, "q": 0.8}], "envelope": {"swell": {"top": 0.35, "sharp": 1.6}}, "gain": 0.35}
+      ],
+      "peak": 0.4, "fade_out_ms": 150, "vary": {"semitones": 2.5, "gain": 0.25}
+    },
+    "zones.wisp_shimmer": {
+      "about": "Whispering Amberwood: a wisp somewhere hums two notes to itself and glitters",
+      "seed": 60718,
+      "bpm": 60,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1]], "waves": [{"hz": 5, "depth": 0.006}]}, "harmonics": [1, 0.12]}, "notes": [[81, 0, 0.9], [86, 0.7, 1.3]], "envelope": {"swell": {"top": 0.4, "sharp": 1.3}}, "gain": 0.3, "vary": {"semitones": 2, "at_ms": 60}},
+        {"recipe": {"name": "base.sparkle", "speed": 0.8}, "at_ms": 300, "envelope": {"swell": {"top": 0.4, "sharp": 1.2}}, "gain": 0.12}
+      ],
+      "room": {"seconds": 2, "size": 1.4, "damp": 0.4, "wet": 0.45}, "peak": 0.4, "vary": {"semitones": 1, "gain": 0.25}
+    },
+    "zones.ember_crackle": {
+      "about": "Embers settle in a crack of the mountain: a few dry snaps",
+      "seed": 60719,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 16, "low_hz": 1400, "high_hz": 6000, "grain_ms": 3}, "length_ms": 1300, "envelope": {"swell": {"top": 0.35, "sharp": 1}}, "gain": 0.9},
+        {"grains": {"of": "noise", "per_second": 5, "low_hz": 600, "high_hz": 1700, "grain_ms": 9}, "length_ms": 1100, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.7},
+        {"noise": {"colour": "pink"}, "length_ms": 1400, "filters": [{"pass": "low", "hz": 420, "q": 0.7}], "envelope": {"swell": {"top": 0.4, "sharp": 1.3}}, "gain": 0.08}
+      ],
+      "peak": 0.45, "fade_out_ms": 120, "vary": {"semitones": 2, "gain": 0.25}
+    },
+    "zones.falling_stones": {
+      "about": "Dragon's Mountain Keep: stones break loose far off and tumble down a long slope",
+      "seed": 60720,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 55, "low_hz": 260, "high_hz": 1500, "grain_ms": 18}, "length_ms": 1800, "envelope": {"swell": {"top": 0.2, "sharp": 1.1}}, "gain": 0.8},
+        {"struck": {"material": "stone", "hz": 300}, "at_ms": 150, "gain": 0.45, "vary": {"semitones": 4, "at_ms": 80}},
+        {"struck": {"material": "stone", "hz": 380}, "at_ms": 620, "gain": 0.35, "vary": {"semitones": 4, "at_ms": 120}},
+        {"struck": {"material": "stone", "hz": 450}, "at_ms": 1150, "gain": 0.22, "vary": {"semitones": 4, "at_ms": 140}}
+      ],
+      "room": {"seconds": 2.8, "size": 1.8, "damp": 0.6, "wet": 0.45}, "peak": 0.45, "vary": {"semitones": 2, "gain": 0.25}
+    },
+    "zones.far_dragon": {
+      "about": "The Heartfire Dragon breathes out in its sleep, far up in the mountain: a long, warm sigh that sinks",
+      "seed": 60721,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 3600, "filters": [{"pass": "band", "hz": {"points": [[0, 330], [1200, 300], [3600, 150]], "ratio": true}, "q": 1.1}], "envelope": {"swell": {"top": 0.35, "sharp": 1.5}}, "gain": 0.9},
+        {"tone": {"hz": {"points": [[0, 98], [1200, 92], [3600, 70]], "ratio": true}, "harmonics": [1, 0.4, 0.15]}, "length_ms": 3600, "envelope": {"swell": {"top": 0.35, "sharp": 1.7}}, "gain": 0.22, "vary": {"semitones": 2}}
+      ],
+      "room": {"seconds": 3, "size": 1.8, "damp": 0.7, "wet": 0.5}, "peak": 0.45, "fade_out_ms": 300, "vary": {"semitones": 1.5, "gain": 0.2}
+    }
+  }
+}

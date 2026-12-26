@@ -1078,6 +1078,12 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
   end of the open time (`Closed.At`, or `Opened.Until` before it comes).
   With Reduced motion they stay in place and only fade.
+- **Staggered** (#635). While its poise is broken (`Status`,
+  `StatusStaggered`) a creature wears its `staggered` look, if it has one.
+  One with none has a gold shield (`#F5C451`) with a cream crack over its
+  head, that rocks from side to side. It stands in place of the marks of a
+  creature that is held. The server does not send this yet: poise is off
+  (#639). `-skill-fx parts-states` takes its picture.
 - **Defeat** (#204, #639). `Vanished` with `Fade` ends the creature. One
   with a `death` clip falls first, from the moment of the defeat, at the
   clip's own speed (1 to 2.1 s), and lies still at its end. It can be
@@ -1506,8 +1512,10 @@ gold kept for critical blows.
   (about 49 px), with the same outline, shadow and motion, for every
   keeper's blow and every weapon. A gold spark bursts on the boss's body
   for 350 ms. The server says which blows these are (`Hurt.Weak`).
-- **Not built:** critical blows (gold, 44 px). Nothing in the game makes
-  them yet.
+- **A critical blow** (#635) shows its harm as `-n!` in a bright gold
+  (`#F5C451`), 44 px, and 34 px for another player's, with the same
+  outline, shadow and motion. A melee hit in the fall of a jump is one
+  (`Hurt.Crit`). In the end boss's glow the `×2!` is shown instead.
 
 ### Character pane
 
@@ -1610,6 +1618,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   - The server decides ([Fast travel](server.md#fast-travel)). In a fight, by a danger mark or down it says
     "Finish the fight first!". From a dungeon, a workshop, the training grounds or a quest's scene there is no Map, and
     a request is refused.
+  - A friend's card has **Warp** in the same place ([Warp to a friend](#warp-to-a-friend)).
   - The pillar is a placeholder until Design's `waystone.vox`. One can walk through it.
 
 | Mark | What it is | Filter |
@@ -1646,7 +1655,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   fade at once. The way to another world closes it. A drag ends when the window
   loses the pointer, and one let go over a button does not press it.
 - **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
-  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
+  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, `map-friend` (the card of one in the party, with Warp), and `map-no-quests`, `-family`, `-secrets` or `-danger`
   with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. Nor is `-menu waystone`: the swirl of fast travel by the Hearth Waystone (`-x 899.5 -z 916.5 -face 891,907`). `-menu map-zones -map-zones <folder>` draws the zones of
   `world/zones.json` in that folder in place of the game's:
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
@@ -3084,6 +3093,22 @@ Built from #609. Code: `cmd/emberkeep/pings.go`; the server's side is "Pings" in
 - **Colour** is never the only signal: the shapes and the words differ too. Ember and orange stay the enemies'.
 - **Placeholders** until Design decides: the comma key, the 3 and 6 seconds and the 160 blocks a Look here! may be away.
 - **Pictures:** `-menu pings` and `-menu ping-wheel`, with `-third`.
+
+### Warp to a friend
+
+Built from #609. Code: `cmd/emberkeep/partywarp.go`; the server's side is [Fast travel](server.md#fast-travel).
+
+- **On the Map** the card of a friend in the keeper's party has **Warp** (Primary) over Set Waypoint. The Map closes and
+  the keeper is beside them at once, facing them. A keeper who is not in the party has no Warp.
+- **Warp to Party.** With every friend of the party on the land 120 blocks away or more, as for one who joins late, a gold
+  edged box under the party's bars says **Backspace** Warp to Party for 20 seconds. The key works after that too, while all
+  are far. It goes to the first friend of the party who is up, or to the first when all are down. Alone, with a friend near,
+  down, in a menu or away from the land there is none.
+- **What shows:** fast travel's swirl at both ends and its chime, for friends who see it as well.
+- **Refused:** "Finish the fight first!", "They are not in your party now", or "You cannot warp to Bo right now" when Bo is in a
+  dungeon, a workshop or a place with no room beside them.
+- **Placeholders** until Design decides: the Backspace key, the 120 blocks and the 20 seconds.
+- **Pictures:** `-menu map-friend` and `-menu party-warp`.
 
 ### The Elemental's Garden
 

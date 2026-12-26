@@ -71,6 +71,24 @@ type Fluidity struct {
 	Finisher   Finisher   `json:"finisher"`
 	Relaxed    Relaxed    `json:"relaxed"`
 	Attack     Attack     `json:"attack"`
+	Roll       Roll       `json:"roll"`
+	JumpCrit   JumpCrit   `json:"jump_crit"`
+}
+
+// Roll is what a dodge roll does for the keeper besides moving them (#635).
+// The server judges it.
+type Roll struct {
+	// From UntouchableStartMS of the roll, for UntouchableMS, no attack of
+	// a creature touches the keeper. It is the middle of the roll only: its
+	// start and its end are open. 0 for UntouchableMS turns it off.
+	UntouchableStartMS float64 `json:"untouchable_start_ms"`
+	UntouchableMS      float64 `json:"untouchable_ms"`
+}
+
+// JumpCrit is a melee hit while the keeper falls from a jump (#635).
+type JumpCrit struct {
+	// HarmFactor is times the harm of the hit. 1 turns it off.
+	HarmFactor float64 `json:"harm_factor"`
 }
 
 // Attack is how the body moves while it attacks (#339).
@@ -276,6 +294,10 @@ const (
 	mostDropDeg    = 180
 	mostArmOutDeg  = 30
 	mostShieldTurn = 90
+	// The open start and end of a dodge roll (#635), in ms: a roll is never
+	// untouchable from end to end.
+	leastRollOpen = 50
+	mostCritHarm  = 2 // of a jump crit
 	// The attack slow (#339): design tunes it from 40% to 50%; 1 is off.
 	leastMoveShare = 0.4
 )
@@ -393,6 +415,10 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 
 		{"buffer.next_blow_ms", f.Buffer.NextBlowMS, 0, mostBufferMS, ""},
 		{"buffer.roll_end_buffer_ms", f.Buffer.RollEndBufferMS, 0, ms(pose.RollTime), "from 0 to the roll's length"},
+
+		{"roll.untouchable_start_ms", f.Roll.UntouchableStartMS, leastRollOpen, ms(pose.RollTime) - leastRollOpen, "in the middle of the roll: its first and last 50 ms are open"},
+		{"roll.untouchable_ms", f.Roll.UntouchableMS, 0, ms(pose.RollTime) - leastRollOpen - f.Roll.UntouchableStartMS, fmt.Sprintf("from 0, and with untouchable_start_ms at most %v: the last 50 ms of the roll are open", ms(pose.RollTime)-leastRollOpen)},
+		{"jump_crit.harm_factor", f.JumpCrit.HarmFactor, 1, mostCritHarm, ""},
 
 		{"aim.chest_max_deg", a.ChestMaxDeg, 0, mostUpperDeg, ""},
 		{"aim.neck_max_deg", a.NeckMaxDeg, 0, math.Min(mostNeckDeg, mostUpperDeg-a.ChestMaxDeg), fmt.Sprintf("from 0 to %v (the neck's range), and chest_max_deg and neck_max_deg together at most %v: the body never twists backward", float64(mostNeckDeg), float64(mostUpperDeg))},

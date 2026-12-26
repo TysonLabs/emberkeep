@@ -535,6 +535,7 @@ type mark struct {
 	heal bool    // healing the player took, shown +n in the healing green (#321)
 	mine bool    // the blow was this player's
 	weak bool    // it did double harm in the end boss's glow: larger, gold, with ×2! (#340)
+	crit bool    // it was a critical blow: larger, gold, with a ! (#635)
 	age  float64 // seconds
 	side float32 // how far to the side of the middle it shows, in design units
 }
@@ -566,9 +567,18 @@ const (
 // enemy's orange.
 var weakMarkInk = ui.Gold
 
+// How a critical blow is shown (#635): its harm larger, in gold with a !.
+const (
+	critSize      = 44
+	critSizeOther = 34 // of another player's
+)
+
+// critInk is the gold of a critical blow, brighter than the UI's.
+var critInk = color.RGBA{0xF5, 0xC4, 0x51, 255}
+
 // markStyle gives how a blow's harm over a thing is drawn: its size, its
 // colour and its words. A blow that did double harm in the end boss's
-// glow is larger and gold, with ×2! (#340).
+// glow is larger and gold, with ×2! (#340), a critical one with ! (#635).
 func markStyle(m mark) (ui.Size, color.RGBA, string) {
 	nominal := ui.Harm
 	if !m.mine {
@@ -576,6 +586,13 @@ func markStyle(m mark) (ui.Size, color.RGBA, string) {
 	}
 	if m.weak {
 		return ui.Size(float32(ui.Harm) * weakMarkScale), weakMarkInk, fmt.Sprintf("-%d ×2!", m.harm)
+	}
+	if m.crit {
+		nominal = critSize
+		if !m.mine {
+			nominal = critSizeOther
+		}
+		return nominal, critInk, fmt.Sprintf("-%d!", m.harm)
 	}
 	return nominal, ui.White, fmt.Sprintf("-%d", m.harm)
 }
@@ -678,6 +695,9 @@ func (g *game) sees(e proto.Thing) {
 	if t.kind != e.Kind {
 		t.beast = nil // a number used again for another kind
 	}
+	if t.most > 0 {
+		t.loss.from *= float64(e.Most) / float64(t.most) // stronger or weaker for the party (#609): the trail is the same share
+	}
 	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
 	t.level = min(max(e.Level, 0), progress.MaxLevel)
 	t.loss.mend(t.health) // healed or made whole: nothing was lost
@@ -710,7 +730,7 @@ func (g *game) hurts(e proto.Hurt) {
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]
 	}
-	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, weak: e.Weak, side: nextSide(t.marks)})
+	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, weak: e.Weak, crit: e.Crit == proto.CritJump || e.Crit == proto.CritCounter, side: nextSide(t.marks)})
 	if e.Weak {
 		if t.spark <= 0 {
 			t.sparkFirst = t.sparks + 1

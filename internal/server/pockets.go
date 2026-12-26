@@ -103,6 +103,8 @@ type pocket struct {
 	wait    float64 // how much of that is left
 	dawns   int     // the sunrises it has counted
 	dawn    bool    // a sunrise waits for the keepers to be out of its clear reach
+
+	scale partyScale // how strong they are in this fight (partyscale.go)
 }
 
 // pocketKind is a creature of a site, with the game's number for it.
@@ -419,6 +421,7 @@ func (s *Server) pocketTick() {
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
 			s.pocketFight(pk)
+			s.pocketScale(pk) // #609
 		}
 	}
 }
