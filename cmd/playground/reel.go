@@ -43,6 +43,12 @@ var reelScenes = []scene{
 	{"Shot 4: scatter (in the game)", 3.0, 0, "special", .6, 0.9},
 	{"Run into a hop shot", 4.4, 5, "attack_hop", .4, 1.0},
 	{"Run into a spin shot", 4.4, 5, "attack_spin", .4, 1.0},
+	{"Mood: out of acorns", 1.3, 0, "empty", .3, 0.5},
+	{"Mood: panics", 3, 6, "panic", 0, 1.0},
+	{"Mood: digs for more", 2.8, 0, "dig", .3, 0.7},
+	{"Mood: gloats", 2.8, 0, "cheeky", .3, 0.5},
+	{"Mood: puffed out", 2.8, 0, "puffed", .3, 0.6},
+	{"Mood: his own acorn hit him", 3, 0, "dazed", .3, 0.6},
 }
 
 type nut struct{ at, v [3]float64 }

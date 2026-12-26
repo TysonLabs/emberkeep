@@ -476,6 +476,7 @@ Each turn needs its axis in the bone's `turns`, and stays inside that limit.
 | `twitches` | Bones that turn for a moment now and then: `bones`, `axis`, `degrees`, how long in `ms`, and `every` so many seconds. `shape` is `flick` (`times` of them), `hold` or `snap`. `either` picks a side by chance, and `standing` leaves it out on the move |
 | `move` | How it steps along with no `gait`: `trot` and `stride` as the gait has them, and a `walk` and a `run`, each with its `hops` in a stride, their `height` in blocks, its `squash` and its `swings` (as `waves`, with `lag` in strides). `keeps` says how much of its step a bone keeps under an attack made on the move, from 0 to 1. `steady` bones face the way it goes while the body twists |
 | `acts` | Clips it plays by itself while it stands: one of `clips` in each `every` seconds |
+| `also` | Clips that a game plays in place of its ordinary attack's, by chance. Their wind-up, hit and end are at the same times, or they are not used |
 | `trails` | Bones on a spring, dragged behind: they lean `run` degrees at a full stride and `turn` degrees for each radian a second of turning. `follow` is how stiff the spring is, from 1 to 40 |
 
 Two creatures of a kind do not move together: `Animator.Seed` sets the moments. Watch it all with the

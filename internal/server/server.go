@@ -204,9 +204,11 @@ type player struct {
 	// wardFrom until wardUntil.
 	guard                 *combat.Guard
 	guardFrom, guardUntil float64
-	ward                  int
-	wardFrom, wardUntil   float64
-	parts                 keeperParts // the shared skill parts' (#480, parts.go)
+	// swungAt is when their last blow that swings something landed.
+	swungAt             float64
+	ward                int
+	wardFrom, wardUntil float64
+	parts               keeperParts // the shared skill parts' (#480, parts.go)
 
 	echo echoes // the Echoes (#486, echoes.go)
 
