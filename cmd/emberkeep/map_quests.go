@@ -27,14 +27,14 @@ func (g *game) questMarks() (out []mapMark) {
 		case questReady:
 			who := q.OfferedBy(g.quests.journal)
 			if at, ok := g.folkAt(who); ok {
-				out = append(out, mapMark{kind: mapNew, x: at[0], z: at[2], id: q.ID, name: "New quest", line: q.Name + ", from " + g.castName(who)})
+				out = append(out, mapMark{kind: mapNew, x: at[0], y: at[1], z: at[2], id: q.ID, name: "New quest", line: q.Name + ", from " + g.castName(who)})
 			}
 		case questStarted:
 			t, ok := g.turnIn(q)
 			if !ok {
 				continue
 			}
-			m := mapMark{kind: mapDone, x: t.at[0], z: t.at[2], id: q.ID, name: "Ready to finish", line: q.Name + ": talk to " + g.castName(t.who)}
+			m := mapMark{kind: mapDone, x: t.at[0], y: t.at[1], z: t.at[2], id: q.ID, name: "Ready to finish", line: q.Name + ": talk to " + g.castName(t.who)}
 			if !t.ready {
 				m.kind, m.name, m.line = mapGoing, "Not done yet", q.Name+": "+g.castName(t.who)+" waits for you"
 			}

@@ -52,6 +52,11 @@ func demoMap(g *game, what string) {
 	case "card":
 		keep(mapRegion)
 		g.rpg.world.chosen = mapMark{kind: mapDone, id: "the_lullaby"}.key()
+	case "waypoint":
+		g.putWaypoint("", x+90, 0, z+40)
+		g.rpg.world.chosen = mapMark{kind: mapWaypoint}.key()
+	case "spot":
+		g.rpg.world.chosen, g.rpg.world.spot = spotKey, [2]float64{x + 90, z + 40}
 	case "friends":
 		g.others[3] = &other{name: "Ada", shown: [3]float64{x - 90, 200, z + 50}}
 		g.others[4] = &other{name: "Wilhelmina", shown: [3]float64{float64(kx), 200, float64(kz)}}
@@ -60,4 +65,15 @@ func demoMap(g *game, what string) {
 		g.rpg.world.off[map[string]mapGroup{"no-quests": mapQuests, "no-family": mapFamily, "no-secrets": mapSecrets, "no-danger": mapDanger}[name]] = true
 	}
 	g.rpg.world.shot = shot
+}
+
+// demoWaypoint puts a waypoint ahead of the keeper, with its trail there
+// already, for a picture: "-menu waypoint".
+func demoWaypoint(g *game) {
+	fx, _, fz := g.cam.Forward()
+	d := math.Hypot(float64(fx), float64(fz))
+	g.putWaypoint("", g.player.Pos[0]+45*float64(fx)/d, 0, g.player.Pos[2]+45*float64(fz)/d)
+	for range 180 {
+		g.passTrail(1.0 / 60)
+	}
 }
