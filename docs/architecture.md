@@ -2267,7 +2267,21 @@ bring them out:
   | Bolts | a keeper within 3.5 blocks, 2.2 in company | `StatusPanics` 0.55 s at 12 blocks a second; then he shoots at once. After two, `StatusPuffed` 2.4 s, open. Rested, he strikes once before he bolts again, and that near it may be his scatter: he never walks up for it |
   | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, and as the acorn is back (18 blocks a second) 4 harm to him and `StatusDazed` 2.6 s, open |
   | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, no nearer than 6 to his target |
-  | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared |
+  | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared. The journal's fight ends `away` |
+  | Sees a keeper | his site is roused by a keeper it notices, not by a blow | `StatusSpots` 1.5 s: he freezes, and squeals at 0.7 s. The others of the site wait for that (`pocket.hush`). A blow ends the wait |
+  | Has a grudge | one got away from this site before (`pocket.grudge`, until he is beaten there or the server stops) | `StatusGrudge`, told as he comes out and to whoever comes late: he wears his bandage. As he sees a keeper it is `StatusBoasts` 2.6 s. Beaten, he drops for sure, as a strong creature does |
+
+  His **tricks** (`tricks` in `manners`, `creature.AcornBomb` and `AcornBazooka`) never come first, always have an ordinary attack
+  between them, are 5 s apart at least, and take no acorn from his satchel. A game draws their props in `slinger_tricks.go`.
+
+  | Trick | Ground | From, to | Harm | Hit, and wait |
+  |---|---|---|---|---|
+  | Giant Acorn, 68 | circle, radius 2.4, where its target stood | 5 to 12 blocks | 14 | thrown at 1.65 s, lies from 2.55 s (`Throw`, `Lands`), bursts at 3.95 s; 10 s |
+  | Acorn Bazooka, 69 | strip, 22 by 1.4 | 9 to 22 blocks | 12 | shot at 1.64 s, and reaches a keeper at 30 blocks a second (`Speed`); it stops at the first it hits; 12 s |
+
+  A blow that lands within 2.8 blocks of the giant acorn as it lies sends it back to him. A blow that hurts him from 0.45 s into
+  either, until he lets go, has him drop it. Both ways it bursts on him: 12 harm to him and to those of his pack within 2.4 blocks,
+  and he is dazed. It is told as `Cancelled` and `LobStopped` with `Back`.
 
   His hop shot and spin shot are Acorn Lob with another clip (`life.also`): each game picks the same one from the attack's seed.
 

@@ -77,7 +77,7 @@ The slots are `helm`, `chest`, `legs`, `boots`, `gloves`, `cape`, `amulet`, `rin
 **The scene for loot and gear** is `loot_and_gear`: a keeper in tiered gear with a perk and a unique, before a goblin pack whose
 leaders drop. The pack holds pieces to wear and to salvage, and materials to make more.
 
-**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, count his shots, and beat him last.
+**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 

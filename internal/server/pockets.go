@@ -907,7 +907,7 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 		d.pocket.grudge = true
 	case grudge:
 		d.pocket.grudge = false
-		t.loot = gear.FromStrongEnemy // what he has gathered since
+		t.loot = gear.FromStrongEnemy // what he has gathered since: a boss's drop, for sure
 	}
 	for _, p := range there.players {
 		if !beaten {
@@ -923,9 +923,6 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 		}
 		if caught && d.kind.Loot != encounter.LootNone {
 			s.wardDrop(p, t) // the last one was caught as he ran for it
-		}
-		if grudge && d.kind.Loot != encounter.LootNone {
-			s.wardDrop(p, t)
 		}
 	}
 	if beaten {
