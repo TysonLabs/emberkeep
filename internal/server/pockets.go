@@ -809,6 +809,11 @@ func (s *Server) pocketFight(pk *pocket) {
 		}
 	case pk.roused && s.now >= pk.lastIn+tune.GiveUp:
 		pk.roused = false // they go home, and must notice a keeper anew
+		for _, sl := range pk.slots {
+			if t := sl.thing; t != nil && t.brain != nil && sl.den.kind.Notice == 0 {
+				t.brain.target, t.brain.taunt, t.brain.tauntUntil = nil, nil, 0 // also of one with an attack under way
+			}
+		}
 	case pk.fought && s.now >= pk.lastIn+tune.HealAfter:
 		pk.fought = false
 		s.pocketWhole(pk, 1, true)

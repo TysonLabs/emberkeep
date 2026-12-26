@@ -96,3 +96,33 @@ func TestABlowRousesThePack(t *testing.T) {
 		t.Errorf("its health is %d of %d, and was %d after the blow", foe.health, foe.most, left)
 	}
 }
+
+// One with an attack under way as its pack gives up does not take up the
+// chase again after it.
+func TestAnAttackDoesNotKeepTheChaseAlive(t *testing.T) {
+	t.Parallel()
+	s := bogServer(t, 3, "pocket")
+	ann := join(t, s, "Ann")
+	pk := s.packs.pockets[0]
+	tune := pk.zone.tune
+	approach(t, s, ann, pk)
+	p := s.at(ann.who)
+	p.safeUntil = 1e9
+	for away := tune.Leash - 2; !pk.roused && away > 0; away-- {
+		stepTo(s, ann, offEdge(s, pk, away))
+		pass(s, 0.1)
+	}
+	pass(s, 0.6)
+	foe := first(pk)
+	if !pk.roused || foe.brain.target == nil {
+		t.Fatal("the pack does not go for them")
+	}
+	stepTo(s, ann, offEdge(s, pk, tune.Leash+4))
+	foe.brain.attack = nil
+	s.windUp(foe, manners[foe.kind].attack, p)
+	foe.brain.start = s.now + tune.GiveUp // it lasts longer than the chase
+	pass(s, tune.GiveUp+0.2)
+	if pk.roused || foe.brain.attack == nil || foe.brain.target != nil {
+		t.Errorf("roused %v, attack %v, target %v", pk.roused, foe.brain.attack != nil, foe.brain.target != nil)
+	}
+}
