@@ -1269,9 +1269,13 @@ func (g *game) tick(in physics.Input) {
 	}
 	in.Solids = g.solids() // the raised things a skill put up (#480)
 	in = g.overWay(in)     // washing that bounces, and a roof to slide (quest_roofs.go)
+	jumps := g.player.OnGround && (in.Jump || in.Hop > 0 && !g.stepping.On())
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
+	if jumps && !g.player.OnGround && g.player.Vel[1] > 0 {
+		g.tell(proto.Motion{What: proto.MotionJump}) // a quest counts them (#473)
+	}
 	if !rolling && g.player.Rolling() > 0 {
 		g.stats.rolls++
 		g.dodged(true)
