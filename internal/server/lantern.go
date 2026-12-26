@@ -341,8 +341,8 @@ func (s *Server) tickLanterns() {
 		}
 		if l.call != nil || l.giant != nil && !l.giant.stood {
 			for _, p := range there {
-				if p.down { // the ward does not send them home: he stands them up
-					p.homeAt = max(p.homeAt, s.now+1)
+				if p.down { // the bubble waits: he stands them up
+					p.bubbleHeld = s.now + 1
 				}
 			}
 		}

@@ -189,7 +189,7 @@ func TestAWrongCreatureIsRefused(t *testing.T) {
 	}
 }
 
-func TestAtMost64BonesParentBeforeChild(t *testing.T) {
+func TestAtMost256BonesParentBeforeChild(t *testing.T) {
 	bones := func(n int) func(string) string {
 		return func(s string) string {
 			var extra []string
@@ -213,11 +213,11 @@ func TestAtMost64BonesParentBeforeChild(t *testing.T) {
 			return strings.Replace(s, `{"name": "hind_lower_l", "mirror_of": "hind_lower_r"}`, `{"name": "hind_lower_l", "mirror_of": "hind_lower_r"},`+strings.Join(extra, ","), 1)
 		}
 	}
-	if k, err := readHound(t, fill(64-14)); err != nil || len(k.Rig.Bones) != 64 {
-		t.Errorf("64 bones: %v", err)
+	if k, err := readHound(t, fill(256-14)); err != nil || len(k.Rig.Bones) != 256 {
+		t.Errorf("256 bones: %v", err)
 	}
-	if _, err := readHound(t, fill(65-14)); err == nil || !strings.Contains(err.Error(), "the most is 64") {
-		t.Errorf("65 bones: %v", err)
+	if _, err := readHound(t, fill(257-14)); err == nil || !strings.Contains(err.Error(), "the most is 256") {
+		t.Errorf("257 bones: %v", err)
 	}
 }
 

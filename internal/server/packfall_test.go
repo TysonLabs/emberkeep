@@ -9,7 +9,7 @@ import (
 )
 
 // A keeper who falls in a pack (pockets.go): what they have by then, who is
-// told, how long they wait, and that where they wake is saved.
+// told, how long they wait, and that where they get up is saved.
 
 // fallenAt has the keepers stand at a pack in the bog, safe from it.
 func fallenAt(t *testing.T, s *Server, pk *pocket, cs ...*client) {
@@ -57,7 +57,7 @@ func TestAFallPaysThePackXP(t *testing.T) {
 	if p.char.XP != int(earned+1e-9) || !p.down || p.health != 0 {
 		t.Fatalf("after the fall Ann has %d XP of %v, down %v with %d health", p.char.XP, earned, p.down, p.health)
 	}
-	pass(s, s.revive().Seconds+0.5)
+	pass(s, s.wardRules().Revive+0.5)
 	if p.down || p.inWard != s.packs.ward {
 		t.Fatal("Bob did not help Ann up")
 	}
@@ -67,35 +67,38 @@ func TestAFallPaysThePackXP(t *testing.T) {
 	}
 }
 
-// Only a keeper at the same site is near enough to help: with the other one
-// at a pack far away, the fallen one waits no longer than alone.
+// Only a keeper at the same site is near enough to help: with the others at
+// a pack far away, those who are down here get up together with the first.
 func TestAKeeperAtAFarPackIsNoHelp(t *testing.T) {
 	t.Parallel()
 	for _, far := range []bool{true, false} {
-		s := bogServer(t, 2, encounter.Pocket, encounter.Pocket)
+		s := bogServer(t, 3, encounter.Pocket, encounter.Pocket)
 		a, b := s.packs.pockets[0], s.packs.pockets[1]
-		ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
-		fallenAt(t, s, a, ann)
+		ann, bob, cat := join(t, s, "Ann"), join(t, s, "Bob"), join(t, s, "Cat")
+		fallenAt(t, s, a, ann, cat)
 		fallenAt(t, s, b, bob)
+		stepTo(s, cat, offEdge(s, a, 5))
 		if !far {
 			stepTo(s, bob, offEdge(s, a, 10)) // at the site, too far to help from there
-			pass(s, 0.05)
 		}
-		p, rules := s.at(ann.who), s.wardRules()
-		if p.inWard == nil || s.at(bob.who).inWard != p.inWard {
-			t.Fatal("the two are not in the packs' run")
+		pass(s, 0.05)
+		p, q, rules := s.at(ann.who), s.at(cat.who), s.wardRules()
+		if p.inWard == nil || s.at(bob.who).inWard != p.inWard || q.inWard != p.inWard {
+			t.Fatal("the three are not in the packs' run")
 		}
 		s.knockDown(p, s.now)
-		want := rules.HomeWait
+		pass(s, 4)
+		s.knockDown(q, s.now)
+		want := q.downAt + rules.Bubble
 		if far {
-			want = rules.HomeAlone
+			want = p.downAt + rules.Bubble
 		}
-		if got := p.homeAt - p.downAt; got != want {
-			t.Errorf("Bob far %v: as she falls Ann waits %v s, want %v", far, got, want)
+		if q.bubbleUntil != want {
+			t.Errorf("Bob far %v: Cat's bubble opens %v s after she fell, want %v", far, q.bubbleUntil-q.downAt, want-q.downAt)
 		}
-		pass(s, rules.HomeAlone+0.3)
-		if p.down == far {
-			t.Errorf("Bob far %v: after %v s Ann is down %v", far, rules.HomeAlone+0.3, p.down)
+		pass(s, rules.Bubble-4+0.3)
+		if p.down || q.down == far {
+			t.Errorf("Bob far %v: at Ann's time Ann is down %v and Cat %v", far, p.down, q.down)
 		}
 	}
 }
@@ -110,7 +113,7 @@ func TestAKeeperWhoComesIsToldWhoIsDown(t *testing.T) {
 	fallenAt(t, s, pk, ann, bob)
 	p := s.at(ann.who)
 	s.knockDown(p, s.now)
-	pass(s, s.revive().Seconds/2)
+	pass(s, s.wardRules().Revive/2)
 	if !p.down || !p.helped {
 		t.Fatal("Bob is not helping Ann up")
 	}
@@ -124,7 +127,7 @@ func TestAKeeperWhoComesIsToldWhoIsDown(t *testing.T) {
 		case proto.WardState:
 			named, down, helped = e.Name != "", false, false
 		case proto.Downed:
-			down = named && e == proto.Downed{Who: ann.who, At: p.downAt}
+			down = named && e == proto.Downed{Who: ann.who, At: p.downAt, UpAt: p.bubbleUntil}
 		case proto.Revive:
 			share := e.Share + e.Rate*(s.now-e.At)
 			helped = down && e.Who == ann.who && e.Rate > 0 && share > p.revive-1e-6 && share < p.revive+1e-6
@@ -135,8 +138,8 @@ func TestAKeeperWhoComesIsToldWhoIsDown(t *testing.T) {
 	}
 }
 
-// Waking at home after a fall is a change to save.
-func TestWakingAtHomeAfterAFallIsSaved(t *testing.T) {
+// Getting up elsewhere after a fall is a change to save.
+func TestGettingUpElsewhereAfterAFallIsSaved(t *testing.T) {
 	t.Parallel()
 	s := homeZonesServer(t, 7, 1)
 	ann := join(t, s, "Ann")
@@ -149,12 +152,12 @@ func TestWakingAtHomeAfterAFallIsSaved(t *testing.T) {
 	s.knockDown(p, s.now)
 	fell := p.pos
 	s.Snapshot() // an autosave while she is down
-	pass(s, s.wardRules().HomeAlone+0.3)
+	pass(s, s.wardRules().Bubble+0.3)
 	if p.down || p.pos == fell {
-		t.Fatal("Ann did not wake at home")
+		t.Fatal("Ann did not get up away from the pack")
 	}
 	if !s.Changed() {
-		t.Error("Ann woke at home and the world says nothing changed")
+		t.Error("Ann got up elsewhere and the world says nothing changed")
 	}
 	var file bytes.Buffer
 	if _, err := s.Snapshot().WriteTo(&file); err != nil {
@@ -165,7 +168,7 @@ func TestWakingAtHomeAfterAFallIsSaved(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := back.players[ann.who-1].pos; got != p.pos {
-		t.Errorf("Ann is saved at %v, she woke at %v", got, p.pos)
+		t.Errorf("Ann is saved at %v, she got up at %v", got, p.pos)
 	}
 }
 

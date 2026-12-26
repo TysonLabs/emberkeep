@@ -29,7 +29,7 @@ const (
 	File        = "creature.json"
 	fileVersion = 1
 	// MaxBones is the most bones a creature may have.
-	MaxBones = 64
+	MaxBones = 256
 	// MaxKinds is the most creatures read from one folder.
 	MaxKinds = 64
 

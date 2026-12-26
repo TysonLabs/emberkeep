@@ -289,9 +289,10 @@ there from the first minute. Nothing is earned, paid for or used up.
 
 ### For a 6-year-old
 
-1. Press X. The Library opens. A fourth tab is **Small Things**: big
-   pictures, a name under each, under Lights, Doors, Garden, Signs, Home and
-   Friends.
+1. Press X. The Library opens. The small things are in its tabs (#637): big
+   pictures, a name under each. **Furniture** has Home, Friends, Lights,
+   Signs and Gifts, **Doors & Windows** has Doors and Windows, and
+   **Meadow** has Garden.
 2. Click a picture. It goes on the bar and is in hand.
 3. Point at the house. A see-through lamp sticks to the wall. It turns its
    own back to the wall. A thing that stands on the floor turns its front to
@@ -351,6 +352,7 @@ a small thing in hand places one, and does not repeat.
 | Key | With a small thing in hand | Else |
 |---|---|---|
 | G | a quarter turn | turn a blueprint, as today |
+| R | a quarter turn, as G (#637) | a bigger brush |
 | J | mirror it | mirror a blueprint |
 | arrows, Page Up, Page Down | move it one voxel (3 cm) from where it is aimed | move a blueprint, as today |
 | middle click | take the kind and the turn of the one pointed at | pick a block; from a mixed block, the cube pointed at |
@@ -433,7 +435,7 @@ block near by and far, placed fittings and their ghost, the light of a lit
 fitting, the split of a click's chunks, the
 rule of the left button, the game taking a `Cell`, the player's tools
 (pictures: `-workshop -demo -menu small`, `smallfloor`,
-`smalldone`, `librarysmall`), and the server
+`smalldone`, `librarytab1`), and the server
 that does what they ask: small things, paint, and undo on the land
 (`TestTheToolsAndTheServerAgreeOnFineDetail` joins the two).
 

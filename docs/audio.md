@@ -6,7 +6,7 @@ recordings, and no AI model for effects or music. People speak by [Spoken lines]
 **Built now:** the file formats, their readers and checks, the types and interfaces below, the synth and the sound tool
 ([The synth and the sound tool](soundtool.md)), the mixer, the library, the player and the director. The game plays sound.
 **Not built yet:** marks in the clips: no clip has `events` yet, so a swing follows the blow's
-hit time. The game does not play the sounds of a creature's clip either (see [Sounds in a clip](#sounds-in-a-clip)). Nobody has judged most of the sounds by ear.
+hit time. A creature's clip may start sounds, and none does yet (see [Sounds in a clip](#sounds-in-a-clip)). Nobody has judged most of the sounds by ear.
 
 ## The parts
 
@@ -259,9 +259,13 @@ A clip, a person's or a creature's, may start sounds:
 - The playground's clip editor keeps them, and refuses to end a clip before its last sound.
 - The director plays a mark when the clip's time passes it: `pose.SoundsBetween(marks, before, now)`. Use the clip's own time. The bow's clip
   waits in its wind-up while the player draws, and its loose is not heard before it is let go.
-- **Not built yet: the sounds in a creature's clip.** They are read, checked, kept and listed in the playground, and the game does not play
-  them. A creature's attack makes the sounds the director gives it. When they are built: an attack may be stretched to a longer wind-up, and
-  `Clip.SoundTime` gives when a mark then comes, as it does now for effects at a bone (`cmd/emberkeep/clipevents.go`).
+- **The sounds in a creature's clip** (#639, `cmd/emberkeep/audio_clips.go`) play in the clips the game plays: its attacks and specials, its
+  flinch (`hurt.json`) and its fall (`death.json`). They sound from the middle of its body, with the event's own distance, volume and `most`.
+  Each starts once, also when one frame passes several; one that comes more than `audio.Late` after its time is left out. An attack
+  stretched to a longer wind-up stretches its marks, and the flinch, played in 250 ms, draws its marks together.
+- The game plays some sounds of a creature by itself: `creatures.<folder>_windup`, `_attack`, `_splat`, `_hurt` and `_defeat`, or its boss
+  attack's `bosses.<name>_windup` and `_attack`. A mark in the same clip that names one of them for that moment is left out, so it is
+  not heard twice. Name another event in the clip to add to it.
 - A clip that is stopped starts no more sounds, and ends those that loop.
 - Marks are for what the body does: a swing, a grunt, a foot. What a hit lands on comes from the server's event, not from the clip.
 - The server reads the marks with the clip and does nothing with them. The network and the saved world do not change.
@@ -391,7 +395,7 @@ The shared parts, for any skill that uses them:
 | `echoes.<id>` | The funny moment of an Echo (`pop_ms`), at its keeper. One that is stopped before it is silent. A friend's is at 75% |
 | `echoes.leaf_1` to `leaf_3` | A leaf lights, each a step higher |
 | `echoes.learned` | An Echo is learned. It takes the place of `codex.found` |
-| `codex.found` | A mix is new to the Codex, 0.9 s after the mix, so that both are heard |
+| `codex.found` | A mix is new to the Codex, 0.9 s after the mix, so that both are heard; also a waypoint reached, and fast travel |
 | `codex.page` | Any other new entry of the Codex |
 
 In lesson 5 the lantern and the Old Keeper sound as in a fight. How full the lantern is when a keeper comes, the visit that is under way,

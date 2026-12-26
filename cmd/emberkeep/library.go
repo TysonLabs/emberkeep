@@ -6,39 +6,26 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// The Build Library (#311): one picker for everything the build bar can
-// hold, in tabs: the built-in Blocks, My Blocks,
-// Blueprints and Small Things. X (or the
+// The Build Library (#311, #637): one picker for everything the build bar can
+// hold, in tabs. The picture tabs (Favorites, Furniture, Doors & Windows,
+// Building Blocks and one for each place of the world) hold what the game
+// gives every player, by what it is for: see libtabs.go. My Blocks and
+// Blueprints hold what the player made. X (or the
 // Library button at the right end of the bar) opens it in build mode;
-// X, Esc or a click outside it closes it. The bar stays shown under it,
-// and an item goes on the bar in three ways: drag it onto a slot, click it
-// and then a slot, or point at it and press 1 to 8. A click on a small
-// thing puts it in hand at once and closes the Library. See "Build Library" in
-// docs/ui.md.
+// X, Esc or a click outside it closes it. The bar stays shown under it. A
+// click on a picture puts the thing in hand and closes the Library; a click
+// on one of the player's own waits for a click on a slot. Anything can also
+// be dragged onto a slot, or pointed at and put in one with 1 to 8. See
+// "Build Library" in docs/ui.md.
 
 // libraryKey opens and closes the Build Library. It was the key that
 // showed the blueprints on the bar before #311.
 const libraryKey = "X"
-
-// libTab is a tab of the Build Library. A tab for creatures (#247) can be
-// added after Small Things.
-type libTab int
-
-const (
-	libBlocks libTab = iota
-	libMine
-	libPlans
-	libSmall // #459 part 5
-	libTabs
-)
-
-var libTabNames = [libTabs]string{libBlocks: "Blocks", libMine: "My Blocks", libPlans: "Blueprints", libSmall: "Small Things"}
 
 // library is the Build Library's state.
 type library struct {
@@ -56,8 +43,7 @@ type library struct {
 	pressing bool
 	dragging bool
 	from     [2]float32
-	scroll   int // the first row of the grid shown
-	group    int // the heading of Small Things shown, of the catalogue's Groups
+	scroll   int // the first row shown
 }
 
 // dragFrom is how far the pointer moves, in design units, before a press
@@ -65,7 +51,7 @@ type library struct {
 const dragFrom = 6
 
 // toggleLibrary opens the Build Library on the tab it last showed, or
-// closes it. It opens only in build mode, with no other menu open.
+// closes it. Favorites with nothing in it gives way to Building Blocks. It opens only in build mode, with no other menu open.
 func (g *game) toggleLibrary() {
 	if g.library.open {
 		g.closeLibrary()
@@ -74,7 +60,10 @@ func (g *game) toggleLibrary() {
 	if g.mode != building || g.inMenu() || g.busy() {
 		return
 	}
-	g.library = library{open: true, tab: g.library.tab, group: g.library.group}
+	g.library = library{open: true, tab: g.library.tab}
+	if g.library.tab == libFavorites && len(g.favoriteSections()) == 0 {
+		g.library.tab = libBuilding
+	}
 	g.pasting = false
 	g.said, g.saidFor = "", 0 // a line from before would cover its names
 }
@@ -108,7 +97,7 @@ func (g *game) closeLibrary() {
 	if !g.library.open {
 		return
 	}
-	g.library = library{tab: g.library.tab, group: g.library.group}
+	g.library = library{tab: g.library.tab}
 	g.settle()
 }
 
@@ -132,16 +121,12 @@ func (g *game) resetBar() {
 	g.library.holding = false
 }
 
-// libraryItems gives what a tab holds: the built-in blocks, the player's painted
-// own blocks, their filled blueprint slots, in slot order, or the small
-// things under the heading chosen.
+// libraryItems gives what a tab holds: the player's painted own blocks,
+// their filled blueprint slots, in slot order, or the pictures of a tab of
+// the game's own things (librarySections).
 func (g *game) libraryItems(t libTab) []proto.BarSlot {
 	var out []proto.BarSlot
 	switch t {
-	case libBlocks:
-		for i := range build.Palette {
-			out = append(out, proto.BarSlot{Kind: proto.BarBlock, Index: i})
-		}
 	case libMine:
 		for i := range world.CustomSlots {
 			if _, b := g.mine(i); b != nil {
@@ -154,9 +139,9 @@ func (g *game) libraryItems(t libTab) []proto.BarSlot {
 				out = append(out, proto.BarSlot{Kind: proto.BarBlueprint, Index: i})
 			}
 		}
-	case libSmall:
-		if groups := smallKinds().Groups(); len(groups) > 0 {
-			out = smallItems(g.earnedOf(groups[min(max(g.library.group, 0), len(groups)-1)]))
+	default:
+		for _, s := range g.librarySections(t) {
+			out = append(out, s.items...)
 		}
 	}
 	return out
@@ -223,25 +208,40 @@ func (g *game) openWorkshop() {
 	g.travel(proto.Workshop)
 }
 
-// The Build Library's layout, in design units: a grid of the bar's slot
-// size, as wide as the bar, above it.
+// The Build Library's layout, in design units: above the bar and wider than
+// it, two rows of tabs over the pictures of one of them.
 const (
+	libWide    = 880
+	libTabCols = 6 // to a row; Reset bar is the last cell
+	libTabH    = 36
+	libTitleH  = 40
+	libHead    = libTitleH + 2*(libTabH+ui.BarGap) // the title and the tabs
+	libFoot    = 28                                // the line under all of it
+	libAbove   = 12                                // between the Library and the bar
+	libTopRoom = 12                                // between the screen's top and the Library
+	// A picture tab: rows of 6 under small headings, and the strip of
+	// favorites under them.
+	smallCols  = 6
+	smallThumb = 88
+	smallRow   = smallThumb + 6*ui.Grid
+	libHeading = 22
+	libMaxBody = 3*smallRow + 2*libHeading
+	libStrip   = libQuick + 2*ui.Grid
+	libQuick   = 44 // a picture of the strip
+	libStar    = 28 // the star in a picture's corner, and where a click meets it
+	// My Blocks and Blueprints: a grid of the bar's slots.
 	libCols    = 8
-	libHead    = 96 // the title and the tabs
-	libFoot    = 40 // the line under the grid
 	libRow     = ui.SlotSize + ui.Grid + 4*ui.Grid + ui.BarGap
-	libAbove   = 12 // between the Library and the bar
 	libMinRows = 2
 	libMaxRows = 3
-	libTabW    = 124
-	libResetW  = 100
 )
 
-// The lines under the grid; libMore ends one when there are more rows.
+// The lines under the pictures; libMore ends one when there are more rows.
 const (
 	libHint      = "Drag onto the bar, click then a slot, or point and press 1-8"
-	libSmallHint = "Click a picture, then point at your house"
+	libSmallHint = "Click a picture, then point at your land. Stars go in Favorites"
 	libMore      = ". Turn the wheel for more"
+	libNoStars   = "Star things you like and they show up here."
 )
 
 // libraryPlan is where the Library's parts go.
@@ -249,76 +249,139 @@ type libraryPlan struct {
 	panel ui.Rect
 	tabs  [libTabs]ui.Rect
 	reset ui.Rect
-	cells []ui.Rect // the grid's slots shown, rows from the top
-	rows  int
-	foot  float32
-	// The Small Things tab: its headings in a row, and larger pictures,
-	// smallCols to a row.
-	groups     []ui.Rect
-	small      []ui.Rect
-	smallRows  int
-	smallPitch float32 // from one picture to the next
-}
-
-// The Small Things tab, in design units.
-const (
-	smallCols  = 6
-	smallThumb = 88 // a picture
-	smallRow   = smallThumb + 6*ui.Grid + ui.Grid
-	smallHead  = 36 + 2*ui.Grid // the headings
-)
-
-// planSmall lays out the Small Things tab with n headings, in the room of
-// the other tabs' grid.
-func (p *libraryPlan) planSmall(n int) {
-	x, top := p.panel.X+barPad, p.panel.Y+libHead
-	inner := p.panel.W - 2*barPad
-	if n > 0 {
-		w := (inner - float32(n-1)*ui.BarGap) / float32(n)
-		for i := range n {
-			p.groups = append(p.groups, ui.Rect{X: x + float32(i)*(w+ui.BarGap), Y: top, W: w, H: 36})
-		}
-	}
-	p.smallRows = max(1, int((float32(p.rows*libRow)-smallHead)/smallRow))
-	p.smallPitch = inner / smallCols
-	for r := range p.smallRows {
-		for c := range smallCols {
-			p.small = append(p.small, ui.Rect{
-				X: x + float32(c)*p.smallPitch + (p.smallPitch-smallThumb)/2,
-				Y: top + smallHead + float32(r*smallRow), W: smallThumb, H: smallThumb,
-			})
-		}
-	}
+	// body holds a picture tab's pictures, and full is body with the
+	// strip's room, for a tab that has no strip.
+	body, full ui.Rect
+	pitch      float32   // from one picture to the next
+	quick      []ui.Rect // the strip's pictures
+	cells      []ui.Rect // the grid's slots of the player's own, rows from the top
+	rows       int
+	foot       float32
 }
 
 // planLibrary lays the Library out above a bar on a screen of w by h.
 func planLibrary(w, h float32) libraryPlan {
 	bar := planBar(barCells, w, h)
-	rows := libMaxRows
-	for rows > libMinRows && bar.panel.Y-libAbove-float32(libHead+rows*libRow+libFoot) < 16 {
-		rows--
+	const around = libHead + libStrip + libFoot
+	body := min(bar.panel.Y-libAbove-libTopRoom-around, libMaxBody)
+	p := libraryPlan{}
+	p.panel = ui.Rect{X: (w - libWide) / 2, Y: bar.panel.Y - libAbove - around - body, W: libWide, H: around + body}
+	x, inner := p.panel.X+barPad, p.panel.W-2*barPad
+	tab := func(i int) ui.Rect {
+		wide := (inner - (libTabCols-1)*ui.BarGap) / libTabCols
+		return ui.Rect{
+			X: x + float32(i%libTabCols)*(wide+ui.BarGap), Y: p.panel.Y + libTitleH + float32(i/libTabCols)*(libTabH+ui.BarGap),
+			W: wide, H: libTabH,
+		}
 	}
-	height := float32(libHead + rows*libRow + libFoot)
-	p := libraryPlan{rows: rows}
-	p.panel = ui.Rect{X: bar.panel.X, Y: bar.panel.Y - libAbove - height, W: bar.panel.W, H: height}
-	x := p.panel.X + barPad
 	for t := range p.tabs {
-		p.tabs[t] = ui.Rect{X: x + float32(t)*(libTabW+ui.BarGap), Y: p.panel.Y + 48, W: libTabW, H: 36}
+		p.tabs[t] = tab(t)
 	}
-	p.reset = ui.Rect{X: p.panel.X + p.panel.W - barPad - libResetW, Y: p.panel.Y + 48, W: libResetW, H: 36}
-	top := p.panel.Y + libHead
-	for r := range rows {
+	p.reset = tab(int(libTabs))
+	p.body = ui.Rect{X: x, Y: p.panel.Y + libHead, W: inner, H: body}
+	p.full = p.body
+	p.full.H += libStrip
+	p.pitch = inner / smallCols
+	for at := float32(0); at+libQuick <= inner; at += libQuick + ui.BarGap {
+		p.quick = append(p.quick, ui.Rect{X: x + at, Y: p.body.Y + body + ui.Grid, W: libQuick, H: libQuick})
+	}
+	p.rows = min(max(int(p.full.H/libRow), libMinRows), libMaxRows)
+	for r := range p.rows {
 		for c := range libCols {
 			p.cells = append(p.cells, ui.Rect{
-				X: x + float32(c*(ui.SlotSize+ui.BarGap)), Y: top + float32(r*libRow),
-				W: ui.SlotSize, H: ui.SlotSize,
+				X: bar.slots[c].X, Y: p.body.Y + float32(r*libRow), W: ui.SlotSize, H: ui.SlotSize,
 			})
 		}
 	}
-	p.foot = top + float32(rows*libRow) + 8
-	p.planSmall(len(smallKinds().Groups()))
+	p.foot = p.full.Y + p.full.H + ui.Grid
 	return p
 }
+
+// libCell is an item of the Library and where it is drawn.
+type libCell struct {
+	at   ui.Rect
+	item proto.BarSlot
+}
+
+// libTitle is a heading over pictures and where it is drawn.
+type libTitle struct {
+	x, y float32
+	name string
+}
+
+// pictures lays out the lines of a picture tab that fit in a box, from line
+// first. The first shown has its heading over it, so a player who turned the
+// wheel still sees what they look at.
+func (p *libraryPlan) pictures(in ui.Rect, lines []libLine, first int) (cells []libCell, titles []libTitle) {
+	y := in.Y
+	for i := first; i < first+libShown(lines, first, in.H); i++ {
+		if i == first || lines[i].first {
+			titles = append(titles, libTitle{x: in.X, y: y, name: lines[i].name})
+			y += libHeading
+		}
+		for c, it := range lines[i].items {
+			cells = append(cells, libCell{item: it, at: ui.Rect{
+				X: in.X + float32(c)*p.pitch + (p.pitch-smallThumb)/2, Y: y, W: smallThumb, H: smallThumb,
+			}})
+		}
+		y += smallRow
+	}
+	return cells, titles
+}
+
+// starAt is the star's corner of a picture.
+func starAt(r ui.Rect) ui.Rect {
+	return ui.Rect{X: r.X + r.W - libStar, Y: r.Y, W: libStar, H: libStar}
+}
+
+// quickItems are the items of the strip: the first of the Favorites tab.
+func (g *game) quickItems(most int) []proto.BarSlot {
+	items := g.libraryItems(libFavorites)
+	return items[:min(len(items), most)]
+}
+
+// own reports whether a tab holds what the player made.
+func (t libTab) own() bool { return t == libMine || t == libPlans }
+
+// libTabPicture is the picture beside a tab's name: an icon, or a block of
+// the place. My Blocks has its own (drawTab).
+var libTabPicture = [libTabs]struct {
+	icon  ui.Icon
+	block world.BlockID
+}{
+	libFavorites: {icon: ui.IconStar}, libFurniture: {block: world.Bookshelf}, libDoors: {icon: ui.IconDoor},
+	libBuilding: {block: world.Brick}, libMeadow: {block: world.Clover}, libCrags: {block: world.Terracotta},
+	libBog: {block: world.PeatMoss}, libAmberwood: {block: world.AmberLeavesGold}, libKeep: {block: world.KeepStone},
+	libPlans: {icon: ui.IconHome},
+}
+
+// drawTab draws a tab, and reports whether it was used.
+func (s *scene) drawTab(r ui.Rect, t libTab, chosen bool) bool {
+	k := s.hud
+	used := k.Choice(r, "", ui.Quiet, chosen)
+	side := float32(libTabPictureSide)
+	x, y := r.X+ui.Grid+2, r.Y+(r.H-side)/2
+	if t == libMine {
+		// Four colours: a block somebody painted.
+		for i, b := range [4]world.BlockID{world.GlassLavender, world.AmberLeavesGold, world.PeatMoss, world.GlassAqua} {
+			h := side / 2
+			k.TexturePart(ui.Rect{X: x + float32(i%2)*h, Y: y + float32(i/2)*h, W: h - 1, H: h - 1}, s.atlas, tileSource(b))
+		}
+	} else if look := libTabPicture[t]; look.icon != ui.NoIcon {
+		k.Icon(x, y, side, look.icon, ui.Gold)
+	} else {
+		k.TexturePart(ui.Rect{X: x, Y: y, W: side, H: side}, s.atlas, tileSource(look.block))
+	}
+	colour := ui.Text
+	if chosen {
+		colour = ui.Gold
+	}
+	k.Label(x+side+ui.Grid+2, r.Y+(r.H-float32(ui.Small))/2, libTabNames[t], ui.Small, ui.Strong, colour)
+	return used
+}
+
+// libTabPictureSide is the side of the picture on a tab.
+const libTabPictureSide = 22
 
 // drawLibrary draws the Build Library over the play, above the bar, and
 // does what its pointer does: tabs, Reset bar, the shortcuts, and items
@@ -340,7 +403,7 @@ func (s *scene) drawLibrary(g *game) {
 	k.Label(cx, p.panel.Y+12+(barHead-float32(ui.Body))/2, close, ui.Body, ui.Strong, ui.Text)
 
 	for t := range libTabs {
-		if k.Choice(p.tabs[t], libTabNames[t], ui.Quiet, lib.tab == t) && lib.tab != t {
+		if s.drawTab(p.tabs[t], t, lib.tab == t) && lib.tab != t {
 			lib.tab, lib.scroll, lib.holding = t, 0, false
 		}
 	}
@@ -348,86 +411,75 @@ func (s *scene) drawLibrary(g *game) {
 		g.resetBar()
 	}
 
-	// The grid: the tab's items, then its shortcut, a row of the grid at a
-	// time as the wheel turns.
-	items := g.libraryItems(lib.tab)
-	shortcut := ""
-	switch lib.tab {
-	case libMine:
-		shortcut = "+ Paint new block"
-	case libPlans:
-		if g.at.realm != proto.Workshop {
-			shortcut = "+ Open Workshop"
-		}
-	}
-	boxes, cols, rows, pitch := p.cells, libCols, p.rows, float32(ui.SlotSize+ui.BarGap)
-	if lib.tab == libSmall {
-		for i, group := range smallKinds().Groups() {
-			if len(g.earnedOf(group).Kinds) == 0 {
-				continue // gifts, and none yet
-			}
-			if k.Choice(p.groups[i], group.Name, ui.Quiet, lib.group == i) && lib.group != i {
-				lib.group, lib.scroll, lib.holding = i, 0, false
-				items = g.libraryItems(lib.tab)
-			}
-		}
-		boxes, cols, rows, pitch = p.small, smallCols, p.smallRows, p.smallPitch
-	}
-	cells := len(items)
-	if shortcut != "" {
-		cells++
-	}
-	maxScroll := max(0, (cells+cols-1)/cols-rows)
+	// What the tab shows from the row the wheel turned to.
+	turn := 0
 	if wheel := rl.GetMouseWheelMove(); wheel != 0 && p.panel.Has(mx, my) {
-		lib.scroll -= int(wheel)
+		turn = -int(wheel)
+		if turn == 0 { // a touchpad turns by less than one
+			turn = 1
+			if wheel > 0 {
+				turn = -1
+			}
+		}
 	}
-	lib.scroll = min(max(lib.scroll, 0), maxScroll)
-	first := lib.scroll * cols
+	var cells []libCell
+	var more bool
+	if lib.tab.own() {
+		cells, more = s.drawOwnGrid(g, p, turn)
+	} else {
+		cells, more = s.drawPictures(g, p, turn)
+	}
 	var hover proto.BarSlot
 	hovering := false
-	for i, r := range boxes {
-		n := first + i
-		if n >= len(items) {
-			if n == len(items) && shortcut != "" {
-				s.drawShortcut(g, r, shortcut)
-			}
-			continue
-		}
-		it := items[n]
+	for _, c := range cells {
+		r, it := c.at, c.item
 		chosen := lib.holding && lib.held == it
 		s.drawItem(r, g.barItemFor(it), "", chosen)
-		name, colour := fitText(k, g.barItemFor(it).name, pitch-2), ui.TextDim
-		if chosen {
-			colour = ui.Gold
-		}
-		w := k.Measure(name, ui.Small, ui.Plain)
-		k.Label(r.X+(r.W-w)/2, r.Y+r.H+ui.Grid, name, ui.Small, ui.Plain, colour)
-		if r.Has(mx, my) {
-			hover, hovering = it, true
-			if whole := g.barItemFor(it).name; lib.tab == libSmall && name != whole {
+		whole := g.barItemFor(it).name
+		if r.H > libQuick {
+			wide := float32(ui.SlotSize + ui.BarGap)
+			if !lib.tab.own() {
+				wide = p.pitch
+			}
+			name, colour := fitText(k, whole, wide-2), ui.TextDim
+			if chosen {
+				colour = ui.Gold
+			}
+			w := k.Measure(name, ui.Small, ui.Plain)
+			k.Label(r.X+(r.W-w)/2, r.Y+r.H+ui.Grid, name, ui.Small, ui.Plain, colour)
+			if !lib.tab.own() && name != whole {
 				k.Tooltip(r, whole, "") // the name did not fit under it
 			}
-			if pressed {
-				lib.pressed, lib.pressing, lib.dragging, lib.from = it, true, false, [2]float32{mx, my}
-			}
+		} else {
+			k.Tooltip(r, whole, "") // the strip has no names
 		}
-	}
-	if len(items) == 0 {
-		empty := "No blocks painted yet. Paint one and it shows here!"
-		if lib.tab == libPlans {
-			empty = "No blueprints yet. Build something in your workshop and save it!"
+		star := !lib.tab.own() && r.H > libQuick
+		if star {
+			s.drawStar(starAt(r), g.starred(it), starAt(r).Has(mx, my))
 		}
-		k.Label(p.panel.X+barPad, p.cells[0].Y+ui.SlotSize+4*ui.Grid, empty, ui.Body, ui.Plain, ui.TextDim)
+		if !r.Has(mx, my) {
+			continue
+		}
+		hover, hovering = it, true
+		switch {
+		case pressed && star && starAt(r).Has(mx, my):
+			g.star(it)
+		case pressed:
+			lib.pressed, lib.pressing, lib.dragging, lib.from = it, true, false, [2]float32{mx, my}
+		}
 	}
 	g.libraryKeys(hover, hovering, func(i int) bool { return rl.IsKeyPressed(int32(rl.KeyOne + i)) })
 
-	// The line under the grid: what to do next.
+	// The line under it all: what to do next.
 	hint := libHint
 	colour := ui.TextDim
-	if lib.tab == libSmall {
+	if !lib.tab.own() {
 		hint = libSmallHint
+		if len(cells) == 0 {
+			hint = "" // the empty Favorites say what to do
+		}
 	}
-	if maxScroll > lib.scroll {
+	if more {
 		hint += libMore
 	}
 	if lib.holding {
@@ -461,8 +513,8 @@ func (s *scene) drawLibrary(g *game) {
 	switch {
 	case lib.dragging && slot >= 0:
 		g.putOnBar(slot, lib.pressed)
-	case lib.pressing && !lib.dragging && p.panel.Has(mx, my) && lib.pressed.Kind == proto.BarFitting:
-		g.chooseSmall(lib.pressed)
+	case lib.pressing && !lib.dragging && p.panel.Has(mx, my) && !lib.tab.own():
+		g.choosePicture(lib.pressed)
 		return
 	case lib.pressing && !lib.dragging && p.panel.Has(mx, my):
 		if lib.holding && lib.held == lib.pressed {
@@ -476,6 +528,92 @@ func (s *scene) drawLibrary(g *game) {
 		g.pickBar(slot)
 	}
 	lib.pressing, lib.dragging = false, false
+}
+
+// drawPictures draws what is round the pictures of a picture tab, scrolled
+// by turn lines: its headings and the strip. It gives where each picture
+// goes, and whether there are more under them.
+func (s *scene) drawPictures(g *game, p libraryPlan, turn int) (cells []libCell, more bool) {
+	k, lib := s.hud, &g.library
+	in := p.body
+	if lib.tab == libFavorites {
+		in = p.full // it is what the strip shows
+	}
+	lines := libLines(g.librarySections(lib.tab), smallCols)
+	last := libLast(lines, in.H)
+	lib.scroll = min(max(lib.scroll+turn, 0), last)
+	cells, titles := p.pictures(in, lines, lib.scroll)
+	for _, t := range titles {
+		k.Label(t.x, t.y+(libHeading-float32(ui.Body))/2-2, t.name, ui.Body, ui.Strong, ui.Gold)
+	}
+	if lib.tab == libFavorites {
+		if len(lines) == 0 {
+			k.LabelIn(in, libNoStars, ui.Heading, ui.Strong, ui.Text)
+		}
+		return cells, lib.scroll < last
+	}
+	quick := g.quickItems(len(p.quick))
+	if len(quick) == 0 {
+		k.Label(p.quick[0].X, p.quick[0].Y+(libQuick-float32(ui.Body))/2, libNoStars, ui.Body, ui.Plain, ui.TextDim)
+	}
+	for i, it := range quick {
+		cells = append(cells, libCell{item: it, at: p.quick[i]})
+	}
+	return cells, lib.scroll < last
+}
+
+// drawStar draws the star in a picture's corner: gold when the player
+// starred it.
+func (s *scene) drawStar(r ui.Rect, on, over bool) {
+	colour := ui.TextDim
+	if on || over {
+		colour = ui.Gold
+	}
+	const edge = 3
+	s.hud.Icon(r.X+edge, r.Y+edge, r.W-2*edge, ui.IconStar, ui.Ground)
+	if on || over {
+		s.hud.Icon(r.X+edge+2, r.Y+edge+2, r.W-2*edge-4, ui.IconStar, colour)
+		return
+	}
+	s.hud.Icon(r.X+edge+3, r.Y+edge+3, r.W-2*edge-6, ui.IconStar, colour)
+}
+
+// drawOwnGrid draws what is round the items of My Blocks or Blueprints,
+// scrolled by turn rows: the tab's shortcut after the last, and a line when
+// there are none. It gives where each item goes, and whether there are more
+// under them.
+func (s *scene) drawOwnGrid(g *game, p libraryPlan, turn int) (cells []libCell, more bool) {
+	k, lib := s.hud, &g.library
+	items := g.libraryItems(lib.tab)
+	shortcut := ""
+	switch {
+	case lib.tab == libMine:
+		shortcut = "+ Paint new block"
+	case g.at.realm != proto.Workshop:
+		shortcut = "+ Open Workshop"
+	}
+	n := len(items)
+	if shortcut != "" {
+		n++
+	}
+	last := max(0, (n+libCols-1)/libCols-p.rows)
+	lib.scroll = min(max(lib.scroll+turn, 0), last)
+	for i, r := range p.cells {
+		switch n := lib.scroll*libCols + i; {
+		case n < len(items):
+			cells = append(cells, libCell{item: items[n], at: r})
+		case n == len(items) && shortcut != "":
+			s.drawShortcut(g, r, shortcut)
+		}
+	}
+	if len(items) == 0 {
+		empty := "No blocks painted yet. Paint one and it shows here!"
+		if lib.tab == libPlans {
+			empty = "No blueprints yet. Build something in your workshop and save it!"
+		}
+		k.Label(p.cells[0].X, p.cells[0].Y+ui.SlotSize+4*ui.Grid, empty, ui.Body, ui.Plain, ui.TextDim)
+	}
+	return cells, lib.scroll < last
 }
 
 // drawShortcut draws a tab's shortcut in the grid's next cell: a button

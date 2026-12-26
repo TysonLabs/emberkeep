@@ -158,6 +158,12 @@ func stampOf(e proto.Event) (float64, bool) {
 		return e.At, true
 	case proto.KeyHeld:
 		return e.At, true
+	case proto.LootDropped: // the first of a fountain pops up at once
+		at := math.Inf(1)
+		for _, d := range e.Drops {
+			at = min(at, d.At)
+		}
+		return at, len(e.Drops) > 0
 	}
 	return 0, false
 }
@@ -195,6 +201,8 @@ type beast struct {
 	fading bool
 	fadeAt float64
 	top    float64
+
+	blows // what it shows of the blows it takes (reactions.go)
 }
 
 // attacking is a creature's attack, from its WindUp.
@@ -372,9 +380,7 @@ func (g *game) vanish(e proto.Vanished) {
 	// improve after the event; converting here would leave the fade tied
 	// to the older estimate while every other cue moves to the new one.
 	t.beast.fading, t.beast.fadeAt = true, e.At
-	// It shrinks away, and soft puffs and sparkles rise where it was
-	// (#204, spec 9.6).
-	g.thrown.Defeat(impact.HitSeed(int64(g.at.realm), -int64(e.ID), defeatSeed, int64(math.Round(e.At*1000))), t.beast.shown)
+	g.falls(t.beast, impact.HitSeed(int64(g.at.realm), -int64(e.ID), defeatSeed, int64(math.Round(e.At*1000))))
 	// Vanished is terminal. In particular, an open creature defeated by a
 	// player's blow must stop advertising that it can still be hit.
 	t.beast.open = false
@@ -451,6 +457,7 @@ func (g *game) windUp(e proto.WindUp) {
 		return
 	}
 	b.wind, b.open, b.mood = w, false, mood{}
+	b.flinchAt = 0 // even if the next frame is already in recovery
 	if b.kind != nil {
 		w.vary = b.kind.Vary(a, uint64(attackSeed(g.at.realm, e.ID, a.ID, e.Start)))
 	}
@@ -556,11 +563,12 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		if b == nil {
 			continue
 		}
+		if g.settings.ReducedMotion { // the setting may change during a reaction
+			b.flinchAt, b.death = 0, nil
+		}
 		shrink := 1.0
 		if b.fading {
-			// A defeated creature shrinks to nothing (#204, spec 9.6;
-			// marks.json defeat.shrink_ms).
-			s, gone := impact.DefeatShrink(now - b.fadeAt)
+			s, gone := g.shrinks(b, now)
 			if gone {
 				delete(g.things, id)
 				continue
@@ -574,6 +582,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		}
 		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
+		b.react(local, now)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {
 			size = 1
@@ -596,7 +605,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		if c.stars > 0 || c.ring > 0 {
 			cues = append(cues, c)
 		}
-		if g.drawFoeCast(id, t, size) {
+		if g.drawFoeCast(id, t, size, local) {
 			continue // one of a quest's cast (#468)
 		}
 		if b.kind != nil {
@@ -614,7 +623,9 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 					Yaw:    float32(b.turned),
 					Stance: s, Lift: lift,
 					Scale: float32(size), Squash: float32(squash),
-					Sun: 1,
+					Sun:   1,
+					Flash: float32(b.flash(local)),
+					Look:  b.kind.LookOf(b.staggered, t.health, t.most),
 				})
 			}
 		}

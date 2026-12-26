@@ -202,7 +202,7 @@
         "type": "place_block",
         "target": "small_thing"
       },
-      "locked_hint": "Look in the Build Library's last tab.",
+      "locked_hint": "Open the Build Library (X) and look in Furniture.",
       "order": 101
     },
     {

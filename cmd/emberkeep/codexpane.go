@@ -287,6 +287,9 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if demoPings(g, what) {
+		return // #609
+	}
 	if what == "party" || what == "party-family" || what == "party-invited" || what == "party-lesson" {
 		// "Your Party" for the Glasshouse (#326): three keepers and a
 		// friend invited; with two melee weapons, the start refused; or a
@@ -398,6 +401,9 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if demoBubble(g, what) {
+		return // #609
+	}
 	if what == "levelup" {
 		showLevelUp(g)
 		return
@@ -414,6 +420,10 @@ func showMenu(g *game, what string) {
 	}
 	if what == "waypoint" {
 		demoWaypoint(g) // no menu: the trail to it (#633)
+		return
+	}
+	if what == "waystone" {
+		demoWaystone(g) // no menu: fast travel's swirl (#633)
 		return
 	}
 	if what == "perk-warm_spark" {
@@ -526,6 +536,7 @@ var rpgPictures = map[string]rpgPane{
 	"map-card":            rpgMap,
 	"map-waypoint":        rpgMap,
 	"map-spot":            rpgMap,
+	"map-waystone":        rpgMap,
 	"map-friends":         rpgMap,
 	"map-zones":           rpgMap,
 	"map-no-quests":       rpgMap,

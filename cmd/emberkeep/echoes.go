@@ -269,9 +269,11 @@ func (g *game) echoKeys() {
 }
 
 // playKeysFree says whether the world's other keys may act after the Echo
-// key has had this frame. The wheel is a menu: its arrows, numbers and Y
+// and Comma keys have had this frame. A wheel is a menu: its keys
 // must not also open another menu or change the world behind it.
-func (g *game) playKeysFree(free bool) bool { return free && !g.echoes.wheel }
+func (g *game) playKeysFree(free bool) bool {
+	return free && !g.echoes.wheel && !g.pings.wheel && !g.pings.used
+}
 
 // pressEcho is what Y does: joins in with a friend, closes the wheel or
 // opens it.

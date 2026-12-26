@@ -289,6 +289,9 @@ func (g *game) promptWord() string {
 	if _, ok := g.standHere(); ok && !g.inMenu() {
 		return "Armour stand" // F there opens it (#604)
 	}
+	if _, ok := g.waystoneHere(); ok && !g.questModal() {
+		return "Waystone" // F there opens the Map to travel (#633)
+	}
 	switch {
 	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
 		return ""
