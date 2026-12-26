@@ -10,9 +10,9 @@
       "name": "Hearth-Mend",
       "note": "Send a light to a hurt friend. It finds them by itself!",
       "clip": "censer-mend",
-      "harm": 7,
+      "harm": 8,
       "wait_s": 0,
-      "shot": {"speed_blocks_s": 30, "range_blocks": 16, "width_blocks": 1.5, "assist_deg": 0},
+      "shot": {"speed_blocks_s": 30, "range_blocks": 16, "width_blocks": 1.5, "assist_deg": 0, "pierce": true},
       "own": {"hearth_mend": {"heal": 12, "aim_deg": 90, "past_blocks": 8}}
     },
     "signature": {

@@ -13,7 +13,7 @@ var (
 // HearthMend makes a shot find its own way, so that aiming costs nothing: to
 // the nearest hurt friend within its range who can be seen, whom it heals for
 // Heal; else to the enemy nearest the aim, at most Aim degrees off it, for the
-// skill's harm; else straight ahead. One that has somebody to go to may fly
+// skill's harm, and on through them if the shot pierces; else straight ahead. One that has somebody to go to may fly
 // Past blocks further than its range, for one who runs from it.
 type HearthMend struct {
 	Heal int     `json:"heal"`

@@ -83,7 +83,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	censer := Of(progress.EmberCenser)
 	orb := censer.Basic
 	mend, ok := Own[HearthMend](&orb)
-	if sh := orb.Shot; !ok || sh == nil || sh.Pierce || sh.Range != 16 || sh.Width != 1.5 || orb.Harm >= Of(progress.SwordShield).Basic.Harm || mend.Heal != 12 {
+	if sh := orb.Shot; !ok || sh == nil || !sh.Pierce || sh.Range != 16 || sh.Width != 1.5 || orb.Harm >= Of(progress.SwordShield).Basic.Harm || mend.Heal != 12 {
 		t.Errorf("hearth-mend: %+v, shot %+v, mends %+v", orb, sh, mend)
 	}
 	if orb.Act != pose.CenserMend || orb.Act.Reach != 0 || ring.Act != pose.Blessing || orb.Act.Hit != 0.2 || math.Abs(orb.Act.Length()-0.65) > 1e-9 {

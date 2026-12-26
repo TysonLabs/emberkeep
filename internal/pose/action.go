@@ -642,7 +642,7 @@ var (
 	StaffBolt = &Action{Name: "staff-bolt"}
 	StaffCast = &Action{Name: "staff-cast"}
 	// The Ember Censer's own clips (#343). CenserSwing swings the censer
-	// forward and sends the Ember Wave ahead. Blessing whirls it
+	// forward and sends the Hearth-Mend ahead. Blessing whirls it
 	// once overhead for Ring of Embers.
 	CenserSwing = &Action{Name: "censer-swing"}
 	Blessing    = &Action{Name: "blessing"}

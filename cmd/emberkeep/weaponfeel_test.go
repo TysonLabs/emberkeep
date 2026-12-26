@@ -27,7 +27,7 @@ func TestOwnHitsAreFeltByTheWeapon(t *testing.T) {
 		{"a Lantern Bolt", progress.FireStaff, true, false, feel.Weapons.FireStaff.Basic.HoldMS / 1000},
 		{"a tick of Burning Ground", progress.FireStaff, false, true, feel.Weapons.FireStaff.Skill.HoldMS / 1000},
 		{"a tick of a Lantern Bolt's burn", progress.FireStaff, false, false, feel.Weapons.FireStaff.Burn.HoldMS / 1000},
-		{"an Ember Wave", progress.EmberCenser, true, false, feel.Weapons.EmberCenser.Basic.HoldMS / 1000},
+		{"a Hearth-Mend", progress.EmberCenser, true, false, feel.Weapons.EmberCenser.Basic.HoldMS / 1000},
 		{"a swing", progress.SwordShield, false, false, impact.Feels[impact.Light].Hold},
 	} {
 		t.Run(c.name, func(t *testing.T) {

@@ -36,7 +36,7 @@ var abilityShows = []abilityShow{
 	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: gold streaks fall on the dummy's circle, each leaving an arrow of light that stands about a second"},
 	{"fire-bolt", "fire_bolt", "the Fire Staff's Lantern Bolt: its ribbon, embers and glowing head in flight, and its pop where it hits the dummy"},
 	{"burning-ground", "burning_ground", "Burning Ground: a gold rune circle round the dummy, golden flames and rising embers, for its whole life"},
-	{"ember-wave", "ember_wave", "the Ember Censer's Ember Wave: a crescent of gold light that sweeps through the dummy, with embers that drift up"},
+	{"hearth-mend", "hearth_mend", "the Ember Censer's Hearth-Mend: a crescent of gold light that sweeps through the dummy, with embers that drift up"},
 	{"ring-of-embers", "ring_of_embers", "Ring of Embers: a sky-blue rune circle in front of the character, with sky motes that rise, for its whole life"},
 	{"weak-glow", "weak_glow", "the Nature Elemental's weak glow, shown on the dummy: a gold rune circle, gold light rising round it and its core shining"},
 	{"double-spark", "double_spark", "the ×2 spark of a blow in the weak glow, shown on the dummy: a gold star burst, twice a playing"},
@@ -278,7 +278,7 @@ func abilityLoop(ability string) float64 {
 	switch ability {
 	case "rain_of_arrows", "burning_ground", "ring_of_embers":
 		return spotFrom + spotOf(ability).Seconds + 0.8
-	case "ember_wave":
+	case "hearth_mend":
 		s := shotOf(progress.EmberCenser)
 		return shotLeaves + s.Range/s.Speed + 0.6
 	case "weak_glow":
@@ -335,14 +335,14 @@ type shotShown struct {
 // the time line is the same however it was reached.
 func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 	switch ability {
-	case "arrow", "power_shot", "fire_bolt", "ember_wave":
-		f := map[string]progress.Type{"arrow": progress.Bow, "power_shot": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
+	case "arrow", "power_shot", "fire_bolt", "hearth_mend":
+		f := map[string]progress.Type{"arrow": progress.Bow, "power_shot": progress.Bow, "fire_bolt": progress.FireStaff, "hearth_mend": progress.EmberCenser}[ability]
 		s := shotOf(f)
 		gone := (t - shotLeaves) * s.Speed
 		if gone < 0 {
 			return nil, shotShown{}
 		}
-		end, linger, hits := s.Range, 0.0, ability != "ember_wave"
+		end, linger, hits := s.Range, 0.0, ability != "hearth_mend"
 		if hits {
 			end = dummyAt[0] - 0.25 - shotFrom[0] // its front face
 			linger = arrowLinger
@@ -433,7 +433,7 @@ func drawArrow(s shotShown) {
 // flight, at its hit, or with its circle full, in ms of a playing.
 var sheetAt = map[string]float64{
 	"arrow": 0.36, "power_shot": 0.36, "volley": 0.36, "bow_draw": 0.5, "rain_of_arrows": 1.0, "fire_bolt": 0.36, "burning_ground": 1.2,
-	"ember_wave": 0.5, "ring_of_embers": 1.4, "weak_glow": 1.5, "double_spark": 0.5,
+	"hearth_mend": 0.5, "ring_of_embers": 1.4, "weak_glow": 1.5, "double_spark": 0.5,
 	"level_up": 0.35,
 	// The weapon skills' (#371 S5): just after the hit, or with the
 	// circle full.

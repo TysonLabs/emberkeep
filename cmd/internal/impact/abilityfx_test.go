@@ -450,9 +450,9 @@ func TestTheBuiltInFireBoltHasATrailAndAHit(t *testing.T) {
 func TestACrescentSpreadsAcrossItsWidthAndBowsBack(t *testing.T) {
 	e1 := em("mote", "projectile", whenCastStart)
 	e1.Count, e1.AcrossShare, e1.BowBlocks = 200, []float64{-1, 1}, 1
-	useTestAbilities(t, map[string]AbilityFile{"ember_wave": {Emitters: []AbilityEmitterFile{e1}}})
+	useTestAbilities(t, map[string]AbilityFile{"hearth_mend": {Emitters: []AbilityEmitterFile{e1}}})
 	var e Effects
-	e.Track(AbilityKey{"ember_wave", 1}, Anchor{At: [3]float64{10, 1, 0}, Dir: [3]float64{1, 0, 0}, Width: 4})
+	e.Track(AbilityKey{"hearth_mend", 1}, Anchor{At: [3]float64{10, 1, 0}, Dir: [3]float64{1, 0, 0}, Width: 4})
 	var left, right, mid bool
 	for _, m := range e.Motes() {
 		z, x := m.Pos[2], m.Pos[0]

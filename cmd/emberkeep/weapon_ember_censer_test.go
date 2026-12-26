@@ -8,10 +8,10 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
-// Ember Wave (#343) is a shot, not a swing: the censer lays no blade
+// Hearth-Mend (#343) is a shot, not a swing: the censer lays no blade
 // trail and shows no melee shape on the ground, and the server is told of
 // a plain Strike, which throws the wave.
-func TestTheEmberWaveIsAShotNotASwing(t *testing.T) {
+func TestTheHearthMendIsAShotNotASwing(t *testing.T) {
 	was := models
 	models = figure.Shapes()
 	t.Cleanup(func() { models = was })

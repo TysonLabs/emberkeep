@@ -87,10 +87,10 @@ func TestAnArrowHitsTheDummyAndEnds(t *testing.T) {
 	}
 }
 
-func TestTheEmberWavePassesThroughAndEnds(t *testing.T) {
+func TestTheHearthMendPassesThroughAndEnds(t *testing.T) {
 	ended := false
-	for t0 := 0.0; t0 < abilityLoop("ember_wave"); t0 += 0.01 {
-		runs, shown := abilityStage("ember_wave", t0, 0)
+	for t0 := 0.0; t0 < abilityLoop("hearth_mend"); t0 += 0.01 {
+		runs, shown := abilityStage("hearth_mend", t0, 0)
 		if shown.on {
 			t.Fatal("the wave draws an arrow")
 		}

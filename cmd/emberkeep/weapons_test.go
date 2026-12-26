@@ -121,7 +121,7 @@ func TestEveryAbilityTheGameShowsIsInTheData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{arrow, rainOfArrows, fireBolt, burningGround, emberWave, ringOfEmbers, weakGlow, doubleSpark, bowDraw} {
+	for _, name := range []string{arrow, rainOfArrows, fireBolt, burningGround, hearthMend, ringOfEmbers, weakGlow, doubleSpark, bowDraw} {
 		if len(built.Abilities[name].Emitters) == 0 {
 			t.Errorf("abilities.json has no effect for %s", name)
 		}

@@ -33,8 +33,8 @@ var (
 	fireBoltPNG []byte
 	//go:embed art/burning_ground_48.png
 	burningGroundPNG []byte
-	//go:embed art/ember_wave_48.png
-	emberWavePNG []byte
+	//go:embed art/hearth_mend_48.png
+	hearthMendPNG []byte
 	//go:embed art/ring_of_embers_48.png
 	ringOfEmbersPNG []byte
 )
@@ -90,7 +90,7 @@ var iconArt = map[string][]byte{
 	"Rain of Arrows": rainOfArrowsPNG,
 	"Lantern Bolt":   fireBoltPNG,
 	"Burning Ground": burningGroundPNG,
-	"Ember Wave":     emberWavePNG,
+	"Hearth-Mend":     hearthMendPNG,
 	"Ring of Embers": ringOfEmbersPNG,
 	"Raise Shield":   raiseShieldPNG,
 	"Shield Bang":    shieldBangPNG,

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -123,7 +124,7 @@ func (s *twistRing) bellScore(how twistFight, seed int, play bellPlay) (harm, he
 			switch {
 			case n > 0:
 				k := w.Pick(n)
-				p.char.Loadout[play.f] = [progress.BarSlots]uint8{uint8(k.Level)}
+				p.char.Loadout[play.f] = w.Loadout([progress.BarSlots]int{n})
 				_, point := s.twistAim(p, ks, k)
 				if !(k.Spot != nil && k.Spot.Friendly()) {
 					point = near.pos
@@ -194,21 +195,27 @@ func bellLine(t *testing.T, name string, each []float64, all float64) {
 	t.Log(out)
 }
 
-// bellBars gives the bars a weapon may have at a level: all its skills, or
-// each choice of as many as there is room for.
+// bellBars gives the bars a weapon may have at a level: all its skills, the
+// signature too (#606), or each choice of as many as there is room for.
 func bellBars(w *combat.Weapon, level int) (out [][]int) {
 	var all []int
 	for i, k := range w.Skills {
-		if k.Level <= level {
+		if k.Level <= level || i+1 == w.Signature {
 			all = append(all, i+1)
 		}
 	}
-	if len(all) <= progress.BarSlots {
-		return [][]int{all}
+	var pick func(bar, rest []int)
+	pick = func(bar, rest []int) {
+		if len(bar) == progress.BarSlots || len(rest) == 0 {
+			if len(bar) == min(len(all), progress.BarSlots) {
+				out = append(out, slices.Clone(bar))
+			}
+			return
+		}
+		pick(append(slices.Clone(bar), rest[0]), rest[1:])
+		pick(bar, rest[1:])
 	}
-	for i := range all { // one skill more than there is room for
-		out = append(out, append(append([]int{}, all[:i]...), all[i+1:]...))
-	}
+	pick(nil, all)
 	return out
 }
 

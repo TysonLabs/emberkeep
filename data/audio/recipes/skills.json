@@ -865,8 +865,8 @@
       "peak": 0.8,
       "vary": {"semitones": 1, "gain": 0.1}
     },
-    "skills.ember_wave_start": {
-      "about": "Ember Wave: the censer swings for 0.33 s, and warm air goes with it",
+    "skills.hearth_mend_start": {
+      "about": "Hearth-Mend: the censer swings for 0.33 s, and warm air goes with it",
       "seed": 28207,
       "layers": [
         {"struck": {"material": "chime", "ring": 0.22}, "notes": [[98, 0.06, 0], [101, 0.17, 0], [96, 0.3, 0], [103, 0.41, 0]], "gain": 0.0705, "vary": {"semitones": 1, "gain": 0.2, "at_ms": 15}},
@@ -880,7 +880,7 @@
       "fade_out_ms": 300,
       "vary": {"semitones": 1, "gain": 0.1}
     },
-    "skills.ember_wave_travel": {
+    "skills.hearth_mend_travel": {
       "about": "A wave of warm embers glides ahead: soft air with a note in it",
       "seed": 43853,
       "layers": [
@@ -894,7 +894,7 @@
       "loop": {"ring": true},
       "peak": 0.5
     },
-    "skills.ember_wave_hit": {
+    "skills.hearth_mend_hit": {
       "about": "Embers wash over an enemy: a soft puff and one warm note",
       "seed": 57066,
       "layers": [

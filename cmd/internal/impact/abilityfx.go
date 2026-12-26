@@ -35,7 +35,7 @@ type Anchor struct {
 	Dir [3]float64
 	// Radius is the circle's radius, in blocks: the ability's own.
 	Radius float64
-	// Width is how wide the projectile is, in blocks: an Ember Wave's
+	// Width is how wide the projectile is, in blocks: a Hearth-Mend's
 	// crescent spreads across it (#355).
 	Width float64
 	// Tip and Hand are the weapon's tip and the hand, when Sockets says

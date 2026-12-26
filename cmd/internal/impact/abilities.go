@@ -224,7 +224,7 @@ var AbilityNames = []string{
 	"rain_of_arrows", // the Bow's skill
 	"fire_bolt",      // the Fire Staff's Lantern Bolt
 	"burning_ground", // the Fire Staff's skill: its cast and its flames
-	"ember_wave",     // the Ember Censer's crescent
+	"hearth_mend",     // the Ember Censer's crescent
 	"ring_of_embers", // the Ember Censer's healing ring
 	"weak_glow",      // the Nature Elemental's gold glow while it is weak (#340)
 	"double_spark",   // the ×2 spark of a blow on its weak spot (#340)

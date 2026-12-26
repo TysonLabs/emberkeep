@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -48,7 +49,7 @@ func (s *Server) hearthMend(p *player, b blow) bool {
 	o := &orb{friend: s.hurtNear(p, from, sh.Range)}
 	way := b.way(from)
 	if o.friend != nil {
-		k.Harm, sh.Mend = 0, h.Heal // it touches no enemy on its way (flyMend)
+		k.Harm, sh.Mend, sh.Pierce = 0, h.Heal, false // it touches no enemy on its way (flyMend)
 		way, _ = toward(from, chest(o.friend.pos))
 	} else if o.foe = s.orbFoe(p, b, from, way, h.Aim*math.Pi/180); o.foe != nil {
 		way, _ = toward(from, onBody(o.foe, from, way))
@@ -106,7 +107,7 @@ func (s *Server) orbFoe(p *player, b blow, from, way [3]float64, aim float64) *t
 }
 
 // steerOrbs turns each orb to where the one it goes to is now. One whose
-// friend is whole or down, or whose enemy is gone, flies straight on.
+// friend is whole or down, or whose enemy is hit or gone, flies straight on.
 func (s *Server) steerOrbs() {
 	all := keeps[orbs](s)
 	if len(all.going) == 0 {
@@ -122,7 +123,7 @@ func (s *Server) steerOrbs() {
 		switch {
 		case o.friend != nil && f.hurtFriend(o.friend):
 			at = chest(o.friend.pos)
-		case o.foe != nil && s.has(o.foe) && s.mayHurt(f.by, o.foe, s.now):
+		case o.foe != nil && !slices.Contains(f.hit, o.foe) && s.has(o.foe) && s.mayHurt(f.by, o.foe, s.now):
 			at = onBody(o.foe, f.pos, f.dir)
 		default:
 			continue

@@ -50,7 +50,7 @@ type Shot struct {
 	Burn   *Burn   `json:"burn,omitempty"`
 	// Pierce says it flies on through what it hits, hitting each enemy
 	// in its path once, until a solid block or its range (#343: the Ember
-	// Censer's Ember Wave).
+	// Censer's Hearth-Mend).
 	Pierce bool `json:"pierce,omitempty"`
 	// Through is how many enemies it goes on through before it stops on
 	// the next one (#606: a power shot, Draw.Through). 0 is none.

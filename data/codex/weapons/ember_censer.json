@@ -11,7 +11,7 @@
       "facts": [
         {"label": "Family", "value": "Support"},
         {"label": "Best at", "value": "Healing friends"},
-        {"label": "Ember Wave", "value": "9 harm"}
+        {"label": "Hearth-Mend", "value": "9 harm"}
       ],
       "unlock": {"type": "hold_weapon", "target": "ember_censer"},
       "locked_hint": "A lantern that swings. Friends like to stand near it.",
