@@ -171,6 +171,7 @@ func (s *Server) charge(p *player, b blow) {
 		if b.skill.Knock > 0 {
 			s.knock(p, t, b.skill.Knock)
 		}
+		s.heavyPoise(t, b.family, b.n, false, b.lands) // #639
 		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {

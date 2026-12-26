@@ -382,6 +382,11 @@ func TestALeashedCreatureRunsHomeAndIsWhole(t *testing.T) {
 		t.Fatalf("evading %v, after %v, attack %v, asleep %v, staggered %v", foe.evading(), foe.brain.target != nil,
 			foe.brain.attack != nil, foe.asleep(s.now), foe.staggered(s.now))
 	}
+	if !slices.ContainsFunc(events[proto.Status](s, ann.who), func(e proto.Status) bool {
+		return e.Thing == foe.id && e.What == proto.StatusStaggered && e.Until <= s.now
+	}) {
+		t.Error("nobody was told that its stagger ended")
+	}
 	if s.mayHurt(p, foe, s.now) || s.drainPoise(foe, 1e6, s.now) {
 		t.Error("it can be harmed or staggered")
 	}

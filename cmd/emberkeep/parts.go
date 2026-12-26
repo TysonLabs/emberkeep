@@ -133,6 +133,9 @@ func (g *game) learnStatus(e proto.Status) {
 		if b := g.things[e.Thing].beast; b != nil {
 			b.mood.hear(e)
 			b.grudge = b.grudge || e.What == proto.StatusGrudge
+			if e.What == proto.StatusStaggered {
+				b.reel.hears(e, s.until[e.What])
+			}
 		}
 	}
 	s.until[e.What], s.amount[e.What] = e.Until, e.Amount
@@ -149,9 +152,15 @@ func (g *game) keeperIs(who, what int, now float64) (amount, left float64, on bo
 }
 
 // reels says whether a creature's poise is broken at a server time (#635).
-func (g *game) reels(id int, now float64) bool {
-	s := g.parts.things[id]
-	return s != nil && now < s.until[proto.StatusStaggered]
+func (g *game) reels(id int, now float64) bool { return g.reelsFor(id, now) > 0 }
+
+// reelsFor gives how long a creature's stagger still lasts at a server
+// time, in seconds: 0 for one that is not staggered.
+func (g *game) reelsFor(id int, now float64) float64 {
+	if s := g.parts.things[id]; s != nil {
+		return math.Max(0, s.until[proto.StatusStaggered]-now)
+	}
+	return 0
 }
 
 // keeps gives how many caught shots a keeper keeps.

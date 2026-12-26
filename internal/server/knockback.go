@@ -3,6 +3,7 @@ package server
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/knockback"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -237,26 +238,58 @@ func (s *Server) drainPoise(t *thing, points, at float64) bool {
 	until := at + n.Window
 	*k = poise{from: at, until: until, immune: until + n.Immune, harm: n.Harm}
 	s.interrupt(t, at)
-	for _, e := range s.staggerSaid(t, at) {
+	for _, e := range s.staggerSaid(t, at, false) {
 		s.tellThing(t, e)
 	}
 	return true
 }
 
-// staggerSaid is what tells a game that a creature is staggered: that it is
+// staggerSaid is what tells a game that a creature is staggered, and so
 // held, and open to harm. A longer hold or glow it already has stands.
-func (s *Server) staggerSaid(t *thing, at float64) (out []proto.Event) {
+func (s *Server) staggerSaid(t *thing, at float64, replay bool) (out []proto.Event) {
 	k := &t.poise
 	if !t.staggered(at) {
 		return nil
 	}
-	if t.parts.stopUntil < k.until {
-		out = append(out, proto.Status{Thing: t.id, What: proto.StatusHeld, Until: k.until, At: at})
+	out = append(out, proto.Status{Thing: t.id, What: proto.StatusStaggered, Until: k.until, At: at})
+	if replay || t.parts.stopUntil < k.until {
+		out = append(out, proto.Status{Thing: t.id, What: proto.StatusHeld, Until: max(k.until, t.parts.stopUntil), At: at})
 	}
 	if t.parts.openUntil < k.until {
 		out = append(out, proto.Status{Thing: t.id, What: proto.StatusOpen, Amount: k.harm, Until: k.until, At: at})
+	} else if replay {
+		out = append(out, proto.Status{Thing: t.id, What: proto.StatusOpen, Amount: openHarm, Until: t.parts.openUntil, At: at})
 	}
 	return out
+}
+
+// steadied gives a creature its poise back whole, as a reset makes it whole
+// itself. A stagger that is on ends for the games too; a hold or a glow from
+// something else stands.
+func (s *Server) steadied(t *thing) {
+	if k := &t.parts; t.staggered(s.now) {
+		s.thingStatus(t, proto.StatusStaggered, 0, 0, s.now)
+		if k.stopUntil < t.poise.until {
+			s.thingStatus(t, proto.StatusHeld, 0, 0, max(k.stopUntil, s.now))
+		}
+		if k.openUntil < t.poise.until {
+			s.thingStatus(t, proto.StatusOpen, 0, openHarm, max(k.openUntil, s.now))
+		}
+	}
+	t.poise = poise{}
+}
+
+// heavyPoise is what a heavy blow or shot drains on top of hitPoise: a skill,
+// by its place in its weapon, or the last blow of a combo (ends).
+func (s *Server) heavyPoise(t *thing, weapon progress.Type, skill int, ends bool, at float64) {
+	name := ""
+	switch k := combat.Of(weapon).Pick(skill); {
+	case skill == 0 && ends:
+		name = knockback.Finisher
+	case skill > 0 && k != nil:
+		name = k.ID
+	}
+	s.drainPoise(t, s.knocks().Weapons[weapon.ID()].Heavy[name], at)
 }
 
 // hitPoise is what a keeper's hit drains, by the weight of the weapon in

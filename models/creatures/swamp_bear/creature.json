@@ -17,6 +17,10 @@
     "forward": 1.88,
     "up": 2.65
   },
+  "looks": {
+    "damaged": {"parts": {"body": "body_damaged.vox", "head": "head_damaged.vox", "jaw": "jaw_damaged.vox"}},
+    "staggered": {"parts": {"body": "body_staggered.vox", "head": "head_staggered.vox", "jaw": "jaw_staggered.vox"}}
+  },
   "bones": [
     {
       "name": "root"

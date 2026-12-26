@@ -394,11 +394,12 @@ func (s *Server) evade(t *thing) {
 		s.tellThing(t, proto.Closed{ID: t.id, At: s.now})
 	}
 	b.attack, b.in, b.more = nil, nil, nil
+	s.steadied(t) // #639
 	for _, told := range []struct {
 		what  int
 		until float64
 	}{{proto.StatusDrowsy, s.drowsyUntil(t)}, {proto.StatusAsleep, k.sleepUntil}, {proto.StatusWander, k.wanderUntil},
-		{proto.StatusHeld, max(k.stopUntil, t.poise.until)}, {proto.StatusOpen, max(k.openUntil, t.poise.until)}} {
+		{proto.StatusHeld, k.stopUntil}, {proto.StatusOpen, k.openUntil}} {
 		if s.now < told.until {
 			s.thingStatus(t, told.what, 0, 0, s.now)
 		}
@@ -407,7 +408,7 @@ func (s *Server) evade(t *thing) {
 		t.pinUntil = 0
 		s.tellThing(t, proto.Pinned{Thing: t.id, Until: s.now})
 	}
-	t.parts, t.poise = thingParts{}, poise{}
+	t.parts = thingParts{}
 	w.back, w.held = runsHome, 0
 	w.deadline = s.now + homeSlack
 	if speed := t.walks() * w.tune.HomeSpeed; speed > 0 {
