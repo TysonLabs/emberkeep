@@ -404,7 +404,6 @@ and the dungeons (the folder's `spring.json`, or the game's).
 | `sleep_after_s` | How long after the last keeper left its wake reach a ward sleeps (1 to 600) |
 | `heal_after_s` | How long after the last keeper left a ward its creatures are whole again (1 to 600) |
 | `back_after_s` | How long after its defeat a creature comes back at its spawn point (1 to 3600) |
-| `rest_after_s` | How long after leaving every ward a keeper's health is whole again (1 to 600) |
 | `spawn_clear_blocks` | No creature comes out with a keeper nearer its spawn point than this (0 to 32) |
 | `revive_s`, `bubble_s` | The Hearth-Bubble (#609), in the wards and at the encounter sites: how long a friend stands by to help a keeper up (0.5 to 30), and how long after the fall the bubble opens by itself (at least `revive_s`, at most 60). A dungeon's own time is `party.revive` in its file |
 | `party_health` | How many times its kind's health a creature has for one to four keepers in its ward, also as they come and go in the fight: the first is 1, then never less, at most 4 |

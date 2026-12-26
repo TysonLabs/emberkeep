@@ -603,61 +603,6 @@ func TestAKeeperUpByTheHearthStopsWatchingTheWardAtOnce(t *testing.T) {
 	}
 }
 
-// A keeper out of every ward is whole again rest_after seconds later.
-func TestAKeeperOutOfTheWardsIsWholeAgain(t *testing.T) {
-	t.Parallel()
-	s := wardServer(t, 2)
-	ann := join(t, s, "Ann")
-	kw := wardNamed(t, s, "Garden Ward")
-	stepTo(s, ann, wardSpot(t, s, kw, true, 3, 40, 15))
-	pass(s, 0.1)
-	p := s.at(ann.who)
-	p.health = 10
-	x, z := s.home(ann.who)
-	stepTo(s, ann, [3]float64{x, p.pos[1], z})
-	pass(s, s.wardRules().RestAfter-0.5)
-	if p.health != 10 {
-		t.Fatal("Ann was whole before her time")
-	}
-	pass(s, 1)
-	if p.health != p.most() {
-		t.Errorf("out of the wards Ann's health is %d of %d", p.health, p.most())
-	}
-	// Hurt again away from every ward, she heals as anywhere else on the
-	// land: the wards' rest is for leaving a ward only.
-	p.health = 10
-	pass(s, s.wardRules().RestAfter+1)
-	if p.health == p.most() {
-		t.Error("a keeper hurt away from the wards was made whole by their rest")
-	}
-}
-
-// A world with no Keep has no wards, and its packs' keepers rest all the same.
-func TestAKeeperOutOfAPackOfAHomeWorldIsWholeAgain(t *testing.T) {
-	t.Parallel()
-	s := homeZonesServer(t, 7, 2)
-	ann := join(t, s, "Ann")
-	p := s.at(ann.who)
-	p.safeUntil = math.Inf(1)
-	pk := homeZones(s)[meadowID][0]
-	comeTo(t, s, ann, pk)
-	stepTo(s, ann, offEdge(s, pk, -1))
-	pass(s, 0.1)
-	if p.inWard != s.packs.ward {
-		t.Fatal("Ann is not at the pack")
-	}
-	p.health = 10
-	stepTo(s, ann, homeStand(s))
-	pass(s, s.wardRules().RestAfter-0.5)
-	if p.health != 10 {
-		t.Fatal("Ann was whole before her time")
-	}
-	pass(s, 1)
-	if p.health != p.most() {
-		t.Errorf("away from the pack Ann's health is %d of %d", p.health, p.most())
-	}
-}
-
 // Wards are not saved: a loaded world has them asleep, and a keeper in a
 // ward wakes it again on the first tick.
 func TestWardsSleepThroughASaveAndLoad(t *testing.T) {

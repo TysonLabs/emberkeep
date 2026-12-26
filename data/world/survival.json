@@ -1,0 +1,7 @@
+{
+  "$schema_version": 1,
+  "note": "Health Potions, Health Orbs, refills and the rest out of a fight (#670, docs/aggro_leashing_and_survivability.md on the design branch). Every share is of a keeper's most health. more gives one more charge each, in order, for what the keeper has done and the world has saved already: dungeons is how many dungeons they have cleared, hearth the tier of their own hearth. chance is an orb's chance from a creature, elite_chance from a pack's leader, a strong foe or a boss; both are multiplied by hurt_times while a keeper who took part has less than hurt_below of their health. notch_orbs is the fewest and the most orbs for each keeper there when a boss's health falls past 75, 50 and 25 %.",
+  "potion": {"charges": 4, "more": [{"dungeons": 1}, {"hearth": 1}], "heal": 0.35, "slow_heal": 0.15, "slow_s": 3, "slow_every_s": 1, "wait_s": 1},
+  "orb": {"chance": 0.15, "elite_chance": 0.35, "hurt_below": 0.6, "hurt_times": 2, "reach": 2.5, "heal": 0.15, "lasts_s": 30, "most_live": 12, "notch_orbs": [2, 3]},
+  "rest": {"after_s": 5, "share_per_s": 0.08}
+}

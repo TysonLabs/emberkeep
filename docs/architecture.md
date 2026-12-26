@@ -3522,9 +3522,8 @@ open world" in [The Keep](keep.md).
   may have walked out of the ward's reach since, and the game forgets a
   friend's fall and revive ring on `Gone`.
   In a dungeon and in Sparring none of this holds: `UpAt` is
-  0 in the one, and the revive takes `party.revive.seconds`. Out of every ward for `rest_after_s` (10 s), a keeper's
-  health is whole again (`Vitals`), also in a world with no Keep, where it is
-  the packs they leave.
+  0 in the one, and the revive takes `party.revive.seconds`. A keeper rests by one rule
+  wherever they are ("Potions, orbs and sealed arenas", #670).
 - **XP and drops.** A creature beaten gives every keeper in its ward the
   enemy XP (`awards.enemy`) and their own drop for its level (part K10,
   below).

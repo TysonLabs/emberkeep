@@ -183,7 +183,9 @@ func (s *Server) sceneLeaves(p *player) {
 	}
 	s.echoStop(p)
 	s.questTold = nil // so that a step everybody hears of is told again
-	p.echo, p.charm, p.restAt = echoes{}, proto.CharmUsed{}, 0
+	p.echo, p.charm = echoes{}, proto.CharmUsed{}
+	s.refill(p) // #670
+	s.dropOrbs(p)
 	p.charmAgain, p.helpAt = 0, 0
 	p.packXP, p.packRemainder = nil, 0 // the last scene's
 }

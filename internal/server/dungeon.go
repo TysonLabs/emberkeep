@@ -477,6 +477,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 		return
 	}
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
+	s.orbFrom(t, r.players) // #670
 	for _, p := range r.players {
 		s.award(r, p, s.tuning().Awards.Enemy, xpFrom{proto.XPEnemy, t.pos})
 		s.lootFor(r, p, t.loot)

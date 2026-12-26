@@ -171,7 +171,7 @@ func (s *Server) awake() int {
 // wardTick moves the wards on to now: each wakes, sleeps, takes in and
 // lets out keepers, tells those near it of its creatures, gets its downed
 // keepers up and heals its creatures; then creatures
-// come out where they may, and keepers out of every ward rest.
+// come out where they may.
 func (s *Server) wardTick() {
 	s.makeWards()
 	rules := s.wardRules()
@@ -179,19 +179,6 @@ func (s *Server) wardTick() {
 		s.wardMoveOn(kw, rules)
 	}
 	s.wardSpawns(rules)
-	// Rest: only a keeper who left a ward or the packs (restAt set) is made
-	// whole, and once; a keeper hurt anywhere else heals as before. A world
-	// with no Keep has no wards of its own, but its packs' keepers rest too.
-	for _, p := range s.players {
-		if p.restAt == 0 || s.now < p.restAt || !p.here || p.in != proto.Land || p.inWard != nil || p.down {
-			continue
-		}
-		p.restAt = 0
-		if p.health < p.most() {
-			p.health = p.most()
-			s.tellIn(proto.Land, nil, p.vitals())
-		}
-	}
 }
 
 // wardMoveOn moves one ward on to now.
@@ -369,7 +356,6 @@ func (s *Server) outOfWard(p *player, home bool) {
 		r.players = slices.DeleteFunc(r.players, func(o *player) bool { return o == p })
 	}
 	s.untaunt(p)
-	p.restAt = s.now + s.wardRules().RestAfter
 	if p.down {
 		p.resetVitals()
 		if p.here {
@@ -464,6 +450,7 @@ func (s *Server) wardDefeat(r *run, t *thing) {
 			sl.thing, sl.back = nil, s.now+s.wardRules().BackAfter
 		}
 	}
+	s.orbFrom(t, r.players) // #670
 	for _, p := range r.players {
 		g := p.char.Gain(s.tuning(), s.tuning().Awards.Enemy)
 		s.gained(p, g, xpFrom{proto.XPEnemy, t.pos})
@@ -481,6 +468,7 @@ func (s *Server) healWard(kw *keepWard) {
 		b := t.brain
 		b.target, b.taunt, b.tauntUntil = nil, nil, 0
 		t.poise = poise{}
+		t.notches = 0 // #670
 		if t.health < t.most {
 			t.health = t.most
 			s.tellOf(kw.run, t.said())
