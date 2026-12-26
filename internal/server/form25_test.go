@@ -122,7 +122,6 @@ func TestTheRequestsOfNewProtocolsDoNothingYet(t *testing.T) {
 	}
 	before := saved()
 	for _, r := range []proto.Request{
-		proto.Block{On: true},
 		proto.DuelAct{Act: proto.DuelAsk, Who: bob.who, Size: 1, EqualGear: true},
 		proto.DuelAct{Act: -1, Who: 99, Size: 1 << 30},
 		proto.ArrivalAct{Act: proto.ArrivalLight},

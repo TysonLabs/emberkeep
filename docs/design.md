@@ -934,6 +934,13 @@ of a roll no attack of a creature touches the player, telegraphed or not
 and the end of the roll are open. A roll through an attack is a clean
 dodge. The times are data: "The dodge roll" in [Movement](movement.md).
 
+**Block and parry** (#635, decided by the owner). Holding the right mouse
+button with the Sword & Shield raises the shield: half the harm from the
+front 120°, at 45% of the walk. Raised just before a blow lands, it is a
+Perfect Parry: no harm, and the next hit is a strong counter. A miss costs
+nothing. See "The held block and the Perfect Parry" in
+[Movement](movement.md).
+
 **A hit in the fall of a jump** (#635). A melee hit that lands while the
 player falls from a jump does a quarter more harm, and its number is
 gold. A shot, a spot on the ground and a fall off a ledge get nothing.

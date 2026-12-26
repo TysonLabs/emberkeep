@@ -91,6 +91,7 @@ func (g *game) changeMode() {
 		}
 		g.dropBlow() // the server gives the blow up too (#246)
 		g.lowerGuard()
+		g.dropBlock()
 		g.mode = building
 		g.fight.PutAway()
 	} else {
@@ -157,6 +158,7 @@ func (g *game) strikeBlow(skill int) bool {
 	if g.guardRested() {
 		g.anim.Stop() // the blow comes from behind the raised shield
 	}
+	g.dropBlock()
 	if !g.anim.Start(s.Act) {
 		return false
 	}
@@ -399,8 +401,9 @@ func (g *game) moveCancel(now [2]float64) {
 // server is told of the roll for it too.
 func (g *game) rollCancels() {
 	lowered := g.lowerGuard()
-	stopped := g.stopTurns()          // Spinning Top (#481)
-	stopped = g.stopHold() || stopped // #469
+	lowered = g.dropBlock() || lowered // #635
+	stopped := g.stopTurns()           // Spinning Top (#481)
+	stopped = g.stopHold() || stopped  // #469
 	if g.rollCancelsBlow() || lowered || stopped {
 		g.tell(proto.Roll{})
 	}
@@ -783,7 +786,8 @@ func (g *game) ageThings(dt float64) {
 }
 
 // fightWork is one frame of fighting: the keys that aim a skill, then the
-// mouse. Left attacks and right puts an aimed skill away.
+// mouse. Left attacks. Right puts an aimed skill away, or raises the shield
+// for as long as it is held (block.go).
 //
 // The mouse is captured in fighting mode in every view, until Tab frees it
 // (#284). A press acts at once, also one let go again before the frame
@@ -813,6 +817,9 @@ func (g *game) fightWork(sc *scene, captured bool, dt float32) {
 	})
 	g.target = target{}
 	if away {
+		if _, aimed := g.fight.Aimed(); aimed == 0 {
+			g.blockPress() // #635
+		}
 		g.fight.PutAway()
 		g.skillKey = skillKey{}
 	}

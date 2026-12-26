@@ -19,7 +19,7 @@ see "The relaxed idle and run".
 | `slash.json` | The sword's sweep: the basic attack of the sword and shield. Slash v2 (#232): a diagonal forehand cut, hips first. Wind-up 220 ms, strike 140 ms, recovery 300 ms; the hit at 332 ms, back to Ready at 660 ms |
 | `chop.json` | An overhead chop |
 | `thrust.json` | A thrust straight ahead |
-| `block.json` | Raise Shield. A `full` clip from the storyboards (#478): the shield a wall in front of the chest and the body sunk in behind it, the sword out behind. Wind-up 120 ms, strike 500 ms, recovery 200 ms; the hit at 120 ms. The guard lasts longer (2.5 s) than the clip (820 ms), so the game holds the body at the end of the strike until the guard ends, or a blow or a roll takes over (`holdGuard`). |
+| `block.json` | Raise Shield. A `full` clip from the storyboards (#478): the shield a wall in front of the chest and the body sunk in behind it, the sword out behind. Wind-up 120 ms, strike 500 ms, recovery 200 ms; the hit at 120 ms. The guard lasts longer (2.5 s) than the clip (820 ms), so the game holds the body at the end of the strike until the guard ends, or a blow or a roll takes over (`holdGuard`). The held block (#635) plays it too, for as long as the button is down. |
 | `combo.json` | The sword and shield's 1-2-3 combo (#243), all three blows on one clock: slash down (hit 332 ms), slash up (hit 832 ms), a clockwise spin and the shield finisher (hit 1410 ms), back to Ready at 1880 ms. Design's approved `combo_123_slash_slashup_finisher.json`, copied byte for byte with only its `"action"` changed to `combo`. Its `hit_ms` is slash down's; the later hits are in `movement/fluidity.json` (see [Movement and combat fluidity](movement.md)) |
 | `combo-broken.json` | The combo broken after hit 2 (#243): the same as `combo.json` up to 910 ms, then a recovery to Ready at 1160 ms. Design's approved clip, copied the same way with its `"action"` changed to `combo-broken`. The game plays it when no click comes after slash up |
 | `slam.json` | Shield Slam. A `full` clip from the storyboards (#478): the shield goes up over the hat like a lid, slowly, then its edge is driven into the ground and the body stops dead over it. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms. |
@@ -1025,6 +1025,7 @@ A creature's clip may start an effect or a cue at one of its bones
   | `ruin_stomp` | stone chips, moss, dust and pale gold sparkles all round | Mossy Ruin Golem's special, at both forearms |
   | `pollen_pop` | a ring of gold and green pollen | Sproutling's special, at the body |
   | `poise_break` | a cream star, sparks, and gold sparkles that fall | A strong creature's poise breaks (#639), at its weak spot |
+  | `perfect_parry` | a small gold star and gold sparks all round | A Perfect Parry (#635), before the shield |
   | `bramble_burst` | leaves and dry thorns all round | Brambleback's special, at the body |
   | `prism_dart` | a small glowing pastel orb with a trail | Glasswing Moth's attack, at the head |
   | `prism_dust` | a ring of pastel glass panes and sparkles | Glasswing Moth's special, at the body |

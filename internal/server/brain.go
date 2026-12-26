@@ -410,16 +410,18 @@ func (s *Server) landAttack(t *thing, at float64) {
 		s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
 		return
 	}
-	hit := false
+	hit, turned, rolled := false, false, false
 	bat := s.batted(t, at)
 	if bat != nil {
 		s.batBack(t, bat, at)
 	}
 	for _, p := range t.run.players {
-		if !t.run.up(p) || !sameFloor(t, p) || bat != nil && flat(p.pos, t.pos) >= flat(bat.pos, t.pos) {
+		if !t.run.up(p) || walled(p, t) || !sameFloor(t, p) || bat != nil && flat(p.pos, t.pos) >= flat(bat.pos, t.pos) {
 			continue
 		}
-		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) && !p.untouchable(at) {
+		in := b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth)
+		rolled = rolled || in && p.untouchable(at)
+		if in && !p.untouchable(at) {
 			// A keeper can step home during the wind-up and still be in the attack.
 			if d := t.den(); d != nil && d.pocket.home != nil && d.pocket.home(p.pos) {
 				continue
@@ -429,6 +431,11 @@ func (s *Server) landAttack(t *thing, at float64) {
 				harm = b.harm
 			}
 			if !s.covered(t, p) { // behind a Little Wall (#480)
+				if p.parries(t, at) {
+					turned = true
+					s.parried(p, t, at)
+					continue
+				}
 				was := p.health
 				if s.harm(p, t, t.hits(harm), at) {
 					hit = true
@@ -460,6 +467,13 @@ func (s *Server) landAttack(t *thing, at float64) {
 		return
 	}
 	s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
+	// Good timing, once for each blow however many keepers had it (#635).
+	switch {
+	case turned:
+		s.turned(t, at)
+	case rolled:
+		s.wear(t, s.knocks().Poise.Roll, at)
+	}
 }
 
 // roam moves a creature with no attack under way, and starts one when its

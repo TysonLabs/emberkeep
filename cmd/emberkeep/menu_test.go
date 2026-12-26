@@ -23,6 +23,21 @@ func TestEveryViewSaysEscOpensTheMenu(t *testing.T) {
 	}
 }
 
+// The first line of the debug text fills a window 1920 wide (1870 of its
+// pixels), so the block is named in the second line, which has room.
+func TestTheBlockIsNamedWhereTheDebugTextHasRoom(t *testing.T) {
+	const fits = 250 // letters of 18 pixels high in 1920
+	first := (&game{mode: fighting}).controlHelp()
+	for _, line := range []string{first, fightHelp} {
+		if len(line) > fits {
+			t.Errorf("a line of %d letters runs out of the window: %q", len(line), line)
+		}
+	}
+	if !strings.Contains(fightHelp, "Hold right click block") || !strings.Contains(first, "R drink a potion") {
+		t.Errorf("the debug text leaves out the block or the potion: %q, %q", first, fightHelp)
+	}
+}
+
 func TestEscOpensTheMenuAndClosesTheInnermostThing(t *testing.T) {
 	g := fighter()
 	g.escape()

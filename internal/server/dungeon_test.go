@@ -666,4 +666,10 @@ func TestAnyRollEndsBraveAndBold(t *testing.T) {
 	if s.braveAndBold(r, p) {
 		t.Error("a roll with no blow under way did not count")
 	}
+	delete(r.delve.guarded, p)
+	s.Handle(ann, proto.Stance{Fighting: true})
+	s.Handle(ann, proto.Block{On: true})
+	if s.braveAndBold(r, p) {
+		t.Error("a held block did not count (#635)")
+	}
 }

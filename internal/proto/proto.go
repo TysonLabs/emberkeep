@@ -780,7 +780,8 @@ type Mended struct {
 }
 
 // Guarded says that a keeper raised their shield (protocol 17, #371 S3:
-// Raise Shield): from From to Until, hits from the front take less harm.
+// Raise Shield): from From to Until, hits from the front take less harm. A held
+// block (#635) has its Until far ahead, and is told again as it is lowered.
 // A dodge roll, putting the weapon away or going down lowers it at once:
 // the server tells it again with Until the moment it was lowered. A game
 // shows the gold half-circle in front of the keeper while it is up.

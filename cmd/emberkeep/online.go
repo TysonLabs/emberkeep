@@ -445,6 +445,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.healFelt(e)
 		case proto.Guarded:
 			g.learnGuarded(e) // #371 S3
+		case proto.Parried:
+			g.learnParried(e) // #635
 		case proto.Warded:
 			g.learnWarded(e)
 		case proto.Pinned:
@@ -579,7 +581,7 @@ func (g *game) report(dt float64) {
 	if g.sinceReport += dt; g.sinceReport < reportEvery {
 		return
 	}
-	if pos, yaw, aim, rise := g.player.Pos, g.turned, g.aimYaw(), g.riseNow(); pos != g.reported || yaw != g.reportedYaw || aim != g.reportedAim || rise != g.reportedRise {
+	if pos, yaw, aim, rise := g.player.Pos, g.shownYaw(), g.aimYaw(), g.riseNow(); pos != g.reported || yaw != g.reportedYaw || aim != g.reportedAim || rise != g.reportedRise {
 		g.tell(proto.Moved{Pos: pos, Yaw: yaw, Aim: aim, Rise: rise}) // the aim: the camera's in fighting mode (#235)
 		g.reported, g.reportedYaw, g.reportedAim, g.reportedRise, g.sinceReport = pos, yaw, aim, rise, 0
 	}

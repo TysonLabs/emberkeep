@@ -379,6 +379,7 @@ The shared parts, for any skill that uses them:
 | A parcel is put down, is set off | `building.place_small`, `hits.pin` |
 | A cup is put down, is drunk | `herb_satchel.quick_sip_end`, `quick_sip_start` |
 | A shot flies home, is caught, bounces, is turned back | `weapons.staff_swish`, `building.take_small`, `hits.metal`, `weapons.shield_block` |
+| A keeper parries a blow (#635) | `weapons.shield_block` with `quests.anvil_strike` |
 | A thrown seed is turned back, burns up | `weapons.shield_block`, `hits.burn` |
 | A state comes over somebody | `stateSounds`: staggered (`hits.weak_spot`; the held and open that come with it are silent), held, open, hidden, haste, safe, a caught shot kept. A creature that wanders giggles in its own `idle`. The others show and do not sound |
 

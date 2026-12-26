@@ -17,20 +17,17 @@ import (
 func (s *Server) raise(p *player, b blow) {
 	g := b.skill.Guard
 	p.guard, p.guardFrom, p.guardUntil = g, b.lands, b.lands+g.Seconds
-	s.tellIn(p.in, nil, proto.Guarded{Who: p.number, From: p.guardFrom, Until: p.guardUntil})
+	s.tellIn(p.in, nil, s.guardSaid(p))
 }
 
-// lower ends a player's raised shield at once: a dodge roll, the weapon
+// lower ends a player's raised shield and held block at once: a dodge roll, the weapon
 // put away, going down or leaving a run. Everyone in their world is told
 // it is down, if it was still up.
 func (s *Server) lower(p *player) {
-	if p.guard == nil {
-		return
-	}
-	up := s.now < p.guardUntil
-	p.guard, p.guardFrom, p.guardUntil = nil, 0, 0
+	up := p.block.up || p.guard != nil && s.now < p.guardUntil
+	p.guard, p.guardFrom, p.guardUntil, p.block.up = nil, 0, 0, false
 	if up {
-		s.tellIn(p.in, nil, proto.Guarded{Who: p.number, From: s.now, Until: s.now})
+		s.tellIn(p.in, nil, s.guardSaid(p))
 	}
 }
 
@@ -53,7 +50,7 @@ func (s *Server) guarded(p *player, by *thing, harm int, at float64) int {
 	if harm <= 0 {
 		return harm
 	}
-	taken := p.guards(by, harm, at)
+	taken := min(p.guards(by, harm, at), p.behind(by, harm, at)) // the better one, not both (#635)
 	for _, o := range s.players {
 		if s.shelters(o, p) {
 			taken = min(taken, o.guards(by, harm, at)) // Umbrella (#481)
@@ -104,9 +101,10 @@ func (s *Server) taunt(p *player, t *thing, until float64) {
 	}
 }
 
-// untaunt ends every Shield Bang taunt owned by a keeper who went down or
-// left the run. In particular, it must not resume after a quick revive.
+// untaunt ends a keeper's Shield Bang taunts and parry counter on going
+// down or leaving the run. Neither resumes after a quick revive.
 func (s *Server) untaunt(p *player) {
+	s.endCounter(p)
 	for _, t := range s.things {
 		if b := t.brain; b != nil && b.taunt == p {
 			b.taunt, b.tauntUntil = nil, 0

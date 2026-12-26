@@ -284,6 +284,9 @@ func (s *Server) bossReset(a *arena) {
 		}
 		return true
 	})
+	for _, p := range a.inside {
+		s.endCounter(p) // of a parry (#635)
+	}
 	a.phase = proto.PhaseWhole
 	s.arenaOpens(a)
 	a.calm = s.now + tune.Calm

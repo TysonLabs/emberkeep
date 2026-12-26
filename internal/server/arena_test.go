@@ -7,8 +7,10 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/arenas"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -136,13 +138,16 @@ func TestABossIsWholeWithNobodyLeftToFight(t *testing.T) {
 			boss.parts.sleepFrom, boss.parts.sleepUntil = s.now, s.now+60
 			s.burns = append(s.burns, &burn{t: boss})
 			a.phase, boss.notches = proto.PhaseHalf, 2
+			boss.poise.drained, boss.poise.last, boss.poise.immune = 50, s.now, s.now+60
+			ann := s.at(cs[0].who)
+			ann.block.counter = s.now + 60
 			s.Events(cs[1].who)
 			end(s, a, cs[0])
 			pass(s, 0.05)
 			if a.on || len(a.inside) != 0 || a.pocket.fought {
 				t.Fatalf("it is still shut: %v, %d inside", a.on, len(a.inside))
 			}
-			if boss.notches != 0 || boss.health != boss.most || a.phase != proto.PhaseWhole || flat(boss.pos, home) > 0.01 || boss.staggered(s.now) || boss.parts.sleepUntil > s.now || len(s.burns) != 0 {
+			if boss.poise != (poise{}) || ann.block.counter != 0 || boss.notches != 0 || boss.health != boss.most || a.phase != proto.PhaseWhole || flat(boss.pos, home) > 0.01 || boss.staggered(s.now) || boss.parts.sleepUntil > s.now || len(s.burns) != 0 {
 				t.Errorf("%d of %d health, phase %d, %v from home, %d burns", boss.health, boss.most, a.phase, flat(boss.pos, home), len(s.burns))
 			}
 			if e, ok := last[proto.Arena](s.Events(cs[1].who)); !ok || e.Until == 0 {
@@ -172,6 +177,7 @@ func TestAKeeperGetsUpAtTheGate(t *testing.T) {
 	if !ann.down || !a.on || ann.arena != a {
 		t.Fatal("with Bob up, Ann is up or out of the fight")
 	}
+	ann.flask.charges, bob.flask.charges = 0, 0
 	s.knockDown(bob, s.now)
 	pass(s, 0.05)
 	if a.on || boss.health != boss.most {
@@ -184,7 +190,7 @@ func TestAKeeperGetsUpAtTheGate(t *testing.T) {
 	pass(s, 0.3)
 	for _, p := range []*player{ann, bob} {
 		away := a.pocket.away(p.pos)
-		if p.down || p.health != p.most() || away <= 0 || away > arenas.Built().GateNear || !s.safeGround(p.pos) || p.pos[0] < a.pocket.X {
+		if p.down || p.health != p.most() || p.flask.charges != s.mostCharges(p) || away <= 0 || away > arenas.Built().GateNear || !s.safeGround(p.pos) || p.pos[0] < a.pocket.X {
 			t.Errorf("%s: down %v, %v outside the edge at %v", p.name, p.down, away, p.pos)
 		}
 	}
@@ -394,6 +400,34 @@ func TestArenaShotAtARestingBossBounces(t *testing.T) {
 	s.flyShot(f)
 	if e, ok := last[proto.Hurt](s.Events(p.number)); !ok || e.ID != boss.id || e.Harm != 0 {
 		t.Fatalf("the arrow shows %+v, %v", e, ok)
+	}
+}
+
+// Good timing outside the edge is worth nothing: no parry, and no poise.
+func TestNoParryOverAnArenasEdge(t *testing.T) {
+	t.Parallel()
+	for name, do := range map[string]func(s *Server, p *player, at float64){
+		"a parry": func(_ *Server, p *player, at float64) { p.block = holding{up: true, timed: true, from: at - 0.05} },
+		"a roll": func(_ *Server, p *player, at float64) {
+			p.hasRolled, p.rolled = true, at-fluidity.Tuned().Roll.UntouchableStartMS/1000
+		},
+	} {
+		s, a, boss, cs := arenaFight(t, "Ann", "Bob")
+		p := s.at(cs[1].who)
+		for _, in := range []bool{false, true} {
+			away := map[bool]float64{false: 1, true: -1}[in]
+			stepTo(s, cs[1], offEdge(s, a.pocket, away))
+			pass(s, 0.05)
+			p.safeUntil, p.yaw = 0, math.Pi
+			boss.poise, boss.pos = poise{}, offEdge(s, a.pocket, away-2)
+			s.startAttack(boss, creature.StoneSweep, 0, []combat.Area{{Form: combat.Circle, At: p.pos, Radius: 3}}, 0, 20)
+			at := boss.brain.hitAt()
+			do(s, p, at)
+			s.landAttack(boss, at)
+			if worn := boss.poise.drained > 0; worn != in {
+				t.Errorf("%s with Bob inside %v: poise worn %v", name, in, worn)
+			}
+		}
 	}
 }
 

@@ -52,6 +52,9 @@ in it does not open in 2.9.0 again. Try a copy of a world.
   back? Run or roll the moment you arrive: do your friends still see you move?
 - **Friendly duels (#635).** On the sand of the training grounds, press Tab, Sparring, and ask a friend. Is the round of
   90 seconds right, and does nobody get hurt outside the duel?
+- **Block and parry (#635).** `make playtest SCENE="crystal_troll"` with the Sword & Shield. Hold the right mouse
+  button: is half the harm worth the slow walk? Raise the shield just before a claw lands: can a child do it in a few
+  tries, and is it clear that it worked? Tap fast: does it feel fair that only the first tap parries?
 - **A Heroic boss (#635).** `make playtest SCENE="heroic_crystal_troll"` starts before the banner. Is it a dare, or unfair?
 - **New moves (#606).** Hold the Bow for a power shot, and use Volley. Click with the Fire Staff, then press 1 for Arcane
   Nova. Is your bar as you chose it?

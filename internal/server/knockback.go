@@ -47,7 +47,7 @@ func (s *Server) stands(t *thing) knockback.Stand {
 		rank = n.Ranks.EndBoss
 	}
 	kind := n.Creatures[kindNames[t.kind]]
-	return knockback.Stand{Resists: max(rank.Resists, kind.Resists), Poise: max(rank.Poise, kind.Poise)}
+	return knockback.Stand{Resists: max(rank.Resists, kind.Resists), Poise: max(rank.Poise, kind.Poise), Timed: max(rank.Timed, kind.Timed)}
 }
 
 // push is every push of a hit: a skill's, a basic attack's and Big Shove's.
@@ -210,29 +210,41 @@ type poise struct {
 // staggered says whether a creature's poise is broken at a moment.
 func (t *thing) staggered(at float64) bool { return at >= t.poise.from && at < t.poise.until }
 
-// drainPoise takes so many points of a creature's poise at a moment, and says
-// whether that broke it. It is the one way to drain poise: every hit does, and
-// a perfect parry or a heavy finisher may drain more.
+// drainPoise takes so many points of a creature's poise at a moment, as a hit
+// does, and says whether that broke it.
+func (s *Server) drainPoise(t *thing, points, at float64) bool {
+	return s.drain(t, points, s.stands(t).Poise, s.knocks().Poise.Refills, at)
+}
+
+// wear takes a share of a creature's whole poise, as good timing does: a
+// perfect parry, its counter and a roll through an attack (#635). It is the
+// one way to drain a timed_poise, which does not refill in a fight.
+func (s *Server) wear(t *thing, share, at float64) bool {
+	n := s.stands(t)
+	if n.Poise == 0 {
+		return s.drain(t, share*n.Timed, n.Timed, math.Inf(1), at)
+	}
+	return s.drain(t, share*n.Poise, n.Poise, s.knocks().Poise.Refills, at)
+}
+
+// drain is the one way to drain poise. full is how much there is of it, and it
+// is full again after refills seconds undrained.
 //
 // A break gives up the attack the creature winds up, whatever it is, and
 // staggers it for poise.window_s: it stands and takes harm_factor times the
 // harm. Nothing drains it then, nor for immune_s after, and its poise is full
 // again. So however many keepers hit it, it fights most of the time. With
 // poise.on false in the data this does nothing at all.
-func (s *Server) drainPoise(t *thing, points, at float64) bool {
+func (s *Server) drain(t *thing, points, full, refills, at float64) bool {
 	n, k := &s.knocks().Poise, &t.poise
-	if !n.On || t.brain == nil || t.health <= 0 || t.evading() || points <= 0 || at < k.immune {
+	if !n.On || t.brain == nil || t.health <= 0 || t.evading() || points <= 0 || full == 0 || at < k.immune {
 		return false
 	}
-	full := s.stands(t).Poise
-	if full == 0 {
-		return false
-	}
-	if at >= k.last+n.Refills {
+	if at >= k.last+refills {
 		k.drained = 0
 	}
 	k.drained, k.last = k.drained+points, max(k.last, at)
-	if k.drained < full {
+	if k.drained < full-1e-9 {
 		return false
 	}
 	until := at + n.Window

@@ -17,7 +17,7 @@ import (
 // number, clip, Twist and mastery of each. A weapon being built must not
 // change them. Whoever tunes a starter on purpose puts the new sum here.
 var starterSums = map[progress.Type]string{
-	progress.SwordShield: "00379fa7375ea46b",
+	progress.SwordShield: "6b719e4f5252a1c7",
 	progress.Bow:         "96cb4a910c40e87c",
 	progress.FireStaff:   "88ca738312cf0c16",
 	progress.EmberCenser: "71aa1c5bfab36be5",

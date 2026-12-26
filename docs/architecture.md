@@ -2378,7 +2378,7 @@ How these features use older messages.
 
 | What | Carried by |
 |---|---|
-| A held block, seen by others | `Guarded` with an `Until` far ahead as it is raised, and again with `Until` at the time it is lowered. It goes to everyone in the world, and to who comes later |
+| A held block, seen by others (built, #635) | `Guarded` with an `Until` far ahead as it is raised, and again with `Until` at the time it is lowered. It goes to everyone in the world, and to who comes later |
 | Health of a potion or an orb | `Mended` with `By` 0 for each part that heals, for the +n; `Vitals` where no +n is to show |
 | Regeneration out of combat | `Vitals`. The keeper's game sees its health rise with the same `Most`, no `Mended`, and no slow part of a potion under way (`Potions.Until`): that is regeneration, and its bar shimmers |
 | A boss's bar on the land, its phase and its reset | `Boss`. The notches are 75, 50 and 25 % of the thing's `Most`. `Phase` is `PhaseWhole` or `PhaseHalf`, or -1 for a boss with no phases. The Nature Elemental alone has `PhaseRoots` to `PhaseBlossom` with the same numbers: the `Kind` tells which. A reset is a `Boss` with full `Health` and `PhaseWhole`, and an `Arena` with its `Until`. On the land a `Boss` goes to the keepers in the fight, and one with `Health` 0 says that they are in it no more: their bar goes |
@@ -2934,8 +2934,13 @@ placeholder for Design and the playtest.
   comes up on, whatever it resists. It goes through nothing either.
 - **Poise** is what a strong creature or a boss has against being staggered
   (`poise.on` turns it all on or off). A common creature has none (0) and is
-  never staggered, nor is the Acorn Slinger.
-- **The end boss has poise 0 as shipped**, so nothing staggers him. The code
+  never staggered by poise, nor is the Acorn Slinger. A Perfect Parry makes it reel for a moment (#635).
+- **Good timing drains a share of the whole poise** (`Server.wear`, #635): a
+  Perfect Parry, the counter after it, and a roll through a blow. The shares
+  are `poise.parry_share`, `counter_share` and `roll_share`.
+- **The end boss has poise 0 as shipped**, so no plain hit staggers him. He has
+  `timed_poise`, which only good timing drains and which does not refill in
+  the fight: three parries break him, or ten rolls through his blows. The code
   for it is there and tested. With poise off, three weapon pairs are already
   14 to 15% apart against him, and their tests allow 15%: any stagger, rare or
   not, moves some of them over it. Bring those weapons closer first, then set
@@ -2943,7 +2948,6 @@ placeholder for Design and the playtest.
 - `Server.drainPoise(t, points, at)` is the one way to drain poise. Each hit
   drains what its weapon does (`hitPoise`). A combo's finisher and the skills
   named in the weapon's `heavy` drain their own points on top (`heavyPoise`).
-  A perfect parry is to call it with its own points.
 - **How often** (`TestHowOftenAFightStaggers`): two to four breaks in 45 s of
   a solo fight with every weapon, and always fewer than its attacks. A weapon
   that hits seldom drains more with each hit.
@@ -3853,21 +3857,21 @@ A tick has 50 ms, so creatures need not be sent by distance yet (#595).
   sides. The game holds its body inside after each tick (`Player.Enclose`), and
   the server holds what a game says (`enclosed`). It has no top, so no roll,
   leap, blink, push, block or flight goes over it. Creatures stay in as well.
-- **Across it** nobody harms anybody (`walled`): a blow or shot at the boss from
+- **Across it** nobody harms anybody, and a parry or a roll wears no poise (`walled`): a blow or shot at the boss from
   outside shows the hit with no harm (`bounces`), and he looks up. A shot fired out of the fight ends at the edge.
 - **Leaving.** Whoever is put elsewhere (a warp, a bubble) or quits has left;
   `arenaTick` sees it by where they are.
 - **`bossReset`** is the one way back to a whole boss. It runs when nobody in the
   fight is up, nobody is left, or `idle_s` went by with no harm. For `calm_s` after
   it he takes no harm and begins no fight (`resting`). It clears the
-  phase (`arena.phase`), the attack, stagger and states, burns, taunts, axes stuck in him and
+  phase (`arena.phase`), the attack, poise, stagger and states, the notches, the counters of parries, burns, taunts, axes stuck in him and
   Heroic mode, puts him in his place and opens the edge. What a boss gets more
   is to be cleared there too. A Heroic banner stays on, so the next try is
   Heroic, with a new clock.
 - **Every other end** (beaten, the site sleeps or is emptied, the run closes)
   goes through `arenaOpens`.
 - **The gate.** On the land those who fell get up together `retry_s` after the
-  last fall, whole, on safe ground outside the edge on the side they came in
+  last fall, whole and with full potions, on safe ground outside the edge on the side they came in
   from (`fogGate`). With a friend up in the fight a bubble opens after its usual
   12 seconds, at the gate too. Only a friend inside can help them up, where they lie.
 - **The bar.** `Boss` goes to each keeper in a fight of the land, and once more

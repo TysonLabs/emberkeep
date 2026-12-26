@@ -40,10 +40,15 @@ func (d *director) hears(g *game, e proto.Event) {
 		d.hurt(g, e)
 	case proto.PlayerHurt:
 		if at, ok := d.of(g, e.Who); ok {
-			if gs, on := g.guards[e.Who]; on && e.At >= gs.from && e.At < gs.until {
+			if g.shielded(e.Who, e.At) {
 				d.stamped(g, "weapons.shield_block", up(at, 1.5), e.At)
 			}
 			d.stamped(g, "hits.player_hurt", up(at, 1.5), e.At)
+		}
+	case proto.Parried:
+		if at, ok := d.of(g, e.Who); ok {
+			d.stamped(g, "weapons.shield_block", up(at, 1.5), e.At)
+			d.stamped(g, "quests.anvil_strike", up(at, 1.5), e.At) // the ring (#635)
 		}
 	case proto.Downed:
 		if at, ok := d.of(g, e.Who); ok {
