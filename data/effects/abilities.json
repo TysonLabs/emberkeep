@@ -11253,6 +11253,82 @@
         }
       ]
     },
+    "perfect_parry": {
+      "emitters": [
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "sprite": "star",
+          "glow_size": 2,
+          "glow_share": 0.35,
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            220,
+            220
+          ],
+          "size_blocks": [
+            0.9,
+            2.6,
+            1.6
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F5C451"
+          ]
+        },
+        {
+          "kind": "spark",
+          "beat": "hit",
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 18,
+          "jitter_blocks": 0.1,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            4,
+            8
+          ],
+          "rise_blocks_s2": -6,
+          "drag_s": 3,
+          "life_ms": [
+            260,
+            450
+          ],
+          "size_blocks": [
+            0.16,
+            0.06
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#F5C451",
+            "#F5C451"
+          ],
+          "stretch": 5
+        }
+      ]
+    },
     "petal_whirl": {
       "emitters": [
         {

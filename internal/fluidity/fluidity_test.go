@@ -254,6 +254,10 @@ func TestEveryValueHasARange(t *testing.T) {
 		{[]string{"block", "harm_share"}, []float64{-0.1, 1.1}, []float64{0, 1}, ""},
 		{[]string{"block", "parry_ms"}, []float64{179, 221}, []float64{180, 220}, ""},
 		{[]string{"block", "parry_rest_ms"}, []float64{399, 2001}, []float64{400, 2000}, ""},
+		{[]string{"block", "arc_deg"}, []float64{29, 361}, []float64{30, 360}, ""},
+		{[]string{"block", "move_share"}, []float64{0.39, 1.01}, []float64{0.4, 1}, ""},
+		{[]string{"block", "reel_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"block", "counter_ms"}, []float64{-1, 10001}, []float64{0, 10000}, ""},
 		{[]string{"block", "counter_harm_factor"}, []float64{0.9, 2.1}, []float64{1, 2}, ""},
 		{[]string{"attack", "move_share"}, []float64{0.39, 1.01}, []float64{0.4, 0.5, 1}, ""},
 	} {
@@ -274,8 +278,8 @@ func TestEveryValueHasARange(t *testing.T) {
 			}
 		}
 	}
-	if n := countNumbers(t); n != 62 {
-		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 62: add the new ones", n)
+	if n := countNumbers(t); n != 70 {
+		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 70: add the new ones", n)
 	}
 }
 

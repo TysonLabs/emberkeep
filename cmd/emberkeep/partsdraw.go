@@ -549,6 +549,9 @@ func (g *game) stateWords() (out []string) {
 	if _, left, on := g.keeperIs(me, proto.StatusHidden, now); on {
 		say("Hidden", left)
 	}
+	if _, left, on := g.keeperIs(me, proto.StatusCounter, now); on {
+		say("Counter", left) // #635
+	}
 	if n := g.keeps(me); n > 0 {
 		out = append(out, fmt.Sprintf("Caught %d", n))
 	}

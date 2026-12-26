@@ -709,6 +709,7 @@ type game struct {
 	// guards and wards are each keeper's raised shield and ward, by
 	// their number, as the server told them (states.go, #371 S3).
 	guards   map[int]guardSeen
+	shield   blocking        // the player's own held block (#635)
 	pins     map[int]pinSeen // the enemies Snare Arrows hold, by thing (#371 S5)
 	wards    map[int]wardSeen
 	hitBurns map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
@@ -2453,6 +2454,7 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 			}
 			g.passLines(float64(rl.GetFrameTime()))
 			g.passHeroic() // #635
+			g.passBlock(captured && !hidden && !g.busy() && !g.inMenu() && !g.pings.used && rl.IsWindowFocused(), rl.IsMouseButtonDown(rl.MouseButtonRight))
 			g.passMarks(float64(rl.GetFrameTime()), letterDown())
 		}
 		g.wait(float64(rl.GetFrameTime()))

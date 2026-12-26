@@ -171,7 +171,7 @@ func TestTheCreaturesEffects(t *testing.T) {
 	built := TunedAbilities()
 	names := []string{
 		"barf_lob", "blob_spit", "bog_bolt", "bog_hex", "bog_slam",
-		"acorn_shot", "acorn_scatter", "ruin_stomp", "pollen_pop", "poise_break", "bramble_burst", "prism_dart", "prism_dust", "vine_snap", "petal_whirl",
+		"acorn_shot", "acorn_scatter", "ruin_stomp", "pollen_pop", "poise_break", "perfect_parry", "bramble_burst", "prism_dart", "prism_dust", "vine_snap", "petal_whirl",
 		"big_bomb", "bomb_lob", "crag_slam", "crystal_bolt", "crystal_hex", "crystal_slam",
 		"ember_spark", "lure_flash", "root_slam", "spore_flash", "wing_gust",
 		"chill_pulse", "dread_slam", "ember_bolt", "lava_ring", "spark_breath", "stone_slam",
@@ -292,7 +292,7 @@ func TestTheMeadowEffectsGoTheirWay(t *testing.T) {
 			t.Errorf("seed %d: every acorn goes one way: %v", seed, ways)
 		}
 	}
-	for _, name := range []string{"ruin_stomp", "pollen_pop", "poise_break", "bramble_burst", "prism_dust", "petal_whirl"} {
+	for _, name := range []string{"ruin_stomp", "pollen_pop", "poise_break", "perfect_parry", "bramble_burst", "prism_dust", "petal_whirl"} {
 		var side [4]bool
 		for _, m := range later(name, 7) {
 			x, z := m.Pos[0]-at[0], m.Pos[2]-at[2]

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"math"
+
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -79,11 +81,17 @@ func guardClip() *pose.Action {
 // end of its strike and lowers the shield when the guard ends. out says
 // the shield is in the hand. A blow or a roll takes the body as always.
 func (g *game) holdGuard(who int, a *pose.Animator, out bool) {
+	gs, ok := g.guards[who]
+	if ok && out && who != me {
+		raiseOther(gs, a, g.sclock.server(g.now())) // #635
+	}
 	act, _, _, since := a.Acting()
 	if act == nil || act != guardClip() {
 		return
 	}
-	gs, ok := g.guards[who]
+	if who == me && g.shield.up {
+		gs, ok = guardSeen{until: math.Inf(1)}, true
+	}
 	if !ok || !out || a.Tucked() || g.sclock.server(g.now()) >= gs.until {
 		a.Let()
 		return
@@ -95,15 +103,20 @@ func (g *game) holdGuard(who int, a *pose.Animator, out bool) {
 
 // guardRested says the player's own shield is held up past the length of
 // its clip: the blow itself is over, so the next one may start, and the
-// body turns freely, as if the clip had ended.
+// body turns freely, as if the clip had ended. A held block (#635) is no
+// blow at all.
 func (g *game) guardRested() bool {
 	act, _, _, since := g.anim.Acting()
-	return act != nil && act == guardClip() && since+g.anim.HeldFor() >= act.Length()
+	return act != nil && act == guardClip() && (g.shield.up || since+g.anim.HeldFor() >= act.Length())
 }
 
 // guardShare is the share of its speed the body keeps while the shield
-// is up: the attack share, as for a blow (docs/skills.md, Raise Shield).
+// is up: the attack share, as for a blow (docs/skills.md, Raise Shield), or
+// a held block's own.
 func (g *game) guardShare() float64 {
+	if g.shield.up {
+		return fluidity.Tuned().Block.MoveShare
+	}
 	if !g.guarding() {
 		return 0
 	}
@@ -113,12 +126,25 @@ func (g *game) guardShare() float64 {
 // learnGuarded keeps a raised shield the server tells of. One whose
 // until is not after its from is lowered.
 func (g *game) learnGuarded(e proto.Guarded) {
+	was, known := g.guards[e.Who]
 	if !finite(e.From) || !finite(e.Until) || e.Until <= e.From {
+		if e.Who == me && known && was.from > g.sclock.server(g.now()) {
+			return // of the held block that this Raise Shield ended
+		}
 		delete(g.guards, e.Who)
+		if o := g.others[e.Who]; o != nil && known && heldGuard(was.from, was.until) {
+			if act, _, _, _ := o.anim.Acting(); act != nil && act == guardClip() && !o.anim.Tucked() {
+				o.anim.StopOver(blockLower)
+			}
+		}
 		return
 	}
 	arc := 0.0
-	if s := g.guardSkill(e.Who); s != nil {
+	if heldGuard(e.From, e.Until) {
+		if e.Who == me {
+			return // this game shows its own block at once (g.shield)
+		}
+	} else if s := g.guardSkill(e.Who); s != nil {
 		arc = s.Guard.Arc
 	}
 	if g.guards == nil {
