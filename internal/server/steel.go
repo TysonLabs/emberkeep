@@ -66,7 +66,7 @@ func (s *Server) edgeWall(p *player, b blow, area combat.Area) {
 	sin, cos := math.Sincos(area.Facing)
 	s.strikeArea(p, area, 0, b.lands, proto.CauseBlow, func(t *thing) {
 		ahead := (t.pos[0]-area.At[0])*cos + (t.pos[2]-area.At[2])*sin
-		s.shove(t, [3]float64{t.pos[0] - cos, t.pos[1], t.pos[2] - sin}, area.Length+t.girth+solidStep-ahead)
+		s.putOut(t, [3]float64{t.pos[0] - cos, t.pos[1], t.pos[2] - sin}, area.Length+t.girth+solidStep-ahead)
 	})
 	o := &solid{in: p.in, by: p, area: area, height: e.Height, shots: e.Shots, from: b.lands, until: b.lands + e.Seconds}
 	s.parts.solids = append(s.parts.solids, o)
