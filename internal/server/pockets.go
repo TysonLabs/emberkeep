@@ -339,6 +339,11 @@ func (s *Server) pocketTick() {
 	dt := s.now - b.ticked
 	b.ticked = s.now
 	kw := b.ward
+	// Escape is a deadline even while asleep or airborne. Remove expired
+	// runners before the site resets, blows land or creatures take turns.
+	if kw.run != nil {
+		s.slipAway(kw.run)
+	}
 	var waiting []waker
 	for _, pk := range b.pockets {
 		tune := pk.zone.tune
@@ -810,6 +815,12 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 		}
 		t.brain.target, t.brain.taunt, t.brain.tauntUntil = nil, nil, 0
 		s.calmed(t)
+		// Blows can beat the rest of the pack before his first turn.
+		if m := manners[t.kind].antics; m != nil && slices.ContainsFunc(pk.slots, func(other *wardSlot) bool {
+			return other != sl && other.thing != nil
+		}) {
+			t.brain.moodOf(m).pack = true
+		}
 		t.brain.attacked = false // its next fight opens with its attack, not its special
 		if most := sl.den.most(party); t.most != most || t.health != most {
 			t.health, t.most = most, most

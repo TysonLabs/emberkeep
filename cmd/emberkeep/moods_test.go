@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -59,5 +60,19 @@ func TestTheSlingersOtherShots(t *testing.T) {
 		if seen[name] < 60 {
 			t.Errorf("of 300 shots %v are %s", seen[name], name)
 		}
+	}
+}
+
+func TestSlingerMoodPoseUsesServerTime(t *testing.T) {
+	k := kindOf(proto.AcornSlinger)
+	c := k.Clips["dig"]
+	b := beast{kind: k, anim: creature.Animator{Kind: k}, mood: mood{what: proto.StatusDigs, until: 10 + c.Length()}}
+	b.move(&seen{}, 10.5, 0.1)
+	want := creature.Animator{Kind: k}
+	want.Advance(creature.Input{}, 0.1)
+	_, at := b.mood.clip(k, 10.5)
+	want.PlayClip(c, at)
+	if !slices.Equal(b.anim.Values(nil), want.Values(nil)) {
+		t.Error("mood pose ran ahead of the server")
 	}
 }

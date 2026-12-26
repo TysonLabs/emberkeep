@@ -304,3 +304,87 @@ func TestTheSlingersMoodsLastAsTheirClips(t *testing.T) {
 		}
 	}
 }
+
+func TestSlingerLateTickBatWindow(t *testing.T) {
+	t.Parallel()
+	s, who, foe, w := bogStart(t, proto.AcornSlinger, creature.AcornLob, 5)
+	p := s.at(who)
+	p.yaw = math.Pi
+	hit := w.Start + w.WindUp
+	pass(s, hit-s.now-0.1)
+	p.blows = []blow{{skill: s.weaponOf(progress.SwordShield).Blow(0, 0, fluidity.Tuned()), lands: hit + 0.3, yaw: math.Pi}}
+	before := p.health
+	s.Tick(0.5)
+	if p.health >= before || !foe.brain.landed {
+		t.Fatal("a swing 0.3 s after impact batted the acorn")
+	}
+}
+
+func TestSlingerEscapeWhileAsleep(t *testing.T) {
+	t.Parallel()
+	s, _, pk, foe, sprout := meadowPack(t)
+	s.defeat(sprout, s.now)
+	k := foe.brain.mood
+	k.last, k.why = true, runFlees
+	s.feels(foe, proto.StatusPanics, s.now, fleeFor)
+	pass(s, fleeFor-0.1)
+	foe.parts.sleepFrom, foe.parts.sleepUntil = s.now, s.now+2
+	s.Tick(0.2)
+	if s.has(foe) || !pk.cleared {
+		t.Fatal("sleep extended the escape past its deadline")
+	}
+}
+
+func TestSlingerLateWatcherSeesAttack(t *testing.T) {
+	t.Parallel()
+	s, _, foe, w := bogStart(t, proto.AcornSlinger, creature.AcornLob, 5)
+	s.Tick(0.1)
+	if !slices.Contains(s.thingStates(foe), proto.Event(w)) {
+		t.Fatal("missing original wind-up for late watcher")
+	}
+}
+
+func TestSlingerOpenMoodEvents(t *testing.T) {
+	t.Parallel()
+	s, who, _, foe := slingerAt(t, 5)
+	foe.brain.moodOf(slinger)
+	s.feels(foe, proto.StatusDigs, s.now, digFor)
+	open := proto.Opened{ID: foe.id, At: s.now, Until: s.now + digFor}
+	s.Tick(0.2)
+	if !slices.Contains(s.thingStates(foe), proto.Event(open)) {
+		t.Error("late watcher missed opening")
+	}
+	s.calmed(foe)
+	if !slices.Contains(s.Events(who), proto.Event(proto.Closed{ID: foe.id, At: s.now})) {
+		t.Error("stars stayed after reset")
+	}
+}
+
+func TestSlingerCannotBatFromHome(t *testing.T) {
+	t.Parallel()
+	s, ann, pk, foe, _ := meadowPack(t)
+	p := s.at(ann.who)
+	s.windUp(foe, creature.AcornLob, p)
+	p.yaw, p.swungAt = math.Pi, foe.brain.hitAt()
+	p.prev = p.pos
+	if s.batted(foe, p.swungAt) != p {
+		t.Fatal("expected a bat before stepping home")
+	}
+	pk.home = func(pos [3]float64) bool { return pos == p.pos }
+	if s.batted(foe, p.swungAt) != nil {
+		t.Error("a keeper safe at home batted the acorn")
+	}
+}
+
+func TestSlingerLosesCompanyBeforeFirstTurn(t *testing.T) {
+	t.Parallel()
+	s, ann, pk, foe, sprout := meadowPack(t)
+	// A fresh fight can lose its other creature to a blow before thinkRun.
+	s.pocketWhole(pk, 1)
+	s.defeat(sprout, s.now)
+	s.at(ann.who).health = 1e6
+	pass(s, 6)
+	if k := foe.brain.mood; k == nil || !k.last {
+		t.Errorf("the last slinger never fled: %+v", k)
+	}
+}

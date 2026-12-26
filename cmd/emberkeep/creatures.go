@@ -643,10 +643,6 @@ func (b *beast) move(t *seen, now, dt float64) {
 		}
 	}
 	b.anim.AttackAt(-1, 0)
-	if clip != nil {
-		b.wind = nil // it ended the attack
-		b.anim.PlayClip(clip, into)
-	}
 	share := math.Min(1, follow*dt)
 	var step [3]float64
 	for i := range step {
@@ -662,6 +658,11 @@ func (b *beast) move(t *seen, now, dt float64) {
 			in.Turn = math.Remainder(b.turned-was, 2*math.Pi) / dt // what trails swings out in a turn
 		}
 		b.anim.Advance(in, dt)
+	}
+	if clip != nil {
+		b.wind = nil
+		// Advance also advances a playing clip. Set its server time last.
+		b.anim.PlayClip(clip, into)
 	}
 }
 

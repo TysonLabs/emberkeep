@@ -329,7 +329,6 @@ func (s *Server) thinkRun(r *run) {
 		}
 		b.at = s.now
 	}
-	s.slipAway(r) // and only now, as it takes them out of foes
 }
 
 // follow moves an attack under way on to now: the travel, the hit, the end
@@ -769,11 +768,17 @@ func (s *Server) startAttack(t *thing, a *creature.Attack, facing float64, areas
 	t.yaw = facing
 	s.telegraphed(t, areas[0], b.hitAt())
 	for _, area := range areas {
-		s.tellThing(t, proto.WindUp{
-			ID: t.id, Attack: a.ID, Form: area.Form, At: area.At, Facing: area.Facing,
-			Radius: area.Radius, Length: area.Length, Width: area.Width,
-			Start: b.start, WindUp: a.WindUp + shift, Arc: area.Arc, Inner: area.Inner, Lob: a.Lob,
-		})
+		s.tellThing(t, t.windUpEvent(area))
+	}
+}
+
+func (t *thing) windUpEvent(area combat.Area) proto.WindUp {
+	b := t.brain
+	a := b.attack
+	return proto.WindUp{
+		ID: t.id, Attack: a.ID, Form: area.Form, At: area.At, Facing: area.Facing,
+		Radius: area.Radius, Length: area.Length, Width: area.Width,
+		Start: b.start, WindUp: a.WindUp + b.shift, Arc: area.Arc, Inner: area.Inner, Lob: a.Lob,
 	}
 }
 

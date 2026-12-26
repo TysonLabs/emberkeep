@@ -58,13 +58,12 @@ const (
 type mood struct {
 	acorns, bolts int
 	what          int // the Status he is in, or 0
-	until         float64
+	from, until   float64
 	why           int  // of StatusPanics
 	gloats        bool // he hit someone, and will gloat when he is done
 	stands        bool // rested, and will not bolt until he has struck or the keeper is gone
 	pack          bool // he has had company
 	last          bool // he is the last of it, and runs for it
-	slips         bool // he got away
 }
 
 func (b *brain) moodOf(m *antics) *mood {
@@ -79,16 +78,19 @@ func (b *brain) moodOf(m *antics) *mood {
 func (s *Server) feels(t *thing, what int, at, long float64) {
 	b := t.brain
 	k := b.mood
-	k.what, k.until = what, at+long
+	k.what, k.from, k.until = what, at, at+long
 	if b.attack != nil {
 		b.ready = max(b.ready, b.recoverAt())
 		b.attack, b.in, b.more = nil, nil, nil
 	}
 	s.thingStatus(t, what, 0, 0, k.until)
-	switch what { // the stars say: now is the time
-	case proto.StatusDigs, proto.StatusPuffed, proto.StatusDazed:
+	if k.open() {
 		s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: k.until})
 	}
+}
+
+func (k *mood) open() bool {
+	return k.what == proto.StatusDigs || k.what == proto.StatusPuffed || k.what == proto.StatusDazed
 }
 
 // friends gives how many others of his pack are about, and the nearest that
@@ -130,9 +132,6 @@ func (s *Server) antic(t *thing, m *antics, p *player) bool {
 			switch k.why {
 			case runDigs:
 				s.feels(t, proto.StatusDigs, s.now, digFor)
-				return true
-			case runFlees:
-				k.slips = true // thinkRun takes him away
 				return true
 			}
 			b.ready = min(b.ready, s.now) // he turns and shoots
@@ -235,6 +234,9 @@ func (s *Server) batted(t *thing, at float64) *player {
 			best != nil && flat(best.pos, t.pos) <= flat(p.pos, t.pos) {
 			continue
 		}
+		if d := t.den(); d != nil && d.pocket.home != nil && d.pocket.home(p.pos) {
+			continue
+		}
 		if p.guard != nil && at >= p.guardFrom && at < p.guardUntil || p.swings(at) {
 			best = p
 		}
@@ -244,11 +246,14 @@ func (s *Server) batted(t *thing, at float64) *player {
 
 // swings says whether a blow of a player's lands about a moment.
 func (p *player) swings(at float64) bool {
-	if p.swungAt > 0 && at-p.swungAt <= batBefore+1e-9 {
+	inWindow := func(lands float64) bool {
+		return lands >= at-batBefore-1e-9 && lands <= at+batAfter+1e-9
+	}
+	if p.swungAt > 0 && inWindow(p.swungAt) {
 		return true
 	}
 	for _, b := range p.blows {
-		if b.bats() && b.lands <= at+batAfter {
+		if b.bats() && inWindow(b.lands) {
 			return true
 		}
 	}
@@ -293,7 +298,7 @@ func (s *Server) batBack(t *thing, p *player, at float64) {
 func (s *Server) slipAway(r *run) {
 	for i := 0; i < len(r.foes); i++ {
 		t := r.foes[i]
-		if t.brain == nil || t.brain.mood == nil || !t.brain.mood.slips {
+		if t.brain == nil || t.brain.mood == nil || !t.brain.mood.last || s.now < t.brain.mood.until {
 			continue
 		}
 		s.removeThing(t)
@@ -311,6 +316,9 @@ func (s *Server) calmed(t *thing) {
 	}
 	if b.mood.what != 0 {
 		s.thingStatus(t, b.mood.what, 0, 0, s.now)
+		if b.mood.open() && s.now < b.mood.until {
+			s.tellThing(t, proto.Closed{ID: t.id, At: s.now})
+		}
 	}
 	b.mood = nil
 }
