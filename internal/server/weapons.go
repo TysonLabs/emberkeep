@@ -60,6 +60,7 @@ func (s *Server) setWeapon(p *player, f progress.Type) {
 		return // lent, and told (#469)
 	}
 	if s.mayPick(p) && p.mayHold(f) && !p.lent && f != p.char.Hand {
+		s.unblock(p)
 		p.char.Hand = f
 		s.dirty = true
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})
@@ -238,7 +239,7 @@ func (s *Server) around(p *player, b blow) {
 	var beaten []*thing
 	harm, crit := b.skill.Harm, proto.CritNone
 	if f, _ := b.family.Family(); f == progress.Melee && b.skill.Move == nil {
-		harm, crit = s.critical(p, harm, b.lands) // a spin of the blade is a melee hit (#635)
+		harm, crit = s.jumpCritical(p, harm, b.lands) // a spin of the blade is a melee hit (#635)
 	}
 	for _, t := range s.things {
 		if !s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {

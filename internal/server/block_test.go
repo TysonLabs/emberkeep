@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/knockback"
+	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -353,4 +354,67 @@ func TestWhatCanBeParried(t *testing.T) {
 			t.Errorf("%s is a shot or a burst and can be parried", a.Name)
 		}
 	}
+}
+
+func TestABlockEndsOnWeaponChange(t *testing.T) {
+	t.Parallel()
+	for _, equip := range []bool{false, true} {
+		s, ann, bob, _ := fight(t)
+		p := s.at(ann.who)
+		s.Handle(p.number, proto.Block{On: true})
+		s.Events(bob.who)
+		if equip {
+			id := give(s, p.number, gear.Piece{Slot: loot.MainHand, Rarity: loot.Uncommon, Line: gear.Ranged})
+			s.Handle(p.number, proto.Equip{Piece: id})
+		} else {
+			s.Handle(p.number, proto.SetWeapon{Family: progress.Bow})
+		}
+		if p.char.Hand != progress.Bow {
+			t.Fatalf("equip %v: weapon did not change", equip)
+		}
+		if g := events[proto.Guarded](s, bob.who); p.block.up || len(g) != 1 || g[0].Until > s.now {
+			t.Errorf("equip %v: blocking %v, observer heard %+v", equip, p.block.up, g)
+		}
+	}
+}
+
+func TestOthersAreToldOfABlockEndingOnDisconnect(t *testing.T) {
+	t.Parallel()
+	s, ann, bob, _ := fight(t)
+	s.Handle(ann.who, proto.Block{On: true})
+	s.Events(bob.who)
+	s.Leave(ann.who)
+	if g := events[proto.Guarded](s, bob.who); len(g) != 1 || g[0].Until > s.now {
+		t.Errorf("observer keeps the block across a reconnect: %+v", g)
+	}
+}
+
+func TestWhatAParryDoesToCircleSkills(t *testing.T) {
+	t.Parallel()
+	for _, id := range []string{"shield_bang", "spin_slash"} {
+		s, p, foe := blockRoom(t)
+		at := aimed(s, foe, p, creature.StoneSweep, 0)
+		passTo(s, at)
+		s.parried(p, foe, s.now)
+		skill, n := skillOf(t, progress.SwordShield, id)
+		s.Events(p.number)
+		s.hit(p, blow{family: progress.SwordShield, skill: skill, n: n, lands: s.now})
+		if hits := events[proto.Hurt](s, p.number); len(hits) != 1 || hits[0].Crit != proto.CritNone || p.block.counter <= s.now {
+			t.Errorf("%s: hits %+v, counter until %v", id, hits, p.block.counter)
+		}
+	}
+}
+
+func TestWhatAParryDoesAfterLeavingSparring(t *testing.T) {
+	t.Parallel()
+	s, p, foe := blockRoom(t)
+	s.parried(p, foe, s.now)
+	s.Events(p.number)
+	s.Handle(p.number, proto.Spar{Act: proto.SparLeave})
+	for _, e := range events[proto.Status](s, p.number) {
+		if e.What == proto.StatusCounter && e.Until <= s.now && p.block.counter == 0 {
+			return
+		}
+	}
+	t.Fatalf("counter did not end on leaving: until %v", p.block.counter)
 }

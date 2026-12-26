@@ -101,9 +101,10 @@ func (s *Server) taunt(p *player, t *thing, until float64) {
 	}
 }
 
-// untaunt ends every Shield Bang taunt owned by a keeper who went down or
-// left the run. In particular, it must not resume after a quick revive.
+// untaunt ends a keeper's Shield Bang taunts and parry counter on going
+// down or leaving the run. Neither resumes after a quick revive.
 func (s *Server) untaunt(p *player) {
+	s.endCounter(p)
 	for _, t := range s.things {
 		if b := t.brain; b != nil && b.taunt == p {
 			b.taunt, b.tauntUntil = nil, 0

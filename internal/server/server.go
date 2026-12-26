@@ -596,6 +596,7 @@ func (s *Server) Leave(who int) {
 	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
 	p.friendsTold = [dungeon.MaxParty]proto.Vitals{} // their next game knows nothing
+	s.lower(p)                                       // observers may see the same keeper return
 	p.fighting, p.blows, p.block = false, nil, holding{}
 	p.landSteps = landHistory{}
 	s.dropOwn(p)

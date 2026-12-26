@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -124,9 +125,14 @@ func (s *Server) jumpFalls(p *player, at float64) bool {
 // kind of critical hit it is: proto.CritJump in the fall of a jump, else
 // proto.CritNone. The counter after a perfect parry goes before both.
 func (s *Server) critical(p *player, harm int, at float64) (int, int) {
-	if harm > 0 && at < p.block.counter {
+	if harm > 0 && p.char.Hand == progress.SwordShield && at < p.block.counter {
 		return int(math.Round(float64(harm) * fluidity.Tuned().Block.CounterHarmFactor)), proto.CritCounter
 	}
+	return s.jumpCritical(p, harm, at)
+}
+
+// A circle skill can land a jump strike, but never a counter.
+func (s *Server) jumpCritical(p *player, harm int, at float64) (int, int) {
 	f := fluidity.Tuned().JumpCrit.HarmFactor
 	if harm <= 0 || f <= 1 || !s.jumpFalls(p, at) {
 		return harm, proto.CritNone

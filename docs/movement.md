@@ -487,7 +487,8 @@ side in `cmd/emberkeep/block.go`.
   swing or slam that hits within `counter_ms` does `counter_harm_factor` times
   its harm (`Hurt.Crit` is `CritCounter`), in gold, and drains
   `poise.counter_share`. A miss does not use it. It counts in place of a jump
-  strike's factor. Shield Bang and Shield Charge do not take it.
+  strike's factor. Shield Bang, Spin Slash and Shield Charge do not take it.
+  Going down, leaving the run or changing worlds ends the counter.
 - **In a friendly duel** a block and a parry both halve the harm. A parry
   slows the rival for a moment, with the rest of every slow in a duel, and
   gives no counter.

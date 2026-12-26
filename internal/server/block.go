@@ -112,12 +112,17 @@ func (s *Server) parried(p *player, t *thing, at float64) {
 	s.diaryStruck(p, t, 0, true) // #622
 }
 
-// countered ends a keeper's counter as it hits.
-func (s *Server) countered(p *player, t *thing, at float64) {
-	if p.block.counter > 0 {
-		p.block.counter = 0
+// endCounter also tells observers when a fight ends before the next hit.
+func (s *Server) endCounter(p *player) {
+	if p.block.counter > s.now {
 		s.status(p, proto.StatusCounter, 0, 0, s.now)
 	}
+	p.block.counter = 0
+}
+
+// countered ends a keeper's counter as it hits.
+func (s *Server) countered(p *player, t *thing, at float64) {
+	s.endCounter(p)
 	if t.brain != nil && t.health > 0 {
 		s.wear(t, s.knocks().Poise.Counter, at)
 	}
