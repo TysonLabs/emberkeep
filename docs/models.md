@@ -419,7 +419,7 @@ These are for new and reworked creatures. One with fewer is right as it
 is.
 
 **Measuring a creature's bones.** `-bench-herd` stands 100 creatures and a
-boss before a still camera, each playing its attack at its own moment, and
+boss before a still camera, each playing its attack in place and at its own moment, and
 `-bench` measures the frames. Give the creatures with commas between them:
 the last is the boss, and the others share the 100 places. Each is a
 built-in creature's folder name, or a folder with a `/` in its path, laid

@@ -148,7 +148,8 @@ func (h *benchHerd) stand(place func(ahead, right float64) (x, y, z float64), ya
 }
 
 // move takes one on by dt seconds, as game.herd does a creature the server
-// tells of.
+// tells of. It stays in its place, with none of an attack's leap: the bones
+// cost the same, and the view does not change.
 func (o *herdOne) move(dt float64) {
 	o.at = math.Mod(o.at+dt, o.anim.Kind.Attack.RecoverEnd)
 	o.anim.Advance(creature.Input{}, dt)
