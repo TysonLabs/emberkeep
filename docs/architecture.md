@@ -2770,9 +2770,9 @@ placeholder for Design and the playtest.
 - **Who stands.** The end boss and rooted creatures never move. Bosses, the
   zones' too, resist all of a push, and large creatures and leaders most of it.
 - **A basic attack** pushes the same creature once in `basic_rest_s`, however
-  many keepers hit it. The Sword & Shield's pushes nothing: its combo is
-  locked (#606). Weapons whose balance a push moves, and those of many light
-  hits, are at 0 too. A weapon's balance tests must pass with its push.
+  many keepers hit it. **Every weapon's push is 0 as shipped**: the
+  weapons were balanced without one, and small pushes move their balance
+  tests. The Sword & Shield's combo is also locked (#606).
 - **`knock` keeps the start of an attack.** A creature that `knock_blocks`
   pushes in the middle of an attack goes on from where the attack began: the
   weapons were balanced so. Every other push moves that start along.

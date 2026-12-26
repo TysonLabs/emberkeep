@@ -116,7 +116,7 @@ Pushes and poise (#639). **Every number is a placeholder.** What the game does w
 |---|---|---|
 | `note` | | Words for people |
 | `basic_rest_s` | 0.25 to 10 | How long after a basic attack's push the same creature is not pushed by another one |
-| `weapons.<id>.push_blocks` | 0 to 2 | How far a hit of the weapon's basic attack pushes. A skill's push is its own `knock_blocks`. Every weapon type is named |
+| `weapons.<id>.push_blocks` | 0 to 2 | How far a hit of the weapon's basic attack pushes (all 0 as shipped, to keep the balance). A skill's push is its own `knock_blocks`. Every weapon type is named |
 | `weapons.<id>.poise` | 0 to 100 | What each hit with the weapon drains |
 | `poise.on` | true or false | Whether poise does anything. It is false until the games show a stagger |
 | `poise.window_s` | 1.8 to 2.5 | How long a stagger lasts |

@@ -1,24 +1,24 @@
 {
   "$schema_version": 1,
-  "note": "PLACEHOLDERS (#639): every number here waits for Design and the playtest. poise.on stays false until the games show a stagger. The Sword & Shield is 0 because its combo is locked (#606). See knockback/knockback.json in docs/tooling.md.",
+  "note": "PLACEHOLDERS (#639): every number here waits for Design and the playtest. poise.on stays false until the games show a stagger. Every push_blocks is 0: the weapons were balanced without a push, and the Sword & Shield's combo is locked (#606). See knockback/knockback.json in docs/tooling.md.",
   "basic_rest_s": 1,
   "weapons": {
     "sword_shield": {"push_blocks": 0, "poise": 0},
-    "bow": {"push_blocks": 0.2, "poise": 6},
-    "fire_staff": {"push_blocks": 0.2, "poise": 6},
+    "bow": {"push_blocks": 0, "poise": 6},
+    "fire_staff": {"push_blocks": 0, "poise": 6},
     "ember_censer": {"push_blocks": 0, "poise": 4},
     "herb_satchel": {"push_blocks": 0, "poise": 4},
     "frost_staff": {"push_blocks": 0, "poise": 5},
-    "great_axe": {"push_blocks": 0.75, "poise": 14},
+    "great_axe": {"push_blocks": 0, "poise": 14},
     "war_drum": {"push_blocks": 0, "poise": 10},
-    "sling": {"push_blocks": 0.4, "poise": 8},
-    "warding_bell": {"push_blocks": 0.4, "poise": 8},
+    "sling": {"push_blocks": 0, "poise": 8},
+    "warding_bell": {"push_blocks": 0, "poise": 8},
     "twin_daggers": {"push_blocks": 0, "poise": 4},
-    "throwing_axes": {"push_blocks": 0.3, "poise": 8},
-    "crossbow": {"push_blocks": 0.5, "poise": 10},
+    "throwing_axes": {"push_blocks": 0, "poise": 8},
+    "crossbow": {"push_blocks": 0, "poise": 10},
     "stone_wand": {"push_blocks": 0, "poise": 9},
     "storm_rod": {"push_blocks": 0, "poise": 5},
-    "spear": {"push_blocks": 0.3, "poise": 8}
+    "spear": {"push_blocks": 0, "poise": 8}
   },
   "poise": {"on": false, "window_s": 2.2, "harm_factor": 1.25, "immune_s": 8, "refills_after_s": 10},
   "ranks": {

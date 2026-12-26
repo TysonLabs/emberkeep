@@ -28,7 +28,7 @@ func TestAMistakeIsRefused(t *testing.T) {
 		{`"immune_s": 8`, `"immune_s": 0`, "poise.immune_s"},
 		{`"refills_after_s": 10`, `"refills_after_s": 0`, "poise.refills_after_s"},
 		{`"basic_rest_s": 1`, `"basic_rest_s": 0`, "basic_rest_s"},
-		{`"push_blocks": 0.75`, `"push_blocks": 3`, "weapons.great_axe.push_blocks"},
+		{`"great_axe": {"push_blocks": 0`, `"great_axe": {"push_blocks": 3`, "weapons.great_axe.push_blocks"},
 		{`"poise": 14`, `"poise": -1`, "weapons.great_axe.poise"},
 		{`"great_axe"`, `"grate_axe"`, `no "great_axe"`},
 		{`"spear": {`, `"spoon": {"push_blocks": 0, "poise": 0}, "spear": {`, `"spoon" is no weapon type`},

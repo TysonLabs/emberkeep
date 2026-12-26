@@ -162,7 +162,8 @@ func TestResistance(t *testing.T) {
 func TestABasicAttackPushesByItsWeight(t *testing.T) {
 	t.Parallel()
 	s, p, f := pushAlone(t)
-	n := s.knocks()
+	n := poiseOn(s)
+	n.Weapons[progress.GreatAxe.ID()] = knockback.Weapon{Push: .75}
 	was := f.pos
 	s.basicPush(f, progress.SwordShield, 0, p.pos, s.now)
 	s.basicPush(f, progress.GreatAxe, 1, p.pos, s.now) // a skill has its own
@@ -181,11 +182,15 @@ func TestABasicAttackPushesByItsWeight(t *testing.T) {
 	}
 }
 
-// The real blow and the real shot push.
+// The real blow and the real shot push, by numbers of the test's own: in the
+// game every one is 0, to keep the balance of the weapons.
 func TestABasicAttackInAFightPushes(t *testing.T) {
 	t.Parallel()
 	for _, w := range []progress.Type{progress.GreatAxe, progress.Crossbow, progress.SwordShield} {
 		r := playWeapon(t, w)
+		n := poiseOn(r.Server)
+		n.Weapons[progress.GreatAxe.ID()] = knockback.Weapon{Push: .75}
+		n.Weapons[progress.Crossbow.ID()] = knockback.Weapon{Push: .5}
 		r.foe.pos = r.by(2, 0)
 		was := r.foe.pos
 		r.Handle(r.ann.number, proto.Strike{Skill: 0, Yaw: 0})
