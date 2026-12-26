@@ -32,7 +32,7 @@ import (
 // one ward (wards.go), so a keeper there is in a run on the land, also where
 // two zones meet: its creatures
 // think, wind up, harm and are beaten as the Keep's do, and a keeper who
-// falls is helped up or wakes in the Hearthyard. What is a pocket's own is
+// falls waits in a Hearth-Bubble (bubble.go). What is a pocket's own is
 // here: when its creatures are out, and how far they go.
 //
 // A site sleeps with no creatures until a keeper comes within its wake
@@ -401,7 +401,7 @@ func (s *Server) pocketTick() {
 	}
 	s.rise(kw.run)
 	s.revives(kw.run)
-	s.sendHome(kw, s.wardRules())
+	s.openBubbles(kw, s.wardRules())
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
 			s.pocketFight(pk)

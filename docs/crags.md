@@ -80,6 +80,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
 blocks wide, for several seeds and places. `crags_test.go` in `internal/crags` checks
 the plan on the zone's own three hexagons too, where a new world has them.
 
+**Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
+
 ## Creatures and packs
 
 Each site has creatures that come back. The numbers are the entry `goblin_crags` of
@@ -114,7 +116,8 @@ hexagons. In `pockets_test.go`, `TestPocketHealthGrowsWithTheKeepersThere` and
 ## What it is built of
 
 Seventeen block types, `world.CragEarth` to `world.StakeTip`, at the end of the list.
-No menu offers them to a player. The palisades and towers are also of the game's own
+The Build Library's Crags tab offers the whole blocks (#637), not the shards, the scrub
+and the stake tips. The palisades and towers are also of the game's own
 logs, planks and lanterns.
 
 - The crystal, its veins and shards and the campfires' embers light the land round

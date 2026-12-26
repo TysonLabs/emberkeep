@@ -67,6 +67,7 @@ up:
 | The four dungeon arches, facing south | north side, `z` -26 | 0 |
 | The quest board | -11, 17 | 0 as a camp post, 1 with a roof |
 | A free place for Pip | 8, 14 | 0 |
+| The Hearth Waystone, a prop, always lit ([Waystones](ui.md#map)) | -5, 12; one arrives at -2, 10 | 0 |
 | Six ways out with lamps, one on each side | | 0 |
 | Workshop Plaza, with four pedestals and two stalls | south | 2 |
 | Trophy & Keepsake Hall, with eight pedestals | west | 3 |

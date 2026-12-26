@@ -458,6 +458,21 @@ func TestPreviewFiles(t *testing.T) {
 	if len(g.Image) < 8 || g.Config.Width != 160 {
 		t.Errorf("the GIF has %d frames, %d wide", len(g.Image), g.Config.Width)
 	}
+	// A creature of 128 bones is drawn, and moves (#627).
+	dir = filepath.Join("..", "emberkeep", "testdata", "herd", "boss_128")
+	if said, err := run("--anim", "move", "--out-gif", clip, "-cell", "160x120", "-fps", "10"); err != nil {
+		t.Fatalf("%v %s", err, said)
+	}
+	if b, err = os.ReadFile(clip); err != nil {
+		t.Fatal(err)
+	}
+	if g, err = gif.DecodeAll(bytes.NewReader(b)); err != nil {
+		t.Fatal(err)
+	}
+	if len(g.Image) < 8 || bytes.Equal(g.Image[0].Pix, g.Image[4].Pix) {
+		t.Errorf("a creature of 128 bones does not move in its %d frames", len(g.Image))
+	}
+	dir = draftCreature(t, nil, nil, []string{"idle"})
 	if said, err := run("--anim", "bogus", "--out-gif", clip); err == nil || !strings.Contains(said, "idle") {
 		t.Errorf("an unknown clip: %v %s", err, said)
 	}

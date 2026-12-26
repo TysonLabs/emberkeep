@@ -371,7 +371,7 @@ func TestTheWaypointsCardFits(t *testing.T) {
 	for _, y := range []float32{pic.Y + mapReach, pic.Y + pic.H - mapReach} {
 		for x := pic.X + mapReach; x < pic.X+pic.W-mapReach; x += 7 {
 			seen := mapSeen{x: x, y: y, marks: []mapMark{{kind: mapSpot}}}
-			r, button := cardRoom(seen, 3, pic)
+			r, button, _ := cardRoom(seen, 3, pic)
 			if r.X < pic.X || r.X+r.W > pic.X+pic.W || r.Y < pic.Y || r.Y+r.H > pic.Y+pic.H {
 				t.Fatalf("the card %+v is out of the picture %+v", r, pic)
 			}

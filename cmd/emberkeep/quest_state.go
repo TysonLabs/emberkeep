@@ -400,7 +400,7 @@ func (g *game) pressQuest(k questKey) {
 // not also a jump, a way up in the air or a stroke in the water. It is asked
 // each frame, before the keys are read.
 func (g *game) keepSpace(down bool) {
-	g.quests.spaceKept = down && (g.quests.spaceKept || g.questModal())
+	g.quests.spaceKept = down && (g.quests.spaceKept || g.questModal() || g.pings.wheel)
 }
 
 // questBack is Esc in a talk or at the end of a quest.

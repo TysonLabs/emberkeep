@@ -127,7 +127,9 @@ const (
 	//
 	// Form 25 (#633, #635, #609, #637) has the lit waystones, the best times
 	// against the bosses, how far each keeper's arrival is, and in chunks and
-	// blueprints whether a door is open (world.Fitting.Open).
+	// blueprints whether a door is open (world.Fitting.Open). Its build bars may
+	// hold the blocks and the Keep's pieces of #637, which a game of 2.9 calls a
+	// broken file in form 24: they must ship in the same release as form 25.
 	saveForm = 25
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18

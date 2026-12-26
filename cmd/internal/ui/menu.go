@@ -39,6 +39,7 @@ const (
 	IconSatchel // the Herb Satchel: a bag with a leaf (#468)
 	IconBell    // what is new
 	IconArrow   // on to the next place
+	IconStar    // a favorite (#637)
 )
 
 // iconNames are the names data files give icons by.
@@ -48,7 +49,7 @@ var iconNames = map[string]Icon{
 	"shield": IconShield, "skull": IconSkull, "target": IconTarget, "block": IconBlock,
 	"hexagon": IconHexagon, "flame": IconFlame, "map": IconMap, "lock": IconLock,
 	"search": IconSearch, "home": IconHome, "friends": IconFriends, "satchel": IconSatchel,
-	"bell": IconBell, "arrow": IconArrow,
+	"bell": IconBell, "arrow": IconArrow, "star": IconStar,
 }
 
 // IconNamed gives the icon a data file names, or NoIcon.
@@ -300,6 +301,19 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 		rl.DrawEllipse(int32(p(0.32, 0.78).X), int32(p(0.32, 0.78).Y), k.px(side*0.24), k.px(side*0.24), c)
 		rl.DrawEllipse(int32(p(0.68, 0.78).X), int32(p(0.68, 0.78).Y), k.px(side*0.24), k.px(side*0.24), c)
 		box(0.04, 0.78, 0.92, 0.14)
+	case IconStar:
+		mid := p(0.5, 0.54)
+		tip := func(t int) rl.Vector2 {
+			out := 0.5
+			if t%2 != 0 {
+				out = 0.22
+			}
+			a := float64(t)*math.Pi/5 - math.Pi/2
+			return p(0.5+float32(out*math.Cos(a)), 0.54+float32(out*math.Sin(a)))
+		}
+		for t := range 10 {
+			rl.DrawTriangle(mid, tip(t+1), tip(t), c)
+		}
 	case IconBell:
 		rl.DrawCircleV(p(0.5, 0.14), k.px(side*0.07), c)
 		rl.DrawCircleSector(p(0.5, 0.44), k.px(side*0.28), 180, 360, 24, c)
@@ -395,6 +409,11 @@ func (k *Kit) Search(r Rect, text *string, on bool, hint string) (pressed bool) 
 func (k *Kit) Box(r Rect, body, edge color.RGBA, width float32) {
 	k.fill(r, body)
 	k.line(r, width, edge)
+}
+
+// TexturePart draws a part of a texture in a box: a tile of the atlas.
+func (k *Kit) TexturePart(r Rect, tex rl.Texture2D, part rl.Rectangle) {
+	rl.DrawTexturePro(tex, part, k.rec(r), rl.NewVector2(0, 0), 0, rl.White)
 }
 
 // Swatch draws a square of a colour with a darker edge: a block's colour.

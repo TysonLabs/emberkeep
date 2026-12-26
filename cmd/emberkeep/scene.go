@@ -663,12 +663,14 @@ type scene struct {
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
 	keepChestT float64
-	loot       []lootShown // the loot on the ground (loot_drops.go, #604)
-	lootArt    lootArt     // the pictures of the keeper's loot (lootpane_draw.go, #604)
-	quest      questScene  // what the quests draw (#464)
-	charms     charmsShown // the keepsakes' looks (charms.go, #466)
-	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
-	echoes     []echoLook  // the Echoes' (echoes.go, #486)
+	loot       []lootShown    // the loot on the ground (loot_drops.go, #604)
+	lootArt    lootArt        // the pictures of the keeper's loot (lootpane_draw.go, #604)
+	quest      questScene     // what the quests draw (#464)
+	waystones  waystonesShown // the pillars and the swirls (waystones.go, #633)
+	charms     charmsShown    // the keepsakes' looks (charms.go, #466)
+	hints      hintArt        // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
+	echoes     []echoLook     // the Echoes' (echoes.go, #486)
+	bubbles    []bubbleLook   // the Hearth-Bubbles (hearthbubble.go, #609)
 	ground     *impact.Shape
 	// The gear on armour stands (stands.go, #604).
 	stands       []standDrawn
@@ -1389,9 +1391,11 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	})
 	s.drawCharms(s.charms) // #466
 	s.drawEchoes(s.echoes) // #486
-	for _, b := range s.beasts {
-		b.Draw()
-	}
+	parts.run("beasts", func() {
+		for _, b := range s.beasts {
+			b.Draw()
+		}
+	})
 	if len(s.things) > 0 {
 		drawThings(s.things)
 		rl.DrawRenderBatchActive() // before the water, as below
@@ -1402,6 +1406,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	if len(s.keepChests) > 0 {
 		drawKeepChests(s.keepChests, s.keepChestT)
+		rl.DrawRenderBatchActive()
+	}
+	if len(s.waystones.stones) > 0 {
+		s.drawWaystones(s.waystones)
 		rl.DrawRenderBatchActive()
 	}
 	if len(s.loot) > 0 {
@@ -1432,6 +1440,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	if s.thrown != nil {
 		parts.run("marks", func() { s.thrown.DrawDecals(&s.frames) })
 	}
+	s.drawWaystoneLights(s.waystones) // under every danger mark
 	if s.sparRing {
 		drawRing()
 	}
@@ -1457,6 +1466,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	lootWaits := len(s.telegraphs) == 0
 	if len(s.loot) > 0 && !lootWaits {
 		parts.run("loot", func() { s.drawLootLights(lens) })
+	}
+	if len(s.bubbles) > 0 && !lootWaits {
+		drawBubbles(s.bubbles) // as the light of loot: under every danger mark
 	}
 	parts.run("telegraphs", func() { telegraph.Draw(s.telegraphs, s.telegraphNow) })
 	drawTricks(s.trickThings, s.trickBits, s.trickFlashes)
@@ -1505,6 +1517,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	pass.end()
 	if len(s.loot) > 0 && lootWaits {
 		parts.run("loot", func() { s.drawLootLights(lens) })
+	}
+	if len(s.bubbles) > 0 && lootWaits {
+		drawBubbles(s.bubbles)
 	}
 	if !underwater {
 		s.bog.draw(s, lens, eye)

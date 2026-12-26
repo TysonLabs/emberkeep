@@ -5,6 +5,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
@@ -12,7 +13,7 @@ import (
 )
 
 // The build preview (#280): before a place, a faint ghost of the exact
-// cells it will fill, in the chosen block's colour; before a break, a frame
+// cells it will fill, in cream with a gold edge (#637); before a break, a frame
 // round the exact cells it will take. What would be refused (into a body,
 // off the player's own land, out of reach) shows in danger orange. Both
 // come from game.plan, the function the edit itself uses.
@@ -20,6 +21,13 @@ import (
 // refusedOrange is the colour of an edit that would be refused: design's
 // danger orange, #FF5A1F (#280, decision 5).
 var refusedOrange = rl.NewColor(0xFF, 0x5A, 0x1F, 0xFF)
+
+// ghostCream and ghostGold are the fill and the edge of what may be placed,
+// the same for a block, a small thing and a copy (#637).
+var (
+	ghostCream = rl.Color(ui.Cream)
+	ghostGold  = rl.NewColor(0xF5, 0xC4, 0x51, 0xFF)
+)
 
 // preview is what the next break and the next place will do, to draw over
 // the world.
@@ -29,7 +37,8 @@ type preview struct {
 	places      [][3]int // the cells a place will fill
 	placeRefuse [][3]int // the cells a place would fill but may not, or all of them when it is refused
 	block       world.BlockID
-	colour      rl.Color // the painted side's average, including a custom block
+	paint       bool     // it paints: shown in the paint's colour
+	colour      rl.Color // the paint's: its side's average, including a custom block
 	// copy is the copy a place puts down while planning, drawn as a ghost
 	// in its own colours (ghost.go); places then only outlines its cells.
 	copy *copyGhost
@@ -125,7 +134,6 @@ func (g *game) blockPreview() *preview {
 	}
 	far := !g.reachable()
 	pv := &preview{block: g.block()}
-	pv.colour = g.previewColour(pv.block)
 	if g.planning() {
 		// The ghost of the whole copy, where the place would put it.
 		shape, _ := g.planShape()
@@ -133,7 +141,6 @@ func (g *game) blockPreview() *preview {
 			return nil
 		}
 		pv.block = shape.Block
-		pv.colour = g.previewColour(pv.block)
 		plan := build.StampPlan(g.valley, shape, g.planCopy(), g.rules(shape.Fittings > 0))
 		cells, barred := plan.Cells, plan.Barred
 		if far {
@@ -223,31 +230,40 @@ func lighter(c rl.Color, share float32) rl.Color {
 	return rl.NewColor(mix(c.R), mix(c.G), mix(c.B), c.A)
 }
 
+// placeColours gives the fill and the edge of what a place would put down:
+// cream and gold, or the paint's own colour while painting.
+func (p *preview) placeColours() (fill, line rl.Color) {
+	if !p.paint {
+		return ghostCream, ghostGold
+	}
+	c := p.colour
+	c.A = 255
+	return lighter(c, 0.15), lighter(c, 0.45)
+}
+
 // draw draws the preview. It must be called between BeginMode3D and
 // EndMode3D, after the world.
 func (p *preview) draw() {
 	rl.DrawRenderBatchActive()
 	rl.DisableBackfaceCulling()
 	rl.DisableDepthMask() // see-through: what is drawn later still shows behind it
-	colour := p.colour
-	colour.A = 255
-	placeFill := shade(lighter(colour, 0.15), 90)
+	fill, line := p.placeColours()
+	placeFill := shade(fill, 90)
 	if p.copy != nil {
 		placeFill = rl.Color{} // the ghost shows the copy's own blocks
 	}
-	drawShape(p.places, placeFill, lighter(colour, 0.45), false)
+	drawShape(p.places, placeFill, line, false)
 	drawShape(p.placeRefuse, shade(refusedOrange, 90), refusedOrange, false)
 	drawShape(p.breaks, rl.Color{}, rl.White, true)
 	drawShape(p.breakRefuse, shade(refusedOrange, 50), refusedOrange, true)
 	for _, m := range p.pieces {
-		m.draw(colour)
+		m.draw(fill, line)
 	}
 	if p.small != nil {
-		line := rl.White
 		if p.edge.refused {
 			line = refusedOrange
 		}
-		p.edge.draw(shade(line, 150), 0)
+		p.edge.draw(shade(line, 200), 0)
 	}
 	for _, f := range p.taking {
 		line := rl.White
@@ -284,9 +300,9 @@ func (f smallFrame) draw(line rl.Color, grow float32) {
 }
 
 // draw draws one small cube of the Tiny brush: a place as a faint ghost
-// in the block's colour, a break as a frame, and either in danger orange
+// in the preview's colours, a break as a frame, and either in danger orange
 // when it would be refused.
-func (m pieceMark) draw(colour rl.Color) {
+func (m pieceMark) draw(fill, line rl.Color) {
 	const lift = 0.004 // off the faces beside it, as faceLift is for blocks
 	size := float32(m.box.Max[0]-m.box.Min[0]) + 2*lift
 	mid := rl.NewVector3(
@@ -294,7 +310,7 @@ func (m pieceMark) draw(colour rl.Color) {
 		float32(m.box.Min[1]+m.box.Max[1])/2,
 		float32(m.box.Min[2]+m.box.Max[2])/2)
 	dims := rl.NewVector3(size, size, size)
-	fill, line := shade(lighter(colour, 0.15), 110), lighter(colour, 0.45)
+	fill = shade(fill, 110)
 	if !m.place {
 		fill, line = rl.Color{}, rl.White
 	}

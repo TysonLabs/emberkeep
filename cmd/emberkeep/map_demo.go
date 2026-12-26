@@ -55,6 +55,11 @@ func demoMap(g *game, what string) {
 	case "waypoint":
 		g.putWaypoint("", x+90, 0, z+40)
 		g.rpg.world.chosen = mapMark{kind: mapWaypoint}.key()
+	case "waystone":
+		demoWaystones(g)
+		w := g.land.Waystones()[0]
+		shot.x, shot.z, shot.blocks = w.Pos[0], w.Pos[2], math.Inf(1)
+		g.rpg.world.chosen = mapMark{kind: mapWaystone, id: append(g.waystones.lit, "")[0]}.key()
 	case "spot":
 		g.rpg.world.chosen, g.rpg.world.spot = spotKey, [2]float64{x + 90, z + 40}
 	case "friends":

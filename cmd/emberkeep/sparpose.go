@@ -34,6 +34,7 @@ var (
 type fall struct {
 	down, up float64
 	rising   bool
+	opens    float64 // when their Hearth-Bubble opens, 0 for none (hearthbubble.go)
 }
 
 // fallenOf gives another player's fall, or nil. It is safe on a nil run.

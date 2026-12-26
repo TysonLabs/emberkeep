@@ -22,6 +22,15 @@ import (
 // revive gives the tier's revive numbers.
 func (s *Server) revive() *dungeon.Revive { return &s.tier().Party.Revive }
 
+// reviveTime gives how long a friend stands by to help a keeper up in a run:
+// on the open land its own time (#609), anywhere else the tier's.
+func (s *Server) reviveTime(r *run) float64 {
+	if r.kw != nil {
+		return s.wardRules().Revive
+	}
+	return s.revive().Seconds
+}
+
 // delveDown downs a keeper in a dungeon run: a second wind gets a keeper
 // alone up, if they have one left; anyone else waits for a friend.
 func (s *Server) delveDown(r *run, p *player, at float64) {
@@ -96,13 +105,13 @@ func (s *Server) tryAgain(r *run) {
 func (s *Server) revives(r *run) {
 	dt := s.now - r.ticked
 	r.ticked = s.now
-	rv := s.revive()
+	reach, takes := s.revive().Reach, s.reviveTime(r)
 	for _, p := range r.players {
 		if !p.down || p.upAt > 0 {
 			continue
 		}
 		if p.helped {
-			p.revive += dt / rv.Seconds
+			p.revive += dt / takes
 		}
 		if p.revive >= 1-1e-9 {
 			s.lanternHelped(p) // #485
@@ -112,7 +121,7 @@ func (s *Server) revives(r *run) {
 		}
 		near := false
 		for _, o := range r.players {
-			if o != p && !o.down && flat(o.pos, p.pos) <= rv.Reach {
+			if o != p && !o.down && flat(o.pos, p.pos) <= reach {
 				near = true
 				break
 			}
@@ -121,7 +130,7 @@ func (s *Server) revives(r *run) {
 			p.helped = near
 			rate := 0.0
 			if near {
-				rate = 1 / rv.Seconds
+				rate = 1 / takes
 			}
 			s.tellOf(r, proto.Revive{Who: p.number, Share: p.revive, Rate: rate, At: s.now})
 		}
@@ -137,7 +146,7 @@ func (s *Server) delveUp(r *run, p *player) {
 	p.safeUntil = p.upAt + rv.Safe
 	p.settling = true
 	p.revive, p.helped = 0, false
-	s.tellOf(r, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	s.tellUp(r, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.wind {
 		p.wind = false
 		p.out = append(p.out, proto.DungeonNote{Note: proto.NoteWind, At: p.upAt})

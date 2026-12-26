@@ -96,6 +96,7 @@ const (
 	mapDoorMark
 	mapKeep
 	mapHome
+	mapWaystone
 	mapGiver
 	mapGoing
 	mapNew
@@ -123,6 +124,7 @@ var mapKindOf = [mapSpot + 1]struct {
 	mapDoorMark: {"Your key opens this", mapSecrets, false},
 	mapKeep:     {"The Keep's hearth", mapAlways, false},
 	mapHome:     {"Your hearth", mapAlways, true},
+	mapWaystone: {"A lit Waystone", mapAlways, false},
 	mapGiver:    {"Someone needs you", mapQuests, false},
 	mapGoing:    {"Not done yet", mapQuests, false},
 	mapNew:      {"A new quest", mapQuests, false},
@@ -206,6 +208,7 @@ func (g *game) mapMarks() []mapMark {
 	}
 	hx, hz := g.land.Grid().Centre(g.land.Layout.Place(me))
 	add(mapMark{kind: mapHome, x: hx, z: hz, line: "Home. This land is yours."})
+	out = append(out, g.waystoneMarks()...)
 	quests := g.questMarks()
 	t := &g.quests.trail
 	for i, st := range t.stars {
@@ -402,6 +405,7 @@ type mapPane struct {
 	age    float64         // how long it has been open, for its fade
 	going  float64         // how much of the fade out is left, in seconds
 	shot   mapShot
+	wide   bool // it opens on the whole land: from a waystone
 }
 
 // mapShot is what a -menu picture of the Map shows.
@@ -425,7 +429,7 @@ const (
 	mapHead   = 60
 	mapFoot   = 34
 	mapSideW  = 216
-	mapRow    = 26 // a row of the list
+	mapRow    = 24 // a row of the list
 )
 
 // planWorldMap places the Map on a screen of w by h design units.
@@ -496,6 +500,12 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 	pic, sc := plan.pic, k.Scale()
 	s.whole.update(g)
 	v.size(float64(pic.W), float64(pic.H), g.player.Pos[0], g.player.Pos[2])
+	if m.wide {
+		m.wide = false
+		v.per = v.near(0)
+		v.to = v.per
+		v.clamp()
+	}
 	if m.shot.on {
 		v.x, v.z = m.shot.x, m.shot.z
 		v.per = v.near(min(v.w, v.h) / m.shot.blocks)
@@ -585,6 +595,9 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 		if words := waypointWords(card.of.kind); words != "" && k.Button(card.button, words, ui.Quiet, true) && controls {
 			g.useWaypoint(card.of)
 		}
+		if card.travel.W > 0 && k.Button(card.travel, "Fast Travel", ui.Primary, true) && controls {
+			g.fastTravel(card.of)
+		}
 	}
 	for _, one := range seen {
 		title, body := one.words()
@@ -621,6 +634,7 @@ type mapCard struct {
 	r           ui.Rect // empty for none
 	of          mapMark // the mark it is of: the first of a stack
 	button      ui.Rect // its waypoint's, empty for none
+	travel      ui.Rect // Fast Travel's, empty but for a waystone
 	title, body string
 }
 
@@ -633,26 +647,33 @@ func (m *mapPane) card(k *ui.Kit, seen []mapSeen, pic ui.Rect) mapCard {
 	}
 	title, body := seen[i].words()
 	lines := ui.Wrap(body, mapCardW-28, func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) })
-	r, button := cardRoom(seen[i], len(lines), pic)
-	return mapCard{r, seen[i].marks[0], button, fitIn(k, title, ui.Body, ui.Strong, mapCardW-28), body}
+	r, button, travel := cardRoom(seen[i], len(lines), pic)
+	return mapCard{r, seen[i].marks[0], button, travel, fitIn(k, title, ui.Body, ui.Strong, mapCardW-28), body}
 }
 
 const mapCardW = 300
 
 // cardRoom places the card of a mark with so many lines, and in it the button
-// of the waypoint (waypoint.go).
-func cardRoom(of mapSeen, lines int, pic ui.Rect) (r, button ui.Rect) {
+// of the waypoint (waypoint.go) and over that a waystone's Fast Travel.
+func cardRoom(of mapSeen, lines int, pic ui.Rect) (r, button, travel ui.Rect) {
 	h := 36 + float32(lines)*float32(ui.Small)*1.35 + 12
 	if waypointWords(of.marks[0].kind) != "" {
 		h += ui.MinTarget + ui.Grid
 		button = ui.Rect{W: mapCardW - 28, H: ui.MinTarget}
+	}
+	if of.marks[0].kind == mapWaystone {
+		h += ui.MinTarget + ui.Grid
+		travel = button
 	}
 	r = ui.Rect{X: pic.X + 10, Y: pic.Y + pic.H - h - 10, W: mapCardW, H: h}
 	if of.x < r.X+r.W+mapHit && of.y > r.Y-mapHit {
 		r.X = pic.X + pic.W - mapCardW - 10 // it does not cover its own mark
 	}
 	button.X, button.Y = r.X+14, r.Y+r.H-button.H-12
-	return r, button
+	if travel.W > 0 {
+		travel.X, travel.Y = button.X, button.Y-ui.Grid-travel.H
+	}
+	return r, button, travel
 }
 
 // drawMapFilters draws the pills that show and hide the marks' groups. A
@@ -795,6 +816,16 @@ func (s *scene) drawMapMark(kind mapKind, x, y float32, turned float64) {
 	case mapKeep:
 		smallDiamond(sc, x, y, ink)
 		disc(2.5, ui.Cream)
+	case mapWaystone: // a pillar with its ember over it
+		block := func(top, wide, high float32, c color.RGBA) {
+			rl.DrawRectangleV(rl.NewVector2((x-wide/2)*sc, (y+top)*sc), rl.NewVector2(wide*sc, high*sc), c)
+		}
+		smallDiamond(sc, x, y-4, ui.Ground)
+		block(0, 11, 11, ui.Ground)
+		block(0, 5, 7, ui.Cream)
+		block(6.5, 8, 3, ui.Cream)
+		drawStar(sc, x, y-5, 7.5, ui.Ground)
+		drawStar(sc, x, y-5, 5.5, ink)
 	case mapFriend:
 		disc(smallDot+smallEdge, ui.Ground)
 		disc(smallDot, ink)

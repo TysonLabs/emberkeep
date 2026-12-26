@@ -57,11 +57,12 @@ type Wards struct {
 	// creature to come out there, in blocks: no creature appears on top
 	// of a keeper.
 	SpawnClear float64 `json:"spawn_clear_blocks"`
-	// HomeAlone and HomeWait are how long a downed keeper waits before
-	// they wake in the Hearthyard: alone in the ward, or with a friend
-	// there who may come and help them up, in seconds.
-	HomeAlone float64 `json:"home_alone_s"`
-	HomeWait  float64 `json:"home_wait_s"`
+	// Revive is how long a friend stands by a keeper knocked out on the open
+	// land to help them up, and Bubble when their Hearth-Bubble opens by
+	// itself with no help, from the fall, in seconds (#609). The encounter
+	// sites of the land go by them too.
+	Revive float64 `json:"revive_s"`
+	Bubble float64 `json:"bubble_s"`
 	// PartyHealth makes a ward's creatures stronger for one to four
 	// keepers in it as they come out.
 	PartyHealth [dungeon.MaxParty]float64 `json:"party_health"`
@@ -186,8 +187,8 @@ func (w *Wards) check(p *Plan, t *dungeon.Tier) error {
 	in("back_after_s", w.BackAfter, 1, 3600)
 	in("rest_after_s", w.RestAfter, 1, 600)
 	in("spawn_clear_blocks", w.SpawnClear, 0, 32)
-	in("home_alone_s", w.HomeAlone, 0.5, 30)
-	in("home_wait_s", w.HomeWait, w.HomeAlone, 60)
+	in("revive_s", w.Revive, 0.5, 30)
+	in("bubble_s", w.Bubble, w.Revive, 60)
 	for i, h := range w.PartyHealth {
 		at := fmt.Sprintf("party_health[%d]", i)
 		switch {

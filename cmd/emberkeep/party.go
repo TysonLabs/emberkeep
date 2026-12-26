@@ -33,7 +33,7 @@ type partyNote struct {
 	who  [2]int
 }
 
-// friendHealth is a friend's health in the run, for the HUD.
+// friendHealth is a friend's health, for the HUD.
 type friendHealth struct {
 	health, most int
 	down         bool
@@ -86,7 +86,7 @@ func (g *game) partyHears(e proto.Event) bool {
 		}
 		return true
 	case proto.Vitals:
-		g.friendSays(e.Who, e.Health, e.Most, false)
+		g.friendSays(e.Who, e.Health, e.Most, e.Health == 0) // of the whole party, wherever they are (#609)
 	case proto.PlayerHurt:
 		g.friendSays(e.Who, e.Health, 0, e.Health == 0)
 	case proto.Downed:
@@ -112,7 +112,7 @@ func (g *game) partyHears(e proto.Event) bool {
 	return false
 }
 
-// friendSays keeps what a run says of a friend's health. most 0 keeps the
+// friendSays keeps what the server says of a friend's health. most 0 keeps the
 // most known.
 func (g *game) friendSays(who, health, most int, down bool) {
 	if who == me {
@@ -384,56 +384,20 @@ func drawKeeperGlyph(scale, x, y, side float32, c color.RGBA) {
 
 // --- The HUD ---
 
-const (
-	friendRowTall = 44
-	friendBarWide = 150
-	friendWide    = 220
-)
-
-// drawPartyHUD draws the friends in the party at the top left, each with
-// their weapon, name and health, and a friend's invitation; and, for a
+// drawPartyHUD draws the friends in the party at the top left (partyhud.go),
+// and a friend's invitation; and, for a
 // keeper alone in a dungeon, the hearth embers left, over their own
 // health when it shows.
 func (s *scene) drawPartyHUD(g *game, embers bool) {
 	k := s.hud
 	x, y := float32(hudMargin), float32(hudMargin)
 	y += s.drawPartyBanner(g, x, y) // quest_banner.go
-	for _, m := range g.party.Members {
-		if m.Who == me {
-			continue
-		}
-		f, ok := g.friends[m.Who]
-		if !ok || g.dungeon == nil {
-			f = friendHealth{health: playerMost, most: playerMost}
-		}
-		ink := ui.Cream
-		if f.down {
-			ink = ui.TextDim
-		}
-		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, ui.Panel, ui.Border, ui.BorderWidth)
-		if m.Weapon.Built() {
-			drawWeaponIcon(k, x+8, y+6, 20, m.Weapon, ui.Gold)
-		}
-		k.Label(x+36, y+5, m.Name, ui.Body, ui.Strong, ink)
-		bar := ui.Rect{X: x + 36, Y: y + 5 + float32(ui.Body) + 4, W: friendBarWide, H: 8}
-		k.Box(bar, ui.Well, ui.Ground, 1)
-		if f.most > 0 && f.health > 0 {
-			k.Box(ui.Rect{X: bar.X, Y: bar.Y, W: bar.W * float32(f.health) / float32(f.most), H: bar.H}, ui.Good, ui.Good, 0)
-		}
-		if d := g.dungeon; f.down && d != nil {
-			share := 0.0
-			if rv, ok := d.revives[m.Who]; ok {
-				share = rv.now(g.now())
-			}
-			drawReviveRing(k.Scale(), x+friendWide-18, y+(friendRowTall-6)/2, 10, share)
-		}
-		y += friendRowTall
-	}
+	y = s.drawFriends(g, y)         // partyhud.go
 	if len(g.party.Invites) > 0 && g.dungeon == nil {
 		inv := g.party.Invites[0]
-		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: friendRowTall - 6}, ui.Panel, ui.Gold, ui.BorderWidth)
+		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: inviteTall}, ui.Panel, ui.Gold, ui.BorderWidth)
 		k.Icon(x+8, y+8, 20, ui.IconFriends, ui.Gold)
-		k.Label(x+36, y+(friendRowTall-6-float32(ui.Body))/2, inv.Name+" · Join", ui.Body, ui.Strong, ui.Gold)
+		k.Label(x+36, y+(inviteTall-float32(ui.Body))/2, inv.Name+" · Join", ui.Body, ui.Strong, ui.Gold)
 	}
 	if d := g.dungeon; embers && d != nil && d.windsMost > 0 {
 		// The hearth embers left: an ember and its count, over the health.
@@ -454,13 +418,13 @@ func drawHearthEmber(scale, x, y, side float32, alpha float32) {
 	rl.DrawCircleV(v(0.5, 0.7), side*0.13*scale, cream)
 }
 
-// drawReviveRing draws the sky-blue revive ring round a point, r across
-// in design units: a faint full ring and the share of it filled.
-func drawReviveRing(scale, cx, cy, r float32, share float64) {
+// drawReviveRing draws the revive ring round a point, r across in design
+// units, in a sky blue: a faint full ring and the share of it filled.
+func drawReviveRing(scale, cx, cy, r float32, share float64, sky color.RGBA) {
 	c := rl.NewVector2(cx*scale, cy*scale)
-	rl.DrawRing(c, (r-3)*scale, r*scale, 0, 360, 36, fadedBy(reviveSky, 0.3))
+	rl.DrawRing(c, (r-3)*scale, r*scale, 0, 360, 36, fadedBy(sky, 0.3))
 	if share > 0 {
-		rl.DrawRing(c, (r-3)*scale, r*scale, -90, -90+float32(360*share), 36, reviveSky)
+		rl.DrawRing(c, (r-3)*scale, r*scale, -90, -90+float32(360*share), 36, sky)
 	}
 }
 
@@ -469,7 +433,9 @@ func drawReviveRing(scale, cx, cy, r float32, share float64) {
 // drawHangOn draws the keeper's own words while they are down in a
 // dungeon: "Hang on!" with a hearth ember when a second wind is coming,
 // "Hang on! A friend can help you up!" with a kneeling keeper and their
-// revive ring when a friend can help. There is no scrim.
+// revive ring when a friend can help. On the open land the ring first runs
+// out until their bubble opens, and with no friend near the words say so
+// (#609). There is no scrim.
 func (s *scene) drawHangOn(g *game, alpha float32) {
 	d := g.dungeon
 	if alpha <= 0 || d == nil && g.ward == nil {
@@ -480,6 +446,8 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 	words := "Hang on! A friend can help you up!"
 	if wind {
 		words = "Hang on!"
+	} else if g.inBubble() && !g.friendNear() {
+		words = bubbleAlone
 	}
 	tw := k.Measure(words, ui.Title, ui.Strong)
 	w := tw + 2*upPad + 56
@@ -491,8 +459,16 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 		drawHearthEmber(k.Scale(), ix, iy, 40, alpha)
 	} else {
 		drawKneeling(k.Scale(), ix+4, iy+4, 32, fadedBy(ui.Cream, alpha))
-		if rv, ok := g.revivesShown()[me]; ok {
-			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()))
+		rv, helped := g.revivesShown()[me]
+		switch {
+		case helped && g.inBubble():
+			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()), bubbleSky)
+		case helped:
+			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()), reviveSky)
+		case g.inBubble():
+			// It runs out as the bubble's time does (#609).
+			body := &g.ward.body
+			drawReviveRing(k.Scale(), ix+20, iy+20, 24, bubbleLeft(g.now(), body.downAt, body.opens), bubbleSky)
 		}
 	}
 	k.Label(ix+56, r.Y+(upTall-float32(ui.Title))/2, words, ui.Title, ui.Strong, fadedBy(ui.Cream, alpha))
@@ -538,9 +514,13 @@ func (s *scene) drawReviveMarks(g *game, cam *flycam.Camera) {
 		if rv, ok := revives[who]; ok {
 			share = rv.now(g.now())
 		}
-		drawReviveRing(k.Scale(), x, cy, heart/2+10, share)
+		sky := reviveSky
+		if g.inBubble() {
+			sky = bubbleSky // #609
+		}
+		drawReviveRing(k.Scale(), x, cy, heart/2+10, share, sky)
 		const help = "Help up!"
-		k.Outline(x-k.Measure(help, ui.Small, ui.Strong)/2, y+6, help, ui.Small, ui.Strong, reviveSky, 2)
+		k.Outline(x-k.Measure(help, ui.Small, ui.Strong)/2, y+6, help, ui.Small, ui.Strong, sky, 2)
 	}
 }
 

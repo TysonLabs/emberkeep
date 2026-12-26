@@ -275,7 +275,7 @@ func creatureHalos(bones int, parts map[int]*grid) []boneSpot {
 // creature that grows, squashes or fades takes its halos with it. Only a
 // creature has any.
 func (f *Figure) Halos(out []hitglow.Halo) []hitglow.Halo {
-	if len(f.Model.halos) == 0 || f.Fade >= 1 {
+	if _, halos := f.parts(); len(halos) == 0 || f.Fade >= 1 {
 		return out
 	}
 	return f.halosAt(out, f.place())
@@ -284,7 +284,8 @@ func (f *Figure) Halos(out []hitglow.Halo) []hitglow.Halo {
 func (f *Figure) halosAt(out []hitglow.Halo, placed []rig.Mat) []hitglow.Halo {
 	all, up := f.size()
 	size := all * math.Cbrt(up) // as round as it was, whatever the squash
-	for _, s := range f.Model.halos {
+	_, halos := f.parts()
+	for _, s := range halos {
 		h := hitglow.Halo{
 			At:       placed[s.bone].Apply(s.at),
 			Radius:   (s.half + haloSpill + haloBright*s.strength) * size,

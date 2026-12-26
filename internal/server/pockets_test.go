@@ -604,16 +604,19 @@ func TestTheFallRuleInAPocket(t *testing.T) {
 	}
 	s, cs := setup(1)
 	p := s.at(cs[0].who)
-	pass(s, s.wardRules().HomeAlone+0.3)
-	x, z, _ := s.land.KeepLanding()
-	if p.down || p.health != p.most() || p.pos[0] != x || p.pos[2] != z || s.inRun(p) {
+	pass(s, s.wardRules().Bubble-0.3)
+	if !p.down {
+		t.Error("alone: up before the bubble's time")
+	}
+	pass(s, 0.6)
+	if p.down || p.health != p.most() {
 		t.Errorf("alone: down %v, at %v, in the run %v", p.down, p.pos, s.inRun(p))
 	}
 
 	s, cs = setup(2)
 	p = s.at(cs[0].who)
 	knelt := p.pos
-	pass(s, s.wardRules().HomeWait-0.5)
+	pass(s, s.wardRules().Revive+0.3)
 	if p.down || flat(p.pos, knelt) > 0.01 {
 		t.Errorf("with a friend by them: down %v, %v from where they knelt", p.down, flat(p.pos, knelt))
 	}

@@ -395,6 +395,7 @@ func (g *game) placeSmall() build.Edit {
 	g.counted = false
 	g.tell(proto.PlaceFitting{Cell: p.home, Fitting: p.f})
 	g.stats.placed++
+	g.placedItem(g.bar[g.slot])
 	g.meet(codex.PlaceBlock, codexSmall)
 	g.buildSwing()
 	if !g.settings.ReducedMotion {
@@ -433,6 +434,16 @@ func (g *game) pickSmall(s smallSeen) {
 	}
 }
 
+// brushOrTurn is R: a quarter turn of the small thing in hand (#637), or
+// else a bigger brush.
+func (g *game) brushOrTurn() {
+	if g.smallInHand() != nil && !g.pasting {
+		g.turnHand()
+		return
+	}
+	g.brush, g.pasting = build.BiggerBrush(g.brush), false
+}
+
 // turnHand is G: a quarter turn of the copy or the small thing in hand.
 func (g *game) turnHand() {
 	switch {
@@ -455,10 +466,10 @@ func (g *game) mirrorHand() {
 	}
 }
 
-// chooseSmall is a click on a picture in the Build Library: the thing goes
+// choosePicture is a click on a picture in the Build Library: the thing goes
 // on the bar and in hand, and the Library closes, so the next thing the
 // player does is point at the house.
-func (g *game) chooseSmall(item proto.BarSlot) {
+func (g *game) choosePicture(item proto.BarSlot) {
 	g.offerToBar(item)
 	g.closeLibrary()
 	if s := g.smallInHand(); s != nil {
@@ -467,7 +478,9 @@ func (g *game) chooseSmall(item proto.BarSlot) {
 			where = "the floor"
 		}
 		g.say("Point at " + where + " and right click")
+		return
 	}
+	g.say("Point where you want it and right click")
 }
 
 // smallItems are the small things of a heading, in the catalogue's order.

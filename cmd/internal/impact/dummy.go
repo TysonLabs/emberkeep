@@ -70,6 +70,15 @@ func Flashed(c color.RGBA) color.RGBA {
 	return flashedBy(c, tunedVFX.Target.FlashWhiteShare)
 }
 
+// HitWhite gives how far towards white a creature is drawn, since seconds
+// after a blow landed on it: Flashed's share for HitFlash, then not at all.
+func HitWhite(since float64) float64 {
+	if since >= HitFlash {
+		return 0
+	}
+	return tunedVFX.Target.FlashWhiteShare
+}
+
 // flashedBy mixes a colour toward white by a share. The colour's part is
 // rounded down and white's to the nearest, so a share of 0.8 gives
 // exactly what the code gave before it was in data: v/5 + 204.

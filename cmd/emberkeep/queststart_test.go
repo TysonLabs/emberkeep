@@ -87,7 +87,8 @@ func TestStartingInASetPiece(t *testing.T) {
 	defer link.Close()
 	g := &game{link: link, valley: valley, land: worldgen.Fresh(w.Seed, w.Players)}
 	g.hear(early)
-	for i := 0; i < 400 && (g.at.realm != proto.Scene || g.busy()); i++ {
+	// It ends as soon as they are there. On a busy computer that took over 10 s.
+	for i := 0; i < 4800 && (g.at.realm != proto.Scene || g.busy()); i++ {
 		time.Sleep(25 * time.Millisecond)
 		g.hear(link.Events())
 	}

@@ -143,7 +143,7 @@ valley looks and plays differently in each season.
 - **Night is for the eye only, for now.** Fireflies and owls come out at
   night (#387). Monsters, building and fights do not change at night. The
   workshop, the training grounds and the dungeons keep the day's light.
-- **Light to build with** (#400). The Build Library's Blocks hold a
+- **Light to build with** (#400). The Build Library's Building Blocks hold a
   **torch** (a stick with a flame, about a block tall), a **lantern** (a
   small iron box of warm light) and a **lit window** (stone with warm
   glass, a whole block, for houses and the Keep). Each lights what is
@@ -356,6 +356,20 @@ Delver, Wright).
   dungeon's arena is a whole new boss. Nothing earned is lost. The
   numbers are in data (`party.revive`). Sparring keeps its own getting
   up.
+- **A knockout in the open world: the Hearth-Bubble** (decided 25 December
+  2026, #609, built). In the Keep's wards and at the encounter sites of the
+  land a keeper whose health is gone stays where they fell, in a sky-blue
+  bubble. They cannot act and cannot be hurt. A friend who stands close for
+  2 s helps them up there, with part of their health and a short safe time.
+  With no help they get up by themself after about 12 s, whole; a ring
+  shows the time left. When everyone there is down they all get up
+  together. There is no "game over", and no gear, materials or quest
+  progress is lost. Nobody gets up into the fight that felled them: alone,
+  they get up where they fell only if no creature could reach them there,
+  or else on the last safe ground they stood on, or else by the hearth.
+  That order, what counts as safe ground and the whole health are
+  placeholders until a playtest. The numbers are in `data/keep/wards.json`
+  (`revive_s`, `bubble_s`). Dungeons and Sparring keep the rules above.
 - **Enemies spread over a party** (built, #326): a creature in a
   dungeon prefers a player fewer others are after, and the end boss aims
   its attacks at each player in turn.
@@ -1349,8 +1363,7 @@ Open:
   1 to 3) beside the Hearthyard to the Spire Court (8 to 10) on the
   citadel. A ward wakes as a keeper comes near and sleeps when nobody is
   there; at most 40 creatures are awake, 10 in a ward. A keeper who falls
-  there is helped up by a friend, or wakes by the Hearthyard's hearth,
-  whole; nothing is lost.
+  there waits in a Hearth-Bubble (above); nothing is lost.
 - What happens to the hexagon of a player who stops playing?
 
 ## Goals

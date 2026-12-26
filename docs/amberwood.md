@@ -86,6 +86,8 @@ it shares with the other zones is in `internal/zoneplan`.
 `amberwood_test.go` in `internal/amberwood` does so for the target hexagons
 `[1, -3]`, `[2, -3]` and `[1, -4]`, with no world.
 
+**Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
+
 ## Who lives there
 
 `data/world/encounters.json` says who comes out at each site, and `amberwoodSites`
@@ -114,8 +116,9 @@ three hexagons.
 
 ## What it is built of
 
-Fifteen block types, `world.AmberLitter` to `world.AmberFern`, at the end of the list. No
-menu offers them to a player. Three glow: the mushrooms' gills (8), the carved stones
+Fifteen block types, `world.AmberLitter` to `world.AmberFern`, at the end of the list. The
+Build Library's Amberwood tab offers the whole blocks (#637), not the small mushrooms,
+the leaf piles and the ferns. Three glow: the mushrooms' gills (8), the carved stones
 (7) and the small mushrooms on the ground (5). The vines are the bog's. They have no
 recipe in [fine detail](detail.md): at every quality they are drawn as their tiles.
 

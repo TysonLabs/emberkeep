@@ -48,6 +48,7 @@ func TestWhichEventsAreStamped(t *testing.T) {
 		{proto.PlayerHurt{At: 7}, 7, true},
 		{proto.Downed{At: 7, UpAt: 12}, 7, true},
 		{proto.Dodged{At: 7}, 7, true},
+		{proto.LootDropped{Drops: []proto.LootDrop{{At: 8.06}, {At: 8}}}, 8, true},
 		{proto.Up{SafeUntil: 14}, 0, false},
 		{proto.Hurt{}, 0, false},
 	} {

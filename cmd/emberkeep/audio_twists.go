@@ -331,7 +331,7 @@ func (d *director) stateComes(g *game, e proto.Status) {
 		if t.beast != nil {
 			at = up(t.beast.shown, max(t.beast.top, 1)/2)
 		}
-		if n := "creatures." + voiceOf(t.kind) + "_idle"; (e.What == proto.StatusWander || moodClips[e.What] != "") && d.out.Has(n) {
+		if n := "creatures." + voiceOf(t.kind) + "_idle"; (e.What == proto.StatusWander || moodClips[e.What] != "" && !d.out.Has("creatures."+voiceOf(t.kind)+"_"+moodWords[e.What])) && d.out.Has(n) {
 			event = n // it giggles, in its own voice
 		}
 	}

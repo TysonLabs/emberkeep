@@ -16,29 +16,38 @@ import (
 // each bone that carries one and is not hidden. A bone built as the mirror
 // of another carries its part mirrored.
 func creatureParts(k *creature.Kind) (map[int]*grid, error) {
-	smooth := map[string]bool{}
-	for _, h := range k.Smooth {
-		smooth[h] = true
-	}
 	parts := map[int]*grid{}
 	for bone, b := range k.Bones {
 		if b.Part == "" || b.Hidden {
 			continue
 		}
-		f := k.Parts[b.Part]
-		if f == nil {
-			return nil, fmt.Errorf("creature %s: bone %s: its part %s was not read", k.Name, k.Rig.Bones[bone].Name, b.Part)
-		}
-		g, err := fromVox(f, b.Joint, smooth, k.VoxelsPerBlock, !k.VaryShades)
+		g, err := creaturePart(k, bone, b.Part)
 		if err != nil {
-			return nil, fmt.Errorf("creature %s: %s: %w", k.Name, b.Part, err)
-		}
-		if b.Mirror {
-			g = g.mirror()
+			return nil, err
 		}
 		parts[bone] = g
 	}
 	return parts, nil
+}
+
+// creaturePart makes the part a bone carries from one of the kind's files.
+func creaturePart(k *creature.Kind, bone int, file string) (*grid, error) {
+	b, f := &k.Bones[bone], k.Parts[file]
+	if f == nil {
+		return nil, fmt.Errorf("creature %s: bone %s: its part %s was not read", k.Name, k.Rig.Bones[bone].Name, file)
+	}
+	smooth := map[string]bool{}
+	for _, h := range k.Smooth {
+		smooth[h] = true
+	}
+	g, err := fromVox(f, b.Joint, smooth, k.VoxelsPerBlock, !k.VaryShades)
+	if err != nil {
+		return nil, fmt.Errorf("creature %s: %s: %w", k.Name, file, err)
+	}
+	if b.Mirror {
+		g = g.mirror()
+	}
+	return g, nil
 }
 
 // newCreature makes a creature's model from its kind and its parts. With
@@ -74,7 +83,11 @@ func LoadCreatures() []Model {
 			// mistake in the program.
 			panic("emberkeep: " + err.Error())
 		}
-		out = append(out, newCreature(k, parts, true))
+		m := newCreature(k, parts, true)
+		if err := m.addLooks(parts, true); err != nil {
+			panic("emberkeep: " + err.Error())
+		}
+		out = append(out, m)
 	}
 	return out
 }
@@ -93,5 +106,10 @@ func LoadCreature(k *creature.Kind) (Model, error) {
 	if err != nil {
 		return Model{}, err
 	}
-	return newCreature(k, parts, true), nil
+	m := newCreature(k, parts, true)
+	if err := m.addLooks(parts, true); err != nil {
+		Unload([]Model{m})
+		return Model{}, err
+	}
+	return m, nil
 }
