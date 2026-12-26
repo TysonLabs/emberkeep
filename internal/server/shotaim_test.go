@@ -166,7 +166,7 @@ func TestTheAimHelpIsThreeDimensional(t *testing.T) {
 				r.parts.solids = append(r.parts.solids, &solid{in: r.ann.in, shots: combat.StopAll, until: r.now + 1e6, height: 7,
 					area: combat.Area{Form: combat.Circle, At: [3]float64{p[0] + 6, p[1] + 4, p[2]}, Radius: 2}})
 			}
-			at := [3]float64{p[0] + 10, p[1] + 7 + shotRise, p[2] + 1.9} // beside the one up high
+			at := [3]float64{p[0] + 10, p[1] + 7 + shotRise, p[2] + 1.1} // beside the one up high, within the 6° of the bow's help (#606)
 			shot := r.aims(0, at)[0]
 			middle := [3]float64{foe.pos[0], foe.pos[1] + shotRise, foe.pos[2]}
 			if leant := off(shot, middle) < 0.4; leant == wall {
