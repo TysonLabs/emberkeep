@@ -23,6 +23,7 @@ const rollSlack = 0.2
 // after the last gives no untouchable middle, and nothing else happens to
 // it: the keeper's body rolls all the same.
 func (s *Server) dodgeRoll(p *player) {
+	s.delveRoll(p) // each roll counts for Brave and bold (#325), also one that cancels nothing
 	if p.hasRolled && s.now-p.rolled < physics.RollGap-rollSlack {
 		return
 	}

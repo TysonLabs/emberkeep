@@ -648,3 +648,22 @@ func TestADungeonWorldIsNoWorkshop(t *testing.T) {
 		t.Error("the run's world is not its blocks")
 	}
 }
+
+// Each dodge roll counts for Brave and bold, also one that cancels no blow.
+func TestAnyRollEndsBraveAndBold(t *testing.T) {
+	t.Parallel()
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann").who
+	r, p := goDungeon(t, s, ann, "root_cellar"), s.at(ann)
+	if !s.braveAndBold(r, p) {
+		t.Fatal("not brave at the start")
+	}
+	s.Handle(ann, proto.Motion{What: proto.MotionJump})
+	if !s.braveAndBold(r, p) {
+		t.Error("a jump counted as a roll")
+	}
+	s.Handle(ann, proto.Motion{What: proto.MotionRoll})
+	if s.braveAndBold(r, p) {
+		t.Error("a roll with no blow under way did not count")
+	}
+}
