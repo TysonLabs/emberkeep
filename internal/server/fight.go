@@ -97,6 +97,7 @@ type blow struct {
 	turn   int         // how many times it has turned already (#481: Spinning Top)
 	first  float64     // when its first turn landed, once it has turned
 	let    bool        // its button was let go before its first hit (#469: combat.Held)
+	ends   bool        // it is the last of a combo (#639)
 }
 
 // far gives how far a blow reaches: a held fan grows (#469).
@@ -236,7 +237,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if v, ok := s.current(p); ok {
 		step = v.key()
 	}
-	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw)), step: step}
+	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, from: p.pos, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed, drawn: skill.Draw.Share(float64(r.Draw)), step: step, ends: r.Combo > 0 && w.Blow(r.Skill, r.Combo+1, f) == nil}
 	if most := skill.Placed(); most > 0 {
 		// A placed skill lands where it was put, held to its range. A
 		// spot at_self or a strip is put at the body as it lands (#371).
@@ -462,6 +463,7 @@ func (s *Server) hit(p *player, b blow) {
 			s.knock(p, t, b.skill.Knock)
 		}
 		s.basicPush(t, b.family, b.n, p.pos, b.lands) // #639
+		s.heavyPoise(t, b.family, b.n, b.ends, b.lands)
 		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {

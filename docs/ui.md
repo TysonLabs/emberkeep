@@ -1098,8 +1098,19 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   `StatusStaggered`) a creature wears its `staggered` look, if it has one.
   One with none has a gold shield (`#F5C451`) with a cream crack over its
   head, that rocks from side to side. It stands in place of the marks of a
-  creature that is held. The server does not send this yet: poise is off
-  (#639). `-skill-fx parts-states` takes its picture.
+  creature that is held. All of them also have (`cmd/emberkeep/stagger.go`):
+  - **the break:** a burst of cream and gold (`poise_break`) at the weak
+    spot, and one sound (`hits.weak_spot`). A keeper who arrives later has
+    neither;
+  - **the window:** the body hangs in its `hurt` pose, or with its head and
+    body forward if it has no `hurt` clip. A gold light with a cream core
+    beats on the weak spot: the first of `crystal_chest`, `chest` and `head`
+    it has. With the effects quality at Low or off there is no light;
+  - **the end:** a star (`glint`) 0.4 s before it, the light blinks twice,
+    and the body rises.
+  With Reduced motion the body does not hang and the light is steady.
+  `-skill-fx parts-stagger` takes the picture of a break, and `parts-states`
+  that of the mark.
 - **Defeat** (#204, #639). `Vanished` with `Fade` ends the creature. One
   with a `death` clip falls first, from the moment of the defeat, at the
   clip's own speed (1 to 2.1 s), and lies still at its end. It can be
@@ -1497,7 +1508,8 @@ gold kept for critical blows.
   hit-stop starts. Reduced motion keeps it: it is light, not movement.
 - **A creature flinches** (#639) for 250 ms when a blow does harm, if it
   has a `hurt` clip, over whatever it does; its legs walk on. Never in an
-  attack's wind-up, so a telegraph is not disturbed; a flinch under way
+  attack's wind-up, so a telegraph is not disturbed (only a break of its
+  poise ends one: see "Staggered" above); a flinch under way
   stops as one begins. Blows less than 100 ms after a flinch began are
   part of it. Not with Reduced motion.
 - **A creature badly hurt** (#639), below half its health, wears its

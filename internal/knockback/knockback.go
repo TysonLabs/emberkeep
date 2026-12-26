@@ -3,8 +3,7 @@
 // the poise of the strong ones: what it takes to stagger them, and for how
 // long.
 //
-// Every number in the file is a placeholder for Design and the playtest.
-// Poise is switched off there (poise.on) until the games show a stagger.
+// Every number in the file is a first guess for Design and the playtest.
 // The format is in "knockback/knockback.json" in docs/tooling.md. The reader
 // is strict (internal/strictjson), as the other data readers are.
 //
@@ -18,6 +17,7 @@ import (
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
@@ -49,7 +49,13 @@ type Tuning struct {
 type Weapon struct {
 	Push  float64 `json:"push_blocks"` // of its basic attack
 	Poise float64 `json:"poise"`       // what each of its hits drains
+	// Heavy is what a heavy blow or shot drains besides: a skill, by its id,
+	// or the last blow of the basic attack's combo, by the name Finisher.
+	Heavy map[string]float64 `json:"heavy,omitempty"`
 }
+
+// Finisher is the last blow of a combo in Weapon.Heavy.
+const Finisher = "finisher"
 
 // Poise is what every stagger has in common.
 type Poise struct {
@@ -108,6 +114,22 @@ func in(field string, v, lo, hi float64) error {
 	return nil
 }
 
+// heavies gives the names a weapon's Heavy may have.
+func heavies(id string) map[string]bool {
+	names := map[string]bool{}
+	for f := range progress.Types {
+		w := combat.Of(f)
+		if f.ID() != id || w == nil {
+			continue
+		}
+		names[Finisher] = w.Finisher != "" || len(w.Steps) > 0
+		for _, k := range w.Skills {
+			names[k.ID] = true
+		}
+	}
+	return names
+}
+
 // bossResists is the least a boss resists: it stands, or nearly so.
 const bossResists = 0.9
 
@@ -144,6 +166,14 @@ func (t *Tuning) check() error {
 		}
 		if err := first(in("weapons."+id+".push_blocks", w.Push, 0, 2), in("weapons."+id+".poise", w.Poise, 0, 100)); err != nil {
 			return err
+		}
+		for _, name := range slices.Sorted(maps.Keys(w.Heavy)) {
+			if !heavies(id)[name] {
+				return fmt.Errorf("weapons.%s.heavy: it has no %q", id, name)
+			}
+			if err := in("weapons."+id+".heavy."+name, w.Heavy[name], 0, 100); err != nil {
+				return err
+			}
 		}
 	}
 	stand := func(field string, s Stand, least float64) error {

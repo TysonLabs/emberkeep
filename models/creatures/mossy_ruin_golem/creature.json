@@ -15,6 +15,9 @@
     "forward": 0.62,
     "up": 3.09
   },
+  "looks": {
+    "damaged": {"parts": {"body": "body_damaged.vox", "forearm_l": "forearm_l_damaged.vox", "forearm_r": "forearm_r_damaged.vox", "head": "head_damaged.vox"}}
+  },
   "bones": [
     {
       "name": "root"

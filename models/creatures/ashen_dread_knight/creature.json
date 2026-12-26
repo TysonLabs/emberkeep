@@ -19,6 +19,11 @@
     "forward": 0.6,
     "up": 3.65
   },
+  "looks": {
+    "damaged": {"hide": ["cape"]},
+    "staggered": {"parts": {"body": "body_staggered.vox", "greatsword": "greatsword_staggered.vox", "head": "head_staggered.vox", "leg_l": "leg_l_staggered.vox", "leg_r": "leg_r_staggered.vox"}},
+    "damaged_staggered": {"parts": {"body": "body_staggered.vox", "greatsword": "greatsword_staggered.vox", "head": "head_staggered.vox", "leg_l": "leg_l_staggered.vox", "leg_r": "leg_r_staggered.vox"}, "hide": ["cape"]}
+  },
   "bones": [
     {
       "name": "root",

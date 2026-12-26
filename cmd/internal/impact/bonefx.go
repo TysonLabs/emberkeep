@@ -88,12 +88,24 @@ func BurstLife(field, name string) float64 {
 // drawn clear blocks nearer the eye than it is, at the same place in the
 // picture.
 func (e *Effects) Burst(field, name string, seed uint32, at, dir [3]float64, clear float64) {
+	e.BurstFor(0, field, name, seed, at, dir, clear)
+}
+
+// StopBursts removes the bursts attached to one creature.
+func (e *Effects) StopBursts(id int) {
+	if id != 0 {
+		e.motes = slices.DeleteFunc(e.motes, func(m mote) bool { return m.burst && m.key.ID == id })
+	}
+}
+
+// BurstFor makes a burst that can be removed when its creature goes.
+func (e *Effects) BurstFor(id int, field, name string, seed uint32, at, dir [3]float64, clear float64) {
 	uses := burstUses[name]
 	if field == "cue" {
 		uses = cueUses[name]
 	}
 	a := Anchor{At: at, Dir: dir, Radius: burstRadius, Tip: at, Hand: at, Sockets: true, Level: 1}
-	run := &abilityRun{key: AbilityKey{Ability: name}, now: a, was: a, r: rng{s: seed}, burst: true, clear: clear}
+	run := &abilityRun{key: AbilityKey{Ability: name, ID: id}, now: a, was: a, r: rng{s: seed}, burst: true, clear: clear}
 	for _, em := range uses {
 		e.fire(run, em, at)
 	}

@@ -9,11 +9,11 @@ import (
 
 func TestTheBuiltInFile(t *testing.T) {
 	n := Built()
-	if n.Poise.On {
-		t.Error("poise is on: the games do not show a stagger yet (#639)")
+	if !n.Poise.On {
+		t.Error("poise is off")
 	}
-	if !strings.Contains(n.Note, "PLACEHOLDERS") {
-		t.Error("the file does not say that its numbers are placeholders")
+	if !strings.Contains(n.Note, "FIRST GUESSES") {
+		t.Error("the file does not say that its numbers are first guesses")
 	}
 }
 
@@ -29,13 +29,16 @@ func TestAMistakeIsRefused(t *testing.T) {
 		{`"refills_after_s": 10`, `"refills_after_s": 0`, "poise.refills_after_s"},
 		{`"basic_rest_s": 1`, `"basic_rest_s": 0`, "basic_rest_s"},
 		{`"great_axe": {"push_blocks": 0`, `"great_axe": {"push_blocks": 3`, "weapons.great_axe.push_blocks"},
-		{`"poise": 14`, `"poise": -1`, "weapons.great_axe.poise"},
+		{`"poise": 22`, `"poise": -1`, "weapons.great_axe.poise"},
+		{`"big_chop": 12`, `"big_chop": -1`, "weapons.great_axe.heavy.big_chop"},
+		{`"big_chop"`, `"big_chip"`, `it has no "big_chip"`},
+		{`"spear": {"push_blocks": 0, "poise": 15, "heavy": {`, `"spear": {"push_blocks": 0, "poise": 15, "heavy": {"shield_slam": 1, `, `it has no "shield_slam"`},
 		{`"great_axe"`, `"grate_axe"`, `no "great_axe"`},
 		{`"spear": {`, `"spoon": {"push_blocks": 0, "poise": 0}, "spear": {`, `"spoon" is no weapon type`},
 		{`"boss": {"resists": 1,`, `"boss": {"resists": 0.5,`, "ranks.boss.resists 0.5: want 0.9 to 1"},
 		{`"crag_troll"`, `"crag_trol"`, `"crag_trol" is no creature`},
 		{`"swamp_bear": {"resists": 0.75`, `"swamp_bear": {"resists": 1.5`, "creatures.swamp_bear.resists"},
-		{`"on": false, `, ``, `no "on"`},
+		{`"on": true, `, ``, `no "on"`},
 	} {
 		if strings.Count(string(b), c.old) != 1 {
 			t.Fatalf("%s is not once in the file", c.old)

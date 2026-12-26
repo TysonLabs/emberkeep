@@ -17,6 +17,10 @@
     "forward": 2.2,
     "up": 4.59
   },
+  "looks": {
+    "damaged": {"parts": {"body": "body_damaged.vox", "head": "head_c_damaged.vox", "head_l": "head_l_damaged.vox", "head_r": "head_r_damaged.vox", "jaw": "jaw_c_damaged.vox", "jaw_l": "jaw_l_damaged.vox", "jaw_r": "jaw_r_damaged.vox", "tail": "tail_damaged.vox"}},
+    "staggered": {"parts": {"body": "body_staggered.vox", "head": "head_c_staggered.vox", "head_l": "head_l_staggered.vox", "head_r": "head_r_staggered.vox", "jaw": "jaw_c_staggered.vox", "jaw_l": "jaw_l_staggered.vox", "jaw_r": "jaw_r_staggered.vox", "tail": "tail_staggered.vox"}}
+  },
   "bones": [
     {
       "name": "root"

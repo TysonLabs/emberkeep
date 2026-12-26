@@ -376,6 +376,11 @@ func (g *game) vanish(e proto.Vanished) {
 	if t == nil || !finite(e.At) {
 		return
 	}
+	if t.beast != nil && t.beast.reel.left > 0 {
+		g.thrown.StopBursts(e.ID)
+		t.beast.reel = reeling{}
+	}
+	delete(g.parts.things, e.ID)
 	if !e.Fade || t.beast == nil {
 		delete(g.things, e.ID)
 		g.dropWarnings(e.ID)
@@ -564,6 +569,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 	now := g.sclock.server(local)
 	g.crossFolk = g.crossFolk[:0]
 	g.trickThings = g.trickThings[:0]
+	g.weak = g.weak[:0]
 	var bodies []*figure.Figure
 	var cues []cue
 	var marks []boneBurst
@@ -591,8 +597,17 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		}
 		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
+		left := g.reelsFor(id, now)
+		b.staggered = left > 0
+		if !b.staggered && b.reel.left > 0 {
+			g.thrown.StopBursts(id)
+			b.reel = reeling{}
+		}
+		b.reel.moves(left, dt)
+		if g.settings.ReducedMotion {
+			b.reel.slump = 0
+		}
 		b.react(local, now)
-		b.staggered = g.reels(id, now)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {
 			size = 1
@@ -638,6 +653,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 					Look:  b.look(t.health, t.most),
 				}
 				bodies = append(bodies, body)
+				g.showBreak(id, b, body, now)
 				if t.kind == proto.AcornSlinger {
 					g.trickNow(b, body, now, dt)
 				}
@@ -735,6 +751,7 @@ func (s *scene) drawHalos(lens rl.Camera3D) {
 	for _, b := range s.beasts {
 		s.halos = b.Halos(s.halos)
 	}
+	s.halos = append(s.halos, s.weak...)
 	impact.DrawHalos(lens, &s.frames, s.halos)
 }
 
