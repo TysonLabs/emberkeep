@@ -306,7 +306,7 @@ func (s *Server) flyMend(f *shot) bool {
 		first := 2.0
 		for _, o := range s.players {
 			body := &thing{pos: o.pos, girth: physics.HalfWidth}
-			if at, ok := shotMeets(from, to, body, sh.Width); ok && at < first && f.hurtFriend(o) {
+			if at, ok := shotMeets(from, to, body, sh.Width); ok && at < first && f.hurtFriend(o) && s.mayHelp(f.by, o) {
 				friend, first = o, at
 			}
 		}

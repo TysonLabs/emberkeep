@@ -693,7 +693,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 	if sp.Friendly() {
 		s.mendThings(g, at) // the thirsty flowers of a quest (#468)
 		for _, o := range s.players {
-			if !o.here || o.in != g.in || !s.inside(o.in, area, o.pos, physics.HalfWidth) || g.on != nil && o != g.on {
+			if !o.here || o.in != g.in || !s.inside(o.in, area, o.pos, physics.HalfWidth) || g.on != nil && o != g.on || !s.mayHelp(g.by, o) {
 				continue
 			}
 			if o.down && sp.Revive && g.helps(o) {

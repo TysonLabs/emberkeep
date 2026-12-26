@@ -91,6 +91,13 @@ func (g *game) duelHears(e proto.Event) {
 		if e.Phase < 0 || e.Phase > proto.DuelAsked || !finite(e.From, e.Until) {
 			return
 		}
+		// clearRing drops placed effects without individual end events.
+		if e.Phase == proto.DuelCounting || e.Phase == proto.DuelOver && d.round() && e.Run == d.said.Run {
+			g.spots, g.blowSpots = nil, nil
+			d.marks = nil
+			g.dropBlow()
+			g.stepping.Stop()
+		}
 		if e.Phase == proto.DuelOver && e.Until <= 0 {
 			if d.on && e.Run == d.said.Run {
 				d.said, d.on, d.yes = proto.Duel{}, false, false
@@ -104,6 +111,7 @@ func (g *game) duelHears(e proto.Event) {
 		d.said, d.on = e, true
 		if g.dueling() && g.inMenu() && e.Phase == proto.DuelCounting {
 			// It takes over the ring, as a Sparring run does.
+			g.sparClose()
 			if g.at.menu {
 				g.closeMenu()
 			}
@@ -115,9 +123,21 @@ func (g *game) duelHears(e proto.Event) {
 		d.scores = e.Scores[:min(len(e.Scores), proto.MaxDuelScores)]
 	case proto.Vitals:
 		d.takes(e.Who, e.Health, e.Most)
+	case proto.Mended:
+		if d.round() && e.Heal > 0 {
+			d.takes(e.Who, e.Health, d.health[e.Who][1])
+		}
 	case proto.PlayerHurt:
 		h := d.health[e.Who]
 		d.takes(e.Who, e.Health, h[1])
+		if d.round() && d.side(e.Who) >= 0 && d.out(e.Who) {
+			if e.Who == me {
+				g.dropBlow()
+				g.stepping.Stop()
+			}
+			g.spots = slices.DeleteFunc(g.spots, func(s proto.Spot) bool { return s.Who == e.Who })
+			g.blowSpots = slices.DeleteFunc(g.blowSpots, func(s blowSpot) bool { return s.who == e.Who })
+		}
 		if d.round() && e.Keeper != 0 && e.Who != me && e.Harm > 0 && finite(e.At) && len(d.marks) < 32 {
 			d.marks = append(d.marks, duelMark{who: e.Who, harm: e.Harm, at: g.sclock.local(e.At)})
 		}
@@ -178,13 +198,17 @@ func (g *game) duelWord() string {
 
 // useDuel is F: it says yes.
 func (g *game) useDuel() bool {
-	switch g.duelWord() {
+	word := g.duelWord()
+	if word == "" {
+		return false
+	}
+	// The server checks the last reported position before accepting a yes.
+	g.report(reportEvery)
+	switch word {
 	case "Accept":
 		g.tell(proto.DuelAct{Act: proto.DuelAccept, Who: g.duel.said.Teams[0][0]})
 	case "Rematch":
 		g.tell(proto.DuelAct{Act: proto.DuelRematch})
-	default:
-		return false
 	}
 	g.duel.yes = true
 	return true

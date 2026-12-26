@@ -277,6 +277,9 @@ func (s *scene) noLand() {
 // where the prompt would cover the ground under the player's feet, where
 // telegraphs show.
 func (g *game) promptWord() string {
+	if g.duelWord() != "" {
+		return "" // F answers the duel card before taking a hand.
+	}
 	if w, use := g.weaponUses(); use != nil {
 		return w // in a fight too: a friend holds out a hand (#469)
 	}

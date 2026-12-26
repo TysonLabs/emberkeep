@@ -592,3 +592,260 @@ func TestARoundEndsInTime(t *testing.T) {
 		t.Fatal("the ring is not free after the wait for a rematch")
 	}
 }
+
+func TestDuelStepOffBetweenTicks(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 2)
+	a, b := all[0], all[1]
+	begin(t, s, 1, true, true, a, b)
+	goTo(s, a, duelRing+0.1, 0)
+	goTo(s, a, duelRing-0.1, 0)
+	pass(s, 0.05)
+	if s.duel.phase != proto.DuelOver || s.duel.score[1] != 1 || a.equal {
+		t.Fatal("stepping back on before the tick erased a ring exit")
+	}
+}
+
+func TestDuelSkillsDoNotRevealCodexHints(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 3)
+	a, b := all[0], all[1]
+	arm(a, progress.FireStaff, combat.Of(progress.FireStaff).Pick(1).Level, progress.Twists{})
+	begin(t, s, 1, true, true, a, b)
+	s.dirty = false
+	s.Handle(a.number, proto.Strike{Skill: 1, Point: b.pos})
+	if len(a.blows) == 0 {
+		t.Fatal("no Burning Ground cast")
+	}
+	if s.dirty || len(all[2].known.Half) > 0 {
+		t.Fatal("duel revealed a saved Codex hint")
+	}
+}
+
+func TestDuelWarmBlanket(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 3)
+	a, b := all[0], all[1]
+	arm(a, progress.EmberCenser, 1, progress.Twists{})
+	begin(t, s, 1, true, true, a, b)
+	r := &mixRun{Server: s, t: t}
+	goTo(s, b, 0, 5)
+	s.giveWard(b, b, &combat.Ward{Absorb: 10, Seconds: 2}, s.now)
+	until := b.wardUntil
+	s.dirty = false
+	r.lay(a, "warm_glow", [3]float64{})
+	r.lay(a, "ember_shield", a.pos)
+	pass(s, 0.55)
+	if len(of[proto.Mixed](a.out)) == 0 {
+		t.Fatal("no Warm Blanket")
+	}
+	if s.dirty || len(s.firsts) > 0 {
+		t.Error("duel mix saved a discovery")
+	}
+	if b.wardUntil != until || b.parts.ward.by == a {
+		t.Error("rival changed the ward")
+	}
+}
+
+func TestDuelEggWarmer(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 4)
+	a, b := all[0], all[1]
+	wear(t, s, a.number, "egg_warmer")
+	begin(t, s, 2, true, true, a, b)
+	mate := s.duel.teams[0][1]
+	mate.health = 50
+	pass(s, 2.1)
+	if mate.health != 50 {
+		t.Fatal("Egg-Warmer healed during equal gear")
+	}
+}
+
+func TestDuelThundercloud(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 5)
+	a, b, watch := all[0], all[1], all[4]
+	goTo(s, watch, 13, 0)
+	begin(t, s, 2, true, true, a, b)
+	r := &mixRun{Server: s, t: t, dan: a, bob: s.duel.teams[0][1]}
+	who, with := r.later("little_thundercloud")
+	goTo(s, who, -5, 0)
+	goTo(s, with, -8, 0)
+	goTo(s, watch, -8, 0)
+	goTo(s, b, 2, 0)
+	r.lay(with, "smoke_pot", [3]float64{})
+	pass(s, 0.2)
+	r.hit(who, r.blow(who, "weather_vane", [3]float64{}, 0, s.now))
+	if len(s.mixes.later.clouds) == 0 {
+		t.Fatal("no cloud")
+	}
+	if watch.parts.hiddenUntil > 0 {
+		t.Fatal("watcher was hidden by the mix")
+	}
+}
+
+func TestDuelTeaTime(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 2)
+	a, b := all[0], all[1]
+	arm(a, progress.HerbSatchel, 1, progress.Twists{Picks: [progress.Perks]uint8{1}})
+	begin(t, s, 1, true, true, a, b)
+	r := &mixRun{Server: s, t: t}
+	r.lay(a, "tea_time", b.pos)
+	if len(s.parts.cups) == 0 {
+		t.Fatal("no cups")
+	}
+	b.health = 30
+	s.Handle(b.number, proto.Moved{Pos: s.parts.cups[0].said.Pos})
+	pass(s, 0.05)
+	if b.health != 30 {
+		t.Fatal("rival took a healing cup")
+	}
+}
+
+func TestDuelTwoStraws(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 4)
+	a, b := all[0], all[1]
+	arm(a, progress.HerbSatchel, 1, progress.Twists{Picks: [progress.Perks]uint8{1, 1}})
+	begin(t, s, 2, true, true, a, b)
+	mate := s.duel.teams[0][1]
+	goTo(s, b, 0, 5)
+	b.health, mate.health = 10, 30
+	r := &mixRun{Server: s, t: t}
+	r.hit(a, r.blow(a, "quick_sip", [3]float64{}, 0, s.now))
+	pass(s, 1.1)
+	if mate.health <= 30 || b.health != 10 {
+		t.Fatal("Two Straws lost its heal to a rival")
+	}
+}
+
+func TestDuelUmbrella(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 5)
+	a, b, watch := all[0], all[1], all[4]
+	arm(a, progress.SwordShield, 1, progress.Twists{Picks: [progress.Perks]uint8{1, 1}})
+	goTo(s, watch, 13, 0)
+	begin(t, s, 2, true, true, a, b)
+	mate := s.duel.teams[0][1]
+	goTo(s, a, 0, 0)
+	goTo(s, b, 0, 1)
+	goTo(s, watch, 0, 1.5)
+	goTo(s, mate, 0, 2.5)
+	r := &mixRun{Server: s, t: t}
+	r.hit(a, r.blow(a, "raise_shield", [3]float64{}, a.yaw, s.now))
+	if !s.shelters(a, mate) {
+		t.Error("watcher and rival took both shelter places")
+	}
+	goTo(s, b, 0, -2)
+	goTo(s, watch, 0, -3)
+	s.duelStruck(b, s.duel.bodies[a], 10000, s.now)
+	if s.shelters(a, mate) {
+		t.Error("beaten keeper still shelters teammate")
+	}
+}
+
+func TestDuelWarmGlow(t *testing.T) {
+	t.Parallel()
+	for _, pick := range []uint8{1, 2} {
+		s, all := duelists(t, 4)
+		a, b := all[0], all[1]
+		arm(a, progress.EmberCenser, 2, progress.Twists{Picks: [progress.Perks]uint8{1, pick}})
+		begin(t, s, 2, true, true, a, b)
+		mate := s.duel.teams[0][1]
+		goTo(s, b, 1.5, 5)
+		goTo(s, mate, -3, 5)
+		b.health, mate.health = 10, 30
+		r := &mixRun{Server: s, t: t}
+		r.lay(a, "warm_glow", [3]float64{})
+		pass(s, 3.1)
+		if pick == 2 {
+			goTo(s, mate, 1.5, 5)
+		}
+		pass(s, 0.6)
+		if mate.health <= 30 {
+			t.Errorf("rival took Warm Glow twist %d", pick)
+		}
+	}
+}
+
+func TestDuelSpecialDelivery(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 4)
+	a, b := all[0], all[1]
+	arm(a, progress.Bow, 1, progress.Twists{})
+	begin(t, s, 2, true, true, a, b)
+	mate := s.duel.teams[0][1]
+	arm(mate, progress.EmberCenser, 1, progress.Twists{})
+	goTo(s, a, -8, 0)
+	goTo(s, b, 0, 0)
+	goTo(s, mate, 4, 0)
+	b.health, mate.health = 10, 30
+	pass(s, 0.05)
+	r := &mixRun{Server: s, t: t}
+	r.lay(mate, "ring_of_embers", r.at(-5, 0))
+	r.hit(a, r.blow(a, "triple_shot", [3]float64{}, 0, s.now))
+	pass(s, 0.6)
+	if mate.health <= 30 {
+		t.Fatal("wounded rival intercepted a healing arrow")
+	}
+}
+
+func TestDuelRingExitEndsWard(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 5)
+	a, b, watch := all[0], all[1], all[4]
+	goTo(s, watch, 13, 0)
+	begin(t, s, 2, true, true, a, b)
+	s.giveWard(a, a, &combat.Ward{Absorb: 20, Seconds: 5}, s.now)
+	hush(all)
+	goTo(s, a, 13, 0)
+	pass(s, 0.05)
+	if got := of[proto.Warded](watch.out); len(got) != 1 || got[0].Who != a.number || got[0].Left != 0 || got[0].Until > s.now {
+		t.Errorf("watcher heard %v on exit", got)
+	}
+	s.tellStates(watch, a)
+	if a.ward != 0 || len(of[proto.Warded](watch.out)) != 1 {
+		t.Error("out keeper still shows a ward")
+	}
+}
+
+func TestDuelSpecialDeliveryNeedsAFriend(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 4)
+	a, b := all[0], all[1]
+	arm(a, progress.Bow, 1, progress.Twists{})
+	begin(t, s, 2, true, true, a, b)
+	mate := s.duel.teams[0][1]
+	arm(mate, progress.EmberCenser, 1, progress.Twists{})
+	goTo(s, a, -8, 0)
+	goTo(s, b, 0, 0)
+	goTo(s, mate, -5, 3)
+	b.health = 50
+	pass(s, 0.05)
+	r := &mixRun{Server: s, t: t}
+	r.lay(mate, "ring_of_embers", r.at(-5, 0))
+	r.hit(a, r.blow(a, "triple_shot", [3]float64{}, 0, s.now))
+	pass(s, 0.6)
+	if b.health >= 50 || len(of[proto.Mixed](a.out)) > 0 {
+		t.Fatal("wounded rival turned the attack into a healing arrow")
+	}
+}
+
+func TestDuelRoomService(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 4)
+	a, b := all[0], all[1]
+	begin(t, s, 2, true, true, a, b)
+	r := &mixRun{Server: s, t: t, dan: a, bob: s.duel.teams[0][1]}
+	who, with := r.later("room_service")
+	goTo(s, who, -1, 0)
+	goTo(s, with, -1, -3)
+	goTo(s, b, 5, 0)
+	b.health = 10
+	r.lay(with, "tea_time", r.at(0, -4))
+	r.hit(who, r.blow(who, "kitchen_storm", [3]float64{}, 0, s.now))
+	if slices.ContainsFunc(s.parts.flights, func(f *shot) bool { return f.guest == b }) {
+		t.Fatal("Room Service sent a healing shot to a rival")
+	}
+}

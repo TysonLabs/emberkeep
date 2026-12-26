@@ -118,7 +118,7 @@ func (s *Server) mayHelp(by, p *player) bool {
 	if !s.duel.underWay() || by == nil {
 		return true
 	}
-	return s.duel.side(by) == s.duel.side(p) && !s.duel.out[p]
+	return s.duel.side(by) == s.duel.side(p) && !s.duel.out[by] && !s.duel.out[p]
 }
 
 // duelBars says whether a player may not strike now: during a round nobody in
@@ -384,19 +384,27 @@ func (s *Server) duelTick() {
 	}
 }
 
+// checkRing records a step off the sand even if the keeper comes back
+// before the next Tick. duelFight removes the body and ends the round.
+func (s *Server) checkRing(p *player) {
+	d := s.duel
+	if d == nil || d.phase != proto.DuelFighting || d.done || d.out[p] || d.side(p) < 0 || onSand(p.pos) {
+		return
+	}
+	harm := p.health
+	p.health = 0
+	s.tellIn(proto.Grounds, nil, proto.PlayerHurt{Who: p.number, Harm: harm, At: s.now})
+	s.duelOut(p)
+}
+
 // duelFight is a Tick of a round that is fought.
 func (s *Server) duelFight(d *bout) {
 	for _, p := range d.all() {
-		if !d.done && !d.out[p] && !onSand(p.pos) {
-			// Out of the ring is out of the round, as with no health left.
-			harm := p.health
-			p.health = 0
-			s.tellIn(proto.Grounds, nil, proto.PlayerHurt{Who: p.number, Harm: harm, At: s.now})
-			s.duelOut(p)
-		}
+		s.checkRing(p)
 		if d.out[p] && d.bodies[p] != nil {
 			s.dropBlows(p)
 			s.dropOwn(p)
+			s.unward(p)
 			s.removeThing(d.bodies[p])
 			delete(d.bodies, p)
 		}

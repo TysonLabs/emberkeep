@@ -679,6 +679,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		p.prev, p.pos, p.yaw, p.aim, p.rise = p.pos, r.Pos, r.Yaw, r.Aim, r.Rise
 		s.dirty = s.dirty || p.in == proto.Land
 		s.tell(p, p.shown())
+		s.checkRing(p)
 		s.findRooms(p)
 		return 0
 	case proto.Travel:

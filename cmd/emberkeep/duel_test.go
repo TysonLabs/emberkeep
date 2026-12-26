@@ -4,7 +4,9 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -121,5 +123,101 @@ func TestARoundOfADuel(t *testing.T) {
 	}
 	if g.duel.on {
 		t.Fatal("a phase the game does not know")
+	}
+}
+
+func TestDuelMendRestoresOverheadBar(t *testing.T) {
+	g, _ := duelRing(t)
+	g.hear([]proto.Event{
+		proto.Duel{Run: 1, Phase: proto.DuelFighting, Teams: [2][2]int{{me}, {me + 1}}, Until: 90},
+		proto.Vitals{Who: me + 1, Health: 100, Most: 100},
+		proto.PlayerHurt{Who: me + 1, Keeper: me, Health: 60, Harm: 40},
+		proto.Mended{Who: me + 1, By: me + 1, Health: 80, Heal: 20},
+	})
+	if got := g.duel.health[me+1]; got != [2]int{80, 100} {
+		t.Fatalf("healed rival shows %v", got)
+	}
+}
+
+func TestDuelCountdownStopsDash(t *testing.T) {
+	g, _ := duelRing(t)
+	g.stepping = combat.MoveStep(&combat.Move{Blocks: 3, Seconds: 0.5}, 0)
+	g.hear([]proto.Event{
+		proto.Duel{Run: 1, Phase: proto.DuelCounting, Teams: [2][2]int{{me}, {me + 1}}, Until: 3},
+		proto.Up{Who: me, Pos: g.player.Pos, Health: 100},
+	})
+	if g.stepping.On() {
+		t.Fatal("dash still pushes the keeper after placement")
+	}
+}
+
+func TestDuelCountdownClosesSparScreen(t *testing.T) {
+	g, _ := duelRing(t)
+	e := proto.Duel{Run: 1, Phase: proto.DuelAsked, Teams: [2][2]int{{me}, {me + 1}}, Until: 15}
+	g.hear([]proto.Event{e})
+	g.toggleGuide()
+	g.sparFromGuide()
+	if !g.sparUI.open() {
+		t.Fatal("ready screen did not open")
+	}
+	e.Phase = proto.DuelCounting
+	g.hear([]proto.Event{e})
+	if g.sparUI.open() {
+		t.Fatal("ready screen still covers countdown")
+	}
+}
+
+func TestDuelAnswerReportsReturnToSand(t *testing.T) {
+	for _, phase := range []int{proto.DuelAsked, proto.DuelOver} {
+		g, link := duelRing(t)
+		g.hear([]proto.Event{proto.Duel{Run: 1, Phase: phase, Teams: [2][2]int{{me + 1}, {me}}, Until: 15}})
+		g.reported = [3]float64{proto.SparX + 13, 8, proto.SparZ}
+		g.player.Pos[0] = proto.SparX + 12
+		g.pressUse()
+		if len(link.asked) != 2 {
+			t.Fatalf("phase %d: sent %v", phase, link.asked)
+		}
+		if moved, ok := link.asked[0].(proto.Moved); !ok || moved.Pos != g.player.Pos {
+			t.Fatal("answer precedes return to sand")
+		}
+	}
+}
+
+func TestDuelPromptMatchesUse(t *testing.T) {
+	g, _ := duelRing(t)
+	hand := proto.Spot{ID: 70, Who: me + 1, Family: progress.StormRod, Skill: stormBlink, At: g.player.Pos, Radius: 2, Until: 3}
+	g.hear([]proto.Event{hand, proto.Duel{Run: 1, Phase: proto.DuelAsked, Teams: [2][2]int{{me + 1}, {me}}, Until: 15}})
+	if got := g.promptWord(); got != "" {
+		t.Fatalf("F accepts but also prompts %q", got)
+	}
+	g.pressUse()
+	if got := g.promptWord(); got != "Take my hand!" {
+		t.Fatalf("after accepting, F prompts %q", got)
+	}
+}
+
+func TestDuelClearsExpiredRingEffects(t *testing.T) {
+	g, _ := duelRing(t)
+	e := proto.Duel{Run: 1, Phase: proto.DuelCounting, Teams: [2][2]int{{me, me + 2}, {me + 1, me + 3}}, Until: 3}
+	spot := proto.Spot{ID: 70, Who: me + 1, Family: progress.StormRod, Skill: stormBlink, At: g.player.Pos, Radius: 2, Until: 3}
+	g.hear([]proto.Event{spot, e})
+	if len(g.spots) != 0 {
+		t.Error("old spot survives countdown")
+	}
+	e.Phase = proto.DuelFighting
+	g.hear([]proto.Event{e, spot, proto.PlayerHurt{Who: me + 1, Keeper: me, Harm: 10}})
+	if len(g.spots) != 0 {
+		t.Error("eliminated keeper's spot survives")
+	}
+	g.stepping = combat.MoveStep(&combat.Move{Blocks: 3, Seconds: 0.5}, 0)
+	g.hear([]proto.Event{proto.PlayerHurt{Who: me, Keeper: me + 3, Harm: 10}})
+	if g.stepping.On() {
+		t.Error("eliminated keeper continues dashing")
+	}
+	spot.Who = me + 3
+	e.Phase = proto.DuelOver
+	g.hear([]proto.Event{spot, e})
+	if len(g.spots) != 0 {
+		t.Error("spot survives round")
 	}
 }

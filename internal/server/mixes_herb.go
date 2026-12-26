@@ -169,7 +169,7 @@ func (s *Server) guests(p *player, reach float64) (out []guest) {
 		}
 	}
 	for _, o := range s.players {
-		if o != p && o.here && o.in == p.in && !o.down && o.health < o.most() {
+		if o != p && o.here && o.in == p.in && !o.down && s.mayHelp(p, o) && o.health < o.most() {
 			add(guest{o, chest(o.pos), float64(o.health) / float64(o.most())})
 		}
 	}
