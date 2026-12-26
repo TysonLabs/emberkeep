@@ -105,8 +105,8 @@ func TestAnArrowFliesAndHits(t *testing.T) {
 	if full := int(math.Round(float64(bow.Basic.Harm) * bow.Basic.Draw.FullBonus)); len(got) != 1 || got[0].Harm != full {
 		t.Fatalf("hurts %+v, want harm %d", got, full)
 	}
-	if len(s.shots) != 0 {
-		t.Error("the arrow flies on after a hit")
+	if len(s.shots) != 1 {
+		t.Error("the power shot stopped at the first enemy")
 	}
 }
 
@@ -146,7 +146,7 @@ func TestAnArrowLeansTowardTheNearestEnemy(t *testing.T) {
 	for _, c := range []struct {
 		side float64
 		hits bool
-	}{{1.5, true}, {-1.5, true}, {6, false}} { // atan(1.5/12) is 7°; atan(6/12) is 27°
+	}{{1.2, true}, {-1.2, true}, {2.6, false}, {6, false}} { // atan(1.2/12) is 5.7°; atan(2.6/12) is 12°
 		s, ann, _, dummy := armed(t, progress.Bow, 12, c.side)
 		s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
 		pass(s, 1.5)

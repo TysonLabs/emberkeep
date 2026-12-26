@@ -27,6 +27,9 @@ const (
 	again = 0.2
 	// slowly is how often the beds follow the hour, in seconds.
 	slowly = 0.1
+	// stale is how long past its time a call of a place is still made, in
+	// seconds. One that is later has waited in a place the ears had left.
+	stale = 1.0
 	// ahead is how long before it sounds a thing is given to the mixer when
 	// it must start on a sample (Play.At).
 	ahead = 0.06
@@ -407,8 +410,9 @@ func (s *Stage) callsNow() {
 	}
 	for _, c := range s.place.Calls {
 		due, ok := s.calls[c.Event]
-		if !ok || due > s.clock+c.EveryS[1] {
-			// The first comes sooner than it might, but not all at once.
+		if !ok || due > s.clock+c.EveryS[1] || due < s.clock-stale {
+			// The first comes sooner than it might, but not all at once, and
+			// so it is when the ears come back to a place after a while.
 			s.calls[c.Event] = s.clock + s.rnd.Float64()*c.EveryS[1]
 			continue
 		}

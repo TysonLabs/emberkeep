@@ -406,7 +406,7 @@ func (s *Server) flyShot(f *shot) bool {
 		for _, t := range s.things {
 			at, ok := shotMeets(from, to, t, sh.Width)
 			when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
-			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || sh.Hops != nil && slices.Contains(f.hit, t) || f.passes(t) {
+			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || (sh.Hops != nil || sh.Through > 0) && slices.Contains(f.hit, t) || f.passes(t) {
 				continue
 			}
 			target, targetAt = t, at
@@ -428,6 +428,13 @@ func (s *Server) flyShot(f *shot) bool {
 				return s.endShot(f)
 			}
 			f.pos = to
+		case target != nil && len(f.hit) < sh.Through:
+			// A power shot goes on through this one (#606), from where it
+			// met it: there may be another in the same step.
+			f.hit = append(f.hit, target)
+			f.gone = fromGone + (f.gone-fromGone)*targetAt
+			f.pos = along(f.from, f.dir, f.gone)
+			s.shotHurts(f, target, f.gone)
 		case target != nil:
 			for i := range f.pos {
 				f.pos[i] = from[i] + (to[i]-from[i])*targetAt
@@ -510,7 +517,11 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	} else if f.mix.round != nil {
 		f.mix.round[t] = true
 	}
-	if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
+	harm := f.skill.Harm
+	if sh.Through > 0 && len(f.hit) > 0 && f.hit[0] != t { // a power shot's second and third (#606)
+		harm = max(1, int(math.Round(float64(harm)*sh.ThroughShare)))
+	}
+	if s.hurtBy(f.by, t, harm, when, proto.CauseShot) {
 		s.defeat(t, when)
 		return
 	}

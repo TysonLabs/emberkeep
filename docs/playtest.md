@@ -34,6 +34,20 @@ in it does not open in 2.9.0 again. Try a copy of a world.
 - **Three signs (#609).** In a party press the comma key, then 1, 2 or 3: Follow me!, Look here! and Need heal!. Can
   you tell the three apart by shape and by ear? Is comma easy to reach? Is a wait of 3 seconds right, and 6 seconds to
   see a sign?
+- **To your friends at once (#609).** In a party, press M, click a friend and press Warp. Then let one player join late:
+  does the box "Warp to Party" come, and is Backspace a good key? Try it while your friend swims, stands on a roof,
+  fights or is knocked out. You must never land in a wall, a creature or a danger mark.
+- **A fight that grows with you (#609).** Start on a pack or a boss alone, and let friends come and go. Its health bar
+  must not jump, and nobody may heal or weaken it by a walk out and in. Is it too hard for one when the
+  others have left? Harm does not grow.
+
+One person can try the last two on one computer: start a server and two games in windows, each with its own key.
+
+```sh
+./bin/emberkeep-server -dir /tmp/two-keepers
+./bin/emberkeep -join localhost -name Ann -key /tmp/ann.key
+./bin/emberkeep -join localhost -name Bo -key /tmp/bo.key
+```
 
 ## What to try in 2.9.0
 
@@ -560,17 +574,19 @@ Weapon skills, part S1 (#371, #381). Report whether the bar and the
 Talents & Abilities tiles are easy to understand.
 
 - **The skill bar.** The fighting bar has four skill slots, keys 1 to 4.
-  At weapon level 1 only the signature skill is on it.
+  At weapon level 1 the Bow starts with Volley and Rain of Arrows.
+  Other weapons start with their signature skill alone.
 - **Piercing Arrow.** Get the Bow to level 6: the level-up says "New
-  skill: Piercing Arrow!", and it is on key 4 (Leap Back, level 2, is on
-  key 2 and Triple Shot, level 4, on key 3). Press 4, then click: a cast
+  skill: Piercing Arrow! Press K to put it on your bar" (Volley, Rain of
+  Arrows, Leap Back and Triple Shot fill the four keys, #606). Put it on
+  key 4. Press 4, then click: a cast
   bar fills, and the arrow flies 32 blocks through every enemy in a line.
 - **Put on bar.** Press K, pick the Bow. Each skill tile says which slot
-  it is on, or "Reach Level 6". At level 6, check that Rain of Arrows
-  says "On bar: 1", Leap Back "On bar: 2", Triple Shot "On bar: 3" and
-  Piercing Arrow "On bar: 4". At level 8 the fifth skill (Snare Arrow)
-  is not on the bar: "Put on bar" swaps it in for one you pick, outside
-  a fight. Every weapon has five skills from level 8.
+  it is on, or "Reach Level 6". At level 6, check that Volley
+  says "On bar: 1", Rain of Arrows "On bar: 2", Leap Back "On bar: 3" and
+  Triple Shot "On bar: 4". Piercing Arrow and, at level 8, Snare Arrow
+  are not on the bar: "Put on bar" swaps one in for one you pick, outside
+  a fight. Every weapon has five skills from level 8, and the Bow six.
 
 Weapon skills, part S2 (#382). The new skills play stand-in moves until
 design draws theirs.
@@ -746,12 +762,14 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   Press F there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "Your weapon is ready!
   Press U to see all of your weapons." once, when you have your first one.
-- **The Bow's draw** (#341). Pick the Bow. Hold left click to draw: a
-  cream and gold bar under the middle of the screen fills, and you walk
-  more slowly. Let go to shoot. A quick tap shoots a light arrow; a full
-  draw (0.7 s, when the bar turns cream and a gold spark shows) shoots
-  a harder, faster arrow with a brighter trail. Try Rain of Arrows (1):
-  arrows fall from the sky into the gold circle with small cream puffs.
+- **The Bow's three moves** (#341, #606; `-scene bow_shots`). Pick the Bow.
+  Tap left click for a quick arrow. Hold it: a soft gold ring closes, and
+  you walk more slowly. When the ring is whole (0.8 s, one small pulse and
+  a chime), let go: a mighty arrow flies through up to three enemies in a
+  row. Hold again and right click, press Esc or dodge: no arrow. Press 1 and
+  click for Volley, three arrows in a fan. Try Rain of Arrows too: it is on
+  key 2 at first, and on the Abilities page (K) it can go on any key.
+  Arrows fall from the sky into the gold circle with small cream puffs.
   The bow is in your left hand now, in both views.
 - **The Fire Staff's cast** (#342). Pick the Fire Staff. It stands
   beside you when you stop, and you carry it forward when you run.

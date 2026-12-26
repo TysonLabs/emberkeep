@@ -211,6 +211,15 @@ func (k *Kit) Dot(x, y, d float32, fill, edge color.RGBA, width float32) {
 	}
 }
 
+// Arc draws a part of a ring round x, y, from the top and clockwise: share, 0
+// to 1, of a circle of radius r, its line width wide.
+func (k *Kit) Arc(x, y, r, width, share float32, c color.RGBA) {
+	if share <= 0 {
+		return
+	}
+	rl.DrawRing(rl.NewVector2(k.px(x), k.px(y)), k.px(r-width/2), k.px(r+width/2), -90, -90+360*min(1, share), 64, c)
+}
+
 // Outline draws text with a dark outline of a width, and no shadow.
 func (k *Kit) Outline(x, y float32, text string, size Size, face Face, c color.RGBA, width float32) {
 	k.outlined(x, y, text, size, face, c, width, 0)

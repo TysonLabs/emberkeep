@@ -74,3 +74,29 @@ func TestAFullDrawBeatsTapping(t *testing.T) {
 		t.Errorf("a draw without a bonus is %v at full", plain.Power(1))
 	}
 }
+
+// The quick shot and the power shot (#606): let go before Starts it is a tap,
+// however near, and from there it grows evenly to the full, going through
+// more enemies on the way.
+func TestAPowerShotStartsAfterTheTap(t *testing.T) {
+	arrow := &Of(progress.Bow).Basic
+	d := arrow.Draw
+	if d.Starts != 0.2 || d.Full != 0.8 || d.FullThrough != 2 {
+		t.Fatalf("the draw is %+v", d)
+	}
+	tap := Drawn(arrow, 0)
+	if at := Drawn(arrow, 199); at.Harm != tap.Harm || at.Shot.Speed != tap.Shot.Speed || at.Shot.Through != 0 {
+		t.Errorf("let go at 199 ms: %+v, want a tap", at.Shot)
+	}
+	for ms, through := range map[float64]int{250: 0, 499: 0, 500: 1, 799: 1, 800: 2, 5000: 2, math.Inf(1): 2} {
+		if got := Drawn(arrow, ms).Shot.Through; got != through {
+			t.Errorf("held %v ms it goes through %d, want %d", ms, got, through)
+		}
+	}
+	if got := d.Share(500); math.Abs(got-0.5) > 1e-9 {
+		t.Errorf("at 500 ms the share is %v, want 0.5", got)
+	}
+	if arrow.Shot.Through != 0 {
+		t.Error("Drawn changed the weapon's own arrow")
+	}
+}

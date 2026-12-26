@@ -51,6 +51,7 @@ type keepWard struct {
 	// creatures were made whole since.
 	lastIn float64
 	whole  bool
+	scale  partyScale // how strong its creatures are in this fight (partyscale.go)
 
 	// packs is set for the one ward that is no part of the Keep: every
 	// encounter pocket of the land (pockets.go, #567). It uses run and
@@ -230,6 +231,7 @@ func (s *Server) wardMoveOn(kw *keepWard, rules *keepplan.Wards) {
 	} else if !kw.whole && s.now >= kw.lastIn+rules.HealAfter {
 		s.healWard(kw)
 	}
+	s.wardScale(kw, rules) // #609
 	switch {
 	case near > 0:
 		kw.empty = false
@@ -413,13 +415,16 @@ func (s *Server) keeperNear(at [3]float64, reach float64) bool {
 
 // spawnSlot brings a ward's creature out at its spawn point: as strong as
 // its level's band, and stronger for the keepers in the ward (or, as it
-// wakes, near it), at most four counted. It stays that strong while it
-// lives.
+// wakes, near it), at most four counted. In a fight it is as strong as the
+// others there (partyscale.go).
 func (s *Server) spawnSlot(kw *keepWard, sl *wardSlot, rules *keepplan.Wards) {
 	r := kw.run
 	n := max(len(r.players), r.near)
 	party := rules.PartyHealth[max(1, min(n, len(rules.PartyHealth)))-1]
-	health := max(1, int(math.Round(float64(sl.enemy.Health)*sl.health*party)))
+	if kw.scale.on {
+		party = kw.scale.now
+	}
+	health := sl.most(party)
 	s.lastID++
 	i := len(r.foes)
 	// It faces the ward's middle.

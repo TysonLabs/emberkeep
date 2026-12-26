@@ -335,6 +335,22 @@
       "peak": 0.8,
       "vary": {"semitones": 1, "gain": 0.1}
     },
+    "skills.volley_start": {
+      "about": "Volley: a quick pull of 0.22 s, then three strings almost at once",
+      "seed": 5606,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 88], [1, 126]], "share": true, "ratio": true}, "harmonics": [1, 0.6, 0.35, 0.2]}, "length_ms": 215, "filters": [{"pass": "band", "hz": 620, "q": 0.8}], "envelope": {"points": {"points": [[0, 0], [0.15, 0.5], [0.9, 1], [1, 0]], "share": true}, "waves": [{"hz": 23, "depth": 0.35}]}, "gain": 0.233},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 500, "high_hz": 1600, "grain_ms": 8}, "length_ms": 215, "envelope": {"points": {"points": [[0, 0.1], [1, 1]], "share": true}}, "gain": 1.3},
+        {"envelope": {"points": {"points": [[0, 0], [1.5, 1]]}}, "string": {"hz": 98, "bright": 0.8, "ring_ms": 340}, "at_ms": 220, "gain": 0.563},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 100, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 25}}, "at_ms": 220, "gain": 0.276},
+        {"noise": {"colour": "pink"}, "length_ms": 320, "filters": [{"pass": "band", "hz": {"points": [[0, 850], [0.25, 4000], [1, 850]], "share": true, "ratio": true}, "q": 2.2}], "envelope": {"swell": {"top": 0.25, "sharp": 1.6}}, "at_ms": 228, "gain": 0.29, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"envelope": {"points": {"points": [[0, 0], [1.5, 1]]}}, "string": {"hz": 123, "bright": 0.8, "ring_ms": 300}, "at_ms": 240, "gain": 0.461},
+        {"envelope": {"points": {"points": [[0, 0], [1.5, 1]]}}, "string": {"hz": 147, "bright": 0.8, "ring_ms": 300}, "at_ms": 260, "gain": 0.422},
+        {"noise": {"colour": "pink"}, "length_ms": 340, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.25, 4300], [1, 900]], "share": true, "ratio": true}, "q": 2.2}], "envelope": {"swell": {"top": 0.25, "sharp": 1.6}}, "at_ms": 245, "gain": 0.275, "vary": {"semitones": 1.5, "gain": 0.15}}
+      ],
+      "peak": 0.68,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
     "skills.triple_shot_start": {
       "about": "Triple Shot: the bow is drawn for 0.73 s, then three strings in a row, low to high",
       "seed": 5506,

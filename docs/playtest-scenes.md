@@ -81,6 +81,8 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the Starter Weapon Rack** is `starter_rack`: a keeper with bare hands in the courtyard. Press F by the rack and pick a weapon. F5 empties their hands again, to pick another.
 
+**The scene for the Bow** is `bow_shots`: a keeper with the Bow before eight Sproutlings and two Acorn Slingers, near and far. Tap, hold until the gold ring closes, and press 1.
+
 **The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 
 **The scene for the dodge roll and the jump strike** is `roll_and_jump`: one slow Amber Treant in a pocket of the meadow. Roll through its swings, then strike in the fall of a jump and look for the gold number.

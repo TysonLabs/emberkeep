@@ -119,7 +119,7 @@ happen (#484, #486) name only the entry's id.
 ```json
 "mix": {
   "first": {"weapon": "fire_staff", "skills": ["burning_ground"]},
-  "second": {"weapon": "bow", "skills": ["basic", "triple_shot", "piercing_arrow", "snare_arrow"]}
+  "second": {"weapon": "bow", "skills": ["basic", "triple_shot", "piercing_arrow", "snare_arrow", "volley"]}
 },
 "unlock": {"type": "find_mix", "target": "golden_arrow"},
 "locked_hint": "I am an arrow. I flew through something hot. What colour am I now?"

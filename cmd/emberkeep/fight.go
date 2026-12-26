@@ -695,6 +695,9 @@ func (g *game) sees(e proto.Thing) {
 	if t.kind != e.Kind {
 		t.beast = nil // a number used again for another kind
 	}
+	if t.most > 0 {
+		t.loss.from *= float64(e.Most) / float64(t.most) // stronger or weaker for the party (#609): the trail is the same share
+	}
 	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
 	t.level = min(max(e.Level, 0), progress.MaxLevel)
 	t.loss.mend(t.health) // healed or made whole: nothing was lost
@@ -802,6 +805,7 @@ func (g *game) fightWork(sc *scene, captured bool, dt float32) {
 		skillDown = g.held1.n > 0 && g.held1.n <= len(down) && down[g.held1.n-1]
 	}
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
+	g.dropClick()
 	g.drawWork(down[0] || fxHold, float64(dt)) // the Bow's draw, held or let go (#341)
 	g.holdWork(down[0] || skillDown || fxHold) // a held skill (#469)
 	hit, away := g.fightButtons(captured, g.clicks, down, func() int {

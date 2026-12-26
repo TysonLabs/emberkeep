@@ -115,7 +115,7 @@ func movingWithClip(name string) bool {
 // S5) or an Echo's (#486), made after the samples were recorded.
 func skillClip(a *Action) bool {
 	return a == Spin || a == ShieldBang || a == ShieldCharge || a == BowLeap ||
-		a == BowTriple || a == BowPierce || a == BowSnare || echoClip(a)
+		a == BowTriple || a == BowPierce || a == BowSnare || a == BowVolley || echoClip(a)
 }
 
 // echoClip says an action is an Echo's (#486): the game lays it over the

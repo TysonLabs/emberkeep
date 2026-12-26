@@ -82,7 +82,7 @@ func (s *twistRing) bellScore(how twistFight, seed int, play bellPlay) (harm, he
 		k.health = k.most() // whole, as a fight begins
 		was[i] = k.health
 	}
-	var ready [6]float64
+	var ready [combat.MaxSkills + 2]float64
 	busy := s.now + 0.5
 	for s.now < start+twistLasts {
 		// The nearest enemy that is awake: nobody rings at a sleeper.

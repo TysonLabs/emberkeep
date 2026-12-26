@@ -30,6 +30,8 @@ type abilityShow struct {
 // abilityShows are the ability effects, in the order -vfx lists them.
 var abilityShows = []abilityShow{
 	{"arrow", "arrow", "the Bow's arrow: a thin streak of cream and gold in flight, and its pop where it hits the dummy"},
+	{"power-shot", "power_shot", "the Bow's power shot: the arrow's streak, thicker"},
+	{"volley", "volley", "Volley: an arrow's gold line, the small gold ring at the bow, and its star on the dummy"},
 	{"bow-draw", "bow_draw", "the Bow's full draw: a little star of light at the nock"},
 	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: gold streaks fall on the dummy's circle, each leaving an arrow of light that stands about a second"},
 	{"fire-bolt", "fire_bolt", "the Fire Staff's Fire Bolt: its ribbon, embers and glowing head in flight, and its pop where it hits the dummy"},
@@ -87,6 +89,7 @@ var skillStages = map[string]skillStage{
 	"spin_slash":     {skill: "spin_slash", where: "self", life: 0.35},
 	"shield_charge":  {skill: "shield_charge", where: "dash", radius: 1},
 	"leap_back":      {skill: "leap_back", where: "self", radius: 1},
+	"volley":         {skill: "volley", where: "shot"},
 	"triple_shot":    {skill: "triple_shot", where: "shot"},
 	"piercing_arrow": {skill: "piercing_arrow", where: "shot"},
 	"snare":          {skill: "snare_arrow", where: "dummy", radius: 1},
@@ -330,8 +333,8 @@ type shotShown struct {
 // the time line is the same however it was reached.
 func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 	switch ability {
-	case "arrow", "fire_bolt", "ember_wave":
-		f := map[string]progress.Type{"arrow": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
+	case "arrow", "power_shot", "fire_bolt", "ember_wave":
+		f := map[string]progress.Type{"arrow": progress.Bow, "power_shot": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
 		s := shotOf(f)
 		gone := (t - shotLeaves) * s.Speed
 		if gone < 0 {
@@ -352,7 +355,7 @@ func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 		gone = math.Min(gone, end)
 		at := [3]float64{shotFrom[0] + shotDir[0]*gone, shotFrom[1], shotFrom[2] + shotDir[2]*gone}
 		run := stagedRun{id: n, at: impact.Anchor{At: at, Dir: shotDir, Width: s.Width}, hit: stopped}
-		return []stagedRun{run}, shotShown{at: at, on: ability == "arrow"}
+		return []stagedRun{run}, shotShown{at: at, on: ability == "arrow" || ability == "power_shot"}
 	case "rain_of_arrows", "burning_ground", "ring_of_embers":
 		sp := spotOf(ability)
 		age := t - spotFrom
@@ -427,7 +430,7 @@ func drawArrow(s shotShown) {
 // sheetAt is each ability effect's clearest moment, for -vfx-sheet: in
 // flight, at its hit, or with its circle full, in ms of a playing.
 var sheetAt = map[string]float64{
-	"arrow": 0.36, "bow_draw": 0.5, "rain_of_arrows": 1.0, "fire_bolt": 0.36, "burning_ground": 1.2,
+	"arrow": 0.36, "power_shot": 0.36, "volley": 0.36, "bow_draw": 0.5, "rain_of_arrows": 1.0, "fire_bolt": 0.36, "burning_ground": 1.2,
 	"ember_wave": 0.5, "ring_of_embers": 1.4, "weak_glow": 1.5, "double_spark": 0.5,
 	"level_up": 0.35,
 	// The weapon skills' (#371 S5): just after the hit, or with the

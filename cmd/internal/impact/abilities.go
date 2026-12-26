@@ -256,6 +256,8 @@ var AbilityNames = []string{
 	"gather_bow",
 	"gather_fire_staff",
 	"gather_ember_censer",
+	"power_shot", // the Bow's power shot (#606): the arrow's trail, thicker
+	"volley",     // Volley (#606): three gold trails and a ring at the bow
 }
 
 // abilitySides gives whose each ability is. Every ability today is the

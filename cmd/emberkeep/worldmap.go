@@ -157,6 +157,7 @@ type mapMark struct {
 	id   string  // tells it from the others of its kind
 	name string  // its own, "" for the words of its kind
 	line string  // a short line under it
+	warp bool    // its card has a button to warp to it: a friend of the party (#609)
 }
 
 func (m mapMark) title() string {
@@ -218,7 +219,11 @@ func (g *game) mapMarks() []mapMark {
 		}
 	}
 	for n, o := range g.others {
-		add(mapMark{kind: mapFriend, x: o.shown[0], y: o.shown[1], z: o.shown[2], id: fmt.Sprint(n), name: o.name, line: "A friend in your world."})
+		m := mapMark{kind: mapFriend, x: o.shown[0], y: o.shown[1], z: o.shown[2], id: fmt.Sprint(n), name: o.name, line: "A friend in your world."}
+		if m.warp = g.warpFriendly(n); m.warp {
+			m.line = "A friend in your party. You can warp to them at once."
+		}
+		add(m)
 	}
 	out = append(out, quests...)
 	if goal, ok := g.questGoal(); ok {
@@ -595,8 +600,12 @@ func (s *scene) drawMap(g *game, dt float64, live bool) {
 		if words := waypointWords(card.of.kind); words != "" && k.Button(card.button, words, ui.Quiet, true) && controls {
 			g.useWaypoint(card.of)
 		}
-		if card.travel.W > 0 && k.Button(card.travel, "Fast Travel", ui.Primary, true) && controls {
-			g.fastTravel(card.of)
+		words := "Fast Travel"
+		if card.of.warp {
+			words = "Warp"
+		}
+		if card.travel.W > 0 && k.Button(card.travel, words, ui.Primary, true) && controls {
+			g.warpMark(card.of)
 		}
 	}
 	for _, one := range seen {
@@ -634,7 +643,7 @@ type mapCard struct {
 	r           ui.Rect // empty for none
 	of          mapMark // the mark it is of: the first of a stack
 	button      ui.Rect // its waypoint's, empty for none
-	travel      ui.Rect // Fast Travel's, empty but for a waystone
+	travel      ui.Rect // Fast Travel's or Warp's, empty but for a waystone or a friend of the party
 	title, body string
 }
 
@@ -654,14 +663,15 @@ func (m *mapPane) card(k *ui.Kit, seen []mapSeen, pic ui.Rect) mapCard {
 const mapCardW = 300
 
 // cardRoom places the card of a mark with so many lines, and in it the button
-// of the waypoint (waypoint.go) and over that a waystone's Fast Travel.
+// of the waypoint (waypoint.go) and over that a waystone's Fast Travel
+// or a friend's Warp.
 func cardRoom(of mapSeen, lines int, pic ui.Rect) (r, button, travel ui.Rect) {
 	h := 36 + float32(lines)*float32(ui.Small)*1.35 + 12
 	if waypointWords(of.marks[0].kind) != "" {
 		h += ui.MinTarget + ui.Grid
 		button = ui.Rect{W: mapCardW - 28, H: ui.MinTarget}
 	}
-	if of.marks[0].kind == mapWaystone {
+	if of.marks[0].kind == mapWaystone || of.marks[0].warp {
 		h += ui.MinTarget + ui.Grid
 		travel = button
 	}

@@ -22,6 +22,7 @@ const (
 	waystoneFar  = 160  // and as far one is drawn
 	waystoneTall = 3.4  // the pillar's height, under its ember
 	waystoneReap = 10.0 // so near to where one arrives a move is a warp's
+	warpLeap     = 20.0 // and one to a friend is at least so long (#609)
 
 	warpWait = 3.0 // seconds for the server's answer; then one may ask again
 
@@ -114,14 +115,22 @@ func (g *game) warpNote(e proto.WarpNote) {
 	case proto.WarpUnlit:
 		g.say("Nobody has lit that Waystone yet")
 	case proto.WarpNobody:
-		g.say("You cannot travel to a friend yet")
+		g.say("They are not in your party now")
 	case proto.WarpNoPlace:
+		if e.Who != 0 {
+			name := "your friend"
+			if m, ok := g.keeperOf(e.Who); ok && m.Name != "" {
+				name = m.Name
+			}
+			g.say("You cannot warp to " + name + " right now")
+			return
+		}
 		g.say("You cannot travel there now")
 	}
 }
 
-// warps says whether an Up is the end of a journey by waystone: nobody was
-// down, and it is by a waystone.
+// warps says whether an Up is the end of a journey: nobody was down, and it is
+// by a waystone, or far from where they were and beside another keeper.
 func (g *game) warps(e proto.Up) bool {
 	if g.at.realm != proto.Land || !finite(e.Pos[0], e.Pos[1], e.Pos[2]) {
 		return false
@@ -129,7 +138,22 @@ func (g *game) warps(e proto.Up) bool {
 	if e.Who == me {
 		return g.warping() && !g.downed()
 	}
-	return g.others[e.Who] != nil && g.fightRun().fallenOf(e.Who) == nil && slices.ContainsFunc(g.land.Waystones(), func(w worldgen.Waystone) bool {
+	o := g.others[e.Who]
+	if o == nil || g.fightRun().fallenOf(e.Who) != nil {
+		return false
+	}
+	near := func(at [3]float64, most float64) bool { return math.Hypot(at[0]-e.Pos[0], at[2]-e.Pos[2]) <= most }
+	if !near(o.pos, warpLeap) {
+		if near(g.player.Pos, waystoneReap) {
+			return true
+		}
+		for who, f := range g.others {
+			if who != e.Who && near(f.pos, waystoneReap) {
+				return true
+			}
+		}
+	}
+	return slices.ContainsFunc(g.land.Waystones(), func(w worldgen.Waystone) bool {
 		return g.waystoneLit(w.Zone) && math.Hypot(w.Arrive[0]-e.Pos[0], w.Arrive[2]-e.Pos[2]) <= waystoneReap
 	})
 }
