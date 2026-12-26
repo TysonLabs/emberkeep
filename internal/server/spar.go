@@ -582,15 +582,22 @@ func (s *Server) sparTick() {
 	}
 }
 
-// rise stands up the players of a run whose time down is over, and stops
-// waiting for those who got up to say where they are once their safe
-// time is over. A keeper in a dungeon who waits for a friend has no time
-// (upAt 0, #326).
+// rise stands up the players of a run whose time down is over. A keeper in a
+// dungeon who waits for a friend has no time (upAt 0, #326).
 func (s *Server) rise(r *run) {
 	for _, p := range r.players {
 		if p.down && p.upAt > 0 && p.upAt <= s.now {
 			s.getUp(p)
 		}
+	}
+}
+
+// settled stops waiting for a keeper who was put somewhere to say they are
+// there, once their safe time is over. It is for every keeper, not only those
+// of a run: after a slow frame, one who came by a waystone can be more than
+// settleReach away at their first Moved, and would not be heeded again.
+func (s *Server) settled() {
+	for _, p := range s.players {
 		if p.settling && s.now >= p.safeUntil {
 			p.settling = false
 		}

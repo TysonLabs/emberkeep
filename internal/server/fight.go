@@ -336,6 +336,7 @@ func (s *Server) Tick(dt float64) {
 	s.dungeonTick()
 	s.wardTick()       // the Keep's wards (#443)
 	s.pocketTick()     // the encounter pockets of the open land (#567)
+	s.settled()        // who was put somewhere, and said nothing near it since (#633)
 	s.noteSafeGround() // where a Hearth-Bubble may open (#609)
 	s.lootTick()       // what lies on the ground too long (#604)
 	s.keepDayTick()    // the Keep's day: new bounties, chests full again (#451)
