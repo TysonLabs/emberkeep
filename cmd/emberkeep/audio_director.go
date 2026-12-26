@@ -67,6 +67,7 @@ type director struct {
 	hand     handSeen
 	menus    menusSeen
 	achieved int
+	reached  int     // how often a waypoint was reached
 	answer   float64 // when the player last answered in a talk, on the game's clock
 	// quietUntil is until when changed blocks are of the player's own edit, on
 	// the clock of the game.
@@ -161,6 +162,7 @@ func (d *director) hear(g *game, sc *scene, shots volley, ready bool, dt float64
 	d.ears = d.head(g)
 	d.voiceSounds(g, dt)
 	d.answerSounds(g, dt)
+	d.waypointSounds(g)
 	d.bodySounds(g, dt)
 	d.beastSounds(g, now, dt)
 	d.showSounds(g, shots)
