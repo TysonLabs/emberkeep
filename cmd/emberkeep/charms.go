@@ -414,22 +414,25 @@ var (
 	markInk     = rl.NewColor(255, 200, 84, 255)
 )
 
+// litInk dims a colour as the light of the ground at a place does.
+func (s *scene) litInk(ink rl.Color, at [3]float64) rl.Color {
+	if s.wild == nil || s.wild.valley == nil {
+		return ink
+	}
+	l := topLight(s.wild.valley, int(math.Floor(at[0])), int(math.Floor(at[1]+0.1))-1, int(math.Floor(at[2])))
+	dim := func(v uint8, i int) uint8 {
+		return uint8(float32(v) * min(1, max(0.25, float32(l[i])/255*s.wild.dim[i])))
+	}
+	return rl.NewColor(dim(ink.R, 0), dim(ink.G, 1), dim(ink.B, 2), ink.A)
+}
+
 // drawCharms draws the keepsakes' looks, in the 3D view. The light of the
 // ground dims them as it does an animal.
 func (s *scene) drawCharms(c charmsShown) {
 	if len(c.flowers) == 0 && len(c.looks) == 0 && len(c.sparks) == 0 {
 		return
 	}
-	lit := func(ink rl.Color, at [3]float64) rl.Color {
-		if s.wild == nil || s.wild.valley == nil {
-			return ink
-		}
-		l := topLight(s.wild.valley, int(math.Floor(at[0])), int(math.Floor(at[1]+0.1))-1, int(math.Floor(at[2])))
-		dim := func(v uint8, i int) uint8 {
-			return uint8(float32(v) * min(1, max(0.25, float32(l[i])/255*s.wild.dim[i])))
-		}
-		return rl.NewColor(dim(ink.R, 0), dim(ink.G, 1), dim(ink.B, 2), ink.A)
-	}
+	lit := s.litInk
 	box := func(x, y, z, w, h, d float32, ink rl.Color) { rl.DrawCube(rl.NewVector3(x, y, z), w, h, d, ink) }
 	place := func(at [3]float64, yaw, roll float64) {
 		rl.PushMatrix()

@@ -351,6 +351,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.lootNote(e)
 		case proto.Secrets:
 			g.learnSecrets(e) // #444
+		case proto.Waystones:
+			g.learnWaystones(e) // #633
+		case proto.WarpNote:
+			g.warpNote(e)
 		case proto.SecretNote:
 			g.secretNote(e)
 		case proto.KeepChests:

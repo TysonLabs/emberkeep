@@ -56,6 +56,14 @@ var Board = keep.Board{At: [2]int{-11, 17}, Facing: "north"}
 // Pip is a free, paved spot beside the landing, for whoever welcomes players.
 var Pip = Spot{X: 8, Z: 14}
 
+// Waystone is where the Hearth Waystone stands (#633), and WaystoneArrive
+// where one who travels to it comes, at every stage. An Old land has them as
+// far from the hearth of its Keep.
+var (
+	Waystone       = Spot{X: -5, Z: 12}
+	WaystoneArrive = Spot{X: -2, Z: 10}
+)
+
 // Arches are the dungeons' arches, at every stage: those of the Hearthyard,
 // smaller, in the wall north of the hearth and facing it.
 func Arches() []keep.Arch {

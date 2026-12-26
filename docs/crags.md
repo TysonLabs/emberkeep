@@ -80,6 +80,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
 blocks wide, for several seeds and places. `crags_test.go` in `internal/crags` checks
 the plan on the zone's own three hexagons too, where a new world has them.
 
+**Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
+
 ## Creatures and packs
 
 Each site has creatures that come back. The numbers are the entry `goblin_crags` of

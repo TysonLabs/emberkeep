@@ -97,6 +97,8 @@ hexagons alone, so it is the same for every player and stays the same when one j
 `bog_test.go` in `internal/worldgen` walks from every way in to every site, for
 several seeds and places.
 
+**Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
+
 ## What it is built of
 
 Fourteen block types, `world.Peat` to `world.LilyPad`, at the end of the list. The
