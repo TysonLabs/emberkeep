@@ -70,6 +70,22 @@ func TestAPushGoesThroughNoWall(t *testing.T) {
 	}
 }
 
+// A push that would end in the wall goes up to it.
+func TestAPushThatEndsInAWallGoesUpToIt(t *testing.T) {
+	t.Parallel()
+	s, p, f := pushAlone(t)
+	was := f.pos
+	across(s, f, 2, func(x, y, z int) {
+		for up := range 4 {
+			s.world.Set(x, y+up, z, world.Stone)
+		}
+	})
+	s.knock(p, f, 2)
+	if d := flat(was, f.pos); d < 0.4 || d >= 2 {
+		t.Errorf("it went %v blocks, with a wall 1 to 2 away", d)
+	}
+}
+
 func TestAPushGoesOverNoPit(t *testing.T) {
 	t.Parallel()
 	s, p, f := pushAlone(t)

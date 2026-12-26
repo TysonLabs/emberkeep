@@ -65,8 +65,10 @@ func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
 	}
 	if past {
 		// With no wall in its way it goes to the end, or to the edge of its
-		// ground nearest to that.
-		if end := along(blocks); s.pushedTo(t, s.keep(t, end), end) {
+		// ground nearest to that. An end in a wall keeps it where it is: then
+		// it goes in steps, up to the wall.
+		end := along(blocks)
+		if edge := s.keep(t, end); flat(edge, t.pos) > 1e-9 && s.pushedTo(t, edge, end) {
 			return
 		}
 	}
