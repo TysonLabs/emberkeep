@@ -2,7 +2,7 @@
   "$schema_version": 2,
   "id": "health_potions",
   "name": "Health Potions and health orbs",
-  "do": "Let them hurt you, then press R to drink. Walk over the blue drops they leave. Then stand still for five seconds and watch your health.",
+  "do": "Let them hurt you, then press Q to drink. Walk over the blue drops they leave. Then stand still for five seconds and watch your health.",
   "ask": ["Did you want to walk over the blue drops?", "Did you ever run out of potions, and was that fair?"],
   "level": 4,
   "weapons": [{"id": "sword_shield"}, {"id": "bow"}],

@@ -494,7 +494,7 @@ side in `cmd/emberkeep/block.go`.
   gives no counter.
 - It counts as using the shield for the challenge "Brave and bold".
 - **With potions and rest** (#670). A blow that is blocked or parried is a
-  fight: no rest starts for 5 s after it. A drink (`R`) leaves the shield up.
+  fight: no rest starts for 5 s after it. A drink (`Q`) leaves the shield up.
 
 ## Turning the features off
 

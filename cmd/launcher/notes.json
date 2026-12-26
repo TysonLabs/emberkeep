@@ -1,5 +1,26 @@
 [
   {
+    "version": "2.11.0",
+    "date": "2026-12-26",
+    "title": "Drink, block, parry, and beat the big bosses!",
+    "new": [
+      "Grown-ups first: every computer needs 2.11 to play together. Your worlds from 2.6 to 2.10 open with everything in them.",
+      "Health Potions! Press Q in a fight to drink one. You have four. Light or touch a waystone to fill them up again.",
+      "Blue health drops! Creatures leave them, and big bosses drop some for everyone. Yours are only yours, so nobody can take them.",
+      "Block with the Sword & Shield: hold the right mouse button. Raise the shield just before a hit lands, and you parry it! Then hit back extra hard.",
+      "Big bosses fight in combos now. Watch, dodge, and hit back when they are tired. At half health they roar and change their moves!",
+      "Four big bosses in the open lands, and every dungeon boss, close a ring of mist round the fight. Friends can still walk in. If you all fall, you can try again right away.",
+      "Hit a big creature again and again, and it stands dazed. Now your hits hurt more!"
+    ],
+    "better": [
+      "You always see your own keeper now. The camera is calm near walls and indoors. The old first-person view is gone.",
+      "Creatures show a \"!\" when they see you, just before they come. Run far enough away, and they go home.",
+      "Rest a moment after a fight, and your health fills up by itself.",
+      "Six big bosses look battered when they are half beaten."
+    ],
+    "grown_ups": "For grown-ups: worlds from 2.6 to 2.10 open in 2.11. 2.11 and 2.10 cannot play together, so update every computer and any server you run by hand. In a fight, Q now drinks a potion, and A and D run to the side. How strong everything is is our first guess: please tell us."
+  },
+  {
     "version": "2.10.0",
     "date": "2026-12-26",
     "title": "Travel in a blink, and play as a team!",

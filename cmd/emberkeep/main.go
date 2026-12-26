@@ -1063,18 +1063,27 @@ func (g *game) controlHelp() string {
 	if g.mode == building {
 		return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 	}
-	return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   R drink a potion   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
+	return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   Q drink a potion   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 }
 
 // controls reads the steering for this frame. captured says
 // the mouse turns the view.
 func (g *game) controls(captured bool) view.Steering {
+	return view.Steer(lockedSteering(g.pressed(axis), captured))
+}
+
+// pressed gives the steering keys that are down, by axis, which reads a pair of
+// them. In fighting mode Q drinks a potion (potionKey), so Q and E run to the
+// side in build mode only; A and D do it in both.
+func (g *game) pressed(axis func(more, less int32) float32) view.Controls {
 	c := view.Controls{
 		Forward: float64(axis(rl.KeyW, rl.KeyS)),
 		Turn:    float64(axis(rl.KeyD, rl.KeyA)),
-		Strafe:  float64(axis(rl.KeyE, rl.KeyQ)),
 	}
-	return view.Steer(lockedSteering(c, captured))
+	if g.mode == building {
+		c.Strafe = float64(axis(rl.KeyE, rl.KeyQ))
+	}
+	return c
 }
 
 // lockedSteering gives the controls as the game reads them in both

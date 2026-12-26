@@ -33,7 +33,7 @@ func TestTheBlockIsNamedWhereTheDebugTextHasRoom(t *testing.T) {
 			t.Errorf("a line of %d letters runs out of the window: %q", len(line), line)
 		}
 	}
-	if !strings.Contains(fightHelp, "Hold right click block") || !strings.Contains(first, "R drink a potion") {
+	if !strings.Contains(fightHelp, "Hold right click block") || !strings.Contains(first, "Q drink a potion") {
 		t.Errorf("the debug text leaves out the block or the potion: %q, %q", first, fightHelp)
 	}
 }

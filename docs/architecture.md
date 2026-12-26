@@ -578,7 +578,8 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - Captured: the mouse turns the character and the camera together, and
     A and D strafe.
   - With the mouse free, the mouse turns nothing and A and D turn the
-    character at half a turn a second. Q and E always strafe.
+    character at half a turn a second. In build mode Q and E always
+    strafe; in fighting mode Q drinks a Health Potion and E does nothing.
 - Movement keys follow the character's heading, not the camera's.
 - The fly camera keeps ordinary mouse-look; holding Left
   Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`),
@@ -2402,7 +2403,7 @@ the numbers of `data/world/survival.json`
 ([its keys](tooling.md#worldsurvivaljson)), read by `internal/survival`. The
 game shows it (`cmd/emberkeep/potions.go`, [the look](ui.md#health-potions)).
 
-- **A drink** (`Drink`, on R) spends a charge and heals 35% of the most health
+- **A drink** (`Drink`, on Q) spends a charge and heals 35% of the most health
   at once and 15% over 3 s. The next one is a second later. The slow parts
   of two drinks run side by side, each to its own end. It is refused, and spends nothing, in
   this order: `DrinkCannot` (down, in a duel or on a quest's film), `DrinkFull`,

@@ -4,6 +4,8 @@ import (
 	"math"
 	"testing"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/survival"
 )
@@ -27,12 +29,34 @@ func TestAPressOfThePotionKeyAsksTheServer(t *testing.T) {
 	g.mode = building
 	g.drinkPotion()
 	if len(sent) != n {
-		t.Error("R drinks in build mode, where it sets the brush")
+		t.Error("Q drinks in build mode, where it runs to the side")
 	}
 	g.mode, g.quests.tiptoe.on = fighting, true
 	g.drinkPotion()
 	if len(sent) != n {
-		t.Error("R drinks where nobody fights")
+		t.Error("Q drinks where nobody fights")
+	}
+}
+
+// Q drinks in fighting mode, so there it does not run to the side as well.
+func TestThePotionKeyDoesNotMoveTheFighter(t *testing.T) {
+	g, _ := potionGame()
+	down := map[int32]bool{potionKey: true, rl.KeyA: true}
+	axis := func(more, less int32) (n float32) {
+		if down[more] {
+			n++
+		}
+		if down[less] {
+			n--
+		}
+		return n
+	}
+	if c := g.pressed(axis); c.Strafe != 0 || c.Turn != -1 {
+		t.Errorf("fighting: %+v, want A alone to steer", c)
+	}
+	g.mode = building
+	if c := g.pressed(axis); c.Strafe != -1 {
+		t.Errorf("building: %+v, want Q to run to the side", c)
 	}
 }
 
