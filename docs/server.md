@@ -84,6 +84,14 @@ Where they stand is `Land.Waystones` ([Where](world_hex_map.md#waystones)).
 | `WarpUnlit` | Nobody has lit it |
 | `WarpNobody` | It is to a friend (`Who`) who is not here or not in their party, or to themselves |
 
+## Heroic challenges
+
+`HeroicAct` asks to turn a boss's banner on or off (#635, [the rules](architecture.md#heroic-challenges-and-best-times-635)).
+The keeper must stand on the land, not down, within 5 blocks of the banner. Everyone gets `Heroic` when it changes:
+`Who` is who turned it, or 0 when it turned itself off. While a fight with that boss goes on nothing changes, and
+the one who asked alone gets `Heroic` with how it is. One who joins gets a `Heroic` for each banner that is on.
+`BestTimes` has every best time: on joining, and to everyone when one is beaten.
+
 ## Update it
 
 A server and the games that join it must be the same version. The first
@@ -92,9 +100,10 @@ version is protocol 36: the messages for blocking and parrying (`Block`, `Parrie
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
 (`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
-waystones' messages, to travel ([Fast travel](#fast-travel)). `Hurt.Crit` says that a blow landed in the
+waystones' messages, to travel ([Fast travel](#fast-travel)), and the Heroic fights and best times
+([Heroic challenges](#heroic-challenges)). `Hurt.Crit` says that a blow landed in the
 fall of a jump (`CritJump`, #635). **No feature uses the others yet**: this server ignores
-those requests and sends none of those events (#609, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
+those requests and sends none of those events (#609, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
 (`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
 `LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of
 its Home Keep (`Layout`, `KeepStage`, #549), and the message `KeepStage` tells of a later one. Protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`

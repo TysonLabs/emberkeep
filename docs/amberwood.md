@@ -88,6 +88,8 @@ it shares with the other zones is in `internal/zoneplan`.
 
 **Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
 
+**A Heroic Challenge banner** for the Elder Owlbear, and one for the Amber Treant at one of its three sites stands beside a path ([Banners](world_hex_map.md#heroic-challenge-banners)).
+
 ## Who lives there
 
 `data/world/encounters.json` says who comes out at each site, and `amberwoodSites`

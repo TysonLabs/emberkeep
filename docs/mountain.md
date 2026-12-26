@@ -96,6 +96,8 @@ bridge, through the keep's gate and the courtyard, and up the stairs to the summ
 
 **Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)). The Summit's waits for #579.
 
+**A Heroic Challenge banner** for the Ashen Dread Knight stands beside a path ([Banners](world_hex_map.md#heroic-challenge-banners)).
+
 ## Creatures and packs
 
 Each site has creatures that come back. The numbers are the entry `dragons_mountain_keep`

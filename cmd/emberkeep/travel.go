@@ -292,6 +292,9 @@ func (g *game) promptWord() string {
 	if _, ok := g.waystoneHere(); ok && !g.questModal() {
 		return "Waystone" // F there opens the Map to travel (#633)
 	}
+	if b, ok := g.bannerHere(); ok && !g.questModal() {
+		return g.bannerWord(b) // F there turns the boss's challenge (#635)
+	}
 	switch {
 	case !g.mayTravel() || g.questModal() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
 		return ""

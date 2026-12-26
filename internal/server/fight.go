@@ -331,6 +331,7 @@ func (s *Server) Tick(dt float64) {
 	s.lootTick()       // what lies on the ground too long (#604)
 	s.keepDayTick()    // the Keep's day: new bounties, chests full again (#451)
 	s.questTick()      // the quests (#462)
+	s.heroicTick()     // #635
 	s.waystoneTick()   // #633
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {

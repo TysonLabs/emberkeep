@@ -867,7 +867,10 @@ Examples from issue #120, all melee:
   Bloom Spitter's Thorn Lob went from 0.6 to 0.7 s; the Cinderhound winds
   up 0.8 s, the Sproutling and the Brambleback 1.0 s. Boss wind-ups
   (1.2 to 2.2 s) and every telegraph's look are unchanged. A test checks
-  the 0.65 to 1.0 s range for the standard enemies.
+  the 0.65 to 1.0 s range for the standard enemies. A boss in its Heroic
+  challenge (#635) warns for 0.85 of its own time, and never for less than
+  0.7 s; the reader of `world/heroic.json` refuses a least under 0.65 s.
+  Without the challenge every warning is the boss's own.
 - A player skill shows its outline while aimed, and flashes it on release.
 
 **6. Aiming**
