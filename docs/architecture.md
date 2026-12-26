@@ -3442,18 +3442,26 @@ zone with hexagons and a creature the game does not have.
   site that somebody came to before a sunrise, cleared or not, is filled anew
   once after one or more of them, when nobody is within `clear_reach`. A fight
   begun after the sunrise waits for its own time or the next one.
-- **The leash.** A creature sees, and can be hurt by, only keepers within
-  `leash` of its site and 12 blocks of its height (`thing.minds`), and
-  `pocketKeep` holds it to that circle, off the plots and the Heart, a block
-  up or two down at a step. In the Home layout a keeper on a plot or the Home
-  Hex is out of its fight even within the leash (`pocket.fights`): a blow that
-  lands after they step home misses, but they still get their share if it is
-  beaten just then. With nobody to fight it walks to
-  its place; an elite walks from place to place in its round (`stroll`).
-- **An ambush.** A creature with a `notice` waits in its place until a keeper
-  it can see comes that near to it, or one hurts it (`thing.waiting`). From
-  then on the leash alone counts, as for the others, until it has nobody left
-  to fight and is whole. Only the mountain's gargoyle has one.
+- **Noticing.** A pack leaves a keeper alone until one of its creatures sees
+  them within `notice` blocks of itself, they step into the site, or a blow
+  hurts one of it (`noticed`, `alarm`). Then all of it goes for the keepers at
+  once (`pocket.roused`). The blow that began the fight still counts.
+- **The leash.** From then on a creature goes for, and can be hurt by, any
+  keeper within `leash` of its site's edge and 12 blocks of its height
+  (`thing.minds`), and `pocketKeep` holds it to that circle, off the plots and
+  the Heart, a block up or two down at a step. Two sites are at least two
+  leashes apart, so two packs never meet. In the Home layout a keeper on a plot
+  or the Home Hex is out of its fight even within the leash (`pocket.fights`):
+  a blow that lands after they step home misses, but they still get their share
+  if it is beaten just then.
+- **Giving up.** With no keeper within the leash each walks home, at its full
+  speed until it is back in the site (`stroll`). After `give_up_s` the pack
+  must notice a keeper anew, and after `heal_after_s` it is whole again. An
+  elite with nobody to fight walks from place to place in its round.
+- **An ambush.** A creature with a `notice` of its own waits in its place, by
+  itself, until a keeper it can see comes that near to it, or one hurts it
+  (`thing.waiting`). From then on the leash alone counts, until it has nobody
+  left to fight and is whole. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
   pack, not changed in the fight.

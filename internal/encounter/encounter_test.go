@@ -93,7 +93,7 @@ func TestTheShippedMeadowIsTheEpics(t *testing.T) {
 		t.Errorf("of %d first pockets the last has %q and the next %q", n, ids(m.OfPocket(n-1)), ids(m.OfPocket(n)))
 	}
 	for _, c := range m.OfPocket(0) {
-		if c.Levels != [2]int{1, 1} || c.Health >= 1 || c.Harm >= 1 {
+		if c.Levels != [2]int{1, 1} || c.Health >= 2 || c.Harm >= 1 {
 			t.Errorf("the first pockets' %s is not gentle", c.ID)
 		}
 	}
@@ -207,9 +207,9 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
   "note"`, "zones[2] is null"},
 		{`"stream": [`, `"strem": [`, "strem"},
 		{`"sites": 2`, `"sites": 0`, "first_pockets: sites 0"},
-		{`"leash": 12,`, ``, "leash"},
+		{`"leash": 18,`, ``, "leash"},
 		{`"leash"`, `"leesh"`, "leesh"},
-		{`"leash": 12`, `"leash": 65`, "leash 65"},
+		{`"leash": 18`, `"leash": 65`, "leash 65"},
 		{`"zone": "bubbling_bog"`, `"zone": "The Bog"`, `zone "The Bog"`},
 		{`"clear_reach": 28`, `"clear_reach": 20`, "clear_reach 20"},
 		{`"wake_reach": 40`, `"wake_reach": 30`, "wake_reach 30"},
@@ -236,8 +236,8 @@ func TestTheReaderRefusesMistakes(t *testing.T) {
 		{`"count": [5, 10]`, `"count": [5, 21]`, "count [5, 21]"},
 		{`"night_extra": 1`, `"night_extra": -1`, "night_extra"},
 		{`"levels": [7, 7]`, `"levels": [7, 11]`, "levels [7, 11]"},
-		{`"health": 1`, `"health": 0`, "health"},
-		{`"notice": 7`, `"notice": 0.5`, "notice 0.5"},
+		{`"health": 1.5`, `"health": 0`, "health"},
+		{`"notice": 14`, `"notice": 0.5`, "notice 0.5"},
 		{`"notice": 7`, `"notice": 65`, "notice 65"},
 		{`"harm": 1`, `"harm": 0`, "harm"},
 		{`"xp_share": 0.05`, `"xp_share": -1`, "xp_share"},
@@ -270,7 +270,7 @@ func TestTheZonesMayAskForMoreThanAllTogether(t *testing.T) {
 
 // A role with no creatures is left out, not empty, and a zone has one or more.
 func TestARoleMayBeLeftOut(t *testing.T) {
-	const zone = `{"zone": "dry_bog", "clear_reach": 28, "wake_reach": 40, "sleep_after_s": 10, "heal_after_s": 10, "leash": 12,
+	const zone = `{"zone": "dry_bog", "clear_reach": 28, "wake_reach": 40, "sleep_after_s": 10, "heal_after_s": 10, "notice": 10, "give_up_s": 3, "leash": 12,
 		"join_reach": 16, "respawn_s": [180, 300], "on_return": "pause", "most_awake": 60, "party_health": [1, 1.5, 2, 2.5],
 		"night_speed": 0.9, "stroll": {"speed": 0.5, "rest_s": [2, 5]}%s}`
 	const snake = `[{"creature": "snake", "count": [1, 2], "night_extra": 0, "levels": [1, 2], "health": 1, "harm": 1, "xp_share": 0.3, "loot": "none"}]`
@@ -295,7 +295,7 @@ func TestARoleMayBeLeftOut(t *testing.T) {
 // Creatures with one share have one count: most_awake counts it once. A share
 // of one creature, of two counts or with a name of the wrong form is refused.
 func TestAShareHasOneCount(t *testing.T) {
-	const zone = `{"$schema_version": 2, "zones": [{"zone": "dry_bog", "clear_reach": 28, "wake_reach": 40, "sleep_after_s": 10, "heal_after_s": 10, "leash": 12,
+	const zone = `{"$schema_version": 2, "zones": [{"zone": "dry_bog", "clear_reach": 28, "wake_reach": 40, "sleep_after_s": 10, "heal_after_s": 10, "notice": 10, "give_up_s": 3, "leash": 12,
 		"join_reach": 16, "respawn_s": [180, 300], "on_return": "pause", "most_awake": %d, "party_health": [1, 1.5, 2, 2.5],
 		"night_speed": 0.9, "stroll": {"speed": 0.5, "rest_s": [2, 5]}, "pocket": [%s]}]}`
 	one := func(id, share string, least, most, night int) string {

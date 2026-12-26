@@ -380,7 +380,7 @@ func TestSlingerLosesCompanyBeforeFirstTurn(t *testing.T) {
 	t.Parallel()
 	s, ann, pk, foe, sprout := meadowPack(t)
 	// A fresh fight can lose its other creature to a blow before thinkRun.
-	s.pocketWhole(pk, 1)
+	s.pocketWhole(pk, 1, true)
 	s.defeat(sprout, s.now)
 	s.at(ann.who).health = 1e6
 	pass(s, 6)
