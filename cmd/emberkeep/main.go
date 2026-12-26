@@ -1040,6 +1040,9 @@ func (g *game) wantsMouse(toggled, altHeld bool) bool {
 	return toggled && !altHeld
 }
 
+// fightHelp is the second line of the debug help in fighting mode.
+const fightHelp = "Left click attack   1-4 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   Hold right click block (Sword & Shield)   B build mode"
+
 // controlHelp is the first line of the debug help for the current view.
 func (g *game) controlHelp() string {
 	if g.questModal() {
@@ -1051,7 +1054,7 @@ func (g *game) controlHelp() string {
 	if g.mode == building {
 		return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 	}
-	return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   Hold right block (Sword & Shield)   R drink a potion   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
+	return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   R drink a potion   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 }
 
 // controls reads the steering for this frame. captured says
@@ -2975,7 +2978,7 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 		help := g.controlHelp()
 		tools := g.buildToolHelp()
 		if g.mode == fighting {
-			tools = "Left click attack   1-4 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   B build mode"
+			tools = fightHelp
 		}
 		if !loading.done() {
 			tools = "Building and fighting start when the land has loaded"
