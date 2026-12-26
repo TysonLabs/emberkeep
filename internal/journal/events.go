@@ -64,6 +64,7 @@ type Presence struct {
 // How a fight ended.
 const (
 	EndWon  = "won"  // every creature in it was beaten
+	EndAway = "away" // the last of them got away, and the others were beaten
 	EndFell = "fell" // every keeper in it was down
 	EndLeft = "left" // it stopped with creatures and keepers still up
 )

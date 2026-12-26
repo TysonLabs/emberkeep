@@ -81,7 +81,10 @@ func (s *Server) lift(t *thing) float64 {
 
 // thrown says whether the attack under way is a lob whose shot is in the
 // air at a moment: nothing done to the creature takes it back.
-func (b *brain) thrown(at float64) bool { return b.attack.Lob > 0 && at >= b.start+b.attack.WindUp }
+func (b *brain) thrown(at float64) bool {
+	a := b.attack
+	return a.Lob > 0 && at >= b.start+a.WindUp || a.Throw > 0 && at >= b.start+a.Throw
+}
 
 // interrupt makes a creature lose the attack it is winding up.
 func (s *Server) interrupt(t *thing, at float64) {

@@ -79,7 +79,7 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the waystones** is `waystones`: a keeper by the Hearth Waystone. They walk to the Meadowlands (about 120 blocks), light its waystone, travel home and back, and try to leave a fight. A waystone that is lit stays lit: play it in a new world to light it again.
 
-**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, count his shots, and beat him last.
+**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 

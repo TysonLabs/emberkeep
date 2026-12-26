@@ -74,7 +74,7 @@ Each line has `event`, the time `at`, and `t`, the server's clock in seconds sin
 |---|---|
 | `start`, `stop` | The server opened or closed the world: seed, version, places |
 | `join`, `leave` | A keeper came or went |
-| `fight` | A fight that is over: the place, how long it was, how it ended (`won`, `fell`, `left`), each keeper and each kind of creature |
+| `fight` | A fight that is over: the place, how long it was, how it ended (`won`, `fell`, `left`, or `away` when the last of them got away), each keeper and each kind of creature |
 | `scene` | A [playtest scene](playtest-scenes.md) started, or started again: its name, level, weapon and questions. What follows was played in it |
 | `fall` | A keeper's health was gone: what did it, its level, where |
 | `xp` | XP, what it was for, and whether it brought a level |

@@ -132,6 +132,7 @@ func (g *game) learnStatus(e proto.Status) {
 		s = statesOf(&g.parts.things, e.Thing)
 		if b := g.things[e.Thing].beast; b != nil {
 			b.mood.hear(e)
+			b.grudge = b.grudge || e.What == proto.StatusGrudge
 		}
 	}
 	s.until[e.What], s.amount[e.What] = e.Until, e.Amount
@@ -417,6 +418,9 @@ func (g *game) learnLobStopped(e proto.LobStopped) {
 	}
 	if t := g.things[e.Thing]; e.Back && t != nil && t.beast != nil && t.kind == proto.AcornSlinger {
 		t.beast.home = batted{from: e.Pos, at: e.At}
+		if w := t.beast.wind; w != nil && (w.attack.ID == proto.AcornBomb || w.attack.ID == proto.AcornBazooka) {
+			t.beast.home.big, t.beast.home.to = true, t.pos
+		}
 	}
 }
 

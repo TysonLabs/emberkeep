@@ -196,6 +196,7 @@ func TestPocketAttackStopsAtHome(t *testing.T) {
 			t.Fatal("expected a step across the plot boundary")
 		}
 		stepTo(s, ann, outside)
+		s.alarm(first(pk)) // it noticed her
 		for range 160 {
 			pass(s, 0.1)
 			for _, sl := range pk.slots {

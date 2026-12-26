@@ -122,7 +122,7 @@ func TestEverySiteOfTheMountainIsFilled(t *testing.T) {
 }
 
 // A cleared site comes back in its time though a keeper fights at
-// the nearest other site the whole time, 2 blocks past its edge on the side
+// the nearest other site the whole time, just within its edge on the side
 // towards the cleared one.
 func TestEverySiteOfTheMountainComesBack(t *testing.T) {
 	t.Parallel()
@@ -147,7 +147,7 @@ func TestEverySiteOfTheMountainComesBack(t *testing.T) {
 			pass(s, 11)
 			next.cleared, next.dawn, next.slots = false, false, nil // as it was before the round
 			approach(t, s, ann, next)
-			stepTo(s, ann, mountainToward(s, next, pk.X, pk.Z, 2))
+			stepTo(s, ann, mountainToward(s, next, pk.X, pk.Z, -0.5))
 			pass(s, 0.1)
 			for n := 0.0; pk.cleared && n < pk.respawn+1; n++ {
 				if !next.awake || !next.fought {
