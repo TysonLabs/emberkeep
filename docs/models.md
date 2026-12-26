@@ -245,10 +245,17 @@ creature, change its files in the source and build again.
   `design/ui-pass-1`. Each has the clips `attack` and `special`. Their
   clips keep the order of fields Design wrote them in, which the
   playground would change when it saves them.
-- The Goblin Crags' five are Design's own files too, from commit
-  `3d81a2c9` on `design/ui-pass-1`. The Sapper's and the Shaman's
-  `attack.json` and `special.json` have one event more than Design's: the
-  one that starts the bomb's or the crystal's effect.
+- The Goblin Crags' five have Design's rigs from commit `21e86c4e` on
+  `design/ui-pass-1` (#627), with changes. Those of the Goblin Scavenger,
+  the Crag Troll and the Crystal Troll Boss are in their weapons and
+  clips (`rest_pitch`, below). The Goblin Sapper (20 bones) and the Goblin
+  Shaman (21) differ from Design's in `attack.json` and `special.json`, and
+  in the Shaman's `staff_tip`, which is at the crystal: their shots leave
+  level, the bomb and the staff point at the target at the hit and stay out
+  of the ground, and each clip ends in the stance it began in
+  (`TestTheGoblinsPointTheirWeaponsAtTheHit`). Neither has a `rest_pitch`:
+  the Sapper carries his bomb over his head with both hands, and the Shaman
+  stands his staff upright with its butt at the ground.
 - The Whispering Amberwood's five are Design's own files too, from commit
   `735c9d16`. Five of their clips have one event more than Design's, which
   starts the clip's effect: `special.json` of the Lantern-Cap Myconid, the
@@ -476,6 +483,7 @@ Each turn needs its axis in the bone's `turns`, and stays inside that limit.
 | `twitches` | Bones that turn for a moment now and then: `bones`, `axis`, `degrees`, how long in `ms`, and `every` so many seconds. `shape` is `flick` (`times` of them), `hold` or `snap`. `either` picks a side by chance, and `standing` leaves it out on the move |
 | `move` | How it steps along with no `gait`: `trot` and `stride` as the gait has them, and a `walk` and a `run`, each with its `hops` in a stride, their `height` in blocks, its `squash` and its `swings` (as `waves`, with `lag` in strides). `keeps` says how much of its step a bone keeps under an attack made on the move, from 0 to 1. `steady` bones face the way it goes while the body twists |
 | `acts` | Clips it plays by itself while it stands: one of `clips` in each `every` seconds |
+| `also` | Clips that a game plays in place of its ordinary attack's, by chance. Their wind-up, hit and end are at the same times, or they are not used |
 | `trails` | Bones on a spring, dragged behind: they lean `run` degrees at a full stride and `turn` degrees for each radian a second of turning. `follow` is how stiff the spring is, from 1 to 40 |
 
 Two creatures of a kind do not move together: `Animator.Seed` sets the moments. Watch it all with the

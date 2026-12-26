@@ -33,6 +33,9 @@ type Life struct {
 	// ActEvery seconds.
 	Acts     []string
 	ActEvery float64
+	// Also are clips that a game may play in place of its attack's, for a
+	// change: they wind up, hit and end at the same times.
+	Also []string
 	// joints is the place in the kind's Joints of each bone's turn about
 	// each axis, or -1.
 	joints [][rig.Yaw + 1]int
@@ -91,6 +94,7 @@ type lifeFile struct {
 	Twitches []twitchFile `json:"twitches,omitempty"`
 	Move     *moveFile    `json:"move,omitempty"`
 	Acts     *actsFile    `json:"acts,omitempty"`
+	Also     []string     `json:"also,omitempty"`
 	Trails   []trailFile  `json:"trails,omitempty"`
 }
 
@@ -240,6 +244,10 @@ func (k *Kind) readLife(f *lifeFile) error {
 		}
 		l.Acts, l.ActEvery = a.Clips, a.Every
 	}
+	if len(f.Also) > lifeEntries {
+		return errors.New("also: too many clips")
+	}
+	l.Also = f.Also
 	k.Life = l
 	return nil
 }
@@ -398,6 +406,24 @@ func (a *Animator) PlayClip(c *Clip, since float64) {
 	if a.attacking {
 		a.playing, a.attackAt = c, since
 	}
+}
+
+// Vary gives the clip an attack plays: its own, or for the kind's ordinary
+// attack one of those that Life.Also names, by chance. n is the same
+// number in every game for the same attack.
+func (k *Kind) Vary(a *Attack, n uint64) *Clip {
+	if k.Life == nil || a == nil || a != k.Attack || len(k.Life.Also) == 0 {
+		return nil
+	}
+	i := int(chance(n, 1001, 0, 0) * float64(len(k.Life.Also)+1))
+	if i >= len(k.Life.Also) {
+		return nil
+	}
+	c, own := k.Clips[k.Life.Also[i]], k.AttackClip
+	if c == nil || own == nil || c.Loop || c.WindUp != own.WindUp || c.Hit != own.Hit || c.Length() != own.Length() {
+		return nil
+	}
+	return c
 }
 
 // fadeTime is how long one clip takes to turn into the next, in seconds.

@@ -158,6 +158,12 @@ func stampOf(e proto.Event) (float64, bool) {
 		return e.At, true
 	case proto.KeyHeld:
 		return e.At, true
+	case proto.LootDropped: // the first of a fountain pops up at once
+		at := math.Inf(1)
+		for _, d := range e.Drops {
+			at = min(at, d.At)
+		}
+		return at, len(e.Drops) > 0
 	}
 	return 0, false
 }
@@ -181,6 +187,8 @@ type beast struct {
 	stance rig.Stance // room for its pose, used again each frame
 
 	wind *attacking // the attack under way, or nil
+	home batted     // his acorn on its way back to him
+	mood mood       // what it is up to besides (moods.go)
 
 	// open says it is open after an attack, from openAt to closeAt, in
 	// server seconds: the stars show.
@@ -203,10 +211,11 @@ type attacking struct {
 	start  float64    // when the wind-up started, in server seconds
 	from   [3]float64 // where its feet were then
 	facing float64
-	toArea float64    // how far the middle of the ground was from its feet: how far a leap goes; for a strip that stops short, how far its target was
-	ground [3]float64 // the middle of its circle, for the clip's events on the ground
-	landed bool       // Stone Slam has reached its server position
-	ended  bool       // cancelled: the creature was defeated in its wind-up
+	toArea float64        // how far the middle of the ground was from its feet: how far a leap goes; for a strip that stops short, how far its target was
+	ground [3]float64     // the middle of its circle, for the clip's events on the ground
+	vary   *creature.Clip // the clip it plays in place of its attack's, or nil
+	landed bool           // Stone Slam has reached its server position
+	ended  bool           // cancelled: the creature was defeated in its wind-up
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
 	shift float64
@@ -243,9 +252,12 @@ type warning struct {
 	t  telegraph.Telegraph
 	// A lob's seed flies from from at throw to the telegraph's middle at
 	// its hit (#325); lob is 0 for an attack that throws nothing.
-	lob   float64
-	from  [3]float64
-	throw float64
+	lob float64
+	// quiet shows no ground (creature.Attack.Unmarked), and nut is an acorn
+	// in the air, not a seed.
+	quiet, nut bool
+	from       [3]float64
+	throw      float64
 }
 
 // creatureEvent takes what the server says of a creature's moves and
@@ -305,6 +317,9 @@ func (g *game) attackLands(e proto.Landed, b *beast) {
 		return
 	}
 	a := b.wind.attack
+	if a.ID == proto.AcornLob && len(g.parts.puffs) < maxPuffs {
+		g.parts.puffs = append(g.parts.puffs, puff{pos: [3]float64{float64(tg.At[0]), float64(tg.At[1]) + 0.3, float64(tg.At[2])}, at: e.At})
+	}
 	if a.ID == proto.EmberLunge {
 		g.thrown.AgeScorch(e.ID, g.sclock.server(g.now())-b.wind.start-a.Travel)
 	}
@@ -441,8 +456,11 @@ func (g *game) windUp(e proto.WindUp) {
 			lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp})
 		return
 	}
-	b.wind, b.open = w, false
+	b.wind, b.open, b.mood = w, false, mood{}
 	b.flinchAt = 0 // even if the next frame is already in recovery
+	if b.kind != nil {
+		w.vary = b.kind.Vary(a, uint64(attackSeed(g.at.realm, e.ID, a.ID, e.Start)))
+	}
 	if a.ID == proto.EmberLunge {
 		// The scorch burns along the strip behind it as it travels (#204).
 		now := g.sclock.server(g.now())
@@ -450,7 +468,7 @@ func (g *game) windUp(e proto.WindUp) {
 			a.Forward(a.WindUp, w.toArea), e.Start+a.Travel-now, a.WindUp-a.Travel)
 	}
 	g.warn(warning{id: e.ID, t: telegraph.Telegraph{Shape: shape, Start: e.Start, WindUp: e.WindUp},
-		lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp})
+		lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp, quiet: a.Unmarked, nut: a.ID == proto.AcornLob})
 }
 
 // warn keeps a telegraph, while there is room.
@@ -507,6 +525,9 @@ func (g *game) telegraphs(local float64) []telegraph.Telegraph {
 			continue
 		}
 		keep = append(keep, w)
+		if w.quiet {
+			continue
+		}
 		t := w.t
 		t.Start = g.sclock.local(t.Start) // WindUp.Start plus the clock's offset
 		t.CancelAt = g.sclock.local(t.CancelAt)
@@ -617,7 +638,8 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 // along its attack while one goes, and otherwise smoothly to where the
 // server last said it is, as another player is.
 func (b *beast) move(t *seen, now, dt float64) {
-	if w := b.wind; w != nil {
+	clip, into := b.mood.clip(b.kind, now)
+	if w := b.wind; w != nil && clip == nil {
 		since := now - w.start
 		switch {
 		case w.ended || since >= w.end():
@@ -634,6 +656,9 @@ func (b *beast) move(t *seen, now, dt float64) {
 			b.anim.Advance(creature.Input{}, dt)
 			if b.kind != nil {
 				b.anim.PlayAttackAt(w.attack, clipAt(b.kind, w, since), w.toArea)
+				if w.vary != nil {
+					b.anim.PlayClip(w.vary, since)
+				}
 			}
 			return
 		}
@@ -654,6 +679,11 @@ func (b *beast) move(t *seen, now, dt float64) {
 			in.Turn = math.Remainder(b.turned-was, 2*math.Pi) / dt // what trails swings out in a turn
 		}
 		b.anim.Advance(in, dt)
+	}
+	if clip != nil {
+		b.wind = nil
+		// Advance also advances a playing clip. Set its server time last.
+		b.anim.PlayClip(clip, into)
 	}
 }
 

@@ -2082,7 +2082,7 @@ and the game cannot disagree:
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
 | Headbutt Hop-Lunge | Sproutling (meadow) | circle, radius 1.5 | 0.66–0.88 s, a leap onto the middle of the circle | 0.8 s | to 1.9 s | 2.3 s | 2.5 s |
-| Acorn Lob | Acorn Slinger | strip 6 × 1.5 | to 0.18 blocks by 0.7 s | 0.7 s | to 1.05 s | 1.6 s | 2.8 s |
+| Acorn Lob | Acorn Slinger | circle where its target stood, radius 1.4; lobbed at 14 blocks a second; nothing shows on the ground | to 0.18 blocks by 0.7 s | 0.7 s, and the flight | to 1.05 s | 1.6 s | 2.8 s |
 | Horn Charge | Brambleback (meadow) | strip 7 × 2 | 0.9–1.56 s to 6.8 blocks | 1.2 s | to 2.1 s | 2.6 s | 3.0 s |
 | Heavy Stone-Fist Sweep | Mossy Ruin Golem | strip 4 × 2.5 | 0.77–1.05 s to 0.48 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.8 s |
 | Coil Strike | Meadow Snake | strip 3 × 1.2 | draws back, darts 1.25 blocks, and back to its place by 1.8 s | 0.7 s | to 1.15 s | 1.8 s | 3.0 s |
@@ -2230,7 +2230,7 @@ bring them out:
 | Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
 |---|---|---|---|---|---|---|
 | Sproutling (meadow) | swarm | 14 | 0.5 | 3.5 | as others do | 4, 5 |
-| Acorn Slinger | ranged | 18 | 0.5 | 2.5 | 4.5 | 5.5, 6 |
+| Acorn Slinger | ranged | 18 | 0.5 | 6.5 | 8 | 14, 6 |
 | Brambleback (meadow) | bruiser | 60 | 0.8 | 3 | as others do | 6.5, 12 |
 | Mossy Ruin Golem | elite, `big` | 220 | 1.3 | 2 | 3 | 3.5, 16 |
 | Meadow Snake | hit and run | 12 | 0.5 | 5 | as others do | 2.8, 5 |
@@ -2257,6 +2257,19 @@ bring them out:
   and never leaves its ground.
 - The Vine Lash is rooted (`rooted` in `manners`): it turns to its target,
   and neither walks nor is pushed.
+- The Acorn Slinger has ways of his own (`antics` in `manners`, `slinger.go`). Each mood is a `Status` of his, and a game plays a
+  clip of his for it (`cmd/emberkeep/moods.go`). Their lengths are the same, and a test holds them together.
+
+  | What | When | What a keeper sees |
+  |---|---|---|
+  | Out of acorns | after his third attack | `StatusEmpty` 0.9 s: he pats his satchel. `StatusPanics` 0.9 s: he runs. `StatusDigs` 2.4 s: he digs, open. Then he has three again |
+  | Gloats | he hit somebody | `StatusGloats` 2.4 s, inside the wait before his next attack: he shakes his tail |
+  | Bolts | a keeper within 3.5 blocks, 2.2 in company | `StatusPanics` 0.55 s at 12 blocks a second; then he shoots at once. After two, `StatusPuffed` 2.4 s, open. Rested, he strikes once before he bolts again, and that near it may be his scatter: he never walks up for it |
+  | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, and as the acorn is back (18 blocks a second) 4 harm to him and `StatusDazed` 2.6 s, open |
+  | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, no nearer than 6 to his target |
+  | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared |
+
+  His hop shot and spin shot are Acorn Lob with another clip (`life.also`): each game picks the same one from the attack's seed.
 
 Hits on the Brambleback of the older places do no harm from the start of its
 wind-up to its hit: it is in its shell (`Attack.Shell`). The meadow's has no

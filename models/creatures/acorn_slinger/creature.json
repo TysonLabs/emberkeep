@@ -986,6 +986,7 @@
         "listen",
         "cheeky"
       ]
-    }
+    },
+    "also": ["attack_hop", "attack_spin"]
   }
 }

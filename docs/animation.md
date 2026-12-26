@@ -900,6 +900,8 @@ The format is a person's clip, with these changes:
   are drawn for a leap as long as their last value, and stretched.
 - **The telegraph rule.** A clip with a `hit` winds up for at least 400
   ms (`windup_ms`), or it is refused. The playground warns under 600 ms.
+  An attack with `Unmarked` (`internal/creature/attack.go`) shows nothing on the ground: its wind-up and what it throws are the
+  warning. It is for an ordinary attack only. The Acorn Slinger's Acorn Lob is the first.
 - **`events`** are written before `keys`, as a person's. An event is a
   sound, or an effect or a cue at a bone: see
   [below](#effects-and-cues-at-a-bone).
@@ -1063,8 +1065,8 @@ A creature's clip may start an effect or a cue at one of its bones
   not pass the far end or the sides of a strip of 6 x 1.5 blocks. A shot
   flies the way the bone points as it starts, and a swinging arm turns
   fast: `bomb_lob` starts at 780 ms and `crystal_bolt` at 730 ms of their
-  clips, just before the hit. At the hit itself both bones point at the
-  ground.
+  clips, just before the hit, while their bones point ahead and level. At
+  the hit itself both bones already point down.
 
   The five of the amberwood are made for one attack each. `ember_spark`
   starts 120 ms before its hit, so that it arrives with the hit, and flies

@@ -29,6 +29,7 @@ var (
 	rootInk     = color.RGBA{0x8A, 0x5A, 0x32, 0xFF}
 	thornInk    = color.RGBA{0x5E, 0xA0, 0x4A, 0xFF}
 	seedInk     = color.RGBA{0x6B, 0x4A, 0x2A, 0xFF}
+	nutInk      = color.RGBA{0xE0, 0x96, 0x3C, 0xFF}
 	springInk   = color.RGBA{0x9F, 0xD8, 0x6A, 0xFF} // the Spring Ember's flame
 	hearthGlow  = color.RGBA{0xFF, 0xE6, 0xA0, 0x40}
 )
@@ -230,6 +231,8 @@ func drawSpringEmber(scale, x, y, d float32, alpha float64) {
 type gardenMarks struct {
 	// seeds are the lobbers' seeds in flight.
 	seeds [][3]float64
+	// nuts are the Acorn Slingers' acorns in the air, both ways.
+	nuts [][3]float64
 	// glow is the gold that wraps the boss while its Bloom Blast charges
 	// (#340): the middle of its body, the half sizes of its body, where
 	// its core burns, and how much it shows (0 for none); its pulse grows
@@ -273,11 +276,22 @@ func (g *game) gardenNow(local float64) gardenMarks {
 		s := (now - w.throw) / math.Max(w.t.HitAt()-w.throw, 1e-6)
 		far := math.Hypot(to[0]-w.from[0], to[2]-w.from[2])
 		rise := math.Max(1.2, math.Min(3, far*0.3))
-		m.seeds = append(m.seeds, [3]float64{
+		list := &m.seeds
+		if w.nut { // a sling shoots flatter
+			rise, list = math.Min(1.1, far*0.08), &m.nuts
+		}
+		*list = append(*list, [3]float64{
 			w.from[0] + (to[0]-w.from[0])*s,
 			w.from[1] + 1 + (to[1]-w.from[1]-1)*s + 4*rise*s*(1-s),
 			w.from[2] + (to[2]-w.from[2])*s,
 		})
+	}
+	for _, t := range g.things {
+		if b := t.beast; b != nil && !b.fading {
+			if at, ok := b.home.flies([3]float64{b.shown[0], b.shown[1] + 1, b.shown[2]}, now); ok {
+				m.nuts = append(m.nuts, at)
+			}
+		}
 	}
 	if b, t := g.bossNow(); b != nil && b.phase >= 0 {
 		k := t.beast.kind
@@ -321,6 +335,14 @@ func drawGarden(m gardenMarks, still bool) {
 	for _, p := range m.seeds {
 		rl.DrawSphere(v(p), 0.24, seedInk)
 		rl.DrawSphereWires(v(p), 0.27, 6, 8, ui.Ember)
+	}
+	for _, p := range m.nuts {
+		q := v(p)
+		rl.DrawCube(q, 0.24, 0.26, 0.24, nutInk)
+		q.Y += 0.15
+		rl.DrawCube(q, 0.3, 0.1, 0.3, seedInk)
+		q.Y += 0.09
+		rl.DrawCube(q, 0.07, 0.1, 0.07, seedInk)
 	}
 	if m.mendShow > 0 {
 		drawMendPatch(m.mend, m.mendRadius, m.mendShow)
