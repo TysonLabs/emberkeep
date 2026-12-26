@@ -42,7 +42,8 @@ func TestEveryMeadowCreatureUsesItsAttacks(t *testing.T) {
 		}
 		ws := starts(s, who, foe, 40)
 		got := numbers(ws)
-		if len(got) == 0 || got[0] != c.attack || c.special > 0 && !slices.Contains(got, c.special) {
+		// The slinger scatters only when he is crowded (slinger_test.go).
+		if len(got) == 0 || got[0] != c.attack || c.special > 0 && c.kind != proto.AcornSlinger && !slices.Contains(got, c.special) {
 			t.Errorf("%s made the attacks %v; want both %d and %d", c.id, got, c.attack, c.special)
 		}
 		for i, w := range ws {
@@ -82,16 +83,6 @@ func TestTheMeadowsSpecialsAreRoundTheirCreature(t *testing.T) {
 				t.Errorf("%s: a keeper %v from it: hit %v, want %v", a.Name, at.stands, got, at.hit)
 			}
 		}
-	}
-}
-
-// The Acorn Slinger shoots from afar, and walks up for its scatter.
-func TestTheAcornSlingerWalksUpToScatter(t *testing.T) {
-	t.Parallel()
-	s, who, foe := bogFoe(t, proto.AcornSlinger, 5)
-	foe.since = s.now - sparCue
-	if got := numbers(starts(s, who, foe, 25)); !slices.Contains(got, proto.AcornScatter) || got[0] != proto.AcornLob {
-		t.Errorf("on a keeper who stands still 5 blocks off it made %v", got)
 	}
 }
 

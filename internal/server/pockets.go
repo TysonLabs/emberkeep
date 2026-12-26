@@ -809,6 +809,7 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 			continue
 		}
 		t.brain.target, t.brain.taunt, t.brain.tauntUntil = nil, nil, 0
+		s.calmed(t)
 		t.brain.attacked = false // its next fight opens with its attack, not its special
 		if most := sl.den.most(party); t.most != most || t.health != most {
 			t.health, t.most = most, most
@@ -821,7 +822,11 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 // their drop, and its XP on their account. With the last of them the site is
 // cleared, and everyone who earned some of it is paid. One creature is worth less than
 // one XP to some, so a pack's is paid together.
-func (s *Server) pocketDefeat(r *run, t *thing) {
+func (s *Server) pocketDefeat(r *run, t *thing) { s.pocketGone(r, t, true) }
+
+// pocketGone is pocketDefeat, and with beaten false what is left of it for
+// one that got away: nobody has anything of that creature.
+func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
 	sl := t.slot
 	d := sl.den
@@ -833,7 +838,11 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 			there.players = append(there.players, p)
 		}
 	}
+	caught := beaten && t.brain.mood != nil && t.brain.mood.last
 	for _, p := range there.players {
+		if !beaten {
+			break
+		}
 		zone := d.pocket.zone
 		if p.packXP == nil {
 			p.packXP = make(map[*pocket]float64)
@@ -842,9 +851,14 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 		if d.kind.Loot != encounter.LootNone && (d.kind.LootChance == nil || s.rand().Float64() < *d.kind.LootChance) {
 			s.wardDrop(p, t)
 		}
+		if caught && d.kind.Loot != encounter.LootNone {
+			s.wardDrop(p, t) // the last one was caught as he ran for it
+		}
 	}
-	s.echoWon(there, echoCreature(t)) // #486
-	s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
+	if beaten {
+		s.echoWon(there, echoCreature(t)) // #486
+		s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
+	}
 	if pk := d.pocket; !slices.ContainsFunc(pk.slots, func(o *wardSlot) bool { return !o.den.beaten }) {
 		pk.cleared, pk.wait = true, pk.respawn
 		for _, p := range r.players {

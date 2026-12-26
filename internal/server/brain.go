@@ -69,6 +69,9 @@ type manner struct {
 	flee float64
 	// rooted stands where it grew: it turns, and nothing moves it (#570).
 	rooted bool
+	// antics are the ways of a creature with a mind of its own (slinger.go),
+	// or nil.
+	antics *antics
 }
 
 var manners = map[int]manner{
@@ -77,7 +80,7 @@ var manners = map[int]manner{
 	proto.Brambleback: {attack: creature.BrambleRoll, speed: 3},
 	// The Mossy Meadowlands' (#570).
 	proto.MeadowSproutling:  {attack: creature.HopLunge, special: creature.PollenPop, speed: 3.5},
-	proto.AcornSlinger:      {attack: creature.AcornLob, special: creature.AcornScatter, speed: 2.5, stand: 4.5},
+	proto.AcornSlinger:      {attack: creature.AcornLob, special: creature.AcornScatter, speed: 2.5, stand: 4.5, antics: slinger},
 	proto.MeadowBrambleback: {attack: creature.HornCharge, special: creature.ThornShake, speed: 3},
 	proto.MossyRuinGolem:    {attack: creature.StoneSweep, special: creature.RuinStomp, speed: 2, stand: 3, big: true},
 	proto.MeadowSnake:       {attack: creature.CoilStrike, speed: 5, flee: 6},
@@ -170,6 +173,8 @@ type brain struct {
 	land *world.World
 	// rooted never moves: the end boss, which a blow cannot push either.
 	rooted bool
+	// mood is what one with antics is up to; nil until it is up to something.
+	mood *mood
 	// boss is the end boss's fight; nil for any other creature.
 	boss *bossFight
 }
@@ -324,6 +329,7 @@ func (s *Server) thinkRun(r *run) {
 		}
 		b.at = s.now
 	}
+	s.slipAway(r) // and only now, as it takes them out of foes
 }
 
 // follow moves an attack under way on to now: the travel, the hit, the end
@@ -372,8 +378,12 @@ func (s *Server) landAttack(t *thing, at float64) {
 	b.landed = true
 	s.tellThing(t, proto.Landed{ID: t.id, At: at})
 	hit := false
+	bat := s.batted(t, at)
+	if bat != nil {
+		s.batBack(t, bat, at)
+	}
 	for _, p := range t.run.players {
-		if !t.run.up(p) || !sameFloor(t, p) {
+		if !t.run.up(p) || !sameFloor(t, p) || bat != nil && flat(p.pos, t.pos) >= flat(bat.pos, t.pos) {
 			continue
 		}
 		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) {
@@ -407,6 +417,9 @@ func (s *Server) landAttack(t *thing, at float64) {
 			}
 		}
 	}
+	if m := manners[t.kind].antics; m != nil && hit {
+		b.moodOf(m).gloats = true
+	}
 	s.diaryAttack(t, hit) // Count once, after hits and dodges can open the fight.
 	// The hit above may have downed the last keeper. Falling removes the
 	// foes immediately, so this vanished attack must not open afterward.
@@ -426,6 +439,10 @@ func (s *Server) roam(t *thing) {
 	}
 	s.look(t)
 	p := b.target
+	m := manners[t.kind]
+	if m.antics != nil && s.antic(t, m.antics, p) {
+		return
+	}
 	if p == nil && t.den() != nil {
 		s.stroll(t) // a pocket's creature goes home (#567)
 		return
@@ -436,7 +453,6 @@ func (s *Server) roam(t *thing) {
 	if s.onlyBarks(t, p) { // quest_turns.go
 		return
 	}
-	m := manners[t.kind]
 	d := flat(p.pos, t.pos)
 	if s.now >= b.ready {
 		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pick(m, d)} {
@@ -469,8 +485,14 @@ func (s *Server) roam(t *thing) {
 	case m.circle && s.now < b.ready:
 		step = min(step, d-houndFar)
 	default:
+		if m.antics != nil {
+			if x, z, far, ok := s.hides(t, m.antics, p); ok {
+				wx, wz, step = x, z, min(step, far)
+				break
+			}
+		}
 		stop := cmp.Or(m.stand, closeIn)
-		if a := m.special; a != nil && a.Around && b.attacked && b.ready >= b.specialAt {
+		if a := m.special; a != nil && m.antics == nil && a.Around && b.attacked && b.ready >= b.specialAt {
 			stop = min(stop, a.Range-burstNear) // its burst comes next, and is round it (#570)
 		}
 		step = min(step, max(0, d-stop))
@@ -704,6 +726,11 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 			o.At = [3]float64{area.At[0] + across[0]*k*splashGap, area.At[1], area.At[2] + across[1]*k*splashGap}
 			areas = append(areas, o)
 		}
+	}
+	if m := manners[t.kind].antics; m != nil {
+		k := t.brain.moodOf(m)
+		k.acorns--
+		k.stands = false
 	}
 	shift := 0.0
 	if a.Lob > 0 {

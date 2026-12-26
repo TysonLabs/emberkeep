@@ -109,7 +109,16 @@ const (
 	StatusHaste    = 9 // of a keeper: they walk faster
 	StatusSafe     = 10
 	StatusKeeps    = 11 // of a keeper: Amount caught shots go with their next basic attack; Until is always 0, and Amount 0 is none
-	Statuses       = 12
+	// 12 and 13 are kept for #639 and #635.
+
+	// The Acorn Slinger's moods. A game plays a clip of his for each.
+	StatusGloats = 14 // he hit someone, and shakes his tail at them
+	StatusEmpty  = 15 // he pats his satchel: no acorns
+	StatusPanics = 16 // he runs away
+	StatusDigs   = 17 // he digs for acorns
+	StatusPuffed = 18 // he has run too much, and pants
+	StatusDazed  = 19 // his own acorn hit him, and he sits
+	Statuses     = 20
 )
 
 // Status says that a keeper or a creature is in a state until Until, or

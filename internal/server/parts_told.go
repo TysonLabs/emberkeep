@@ -135,6 +135,9 @@ func (s *Server) thingStates(t *thing) (out []proto.Event) {
 	if s.now < t.pinUntil {
 		out = append(out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
 	}
+	if b := t.brain; b != nil && b.mood != nil && b.mood.what != 0 && s.now < b.mood.until {
+		out = append(out, proto.Status{Thing: t.id, What: b.mood.what, Until: b.mood.until, At: s.now})
+	}
 	k := &t.parts
 	add := func(what int, amount, until float64) {
 		out = append(out, proto.Status{Thing: t.id, What: what, By: k.sleepBy, Amount: amount, Until: until, At: s.now})
