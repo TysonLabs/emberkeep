@@ -201,3 +201,20 @@ func TestAParryIsFelt(t *testing.T) {
 		t.Errorf("the words by the health: %q", w)
 	}
 }
+
+// R drinks behind the shield, and the shield stays up (#670).
+func TestADrinkLeavesTheBlockUp(t *testing.T) {
+	g, asked := comboGame(t)
+	setNow(g, 100)
+	g.blockPress()
+	holdRight(g, 1, true, true)
+	n := len(*asked)
+	g.drinkPotion()
+	if len(*asked) != n+1 || (*asked)[n] != (proto.Drink{}) {
+		t.Fatalf("told %v", (*asked)[n:])
+	}
+	holdRight(g, 1, true, true)
+	if !g.shield.up || len(blocks(*asked)) != 1 {
+		t.Errorf("after the drink: up %v, told %v", g.shield.up, blocks(*asked))
+	}
+}

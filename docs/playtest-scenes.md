@@ -91,6 +91,8 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the dodge roll and the jump strike** is `roll_and_jump`: one slow Amber Treant in a pocket of the meadow. Roll through its swings, then strike in the fall of a jump and look for the gold number.
 
+**The scene for Health Potions** is `health_potions`: a keeper of level 4 before eight Sproutlings and a Swamp Bear in the meadow. Get hurt, press R, walk over the blue drops, then stand still for five seconds. For the orbs at a boss's notches play `heroic_crystal_troll`.
+
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 
 ## What applying one does

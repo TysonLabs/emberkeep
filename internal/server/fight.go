@@ -65,6 +65,7 @@ type thing struct {
 	pushedAt float64    // when a basic attack may push it again (#639)
 	poise    poise      // #639, knockback.go
 	owed     float64    // the part of its health that is only rounding (#609, partyscale.go)
+	notches  int        // of a boss: how many have given their orbs in this fight (#670, orbs.go)
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -346,6 +347,7 @@ func (s *Server) Tick(dt float64) {
 	s.questTick()      // the quests (#462)
 	s.heroicTick()     // #635
 	s.waystoneTick()   // #633
+	s.survivalTick()   // potions, orbs and rest (#670)
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue

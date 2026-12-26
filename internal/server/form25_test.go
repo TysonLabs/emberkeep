@@ -103,7 +103,7 @@ func TestADamagedFormTwentyFiveIsRefused(t *testing.T) {
 	}
 }
 
-// Until their features are built, the requests of protocols 36 and 37 change nothing,
+// Until their features are built, the requests of protocol 36 change nothing,
 // tell nobody anything, and leave nothing to save.
 func TestTheRequestsOfNewProtocolsDoNothingYet(t *testing.T) {
 	t.Parallel()
@@ -126,7 +126,6 @@ func TestTheRequestsOfNewProtocolsDoNothingYet(t *testing.T) {
 		proto.DuelAct{Act: -1, Who: 99, Size: 1 << 30},
 		proto.ArrivalAct{Act: proto.ArrivalLight},
 		proto.UseFitting{Cell: at, Fitting: fineBarrel, Open: true},
-		proto.Drink{},
 	} {
 		if n := s.Handle(ann.who, r); n != 0 {
 			t.Errorf("%+v changed %d blocks", r, n)

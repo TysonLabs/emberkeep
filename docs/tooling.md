@@ -137,6 +137,27 @@ Friendly duels (#635). **Every number is a placeholder.**
 | `slow.most_s` | 0 to 2 | The longest such slow |
 | `slow.rest_s` | 1 to 30 | The time after a slow in which there is no other |
 
+### world/survival.json
+
+Health Potions, health orbs and rest (#670). **Every number is a placeholder.** What the game does
+with them is in [Health Potions, health orbs and rest](architecture.md#health-potions-health-orbs-and-rest-670).
+A boss's notches, 75, 50 and 25%, are not data: the server and the bar share them
+(`survival.Notches`). The reader (`internal/survival`) has the ranges and names a key that is out of them.
+
+| Key | What it is |
+|---|---|
+| `note` | Words for people |
+| `potion.charges` | The charges of a new keeper |
+| `potion.more` | Each gives one charge more: `dungeons` is how many dungeons a keeper has cleared, or `hearth` the tier their hearth has reached. With them at most 8 charges |
+| `potion.heal`, `potion.slow_heal` | The shares of the most health healed at once, and over `potion.slow_s` seconds in parts `potion.slow_every_s` apart |
+| `potion.wait_s` | The time between two drinks |
+| `orb.chance`, `orb.elite_chance` | The chance of an orb from a common and a strong creature, times `orb.hurt_times` while a keeper there is under `orb.hurt_below` of their health |
+| `orb.reach` | How near its keeper takes it, in blocks |
+| `orb.heal` | The share of the most health it gives when the charges are full |
+| `orb.lasts_s`, `orb.most_live` | How long it lies, and how many one keeper may have |
+| `orb.notch_orbs` | The least and most orbs for each keeper at a notch of a boss's bar |
+| `rest.after_s`, `rest.share_per_s` | The time after any harm until a keeper rests, and the share of the most health it heals a second |
+
 ### knockback/knockback.json
 
 Pushes and poise (#639). **Every number is a first guess** for Design and the playtest. What the game does with them is in
@@ -422,7 +443,6 @@ and the dungeons (the folder's `spring.json`, or the game's).
 | `sleep_after_s` | How long after the last keeper left its wake reach a ward sleeps (1 to 600) |
 | `heal_after_s` | How long after the last keeper left a ward its creatures are whole again (1 to 600) |
 | `back_after_s` | How long after its defeat a creature comes back at its spawn point (1 to 3600) |
-| `rest_after_s` | How long after leaving every ward a keeper's health is whole again (1 to 600) |
 | `spawn_clear_blocks` | No creature comes out with a keeper nearer its spawn point than this (0 to 32) |
 | `revive_s`, `bubble_s` | The Hearth-Bubble (#609), in the wards and at the encounter sites: how long a friend stands by to help a keeper up (0.5 to 30), and how long after the fall the bubble opens by itself (at least `revive_s`, at most 60). A dungeon's own time is `party.revive` in its file |
 | `party_health` | How many times its kind's health a creature has for one to four keepers in its ward, also as they come and go in the fight: the first is 1, then never less, at most 4 |

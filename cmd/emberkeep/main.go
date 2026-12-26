@@ -377,6 +377,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep:", castErr)
 		os.Exit(2)
 	}
+	if err := checkPotionDemo(*potionDemoFlag, joinAddr); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep:", err)
+		os.Exit(2)
+	}
 	if err := parseLootDemo(*lootDemoFlag, joinAddr); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
@@ -497,26 +501,27 @@ func exitCode(err error) int {
 
 // game is the player and the camera that shows what they see.
 type game struct {
-	valley *world.World
-	land   worldgen.Land // which hexagons exist, and whose they are
-	player physics.Player
-	vitals vitals         // the player's own health, as the HUD shows it
-	impact impact.Felt    // the hit-stop and shake of the player's own hits
-	laid   shapeGrounds   // the ground under each shape that shows (#506, onground.go)
-	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
-	regrow carving.Regrow // the carved ground growing back (#203)
-	drawn  look           // the look the world is drawn in
-	loot   lootSeen       // the loot on the ground (loot_drops.go, #604)
-	charms charmsSeen     // what keepsakes do (charms.go, #466)
-	echoes echoesSeen     // the Echoes (echoes.go, #486)
-	pings  pingsSeen      // the party's signs (pings.go, #609)
-	glows  impact.Glows   // the flashes of light of big hits, shining on the land and the figures
-	found  codex.Found    // the Codex entries the player has found
-	kept   codexKept      // what the server keeps of the Codex (#483)
-	stats  stats          // what the player has done, this game
-	menu   gameMenu       // the game menu Esc opens
-	panel  playPanel      // the playtest panel (playpanel.go, #624)
-	folk   []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
+	valley  *world.World
+	land    worldgen.Land // which hexagons exist, and whose they are
+	player  physics.Player
+	vitals  vitals         // the player's own health, as the HUD shows it
+	impact  impact.Felt    // the hit-stop and shake of the player's own hits
+	laid    shapeGrounds   // the ground under each shape that shows (#506, onground.go)
+	thrown  impact.Effects // the debris, dust and flashes the player's hits throw up
+	regrow  carving.Regrow // the carved ground growing back (#203)
+	drawn   look           // the look the world is drawn in
+	potions potionSeen     // health potions and orbs (potions.go, #670)
+	loot    lootSeen       // the loot on the ground (loot_drops.go, #604)
+	charms  charmsSeen     // what keepsakes do (charms.go, #466)
+	echoes  echoesSeen     // the Echoes (echoes.go, #486)
+	pings   pingsSeen      // the party's signs (pings.go, #609)
+	glows   impact.Glows   // the flashes of light of big hits, shining on the land and the figures
+	found   codex.Found    // the Codex entries the player has found
+	kept    codexKept      // what the server keeps of the Codex (#483)
+	stats   stats          // what the player has done, this game
+	menu    gameMenu       // the game menu Esc opens
+	panel   playPanel      // the playtest panel (playpanel.go, #624)
+	folk    []castSpot     // those who talk whom this keeper sees (cast.go): the quests fill it
 	// crossFolk are those of them who are a creature now (quest_foe.go).
 	crossFolk []castSpot
 	blow      int // the skill of the player's last blow: 0 the swing
@@ -1046,7 +1051,7 @@ func (g *game) controlHelp() string {
 	if g.mode == building {
 		return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 	}
-	return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
+	return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   Hold right block (Sword & Shield)   R drink a potion   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 }
 
 // controls reads the steering for this frame. captured says
@@ -2394,6 +2399,9 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 			if free && rl.IsKeyPressed(charmKey) && !g.inMenu() {
 				g.useCharm() // #466
 			}
+			if free && rl.IsKeyPressed(potionKey) && !g.inMenu() {
+				g.drinkPotion() // #670
+			}
 			g.giantKeyWork(free && g.giantKeyFree() && !g.inMenu() && !g.busy() && rl.IsKeyDown(giantKey)) // #485
 			if free && rl.IsKeyPressed(trailKey) && !g.inMenu() {
 				g.pressTrail() // #502
@@ -2678,7 +2686,9 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 		})
 		g.lootDemo(now, loading.done(), screenshot != "", benchSeconds > 0) // loot_demo.go
 		g.snd.frame(g, sc, sc.volley, loading.done(), float64(rl.GetFrameTime()))
-		sc.loot = g.lootNow(now) // #604
+		sc.loot = g.lootNow(now)                              // #604
+		g.potionDemo(now, loading.done())                     // potion_demo.go
+		sc.orbs, sc.drinks = g.orbsNow(now), g.drinksNow(now) // #670
 		sc.showStands(g, now, loading.done(), screenshot != "")
 		sc.trails = g.trails(who != nil)
 		sc.room = g.at.realm == proto.Workshop
@@ -2775,7 +2785,8 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 					sc.drawRing(c, x, y, g.settings.ReducedMotion) // a power shot (#606)
 				}
 				sc.drawFightBar(g)
-				sc.drawStrip(g) // #337: Keeper Level and the weapon in hand
+				sc.drawPotion(g) // #670
+				sc.drawStrip(g)  // #337: Keeper Level and the weapon in hand
 				sc.drawPlayerHealth(g.shownVitals(), rl.GetTime(), g.vitalsAt(sc.hud.W(), sc.hud.H()))
 				sc.drawPartyHUD(g, true) // #326
 				sc.drawSparring(g.spar, g.now(), g.settings.ReducedMotion)

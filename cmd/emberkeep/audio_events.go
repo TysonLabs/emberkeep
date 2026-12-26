@@ -70,7 +70,7 @@ func (d *director) hears(g *game, e proto.Event) {
 		}
 		d.cue("hits.revive", e.Pos)
 	case proto.Mended:
-		if at, ok := d.of(g, e.Who); ok && e.Heal > 0 {
+		if at, ok := d.of(g, e.Who); ok && e.By != 0 && e.Heal > 0 { // a potion's parts are heard as one drink (stateComes)
 			d.cue("hits.heal", up(at, 1.5))
 		}
 	case proto.Warded:
@@ -111,6 +111,17 @@ func (d *director) hears(g *game, e proto.Event) {
 		d.gained(g, e)
 	case proto.Gear:
 		d.geared(g, e)
+	case proto.Potions:
+		if e.Refused != proto.DrinkOK {
+			d.here("menus.refuse") // #670
+		}
+	case proto.OrbGone:
+		switch e.Why {
+		case proto.OrbCharge:
+			d.here("loot.pickup")
+		case proto.OrbHeal:
+			d.here("hits.heal")
+		}
 	case proto.LootNote:
 		d.tookLoot(g, e)
 	case proto.Found:

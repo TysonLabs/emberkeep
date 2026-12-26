@@ -34,8 +34,8 @@ const (
 
 // questFilm is the scene in the world a keeper sees.
 type questFilm struct {
-	key  string
-	from float64
+	key         string
+	from, until float64
 }
 
 // film moves the scene of a keeper's step on.
@@ -54,13 +54,14 @@ func (s *Server) film(p *player, v questView) {
 		if !near(max(filmNear, at.reach)) || len(p.q.talks) > 0 && s.now < p.q.talkAt+questWait || p.down {
 			return
 		}
-		*f = questFilm{v.key(), s.now}
+		*f = questFilm{key: v.key(), from: s.now}
 		for _, o := range partyOf(p) { // friends see one scene, and not two
 			if o != p && o.q.film.key == f.key && s.shares(p, o, v) {
 				f.from = o.q.film.from
 			}
 		}
-		p.out = append(p.out, proto.SceneState{Quest: v.q.ID, Scene: v.s.Scene.ID, From: f.from, Until: f.from + v.s.Scene.Seconds})
+		f.until = f.from + v.s.Scene.Seconds
+		p.out = append(p.out, proto.SceneState{Quest: v.q.ID, Scene: v.s.Scene.ID, From: f.from, Until: f.until})
 	case !near(filmLost):
 		*f = questFilm{}
 		p.out = append(p.out, proto.SceneState{Quest: v.q.ID, Scene: v.s.Scene.ID, Phase: 2})

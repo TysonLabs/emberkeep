@@ -385,6 +385,7 @@ func (p *player) resetVitals() {
 	p.guard, p.guardFrom, p.guardUntil = nil, 0, 0 // #371 S3
 	p.ward, p.wardFrom, p.wardUntil = 0, 0, 0
 	p.parts = keeperParts{} // #480
+	p.flask.cut()           // #670
 	p.echo.leaves = nil     // the Echoes' leaves go out (#486)
 	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
@@ -425,6 +426,7 @@ func (s *Server) leaveRun(p *player) {
 	r.players = rest
 	wasDown := p.down
 	p.resetVitals()
+	s.refill(p) // #670
 	if p.here && p.in == proto.Grounds {
 		p.out = append(p.out, proto.SparState{})
 		s.tellIn(proto.Grounds, nil, p.vitals())
@@ -612,6 +614,7 @@ func (s *Server) closeRun() {
 		s.unward(p)
 		s.untaunt(p)
 		p.resetVitals()
+		s.refill(p) // training costs no potions (#670)
 		p.out = append(p.out, proto.SparState{})
 		s.tellIn(proto.Grounds, nil, p.vitals())
 	}
@@ -634,6 +637,7 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	if s.inPeace(r, p) {
 		return false // they read (#501)
 	}
+	p.foughtAt = s.now         // #670: also when a shield or a ward takes it all
 	s.echoStopAt(p, at)        // being hit ends an Echo (#486)
 	s.thorns(p, by, harm, at)  // Thorn Bounce (#604)
 	harm = s.armoured(p, harm) // #323
@@ -662,6 +666,10 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 // the creatures wait calmTime after that.
 func (s *Server) knockDown(p *player, at float64) {
 	r := s.runOf(p)
+	if p.flask.until > 0 {
+		p.flask.cut()
+		s.tellPotions(p, proto.DrinkOK)
+	}
 	s.sweepLoot(p) // A dungeon retry can stand them up before the next tick.
 	s.untaunt(p)   // Shield Bang ends, rather than resuming if they get up soon.
 	if r.delve != nil {
@@ -722,6 +730,7 @@ func (s *Server) getUp(p *player) {
 	p.yaw = math.Atan2(-dz, -dx) // towards the middle, and the creatures (design, #177)
 	p.prev = p.pos
 	p.down, p.health = false, upHealth
+	s.refill(p) // #670
 	p.safeUntil = p.upAt + safeTime
 	p.settling = true
 	s.tellIn(proto.Grounds, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})

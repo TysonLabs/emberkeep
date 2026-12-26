@@ -106,6 +106,7 @@ func (p *player) parries(t *thing, at float64) bool {
 // parried is what a keeper's perfect parry gives them: their next blow is a
 // counter. What it does to the creature is wear.
 func (s *Server) parried(p *player, t *thing, at float64) {
+	p.foughtAt = s.now // no rest in the middle of a fight (#670)
 	p.block.counter = at + fluidity.Tuned().Block.CounterMS/1000
 	s.tellThing(t, proto.Parried{Who: p.number, Thing: t.id, At: at})
 	s.status(p, proto.StatusCounter, 0, 0, p.block.counter)

@@ -195,6 +195,7 @@ func (g *game) wardLeft(who int, now float64) int {
 func (g *game) shownVitals() vitals {
 	v := g.vitals
 	v.states = g.stateWords()
+	v.soothed = g.soothedNow(g.now())
 	v.ward = g.wardLeft(me, g.sclock.server(g.now()))
 	return v
 }

@@ -328,6 +328,8 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 	}
 	t.health -= harm
 	if foe && harm > 0 {
+		p.foughtAt = s.now // #670
+		s.notch(t)
 		t.bossHit(at)                    // #635
 		s.diaryHit(p, t, harm)           // #622
 		s.friendHit(p, t, at)            // #469

@@ -126,6 +126,9 @@ func (s *Server) partStates(p *player) (out []proto.Event) {
 	if k.caught > 0 {
 		out = append(out, proto.Status{Who: p.number, What: proto.StatusKeeps, Amount: float64(k.caught), At: s.now})
 	}
+	if s.now < p.flask.until {
+		out = append(out, proto.Status{Who: p.number, What: proto.StatusDrinks, Until: p.flask.until, At: s.now}) // #670
+	}
 	return out
 }
 

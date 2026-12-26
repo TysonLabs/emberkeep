@@ -418,3 +418,60 @@ func TestWhatAParryDoesAfterLeavingSparring(t *testing.T) {
 	}
 	t.Fatalf("counter did not end on leaving: until %v", p.block.counter)
 }
+
+// A blow that a shield halves and one that is parried are both a fight, so
+// nobody rests in the middle of one (#670). Drinking leaves the shield up.
+func TestABlockAndARestAndADrink(t *testing.T) {
+	t.Parallel()
+	for name, before := range map[string]float64{"block": 0.5, "parry": 0.1} {
+		s, p, foe := blockRoom(t)
+		at := aimed(s, foe, p, creature.StoneSweep, 0)
+		pass(s, at-before-s.now)
+		p.foughtAt = s.now - 100
+		s.Handle(p.number, proto.Block{On: true})
+		_, parried, _ := felt(s, p, at)
+		if parried != (name == "parry") {
+			t.Fatalf("%s: parried %v", name, parried)
+		}
+		if p.foughtAt < at-0.1 {
+			t.Errorf("%s: it is no fight: last fought at %v, the blow was at %v", name, p.foughtAt, at)
+		}
+		p.health = p.most() / 2
+		was := p.health
+		s.Handle(p.number, proto.Drink{})
+		if p.health <= was || !p.block.up || !p.block.button {
+			t.Errorf("%s: a drink behind the shield: health %d from %d, block %+v", name, p.health, was, p.block)
+		}
+	}
+}
+
+// A counter that takes a boss past a notch gives its orbs, and once.
+func TestABlockAndTheOrbsOfANotch(t *testing.T) {
+	t.Parallel()
+	s, pk, _, cs := trollServer(t, "Ann")
+	boss := meetBoss(t, s, cs[0], pk)
+	s.scene.NoHarm = true
+	pass(s, sparCue)
+	p := s.at(cs[0].who)
+	p.flask.charges, p.orbs = 4, nil
+	s.rolls = sameRoll(0.5) // 3 a notch
+	p.char.Hand, p.fighting = progress.SwordShield, true
+	boss.health = boss.most*3/4 + 2
+	for i, want := range []int{proto.CritCounter, proto.CritNone} {
+		p.pos = [3]float64{boss.pos[0] - boss.girth - 1, boss.pos[1], boss.pos[2]}
+		p.prev, p.yaw = p.pos, 0
+		if i == 0 {
+			s.parried(p, boss, s.now)
+		}
+		sk := combat.SwordAndShield.Blow(0, 0, fluidity.Tuned())
+		swing := blow{family: progress.SwordShield, skill: sk, reach: 6, from: p.pos, lands: s.now}
+		s.Events(p.number)
+		s.hit(p, swing)
+		if hurts := events[proto.Hurt](s, p.number); len(hurts) != 1 || hurts[0].Crit != want {
+			t.Fatalf("blow %d: %+v", i+1, hurts)
+		}
+		if len(p.orbs) != 3 {
+			t.Errorf("%d orbs after blow %d, want 3", len(p.orbs), i+1)
+		}
+	}
+}

@@ -402,7 +402,7 @@ func (g *game) footBoxes(w, h float32) []ui.Rect {
 	top := g.promptTop(h) - prompt
 	menus, _ := microPanel(g.mode, w, h)
 	v := g.vitalsAt(w, h)
-	return []ui.Rect{{X: bar.X, Y: top, W: bar.W, H: h - top}, menus, {X: hudMargin, Y: v.top, W: v.room, H: h - v.top}}
+	return []ui.Rect{{X: bar.X, Y: top, W: bar.W, H: h - top}, menus, {X: hudMargin, Y: v.top, W: max(v.room, v.potion.X+v.potion.W-hudMargin), H: h - v.top}}
 }
 
 // pinOver lifts a pin at x, y over what it would hide at the foot of the

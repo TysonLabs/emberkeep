@@ -493,6 +493,8 @@ side in `cmd/emberkeep/block.go`.
   slows the rival for a moment, with the rest of every slow in a duel, and
   gives no counter.
 - It counts as using the shield for the challenge "Brave and bold".
+- **With potions and rest** (#670). A blow that is blocked or parried is a
+  fight: no rest starts for 5 s after it. A drink (`R`) leaves the shield up.
 
 ## Turning the features off
 
