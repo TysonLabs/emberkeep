@@ -35,7 +35,9 @@ const standsBy, standsOn = 5, 1.5
 func (g *game) markTop(m [3]float64) [3]float64 {
 	// The one the step is about comes first: two may stand together.
 	about, by := func(string) bool { return false }, float64(standsBy)
-	if o, ok := g.objective(); ok {
+	if g.quests.trail.quest == waypointWay {
+		by = standsOn
+	} else if o, ok := g.objective(); ok {
 		by = standsOn
 		about = func(who string) bool { return g.talksNow(o, who) }
 	}
@@ -161,9 +163,11 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 	tex := s.glow()
 	rl.DisableDepthMask()
 	rl.BeginBlendMode(rl.BlendAdditive)
-	light := func(p [3]float64, size float32, share float64) {
-		rl.DrawBillboard(lens, tex, at(p), size, rl.NewColor(0xFF, 0xB8, 0x54, uint8(255*math.Max(0, math.Min(1, share)))))
+	gold := rl.NewColor(0xFF, 0xB8, 0x54, 0xFF)
+	lightOf := func(ink rl.Color, p [3]float64, size float32, share float64) {
+		rl.DrawBillboard(lens, tex, at(p), size, rl.NewColor(ink.R, ink.G, ink.B, uint8(255*math.Max(0, math.Min(1, share)))))
 	}
+	light := func(p [3]float64, size float32, share float64) { lightOf(gold, p, size, share) }
 	for _, d := range w.trail {
 		// A wave of light runs along it, the way to go.
 		p, wave := d.at, 0.75
@@ -176,8 +180,12 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 		if w.bright {
 			size = 1.7
 		}
-		light(p, size, 0.8*wave*fade)
-		light(p, size*0.4, wave*fade)
+		ink := gold
+		if d.own {
+			ink = ui.Sky
+		}
+		lightOf(ink, p, size, 0.8*wave*fade)
+		lightOf(ink, p, size*0.4, wave*fade)
 	}
 	for _, t := range w.things {
 		p := t.at
@@ -241,10 +249,14 @@ func (s *scene) drawQuestWorld(lens rl.Camera3D, w questShown) {
 			size = 0.42
 		}
 		size *= float32(max(0, d.share)) // it grows as it comes, and shrinks as it goes
-		if d.ahead <= trailClose {       // too small to see further off
-			rl.DrawCubeWires(at(p), size+0.06, size+0.06, size+0.06, questInk['b'])
+		ink, edge := questInk['G'], questInk['b']
+		if d.own {
+			ink, edge = ui.Sky, waypointEdge
 		}
-		rl.DrawCube(at(p), size, size, size, questInk['G'])
+		if d.ahead <= trailClose { // too small to see further off
+			rl.DrawCubeWires(at(p), size+0.06, size+0.06, size+0.06, edge)
+		}
+		rl.DrawCube(at(p), size, size, size, ink)
 	}
 	rl.DrawRenderBatchActive()
 }
@@ -329,14 +341,16 @@ func (s *scene) drawQuestMarks(g *game, cam *flycam.Camera) {
 	if !ok {
 		return
 	}
-	art, or := "star", ""
-	if o, ok := g.objective(); ok {
+	art, or, ink := "star", "", ui.WarmGold
+	if t.quest == waypointWay {
+		art, ink = "map", ui.Sky
+	} else if o, ok := g.objective(); ok {
 		art, or = o.step.Icon, o.step.Kind
 	}
 	if way {
 		art, or = "go", ""
 	}
-	s.drawPin(s.clearPin(g, s.pinOf(cam, t.pin)), art, or, int(dist3(t.goal, g.player.Pos)/2), g)
+	s.drawPin(s.clearPin(g, s.pinOf(cam, t.pin)), art, or, ink, int(dist3(t.goal, g.player.Pos)/2), g)
 }
 
 // clearPin moves a pin off the quest line, to its left, and up over what is at
@@ -401,10 +415,10 @@ func pinOver(x, y float32, boxes []ui.Rect) float32 {
 	return y
 }
 
-// drawPin draws a gold pin with a picture in it: a square with a point down
+// drawPin draws a pin, gold or the waypoint's sky blue, with a picture in it: a square with a point down
 // to its place, or at the edge of the screen one that points outwards. Under
 // it stands how far the place is, in metres.
-func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
+func (s *scene) drawPin(p questPin, art, or string, ink rl.Color, metres int, g *game) {
 	k := s.hud
 	sc := k.Scale()
 	bob := float32(0)
@@ -429,8 +443,8 @@ func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
 	}
 	point(4, 19, ui.Ground)
 	k.Box(ui.Rect{X: r.X - 2, Y: r.Y - 2, W: r.W + 4, H: r.H + 4}, ui.Ground, ui.Ground, 1)
-	point(0, 14, ui.WarmGold)
-	k.Box(r, ui.WarmGold, ui.Cream, 1)
+	point(0, 14, ink)
+	k.Box(r, ink, ui.Cream, 1)
 	k.Box(r.Inset(4), ui.PanelRaised, ui.PanelRaised, 1)
 	s.drawQuestArt(g, art, or, r.X+4, r.Y+4, pinSide-8, 1)
 	if metres >= 5 {
@@ -443,6 +457,9 @@ func (s *scene) drawPin(p questPin, art, or string, metres int, g *game) {
 		k.Outline(wx, wy, words, ui.Small, ui.Strong, ui.Cream, 2)
 	}
 }
+
+// waypointEdge is the dark edge of the waypoint's embers.
+var waypointEdge = rl.NewColor(0x1E, 0x56, 0x82, 0xFF)
 
 // tickGrown gives how much of the tick is drawn, from 0 to 1.
 func tickGrown(since float64, still bool) float32 {
