@@ -135,6 +135,7 @@ Protocol 28 adds:
 | `PlaceFitting`, `TakeFitting` | put a fitting in a block, or take that very one out |
 | `Paint` | change the type of the cubes that are there; the shape stays |
 | `Cell` | the server tells one block |
+| `UseFitting` | open or shut the door that is there (protocol 36, #637). The server ignores it until #637 is built |
 | `BarFitting` | a kind of build bar slot; `Index` is the fitting's ID |
 | `Undo`, `Redo`, `EditStep` | as before, and on the player's own land too |
 | `Stamp` | has `Mirror`: the copy is flipped west to east, then turned (`build.Copy`) |
@@ -251,6 +252,11 @@ many fittings the plot has.
 | stamp a blueprint | `StampPlan`, `Stamping.Do`, `Stamp` | turns and mirrors both along; adds its fittings to those there; leaves out what `CanPlaceFitting` refuses |
 | undo | `Record`, `Step.Back`, `Step.Again` | the block as it was, with everything |
 
+- **Open doors.** `world.Fitting.Open` says that a door is open. An open door is the same
+  fitting as when it is shut (`Fitting.Is`): it cannot be placed twice, `TakeFitting` takes it
+  either way, and it keeps its place in the block's list. In the bytes of a chunk or a `Cell` it is the
+  highest bit of the fitting's two bytes of place. `PlaceFitting` and `TakeFitting` do not send
+  it, and the server places every fitting shut. Nothing opens a door yet (#637).
 - **Undo.** In the workshop: 64 steps of the whole room, as before. On a
   player's own land: 16 steps, a press of a button each (`EditStep`), of at
   most 65,536 blocks in all for a player; the oldest go first. A block that
@@ -372,7 +378,7 @@ Emberkeep that saved it still opens it.
 
 From form 18 on, worlds carry forward again
 ([Architecture](architecture.md), "Saved worlds carry forward"). The save is
-form 24 now (#604), and a world of form 18 to 23 is upgraded as it loads.
+form 25 now, and a world of form 18 to 24 is upgraded as it loads.
 
 ## Who owns what
 

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/loot"
@@ -81,6 +82,7 @@ func fixtureExtras(t *testing.T, s *Server, m *fixtureManifest) {
 	form20(s)
 	form21(s)
 	form24(t, s, m)
+	form25(t, s, m)
 }
 
 // form19 is what form 19 added (#461).
@@ -192,10 +194,28 @@ func form24(t *testing.T, s *Server, m *fixtureManifest) {
 	q.kit.Materials = map[string]int{"crag_crystal_shard": 9}
 }
 
+// form25 is what form 25 added (#633, #635, #609, #637): lit waystones, best
+// times, a keeper half way through their arrival, and an open door.
+func form25(t *testing.T, s *Server, m *fixtureManifest) {
+	s.waystones = feats.Waystones{"bubbling_bog", "mossy_meadowlands"}
+	s.bests = feats.Bests{
+		{Boss: "crystal_troll", MS: 61_250, Names: []string{"Ann"}},
+		{Boss: "crystal_troll", Heroic: true, Party: true, MS: 90_000, Names: []string{"Ann", "Bob"}},
+	}
+	m.Waystones, m.Bests = s.waystones, s.bests
+	s.players[1].arrival = feats.ArrivalSeen
+	door := fixtureFitting{m.Fittings[1].In, world.Fitting{ID: 7, At: [3]uint8{2, 0, 2}, Turn: 2, Open: true}}
+	if !s.world.AddFitting(door.In[0], door.In[1], door.In[2], door.Fitting) {
+		t.Fatal("the open door was not added")
+	}
+	m.Fittings = append(m.Fittings, door)
+}
+
 func fixturePlayerExtras(p *player, fp *fixturePlayer) {
 	fp.Keys, fp.Found = p.finds.Keys, p.finds.Found
 	fp.Chests, fp.Bounties = ledgerIDs(p.ledger)
 	fp.carried(p)
 	fp.kept(p)
 	fp.form24(p)
+	fp.Arrival = p.arrival
 }

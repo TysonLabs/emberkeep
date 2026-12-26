@@ -25,6 +25,7 @@ func TestAFittingIsPlacedAndTaken(t *testing.T) {
 		want   Refusal
 	}{
 		{home, lamp, 0, AlreadyIn},
+		{home, world.Fitting{ID: lamp.ID, At: lamp.At, Open: true}, 0, AlreadyIn},
 		{[3]int{39, 40, 40}, lamp, 0, NotYours},
 		{[3]int{50, -1, 40}, lamp, 0, NotYours},
 		{[3]int{50, 40, 40}, world.Fitting{ID: world.FittingEnd - 1}, 0, NoSuch},

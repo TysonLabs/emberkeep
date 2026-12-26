@@ -2,7 +2,7 @@
 
 The contract of #461, for the quest epic (#460): the quest file, the cast
 file, a keeper's journal, the messages, and what version 2.2 saves and sends
-besides. The formats are built (`internal/quest`, protocol 35, save form 24).
+besides. The formats are built (`internal/quest`, protocol 36, save form 25).
 So are the tools (#465): the checker, the quest map, the robot player and
 [the writer's guide](#writing-a-quest), and
 [the rules on the server](#how-the-server-plays-a-quest) (#462). The screens
