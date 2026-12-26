@@ -76,7 +76,7 @@ type pocket struct {
 	encounter.Site
 	zone *packZone
 	y    float64                   // the ground's height in its middle
-	home func(pos [3]float64) bool // whether a place is a home, where no pack fights; nil in the Old layout
+	home func(pos [3]float64) bool // whether a place is a home or by a waystone, where no pack fights; nil in the Old layout
 	kind []pocketKind
 	own  []pocketKind // kind, but while a playtest scene has others there (scene.go)
 	hash uint64
@@ -155,8 +155,15 @@ func (s *Server) makePockets() {
 			}
 			pk := &pocket{Site: site, zone: z, kind: kinds, own: kinds, dawns: s.dawns}
 			if s.land.Layout == hexgrid.Home {
+				var quiet [][3]float64 // where one arrives at the waystones within its leash
+				for _, w := range s.land.Waystones() {
+					if pk.away(w.Arrive) <= tune.Leash+waystoneQuiet {
+						quiet = append(quiet, w.Arrive)
+					}
+				}
 				pk.home = func(pos [3]float64) bool {
-					return !s.wild(int(math.Floor(pos[0])), int(math.Floor(pos[2])))
+					return !s.wild(int(math.Floor(pos[0])), int(math.Floor(pos[2]))) ||
+						slices.ContainsFunc(quiet, func(at [3]float64) bool { return flat(at, pos) <= waystoneQuiet })
 				}
 			}
 			h := fnv.New64a()
@@ -305,9 +312,13 @@ func (t *thing) minds(p *player) bool {
 	return d == nil || d.pocket.fights(p.pos)
 }
 
+// waystoneQuiet is how far round the place where one arrives at a waystone no
+// pack fights, in blocks: the waystone and everyone who arrives are in it.
+const waystoneQuiet = 6.0
+
 // fights says whether a site's creatures fight a keeper at a place: within
-// their leash and, in the Home layout, not on a plot or the Home Hex. Neither
-// harms the other there.
+// their leash and, in the Home layout, not on a plot, the Home Hex or the
+// quiet ground of a waystone. Neither harms the other there.
 func (pk *pocket) fights(pos [3]float64) bool {
 	return pk.holds(pos, pk.zone.tune.Leash) && (pk.home == nil || !pk.home(pos))
 }

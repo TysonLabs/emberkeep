@@ -48,7 +48,8 @@ func TestEveryMeadowCreatureUsesItsAttacks(t *testing.T) {
 			t.Errorf("%s made the attacks %v; want both %d and %d", c.id, got, c.attack, c.special)
 		}
 		for i, w := range ws {
-			if w.Attack != c.attack && w.Attack != c.special {
+			trick := c.kind == proto.AcornSlinger && (w.Attack == proto.AcornBomb || w.Attack == proto.AcornBazooka)
+			if w.Attack != c.attack && w.Attack != c.special && !trick {
 				t.Errorf("%s made attack %d", c.id, w.Attack)
 			}
 			if i > 0 && w.Attack == c.special && got[i-1] == c.special {

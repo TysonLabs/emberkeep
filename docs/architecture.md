@@ -3530,7 +3530,8 @@ zone with hexagons and a creature the game does not have.
   (`thing.minds`), and `pocketKeep` holds it to that circle, off the plots and
   the Heart, a block up or two down at a step. Two sites are at least two
   leashes apart, so two packs never meet. In the Home layout a keeper on a plot
-  or the Home Hex is out of its fight even within the leash (`pocket.fights`):
+  or the Home Hex, or within 6 blocks of where one arrives at a waystone
+  (`waystoneQuiet`), is out of its fight even within the leash (`pocket.fights`):
   a blow that lands after they step home misses, but they still get their share
   if it is beaten just then.
 - **Giving up.** With no keeper within the leash each walks home, at its full
