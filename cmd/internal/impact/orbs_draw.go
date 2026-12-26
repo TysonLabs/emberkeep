@@ -72,8 +72,8 @@ func (d DrinkLook) motes(still bool) (out []drinkMote) {
 		k := math.Mod(t, moteRise) / moteRise
 		s, c := math.Sincos(float64(i)*2.4 + 1.5*k)
 		out = append(out, drinkMote{
-			at:    [3]float64{d.Feet[0] + 0.55*c, d.Feet[1] + 0.3 + 1.7*k, d.Feet[2] + 0.55*s},
-			size:  0.09 * (1 - 0.4*k),
+			at:    [3]float64{d.Feet[0] + 0.55*c, d.Feet[1] + 0.3 + 0.35*float64(i%3) + 1.3*k, d.Feet[2] + 0.55*s},
+			size:  0.12 * (1 - 0.4*k),
 			share: 0.85 * math.Sin(math.Pi*k),
 		})
 	}
@@ -110,7 +110,12 @@ func DrawOrbs(lens rl.Camera3D, f *Frames, orbs []OrbLook, drinks []DrinkLook) {
 			if d.Age < drinkFlash {
 				at := d.Feet
 				at[1] += 1
-				glow(at, 3.6, withShare(HealSky, 0.7*(1-d.Age/drinkFlash)))
+				// Before the body, which else hides it.
+				eye := unit([3]float64{float64(lens.Position.X) - at[0], float64(lens.Position.Y) - at[1], float64(lens.Position.Z) - at[2]}, up)
+				for i := range at {
+					at[i] += 0.6 * eye[i]
+				}
+				glow(at, 3, withShare(HealSky, 0.6*(1-d.Age/drinkFlash)))
 			}
 			for _, m := range d.motes(reducedMotion) {
 				glow(m.at, 3.2*m.size, withShare(HealSky, 0.6*m.share))
