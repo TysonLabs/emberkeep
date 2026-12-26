@@ -107,6 +107,21 @@ func (a *Attack) Flight(toArea float64) float64 {
 	return toArea / a.Lob
 }
 
+// Clock gives the moment of the attack's own times, for Forward, t seconds
+// after the start of a wind-up that is shift seconds longer than the attack's.
+// A shorter one, of a Heroic boss (#635), is played as much faster, so the
+// creature is where its hit is as it hits. A longer one moves at its own times.
+func (a *Attack) Clock(t, shift float64) float64 {
+	up := a.WindUp + shift
+	switch {
+	case shift >= 0 || a.Lob > 0 || up <= 0:
+		return t
+	case t < up:
+		return t * a.WindUp / up
+	}
+	return t - shift
+}
+
 // Step is a point of an attack's Path.
 type Step struct {
 	At      float64 // seconds from the start of the wind-up

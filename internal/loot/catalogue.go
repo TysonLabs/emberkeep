@@ -50,6 +50,9 @@ type Catalogue struct {
 		PackLeader Drop `json:"pack_leader"`
 		Boss       Drop `json:"boss"`
 		RaidBoss   Drop `json:"raid_boss"`
+		// Of a boss beaten in its Heroic challenge (#635).
+		HeroicLeader Drop `json:"heroic_leader"`
+		HeroicBoss   Drop `json:"heroic_boss"`
 	} `json:"drops"`
 
 	// crafted is Crafted, and uniques are Uniques as pieces, once read.

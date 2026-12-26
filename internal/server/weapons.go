@@ -313,6 +313,9 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 	foe := t.kind != proto.Dummy
 	weak, raw := glowing(t, at), harm
 	harm = s.against(p, t, harm)
+	if foe && harm > 0 && !t.brain.shelled(at) {
+		s.bossOpens(t) // #635
+	}
 	harm = min(weakened(t, harm, at), t.health) // the end boss's glow (#325)
 	if foe && t.brain.shelled(at) {
 		harm = 0 // the blow bounces off the shell
@@ -322,6 +325,7 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 	}
 	t.health -= harm
 	if foe && harm > 0 {
+		t.bossHit(at)                    // #635
 		s.diaryHit(p, t, harm)           // #622
 		s.friendHit(p, t, at)            // #469
 		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
