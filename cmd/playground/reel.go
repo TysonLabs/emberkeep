@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"os"
@@ -16,7 +17,8 @@ import (
 // A reel shows all a creature can do, one thing after another, on the
 // move: playground reel DIR [FRAMES-DIR]. DIR holds creature.json, its
 // parts and an animation folder. With FRAMES-DIR it saves a picture of
-// every twelfth of a second there and exits.
+// every twelfth of a second there and exits. A number after it, "" for no
+// folder, is the one scene to show.
 
 type scene struct {
 	says  string
@@ -24,32 +26,37 @@ type scene struct {
 	speed float64 // blocks a second
 	clip  string  // played over and over
 	gap   float64 // seconds before it, and between two
+	far   float64 // how far the camera stands, or 0
 	side  float64 // where the camera goes for it, in radians round him; 0 leaves it
 }
 
 var reelScenes = []scene{
-	{"Standing: breathes, sniffs, blinks, ears twitch, looks about", 7, 0, "", 0, 0.75},
-	{"Habit: nibbles an acorn", 3.6, 0, "nibble", .2, 0.35},
-	{"Habit: scratches his ear", 2.8, 0, "scratch", .2, -1.1},
-	{"Habit: hears something", 3.4, 0, "listen", .2, 0.4},
-	{"Habit: cheeky tail shake", 3.2, 0, "cheeky", .2, 0.5},
-	{"Walk", 4.5, 1.5, "", 0, 0.75},
-	{"Walk and shoot", 4.4, 1.5, "attack", .4, 1.0},
-	{"Run", 4.5, 5, "", 0, 0.75},
-	{"Run and shoot", 4.4, 5, "attack", .4, 1.0},
-	{"Shot 1: aimed (the one in the game)", 2.6, 0, "attack", .6, 0.9},
-	{"Shot 2: hop shot", 2.6, 0, "attack_hop", .6, 0.9},
-	{"Shot 3: spin shot", 2.6, 0, "attack_spin", .6, 0.9},
-	{"Shot 4: scatter (in the game)", 3.0, 0, "special", .6, 0.9},
-	{"Run into a hop shot", 4.4, 5, "attack_hop", .4, 1.0},
-	{"Run into a spin shot", 4.4, 5, "attack_spin", .4, 1.0},
-	{"Mood: out of acorns", 1.3, 0, "empty", .3, 0.5},
-	{"Mood: panics", 3, 6, "panic", 0, 1.0},
-	{"Mood: digs for more", 2.8, 0, "dig", .3, 0.7},
-	{"Mood: gloats", 2.8, 0, "cheeky", .3, 0.5},
-	{"Mood: puffed out", 2.8, 0, "puffed", .3, 0.6},
-	{"Mood: his own acorn hit him", 3, 0, "dazed", .3, 0.6},
+	{"Standing: breathes, sniffs, blinks, ears twitch, looks about", 7, 0, "", 0, 0, 0.75},
+	{"Habit: nibbles an acorn", 3.6, 0, "nibble", .2, 0, 0.35},
+	{"Habit: scratches his ear", 2.8, 0, "scratch", .2, 0, -1.1},
+	{"Habit: hears something", 3.4, 0, "listen", .2, 0, 0.4},
+	{"Habit: cheeky tail shake", 3.2, 0, "cheeky", .2, 0, 0.5},
+	{"Walk", 4.5, 1.5, "", 0, 0, 0.75},
+	{"Walk and shoot", 4.4, 1.5, "attack", .4, 0, 1.0},
+	{"Run", 4.5, 5, "", 0, 0, 0.75},
+	{"Run and shoot", 4.4, 5, "attack", .4, 0, 1.0},
+	{"Shot 1: aimed (the one in the game)", 2.6, 0, "attack", .6, 0, 0.9},
+	{"Shot 2: hop shot", 2.6, 0, "attack_hop", .6, 0, 0.9},
+	{"Shot 3: spin shot", 2.6, 0, "attack_spin", .6, 0, 0.9},
+	{"Shot 4: scatter (in the game)", 3.0, 0, "special", .6, 0, 0.9},
+	{"Run into a hop shot", 4.4, 5, "attack_hop", .4, 0, 1.0},
+	{"Run into a spin shot", 4.4, 5, "attack_spin", .4, 0, 1.0},
+	{"Mood: out of acorns", 1.3, 0, "empty", .3, 0, 0.5},
+	{"Mood: panics", 3, 6, "panic", 0, 0, 1.0},
+	{"Mood: digs for more", 2.8, 0, "dig", .3, 0, 0.7},
+	{"Mood: gloats", 2.8, 0, "cheeky", .3, 0, 0.5},
+	{"Mood: puffed out", 2.8, 0, "puffed", .3, 0, 0.6},
+	{"Mood: his own acorn hit him", 3, 0, "dazed", .3, 0, 0.6},
+	{"New: the giant acorn bomb", 5.4, 0, bombScene, .7, 10.5, 1.3},
 }
+
+// bombScene is the giant acorn's clip.
+const bombScene = "bomb"
 
 type nut struct{ at, v [3]float64 }
 
@@ -65,7 +72,7 @@ func runReel(args []string) error {
 	}
 	save := ""
 	flags := uint32(rl.FlagWindowResizable | rl.FlagMsaa4xHint | rl.FlagVsyncHint)
-	if len(args) > 1 {
+	if len(args) > 1 && args[1] != "" {
 		save, flags = args[1], rl.FlagWindowHidden|rl.FlagMsaa4xHint
 	}
 	rl.SetTraceLogLevel(rl.LogWarning)
@@ -88,7 +95,9 @@ func runReel(args []string) error {
 		at, t               = 0, 0.0
 		turn, up, far, look = 0.75, 0.16, 3.9, 0.0
 		high                = 0.8
+		ahead               = 0.0 // of him, where the camera looks
 		nuts                []nut
+		big                 = newBomb()
 		paused, slow        bool
 		was                 = -1.0
 		shot                int
@@ -134,7 +143,7 @@ func runReel(args []string) error {
 		}
 		c := reelScenes[at]
 		if t += dt; t >= c.long {
-			if !rl.IsKeyDown(rl.KeyL) { // hold L to stay in this one
+			if !rl.IsKeyDown(rl.KeyL) && (only == 0 || at != only-1 || save != "") { // hold L to stay in this one
 				at = (at + 1) % len(reelScenes)
 				if (at == 0 || only > 0) && save != "" {
 					return nil
@@ -180,10 +189,19 @@ func runReel(args []string) error {
 		}
 		if dragged != at && dt > 0 {
 			turn += (c.side - turn) * (1 - math.Exp(-4*dt))
+			if to := cmp.Or(c.far, 3.9); c.far > 0 || at > 0 && reelScenes[at-1].far > 0 && t < 1 {
+				far += (to - far) * (1 - math.Exp(-5*dt))
+			}
 		}
 		high += (0.8 + 0.6*a.Raised() - high) * (1 - math.Exp(-8*dt))
+		if c.clip == bombScene {
+			ahead += (bombFar*0.5 - ahead) * (1 - math.Exp(-3*dt))
+		} else {
+			ahead *= math.Exp(-5 * dt)
+		}
 		w := look + turn
-		eye := [3]float32{float32(x + far*math.Cos(up)*math.Cos(w)), float32(high + far*math.Sin(up)), float32(z + far*math.Cos(up)*math.Sin(w))}
+		ax, az := x+ahead*math.Cos(yaw), z+ahead*math.Sin(yaw)
+		eye := [3]float32{float32(ax + far*math.Cos(up)*math.Cos(w)), float32(high + far*math.Sin(up)), float32(az + far*math.Cos(up)*math.Sin(w))}
 		who := shown{sun: 1, cast: func() { figure.CastShadow(f) }, draw: f.Draw, extra: func(rl.Camera3D) {
 			keep := nuts[:0]
 			for _, q := range nuts {
@@ -204,11 +222,16 @@ func runReel(args []string) error {
 				}
 			}
 			nuts = keep
+			if c.clip == bombScene {
+				l, _ := f.Where("hand_l")
+				r, _ := f.Where("hand_r")
+				big.draw(was, [3]float64{(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, (l[2] + r[2]) / 2}, x, z, yaw, dt)
+			}
 		}}
 		rl.BeginDrawing()
 		rl.ClearBackground(sky)
 		st.light(who)
-		st.scene(who, eye, [3]float32{float32(x), float32(high), float32(z)})
+		st.scene(who, eye, [3]float32{float32(ax), float32(high), float32(az)})
 		rl.DrawText(fmt.Sprintf("%d of %d   %s", at+1, len(reelScenes), c.says), 24, 20, 28, ink)
 		if save == "" {
 			rl.DrawText("left / right: choose   L (hold): stay   R: again   S: slow   space: stop   drag and wheel: look", 24, int32(rl.GetScreenHeight())-34, 18, ink)
