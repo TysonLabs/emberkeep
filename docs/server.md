@@ -68,13 +68,13 @@ Where they stand is `Land.Waystones` ([Where](world_hex_map.md#waystones)).
 - **Lighting.** At each tick, a keeper on the land who is not down lights each waystone within 6 blocks of
   them, no more than 4 up or down. Everyone gets `Waystones`, and the save keeps its zone. A game gets the list when it joins.
 - **Travel.** `Warp` names a zone, or nothing for home. The keeper is put on free ground within 5 blocks of the
-  arrival place: no block, no creature and no other keeper is in it, so two who arrive at once stand side by side.
+  arrival place: no block, raised wall or pillar, no creature and no other keeper is in it, so two who arrive at once stand side by side.
   They are safe for as long as after getting up. Everyone gets `Up`. The game has the whole land already.
 - **Refused**, with a `WarpNote`, and nothing changes:
 
 | Note | When |
 |---|---|
-| `WarpDanger` | The keeper is down, has a blow under way, has a creature after them, or is within 4 blocks of a danger mark |
+| `WarpDanger` | The keeper is down, has a blow under way, is fighting quest foes, has a creature after them, or is within 4 blocks of a danger mark |
 | `WarpNoPlace` | They are not on the land (a dungeon, a workshop, the training grounds, a scene), the world has no such zone, or no free ground is there |
 | `WarpUnlit` | Nobody has lit it |
 | `WarpNobody` | It is to a friend (`Who`): not built yet |

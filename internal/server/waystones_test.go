@@ -5,8 +5,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -150,5 +152,41 @@ func TestWarpIsRefused(t *testing.T) {
 	s.things = append(s.things, &thing{in: proto.Land, pos: home.Arrive, girth: 1})
 	if n := warpAnswer(s, ann, proto.Warp{}); n >= 0 || flat(p.pos, home.Arrive) < 3 {
 		t.Errorf("answered %d, at %v", n, p.pos)
+	}
+}
+
+func TestWarpDuringQuestFight(t *testing.T) {
+	t.Parallel()
+	s, all := fightOnStep(t, "until_a_spoon", "warm_beds", "Ann", "Bob")
+	ann, bob := all[0], all[1]
+	ann.read()
+	bob.read()
+	pass(s, 0.2) // both join before Ann steps back
+	away := ann.p().pos
+	away[0] += 15
+	ann.walk(away)
+	p := ann.p()
+	for range 600 {
+		s.Tick(0.05)
+		if r := s.questFightOf(p); r != nil && len(r.foes) > 0 && !slices.ContainsFunc(r.foes, func(f *thing) bool { return f.brain.target == p }) {
+			was := p.pos
+			if n := warpAnswer(s, &client{who: ann.who}, proto.Warp{}); n != proto.WarpDanger || p.pos != was {
+				t.Fatalf("active quest fight answered %d, moved from %v to %v", n, was, p.pos)
+			}
+			return
+		}
+	}
+	t.Fatal("no active quest fight without a foe targeting Ann")
+}
+
+func TestWarpAvoidsRaisedPillar(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	at := s.land.Waystones()[0].Arrive
+	k := combat.Of(progress.StoneWand).Pick(upYouGo)
+	s.raiseSolid(s.at(bob.who), blow{skill: k, n: upYouGo, family: progress.StoneWand, point: at, lands: s.now})
+	if n := warpAnswer(s, ann, proto.Warp{}); n >= 0 || flat(s.at(ann.who).pos, at) < k.Raise.Radius+0.5 {
+		t.Fatalf("warp answered %d, arrived at %v by pillar at %v", n, s.at(ann.who).pos, at)
 	}
 }

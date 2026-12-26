@@ -96,9 +96,13 @@ func (s *Server) warpGoal(p *player, r proto.Warp) (to [3]float64, note int) {
 }
 
 // inDanger says whether a keeper is in a fight: down, with a blow of their own
-// under way, with a creature after them, or by a danger mark.
+// under way, facing quest foes, with a creature after them, or by a danger mark.
 func (s *Server) inDanger(p *player) bool {
 	if p.down || len(p.blows) > 0 {
+		return true
+	}
+	// Quest foes can all be after another member of the party.
+	if r := s.questFightOf(p); r != nil && len(r.foes) > 0 {
 		return true
 	}
 	return slices.ContainsFunc(s.things, func(t *thing) bool {
@@ -135,6 +139,16 @@ func (s *Server) freeAt(p *player, at [3]float64) bool {
 	body := physics.Player{Pos: at}
 	if body.Free(s.world); body.Pos != at {
 		return false
+	}
+	// Raised walls and pillars stop keepers but are absent from the blocks.
+	for _, o := range s.parts.solids {
+		if o.in != proto.Land || s.now < o.from || s.now >= o.until {
+			continue
+		}
+		base := o.area.At[1]
+		if at[1] < base+o.height && at[1]+physics.Height > base && o.area.Inside([3]float64{at[0], base, at[2]}, physics.HalfWidth) {
+			return false
+		}
 	}
 	return !slices.ContainsFunc(s.players, func(o *player) bool {
 		return o != p && o.here && o.in == proto.Land && flat(o.pos, at) < 1.5 && math.Abs(o.pos[1]-at[1]) < 4
