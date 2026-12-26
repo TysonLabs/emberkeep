@@ -612,3 +612,24 @@ func TestTheOneThatGotAway(t *testing.T) {
 		t.Errorf("grudge %v, loot %v, %d drops", pk.grudge, foe.loot, len(p.drops))
 	}
 }
+
+// Of two slingers at a site only one is the one that got away, and the
+// journal knows him from one that was beaten.
+func TestOnlyOneHasTheGrudge(t *testing.T) {
+	t.Parallel()
+	a, b := &wardSlot{kind: proto.AcornSlinger, den: &den{}}, &wardSlot{kind: proto.AcornSlinger, den: &den{}}
+	pk := &pocket{grudge: true, slots: []*wardSlot{{kind: proto.MeadowSproutling, den: &den{}}, a, b}}
+	pk.bears()
+	pk.bears() // it slept and woke
+	if !a.den.grudge || b.den.grudge || pk.slots[0].den.grudge {
+		t.Errorf("grudges %v, %v, %v", pk.slots[0].den.grudge, a.den.grudge, b.den.grudge)
+	}
+	m := &melee{foes: map[*thing]*meleeFoe{{}: {beaten: true}}, keepers: map[*player]*meleeKeeper{}}
+	if !m.won() || m.away() {
+		t.Error("a fight with all beaten is not won")
+	}
+	m.takes(&melee{foes: map[*thing]*meleeFoe{{}: {slipped: true, left: 5}}})
+	if !m.won() || !m.away() {
+		t.Error("a fight that takes in one with an escape forgets it")
+	}
+}

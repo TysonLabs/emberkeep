@@ -426,7 +426,7 @@ func (s *Server) spotted(pk *pocket) {
 			continue
 		}
 		what, long := proto.StatusSpots, spotFor
-		if pk.grudge {
+		if t.grudge() {
 			what, long = proto.StatusBoasts, boastFor
 		}
 		s.feels(t, what, s.now, long)
@@ -438,7 +438,20 @@ func (s *Server) spotted(pk *pocket) {
 // and has come back.
 func (t *thing) grudge() bool {
 	d := t.den()
-	return d != nil && d.pocket.grudge && manners[t.kind].antics != nil
+	return d != nil && d.grudge
+}
+
+// bears gives the site's grudge to one of those that could have got away.
+func (pk *pocket) bears() {
+	if !pk.grudge || slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.grudge && !sl.den.beaten }) {
+		return
+	}
+	for _, sl := range pk.slots {
+		if manners[sl.kind].antics != nil && !sl.den.beaten {
+			sl.den.grudge = true
+			return
+		}
+	}
 }
 
 // slipAway takes away those who got away from the keepers: no XP and no

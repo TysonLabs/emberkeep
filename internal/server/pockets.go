@@ -113,6 +113,7 @@ type pocketKind struct {
 
 // den is what a creature's slot has more in a pocket.
 type den struct {
+	grudge bool // it is the one that got away (pocket.bears)
 	pocket *pocket
 	kind   *pocketKind
 	yaw    float64
@@ -613,6 +614,7 @@ func (s *Server) pocketWake(pk *pocket) full {
 		b.ward.run = r
 	}
 	pk.awake = true
+	pk.bears()
 	for i, sl := range pk.slots {
 		if sl.den.beaten {
 			continue
@@ -906,7 +908,7 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 	case !beaten:
 		d.pocket.grudge = true
 	case grudge:
-		d.pocket.grudge = false
+		d.grudge, d.pocket.grudge = false, false
 		t.loot = gear.FromStrongEnemy // what he has gathered since: a boss's drop, for sure
 	}
 	for _, p := range there.players {

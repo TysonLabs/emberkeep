@@ -54,7 +54,6 @@ type melee struct {
 	where       journal.Where
 	keepers     map[*player]*meleeKeeper
 	foes        map[*thing]*meleeFoe
-	slipped     bool // one of them got away
 }
 
 type meleeKeeper struct {
@@ -68,6 +67,7 @@ type meleeFoe struct {
 	level, most     int
 	left            int // its health after the last hit, or mending
 	beaten          bool
+	slipped         bool // it got away
 	attacks, landed int
 }
 
@@ -374,13 +374,13 @@ func (s *Server) diaryBeaten(t *thing) {
 
 // diarySlipped notes a creature that got away: the fight is over without it.
 func (s *Server) diarySlipped(t *thing) {
-	s.diaryBeaten(t)
 	if s.diary == nil {
 		return
 	}
 	for _, m := range s.diary.fights {
-		if m.foes[t] != nil {
-			m.slipped = true
+		if c := m.foes[t]; c != nil {
+			c.slipped, c.left, m.last = true, t.health, s.now
+			return
 		}
 	}
 }
@@ -403,11 +403,20 @@ func (s *Server) diaryTick() {
 
 func (m *melee) won() bool {
 	for _, c := range m.foes {
-		if !c.beaten {
+		if !c.beaten && !c.slipped {
 			return false
 		}
 	}
 	return true
+}
+
+func (m *melee) away() bool {
+	for _, c := range m.foes {
+		if c.slipped {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *melee) fell() bool {
@@ -427,7 +436,7 @@ func (s *Server) diaryOver(m *melee) {
 	quiet := s.now - m.last
 	e.At, e.T = e.At.Add(-time.Duration(quiet*float64(time.Second))), tenth(m.last)
 	switch {
-	case m.won() && m.slipped:
+	case m.won() && m.away():
 		e.End = journal.EndAway
 	case m.won():
 		e.End = journal.EndWon
