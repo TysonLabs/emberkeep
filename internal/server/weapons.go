@@ -236,11 +236,15 @@ func (s *Server) around(p *player, b blow) {
 		}
 	}
 	var beaten []*thing
+	harm, crit := b.skill.Harm, proto.CritNone
+	if f, _ := b.family.Family(); f == progress.Melee && b.skill.Move == nil {
+		harm, crit = s.critical(p, harm, b.lands) // a spin of the blade is a melee hit (#635)
+	}
 	for _, t := range s.things {
 		if !s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {
 			continue
 		}
-		if s.hurt(p, t, b.skill.Harm, b.lands) {
+		if s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit) {
 			beaten = append(beaten, t)
 			continue
 		}
@@ -293,6 +297,12 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 // hurtBy is hurt, with what the harm came of: a proto.CauseBlow and the
 // others.
 func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bool {
+	return s.hurtHard(p, t, harm, at, cause, proto.CritNone)
+}
+
+// hurtHard is hurtBy for a hit that may be a critical one: a proto.CritJump
+// or another (critical). The harm has the crit's share in it already.
+func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit int) bool {
 	foe := t.kind != proto.Dummy
 	weak, raw := glowing(t, at), harm
 	harm = s.against(p, t, harm)
@@ -319,7 +329,10 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 		s.lanternWorks(p) // #485
 	}
 	// Weak tells the games the blow counted double, for its ×2! (#340).
-	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0, Cause: cause})
+	if harm <= 0 {
+		crit = proto.CritNone // it bounced off
+	}
+	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0, Cause: cause, Crit: crit})
 	switch {
 	case t.health > 0:
 		if foe && harm > 0 {

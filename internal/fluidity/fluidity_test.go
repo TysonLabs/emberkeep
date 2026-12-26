@@ -55,6 +55,9 @@ func TestTheShippedFileReadsWithTheSpecDefaults(t *testing.T) {
 			BlowInMS: 100, BlowHoldMS: 250, BlowOutMS: 200},
 		// The attack slow (#339): 45% of the speed while a blow plays.
 		Attack: Attack{MoveShare: 0.45},
+		// The middle of a dodge roll, and a hit in the fall of a jump (#635).
+		Roll:     Roll{UntouchableStartMS: 100, UntouchableMS: 220},
+		JumpCrit: JumpCrit{HarmFactor: 1.25},
 	}
 	if *f != want {
 		t.Errorf("got %+v\nwant %+v", *f, want)
@@ -243,6 +246,9 @@ func TestEveryValueHasARange(t *testing.T) {
 		{[]string{"relaxed", "blow_in_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 		{[]string{"relaxed", "blow_hold_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 		{[]string{"relaxed", "blow_out_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"roll", "untouchable_start_ms"}, []float64{0, 49, 371}, []float64{50, 150}, ""},
+		{[]string{"roll", "untouchable_ms"}, []float64{-1, 271}, []float64{0, 270}, ""},
+		{[]string{"jump_crit", "harm_factor"}, []float64{0.99, 2.01}, []float64{1, 2}, ""},
 		{[]string{"attack", "move_share"}, []float64{0.39, 1.01}, []float64{0.4, 0.5, 1}, ""},
 	} {
 		field := strings.Join(c.path, ".")
@@ -262,8 +268,8 @@ func TestEveryValueHasARange(t *testing.T) {
 			}
 		}
 	}
-	if n := countNumbers(t); n != 59 {
-		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 59: add the new ones", n)
+	if n := countNumbers(t); n != 62 {
+		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 62: add the new ones", n)
 	}
 }
 

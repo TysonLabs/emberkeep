@@ -1275,6 +1275,11 @@ func (g *game) tick(in physics.Input) {
 	}
 	in.Solids = g.solids() // the raised things a skill put up (#480)
 	in = g.overWay(in)     // washing that bounces, and a roof to slide (quest_roofs.go)
+	// A landing between reports may last only one tick before the next jump or roll.
+	rollReady := in.Roll && g.player.RollWait()*physics.RollGap <= physics.Tick
+	if g.player.OnGround && !rolling && (in.Jump || rollReady) && before != g.reported {
+		g.report(reportEvery)
+	}
 	jumps := g.player.OnGround && (in.Jump || in.Hop > 0) && !blowHops
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
@@ -1285,6 +1290,7 @@ func (g *game) tick(in physics.Input) {
 	if !rolling && g.player.Rolling() > 0 {
 		g.stats.rolls++
 		g.dodged(true)
+		g.tell(proto.Motion{What: proto.MotionRoll}) // its middle is untouchable (#635)
 		g.rollCancels()
 	} else if rolling && g.player.Rolling() == 0 {
 		g.dodged(false)

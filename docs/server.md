@@ -88,7 +88,8 @@ version is protocol 36: the messages for blocking and parrying (`Block`, `Parrie
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
 (`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
-waystones' messages, to travel ([Fast travel](#fast-travel)). **No feature uses the others yet**: this server ignores
+waystones' messages, to travel ([Fast travel](#fast-travel)). `Hurt.Crit` says that a blow landed in the
+fall of a jump (`CritJump`, #635). **No feature uses the others yet**: this server ignores
 those requests and sends none of those events (#609, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
 (`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
 `LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of

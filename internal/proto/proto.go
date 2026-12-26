@@ -470,7 +470,8 @@ type SetWeapon struct {
 
 func (SetWeapon) request() {}
 
-// Roll says that the player starts a dodge roll (protocol 5, #202). A
+// Roll says that the player gives up what they were at for a dodge roll or
+// a dash back (protocol 5, #202). That a dodge roll started is Motion. A
 // roll cancels the player's blow whose hit has not landed yet: it lands
 // nothing, carves nothing, and the server tells the others with
 // BlowCancelled. A blow that has landed stays landed. As with Strike, the
