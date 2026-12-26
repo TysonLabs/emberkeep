@@ -2185,8 +2185,17 @@ card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
 - **Reduced motion.** A piece lies where it lands from the start, its beam
   stands at once, its sparkles stand still, and no sparks fly.
 - **The chimes** are a ladder, each richer and louder than the last (see
-  [Sound](audio.md)). Of a fountain the best rarity's is heard in full as its
-  piece lands, and before it at most two others at a quarter of the loudness.
+  [Sound](audio.md)): 0.55, 0.85, 1.85, 2.6 and 4.2 s long, all in D major. Of a
+  fountain the best rarity's is heard in full 0.2 s after its piece lands, and
+  before it at most two others at a quarter of the loudness. A keeper hears only
+  their own drops, as the server tells nobody else of them.
+- **The other sounds** (#607), in `data/audio/events/loot.json`: a pop with a
+  whoosh as a fountain goes up, a soft tick for each piece that lands (at most
+  3 at once), and a short pluck for a piece picked up, higher for a rarer one.
+  The pluck takes the place of the sound of a piece found. The card has a very
+  quiet tick, once for a piece. With Reduced motion there are no landing ticks,
+  and the chime is 0.2 s after its piece shows. A piece put on the Armor Stand has a
+  knock on wood; taking on, taking off and salvage sound as in the menus.
 - **The card** shows for a piece within 6 blocks: the one aimed at, else the
   nearest, and never two. It is 264 wide, at the left, half way up: clear of
   the middle, the health and the toasts. Its edge is the rarity's colour. It has
@@ -2213,7 +2222,7 @@ card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
   gloves, amulet and ring, and a tier's weapon that is not a sword.
 
 `-loot-demo fountain`, `beams` or `card` shows each, in play too, where the
-fountain comes again every 6 s with its chimes. `-loot-demo fountain,SECONDS`
+fountain comes again every 6 s with its sounds. `-loot-demo fountain,SECONDS`
 with `-screenshot` is that long after the pop. With `-bench`, `fountain` and
 `beams` show 20 pieces: `-bench 20 -bench-still -loot-demo beams -bench-parts`, and again with
 `-bench-skip loot`.
