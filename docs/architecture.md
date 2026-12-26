@@ -76,7 +76,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
 | `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`, `data/effects/marks.json`, `data/effects/carve.json`, `data/effects/abilities.json`); see [Clip files](animation.md) |
-| `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
+| `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them, and its flinch and its fall (`react.go`). An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/echo` | The Echoes (#486): reads `data/echoes` strictly (`Read`, `Built`). The server's rules are in `internal/server/echoes.go`, the drawing in `cmd/emberkeep/echoes*.go`. See [Echoes](echoes.md) |
@@ -1609,7 +1609,8 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   `proto.StepAside`, while a small cube of it that is not there now would be
   in a body (`Shape.InTheWay`).
   `proto.Stamp{Slot, At, Turn, Mirror}` places a copy where the player may build:
-  the land or their workshop. After a stamp the server sends the asker
+  the land or their workshop. Slots from 100 are the Keep's free pieces
+  (`keep.Free`, #637), which the game and the server read from the same data. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
 - The saved world is form 7: each player's record has their blueprints
@@ -1623,8 +1624,10 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   no blueprints.
 - The build bar (#311, protocol 11, `internal/server/bar.go`): the server
   keeps each player's 8 slots (`proto.BarSlot`): empty, a built-in block
-  (`build.Palette` index), one of their own blocks (slot) or one of their
-  blueprints (slot). A new player has `proto.DefaultBar`, the 8 built-in
+  (`build.Palette` index), one of their own blocks (slot), one of their
+  blueprints (slot) or one of the Keep's free pieces (from 100, #637). The blocks after
+  the first 11 and the pieces are of save form 25 and protocol 36
+  ([Saved worlds carry forward](#saved-worlds-carry-forward-441)). A new player has `proto.DefaultBar`, the 8 built-in
   blocks. `proto.SetBar{Seq, Slots}` keeps a bar, from any world; a slot
   that is not one refuses the whole request, and a slot naming an empty
   blueprint or own block slot is kept empty. When the server keeps
@@ -1967,7 +1970,8 @@ for every pull request:
   24 (#604): the gear record in it is converted as it is read, by the table under
   ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed. Form 24 is
   upgraded to 25 (#609, #633, #635, #637): no waystone is lit, there are no best times, every
-  keeper has arrived (so nobody who played before sees the arrival), and every door is shut.
+  keeper has arrived (so nobody who played before sees the arrival), and every door is shut. A build
+  bar is kept as it is.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1992,6 +1996,13 @@ for every pull request:
   chunk forms)
   keeps reading its older forms the same way: the old saved worlds hold
   them, so dropping one fails the test.
+- **A new number on the build bar needs a save form that no release has.** A bar is saved
+  as kinds and numbers, and a game refuses a whole world, as a broken file, when a bar
+  holds a number it does not know: a block added to `build.Palette`, a piece added to
+  `keep.FreePieces`, a new small thing. In a newer form it says instead that the world is
+  newer. The blocks and Keep pieces of #637 belong to form 25 and protocol 36, so **they must
+  ship in the same release as form 25**. If a release has form 25 without them, 2.9.0's
+  problem comes back: that release calls a world with one of them on a bar broken.
 - **A zone's land is for new worlds.** The save says which zones the world was made
   with and on which hexagons, and the game never adds one to a saved world.
 - **A world generation change touches only the Heart.** Every chunk of a
@@ -2082,7 +2093,7 @@ and the game cannot disagree:
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
 | Headbutt Hop-Lunge | Sproutling (meadow) | circle, radius 1.5 | 0.66–0.88 s, a leap onto the middle of the circle | 0.8 s | to 1.9 s | 2.3 s | 2.5 s |
-| Acorn Lob | Acorn Slinger | strip 6 × 1.5 | to 0.18 blocks by 0.7 s | 0.7 s | to 1.05 s | 1.6 s | 2.8 s |
+| Acorn Lob | Acorn Slinger | circle where its target stood, radius 1.4; lobbed at 14 blocks a second; nothing shows on the ground | to 0.18 blocks by 0.7 s | 0.7 s, and the flight | to 1.05 s | 1.6 s | 2.8 s |
 | Horn Charge | Brambleback (meadow) | strip 7 × 2 | 0.9–1.56 s to 6.8 blocks | 1.2 s | to 2.1 s | 2.6 s | 3.0 s |
 | Heavy Stone-Fist Sweep | Mossy Ruin Golem | strip 4 × 2.5 | 0.77–1.05 s to 0.48 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.8 s |
 | Coil Strike | Meadow Snake | strip 3 × 1.2 | draws back, darts 1.25 blocks, and back to its place by 1.8 s | 0.7 s | to 1.15 s | 1.8 s | 3.0 s |
@@ -2230,7 +2241,7 @@ bring them out:
 | Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
 |---|---|---|---|---|---|---|
 | Sproutling (meadow) | swarm | 14 | 0.5 | 3.5 | as others do | 4, 5 |
-| Acorn Slinger | ranged | 18 | 0.5 | 2.5 | 4.5 | 5.5, 6 |
+| Acorn Slinger | ranged | 18 | 0.5 | 6.5 | 8 | 14, 6 |
 | Brambleback (meadow) | bruiser | 60 | 0.8 | 3 | as others do | 6.5, 12 |
 | Mossy Ruin Golem | elite, `big` | 220 | 1.3 | 2 | 3 | 3.5, 16 |
 | Meadow Snake | hit and run | 12 | 0.5 | 5 | as others do | 2.8, 5 |
@@ -2257,6 +2268,19 @@ bring them out:
   and never leaves its ground.
 - The Vine Lash is rooted (`rooted` in `manners`): it turns to its target,
   and neither walks nor is pushed.
+- The Acorn Slinger has ways of his own (`antics` in `manners`, `slinger.go`). Each mood is a `Status` of his, and a game plays a
+  clip of his for it (`cmd/emberkeep/moods.go`). Their lengths are the same, and a test holds them together.
+
+  | What | When | What a keeper sees |
+  |---|---|---|
+  | Out of acorns | after his third attack | `StatusEmpty` 0.9 s: he pats his satchel. `StatusPanics` 0.9 s: he runs. `StatusDigs` 2.4 s: he digs, open. Then he has three again |
+  | Gloats | he hit somebody | `StatusGloats` 2.4 s, inside the wait before his next attack: he shakes his tail |
+  | Bolts | a keeper within 3.5 blocks, 2.2 in company | `StatusPanics` 0.55 s at 12 blocks a second; then he shoots at once. After two, `StatusPuffed` 2.4 s, open. Rested, he strikes once before he bolts again, and that near it may be his scatter: he never walks up for it |
+  | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, and as the acorn is back (18 blocks a second) 4 harm to him and `StatusDazed` 2.6 s, open |
+  | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, no nearer than 6 to his target |
+  | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared |
+
+  His hop shot and spin shot are Acorn Lob with another clip (`life.also`): each game picks the same one from the attack's seed.
 
 Hits on the Brambleback of the older places do no harm from the start of its
 wind-up to its hit: it is in its shell (`Attack.Shell`). The meadow's has no

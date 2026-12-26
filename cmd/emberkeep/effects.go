@@ -103,7 +103,7 @@ func (g *game) danger() func(x, z float64) bool {
 	ws := append([]warning(nil), g.warnings...)
 	return func(x, z float64) bool {
 		for i := range ws {
-			if ws[i].t.Covers(now, x, z) {
+			if !ws[i].quiet && ws[i].t.Covers(now, x, z) {
 				return true
 			}
 		}

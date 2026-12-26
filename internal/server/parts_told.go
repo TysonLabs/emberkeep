@@ -135,6 +135,23 @@ func (s *Server) thingStates(t *thing) (out []proto.Event) {
 	if s.now < t.pinUntil {
 		out = append(out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
 	}
+	if b := t.brain; b != nil && manners[t.kind].antics != nil {
+		if b.attack != nil && s.now < b.recoverAt() {
+			out = append(out, t.windUpEvent(b.area))
+			for _, area := range b.more {
+				out = append(out, t.windUpEvent(area))
+			}
+			if b.landed && s.now < b.openAt() {
+				out = append(out, proto.Opened{ID: t.id, At: b.hitAt(), Until: b.openAt()})
+			}
+		}
+		if m := b.mood; m != nil && m.what != 0 && s.now < m.until {
+			out = append(out, proto.Status{Thing: t.id, What: m.what, Until: m.until, At: s.now})
+			if m.open() {
+				out = append(out, proto.Opened{ID: t.id, At: m.from, Until: m.until})
+			}
+		}
+	}
 	k := &t.parts
 	add := func(what int, amount, until float64) {
 		out = append(out, proto.Status{Thing: t.id, What: what, By: k.sleepBy, Amount: amount, Until: until, At: s.now})

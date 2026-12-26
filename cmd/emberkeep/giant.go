@@ -421,7 +421,7 @@ func (g *game) giantMustShow() (danger, foes [][3]float64) {
 	}
 	now := g.sclock.server(g.now())
 	for i := range g.warnings {
-		if !g.warnings[i].t.Done(now) {
+		if !g.warnings[i].quiet && !g.warnings[i].t.Done(now) {
 			danger = append(danger, shapePoints(g.warnings[i].t.Shape)...)
 		}
 	}

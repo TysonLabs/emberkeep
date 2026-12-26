@@ -143,7 +143,7 @@ valley looks and plays differently in each season.
 - **Night is for the eye only, for now.** Fireflies and owls come out at
   night (#387). Monsters, building and fights do not change at night. The
   workshop, the training grounds and the dungeons keep the day's light.
-- **Light to build with** (#400). The Build Library's Blocks hold a
+- **Light to build with** (#400). The Build Library's Building Blocks hold a
   **torch** (a stick with a flame, about a block tall), a **lantern** (a
   small iron box of warm light) and a **lit window** (stone with warm
   glass, a whole block, for houses and the Keep). Each lights what is

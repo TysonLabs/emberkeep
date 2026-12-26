@@ -66,7 +66,7 @@ func (g *game) paintPreview() *preview {
 	if !ok || !paintsWith(b) {
 		return nil
 	}
-	pv := &preview{block: b, colour: g.previewColour(b)}
+	pv := &preview{block: b, paint: true, colour: g.previewColour(b)}
 	far := !g.reachable()
 	if g.target.tiny {
 		c := p.Cell

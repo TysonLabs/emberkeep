@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
+	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -99,7 +100,7 @@ func (g *game) barKeys() []barKey {
 	case g.planning():
 		return []barKey{{"G", "turn", ""}, {"Arrows", "move", ""}, undo, {"J", "flip", ""}}
 	case g.smallInHand() != nil:
-		return []barKey{{"G", "turn", ""}, undo, {"J", "flip", ""}, {"Arrows", "nudge", ""}}
+		return []barKey{{"R", "turn", ""}, undo, {"J", "flip", ""}, {"Arrows", "nudge", ""}}
 	}
 	return []barKey{{"R", "brush " + build.BrushName(g.brush), ""}, undo, {"N", "paint", ""}}
 }
@@ -248,7 +249,11 @@ func (g *game) barItemFor(b proto.BarSlot) barItem {
 	case proto.BarBlock:
 		if b.Index >= 0 && b.Index < len(build.Palette) {
 			bl := build.Palette[b.Index]
-			return barItem{block: bl, name: title(bl.String())}
+			name := title(bl.String())
+			if bl == world.IronBarsZ {
+				name = "Iron bars, turned" // the same bars, a quarter turn round
+			}
+			return barItem{block: bl, name: name}
 		}
 	case proto.BarMyBlock:
 		if id, mb := g.mine(b.Index); mb != nil {
@@ -256,6 +261,9 @@ func (g *game) barItemFor(b proto.BarSlot) barItem {
 		}
 		return barItem{name: "My Block", empty: true}
 	case proto.BarBlueprint:
+		if p := keep.Free(b.Index); p != nil {
+			return barItem{block: p.Shape.Block, name: p.Name, shape: p.Shape, plan: true}
+		}
 		if b.Index < 0 || b.Index >= build.Slots {
 			break
 		}
@@ -274,11 +282,12 @@ func (g *game) barItemFor(b proto.BarSlot) barItem {
 	return barItem{empty: true}
 }
 
-// barPlan gives the blueprint slot the chosen bar slot holds, and whether
-// it holds one.
+// barPlan gives the blueprint slot the chosen bar slot holds, or the number
+// of the Keep's free piece it holds (keep.Free, #637), and whether it holds
+// one.
 func (g *game) barPlan() (int, bool) {
 	b := g.bar[g.slot]
-	if b.Kind != proto.BarBlueprint || b.Index < 0 || b.Index >= build.Slots {
+	if b.Kind != proto.BarBlueprint || b.Index < 0 || b.Index >= build.Slots && keep.Free(b.Index) == nil {
 		return 0, false
 	}
 	return b.Index, true
@@ -316,7 +325,7 @@ func (g *game) pickBar(i int) {
 		return
 	}
 	g.pasting, g.slot = false, i
-	if plan, ok := g.barPlan(); ok {
+	if plan, ok := g.barPlan(); ok && plan < build.Slots { // not one of the Keep's
 		g.chosenPlan = plan
 	}
 }
@@ -350,7 +359,7 @@ func (g *game) learnBar(e proto.Bar) {
 		return
 	}
 	g.bar = e.Slots
-	if plan, ok := g.barPlan(); ok && !g.pasting {
+	if plan, ok := g.barPlan(); ok && plan < build.Slots && !g.pasting {
 		g.chosenPlan = plan
 	}
 }

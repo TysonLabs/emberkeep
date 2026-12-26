@@ -763,8 +763,9 @@ total in either form.
 - **The Keep's own blocks**, at the end of the block list with their
   tiles (`internal/world/block.go`, `internal/atlas`): `KeepStone`,
   `KeepStonePale`, `KeepStoneDark`, `Slate`, `RoofTile`, `Ivy`, `Iron`,
-  `Banner`, `CragRock`, `CragRockDark` and `Flagstone`. Only the Keep is
-  built of them: they are not in the Build Library.
+  `Banner`, `CragRock`, `CragRockDark` and `Flagstone`. Players may build
+  with them too, from the Build Library's Keep and Building Blocks tabs
+  (#637).
 - **The look** (`internal/keep/look.go`) is worked out from where each
   block is, the same either side of the mirror. The stone is dark to mid
   grey: each block of keep stone is drawn as eight cut stones in courses,
@@ -971,7 +972,7 @@ far mesh's 238 more triangles cost nothing to measure.
   `Plaster`, `Timber`, `Crate`, `Barrel`, `Chest`, `IronBars` and
   `IronBarsZ` (shaped bars, solid), `MossStone`, `BannerBlue`,
   `Bookshelf` and `StainedGlass` (it glows). K6's insides use the last
-  six. Like the Keep's other blocks, they are not in the Build Library
+  six. Like the Keep's other blocks, they are in the Build Library (#637)
   and are no animal's habitat.
 - **The join budget**: busy chunks are now sent packed (chunk form 4,
   below), so the land sends 1.77 MB on join, not 4.37 MB, and the Keep
@@ -1324,6 +1325,25 @@ short of level 8 (2,850) in a day, past it in two, so a family that comes
 back to the Keep reaches the end boss's band of #424 (keeper and weapon
 level 9 with an uncommon weapon) over a few days, with the dungeons
 besides. A test holds it (`TestADayOfTheKeepFitsTheBossBand`).
+
+### Pieces a player may place
+
+The Build Library's Keep tab offers 19 of the Keep's pieces (`data/keep`)
+under "Ready to place" (#637): the banquet table, the giant throne, the
+forge and so on. `internal/keep/free.go` lists them.
+
+- A piece has a number, which follows the player's own 100 blueprint slots:
+  100 is the first. A build bar and `proto.Stamp` name it by that number. The
+  number is saved, so add a piece at the end and never take one out. These 19 must ship
+  in the same release as save form 25, and a later one needs a form that no release has
+  ([Saved worlds carry forward](architecture.md#saved-worlds-carry-forward-441)).
+- The game and the server read the pieces from the same data. No message
+  carries one.
+- The server holds a piece to the rules of any stamp: the player's own plot
+  only, never the road or a zone.
+- The armour stand is not one of them, as armour stands are not free. A
+  request for a number that is not in the list is refused.
+- The cauldron holds a bog pool in place of water, as players place no water.
 
 ## Build order (one pull request each)
 

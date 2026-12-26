@@ -94,8 +94,8 @@ in from both sides of home.
 
 ## What it is built of
 
-Nine block types, `world.Clover` to `world.GlassGold`, at the end of the list. No menu
-offers them to a player. The ruins are of the Keep's pale and mossy stone, the domes'
+Nine block types, `world.Clover` to `world.GlassGold`, at the end of the list. The Build
+Library's Meadow tab offers the clover and the glass (#637), not the plants. The ruins are of the Keep's pale and mossy stone, the domes'
 ribs of its plaster. The glass gives a little light. They have no recipe in
 [fine detail](detail.md): at every quality they are drawn as their tiles.
 

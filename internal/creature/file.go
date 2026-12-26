@@ -29,7 +29,7 @@ const (
 	File        = "creature.json"
 	fileVersion = 1
 	// MaxBones is the most bones a creature may have.
-	MaxBones = 64
+	MaxBones = 256
 	// MaxKinds is the most creatures read from one folder.
 	MaxKinds = 64
 
@@ -53,6 +53,7 @@ type creatureFile struct {
 	Stars          *starsFile          `json:"stars,omitempty"`
 	Bones          []boneFile          `json:"bones,omitempty"`
 	Gait           *gaitFile           `json:"gait,omitempty"`
+	Life           *lifeFile           `json:"life,omitempty"`
 	Layers         map[string][]string `json:"layers,omitempty"`
 	Looks          map[string]lookFile `json:"looks,omitempty"`
 }
@@ -228,6 +229,11 @@ func readKind(folder fs.FS, b []byte) (*Kind, error) {
 			return nil, fmt.Errorf("gait: %w", err)
 		}
 	}
+	if f.Life != nil {
+		if err := k.readLife(f.Life); err != nil {
+			return nil, fmt.Errorf("life: %w", err)
+		}
+	}
 	if err := k.readLayers(f.Layers); err != nil {
 		return nil, err
 	}
@@ -236,6 +242,9 @@ func readKind(folder fs.FS, b []byte) (*Kind, error) {
 	}
 	k.findNamed()
 	k.Joints = jointsOf(k)
+	if k.Life != nil {
+		k.Life.place(k)
+	}
 	return k, nil
 }
 

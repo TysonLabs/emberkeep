@@ -1386,9 +1386,11 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	})
 	s.drawCharms(s.charms) // #466
 	s.drawEchoes(s.echoes) // #486
-	for _, b := range s.beasts {
-		b.Draw()
-	}
+	parts.run("beasts", func() {
+		for _, b := range s.beasts {
+			b.Draw()
+		}
+	})
 	if len(s.things) > 0 {
 		drawThings(s.things)
 		rl.DrawRenderBatchActive() // before the water, as below

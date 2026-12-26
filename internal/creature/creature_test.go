@@ -222,7 +222,7 @@ func TestAnAttack(t *testing.T) {
 		if forward > last+1e-9 || forward < last-0.02 {
 			t.Errorf("%s: it went %.2f blocks forwards, and its path goes %.2f", k.Name, forward, last)
 		}
-		if act, _, _ := a.Attacking(); act != nil || a.Shift() != 0 || a.Squash() != 1 {
+		if act, _, _ := a.Attacking(); act != nil || a.Shift() != 0 || k.Life == nil && a.Squash() != 1 {
 			t.Errorf("%s: the attack did not end", k.Name)
 		}
 		if !a.StartAttack() {

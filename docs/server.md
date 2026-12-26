@@ -276,7 +276,8 @@ The world is one file, `world.emberkeep`, in the server's folder.
   what they found of the Codex and their made looks, and who in the world
   found each mix and Echo first ([Quests: the formats](quests.md#what-is-saved)).
   The file is form 25: it adds the lit waystones, the best time against each boss, how far each
-  keeper's arrival is, and which doors are open. No feature changes these yet. From form 24 on (#604) a keeper's gear is in ten slots, with tiers, perks,
+  keeper's arrival is, and which doors are open. No feature changes these yet. A build bar in it may
+  hold the blocks of the Keep and the zones and the Keep's free pieces (#637). From form 24 on (#604) a keeper's gear is in ten slots, with tiers, perks,
   the zones' materials and what is on their armour stands; loot that lay on the ground is in their
   pack. If the kit already holds 2000 pieces, further ground loot is broken down instead.
   From form 23 (#549) it says which layout of the hexagons the world has,
