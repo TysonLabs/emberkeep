@@ -633,3 +633,51 @@ func TestOnlyOneHasTheGrudge(t *testing.T) {
 		t.Error("a fight that takes in one with an escape forgets it")
 	}
 }
+
+// Where no enemy throws he throws no giant acorn either.
+func TestNoGiantAcornWhereNothingIsThrown(t *testing.T) {
+	t.Parallel()
+	for _, hushed := range []bool{true, false} {
+		s, who, p, foe := slingerAt(t, 7)
+		p.safeUntil = 1e9
+		foe.brain.attacked, foe.brain.ready = true, 0
+		foe.brain.tricked = map[*creature.Attack]float64{creature.AcornBazooka: 1e9}
+		if hushed {
+			s.spots = append(s.spots, &spot{by: p, in: foe.in, at: foe.pos, from: 0, until: 1e9,
+				skill: &combat.Skill{Spot: &combat.Spot{Radius: 30, NoThrow: true, Every: 1}}})
+		}
+		did := slingerDid(s, who, foe, 1.5, nil)
+		if slices.Contains(did, proto.AcornBomb) == hushed {
+			t.Errorf("hushed %v: he did %v", hushed, did)
+		}
+	}
+}
+
+// A rocket that a wall stops is an attack of his too, that hit nobody.
+func TestTheJournalCountsAStoppedRocket(t *testing.T) {
+	t.Parallel()
+	for _, wall := range []bool{true, false} {
+		s, who, foe, w := bogStart(t, proto.AcornSlinger, creature.AcornBazooka, 12)
+		p := s.players[who-1]
+		s.KeepJournal(nil)
+		foe.health, foe.most = 500, 500
+		s.hurt(p, foe, 1, s.now)
+		if wall {
+			at := foe.pos
+			at[0] = (at[0] + p.pos[0]) / 2
+			at[2] = (at[2] + p.pos[2]) / 2
+			s.parts.solids = append(s.parts.solids, &solid{in: foe.in, by: p, area: combat.Area{Form: combat.Circle, At: at, Radius: 1}, height: 2, until: 1e9})
+		}
+		for s.now < w.Start+creature.AcornBazooka.WindUp+1 {
+			p.prev = p.pos
+			s.Tick(0.05)
+		}
+		landed := 1
+		if wall {
+			landed = 0
+		}
+		if c := s.diary.fights[0].foes[foe]; c.attacks != 1 || c.landed != landed {
+			t.Errorf("wall %v: %d attacks, %d landed", wall, c.attacks, c.landed)
+		}
+	}
+}
