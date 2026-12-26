@@ -78,17 +78,22 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if ring.Spot == nil || ring.Spot.Heal == 0 || ring.Harm != 0 {
 		t.Errorf("ring of embers heals and harms nothing: %+v", ring)
 	}
-	// Ember Wave (#343): a wave of embers that travels 12 to 14 blocks and
-	// goes on through every enemy in its path, shorter than the Bow's
-	// arrow and the Fire Staff's bolt, swung, with no melee shape.
-	wave := Of(progress.EmberCenser).Basic
-	if sh := wave.Shot; sh == nil || !sh.Pierce || sh.Range < 12 || sh.Range > 14 || sh.Width < 2 || wave.Harm != 9 {
-		t.Errorf("ember wave: %+v, shot %+v", wave, sh)
-	} else if sh.Range == bow.Basic.Shot.Range || sh.Range == Of(progress.FireStaff).Basic.Shot.Range {
-		t.Errorf("ember wave reaches %v blocks, as far as another starter's shot", sh.Range)
+	// Hearth-Mend (#606): an orb, out at 200 ms and ready again at 690, that
+	// looks for a hurt friend within 16 blocks and harms less than a swing.
+	censer := Of(progress.EmberCenser)
+	orb := censer.Basic
+	mend, ok := Own[HearthMend](&orb)
+	if sh := orb.Shot; !ok || sh == nil || !sh.Pierce || sh.Range != 16 || sh.Width != 1.5 || orb.Harm >= Of(progress.SwordShield).Basic.Harm || mend.Heal != 12 {
+		t.Errorf("hearth-mend: %+v, shot %+v, mends %+v", orb, sh, mend)
 	}
-	if wave.Act != pose.CenserSwing || wave.Act.Reach != 0 || ring.Act != pose.Blessing {
-		t.Errorf("the censer plays %s and %s", wave.Act.Name, ring.Act.Name)
+	if orb.Act != pose.CenserMend || orb.Act.Reach != 0 || ring.Act != pose.Blessing || orb.Act.Hit != 0.2 || math.Abs(orb.Act.Length()-0.69) > 1e-9 {
+		t.Errorf("the censer plays %s and %s", orb.Act.Name, ring.Act.Name)
+	}
+	// Sanctuary Pulse, on key 1: it harms nothing.
+	pulse := censer.Pick(censer.Signature)
+	if h, ok := Own[SanctuaryPulse](pulse); !ok || pulse.Around != 6 || pulse.Wait != 12 || pulse.Harm != 0 || h.Heal != 20 || h.Down != 0.5 ||
+		pulse.Act.Hit != 0.25 || math.Abs(pulse.Act.Length()-0.9) > 1e-9 {
+		t.Errorf("sanctuary pulse: %+v, %+v", pulse, h)
 	}
 	if bow.Basic.Shot.Pierce || Of(progress.FireStaff).Basic.Shot.Pierce {
 		t.Error("an arrow or a fire bolt goes on through what it hits")
@@ -135,10 +140,10 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"slow arrow":   {`"speed_blocks_s": 30, "range_blocks": 24`, `"speed_blocks_s": 0, "range_blocks": 24`, "speed_blocks_s"},
 		"thin arrow":   {`"range_blocks": 24, "width_blocks": 1.25`, `"range_blocks": 24, "width_blocks": 0.5`, "rule 4"},
 		"small circle": {`"radius_blocks": 2.5, "seconds": 2`, `"radius_blocks": 1, "seconds": 2`, "rule 4"},
-		"heal and harm": {`"harm": 0,
-      "wait_s": 12`, `"harm": 3,
-      "wait_s": 12`, "rule 9"},
-		"unknown clip":   {`"clip": "censer-swing"`, `"clip": "dance"`, "clip \"dance\""},
+		"heal and harm": {`"clip": "blessing",
+      "harm": 0`, `"clip": "blessing",
+      "harm": 3`, "rule 9"},
+		"unknown clip":   {`"clip": "censer-mend"`, `"clip": "dance"`, "clip \"dance\""},
 		"another's file": {`"id": "bow"`, `"id": "fire_staff"`, `want "bow"`},
 		"no such weapon": {`"id": "bow"`, `"id": "spoon"`, "is not a weapon type"},
 		"placed basic": {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.25, "assist_deg": 6},
@@ -265,8 +270,7 @@ func TestBadWeaponsAreRefused(t *testing.T) {
       "clip": "censer-set",
       "cast": true,
       "harm": 5,`, "rule 9"},
-		"melee no shape": {`,
-      "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}`, ``, "hits nothing"},
+		"melee no shape": {`"shot": {"speed_blocks_s": 30, "range_blocks": 22, "width_blocks": 1.5, "assist_deg": 6, "burn": {"harm": 1, "ticks": 2, "every_seconds": 0.5}}`, `"self": false`, "hits nothing"},
 	} {
 		changed := false
 		for _, file := range slices.Sorted(maps.Keys(good)) {

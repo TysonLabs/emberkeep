@@ -42,7 +42,9 @@ see "The relaxed idle and run".
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
 | `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
-| `censer-swing.json` | Ember Wave (#343, #478): the lantern swung back behind, then low and through on a long lunge. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. Full layer, with a `first_person` and a `chain` block |
+| `censer-mend.json` | Hearth-Mend (#606). A short swing, a stand-in made from `censer-swing.json` until Design's own: wind-up 160 ms, strike 90 ms, recovery 440 ms; the orb leaves at 200 ms |
+| `censer-pulse.json` | Sanctuary Pulse (#606). A stand-in made from `blessing.json`: wind-up 210 ms, strike 120 ms, recovery 570 ms; the ring at 250 ms |
+| `censer-swing.json` | The old Ember Wave (#343, #478), kept, no skill plays it now: the lantern swung back behind, then low and through on a long lunge. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. Full layer, with a `first_person` and a `chain` block |
 | `blessing.json` | Ring of Embers (#343, #478): the lantern swung back low, then whirled once overhead, the other hand pointing at the spot from the start. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. Full layer, with a `first_person` and a `chain` block |
 | `censer-hug.json` | Warm Glow (#478): the lantern up to the chin, the knees bend and both arms close round it. Timings and blocks as `blessing.json` |
 | `censer-spin.json` | Ember Shield (#478): wound up tight, one spin on one toe, the arms wide open at the hit and for 200 ms after. Timings and blocks as `blessing.json` |
@@ -1342,7 +1344,7 @@ effects" in [playground.md](playground.md)).
 |---|---|
 | `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes and ribbon points at once of every ability together (past it no new one starts until one ends), `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept, `glow` (`true`, `false`, `false`), whether the soft halos show, and `decals` (`true`, `true`, `false`), whether the pictures on the ground under an area show. Each keeps no more than the one above it |
 | `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0: flames stand still, #479) of each sway and spin. Colours and places stay: they tell the player where an ability is |
-| `abilities` | By name: `arrow`, `power_shot` (an arrow drawn past the tap) and `volley` (#606), `rain_of_arrows`, `fire_bolt` (the Lantern Bolt), `arcane_nova` (#606), `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`), `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock), and the weapon skills' own (#371 S5, the list in [skills.md](skills.md), "Effects"): `shield_raise` (its area the guard's arc, a `cone`), `shield_bang`, `spin_slash`, `shield_charge` and `leap_back` (they ride with the dash), `triple_shot`, `piercing_arrow`, `snare` (round a held enemy's feet), `fire_ring`, `flame_line` (each circle along the strip), `fireball`, `fireball_burst`, `meteor_fall` (a projectile from the sky to the circle over the cast), `meteor`, `warm_glow`, `ember_shield`, `ember_ward` (a ring round a warded keeper), `drowsy_smoke` and `rekindle`. A skill's circle round the body, shield, ward, dash or hold is an area whose `cast_start` is its start and `cast_end` its end. Each has its `emitters`, at most 16. Another name is refused |
+| `abilities` | By name: `arrow`, `power_shot` (an arrow drawn past the tap) and `volley` (#606), `rain_of_arrows`, `fire_bolt` (the Lantern Bolt), `arcane_nova` (#606), `burning_ground`, `hearth_mend`, `sanctuary_pulse` (#606), `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`), `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock), and the weapon skills' own (#371 S5, the list in [skills.md](skills.md), "Effects"): `shield_raise` (its area the guard's arc, a `cone`), `shield_bang`, `spin_slash`, `shield_charge` and `leap_back` (they ride with the dash), `triple_shot`, `piercing_arrow`, `snare` (round a held enemy's feet), `fire_ring`, `flame_line` (each circle along the strip), `fireball`, `fireball_burst`, `meteor_fall` (a projectile from the sky to the circle over the cast), `meteor`, `warm_glow`, `ember_shield`, `ember_ward` (a ring round a warded keeper), `drowsy_smoke` and `rekindle`. A skill's circle round the body, shield, ward, dash or hold is an area whose `cast_start` is its start and `cast_end` its end. Each has its `emitters`, at most 16. Another name is refused |
 | `creatures`, `cues` | Optional (#557): the effects of creatures' own that a clip's `vfx` may name, and the look of the two cues, `flare` and `glint`. See [Effects and cues at a bone](#effects-and-cues-at-a-bone) |
 
 An ability's emitter:
@@ -1383,7 +1385,7 @@ An ability's emitter:
   with `across_share`, least and most, as shares of half the
   projectile's width from its middle, -1 left and 1 right, it is spread
   across it, and `bow_blocks` sweeps its edges back by that much times
-  the share squared: Ember Wave's crescent, #355),
+  the share squared: a share of the width, #355),
   `area` (the ability's circle, as large as the ability makes it: `area`
   is `circle`, `ring` or `cone` with `cone_degrees` ahead, and
   `area_share` how far out, as shares of the radius) or `socket`
@@ -1476,13 +1478,13 @@ came from.
 **How each weapon's hits feel** (`feel.json`, #356,
 `cmd/internal/impact/weaponfeel.go`). For each of `bow`, `fire_staff`
 and `ember_censer` under `weapons`: `basic` (its basic attack's hit on
-an enemy: an arrow, a Lantern Bolt, an Ember Wave), `skill` (each tick of
+an enemy: an arrow, a Lantern Bolt, a Hearth-Mend), `skill` (each tick of
 Rain of Arrows or Burning Ground; each heal of Ring of Embers on the
 player) and, for the Fire Staff only, `burn` (each tick of a Lantern Bolt's
 burn). Each has `hold_ms` (at most 150), `shake_px` (at most 12) and
 `shake_ms` (at most 400; above 0 when it shakes). The shipped feel is
 crisp for an arrow (30 ms, 1 px for 60 ms), a little harder for a Lantern
-Bolt (50 ms, 2 px for 90 ms) and an Ember Wave (35 ms, 1.5 px for 80
+Bolt (50 ms, 2 px for 90 ms) and a Hearth-Mend (35 ms, 1.5 px for 80
 ms), a faint shake with no hold for Burning Ground's ticks (0.5 px for
 60 ms), and nothing for Rain of Arrows' ticks, a burn and a heal. The
 Sword & Shield is felt by `impact.json`'s kinds: `light` for the swing

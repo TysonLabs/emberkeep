@@ -32,7 +32,7 @@ func TestLevelsMakeEveryBlowHarder(t *testing.T) {
 		{name: "Rain of Arrows", f: progress.Bow, skill: 1, spot: true, wait: 4, was: 4 * bow.Skills[0].Harm, want: 4 * more(bow.Skills[0].Harm)},
 		{name: "Lantern Bolt", f: progress.FireStaff, wait: 2, was: staff.Basic.Harm, want: more(staff.Basic.Harm)},
 		{name: "Burning Ground", f: progress.FireStaff, skill: 1, spot: true, wait: 6, was: 8 * staff.Skills[0].Harm, want: 8 * more(staff.Skills[0].Harm)},
-		{name: "Ember Wave", f: progress.EmberCenser, wait: 2, was: censer.Basic.Harm, want: more(censer.Basic.Harm)},
+		{name: "Hearth-Mend", f: progress.EmberCenser, wait: 2, was: censer.Basic.Harm, want: more(censer.Basic.Harm)},
 	} {
 		for _, top := range []bool{false, true} {
 			s, ann, _, dummy := armed(t, c.f, 4, 0)

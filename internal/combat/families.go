@@ -50,7 +50,7 @@ type Shot struct {
 	Burn   *Burn   `json:"burn,omitempty"`
 	// Pierce says it flies on through what it hits, hitting each enemy
 	// in its path once, until a solid block or its range (#343: the Ember
-	// Censer's Ember Wave).
+	// Censer's Hearth-Mend).
 	Pierce bool `json:"pierce,omitempty"`
 	// Through is how many enemies it goes on through before it stops on
 	// the next one (#606: a power shot, Draw.Through). 0 is none.
@@ -343,7 +343,7 @@ type wholeFile struct {
 var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash, "slam": pose.Slam, "block": pose.Block,
 	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast, "censer-swing": pose.CenserSwing, "blessing": pose.Blessing,
 	"spin": pose.Spin, "shield-bang": pose.ShieldBang, "shield-charge": pose.ShieldCharge, "bow-leap": pose.BowLeap,
-	"censer-hug": pose.CenserHug, "censer-spin": pose.CenserSpin, "censer-blow": pose.CenserBlow, "censer-set": pose.CenserSet,
+	"censer-hug": pose.CenserHug, "censer-spin": pose.CenserSpin, "censer-blow": pose.CenserBlow, "censer-set": pose.CenserSet, "censer-mend": pose.CenserMend, "censer-pulse": pose.CenserPulse,
 	"bow-triple": pose.BowTriple, "bow-pierce": pose.BowPierce, "bow-snare": pose.BowSnare, "bow-volley": pose.BowVolley}
 
 // clipOf gives the clip of a name, or nil.

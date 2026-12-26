@@ -2780,7 +2780,7 @@ holds every number to the skill-shot rules:
 | `shot.range_blocks` | How far it flies (rule 3) | 1 to 32 |
 | `shot.width_blocks` | How wide it is (rule 4) | 1 to 4 |
 | `shot.assist_deg` | How far it may lean toward an enemy | 0 to 30 |
-| `shot.pierce` | Optional (#343): it flies on through what it hits, hitting each enemy in its path once, until a solid block or its range. The Ember Censer's Ember Wave | `true` or left out |
+| `shot.pierce` | Optional (#343): it flies on through what it hits, hitting each enemy in its path once, until a solid block or its range. The Ember Censer's Hearth-Mend, at enemies | `true` or left out |
 | `shot.burn` | Optional: `harm`, `ticks`, `every_seconds` after a hit | 1 to 100, 1 to 20, 0.1 to 5 |
 | `spot.range_blocks` | How far from the body it may be placed | 1 to 32 |
 | `spot.radius_blocks` | Its size (rule 4) | 1.5 to 8 |
@@ -3281,7 +3281,7 @@ back wall. It is tuned to be hard for one keeper at level 10.
   harm, and its `Hurt` has `Weak` set (protocol 13, #340) so the games
   show `×2!`. Every weapon's blow lands through `hurt`: swings, Shield
   Slam, arrows, bolts and their burn, placed circles and ember waves
-  (each enemy an Ember Wave passes through, #343). The
+  (each enemy a Hearth-Mend passes through, #343). The
   blast's radius (5.8) leaves a sword swing (4.5 + the boss's girth 2.2
   = 6.7) and Shield Slam (6 + 2.2 = 8.2) able to reach from where it
   misses a keeper (radius + `physics.HalfWidth` = 6.3); a test holds the

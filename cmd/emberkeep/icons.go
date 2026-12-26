@@ -33,8 +33,8 @@ var (
 	fireBoltPNG []byte
 	//go:embed art/burning_ground_48.png
 	burningGroundPNG []byte
-	//go:embed art/ember_wave_48.png
-	emberWavePNG []byte
+	//go:embed art/hearth_mend_48.png
+	hearthMendPNG []byte
 	//go:embed art/ring_of_embers_48.png
 	ringOfEmbersPNG []byte
 )
@@ -79,36 +79,39 @@ var (
 	drowsySmokePNG []byte
 	//go:embed art/rekindle_48.png
 	rekindlePNG []byte
+	//go:embed art/sanctuary_pulse_48.png
+	sanctuaryPulsePNG []byte
 )
 
 // iconArt is the picture of each slot that has one, by the slot's name.
 var iconArt = map[string][]byte{
-	"Swing":          swingPNG,
-	"Shield Slam":    shieldSlamPNG,
-	"Quick Shot":     arrowPNG,
-	"Volley":         volleyPNG,
-	"Rain of Arrows": rainOfArrowsPNG,
-	"Lantern Bolt":   fireBoltPNG,
-	"Burning Ground": burningGroundPNG,
-	"Ember Wave":     emberWavePNG,
-	"Ring of Embers": ringOfEmbersPNG,
-	"Raise Shield":   raiseShieldPNG,
-	"Shield Bang":    shieldBangPNG,
-	"Spin Slash":     spinSlashPNG,
-	"Shield Charge":  shieldChargePNG,
-	"Leap Back":      leapBackPNG,
-	"Triple Shot":    tripleShotPNG,
-	"Piercing Arrow": piercingArrowPNG,
-	"Snare Arrow":    snareArrowPNG,
-	"Fire Ring":      fireRingPNG,
-	"Arcane Nova":    arcaneNovaPNG,
-	"Flame Line":     flameLinePNG,
-	"Fireball":       fireballPNG,
-	"Meteor":         meteorPNG,
-	"Warm Glow":      warmGlowPNG,
-	"Ember Shield":   emberShieldPNG,
-	"Drowsy Smoke":   drowsySmokePNG,
-	"Rekindle":       rekindlePNG,
+	"Swing":           swingPNG,
+	"Shield Slam":     shieldSlamPNG,
+	"Quick Shot":      arrowPNG,
+	"Volley":          volleyPNG,
+	"Rain of Arrows":  rainOfArrowsPNG,
+	"Lantern Bolt":    fireBoltPNG,
+	"Burning Ground":  burningGroundPNG,
+	"Hearth-Mend":     hearthMendPNG,
+	"Ring of Embers":  ringOfEmbersPNG,
+	"Raise Shield":    raiseShieldPNG,
+	"Shield Bang":     shieldBangPNG,
+	"Spin Slash":      spinSlashPNG,
+	"Shield Charge":   shieldChargePNG,
+	"Leap Back":       leapBackPNG,
+	"Triple Shot":     tripleShotPNG,
+	"Piercing Arrow":  piercingArrowPNG,
+	"Snare Arrow":     snareArrowPNG,
+	"Fire Ring":       fireRingPNG,
+	"Arcane Nova":     arcaneNovaPNG,
+	"Flame Line":      flameLinePNG,
+	"Fireball":        fireballPNG,
+	"Meteor":          meteorPNG,
+	"Warm Glow":       warmGlowPNG,
+	"Ember Shield":    emberShieldPNG,
+	"Drowsy Smoke":    drowsySmokePNG,
+	"Rekindle":        rekindlePNG,
+	"Sanctuary Pulse": sanctuaryPulsePNG,
 }
 
 // iconNative is the size the pictures are drawn at.

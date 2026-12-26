@@ -131,6 +131,7 @@ func (g *game) learnSpot(e proto.Spot) {
 // learnMended shows the player's own healing as +n (in good) by the health bar
 // (#168 item 2), and keeps the health the server says.
 func (g *game) learnMended(e proto.Mended) {
+	g.showMended(e)
 	if e.Who != me || e.Heal <= 0 {
 		return
 	}
@@ -164,7 +165,7 @@ type shotLook struct {
 	gone    float64 // how far it has flown, in blocks, for its trail
 	power   bool    // an arrow drawn further than a tap (#606): its trail is thicker
 	stopped float64 // seconds since it stopped where it hit; below 0 still flying
-	width   float64 // how wide it is, in blocks: an Ember Wave's crescent (#343)
+	width   float64 // how wide it is, in blocks: a Hearth-Mend's crescent (#343)
 	id      int     // the server's number, for its embers' flicker
 	skill   int     // the skill's place in the weapon (#371 S5: its own look)
 	stuck   bool    // it stays where it is: no effect of flight (#480)
@@ -532,12 +533,16 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 }
 
 // drawShot draws an arrow: its shaft, its tip and its feathers. A fire
-// bolt and an Ember Wave are all light, from abilities.json.
+// bolt and a Hearth-Mend are all light, from abilities.json.
 func drawShot(s shotLook) {
 	if l := lookAt(s.family); l != nil && l.drawShot != nil && l.drawShot(s) {
 		return // a later weapon's own (#469)
 	}
 	drawEmberShot(s)
+	if s.family == progress.EmberCenser && s.skill == 0 {
+		drawMendOrb(s) // #606
+		return
+	}
 	if s.mends || s.stuck || shotAbility(s.family, s.skill) == "" {
 		drawPlainShot(s) // #480
 		return
@@ -584,7 +589,7 @@ const (
 	rainOfArrows  = "rain_of_arrows"
 	fireBolt      = "fire_bolt"
 	burningGround = "burning_ground"
-	emberWave     = "ember_wave"
+	hearthMend    = "hearth_mend"
 	ringOfEmbers  = "ring_of_embers"
 	weakGlow      = "weak_glow"
 	doubleSpark   = "double_spark"
@@ -638,7 +643,7 @@ func shotAbility(f progress.Type, skill int) string {
 	case progress.FireStaff:
 		return fireBolt
 	case progress.EmberCenser:
-		return emberWave
+		return hearthMend
 	}
 	if l := lookAt(f); l != nil {
 		return l.shot
@@ -667,7 +672,7 @@ func (g *game) trackAbilities(v volley) {
 		if s.power {
 			name = powerArrow
 		}
-		if s.stuck || s.mends || name == "" || !impact.HasAbility(name) {
+		if s.stuck || s.mends && s.family != progress.EmberCenser || name == "" || !impact.HasAbility(name) {
 			continue
 		}
 		k := impact.AbilityKey{Ability: name, ID: s.id}

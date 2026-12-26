@@ -782,7 +782,7 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `power-shot`, `volley`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `arcane-nova`, `burning-ground`, `ember-wave`, `ring-of-embers`, `weak-glow`, `double-spark` or `level-up`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `power-shot`, `volley`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `arcane-nova`, `burning-ground`, `hearth-mend`, `ring-of-embers`, `weak-glow`, `double-spark` or `level-up`. Not with `-motion`. See "Reviewing effects" |
 | `-vfx-sheet FILE` | none | Save a review sheet of every ability effect of `abilities.json`, each in third and then first person at its clearest moment, to this PNG file and exit. Goes with `-quality`, `-reduced`, `-material` and `-data`. See "Reviewing effects" |
 | `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
 | `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
@@ -897,7 +897,7 @@ window.
     `bow-draw` (a full draw's star at
     the nock), `rain-of-arrows`, `burning-ground` (each on its circle
     round the dummy, for its whole life), `fire-bolt` (to the dummy),
-    `ember-wave` (through the dummy to its range), `ring-of-embers` (in
+    `hearth-mend` (through the dummy to its range), `ring-of-embers` (in
     front of the character), `weak-glow` (the Nature Elemental's glow,
     shown on the dummy), `double-spark` (its ×2 spark, twice a
     playing) and `level-up` (#367 part 4: the gold burst round the
@@ -1338,7 +1338,8 @@ game holds the sword and the shield.
 | `staff-bolt`, `staff-cast`, `staff-ring`, `staff-line`, `staff-fireball`, `staff-meteor` | Lantern Bolt, Burning Ground, Fire Ring, Flame Line, Fireball and Meteor (#342, #478), from the staff's rest | A push, a lift, a stamp, a scratch and a lunge, a throw, and a pull that ends sitting down. Each can be told from its black shape |
 | `staff-nova` | The Fire Staff's Arcane Nova (#606) | Fire Ring's stamp, quicker: the hit at 300 ms |
 | `censer idle`, `censer run` | Stands or runs holding the Ember Censer (#343) | The censer held ahead at the side, swaying. Use `-hold "Ember censer"` |
-| `censer-swing`, `blessing`, `censer-hug`, `censer-spin`, `censer-blow`, `censer-set` | Ember Wave, Ring of Embers, Warm Glow, Ember Shield, Drowsy Smoke and Rekindle (#343, #478) | A swing, a whirl overhead, a hug, a spin with open arms, a blow, and the lantern set down. Use `-hold "Ember censer"` |
+| `censer-mend`, `censer-pulse` | Hearth-Mend and Sanctuary Pulse (#606) | A short swing, and a whirl overhead. Use `-hold "Ember censer"` |
+| `censer-swing`, `blessing`, `censer-hug`, `censer-spin`, `censer-blow`, `censer-set` | The old Ember Wave, Ring of Embers, Warm Glow, Ember Shield, Drowsy Smoke and Rekindle (#343, #478) | A swing, a whirl overhead, a hug, a spin with open arms, a blow, and the lantern set down. Use `-hold "Ember censer"` |
 | `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn on one toe with the arms out; sword and shield crossed above the hat; one long line behind the shield at the hit (#478) |
 | `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A squash, a hop with the toes up and the bow overhead, a skidding landing (#478). The body stays in place: the move is the game's |
 | `bow-triple`, `bow-pierce`, `bow-snare` | Triple Shot, Piercing Arrow and Snare Arrow (#478), from the Bow's rest | Sat wide with the bow laid flat; one long lunge; down on one knee. All three have `bow-shot`'s timing |

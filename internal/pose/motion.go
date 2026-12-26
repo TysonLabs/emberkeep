@@ -287,6 +287,8 @@ var Motions = map[string]Motion{
 	"censer-spin":  {Lead: censerStanding, Then: censerStanding, Act: CenserSpin},
 	"censer-blow":  {Lead: censerStanding, Then: censerStanding, Act: CenserBlow},
 	"censer-set":   {Lead: censerStanding, Then: censerStanding, Act: CenserSet},
+	"censer-mend":  {Lead: censerStanding, Then: censerStanding, Act: CenserMend},
+	"censer-pulse": {Lead: censerStanding, Then: censerStanding, Act: CenserPulse},
 	// The weapon skills' own clips (#371 S5).
 	"spin":          {Lead: readyStanding, Then: readyStanding, Act: Spin},
 	"shield-bang":   {Lead: readyStanding, Then: readyStanding, Act: ShieldBang},

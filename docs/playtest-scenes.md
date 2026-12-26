@@ -87,6 +87,8 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the Fire Staff** is `staff_shots`: a keeper with the staff before eight Sproutlings, one Acorn Slinger and one Swamp Bear. Shoot, let them come close, and press 1. The small ones fly back, and the bear hardly moves.
 
+**The scene for the Ember Censer** is `censer_heals`: a keeper with the censer before six Sproutlings and a Swamp Bear. Click for the orb, and press 1 when hurt. It has no hurt friend in it: a second player must join and take a hit to see the orb heal.
+
 **The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 
 **The scene for the dodge roll and the jump strike** is `roll_and_jump`: one slow Amber Treant in a pocket of the meadow. Roll through its swings, then strike in the fall of a jump and look for the gold number.

@@ -6,7 +6,7 @@ import (
 )
 
 func TestEveryActionIsWellMade(t *testing.T) {
-	if len(Actions) != 26+len(staffSkills) {
+	if len(Actions) != 28+len(staffSkills) {
 		t.Fatalf("%d actions", len(Actions))
 	}
 	for name, a := range Actions {

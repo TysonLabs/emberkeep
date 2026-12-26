@@ -293,6 +293,13 @@ func (s *Server) leanToFriend(p *player, b blow, way [3]float64, assist float64)
 // at its range.
 func (s *Server) flyMend(f *shot) bool {
 	sh := f.skill.Shot
+	_, homing := combat.Own[combat.HearthMend](f.skill)
+	var chosen *player
+	if homing {
+		if o := keeps[orbs](s).going[f]; o != nil {
+			chosen = o.friend
+		}
+	}
 	goes := min(sh.Range, (s.now-f.at)*sh.Speed)
 	f.last = s.now
 	for f.gone < goes {
@@ -305,8 +312,15 @@ func (s *Server) flyMend(f *shot) bool {
 		var friend *player
 		first := 2.0
 		for _, o := range s.players {
+			if homing && o != chosen {
+				continue
+			}
 			body := &thing{pos: o.pos, girth: physics.HalfWidth}
 			if at, ok := shotMeets(from, to, body, sh.Width); ok && at < first && f.hurtFriend(o) && s.mayHelp(f.by, o) {
+				// The widened collision body can reach around a corner.
+				if homing && !s.clear(f.in, along(from, f.dir, at*step), chest(o.pos)) {
+					continue
+				}
 				friend, first = o, at
 			}
 		}

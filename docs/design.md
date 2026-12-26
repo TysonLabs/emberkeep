@@ -426,13 +426,16 @@ Delver, Wright).
   roll during the cast cancels it, and its wait is given back, as for a
   melee blow (#202). Moving does not cancel it. This was a judgement
   call (Codex tiebreak), for design to review.
-- **The ember censer's Ember Wave travels** (#343). It is a wave of
-  embers 3 blocks wide that flies 12 blocks ahead at 30 blocks a second
-  and goes on through every enemy in its path, hitting each once (harm
-  9). It stops on a wall. It reaches less far than the Lantern Bolt (22)
-  and the Bow's arrow (24). It is swung, not a melee blow: no blade
-  trail and no ground shape. Every hit goes through the server's hurt,
-  so the end boss's glow still doubles it (#340).
+- **The ember censer finds who needs it** (#606). A click sends
+  Hearth-Mend, a sky-blue orb, 200 ms after the press. The server chooses
+  where it goes: the nearest hurt friend within 16 blocks who can be seen
+  (heals 12), else the enemy nearest the aim (harm 8), else straight
+  ahead. It follows them and stops at a wall. Key 1 is Sanctuary Pulse: a
+  ring of radius 6 that heals 20 to friends and to the keeper, and halves
+  what is left of a friend's Hearth-Bubble or down time. A second Pulse
+  does not halve the same fall again, so a friend is never up at once. In
+  a duel neither helps the other side or a watcher. The old Ember Wave
+  (#343) is gone; the other five skills stay on the Abilities page.
 - **A weapon type has six skills, and four are in use.** The player
   chooses the four outside combat. The survival skill is one of the six.
   The six are the basic attack, the signature skill and the four skills
@@ -1056,7 +1059,7 @@ the real lists are not decided.
 | Sword and shield | A shield sweep in a cone that makes enemies it hits attack the player | A stand that slows enemies inside it |
 | Bow | A fast shot along a narrow line | A rain of arrows on a circle |
 | Fire staff | A line of flame | A patch of fire under a group of enemies |
-| Ember censer | A wave of heat that travels ahead through enemies (built as Ember Wave, #343) | A ring of embers that warms friends inside it and burns enemies that cross it |
+| Ember censer | An orb that finds a hurt friend by itself, or an enemy (built as Hearth-Mend, #606; before it Ember Wave, #343) | A ring of embers that warms friends inside it and burns enemies that cross it |
 | Warding bell | A peal in a circle round the player that knocks enemies back | A ward on the ground that shields friends who stand in it |
 
 ### Sparring

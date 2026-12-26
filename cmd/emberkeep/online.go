@@ -457,6 +457,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				delete(w.revives, e.Who)
 			}
 			delete(g.others, e.Who)
+			delete(g.mended, e.Who)
+			g.cancelBlowSpots(e.Who, mendSeed)
 			delete(g.parts.keepers, e.Who)
 		case proto.Stanced:
 			if o := g.others[e.Who]; o != nil {
@@ -497,6 +499,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
+				g.mended = nil
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
 				g.guards, g.wards, g.parts, g.giant = nil, nil, partsSeen{}, giantSeen{}
 				g.loot = lootSeen{}

@@ -595,6 +595,7 @@ type game struct {
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
+	mended  map[int]*seen // the +n over other keepers who were healed, by keeper (#606)
 	// dungeon is the dungeon run the player is in, or nil; props are the
 	// dungeon's panes, lanterns, mushrooms, chests and flowers; deeds the
 	// dungeons the keeper has cleared and the challenges done (#324).
@@ -1357,6 +1358,7 @@ func (g *game) animate(dt float64) {
 		g.fight.Ready()
 	}
 	g.ageThings(dt)
+	g.ageMended(dt)
 	g.vitals.pass(dt)
 	g.levels.wait = len(g.quests.rewards) > 0 // the end of a quest first
 	g.levels.pass(dt)
@@ -2867,7 +2869,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawTracker(g) // nobody fights here, and nobody is hurt (quest_table.go)
 			} else if g.mode == fighting {
 				sc.drawTracker(g) // #503, at the top right
-				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
+				sc.drawHealth(&seen, g.markedThings(), g.overhead(), g.progress.Character.Level)
 				if c, ok := g.castNow(); ok {
 					sc.drawCharge(c) // a cast (#342)
 				}

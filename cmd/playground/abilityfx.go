@@ -36,7 +36,7 @@ var abilityShows = []abilityShow{
 	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: gold streaks fall on the dummy's circle, each leaving an arrow of light that stands about a second"},
 	{"fire-bolt", "fire_bolt", "the Fire Staff's Lantern Bolt: its ribbon, embers and glowing head in flight, and its pop where it hits the dummy"},
 	{"burning-ground", "burning_ground", "Burning Ground: a gold rune circle round the dummy, golden flames and rising embers, for its whole life"},
-	{"ember-wave", "ember_wave", "the Ember Censer's Ember Wave: a crescent of gold light that sweeps through the dummy, with embers that drift up"},
+	{"hearth-mend", "hearth_mend", "the Ember Censer's Hearth-Mend: a crescent of gold light that sweeps through the dummy, with embers that drift up"},
 	{"ring-of-embers", "ring_of_embers", "Ring of Embers: a sky-blue rune circle in front of the character, with sky motes that rise, for its whole life"},
 	{"weak-glow", "weak_glow", "the Nature Elemental's weak glow, shown on the dummy: a gold rune circle, gold light rising round it and its core shining"},
 	{"double-spark", "double_spark", "the ×2 spark of a blow in the weak glow, shown on the dummy: a gold star burst, twice a playing"},
@@ -52,6 +52,7 @@ var abilityShows = []abilityShow{
 	{"piercing-arrow", "piercing_arrow", "Piercing Arrow: one bright line with rings along it, which hangs as a thread and fades"},
 	{"snare", "snare", "Snare Arrow's hold: pale vines curling up out of a dark ring round the dummy's feet"},
 	{"fire-ring", "fire_ring", "Fire Ring: gold flames standing up round the character's circle, and a wave out"},
+	{"sanctuary-pulse", "sanctuary_pulse", "Sanctuary Pulse: a sky and a cream ring that run out round the character, and cream sparks rising"},
 	{"arcane-nova", "arcane_nova", "Arcane Nova: a gold and a cream ring that run out round the character, and sparks rising"},
 	{"flame-line", "flame_line", "Flame Line: low gold flames, one circle of the strip, on the dummy"},
 	{"fireball", "fireball", "Fireball in flight: the fire bolt at twice its size"},
@@ -85,27 +86,28 @@ type skillStage struct {
 // the skill where it has them (skillRadius, skillLife); these are for the
 // rest.
 var skillStages = map[string]skillStage{
-	"shield_raise":   {skill: "raise_shield", where: "self", radius: 2},
-	"shield_bang":    {skill: "shield_bang", where: "self", life: 0.35},
-	"spin_slash":     {skill: "spin_slash", where: "self", life: 0.35},
-	"shield_charge":  {skill: "shield_charge", where: "dash", radius: 1},
-	"leap_back":      {skill: "leap_back", where: "self", radius: 1},
-	"volley":         {skill: "volley", where: "shot"},
-	"triple_shot":    {skill: "triple_shot", where: "shot"},
-	"piercing_arrow": {skill: "piercing_arrow", where: "shot"},
-	"snare":          {skill: "snare_arrow", where: "dummy", radius: 1},
-	"fire_ring":      {skill: "fire_ring", where: "self", life: 0.35},
-	"arcane_nova":    {skill: "arcane_nova", where: "self", life: 0.35},
-	"flame_line":     {skill: "flame_line", where: "dummy", radius: 1},
-	"fireball":       {skill: "fireball", where: "shot"},
-	"fireball_burst": {skill: "fireball", where: "dummy", life: 0.35},
-	"meteor_fall":    {skill: "meteor", where: "fall"},
-	"meteor":         {skill: "meteor", where: "dummy"},
-	"warm_glow":      {skill: "warm_glow", where: "self"},
-	"ember_shield":   {skill: "ember_shield", where: "front", life: 0.5},
-	"ember_ward":     {skill: "ember_shield", where: "self", radius: 0.9},
-	"drowsy_smoke":   {skill: "drowsy_smoke", where: "dummy"},
-	"rekindle":       {skill: "rekindle", where: "front", life: 1.5},
+	"shield_raise":    {skill: "raise_shield", where: "self", radius: 2},
+	"shield_bang":     {skill: "shield_bang", where: "self", life: 0.35},
+	"spin_slash":      {skill: "spin_slash", where: "self", life: 0.35},
+	"shield_charge":   {skill: "shield_charge", where: "dash", radius: 1},
+	"leap_back":       {skill: "leap_back", where: "self", radius: 1},
+	"volley":          {skill: "volley", where: "shot"},
+	"triple_shot":     {skill: "triple_shot", where: "shot"},
+	"piercing_arrow":  {skill: "piercing_arrow", where: "shot"},
+	"snare":           {skill: "snare_arrow", where: "dummy", radius: 1},
+	"fire_ring":       {skill: "fire_ring", where: "self", life: 0.35},
+	"arcane_nova":     {skill: "arcane_nova", where: "self", life: 0.35},
+	"sanctuary_pulse": {skill: "sanctuary_pulse", where: "self", life: 0.35},
+	"flame_line":      {skill: "flame_line", where: "dummy", radius: 1},
+	"fireball":        {skill: "fireball", where: "shot"},
+	"fireball_burst":  {skill: "fireball", where: "dummy", life: 0.35},
+	"meteor_fall":     {skill: "meteor", where: "fall"},
+	"meteor":          {skill: "meteor", where: "dummy"},
+	"warm_glow":       {skill: "warm_glow", where: "self"},
+	"ember_shield":    {skill: "ember_shield", where: "front", life: 0.5},
+	"ember_ward":      {skill: "ember_shield", where: "self", radius: 0.9},
+	"drowsy_smoke":    {skill: "drowsy_smoke", where: "dummy"},
+	"rekindle":        {skill: "rekindle", where: "front", life: 1.5},
 
 	"gather_sword_shield": {skill: "spin_slash", where: "gather", radius: 1},
 	"gather_bow":          {skill: "triple_shot", where: "gather", radius: 1},
@@ -278,7 +280,7 @@ func abilityLoop(ability string) float64 {
 	switch ability {
 	case "rain_of_arrows", "burning_ground", "ring_of_embers":
 		return spotFrom + spotOf(ability).Seconds + 0.8
-	case "ember_wave":
+	case "hearth_mend":
 		s := shotOf(progress.EmberCenser)
 		return shotLeaves + s.Range/s.Speed + 0.6
 	case "weak_glow":
@@ -335,14 +337,14 @@ type shotShown struct {
 // the time line is the same however it was reached.
 func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 	switch ability {
-	case "arrow", "power_shot", "fire_bolt", "ember_wave":
-		f := map[string]progress.Type{"arrow": progress.Bow, "power_shot": progress.Bow, "fire_bolt": progress.FireStaff, "ember_wave": progress.EmberCenser}[ability]
+	case "arrow", "power_shot", "fire_bolt", "hearth_mend":
+		f := map[string]progress.Type{"arrow": progress.Bow, "power_shot": progress.Bow, "fire_bolt": progress.FireStaff, "hearth_mend": progress.EmberCenser}[ability]
 		s := shotOf(f)
 		gone := (t - shotLeaves) * s.Speed
 		if gone < 0 {
 			return nil, shotShown{}
 		}
-		end, linger, hits := s.Range, 0.0, ability != "ember_wave"
+		end, linger, hits := s.Range, 0.0, ability != "hearth_mend"
 		if hits {
 			end = dummyAt[0] - 0.25 - shotFrom[0] // its front face
 			linger = arrowLinger
@@ -433,12 +435,12 @@ func drawArrow(s shotShown) {
 // flight, at its hit, or with its circle full, in ms of a playing.
 var sheetAt = map[string]float64{
 	"arrow": 0.36, "power_shot": 0.36, "volley": 0.36, "bow_draw": 0.5, "rain_of_arrows": 1.0, "fire_bolt": 0.36, "burning_ground": 1.2,
-	"ember_wave": 0.5, "ring_of_embers": 1.4, "weak_glow": 1.5, "double_spark": 0.5,
+	"hearth_mend": 0.5, "ring_of_embers": 1.4, "weak_glow": 1.5, "double_spark": 0.5,
 	"level_up": 0.35,
 	// The weapon skills' (#371 S5): just after the hit, or with the
 	// circle full.
 	"shield_raise": 1, "shield_bang": 0.3, "spin_slash": 0.3, "shield_charge": 0.45, "leap_back": 0.3,
-	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "arcane_nova": 0.35, "flame_line": 1.2,
+	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "arcane_nova": 0.35, "sanctuary_pulse": 0.35, "flame_line": 1.2,
 	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
 	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
 	"gather_sword_shield": 0.4, "gather_bow": 0.4, "gather_fire_staff": 0.6, "gather_ember_censer": 0.4,

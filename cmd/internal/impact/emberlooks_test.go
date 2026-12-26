@@ -17,7 +17,7 @@ var emberSkills = []struct {
 	radius float64
 	mends  bool
 }{
-	{"burning_ground", 2.5, false}, {"fire_ring", 3.5, false}, {"arcane_nova", 4.5, false}, {"flame_line", 1, false}, {"fireball_burst", 3, false}, {"meteor", 4, false},
+	{"burning_ground", 2.5, false}, {"fire_ring", 3.5, false}, {"arcane_nova", 4.5, false}, {"sanctuary_pulse", 6, true}, {"flame_line", 1, false}, {"fireball_burst", 3, false}, {"meteor", 4, false},
 	{"ring_of_embers", 3, true}, {"warm_glow", 2, true}, {"ember_shield", 3, true}, {"drowsy_smoke", 3.5, false}, {"rekindle", 4, true},
 }
 

@@ -642,7 +642,7 @@ var (
 	StaffBolt = &Action{Name: "staff-bolt"}
 	StaffCast = &Action{Name: "staff-cast"}
 	// The Ember Censer's own clips (#343). CenserSwing swings the censer
-	// forward and sends the Ember Wave ahead. Blessing whirls it
+	// forward and sends the Hearth-Mend ahead. Blessing whirls it
 	// once overhead for Ring of Embers.
 	CenserSwing = &Action{Name: "censer-swing"}
 	Blessing    = &Action{Name: "blessing"}
@@ -656,6 +656,10 @@ var (
 	CenserSpin = &Action{Name: "censer-spin"}
 	CenserBlow = &Action{Name: "censer-blow"}
 	CenserSet  = &Action{Name: "censer-set"}
+	// CenserMend is Hearth-Mend and CenserPulse is Sanctuary Pulse (#606):
+	// CenserSwing and Blessing, quicker, until design draws their own.
+	CenserMend  = &Action{Name: "censer-mend"}
+	CenserPulse = &Action{Name: "censer-pulse"}
 	// The weapon skills' own clips (#371 S5, docs/skills.md). Spin turns
 	// the whole body round with the sword held out, for Spin Slash;
 	// ShieldBang bangs the sword's pommel on the raised shield, for
@@ -681,7 +685,7 @@ var (
 // Actions are the actions by name.
 var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast, "censer-swing": CenserSwing, "blessing": Blessing,
 	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap,
-	"censer-hug": CenserHug, "censer-spin": CenserSpin, "censer-blow": CenserBlow, "censer-set": CenserSet,
+	"censer-hug": CenserHug, "censer-spin": CenserSpin, "censer-blow": CenserBlow, "censer-set": CenserSet, "censer-mend": CenserMend, "censer-pulse": CenserPulse,
 	"bow-triple": BowTriple, "bow-pierce": BowPierce, "bow-snare": BowSnare, "bow-volley": BowVolley}
 
 // Ready is the fighting stance: the sword up and the shield in front,

@@ -269,6 +269,9 @@ func (d *director) partsHears(g *game, e proto.Event) {
 		if n == "" {
 			n = turned(e.How)
 		}
+		if e.How == proto.ShotHops && e.Thing == 0 {
+			n = "" // it only steers, as Hearth-Mend does many times (#606)
+		}
 		if n != "" && !d.first {
 			d.stamped(g, n, e.Pos, e.At)
 		}

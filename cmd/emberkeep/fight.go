@@ -205,6 +205,7 @@ func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill)
 		at0 := from + float64(i)*s.TurnEvery()
 		look := spotLook{at: at, radius: s.Around, yaw: yaw, patch: true, id: int(seed) + i, ability: skillLooks[s.ID].around,
 			look: skillTwist(s), friend: g.faint(who), level: g.weaponLevel(who, f)}
+		look.heal = s.ID == sanctuaryPulse
 		if skillLooks[s.ID].rounds {
 			look.family, look.skill = ownerOf(s.ID)
 		}
@@ -532,7 +533,7 @@ type seen struct {
 // mark is the harm of one blow, shown over a thing for a moment.
 type mark struct {
 	harm int
-	heal bool    // healing the player took, shown +n in the healing green (#321)
+	heal bool    // healing, shown +n: the player's own by their bar, a friend's over them (#606)
 	mine bool    // the blow was this player's
 	weak bool    // it did double harm in the end boss's glow: larger, gold, with ×2! (#340)
 	crit bool    // it was a critical blow: larger, gold, with a ! (#635)
@@ -580,6 +581,9 @@ var critInk = color.RGBA{0xF5, 0xC4, 0x51, 255}
 // colour and its words. A blow that did double harm in the end boss's
 // glow is larger and gold, with ×2! (#340), a critical one with ! (#635).
 func markStyle(m mark) (ui.Size, color.RGBA, string) {
+	if m.heal {
+		return ui.Harm, ui.Sky, fmt.Sprintf("+%d", m.harm) // a friend's healing (#606)
+	}
 	nominal := ui.Harm
 	if !m.mine {
 		nominal = ui.Heading + 8

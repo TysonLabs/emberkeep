@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-var censerActs = []*Action{CenserSwing, Blessing, CenserHug, CenserSpin, CenserBlow, CenserSet}
+var censerActs = []*Action{CenserSwing, Blessing, CenserHug, CenserSpin, CenserBlow, CenserSet, CenserMend, CenserPulse}
 
 // playCenser plays a clip from the censer's rest, a frame at a time, and
 // calls see after each frame.
@@ -125,6 +125,7 @@ func TestTheCensersTimingsAreAsTheyWere(t *testing.T) {
 		CenserSwing: {.300, .130, .380, .330}, CenserBlow: {.300, .130, .380, .330},
 		Blessing: {.350, .160, .400, .446}, CenserHug: {.350, .160, .400, .446},
 		CenserSpin: {.350, .160, .400, .446}, CenserSet: {.350, .160, .400, .446},
+		CenserMend: {.160, .090, .440, .200}, CenserPulse: {.210, .120, .570, .250}, // #606
 	}
 	for a, w := range want {
 		if got := [4]float64{a.WindUp, a.Strike, a.Recover, a.Hit}; got != w {

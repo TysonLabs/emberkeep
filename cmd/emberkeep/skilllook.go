@@ -22,6 +22,8 @@ const (
 	snareVines    = "snare"
 	meteorFall    = "meteor_fall"
 	fireballBurst = "fireball_burst"
+
+	sanctuaryPulse = "sanctuary_pulse" // the skill, and its effect (#606)
 )
 
 // skillLook names a skill's own effects, by the part of the skill each
@@ -64,6 +66,7 @@ var skillLooks = map[string]skillLook{
 	"ember_shield":   {spot: "ember_shield"},
 	"drowsy_smoke":   {spot: "drowsy_smoke"},
 	"rekindle":       {spot: "rekindle"},
+	sanctuaryPulse:   {around: sanctuaryPulse},
 }
 
 // lookOf gives the look of the skill at a place in a family's weapon (1

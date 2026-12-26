@@ -493,7 +493,7 @@ tooltip, and Dodge is a small pill after them.
   whichever skill the keeper put there.
 - **Each weapon's slots** (#321): the basic attack and the signature
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
-  Arrows, Lantern Bolt and Burning Ground, Ember Wave and Ring of Embers.
+  Arrows, Lantern Bolt and Burning Ground, Hearth-Mend and Ring of Embers.
   Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
   `iconArt` in `icons.go`, #341). The Herb Satchel's six (#468: seeds off
   a trowel, a teapot and a cup, each with a sky plus, a green cloud, the
@@ -871,7 +871,7 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 - **Arrows and fire bolts** (#321) fly from where and when the server
   says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
   shaft with a cool white tip and two small cream feathers; a fire bolt
-  and an Ember Wave are all light. None uses the enemies' orange or red.
+  and a Hearth-Mend are all light. None uses the enemies' orange or red.
 - **The ability effects** (#355): every effect of light on the starter
   weapons' shots and circles, and the boss's weak glow and ×2 spark, come
   from `data/effects/abilities.json` ("Ability effects" in
@@ -925,11 +925,14 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   carved ground too. Effects Off shows none (`decals` in
   `abilities.json`).
 - **The Ember Censer's effects** (#343, #355):
-  - `ember_wave`: a crescent of gold light as wide as the wave
-    (3 blocks), its horns swept back, cream at its heart and gold to its
-    edges, with embers and a few stars drifting up off its back. Stars
-    rise where it ends. No blade trail and no ground shape: it is a
-    shot.
+  - `hearth_mend` (#606): a small sky-blue orb (`#5CC8FF`) with a cream
+    heart and a short trail of sparkles, and a plus when it goes to a
+    friend. On an enemy it ends in a small sky and cream puff.
+  - `sanctuary_pulse` (#606): a sky and a cream ring that run out to
+    radius 6, on the dashed sky circle with its plus.
+  - A heal of 8 or more shows a small dashed sky ring with a plus at the
+    healed keeper's feet, and `+n` in sky blue rises over a friend. Your
+    own `+n` is over your health bar, in the same blue.
   - `ring_of_embers`: the sky ring (`#58C4FF`, dashed, with the plus)
     with its circle of sky runes, and soft sky motes and cream stars that
     rise slowly inside it.
@@ -1200,7 +1203,7 @@ with its regrow (#203). The crack decals that stood in for chips (step
   shakes the view (it never holds the body). The swing is light and the
   shield slam is heavy. The Bow, the Fire Staff and the Ember Censer
   feel their own hits (#356, `data/effects/feel.json`): an arrow is crisp
-  (30 ms, 1 px), a Lantern Bolt (50 ms) and an Ember Wave a little harder, a tick of
+  (30 ms, 1 px), a Lantern Bolt (50 ms) and a Hearth-Mend a little harder, a tick of
   a placed circle or a burn soft or still, and a heal not at all.
 - A hit on a target is felt when the server says it landed (`Hurt` with
   the player's number). A slam is felt in the ground at the moment it
@@ -1905,7 +1908,7 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
   signature skill and the skills of levels 2, 4, 6 and 8 (six for the Bow,
-  with Volley first, and for the Fire Staff, with Arcane Nova first, #606). An unlocked
+  with Volley first, and for the Fire Staff, with Arcane Nova first, and for the Ember Censer, with Sanctuary Pulse first, #606). An unlocked
   tile has its picture (none yet for the new skills), "Lv n", its name,
   its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
   or a "Put on bar" button (a skill with a Twist on has a gold star and
