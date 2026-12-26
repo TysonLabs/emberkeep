@@ -2401,8 +2401,8 @@ the numbers of `data/world/survival.json`
 game shows it (`cmd/emberkeep/potions.go`, [the look](ui.md#health-potions)).
 
 - **A drink** (`Drink`, on R) spends a charge and heals 35% of the most health
-  at once and 15% over 3 s. The next one is a second later. What a cut-short
-  slow part had left is given with the next drink's. It is refused, and spends nothing, in
+  at once and 15% over 3 s. The next one is a second later. The slow parts
+  of two drinks run side by side, each to its own end. It is refused, and spends nothing, in
   this order: `DrinkCannot` (down, in a duel or on a quest's film), `DrinkFull`,
   `DrinkEmpty`, `DrinkSoon`. It stops no movement and protects from nothing.
 - **Charges** are 4. The first dungeon cleared gives a 5th and the Spring Ember

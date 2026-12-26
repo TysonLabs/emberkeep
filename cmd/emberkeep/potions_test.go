@@ -162,3 +162,60 @@ func TestThePipsAndTheNotches(t *testing.T) {
 		t.Error("the wrong bosses have notches")
 	}
 }
+
+func TestPotionNotchStaysSpentAfterMending(t *testing.T) {
+	g := gardener(t)
+	boss := proto.Boss{ID: 7, Kind: proto.NatureElemental, Phase: proto.PhaseBlossom, Health: 390}
+	g.hear([]proto.Event{boss, proto.Hurt{ID: 7, By: me, Harm: 20, Health: 370}})
+	boss.Health = 390
+	g.hear([]proto.Event{boss, boss})
+	b, thing := g.bossNow()
+	if thing.health != 390 || b.notchShare(thing) > 0.25 {
+		t.Errorf("after mending to %d the last notch is lit again", thing.health)
+	}
+}
+
+func TestDrinkPreviewIncludesOverlappingHeals(t *testing.T) {
+	g, clock := potionGame()
+	g.hear([]proto.Event{proto.Potions{Charges: 1, Most: 4, From: 100, Until: 103, Next: 101}})
+	*clock = 101
+	second := proto.Potions{Most: 4, From: 101, Until: 104, Next: 102}
+	g.hear([]proto.Event{second, second})
+	if got := g.shownVitals().soothed.coming; got != 25 {
+		t.Errorf("healing left = %v, want 10 + 15", got)
+	}
+	g.hear([]proto.Event{proto.Potions{Most: 4, Next: 102}})
+	if g.shownVitals().soothed.on {
+		t.Error("cancelled drinks still show")
+	}
+}
+
+func TestPotionDemoShowsHUDWithoutFightFlag(t *testing.T) {
+	old := *potionDemoFlag
+	t.Cleanup(func() { *potionDemoFlag = old })
+	*potionDemoFlag = demoEmpty
+	g, _ := potionGame()
+	g.mode = building
+	g.potionDemo(g.now(), true)
+	if !drawsGameUI("empty.png", false, g) || g.mode != fighting {
+		t.Error("empty potion screenshot omits the potion slot")
+	}
+}
+
+func TestPotionRefillAfterTravelKeepsExpiredCooldown(t *testing.T) {
+	g, clock := potionGame()
+	g.at.realm = proto.Dungeon
+	g.hear([]proto.Event{
+		proto.Status{Who: me, What: proto.StatusDrinks, At: 1000, Until: 1003},
+		proto.Potions{Charges: 1, Most: 4, Next: 1001, From: 1000, Until: 1003},
+	})
+	*clock += 4
+	g.hear([]proto.Event{
+		proto.Potions{Charges: 1, Most: 4, Next: 1001},
+		proto.Entered{World: proto.Land},
+		proto.Potions{Charges: 4, Most: 4, Next: 1001},
+	})
+	if g.potions.readyAt > g.now() {
+		t.Errorf("refill moved the expired cooldown to %v at %v", g.potions.readyAt, g.now())
+	}
+}

@@ -45,6 +45,7 @@ func (g *game) potionDemo(now float64, ready bool) {
 	if what == "" || !ready || g.busy() {
 		return
 	}
+	g.mode = fighting // the picture needs the fighting HUD even without -fight
 	n := &survival.Built().Potion
 	p := potionSeen{known: true, told: proto.Potions{Charges: 2, Most: 5}}
 	g.vitals.health = g.vitals.most * 55 / 100

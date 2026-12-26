@@ -666,6 +666,10 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 // the creatures wait calmTime after that.
 func (s *Server) knockDown(p *player, at float64) {
 	r := s.runOf(p)
+	if p.flask.until > 0 {
+		p.flask.cut()
+		s.tellPotions(p, proto.DrinkOK)
+	}
 	s.sweepLoot(p) // A dungeon retry can stand them up before the next tick.
 	s.untaunt(p)   // Shield Bang ends, rather than resuming if they get up soon.
 	if r.delve != nil {

@@ -41,6 +41,7 @@ type bossShown struct {
 	weak, mend      [2]float64
 	mendAt          [3]float64
 	mendRadius      float64
+	beforeMend      int // lowest health before mending this boss
 }
 
 // bossHears takes what the server says of a boss.
@@ -50,9 +51,16 @@ func (g *game) bossHears(e proto.Boss) {
 		!finite(e.Weak[0], e.Weak[1], e.Mend[0], e.Mend[1], e.MendAt[0], e.MendAt[1], e.MendAt[2], e.MendRadius) {
 		return
 	}
+	previous := d.boss
 	d.boss = &bossShown{id: e.ID, kind: e.Kind, phase: e.Phase, weak: e.Weak, mend: e.Mend, mendAt: e.MendAt, mendRadius: e.MendRadius}
 	if t := g.things[e.ID]; t != nil && e.Health >= 0 && e.Health <= t.most {
+		if previous != nil && previous.id == e.ID {
+			d.boss.beforeMend = previous.beforeMend
+		}
 		if e.Health > t.health {
+			if d.boss.beforeMend == 0 || t.health < d.boss.beforeMend {
+				d.boss.beforeMend = t.health
+			}
 			t.loss.mend(e.Health) // it mended: the bar grows back
 		}
 		t.health = e.Health
@@ -109,6 +117,14 @@ func (g *game) bannerDrop() float32 {
 	return 0
 }
 
+func (b *bossShown) notchShare(t *seen) float32 {
+	health := t.health
+	if b.beforeMend > 0 {
+		health = min(health, b.beforeMend)
+	}
+	return float32(health) / float32(max(1, t.most))
+}
+
 // drawBossBar draws the bar of the boss or mini-boss at the top of the
 // screen: its name, its health, and for the end boss its three phases'
 // marks, root, thorn and blossom, the ones gone dimmed.
@@ -140,7 +156,7 @@ func (s *scene) drawBossBar(g *game) {
 	most := float32(max(1, t.most))
 	k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
 	if notched(b.kind) {
-		drawNotches(k, bar, float32(t.health)/most) // #670
+		drawNotches(k, bar, b.notchShare(t)) // #670
 	}
 	if b.phase < 0 {
 		return

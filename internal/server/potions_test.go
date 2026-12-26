@@ -288,3 +288,69 @@ func TestNobodyRestsInSparringOrADuel(t *testing.T) {
 		t.Error("a keeper rests in Sparring")
 	}
 }
+
+func TestPotionRefillOnDungeonExit(t *testing.T) {
+	t.Parallel()
+	s, _, p := wounded(t, 10)
+	s.drink(p)
+	s.Handle(p.number, proto.DungeonAct{Act: proto.DungeonLeave})
+	if p.in != proto.Land || p.flask.charges != s.mostCharges(p) {
+		t.Fatalf("left dungeon in world %d with %d charges", p.in, p.flask.charges)
+	}
+}
+
+func TestPotionRefillOnDungeonClear(t *testing.T) {
+	t.Parallel()
+	s, r, p := wounded(t, 10)
+	s.drink(p)
+	s.rolls = sameRoll(0.9)
+	clearRun(t, s, r, p.number)
+	if e := lastPotions(t, s, p); e.Most != 5 || e.Charges != e.Most {
+		t.Fatalf("first clear gave %+v", e)
+	}
+}
+
+func TestOverlappingDrinksKeepTheirDeadlines(t *testing.T) {
+	t.Parallel()
+	s, _, p := wounded(t, 1)
+	s.drink(p)
+	pass(s, 1.2)
+	p.health = 1
+	firstLeft := p.flask.slow - p.flask.had
+	s.drink(p)
+	before := p.health
+	pass(s, 1.9)
+	want := before + firstLeft + int(math.Round(math.Round(0.15*float64(p.most()))/3))
+	if p.health != want {
+		t.Fatalf("at 3.1 seconds health %d, want %d", p.health, want)
+	}
+}
+
+func TestPotionSceneUsesNewDeeds(t *testing.T) {
+	t.Parallel()
+	s, p := sceneServer(t)
+	p.deeds = dungeon.Deeds{Cleared: []string{"root_cellar"}}
+	s.survivalTick()
+	if err := s.ApplyScene(p.number, sceneTroll(t)); err != nil {
+		t.Fatal(err)
+	}
+	s.survivalTick()
+	if e := lastPotions(t, s, p); e.Charges != e.Most || e.Most != 4 {
+		t.Fatalf("new scene gave %+v", e)
+	}
+}
+
+func TestDrinkStopsAtKnockdown(t *testing.T) {
+	t.Parallel()
+	s, _, p := wounded(t, 10)
+	s.drink(p)
+	p.out = nil
+	p.health = 0
+	s.knockDown(p, s.now)
+	for _, e := range events[proto.Status](s, p.number) {
+		if e.What == proto.StatusDrinks && e.Until <= s.now && p.flask.until == 0 {
+			return
+		}
+	}
+	t.Fatal("drink still active at knockdown")
+}

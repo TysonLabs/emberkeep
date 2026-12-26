@@ -16,17 +16,20 @@ import (
 
 // flask is a keeper's Health Potion.
 type flask struct {
-	charges int
-	next    float64 // when they may drink again
-	// The slow part of the last drink: health it gives in all from from to
-	// until, and how much of it they had. until 0 is none.
+	charges   int
+	next      float64 // when they may drink again
+	slowDrink         // latest drink, whose times are sent to the game
+	earlier   []slowDrink
+	told      proto.Potions // what their game knows
+}
+
+type slowDrink struct {
 	from, until float64
 	slow, had   int
-	told        proto.Potions // what their game knows
 }
 
 // cut stops the slow part of a drink.
-func (f *flask) cut() { f.from, f.until, f.slow, f.had = 0, 0, 0, 0 }
+func (f *flask) cut() { f.slowDrink, f.earlier = slowDrink{}, nil }
 
 // survivalTick is potions, orbs and rest, once a Tick and before its blows.
 func (s *Server) survivalTick() {
@@ -92,9 +95,10 @@ func (s *Server) drink(p *player) {
 	most := float64(p.most())
 	f.charges--
 	f.next = s.now + n.Wait
-	// What the last drink had still to give is not lost.
-	f.slow, f.had = f.slow-f.had+int(math.Round(n.SlowHeal*most)), 0
-	f.from, f.until = s.now, s.now+n.Slow
+	if f.had < f.slow {
+		f.earlier = append(f.earlier, f.slowDrink)
+	}
+	f.slowDrink = slowDrink{from: s.now, until: s.now + n.Slow, slow: int(math.Round(n.SlowHeal * most))}
 	s.heal(p, int(math.Round(n.Heal*most)))
 	s.status(p, proto.StatusDrinks, 0, 0, f.until)
 	s.tellPotions(p, proto.DrinkOK)
@@ -102,23 +106,33 @@ func (s *Server) drink(p *player) {
 
 // slowHeal gives the parts of the slow heal that are due.
 func (s *Server) slowHeal(p *player) {
-	f, n := &p.flask, &survival.Built().Potion
+	f := &p.flask
 	if f.until == 0 || p.down {
 		f.cut()
 		return
 	}
-	due := f.slow
-	if s.now < f.until {
-		part := math.Floor((s.now-f.from)/n.SlowEvery+1e-9) * n.SlowEvery / (f.until - f.from)
-		due = int(math.Round(float64(f.slow) * min(1, part)))
+	for i := range f.earlier {
+		s.heal(p, f.earlier[i].take(s.now))
 	}
-	if due > f.had {
-		s.heal(p, due-f.had)
-		f.had = due
+	for len(f.earlier) > 0 && s.now >= f.earlier[0].until {
+		f.earlier = f.earlier[1:]
 	}
+	s.heal(p, f.take(s.now))
 	if s.now >= f.until {
 		f.cut()
 	}
+}
+
+func (f *slowDrink) take(now float64) int {
+	n := &survival.Built().Potion
+	due := f.slow
+	if now < f.until {
+		part := math.Floor((now-f.from)/n.SlowEvery+1e-9) * n.SlowEvery / (f.until - f.from)
+		due = int(math.Round(float64(f.slow) * min(1, part)))
+	}
+	give := due - f.had
+	f.had = due
+	return give
 }
 
 // heal gives a keeper health that comes of no keeper's skill.
@@ -157,7 +171,7 @@ func (s *Server) rest(p *player) {
 // come, or nobody could ever lose beside one.
 func (s *Server) fillUp(p *player) {
 	if most := s.mostCharges(p); p.flask.told.Most > 0 && most > p.flask.told.Most {
-		p.flask.charges += most - p.flask.told.Most // a new charge comes full
+		p.flask.charges = min(most, p.flask.charges+most-p.flask.told.Most) // a new charge comes full
 	}
 	was := p.atStone
 	p.atStone = p.in == proto.Land && !p.down && s.fillsAt(p.pos)

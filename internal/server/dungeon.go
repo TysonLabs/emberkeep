@@ -280,6 +280,7 @@ func (s *Server) quitDungeon(p *player) {
 	s.untaunt(p)
 	s.dropOwn(p)
 	p.resetVitals()
+	s.refill(p)
 	if p.here {
 		p.out = append(p.out, proto.DungeonState{}, p.vitals())
 	}
@@ -569,6 +570,7 @@ func (s *Server) dungeonWon(r *run, at float64) {
 			p.deeds, s.dirty = deeds, true
 			p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
 		}
+		s.refill(p)
 		for _, c := range done {
 			p.out = append(p.out, proto.DungeonNote{Note: proto.NoteChallenge, Challenge: c, At: at})
 		}

@@ -265,3 +265,17 @@ func TestWhichBarsHaveNotches(t *testing.T) {
 		t.Error("the Drowned Gardener has no notches")
 	}
 }
+
+func TestOrbReleasesDungeonOnDisconnect(t *testing.T) {
+	t.Parallel()
+	s, r, p := wounded(t, 10)
+	s.rolls = sameRoll(0)
+	s.orbFrom(r.foes[0], r.players)
+	if len(p.orbs) == 0 {
+		t.Fatal("missing drop")
+	}
+	s.Leave(p.number)
+	if len(p.orbs) != 0 {
+		t.Fatal("offline keeper still retains the closed dungeon through an orb")
+	}
+}

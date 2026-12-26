@@ -26,11 +26,12 @@ const potionKey = rl.KeyR
 type potionSeen struct {
 	told      proto.Potions
 	known     bool
-	readyAt   float64 // when the next drink is allowed
-	from, end float64 // of the slow heal; end 0 for none
-	refused   float64 // when a press was last refused; 0 for never
-	filled    float64 // when charges last came
-	rested    float64 // when the rest last healed
+	readyAt   float64   // when the next drink is allowed
+	from, end float64   // of the slow heal; end 0 for none
+	earlier   []float64 // starts of overlapping slow heals, on the server clock
+	refused   float64   // when a press was last refused; 0 for never
+	filled    float64   // when charges last came
+	rested    float64   // when the rest last healed
 	orbs      map[int]orbSeen
 }
 
@@ -87,11 +88,28 @@ func (g *game) learnPotions(e proto.Potions) {
 	if p.known && e.Most > p.told.Most {
 		g.say("You can carry one more Health Potion!")
 	}
-	p.told, p.known = e, true
-	p.readyAt = g.sclock.local(e.Next)
-	if p.end = 0; e.Until > e.From {
+	if e.Until <= e.From {
+		p.earlier = nil
+	} else if e.From > p.told.From && e.From < p.told.Until {
+		p.earlier = append(p.earlier, p.told.From)
+		span := e.Until - e.From
+		for len(p.earlier) > 0 && p.earlier[0]+span <= e.From {
+			p.earlier = p.earlier[1:]
+		}
+	} else if e.From != p.told.From {
+		p.earlier = nil
+	}
+	// Entered resets the clock offset. A refill can repeat the old
+	// deadlines before the new world has sent a clock stamp.
+	if e.Next != p.told.Next {
+		p.readyAt = g.sclock.local(e.Next)
+	}
+	if e.Until <= e.From {
+		p.from, p.end = 0, 0
+	} else if e.From != p.told.From || e.Until != p.told.Until {
 		p.from, p.end = g.sclock.local(e.From), g.sclock.local(e.Until)
 	}
+	p.told, p.known = e, true
 }
 
 // learnOrb puts an orb of the player's on the ground.
@@ -208,7 +226,21 @@ func (g *game) soothedNow(now float64) (s soothed) {
 	p := &g.potions
 	if p.end > now && now >= p.from {
 		s.on = true
-		s.coming = float32(survival.Built().Potion.SlowHeal * float64(g.vitals.most) * (p.end - now) / (p.end - p.from))
+		// The server pays each drink in steps, including earlier drinks.
+		n := &survival.Built().Potion
+		total := math.Round(n.SlowHeal * float64(g.vitals.most))
+		span := p.end - p.from
+		left := func(age float64) float32 {
+			if age >= span {
+				return 0
+			}
+			paid := math.Floor(age/n.SlowEvery+1e-9) * n.SlowEvery
+			return float32(total - math.Round(total*(paid/span)))
+		}
+		s.coming = left(now - p.from)
+		for _, from := range p.earlier {
+			s.coming += left(now - p.from + (p.told.From - from))
+		}
 	}
 	if _, rests := since(now, p.rested, restShows); rests {
 		s.on = true
