@@ -521,6 +521,7 @@ func TestAPocketsCreaturesKeepToIt(t *testing.T) {
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, leash-1))
 	p.safeUntil = math.Inf(1)
+	s.alarm(first(pk)) // it noticed her
 	walk := func(secs float64) {
 		t.Helper()
 		for range int(secs * 20) {
@@ -642,7 +643,7 @@ func TestPocketHealthGrowsWithTheKeepersThere(t *testing.T) {
 			stepTo(s, c, offEdge(s, pk, -2*float64(i)))
 		}
 		pass(s, 0.05)
-		want := int(math.Round(float64(foes[proto.BarfBlob].health) * times))
+		want := int(math.Round(float64(foes[proto.BarfBlob].health) * pk.slots[0].den.kind.Health * times))
 		if c := first(pk); c.most != want || c.health != want {
 			t.Errorf("%d keepers: %d of %d health, want %d", n, c.health, c.most, want)
 		}
