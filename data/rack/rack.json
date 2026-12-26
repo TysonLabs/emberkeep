@@ -1,0 +1,10 @@
+{
+  "$schema_version": 1,
+  "note": "The Starter Weapon Rack in the courtyard (#609): the weapons a new keeper picks their first from, from left to right. A weapon that has no file in data/weapons is left out until it has one. Each line is for a child of 6; Design may change them.",
+  "weapons": [
+    { "weapon": "sword_shield", "line": "Hit things up close. Hold up the shield to block." },
+    { "weapon": "bow", "line": "Shoot arrows from far away." },
+    { "weapon": "fire_staff", "line": "Throw balls of fire. Whoosh!" },
+    { "weapon": "ember_censer", "line": "Heal your friends and yourself." }
+  ]
+}

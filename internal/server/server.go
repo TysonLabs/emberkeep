@@ -696,6 +696,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.Warp: // #633
 		s.warp(p, r)
 		return 0
+	case proto.ArrivalAct: // #609
+		s.arrivalAct(p, r)
+		return 0
 	case proto.Stance:
 		s.stance(p, r.Fighting)
 		return 0

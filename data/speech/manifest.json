@@ -13519,6 +13519,22 @@
     "seed": 7,
     "text": "Pick any picture. They are all my best one."
   },
+  "wake-pick-1": {
+    "likeness": 0.91,
+    "mp3_sha256": "47a69532c89f2f978a42c08075c258f1fcf04ad6e4419042252e4f63e87148d4",
+    "raw_sha256": "f05177f0b34790c83619d5e2de2fd2ea885018acd0e48c8e0b22970390db2bc3",
+    "recipe": "23c5e14f4297594aeb2792c87198e27eb82a97cb3cfa5b3f46d4fd95ee534271",
+    "seed": 7,
+    "text": "Pick the one you like! I can teach you the others."
+  },
+  "wake-rack-1": {
+    "likeness": 0.83,
+    "mp3_sha256": "e5c1342022d40223e94e393f83d6e3422511704cf4767930084a8f76f4593fea",
+    "raw_sha256": "5aca9193ec507bf3990314f18f1a996140ec59b1790861d25a173ab2e40daded",
+    "recipe": "5641a3fc366ce1cae9cf1a77c704e648fb2012205ea67a9e584965617e9b8575",
+    "seed": 7,
+    "text": "First, something to hold! There is a rack by the big fire. Follow the gold lights."
+  },
   "wake-shh-1": {
     "likeness": 0.51,
     "mp3_sha256": "b31a017f3078f474acef2decbc2a09b890c94998020e38f42a85e2d3a5c7c6ba",

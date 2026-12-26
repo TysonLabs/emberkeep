@@ -157,6 +157,10 @@ func (g *game) pressTalk(k questKey) {
 		g.pickLesson(k.answer)
 		return
 	}
+	if t.wake && t.talk.ID == wakePick {
+		g.pickFirst(k.answer)
+		return
+	}
 	switch {
 	case k.more && t.more():
 		t.at, t.age = t.at+1, 0
@@ -190,10 +194,14 @@ func (g *game) skipTalk() {
 			return
 		}
 		g.closeTalk()
-		if t.talk.ID != wakeWhich {
-			g.openWake(wakeWhich) // the words may be skipped, and not the pictures
-		} else if g.oldFriend() {
-			g.quests.notNow = true // quest_ready.go
+		switch t.talk.ID {
+		case wakeRack, wakePick: // the way and the prompt are still there
+		case wakeWhich:
+			if g.oldFriend() {
+				g.quests.notNow = true // quest_ready.go
+			}
+		default:
+			g.afterHello() // the words may be skipped, and not what they lead to
 		}
 		return
 	}
@@ -295,7 +303,7 @@ func (s *scene) drawTalk(g *game) {
 	if !g.talkOpen() {
 		return
 	}
-	if s.drawLessons(g) {
+	if s.drawLessons(g) || s.drawRack(g) {
 		return
 	}
 	k, t := s.hud, g.quests.talk

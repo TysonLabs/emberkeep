@@ -1,0 +1,64 @@
+{
+  "$schema_version": 1,
+  "places": {
+    "zones.meadowlands": {
+      "zones": ["mossy_meadowlands"],
+      "beds": [
+        {"recipe": "zones.meadow_breeze", "gain": 0.32, "hours": {"from": 5, "to": 17.5}},
+        {"recipe": "places.dusk_wind", "gain": 0.28, "hours": {"from": 17.5, "to": 19.75}},
+        {"recipe": "places.night_wind", "gain": 0.3, "hours": {"from": 19.75, "to": 5}}
+      ],
+      "calls": [
+        {"event": "places.bird_a", "every_s": [5, 14], "away": [12, 50], "hours": {"from": 5, "to": 20}},
+        {"event": "places.bird_b", "every_s": [10, 26], "away": [14, 50], "hours": {"from": 6.5, "to": 17}},
+        {"event": "places.bird_c", "every_s": [14, 36], "away": [14, 55], "hours": {"from": 8, "to": 17.5}},
+        {"event": "places.bird_dawn", "every_s": [5, 13], "away": [14, 60], "hours": {"from": 4.5, "to": 7.5}},
+        {"event": "places.bird_dusk", "every_s": [11, 26], "away": [18, 60], "hours": {"from": 17, "to": 19.5}},
+        {"event": "zones.bee", "every_s": [14, 38], "away": [2, 9], "hours": {"from": 8, "to": 17.5}},
+        {"event": "places.leaves", "every_s": [16, 45], "away": [8, 35]},
+        {"event": "wildlife.owl_call", "every_s": [35, 85], "away": [25, 70], "hours": {"from": 20.5, "to": 4.5}}
+      ]
+    },
+    "zones.goblin_crags": {
+      "zones": ["goblin_crags"],
+      "beds": [{"recipe": "zones.crags_wind", "gain": 0.3}],
+      "calls": [
+        {"event": "zones.crystal_chime", "every_s": [12, 34], "away": [20, 65]},
+        {"event": "zones.scree", "every_s": [10, 30], "away": [6, 32]},
+        {"event": "zones.goblin_clatter", "every_s": [28, 75], "away": [45, 90]}
+      ]
+    },
+    "zones.bubbling_bog": {
+      "zones": ["bubbling_bog"],
+      "beds": [
+        {"recipe": "zones.bog_muck", "gain": 0.27},
+        {"recipe": "zones.bog_night", "gain": 0.09, "hours": {"from": 19.75, "to": 5}}
+      ],
+      "calls": [
+        {"event": "zones.muck_bubble", "every_s": [4, 12], "away": [4, 24]},
+        {"event": "places.drip", "every_s": [12, 32], "away": [5, 20]},
+        {"event": "places.wood_creak", "every_s": [18, 48], "away": [6, 26]},
+        {"event": "wildlife.frog_call", "every_s": [4, 12], "away": [8, 40], "hours": {"from": 18, "to": 5}}
+      ]
+    },
+    "zones.amberwood": {
+      "zones": ["whispering_amberwood"],
+      "beds": [{"recipe": "zones.amber_wind", "gain": 0.3}],
+      "calls": [
+        {"event": "zones.lantern_chime", "every_s": [12, 34], "away": [8, 36]},
+        {"event": "zones.leaf_fall", "every_s": [7, 20], "away": [4, 20]},
+        {"event": "zones.wisp_shimmer", "every_s": [30, 80], "away": [18, 50]},
+        {"event": "wildlife.owl_call", "every_s": [24, 60], "away": [20, 60], "hours": {"from": 19.75, "to": 5}}
+      ]
+    },
+    "zones.dragons_mountain": {
+      "zones": ["dragons_mountain_keep"],
+      "beds": [{"recipe": "zones.mountain_rumble", "gain": 0.25}],
+      "calls": [
+        {"event": "zones.ember_crackle", "every_s": [5, 15], "away": [4, 18]},
+        {"event": "zones.falling_stones", "every_s": [16, 45], "away": [25, 80]},
+        {"event": "zones.far_dragon", "every_s": [50, 120], "away": [60, 130]}
+      ]
+    }
+  }
+}

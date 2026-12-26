@@ -110,6 +110,28 @@ func (g *game) holdReward() {
 	}
 }
 
+// weaponShown gives a weapon type as it is shown to one who gets it.
+func weaponShown(t progress.Type) rewardShown {
+	r := rewardShown{name: typeName(t), does: weaponDoes[t], art: questPicture(t.ID(), "sword_shield"), weapon: t}
+	if r.does == "" {
+		r.does = "A new weapon for you. Find it under Weapons."
+	}
+	if t.Built() && len(models) > 0 {
+		main, off := arms(&models[0], t)
+		if r.item = main; main == nil {
+			r.item = off
+		} else if t == progress.TwinDaggers {
+			r.other = off
+		}
+		if m, ok := madeFor(t, 1); ok && m.worn != nil {
+			if it := m.worn.OnShow(m.worn.Name); it != nil {
+				r.item = it // the bag, not the trowel
+			}
+		}
+	}
+	return r
+}
+
 // rewardsOf gives what a quest's end shows, a page for each thing.
 func (g *game) rewardsOf(e proto.QuestReward, q *quest.Quest) (out []rewardShown) {
 	t := e.Type
@@ -119,22 +141,9 @@ func (g *game) rewardsOf(e proto.QuestReward, q *quest.Quest) (out []rewardShown
 		}
 	}
 	if t != progress.NoWeapon {
-		r := rewardShown{name: typeName(t), does: weaponDoes[t], art: questPicture(t.ID(), "sword_shield"), weapon: t}
-		if r.does == "" {
-			r.does = "A new weapon for you. Find it under Weapons."
-		}
-		if t.Built() && len(models) > 0 {
-			main, off := arms(&models[0], t)
-			if r.item = main; main == nil {
-				r.item = off
-			} else if t == progress.TwinDaggers {
-				r.other = off
-			}
-			if m, ok := madeFor(t, 1); ok && m.worn != nil {
-				if it := m.worn.OnShow(m.worn.Name); it != nil {
-					r.item = it // the bag, not the trowel
-				}
-			}
+		r := weaponShown(t)
+		if e.Piece == 0 && q.Rewards.Keepsake == "" && t.Built() {
+			r.how = "You have this one already. Now you know how to use it!" // from the rack (rack.go)
 		}
 		out = append(out, r)
 	}

@@ -64,6 +64,14 @@ var (
 	WaystoneArrive = Spot{X: -2, Z: 10}
 )
 
+// Rack is the middle of the Starter Weapon Rack (#609), at every stage. It
+// faces south, to the landing, and is RackWide columns wide and one deep. An
+// Old land has it as far from the hearth of its Keep.
+var Rack = Spot{X: 6, Z: 9}
+
+// RackWide is how many columns the rack stands over, from west to east.
+const RackWide = 5
+
 // Arches are the dungeons' arches, at every stage: those of the Hearthyard,
 // smaller, in the wall north of the hearth and facing it.
 func Arches() []keep.Arch {

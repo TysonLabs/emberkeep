@@ -155,6 +155,7 @@ var Zones = []string{
 	"grounds", "workshop",
 	"keep", "garden_ward", "barracks_ward", "library_ward", "forge_ward", "middle_ward", "spire_court", "great_hall", "chapel", "great_cavern",
 	"root_cellar", "glasshouse", "old_tree_hollow", "elementals_garden",
+	"mossy_meadowlands", "goblin_crags", "bubbling_bog", "whispering_amberwood", "dragons_mountain_keep",
 }
 
 // Place is what somewhere sounds like.

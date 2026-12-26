@@ -912,14 +912,33 @@ refuses the longer record, so 2.4 has protocol 30 and save form 20.
 ### A new keeper's first weapon
 
 A new keeper starts with cloth, bare hands and nothing unlocked
-(`progress.Newcomer`, `gear.StartBare`), and gets their first weapon from Pip
-(#467). A keeper that a world already has keeps every weapon they had.
+(`progress.Newcomer`, `gear.StartBare`), and gets their first weapon from the
+Starter Weapon Rack in the courtyard (#609). Pip's Lessons (#467) unlock the
+others, and can give the first one too. A keeper that a world already has keeps every weapon they had.
 `server.Config.Armed` starts new keepers with the four basic types: tests
 and measurements use it, and so does the game for `-screenshot`, `-bench` and
 `-fight` without `-quest`.
 
-- **Pip wakes** when a new keeper stands by their hearth: a short hello, then
+- **The rack** gives one weapon of `data/rack/rack.json` to a keeper who has
+  none, with `ArrivalAct` `ArrivalTake` and the weapon's `Type`
+  (`internal/server/rack.go`). The server checks that the weapon is on the
+  rack, that the keeper is on their feet within 5 blocks of it
+  (`server.RackNear`), and that they have no weapon yet: no weapon type is
+  unlocked in their saved progress (`Character.Armed`). A type that is
+  unlocked is never locked again, so nobody takes twice, and one who has
+  played before is offered nothing. The answer is their `Gear` and
+  `Progress`; a request that is refused gets none. Each keeper takes their
+  own, also two at once. See [The Starter Weapon Rack](ui.md#the-starter-weapon-rack).
+- **The rack and the lessons.** Pip offers the lessons for the weapons a keeper
+  lacks first (`readyOf`). The lesson of the weapon from the rack comes after
+  them: its steps lend that weapon, so it can be finished, and it gives its
+  XP but no second weapon. What it says then is "You have this one already.
+  Now you know how to use it!".
+- **Pip wakes** when a new keeper stands by their hearth: a short hello, and
+  the way to the rack. F by Pip shows
   four pictures, one for each lesson that gives a weapon and needs nothing.
+  In a world of the Old layout, where the courtyard is about 400 blocks away,
+  the pictures come at once after the hello; the rack stands there too.
   It is the game's own talk (`cmd/emberkeep/quest_first.go`), and only the
   choice goes to the server, as `QuestTake`. See [Quests in the
   interface](ui.md#quests). A keeper from before the lessons, with weapons

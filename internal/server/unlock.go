@@ -18,7 +18,8 @@ import (
 // strike nothing, and a dungeon or Sparring sends them to Pip first.
 
 // newKeeper gives a new keeper their progress and their gear: bare hands and
-// no weapon type unlocked, to get their first from Pip's Lessons (#467), or
+// no weapon type unlocked, to get their first from the Starter Weapon Rack
+// (rack.go) or from Pip's Lessons (#467), or
 // with Config.Armed the four basic types. A keeper that a world has
 // already is never changed by it.
 func (s *Server) newKeeper(p *player) {
