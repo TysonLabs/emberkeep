@@ -51,22 +51,31 @@ func (s *Server) stands(t *thing) knockback.Stand {
 
 // push is every push of a hit: a skill's, a basic attack's and Big Shove's.
 // The creature goes so many blocks along a way (dx, dz), less what it
-// resists. It goes in short steps, each as it could walk it, and stops at the
-// first wall or edge. A skill's push goes past the other bodies (past), so
-// that it moves a crowd, and ends where there is room; the others stop at the
-// first body.
+// resists, and only as it could walk: it stops at the first wall or edge. A
+// skill's push goes past the other bodies (past), so that it moves a crowd,
+// and ends where there is room; the others stop at the first body.
 func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
 	d := math.Hypot(dx, dz)
-	if t.steady() || d == 0 {
+	blocks *= 1 - s.stands(t).Resists
+	if t.steady() || d == 0 || blocks <= 0 {
 		return
 	}
-	blocks *= 1 - s.stands(t).Resists
+	along := func(far float64) [3]float64 {
+		return [3]float64{t.pos[0] + dx/d*far, t.pos[1], t.pos[2] + dz/d*far}
+	}
+	if past {
+		// With no wall in its way it goes to the end, or to the edge of its
+		// ground nearest to that.
+		if end := along(blocks); s.pushedTo(t, s.keep(t, end), end) {
+			return
+		}
+	}
 	b, was, turn := t.brain, t.pos, t.brain.turn
-	to, most := was, 0.0
+	to := was
 	steps := math.Ceil(blocks / solidStep)
 	for i := 1.0; i <= steps; i++ {
-		far := blocks * i / steps
-		line, ok := s.leapTo(t, [3]float64{was[0] + dx/d*far, t.pos[1], was[2] + dz/d*far})
+		at := [3]float64{was[0] + dx/d*blocks*i/steps, t.pos[1], was[2] + dz/d*blocks*i/steps}
+		line, ok := s.leapTo(t, at)
 		if !ok {
 			break
 		}
@@ -77,10 +86,8 @@ func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
 		if !past && (r[0]-line[0])*dx+(r[2]-line[2])*dz < -1e-9 {
 			break
 		}
-		// Room that a body makes may lie behind: only what is further counts.
-		got := (r[0]-was[0])*dx + (r[2]-was[2])*dz
-		if r, ok = s.leapTo(t, r); ok && (!past || got > most) {
-			to, most = r, got
+		if r, ok = s.leapTo(t, r); ok {
+			to = r
 		} else if !past {
 			break
 		}
@@ -89,6 +96,24 @@ func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
 	if to != was {
 		s.carry(t, to)
 	}
+}
+
+// pushedTo puts a creature where there is room at the end of a push, if no
+// wall is in the way to it. It says whether it did.
+func (s *Server) pushedTo(t *thing, edge, end [3]float64) bool {
+	line, ok := s.leapTo(t, edge)
+	if !ok {
+		return false
+	}
+	turn, walk := t.brain.turn, *t
+	walk.pos = line
+	to, ok := s.leapTo(&walk, s.room(t, end))
+	if !ok {
+		t.brain.turn = turn
+		return false
+	}
+	s.carry(t, to)
+	return true
 }
 
 // carry puts a creature at a place that is known to be good, with the attack
@@ -115,8 +140,17 @@ func (s *Server) pushFrom(t *thing, from [3]float64, blocks float64, past bool) 
 	s.push(t, dx, dz, blocks, past)
 }
 
-// knock is the push of a skill's hit: so many blocks away from its player.
-func (s *Server) knock(p *player, t *thing, blocks float64) { s.pushOff(p, t, blocks, true) }
+// knock is the push of a skill's knock_blocks: so many blocks away from its
+// player. An attack that the creature is in the middle of goes on from where
+// it began, as the balance of these skills was measured.
+func (s *Server) knock(p *player, t *thing, blocks float64) {
+	if t.brain == nil {
+		return
+	}
+	from := t.brain.from
+	s.pushOff(p, t, blocks, true)
+	t.brain.from = from
+}
 
 // pushOff pushes a creature so many blocks away from a player.
 func (s *Server) pushOff(p *player, t *thing, blocks float64, past bool) {

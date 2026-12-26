@@ -2762,13 +2762,17 @@ placeholder for Design and the playtest.
   the creature resists. It goes in steps of 0.1 block, each as the creature
   could walk it, and stops at the first wall, raised thing, drop or edge of its
   ground. A basic attack's push and Big Shove's also stop at the first body; a
-  skill's goes past bodies, so that it moves a crowd. An attack under way goes on from the new place;
-  its ground on the floor stays. A push stops no attack.
+  skill's goes past bodies, so that it moves a crowd. An attack under way goes on from the new place
+  (but see `knock` below); its ground on the floor stays. A push stops no attack.
 - **Who stands.** The end boss and rooted creatures never move. Bosses, the
   zones' too, resist all of a push, and large creatures and leaders most of it.
 - **A basic attack** pushes the same creature once in `basic_rest_s`, however
   many keepers hit it. The Sword & Shield's pushes nothing: its combo is
-  locked (#606).
+  locked (#606). Weapons whose balance a push moves, and those of many light
+  hits, are at 0 too. A weapon's balance tests must pass with its push.
+- **`knock` keeps the start of an attack.** A creature that `knock_blocks`
+  pushes in the middle of an attack goes on from where the attack began: the
+  weapons were balanced so. Every other push moves that start along.
 - `Server.putOut` is not a hit: it moves a creature off the ground a wall
   comes up on, whatever it resists. It goes through nothing either.
 - **Poise is off** (`poise.on` is false), so nothing of what follows happens

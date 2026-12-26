@@ -423,6 +423,7 @@ func TestPoiseStopsFlightFromBoo(t *testing.T) {
 func TestBasicAttackSecondCutPushes(t *testing.T) {
 	t.Parallel()
 	r := playWeapon(t, progress.TwinDaggers)
+	poiseOn(r.Server).Weapons[progress.TwinDaggers.ID()] = knockback.Weapon{Push: .1} // 0 in the game
 	r.foe.pos = r.by(-5, 0)
 	r.Handle(r.ann.number, proto.Strike{Skill: 0, Yaw: 0})
 	for end := r.now + 1; len(r.parts.dues) == 0 && r.now < end; {
