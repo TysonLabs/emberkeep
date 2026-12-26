@@ -83,6 +83,7 @@ func wardSpot(t *testing.T, s *Server, kw *keepWard, inside bool, near, far, cle
 func stepTo(s *Server, c *client, pos [3]float64) {
 	p := s.at(c.who)
 	p.settling = false
+	p.pos = pos // also out of a boss's shut arena, as a warp does (#670)
 	s.Handle(c.who, proto.Moved{Pos: pos})
 	p.prev = pos // as if they had stood there for two reports
 }

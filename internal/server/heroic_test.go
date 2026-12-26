@@ -171,7 +171,7 @@ func TestTheModeOfAFightIsFixedAsItBegins(t *testing.T) {
 	}
 }
 
-// A blow from far off begins the fight before the boss notices anyone: the
+// A blow from inside his arena begins the fight before the boss notices anyone: the
 // mode, his health and the clock are those of that blow.
 func TestTheFirstBlowBeginsAHeroicFight(t *testing.T) {
 	t.Parallel()
@@ -179,12 +179,11 @@ func TestTheFirstBlowBeginsAHeroicFight(t *testing.T) {
 	turn(s, cs[0], banner, true)
 	approach(t, s, cs[0], pk)
 	pass(s, sparCue)
-	stepTo(s, cs[0], offEdge(s, pk, 6))
-	s.Tick(0.05)
+	stepTo(s, cs[0], offEdge(s, pk, -2)) // and no turn of his before the blow
 	boss := first(pk)
 	own := boss.most
-	if pk.fought || !pk.fights(s.at(cs[0].who).pos) {
-		t.Fatal("he noticed her, or she is out of his reach")
+	if pk.fought || !pk.arena.stands(s.at(cs[0].who)) {
+		t.Fatal("he noticed her, or she is not in his arena")
 	}
 	p, at := s.at(cs[0].who), s.now
 	if s.hurt(p, boss, 1<<20, at) != true || boss.most != int(math.Round(float64(own)*heroic.Built().Health)) || !boss.isHeroic() {

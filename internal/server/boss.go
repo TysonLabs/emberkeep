@@ -75,7 +75,7 @@ func (s *Server) spawnBoss(r *run, at float64) {
 		brain: &brain{at: at + sparCue, ready: at + sparCue + e.Boss.Pause, rooted: true, wait: e.Boss.Pause, boss: bf},
 	}
 	bf.t = t
-	dv.boss = bf
+	dv.boss, dv.arena.boss = bf, t
 	s.things = append(s.things, t)
 	r.foes = append(r.foes, t)
 	s.tellIn(r.in, nil, t.said())

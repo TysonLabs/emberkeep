@@ -628,6 +628,12 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	if r == nil || p.down || at < p.safeUntil || p.in == proto.Land && at < p.loadsUntil || harm <= 0 || s.scene.NoHarm {
 		return false
 	}
+	if walled(p, by) {
+		return false // the edge of an arena is between them (#670)
+	}
+	if a := by.arena(); a != nil {
+		a.last = s.now
+	}
 	if s.behindGiant(p, at) {
 		return false // the Old Keeper's shield (#485)
 	}

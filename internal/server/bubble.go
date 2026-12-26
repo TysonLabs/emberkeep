@@ -16,7 +16,8 @@ import (
 // the fall, and they are up and whole: where they fell if that is a place to
 // stand with no creature that could reach it, or else on the last safe ground
 // they stood on, or else in the Hearthyard. So nobody gets up into the fight
-// that felled them. When everyone at a place is down, their bubbles open
+// that felled them. One who fell in a boss's fight gets up at the gate of its
+// arena, and after a few seconds with nobody in it up (arena.go, #670). When everyone at a place is down, their bubbles open
 // together, with the first of them. Nothing is lost.
 //
 // A dungeon, the sparring ring and a quest's fight have rules of their own
@@ -48,7 +49,11 @@ func (s *Server) openBubbles(kw *keepWard, rules *keepplan.Wards) {
 		if !p.down {
 			continue
 		}
-		if at := r.opensAt(p, rules); at < p.bubbleUntil {
+		at := r.opensAt(p, rules)
+		if p.gate != nil {
+			at = min(at, p.gateAt) // nobody in the boss's fight was up (#670)
+		}
+		if at < p.bubbleUntil {
 			p.bubbleUntil = at
 			for _, e := range s.fallNews(r, p) {
 				s.tellOf(r, e)
@@ -65,8 +70,11 @@ func (s *Server) openBubbles(kw *keepWard, rules *keepplan.Wards) {
 // openBubble gets a keeper up by themselves, whole, on safe ground.
 func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 	fell, hearth := p.pos, false
+	gate, faces, gated := s.fogGate(p)
 	switch {
 	case s.safeGround(p.pos):
+	case gated:
+		p.pos, p.yaw = gate, faces // #670
 	case p.safeSpot != nil && s.safeGround(*p.safeSpot):
 		p.pos = *p.safeSpot
 	default:
@@ -78,6 +86,10 @@ func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 	}
 	p.resetVitals()
 	p.prev, p.settling, p.safeUntil = p.pos, true, s.now+s.revive().Safe
+	if a := p.arena; a != nil && p.pos != fell {
+		a.leaves(p) // told before they are up, or its edge would hold their body
+		s.tellArena(a, 0)
+	}
 	s.tellUp(kw.run, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.pos != fell {
 		s.dirty = true // where they stand is saved

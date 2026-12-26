@@ -2348,9 +2348,10 @@ of another protocol is.
 
 These are the messages for the potions, orbs, alert beat and leash of #670 and
 for the bosses of #639 and #635 (`internal/proto/survive.go`). **Only
-`StatusAlert` and `StatusEvading` are in use** ([Packs](#packs-notice-chase-and-give-up-670)):
-the server ignores a `Drink` and sends none of the rest, and the game shows
-nothing of them. Nothing here is saved: the save form stays 25.
+`StatusAlert`, `StatusEvading` ([Packs](#packs-notice-chase-and-give-up-670))
+and `Arena` ([Sealed arenas](#sealed-arenas-670)) are in use**: the server
+ignores a `Drink` and sends none of the rest, and the game shows nothing of
+them. Nothing here is saved: the save form stays 25.
 
 | Tag | Message | Who sends it, to whom | When | Used first by |
 |---|---|---|---|---|
@@ -2358,7 +2359,7 @@ nothing of them. Nothing here is saved: the save form stays 25.
 | 199 | `Potions{Charges, Most, Next, From, Until, Refused}` | the server, to its keeper only | they join, their potions change, and after every `Drink`. `Refused` says why one was not drunk: `DrinkEmpty`, `DrinkFull`, `DrinkSoon`, `DrinkCannot` | potions |
 | 200 | `Orb{ID, Source, Thing, Pos, From, Until}` | the server, to the orb's keeper only | an orb comes out of a defeated creature (`OrbCreature`) or at a notch of a boss's bar (`OrbNotch`) | orbs; bosses for the notches |
 | 201 | `OrbGone{ID, Why, At}` | the server, to the orb's keeper only | nobody took it (`OrbOver`), or the server gave its keeper a charge (`OrbCharge`) or health (`OrbHeal`) | orbs |
-| 202 | `Arena{Boss, At, Radius, Half, From, Until, Inside}` | the server, to everyone in that world, and to who comes later | the arena seals, a keeper in `Inside` changes, and it opens (`Until`): the boss is defeated, or resets | boss arenas |
+| 202 | `Arena{Boss, At, Radius, Half, From, Until, Inside}` | the server, to everyone in that world, and to who comes later | the arena seals, a keeper in `Inside` changes, and it opens (`Until`): the boss is defeated, or resets | in use |
 
 The new states of `Status` go to everyone in the world, and to who comes later:
 
@@ -3699,7 +3700,7 @@ round of an elite), or of one dungeon room. Each has a mind of its own for it
 | Packs and elites of the open land, also a Heroic elite | yes | yes | yes |
 | An ambusher with its own `notice` | its own notice; no call reaches it | yes | yes |
 | A dungeon's foes | yes | yes | yes, by the keeper's distance |
-| A site's arena or court: its boss and his guards | the whole site at once, as before | yes | no: the sealed arenas come later |
+| A site's arena or court: its boss and his guards | the whole site at once, as before | yes | no: he is whole at once with nobody left to fight ([Sealed arenas](#sealed-arenas-670)) |
 | A dungeon's mini-boss, and the end boss | come at once, as before | no | no |
 | The old Keep's wards, sparring, quests' creatures, wildlife | as before | no | no |
 | The last Acorn Slinger of his pack, who runs off with his sack | - | - | no: he gets away |
@@ -3796,6 +3797,45 @@ A new-layout world with all five zones, keepers standing among their packs
 | Eighteen in five zones | 115 | 0.259 ms | 0.336 ms | 74 KB/s |
 
 A tick has 50 ms, so creatures need not be sent by distance yet (#595).
+
+
+### Sealed arenas (#670)
+
+`internal/server/arena.go`; its numbers are `world/arenas.json`.
+
+| Fight | Edge | Whole again, bar, gate |
+|---|---|---|
+| A site of the role `arena`: Barf Hound, Mossy Ruin Golem, Crystal Troll, Elder Owlbear | the site's circle, shut while the fight goes on | yes |
+| The last room of a dungeon: its mini-boss, or the end boss | the room's box, shut the same way | whole and bar yes; "Try again" is its gate |
+| A site of the role `court`: Ashen Dread Knight | never shut: other keepers walk through | yes |
+| Roaming bosses (`roam`) and those of a wall | none | no: they are as packs |
+
+- **Begin.** The boss notices, or is hurt by, a keeper who stands inside.
+  Everybody who stands there is in the fight (`player.arena`), also one who does
+  nothing. A friend who walks in later is in it too.
+- **The edge** is a `physics.Edge`, made from the same `proto.Arena` on both
+  sides. The game holds its body inside after each tick (`Player.Enclose`), and
+  the server holds what a game says (`enclosed`). It has no top, so no roll,
+  leap, blink, push, block or flight goes over it. Creatures stay in as well.
+- **Across it** nobody harms anybody (`walled`): a blow or shot at the boss from
+  outside shows the hit with no harm (`bounces`), and he looks up.
+- **Leaving.** Whoever is put elsewhere (a warp, a bubble) or quits has left;
+  `arenaTick` sees it by where they are.
+- **`bossReset`** is the one way back to a whole boss. It runs when nobody in the
+  fight is up, nobody is left, or `idle_s` went by with no blow. It clears the
+  phase (`arena.phase`), the attack, stagger and states, burns, taunts and
+  Heroic mode, puts him in his place and opens the edge. What a boss gets more
+  is to be cleared there too. A Heroic banner stays on, so the next try is
+  Heroic, with a new clock.
+- **Every other end** (beaten, the site sleeps or is emptied, the run closes)
+  goes through `arenaOpens`.
+- **The gate.** On the land those who fell get up together `retry_s` after the
+  last fall, whole, on safe ground outside the edge on the side they came in
+  from (`fogGate`). With a friend up in the fight a bubble opens after its usual
+  12 seconds, at the gate too. A friend inside helps them up where they lie.
+- **The bar.** `Boss` goes to each keeper in a fight of the land, and once more
+  with no `Health` as they are in it no more (`bossBars`).
+- **Later.** Who comes into the world is told of every shut arena (`toldArenas`).
 
 ## The Keep's loot and bounties (#451, part K10)
 

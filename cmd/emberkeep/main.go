@@ -605,15 +605,17 @@ type game struct {
 	secrets secretsTold
 	// keepLoot is the Keep's chests and the keeper's bounties (#451).
 	keepLoot  keepLootTold
-	quests    questTold     // the quests and their screens (#464, quest_*.go)
-	waypoint  waypoint      // the keeper's own pin on the Map (waypoint.go, #633)
-	rack      rackTold      // the first weapon, asked for (rack.go, #609)
-	waystones waystonesTold // which are lit, and the swirls (waystones.go, #633)
-	warp      partyWarp     // the way to a party far away (partywarp.go, #609)
-	heroic    heroicTold    // which banners are on, and the best times (heroic.go, #635)
-	jokes     pipJokes      // Pip's jokes (pip_jokes.go)
-	marks     marks         // the moments the player marked (marks.go, #622)
-	slow      slowWatch     // the moments the game was slow (slow.go)
+	quests    questTold          // the quests and their screens (#464, quest_*.go)
+	waypoint  waypoint           // the keeper's own pin on the Map (waypoint.go, #633)
+	rack      rackTold           // the first weapon, asked for (rack.go, #609)
+	waystones waystonesTold      // which are lit, and the swirls (waystones.go, #633)
+	warp      partyWarp          // the way to a party far away (partywarp.go, #609)
+	arenas    map[int]*shutArena // the shut arenas, by their boss (arenas.go, #670)
+	landBoss  *bossShown         // the boss of the land whose bar shows, or nil
+	heroic    heroicTold         // which banners are on, and the best times (heroic.go, #635)
+	jokes     pipJokes           // Pip's jokes (pip_jokes.go)
+	marks     marks              // the moments the player marked (marks.go, #622)
+	slow      slowWatch          // the moments the game was slow (slow.go)
 	// wardWaitFrom is when a -ward-wait picture started waiting for a
 	// ward (wardWaitOver).
 	wardWaitFrom float64
@@ -933,11 +935,18 @@ func (g *game) toggleFlying() {
 	if g.flying && !g.open(float64(g.cam.X), float64(g.cam.Z)) {
 		return // the body may not come down on land that is closed
 	}
+	arena, held := g.enclosure()
+	if held && !g.flying {
+		return // nobody flies out of a boss's arena (#670)
+	}
 	g.flying = !g.flying
 	if g.flying {
 		return
 	}
 	g.player = physics.Player{Pos: [3]float64{float64(g.cam.X), float64(g.cam.Y) - physics.EyeHeight, float64(g.cam.Z)}}
+	if held {
+		g.player.Pos = arena.Keep(g.player.Pos) // the fight began as they flew
+	}
 	g.player.Free(g.valley)
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
@@ -1194,6 +1203,9 @@ func (g *game) tick(in physics.Input) {
 	jumps := g.player.OnGround && (in.Jump || in.Hop > 0) && !blowHops
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
+	if e, in := g.enclosure(); in {
+		g.player.Enclose(g.valley, before, e) // a boss's arena (#670)
+	}
 	g.to = eye(&g.player)
 	if jumps && !g.player.OnGround && g.player.Vel[1] > 0 {
 		g.tell(proto.Motion{What: proto.MotionJump}) // a quest counts them (#473)
@@ -2651,7 +2663,7 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 		sc.keepChests, sc.keepChestT = g.keepChestsNow(), now
 		sc.quest.world = g.questWorldNow()
 		sc.rack, sc.waystones = g.rackNow(), g.waystonesNow()
-		sc.heroic = g.heroicNow()
+		sc.heroic, sc.arenas = g.heroicNow(), g.arenaWalls()
 		sc.sparRing = g.at.realm == proto.Grounds && !g.busy()
 		seen := g.cam
 		if g.shakes() {

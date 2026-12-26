@@ -241,7 +241,11 @@ func (s *Server) around(p *player, b blow) {
 		harm, crit = s.critical(p, harm, b.lands) // a spin of the blade is a melee hit (#635)
 	}
 	for _, t := range s.things {
-		if !s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {
+		if !s.inside(t.in, area, t.pos, t.girth) {
+			continue
+		}
+		if !s.mayHurt(p, t, b.lands) {
+			s.bounces(p, t, b.lands) // #670
 			continue
 		}
 		if s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit) {
@@ -334,6 +338,9 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 		s.perksHit(p, t, raw, harm, at, cause)
 	}
 	if harm > 0 {
+		if a := t.arena(); a != nil {
+			a.last = s.now
+		}
 		s.alarm(p, t)
 		s.fumbles(p, t, at)
 	}
@@ -419,6 +426,9 @@ func (s *Server) flyShot(f *shot) bool {
 		for _, t := range s.things {
 			at, ok := shotMeets(from, to, t, sh.Width)
 			when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
+			if ok && !(blocked && blockAt <= at) && walled(f.by, t) {
+				s.bounces(f.by, t, when) // #670
+			}
 			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || (sh.Hops != nil || sh.Through > 0) && slices.Contains(f.hit, t) || f.passes(t) {
 				continue
 			}

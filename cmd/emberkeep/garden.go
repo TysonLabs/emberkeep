@@ -37,7 +37,7 @@ var (
 // bossShown is the boss or mini-boss whose bar shows, as the server last
 // said (proto.Boss). Times are server seconds.
 type bossShown struct {
-	id, kind, phase int // phase is -1 for a mini-boss
+	id, kind, phase int // phase is -1 for a mini-boss of a dungeon
 	weak, mend      [2]float64
 	mendAt          [3]float64
 	mendRadius      float64
@@ -45,12 +45,22 @@ type bossShown struct {
 
 // bossHears takes what the server says of a boss.
 func (g *game) bossHears(e proto.Boss) {
-	d := g.dungeon
-	if d == nil || kindOf(e.Kind) == nil || e.Phase < -1 || e.Phase > proto.PhaseBlossom ||
+	if kindOf(e.Kind) == nil || e.Phase < -1 || e.Phase > proto.PhaseBlossom ||
 		!finite(e.Weak[0], e.Weak[1], e.Mend[0], e.Mend[1], e.MendAt[0], e.MendAt[1], e.MendAt[2], e.MendRadius) {
 		return
 	}
-	d.boss = &bossShown{id: e.ID, kind: e.Kind, phase: e.Phase, weak: e.Weak, mend: e.Mend, mendAt: e.MendAt, mendRadius: e.MendRadius}
+	if e.Health == 0 && g.dungeon == nil { // the keeper is in that fight no more (#670)
+		if g.landBoss != nil && g.landBoss.id == e.ID {
+			g.landBoss = nil
+		}
+		return
+	}
+	b := &bossShown{id: e.ID, kind: e.Kind, phase: e.Phase, weak: e.Weak, mend: e.Mend, mendAt: e.MendAt, mendRadius: e.MendRadius}
+	if d := g.dungeon; d != nil {
+		d.boss = b
+	} else {
+		g.landBoss = b
+	}
 	if t := g.things[e.ID]; t != nil && e.Health >= 0 && e.Health <= t.most {
 		if e.Health > t.health {
 			t.loss.mend(e.Health) // it mended: the bar grows back
@@ -62,15 +72,18 @@ func (g *game) bossHears(e proto.Boss) {
 // bossNow gives the boss whose bar shows now and its thing, or nil: it
 // shows while the boss is in the world and not fading.
 func (g *game) bossNow() (*bossShown, *seen) {
-	d := g.dungeon
-	if d == nil || d.boss == nil {
+	b := g.landBoss // #670
+	if d := g.dungeon; d != nil {
+		b = d.boss
+	}
+	if b == nil {
 		return nil, nil
 	}
-	t := g.things[d.boss.id]
+	t := g.things[b.id]
 	if t == nil || t.beast == nil || t.beast.fading {
 		return nil, nil
 	}
-	return d.boss, t
+	return b, t
 }
 
 // overhead gives the things whose health shows over their heads: all but
@@ -110,8 +123,8 @@ func (g *game) bannerDrop() float32 {
 }
 
 // drawBossBar draws the bar of the boss or mini-boss at the top of the
-// screen: its name, its health, and for the end boss its three phases'
-// marks, root, thorn and blossom, the ones gone dimmed.
+// screen: its name, its health with a notch at each quarter (#670), and for
+// the end boss its three phases' marks, root, thorn and blossom, the ones gone dimmed.
 func (s *scene) drawBossBar(g *game) {
 	b, t := g.bossNow()
 	if b == nil {
@@ -139,7 +152,15 @@ func (s *scene) drawBossBar(g *game) {
 	bar := ui.Rect{X: x, Y: nameY + float32(ui.Heading) + 6, W: wide, H: bossBarTall}
 	most := float32(max(1, t.most))
 	k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
-	if b.phase < 0 {
+	for i := range 3 { // sky blue ahead, dim once it is past
+		share := float32(i+1) / 4
+		ink := ui.Border
+		if float32(t.health) > share*most {
+			ink = ui.Sky
+		}
+		k.Box(ui.Rect{X: bar.X + bar.W*share - 2, Y: bar.Y - 2, W: 4, H: bar.H + 4}, ink, ui.Cream, 1)
+	}
+	if b.kind != proto.NatureElemental {
 		return
 	}
 	// The marks sit on the bar where each phase starts: Roots at the full
@@ -293,7 +314,7 @@ func (g *game) gardenNow(local float64) gardenMarks {
 			}
 		}
 	}
-	if b, t := g.bossNow(); b != nil && b.phase >= 0 {
+	if b, t := g.bossNow(); b != nil && b.kind == proto.NatureElemental {
 		k := t.beast.kind
 		at := t.beast.shown
 		if now >= b.weak[0] && now <= b.weak[1] {

@@ -101,6 +101,7 @@ func TestComingAndGoingHealsNoCreature(t *testing.T) {
 	share, own := healthLeft(boss), boss.most
 	shown := float64(boss.health) / float64(boss.most)
 	for i := range 12 {
+		pk.arena.last = s.now // as a blow between them does
 		comes(s, pk, cs[1], true)
 		pass(s, 1.5)
 		if boss.most <= own {
@@ -139,6 +140,7 @@ func TestHoppingInAndOutWeakensNoBoss(t *testing.T) {
 		comes(s, pk, cs[2], i%2 == 1)
 		before := healthLeft(boss)
 		boss.health -= harm
+		pk.arena.last = s.now // as that blow does
 		pass(s, 4)
 		if boss.most != strong {
 			t.Fatalf("hop %d: %d health, not %d", i, boss.most, strong)
