@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "id": "censer_heals",
+  "name": "The Ember Censer's orb and pulse",
+  "do": "Click for the blue orb. Take a hit or two, then press 1. With a friend here, heal them.",
+  "ask": ["Did the orb go to the right one?", "Did the pulse come in time?"],
+  "level": 3,
+  "weapons": [{"id": "ember_censer"}, {"id": "sword_shield"}],
+  "place": {"zone": "mossy_meadowlands", "site": "pocket"},
+  "creatures": [{"id": "sproutling", "level": 3, "count": 6}, {"id": "swamp_bear", "level": 3, "count": 1}],
+  "hour": 11
+}

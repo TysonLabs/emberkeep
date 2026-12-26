@@ -7,7 +7,7 @@
 | Needs | Nothing |
 | Place | The lesson ground (a scene) |
 | Time | 3 minutes |
-| Teaches | Ring of Embers, Ember Wave, standing in a friend's ring |
+| Teaches | Ring of Embers, Hearth-Mend, standing in a friend's ring |
 | Gives | **Ember Censer**, 1 Memory |
 
 **The idea.** The training dummy has had a hard life. Make it feel better.

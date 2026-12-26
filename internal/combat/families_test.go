@@ -78,7 +78,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if ring.Spot == nil || ring.Spot.Heal == 0 || ring.Harm != 0 {
 		t.Errorf("ring of embers heals and harms nothing: %+v", ring)
 	}
-	// Hearth-Mend (#606): an orb, out at 200 ms and ready again at 650, that
+	// Hearth-Mend (#606): an orb, out at 200 ms and ready again at 690, that
 	// looks for a hurt friend within 16 blocks and harms less than a swing.
 	censer := Of(progress.EmberCenser)
 	orb := censer.Basic
@@ -86,7 +86,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if sh := orb.Shot; !ok || sh == nil || !sh.Pierce || sh.Range != 16 || sh.Width != 1.5 || orb.Harm >= Of(progress.SwordShield).Basic.Harm || mend.Heal != 12 {
 		t.Errorf("hearth-mend: %+v, shot %+v, mends %+v", orb, sh, mend)
 	}
-	if orb.Act != pose.CenserMend || orb.Act.Reach != 0 || ring.Act != pose.Blessing || orb.Act.Hit != 0.2 || math.Abs(orb.Act.Length()-0.65) > 1e-9 {
+	if orb.Act != pose.CenserMend || orb.Act.Reach != 0 || ring.Act != pose.Blessing || orb.Act.Hit != 0.2 || math.Abs(orb.Act.Length()-0.69) > 1e-9 {
 		t.Errorf("the censer plays %s and %s", orb.Act.Name, ring.Act.Name)
 	}
 	// Sanctuary Pulse, on key 1: it harms nothing.
@@ -140,9 +140,9 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"slow arrow":   {`"speed_blocks_s": 30, "range_blocks": 24`, `"speed_blocks_s": 0, "range_blocks": 24`, "speed_blocks_s"},
 		"thin arrow":   {`"range_blocks": 24, "width_blocks": 1.25`, `"range_blocks": 24, "width_blocks": 0.5`, "rule 4"},
 		"small circle": {`"radius_blocks": 2.5, "seconds": 2`, `"radius_blocks": 1, "seconds": 2`, "rule 4"},
-		"heal and harm": {`"harm": 0,
-      "wait_s": 12`, `"harm": 3,
-      "wait_s": 12`, "rule 9"},
+		"heal and harm": {`"clip": "blessing",
+      "harm": 0`, `"clip": "blessing",
+      "harm": 3`, "rule 9"},
 		"unknown clip":   {`"clip": "censer-mend"`, `"clip": "dance"`, "clip \"dance\""},
 		"another's file": {`"id": "bow"`, `"id": "fire_staff"`, `want "bow"`},
 		"no such weapon": {`"id": "bow"`, `"id": "spoon"`, "is not a weapon type"},

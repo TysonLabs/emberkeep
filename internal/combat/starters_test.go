@@ -20,7 +20,7 @@ var starterSums = map[progress.Type]string{
 	progress.SwordShield: "00379fa7375ea46b",
 	progress.Bow:         "96cb4a910c40e87c",
 	progress.FireStaff:   "88ca738312cf0c16",
-	progress.EmberCenser: "7258495a5a23dc4d",
+	progress.EmberCenser: "b634254b4325e8af",
 }
 
 func TestTheStartersAreAsBefore(t *testing.T) {

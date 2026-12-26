@@ -113,9 +113,11 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
+| `internal/duel` | How hard keepers hit each other in a friendly duel (#635): reads `data/duel/duel.json` strictly (`Read`, `Built`). The rules are `internal/server/duel.go`. No graphics |
 | `internal/knockback` | How far hits push creatures, what each creature resists, and the poise of the strong ones (#639): reads `data/knockback/knockback.json` strictly (`Read`, `Built`). The server's side is `internal/server/knockback.go`. No graphics library dependency. See "Pushes and poise" |
 | `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are the server's loot on the ground ([below](#loot-on-the-ground-604)). It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
+| `internal/heroic` | The Heroic challenges' numbers and bosses (#635): reads `data/world/heroic.json` strictly (`Read`, `Built`), and gives how long a Heroic warning is ([below](#heroic-challenges-and-best-times-635)) |
 | `internal/homekeep` | The Home Keep's rebuild stages (#549, [The Home Keep's stages](home-keep.md)): reads `data/world/home_keep.json` strictly (`Read`, `Built`), gives a world's stage from its keepers' deeds (`Reached`) and what is open at it (`Opens`, `At`) |
 | `internal/homehex` | The Home Hex of the Home layout (#549, [The Home Keep](home-keep.md#the-home-hex)): its ground (`NewGround`), and all that stands in it at each stage of the Home Keep (`Stamp`), with the places of the arches, the board and the pedestals. `internal/worldgen` puts it into the land (`homehex.go`) |
 | `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts, swims, curls up, sits, pounces and walks in a row. No graphics library dependency. See "Wildlife" |
@@ -2777,7 +2779,7 @@ holds every number to the skill-shot rules:
 | `shot.range_blocks` | How far it flies (rule 3) | 1 to 32 |
 | `shot.width_blocks` | How wide it is (rule 4) | 1 to 4 |
 | `shot.assist_deg` | How far it may lean toward an enemy | 0 to 30 |
-| `shot.pierce` | Optional (#343): it flies on through what it hits, hitting each enemy in its path once, until a solid block or its range. The Ember Censer's Ember Wave | `true` or left out |
+| `shot.pierce` | Optional (#343): it flies on through what it hits, hitting each enemy in its path once, until a solid block or its range. The Ember Censer's Hearth-Mend, at enemies | `true` or left out |
 | `shot.burn` | Optional: `harm`, `ticks`, `every_seconds` after a hit | 1 to 100, 1 to 20, 0.1 to 5 |
 | `spot.range_blocks` | How far from the body it may be placed | 1 to 32 |
 | `spot.radius_blocks` | Its size (rule 4) | 1.5 to 8 |
@@ -3068,7 +3070,8 @@ What a zone's leaders and bosses and a dungeon's bosses drop of
 
 - **Who rolls.** Each keeper who earned the win has a roll of their own
   (`loot.Catalogue.Roll`), in the zone's tier: a leader or an elite is
-  `pack_leader` at its `loot_chance`, and a zone's boss is `boss`. An ordinary
+  `pack_leader` at its `loot_chance`, and a zone's boss is `boss`. Beaten in its
+  Heroic challenge they are `heroic_leader` and `heroic_boss`. An ordinary
   weapon is of a type the keeper has learned. The tier's material and the
   essence go to the kit at once. Small creatures drop nothing, so `enemy` is not
   rolled, and `raid_boss` waits for the raid. The Keep's wards, chests and
@@ -3277,7 +3280,7 @@ back wall. It is tuned to be hard for one keeper at level 10.
   harm, and its `Hurt` has `Weak` set (protocol 13, #340) so the games
   show `×2!`. Every weapon's blow lands through `hurt`: swings, Shield
   Slam, arrows, bolts and their burn, placed circles and ember waves
-  (each enemy an Ember Wave passes through, #343). The
+  (each enemy a Hearth-Mend passes through, #343). The
   blast's radius (5.8) leaves a sword swing (4.5 + the boss's girth 2.2
   = 6.7) and Shield Slam (6 + 2.2 = 8.2) able to reach from where it
   misses a keeper (radius + `physics.HalfWidth` = 6.3); a test holds the
@@ -3592,6 +3595,37 @@ zone with hexagons and a creature the game does not have.
   roll their own drop for its level too, at its `loot_chance`, but never for a key of the Keep. It counts on
   the zone bounties of a Home world (`countZoneDefeat`).
 - **Nothing is saved.** A server that starts has every site full and asleep.
+
+#### Heroic challenges and best times (#635)
+
+A keeper turns a boss's challenge on or off at its banner
+(`Land.Banners`, `internal/server/heroic.go`). The bosses are those of
+`data/world/heroic.json`: the Swamp Bear, the Crystal Troll, the Amber Treant,
+the Elder Owlbear and the Ashen Dread Knight. The Heartfire Dragon waits for #579.
+
+- **The mode is fixed as the fight begins** (`fightBegins`), when the site's
+  creatures notice a keeper, or at the first blow to the boss if that is sooner. The banner cannot be turned until the
+  boss is beaten or the site is whole again. What is rolled for is the fight's
+  mode, not the banner's.
+- **Heroic** changes only the boss: its health (`den.most`), its harm
+  (`thing.power`), its rest (`brain.wait`) and its warnings (`heroicShift`). The
+  `WindUp` event has the shorter time, and `creature.Attack.Clock` moves the boss as much
+  faster through its own way, on the server and in the game, so it is where its
+  hit is. No other creature of the site changes, and a normal fight has none of it.
+- **The banner turns itself off** after a Heroic win, and when no keeper has been within the
+  site's `wake_reach` of it or of the site for `sleep_after`. It stays on after a
+  fight that was lost. It is not saved.
+- **The time** runs from the first harm a keeper does to the boss to the harm that
+  beats it (`bossHit`), by the hits' own server times. It starts again from
+  nothing after a reset (nobody in the leash for `heal_after`), when the site
+  sleeps, and when the server starts.
+- **Alone or a party** is by the rule that makes the pack healthier: a fight that ever had two keepers within the
+  leash and `join_reach` is a party's, whoever leaves. One who leaves the game
+  and comes back in the same fight is one keeper.
+- **What is kept** (`keepBest`): for each boss the fastest of normal and
+  Heroic, alone and party, with the names of up to four who stood in the leash.
+  An equal time does not replace one. It is in the save (`feats.Bests`).
+- For a boss with more than one site, a normal win at any of them counts.
 
 **Measured.** Four keepers, each in a pocket of their own with the most it
 has (25 December 2026, one busy Mac, other creatures in place of the meadow's;

@@ -63,6 +63,12 @@ var Movement embed.FS
 //go:embed knockback/*.json
 var Knockback embed.FS
 
+// Duel holds the numbers of friendly duels: duel/duel.json, read by
+// internal/duel (#635). See "duel/duel.json" in docs/tooling.md.
+//
+//go:embed duel/*.json
+var Duel embed.FS
+
 // Progress holds Season 1's progression: progress/progress.json, the XP
 // each level needs, what each win gives, and the levels that bring a pick
 // (#322). See "progress.json" in docs/tooling.md.

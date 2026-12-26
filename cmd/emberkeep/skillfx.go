@@ -235,7 +235,7 @@ func showSkillLook(g *game, f progress.Type, place int, name string, now float64
 	switch sk.ID {
 	case "raise_shield":
 		play(0.6)
-	case "shield_bang", "spin_slash", "fire_ring", "arcane_nova":
+	case "shield_bang", "spin_slash", "fire_ring", "arcane_nova", "sanctuary_pulse":
 		play(sk.Act.HitTime() + 0.12)
 	case "shield_charge":
 		play(0.3)

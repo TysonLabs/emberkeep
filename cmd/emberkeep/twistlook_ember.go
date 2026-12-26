@@ -97,7 +97,7 @@ func (g *game) rocketLook(who int, seed uint32, at [3]float64, s *combat.Skill) 
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, id: int(seed), family: progress.FireStaff, friend: friend(who), faint: friend(who), tw: twistSeen{id: "rocket", from: at, still: g.settings.ReducedMotion}},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 1, id: int(seed), family: progress.FireStaff, friend: g.faint(who), faint: g.faint(who), tw: twistSeen{id: "rocket", from: at, still: g.settings.ReducedMotion}},
 		who: who, seed: seed, from: from, until: from + max(s.Move.Seconds, rocketTime), follow: true, ride: true})
 }
 

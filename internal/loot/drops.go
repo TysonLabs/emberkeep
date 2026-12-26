@@ -11,19 +11,21 @@ import (
 type Source int
 
 const (
-	FromEnemy      Source = iota // an ordinary enemy
-	FromPackLeader               // the leader of a pack
-	FromBoss                     // a zone's boss
-	FromRaidBoss                 // the boss of a raid
+	FromEnemy        Source = iota // an ordinary enemy
+	FromPackLeader                 // the leader of a pack
+	FromBoss                       // a zone's boss
+	FromRaidBoss                   // the boss of a raid
+	FromHeroicLeader               // the leader of a pack, beaten in its Heroic challenge (#635)
+	FromHeroicBoss                 // a zone's boss, beaten in its
 	// Sources is how many there are.
 	Sources
 )
 
-var sourceIDs = [Sources]string{"enemy", "pack_leader", "boss", "raid_boss"}
+var sourceIDs = [Sources]string{"enemy", "pack_leader", "boss", "raid_boss", "heroic_leader", "heroic_boss"}
 
 // drop gives what a source drops, which is one of Sources.
 func (c *Catalogue) drop(from Source) Drop {
-	return [Sources]Drop{c.Drops.Enemy, c.Drops.PackLeader, c.Drops.Boss, c.Drops.RaidBoss}[from]
+	return [Sources]Drop{c.Drops.Enemy, c.Drops.PackLeader, c.Drops.Boss, c.Drops.RaidBoss, c.Drops.HeroicLeader, c.Drops.HeroicBoss}[from]
 }
 
 // Rand is where rolls come from: math/rand/v2's *Rand is one.

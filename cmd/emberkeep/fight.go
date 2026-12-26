@@ -128,7 +128,7 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 // Sparring strikes nothing.
 func (g *game) free() bool {
 	act, _, _, _ := g.anim.Acting()
-	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && (act == nil || g.guardRested()) && !g.downed()
+	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && (act == nil || g.guardRested()) && !g.downed() && !g.duelBars()
 }
 
 // attack is a click of the attack button: the skill that is aimed, or the
@@ -204,7 +204,7 @@ func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill)
 	for i := range s.Turns() { // more than one is a Spinning Top's, which goes where its keeper goes (#481)
 		at0 := from + float64(i)*s.TurnEvery()
 		look := spotLook{at: at, radius: s.Around, yaw: yaw, patch: true, id: int(seed) + i, ability: skillLooks[s.ID].around,
-			look: skillTwist(s), friend: friend(who), level: g.weaponLevel(who, f)}
+			look: skillTwist(s), friend: g.faint(who), level: g.weaponLevel(who, f)}
 		look.heal = s.ID == sanctuaryPulse
 		if skillLooks[s.ID].rounds {
 			look.family, look.skill = ownerOf(s.ID)
@@ -224,7 +224,7 @@ func (g *game) previewCast(who int, seed uint32, at [3]float64, s *combat.Skill)
 	}
 	from := g.sclock.server(g.now())
 	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true, id: int(seed), ability: skillLooks[s.ID].fall,
-		friend: friend(who), level: g.weaponLevel(who, progress.FireStaff)},
+		friend: g.faint(who), level: g.weaponLevel(who, progress.FireStaff)},
 		who: who, seed: seed, from: from, until: from + s.Act.HitTime()})
 }
 

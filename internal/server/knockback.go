@@ -55,6 +55,10 @@ func (s *Server) stands(t *thing) knockback.Stand {
 // skill's push goes past the other bodies (past), so that it moves a crowd,
 // and ends where there is room; the others stop at the first body.
 func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
+	if t.of != nil && blocks > 0 {
+		s.hinder(t, hinderPush, s.now) // #635
+		return
+	}
 	d := math.Hypot(dx, dz)
 	blocks *= 1 - s.stands(t).Resists
 	if t.steady() || d == 0 || blocks <= 0 {
@@ -146,6 +150,10 @@ func (s *Server) pushFrom(t *thing, from [3]float64, blocks float64, past bool) 
 // player. An attack that the creature is in the middle of goes on from where
 // it began, as the balance of these skills was measured.
 func (s *Server) knock(p *player, t *thing, blocks float64) {
+	if t.of != nil {
+		s.push(t, 1, 0, blocks, true) // #635
+		return
+	}
 	if t.brain == nil {
 		return
 	}

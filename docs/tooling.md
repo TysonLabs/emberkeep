@@ -65,8 +65,10 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `audio/events/*.json`, `audio/places/*.json`, `audio/music/*.json`, `audio/voices/*.json` | 1 each | `internal/audio` (`tables.go`); they are checked against each other and the recipes | [Sound](audio.md) |
 | `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
+| `world/heroic.json` | 1 | `internal/heroic`; `playground -validate` checks that each boss is a creature at that site of that zone | "world/heroic.json" below |
 | `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
 | `knockback/knockback.json` | 1 | `internal/knockback` | "Pushes and poise" in [Architecture](architecture.md), and "knockback/knockback.json" below |
+| `duel/duel.json` | 1 | `internal/duel` | [Friendly duels](server.md#friendly-duels), and "duel/duel.json" below |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
@@ -106,6 +108,34 @@ The day and night of the land (#400). Each name ends in its unit.
 | `start_hour` | 0 to less than 24 | The hour a new world starts at (8) |
 | `night_from_hour`, `night_to_hour` | sunset to 24, 0 to sunrise | When the night's animals are out (19.5 to 5) |
 | `keys` | 2 or more, hours in order | The sky at some hours: `hour`, `sky` (overhead) and `horizon` (also the fog), `sky_light` and `sun_light` (the share of the day's light for each colour: `#ffffff` is the full day; at night the sun's is the moon's), and `stars` (0 to 1). Colours are `#rrggbb`. Between two keys the look is mixed; after the last it mixes towards the first |
+
+### world/heroic.json
+
+The bosses with a Heroic challenge, and how much harder they are in it (#635). The first five values multiply the boss's own.
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people |
+| `health`, `harm` | Its whole health (1 to 5) and the harm of its hits (1 to 3) |
+| `wait` | Its rest after its ordinary attack, 0.5 to 1 |
+| `warning` | The time from the start of a warning to the hit, 0.5 to 1. A lob keeps its own |
+| `least_warning_s` | No warning is made shorter than this, in seconds: 0.65 to 2. An attack that already warns for less keeps its own |
+| `bosses[]` | `creature` (its id, also in the save: do not change it), `name` on screen, `zone`, and the role of its `site` |
+
+What it drops is `heroic_leader` or `heroic_boss` in `gear/catalogue.json`.
+
+### duel/duel.json
+
+Friendly duels (#635). **Every number is a placeholder.**
+
+| Key | Range | What it is |
+|---|---|---|
+| `note` | | Words for people |
+| `harm_share` | 0.05 to 2 | The share of a blow's harm that a rival takes |
+| `round_s` | 20 to 300 | The longest round |
+| `slow.share` | 0.3 to 1 | The share of their speed a rival keeps when a push, stun or freeze reaches them |
+| `slow.most_s` | 0 to 2 | The longest such slow |
+| `slow.rest_s` | 1 to 30 | The time after a slow in which there is no other |
 
 ### knockback/knockback.json
 
@@ -256,7 +286,7 @@ file has no field for one. Words are for a child of six: short and plain.
 | `perk_numbers` | How much each perk does ([Perks](loot_and_gear.md#perks)): a share is more than 0 and at most 1, `blocks` at most 16, and a time in seconds at most 60. Muck Walker and Breath Blocker have none |
 | `uniques[]` | The signature pieces, always Legendary: `id`, `name`, `slot`, `tier`, `weapon` (a weapon type, for a main-hand piece only), `model` (the file's name without `.vox`, or `""` while there is no file: the piece is known but does not drop) and `perk` |
 | `perk_chance` | How often a `rare` and an `epic` piece that drops has a perk (0 to 1) |
-| `drops` | For an `enemy`, a `pack_leader`, a `boss` and a `raid_boss`, what each keeper gets: `materials` (least and most) at `material_chance`; `pieces` pieces (0 to 10), each at `piece_chance`, their `rarities` in percent (they make 100, and Legendary is 0); and one of the zone's uniques at `unique_chance`, or an Epic piece in a zone with none that has a model |
+| `drops` | For an `enemy`, a `pack_leader`, a `boss`, a `raid_boss`, and a `heroic_leader` and a `heroic_boss` (a boss beaten in its [Heroic challenge](architecture.md#heroic-challenges-and-best-times-635)), what each keeper gets: `materials` (least and most) at `material_chance`; `pieces` pieces (0 to 10), each at `piece_chance`, their `rarities` in percent (they make 100, and Legendary is 0); and one of the zone's uniques at `unique_chance`, or an Epic piece in a zone with none that has a model |
 
 A creature may have `"by_party": true`. Its number is then not rolled: it is the least of
 `count` for one keeper, the most for four or more, and evenly between for two and three.

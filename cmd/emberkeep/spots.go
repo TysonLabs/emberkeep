@@ -333,7 +333,7 @@ func (g *game) volleyAt(now float64) volley {
 				out.spots = append(out.spots, g.partForm(s, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
 					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch,
 					length: s.Length, width: s.Width, yaw: s.Yaw, tw: g.twistOf(s), look: spotTwist(s), mix: s.Mix,
-					friend: friend(s.Who) && s.Skill != giantSkill, faint: s.Skill != giantSkill && g.mixFaint(s.Mix, s.Who, s.From) && !(s.Heal && g.nearMend(s.At, s.Radius)), level: g.weaponLevel(s.Who, s.Family)}, now))
+					friend: g.faint(s.Who) && s.Skill != giantSkill, faint: s.Skill != giantSkill && g.mixFaint(s.Mix, s.Who, s.From) && !(s.Heal && g.nearMend(s.At, s.Radius)), level: g.weaponLevel(s.Who, s.Family)}, now))
 			}
 		}
 	}

@@ -78,7 +78,7 @@ func (s *Server) hurtNear(p *player, from [3]float64, reach float64) *player {
 	f := &shot{in: p.in, by: p}
 	for _, o := range s.players {
 		_, d := toward(from, chest(o.pos))
-		if d <= reach && f.hurtFriend(o) && s.clear(p.in, from, chest(o.pos)) {
+		if d <= reach && f.hurtFriend(o) && s.mayHelp(p, o) && s.clear(p.in, from, chest(o.pos)) {
 			out, reach = o, d
 		}
 	}
@@ -151,7 +151,7 @@ func (s *Server) sanctuaryPulse(p *player, b blow) bool {
 	area := combat.Area{Form: combat.Circle, At: p.pos, Radius: b.skill.Around}
 	for _, o := range s.players {
 		switch {
-		case !o.here || o.in != p.in || !s.inside(o.in, area, o.pos, physics.HalfWidth):
+		case !o.here || o.in != p.in || !s.mayHelp(p, o) || !s.inside(o.in, area, o.pos, physics.HalfWidth):
 		case o.down:
 			s.waitsLess(o, h.Down)
 		default:

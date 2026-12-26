@@ -575,7 +575,8 @@ Talents & Abilities tiles are easy to understand.
 
 - **The skill bar.** The fighting bar has four skill slots, keys 1 to 4.
   At weapon level 1 the Bow starts with Volley and Rain of Arrows, and
-  the Fire Staff with Arcane Nova and Burning Ground.
+  the Fire Staff with Arcane Nova and Burning Ground, and the Ember Censer
+  with Sanctuary Pulse and Ring of Embers.
   Other weapons start with their signature skill alone.
 - **Piercing Arrow.** Get the Bow to level 6: the level-up says "New
   skill: Piercing Arrow! Press K to put it on your bar" (Volley, Rain of
@@ -727,8 +728,8 @@ Report any effect that is hard to see, or hides an enemy's danger ring.
   their own way. The Bow's arrows trail a thin ribbon of white light, and
   a full draw twinkles at the string. Rain of Arrows falls as streaks of
   light that puff where they land. The Lantern Bolt trails glowing embers.
-  Burning Ground has golden flames over a circle of runes. The Ember Wave
-  is a sweeping crescent of gold. Ring of Embers has sky-blue runes and
+  Burning Ground has golden flames over a circle of runes. Hearth-Mend
+  is a small sky-blue orb. Ring of Embers has sky-blue runes and
   rising lights. The Nature Elemental glows gold when it is weak, and a
   ×2 blow bursts into gold stars. Try each on High and on Low effects,
   and with Reduced motion. Tell us if any effect hides an enemy's orange
@@ -773,6 +774,12 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   key 2 at first, and on the Abilities page (K) it can go on any key.
   Arrows fall from the sky into the gold circle with small cream puffs.
   The bow is in your left hand now, in both views.
+- **The Ember Censer's orb and pulse** (#606; `-scene censer_heals`, best
+  with two players). Click with nobody hurt: the blue orb goes for the
+  enemy near your aim. Let your friend take a hit and click again, looking
+  anywhere: the orb flies to them, and a blue `+12` rises. Press 1: a blue
+  ring runs out and heals you and friends inside. Let a friend fall and
+  press 1 beside them: their wait is half as long, once for each fall.
 - **The Fire Staff's moves** (#342, #606; `-scene staff_shots`). Pick the
   Fire Staff. It stands beside you when you stop, and you carry it forward
   when you run. Hold left click for Lantern Bolts, quick and gold, near and

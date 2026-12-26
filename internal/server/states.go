@@ -82,6 +82,9 @@ func (s *Server) warded(p *player, harm int, at float64) int {
 // skill. A ward they still have that takes more stays; the time is the
 // new ward's.
 func (s *Server) giveWard(p, by *player, w *combat.Ward, at float64) {
+	if !s.mayHelp(by, p) {
+		return // #635
+	}
 	left := w.Absorb
 	from := at
 	if at >= p.wardFrom && at < p.wardUntil {
@@ -124,6 +127,10 @@ func (s *Server) taunted(t *thing) *player {
 // pin holds a creature a shot hit from walking until a moment (Snare
 // Arrow). The dummy does not walk.
 func (s *Server) pin(t *thing, until float64) {
+	if t.of != nil {
+		s.hinder(t, until-s.now, s.now) // #635
+		return
+	}
 	if t.brain != nil {
 		t.pinUntil = max(t.pinUntil, until)
 		s.tellThing(t, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // its vines (#371 S5)

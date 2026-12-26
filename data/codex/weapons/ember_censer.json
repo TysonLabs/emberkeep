@@ -7,11 +7,12 @@
       "icon": "friends",
       "chips": ["Support", "Weapon"],
       "summary": "A warm lantern that looks after friends.",
-      "body": "Its rings heal, its shield guards, and its smoke makes enemies sleepy. Blue with a plus means it helps you!",
+      "body": "Its orb finds a hurt friend by itself, and its Pulse heals all round you. Its rings heal, its shield guards, and its smoke makes enemies sleepy. Blue with a plus means it helps you!",
       "facts": [
         {"label": "Family", "value": "Support"},
         {"label": "Best at", "value": "Healing friends"},
-        {"label": "Hearth-Mend", "value": "9 harm"}
+        {"label": "Hearth-Mend", "value": "Heals a hurt friend 12, or 8 harm"},
+        {"label": "Sanctuary Pulse", "value": "Heals 20 all round you, waits 12 s"}
       ],
       "unlock": {"type": "hold_weapon", "target": "ember_censer"},
       "locked_hint": "A lantern that swings. Friends like to stand near it.",

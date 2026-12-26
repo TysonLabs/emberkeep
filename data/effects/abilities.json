@@ -522,6 +522,49 @@
             "#BFE6FF"
           ],
           "spin_turns_s": 0.8
+        },
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "sprite": "ember",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0.1,
+            0.95
+          ],
+          "when": "cast_start",
+          "count": 14,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            1.5,
+            3
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0.4,
+          "life_ms": [
+            900,
+            1400
+          ],
+          "size_blocks": [
+            0.44,
+            1.1,
+            0.88,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0.9,
+            0
+          ],
+          "colour": [
+            "#BFE6FF",
+            "#58C4FF",
+            "#58C4FF"
+          ]
         }
       ]
     },

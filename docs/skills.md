@@ -183,6 +183,15 @@ First skill: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 
 ### Ember Censer: mostly heals, and hinders
 
+**Built (#606):** the basic attack is **Hearth-Mend** (Ember Wave before): an
+orb of width 1.5 and range 16 that leaves after 200 ms, ready again after
+690 ms. The server sends it to the nearest hurt friend in sight (heals 12),
+else to the enemy nearest the aim within 90° (harm 8, on through others),
+else straight ahead. Key 1 is **Sanctuary Pulse** (`sanctuary_pulse`), the
+censer's `signature`: a circle of radius 6, heals 20 to friends and the
+keeper after 250 ms, ready again after 900 ms, wait 12 s. A friend who is
+down there has half of the wait left, once for each fall.
+
 Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 5 s (40), wait 12 s (value 3.3/s, heal).
 
@@ -952,6 +961,7 @@ and red are the enemies' danger colours. The game picks them in
 | Triple Shot | `triple_shot` | Three gold lines that open like a hand, a star where each lands | Each shot (`Shot.Skill`) |
 | Piercing Arrow | `piercing_arrow` | One bright line with gold rings along it; it hangs in the air as a thread for 0.9 s and fades | The shot (`Shot.Skill`) |
 | Snare Arrow | `snare` | The arrow, then pale green vines curl up out of a dark ring round the held enemy's feet | The held enemy (`Pinned`) |
+| Sanctuary Pulse | `sanctuary_pulse` | A dashed sky ring with a plus runs out to the edge, and cream sparks rise in it (#606) | The circle round the body, at the hit |
 | Arcane Nova | `arcane_nova` | The lantern flares cool white, a gold ring and a cream one run out to the edge, and cream sparks rise along it (#606) | The circle round the body, at the hit |
 | Fire Ring | `fire_ring` | Small tongues at the feet as the staff stamps, then a wall of gold tongues with cream hearts at the ring's edge, a wave out to it, the ground's cubes; low flames and a little smoke stay a moment | The circle round the body, at the hit |
 | Flame Line | `flame_line` | Tall tongues all along the strip as it is drawn, then low flames until it ends in puffs of smoke. No rune circles: the strip's own line is its shape | Circles along the strip |
@@ -966,7 +976,7 @@ The first skills and the basic attacks have the same looks: Burning
 Ground's tongues leap up at the hit and burn low until they go out in
 smoke, and Ring of Embers' hoop of smoke drops round the spot and leaves
 gold embers along its edge. A Lantern Bolt lands with one star, sparks and
-three small tongues, and an Ember Wave trails curls of smoke.
+three small tongues, and a Hearth-Mend trails curls of smoke.
 
 What tells the two weapons apart is the shape: the Fire Staff's is a
 tongue of flame, gold with a cream heart, and the Ember Censer's a curl

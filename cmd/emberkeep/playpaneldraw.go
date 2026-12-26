@@ -459,11 +459,11 @@ func (s *scene) drawPanelPlace(p *playPanel, r ui.Rect) {
 				words[i] = titled(one)
 			}
 			if i := s.picks(b, len(sites), words, func(i int) bool { return at.Site == sites[i] }, nil); i >= 0 {
-				at.Site, at.Nth = sites[i], 0
+				at.Site, at.Nth, at.Banner = sites[i], 0, false
 			}
 			n := max(1, at.Nth)
 			if by := s.step(nth, fmt.Sprintf("Number %d", n), n > 1, true); by != 0 {
-				at.Nth = n + by
+				at.Nth, at.Banner = n+by, false
 			}
 		}
 	} else if at != nil && at.Dungeon != "" {

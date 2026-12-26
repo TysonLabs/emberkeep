@@ -53,6 +53,9 @@ func (s *Server) zoneDrops(p *player, t *thing, tier loot.Tier) {
 	if t.loot == gear.FromStrongEnemy {
 		from = loot.FromBoss
 	}
+	if t.isHeroic() { // #635
+		from = map[loot.Source]loot.Source{loot.FromPackLeader: loot.FromHeroicLeader, loot.FromBoss: loot.FromHeroicBoss}[from]
+	}
 	pk := t.den().pocket
 	before := len(p.drops)
 	s.rollDrops(p, t, from, tier, pk.zone.tune.PieceShare, func(x, y, z int) bool {
