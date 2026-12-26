@@ -208,6 +208,9 @@ type attacking struct {
 	vary   *creature.Clip // the clip it plays in place of its attack's, or nil
 	landed bool           // Stone Slam has reached its server position
 	ended  bool           // cancelled: the creature was defeated in its wind-up
+	// fired and burst say that the shot of a trick is off, and that it burst
+	// (slinger_tricks.go).
+	fired, burst bool
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
 	shift float64
@@ -548,6 +551,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 	}
 	now := g.sclock.server(local)
 	g.crossFolk = g.crossFolk[:0]
+	g.trickThings = g.trickThings[:0]
 	var bodies []*figure.Figure
 	var cues []cue
 	var marks []boneBurst
@@ -608,17 +612,22 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			// the ground. Keep the health bar above that same drawn body.
 			b.top = (b.kind.Tall - b.kind.Stand + lift) * size * squash
 			if m := modelOf(b.kind); m != nil {
-				bodies = append(bodies, &figure.Figure{
+				body := &figure.Figure{
 					Model: m,
 					X:     float32(b.shown[0]), Y: float32(b.shown[1]), Z: float32(b.shown[2]),
 					Yaw:    float32(b.turned),
 					Stance: s, Lift: lift, Hidden: b.anim.Hidden(),
 					Scale: float32(size), Squash: float32(squash),
 					Sun: 1,
-				})
+				}
+				bodies = append(bodies, body)
+				if t.kind == proto.AcornSlinger {
+					g.trickNow(b, body, now, dt)
+				}
 			}
 		}
 	}
+	g.trickStep(dt)
 	g.startMarks(marks)
 	return bodies, cues
 }

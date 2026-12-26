@@ -159,6 +159,9 @@ type beastSound struct {
 	landed bool // and where its seed fell
 	openAt float64
 	faded  bool
+	mood   float64 // until when the mood it was last heard in lasts
+	fused  bool    // the fuse of its giant acorn was heard
+	home   float64 // when the acorn that a keeper sent back set out
 }
 
 // borrowedVoices are the creatures that have no sounds of their own yet and
@@ -169,7 +172,7 @@ var borrowedVoices = map[int]string{
 	proto.BarfBlob: "mire_newt", proto.BogGoblinMage: "bloom_spitter",
 	proto.SwampBear: "brambleback", proto.BarfHound: "cinderhound",
 
-	proto.AcornSlinger: "sproutling", proto.MossyRuinGolem: "old_rootmother", proto.MeadowSnake: "mire_newt",
+	proto.MossyRuinGolem: "old_rootmother", proto.MeadowSnake: "mire_newt",
 	proto.GlasswingMoth: "bloomwarden", proto.VineLash: "bloom_spitter",
 
 	proto.GoblinScavenger: "sproutling", proto.GoblinSapper: "mire_newt", proto.GoblinShaman: "bloom_spitter",
@@ -180,6 +183,13 @@ var borrowedVoices = map[int]string{
 
 	proto.SkeletonWarrior: "sproutling", proto.SkeletonMage: "bloom_spitter", proto.KeepPhantom: "bloomwarden",
 	proto.AshenDreadKnight: "old_rootmother", proto.CinderHatchling: "cinderhound", proto.ObsidianGargoyle: "brambleback",
+}
+
+// moodWords name the sounds of the moods a creature is told to be in: only
+// those with sounds of their own are heard.
+var moodWords = map[int]string{
+	proto.StatusGloats: "gloat", proto.StatusEmpty: "empty", proto.StatusPanics: "panic",
+	proto.StatusDigs: "dig", proto.StatusPuffed: "puffed", proto.StatusDazed: "dizzy",
 }
 
 // voiceOf gives the folder a creature's sounds are named after
@@ -221,9 +231,24 @@ func (d *director) beastSounds(g *game, now, dt float64) {
 		if w := b.wind; w != nil {
 			d.attack(g, name, s, w, at, id, now)
 		}
+		if m := b.mood; m.until != s.mood && now < m.until {
+			s.mood = m.until
+			if word := moodWords[m.what]; word != "" {
+				d.may(name+"_"+word, at)
+			}
+		}
+		if h := b.home; h.big && h.at != s.home {
+			s.home = h.at
+			d.may(name+"_fuse", at)
+		} else if !h.big && s.home > 0 {
+			s.home = 0
+			d.may(name+"_bang", at)
+		}
 		if b.open && b.openAt > s.openAt && now >= b.openAt {
 			s.openAt = b.openAt
-			d.stamped(g, name+"_dizzy", at, b.openAt)
+			if now >= b.mood.until { // a mood has its own sound
+				d.stamped(g, name+"_dizzy", at, b.openAt)
+			}
 		}
 		// Its feet.
 		moved := math.Hypot(b.shown[0]-s.pos[0], b.shown[2]-s.pos[2])
@@ -282,8 +307,21 @@ func (d *director) attack(g *game, name string, s *beastSound, w *attacking, at 
 	if boss := bossAttack(w.attack.ID); boss != "" {
 		windup, strike = "bosses."+boss+"_windup", "bosses."+boss+"_attack"
 	}
+	switch w.attack.ID { // the Acorn Slinger's tricks
+	case proto.AcornBomb:
+		windup, strike = name+"_bomb", name+"_bang"
+		if lands := w.start + w.attack.Lands; !s.fused && s.wind == w && !w.ended && now >= lands {
+			s.fused = true
+			d.stamped(g, name+"_fuse", d.landsAt(g, id, at), lands)
+		}
+		if s.wind == w && now >= w.start+w.attack.WindUp {
+			at = d.landsAt(g, id, at)
+		}
+	case proto.AcornBazooka:
+		windup, strike = name+"_load", name+"_fwoomp"
+	}
 	if s.wind != w {
-		s.wind, s.struck, s.landed = w, false, false
+		s.wind, s.struck, s.landed, s.fused = w, false, false, false
 		if !w.ended {
 			d.stamped(g, windup, at, w.start)
 		}
