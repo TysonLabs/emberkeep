@@ -161,7 +161,7 @@ func (s *Server) thingStates(t *thing) (out []proto.Event) {
 				out = append(out, t.windUpEvent(area))
 			}
 			if b.landed && b.last() && s.now < b.openAt(t) {
-				out = append(out, proto.Opened{ID: t.id, At: b.hitAt(), Until: b.openAt(t)})
+				out = append(out, proto.Opened{ID: t.id, At: max(b.hitAt(), b.course.openedFrom), Until: b.openAt(t)})
 			}
 		}
 		if m := b.mood; m != nil && m.what != 0 && s.now < m.until {

@@ -194,7 +194,13 @@ func (b *brain) openAt(t *thing) float64 {
 	if rest := t.rest(); rest > 0 {
 		return b.hitAt() + rest
 	}
-	return b.start + b.attack.OpenEnd + b.shift
+	end := b.start + b.attack.OpenEnd + b.shift
+	if from := b.course.openedFrom; from >= end {
+		// A combo that ended late: as long as that blow opens it, and never
+		// past its recovery. The Slime-Lob is over before a next blow is due.
+		return min(b.start+b.attack.RecoverEnd+b.shift, from+b.attack.OpenEnd-b.attack.WindUp)
+	}
+	return end
 }
 func (b *brain) recoverAt(t *thing) float64 {
 	if t.rest() > 0 {
@@ -877,6 +883,7 @@ func (s *Server) startAttack(t *thing, a *creature.Attack, facing float64, areas
 	b.land = s.blocksOf(t.in)
 	b.attack, b.start, b.from, b.area, b.more = a, s.now, t.pos, areas[0], areas[1:]
 	b.shift, b.harm = shift, harm
+	b.course.openedFrom = 0
 	b.landed, b.closed, b.carves, b.in = false, false, 0, nil
 	b.way = [2]float64{math.Cos(facing), math.Sin(facing)}
 	b.toArea = flat(areas[0].At, t.pos)

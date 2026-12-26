@@ -20,11 +20,12 @@ import (
 
 // course is where a boss is in its fight. Its zero value is a new fight.
 type course struct {
-	next int          // the move after the one under way
-	move *combos.Move // the move under way, or nil
-	step int          // which of its blows
-	half bool         // it was at half its health: it has roared, or roars
-	roar float64      // until when it roars, in server seconds
+	next       int          // the move after the one under way
+	move       *combos.Move // the move under way, or nil
+	step       int          // which of its blows
+	half       bool         // it was at half its health: it has roared, or roars
+	roar       float64      // until when it roars, in server seconds
+	openedFrom float64      // when a combo that ended early opened it, or 0
 }
 
 // movesOf are the moves of the kinds of creature that have them.
@@ -76,16 +77,18 @@ func (t *thing) rest() float64 {
 // begins starts a boss's next move on a target so far away, if it reaches it.
 func (s *Server) begins(t *thing, moves []combos.Move, p *player, d float64) bool {
 	b := t.brain
-	m := &moves[b.course.next%len(moves)]
+	next := &moves[b.course.next%len(moves)]
+	m := next
 	a := m.Steps[0].Blow()
 	if d <= a.Range && a.Leap && !s.canLeap(t, p.pos) {
 		m = &moves[0] // no room to leap: its single blow, and the leap comes later
 		a = m.Steps[0].Blow()
-	} else if d <= a.Range {
-		b.course.next++
 	}
 	switch far := manners[t.kind].far; {
 	case d <= a.Range && !(a.Lob > 0 && s.hushed(t)):
+		if m == next {
+			b.course.next++
+		}
 		b.course.move, b.course.step = m, 0
 		s.strikes(t, p.pos)
 		return true
@@ -196,7 +199,8 @@ func (s *Server) unchain(t *thing) {
 		return
 	}
 	b.course.move = nil
-	if b.attack != nil && b.landed && s.now < b.openAt(t) {
-		s.tellThing(t, proto.Opened{ID: t.id, At: max(b.hitAt(), s.now), Until: b.openAt(t)})
+	if b.attack != nil && b.landed {
+		b.course.openedFrom = max(b.hitAt(), s.now)
+		s.tellThing(t, proto.Opened{ID: t.id, At: b.course.openedFrom, Until: b.openAt(t)})
 	}
 }

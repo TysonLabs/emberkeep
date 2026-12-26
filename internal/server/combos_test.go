@@ -386,3 +386,49 @@ func TestAColdSnapThatBreaksAPoiseHoldsAsLongAsTheStagger(t *testing.T) {
 		t.Error("it is not told as held")
 	}
 }
+
+// The censer's hush keeps the Gardener from throwing, and his place in his
+// moves.
+func TestHushedGardenerKeepsItsNextCombo(t *testing.T) {
+	t.Parallel()
+	s, who, foe := bogFoe(t, proto.DrownedGardener, 6)
+	p := s.players[who-1]
+	foe.brain.course.next = 1
+	s.spots = append(s.spots, &spot{by: p, in: foe.in, at: foe.pos, until: s.now + 1,
+		skill: &combat.Skill{Spot: &combat.Spot{Radius: 3, NoThrow: true, Every: 1}}})
+	moves := movesOf[foe.kind].Whole
+	if s.begins(foe, moves, p, 6) {
+		t.Fatal("threw while hushed")
+	}
+	s.now += 2
+	if !s.begins(foe, moves, p, 6) || foe.brain.course.move != &moves[1] {
+		t.Fatal("skipped the combo after the hush ended")
+	}
+}
+
+// A combo that ends after the Slime-Lob, whose own opening is over by then,
+// opens the boss all the same.
+func TestComboOpensWhenTargetEscapesAfterSlimeLob(t *testing.T) {
+	t.Parallel()
+	s, who, foe := bogFoe(t, proto.BarfHound, 4)
+	p := s.players[who-1]
+	b := foe.brain
+	b.course.half, b.course.next, b.target = true, 1, p
+	if !s.begins(foe, movesOf[foe.kind].Half, p, 4) || b.attack != creature.SlimeLob {
+		t.Fatal("no slime lob")
+	}
+	s.now = b.hitAt()
+	s.follow(foe)
+	p.parts.hiddenUntil = s.now + 2
+	s.now += 0.45
+	s.follow(foe)
+	opened := eventsOf[proto.Opened](s.Events(who))
+	if len(opened) != 1 || opened[0].At != s.now || opened[0].Until <= s.now {
+		t.Fatalf("lost target after the ordinary open window, got %+v", opened)
+	}
+	s.now = b.recoverAt(foe)
+	s.follow(foe)
+	if closed := eventsOf[proto.Closed](s.Events(who)); len(closed) != 1 || closed[0].At != opened[0].Until || b.attack != nil {
+		t.Fatalf("expected one close by normal recovery, got %+v", closed)
+	}
+}
