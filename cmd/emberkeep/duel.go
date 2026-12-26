@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
 )
 
 // Friendly duels (#635): what the server says of the duel in the ring, the
@@ -296,12 +297,16 @@ func (g *game) duelWords() (title, line string) {
 const (
 	duelTitle = ui.Size(28)
 	duelPad   = 24
-	// The board stands beside the ring, over the sand's edge at the side the
-	// keepers come from.
-	boardSide, boardHigh = 14.5, 4.0
+	// The board hangs over the sand's edge, behind the ring and to the left
+	// for a keeper who has just come in.
+	boardSide, boardBack = 14.0, 8.0
+	boardHigh            = 5.0
 	boardWide            = 320
 	boardRow             = 26
 	boardRows            = 6
+	// The card is higher and smaller in a round: the names over the fighters
+	// show under it.
+	roundTop, roundHigh = 12, 76
 )
 
 // boardEdge is the board's hairline: gold, muted.
@@ -337,6 +342,9 @@ func (s *scene) drawDuel(g *game, cam *flycam.Camera) {
 		h += 40
 	}
 	r := ui.Rect{X: (k.W() - w) / 2, Y: bannerTop, W: w, H: h}
+	if d.round() {
+		r.Y, r.H = roundTop, roundHigh
+	}
 	k.Box(r, ui.Panel, ui.Border, ui.BorderWidth)
 	k.Label(r.X+(w-k.Measure(title, duelTitle, ui.Strong))/2, r.Y+14, title, duelTitle, ui.Strong, ui.Gold)
 	k.Label(r.X+(w-k.Measure(line, ui.Body, ui.Plain))/2, r.Y+52, line, ui.Body, ui.Plain, ui.Text)
@@ -409,14 +417,15 @@ func (s *scene) drawDuelists(g *game, cam *flycam.Camera) {
 }
 
 // drawDuelBoard draws the board beside the ring: the wins and the win
-// streaks of this session.
+// streaks of this session. Those in a round do not see it: it would lie over
+// their rivals.
 func (s *scene) drawDuelBoard(g *game, cam *flycam.Camera) {
 	rows := g.duel.scores
-	if len(rows) == 0 || g.inMenu() {
+	if len(rows) == 0 || g.inMenu() || g.dueling() {
 		return
 	}
 	rows = rows[:min(len(rows), boardRows)]
-	x, y, ok := s.overWorld(cam, [3]float64{proto.SparX + boardSide, 8 + boardHigh, proto.SparZ})
+	x, y, ok := s.overWorld(cam, [3]float64{proto.SparX + boardSide, server.GroundsStart[1] + boardHigh, proto.SparZ + boardBack})
 	if !ok {
 		return
 	}
@@ -506,6 +515,7 @@ func showDuel(g *game, name string, say func(...proto.Event), t0 float64) {
 	case "duel-page":
 		say(proto.Duel{Run: 9, Phase: proto.DuelOver})
 		g.toggleGuide()
+		g.guide.entry = guideSparring
 	case "duel-fight":
 		say(proto.PlayerHurt{Who: me + 1, Harm: 14, Health: 62, At: t0, Keeper: me})
 	case "duel-out":

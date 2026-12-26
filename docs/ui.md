@@ -785,7 +785,8 @@ A duel between keepers in the sparring ring (#635). Code:
   rival's in coral (`ui.Danger`). Harm to a rival shows over them. Without
   health a player reads "You are out!" and may walk.
 - **The board** beside the ring shows this session's wins and streaks: slate
-  `#14161C`, a hairline of muted gold.
+  `#14161C`, a hairline of muted gold. It hides from those in a round, for it
+  would lie over their rivals.
 - **Effects:** a friend's effects are drawn faint. A rival's are drawn whole
   during the round (`game.faint`), in the keeper's own colours. Orange stays for
   creatures. Design has not decided this yet.
