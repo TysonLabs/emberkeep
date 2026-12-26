@@ -305,6 +305,37 @@ func TestTheStatesShow(t *testing.T) {
 	}
 }
 
+// Until their features are built, this game shows nothing of the messages and
+// the states of protocol 37, on the land and with its boss bar.
+func TestTheEventsOfProtocolThirtySevenShowNothingYet(t *testing.T) {
+	creatureModelsForTest(t)
+	g, _ := partGame()
+	g.sees(proto.Thing{ID: 9, Kind: proto.AcornSlinger, Pos: [3]float64{ownX + 8, 11, ownZ}, Health: 10, Most: 10})
+	g.hear([]proto.Event{proto.Status{Thing: 9, What: proto.StatusSpots, Until: 102, At: 100}})
+	pos, vitals, mood := g.player.Pos, g.vitals.health, g.things[9].beast.mood
+	g.hear([]proto.Event{
+		proto.Status{Thing: 9, What: proto.StatusAlert, Amount: 1, Until: 102, At: 100},
+		proto.Status{Thing: 9, What: proto.StatusEvading, Until: 109, At: 100},
+		proto.Status{Who: me, What: proto.StatusDrinks, Until: 103, At: 100},
+		proto.Status{Who: me + 1, What: proto.StatusDrinks, Until: 103, At: 100},
+		proto.Potions{Charges: 3, Most: 4, Next: 101, From: 100, Until: 103},
+		proto.Potions{Refused: proto.DrinkWhys},
+		proto.Orb{ID: 1, Source: proto.OrbNotch, Thing: 9, Pos: [3]float64{ownX, 11, ownZ}, From: 100, Until: 130},
+		proto.OrbGone{ID: 1, Why: proto.OrbCharge, At: 101},
+		proto.OrbGone{ID: 77, Why: -1},
+		proto.Arena{Boss: 9, At: g.player.Pos, Radius: 1, From: 100, Inside: []int{me}},
+		proto.Arena{Boss: 9, At: g.player.Pos, Radius: -1, Until: 101},
+		proto.Boss{ID: 9, Kind: proto.AcornSlinger, Phase: proto.PhaseThorns, Health: 5},
+	})
+	p := g.volleyAt(101).parts
+	if len(p.keepers)+len(p.minds)+len(g.stateWords()) != 0 || g.player.Pos != pos || g.vitals.health != vitals {
+		t.Errorf("shown: %+v, at %v with %d health", p, g.player.Pos, g.vitals.health)
+	}
+	if b, _ := g.bossNow(); b != nil || g.things[9].health != 10 || g.things[9].beast.mood != mood {
+		t.Errorf("a boss bar %+v, %d health, the mood %+v", b, g.things[9].health, g.things[9].beast.mood)
+	}
+}
+
 // A raised thing and the stars show where they will come while they are
 // aimed, the third star with its triangle; and the blow names the place.
 func TestTheAimedPartsShow(t *testing.T) {
