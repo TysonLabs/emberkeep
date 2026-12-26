@@ -54,7 +54,9 @@ says so in its table.
                "shield_turn_deg": 0, "blow_in_ms": 100, "blow_hold_ms": 250, "blow_out_ms": 200 },
   "attack": { "move_share": 0.45 },
   "roll": { "untouchable_start_ms": 100, "untouchable_ms": 220 },
-  "jump_crit": { "harm_factor": 1.25 }
+  "jump_crit": { "harm_factor": 1.25 },
+  "block": { "harm_share": 0.5, "arc_deg": 120, "move_share": 0.45, "parry_ms": 200, "parry_rest_ms": 600,
+             "reel_ms": 1000, "counter_ms": 4000, "counter_harm_factor": 1.5 }
 }
 ```
 
@@ -446,6 +448,51 @@ The server knows a jump from where the game says the keeper is
 The server takes the game's word for where a keeper is, as it does for
 every blow. A changed game could still tell a whole jump that nobody made.
 
+**Rolling through a blow** (#635). A keeper who was in the shape at their last
+report and is in it as the blow lands, untouchable, drains `poise.roll_share`
+of the poise of a strong creature or a boss, once for each blow. A roll out
+of the shape drains nothing.
+
+## The held block and the Perfect Parry
+
+Holding the right mouse button with the Sword & Shield in hand raises the
+shield, from level 1 (#635, `block`). A right click with a skill aimed only
+puts the skill away. The rules are in `internal/server/block.go`, the game's
+side in `cmd/emberkeep/block.go`.
+
+- **Block.** Every hit of a creature from the front `arc_deg` takes
+  `harm_share` of its harm: blows, slams and thrown shots. The body turns to
+  the aim and walks at `move_share`, which the game applies in the body's
+  fixed ticks. A block costs nothing and never breaks.
+- **It ends** on letting go, a roll, a blow, a skill, going down, another
+  weapon, build mode, a menu, a journey, deep water and a lost window. With
+  the button still down it comes up again after a blow or a roll, and only
+  then.
+- **With Raise Shield** the better share counts, never both. The walk is the
+  slower of the two.
+- **Perfect Parry.** A shield raised at most `parry_ms` before a blow lands
+  takes no harm from it. Only blows from the front that are marked for it
+  count ([which](skills.md#what-can-be-parried)). A tap holds the shield for
+  as long, so a tap parries as well as a held button.
+- **Tapping gives no parry that never ends.** A press less than
+  `parry_rest_ms` after the last one only blocks. So does a shield that comes
+  up again by itself. Nothing else is lost by a miss.
+- **Time.** The server counts the press from when it hears it, as it does a
+  dodge roll. A press heard before the tick that lands the blow counts. There
+  is no allowance for a slow line beyond that. The game shows its own shield
+  at once.
+- **What a parry gives.** A common creature reels for `reel_ms`. A strong one
+  or a boss goes on, and loses `poise.parry_share` of its poise
+  ([Pushes and poise](architecture.md#pushes-and-poise-639)). The keeper's next
+  swing or slam that hits within `counter_ms` does `counter_harm_factor` times
+  its harm (`Hurt.Crit` is `CritCounter`), in gold, and drains
+  `poise.counter_share`. A miss does not use it. It counts in place of a jump
+  strike's factor. Shield Bang and Shield Charge do not take it.
+- **In a friendly duel** a block and a parry both halve the harm. A parry
+  slows the rival for a moment, with the rest of every slow in a duel, and
+  gives no counter.
+- It counts as using the shield for the challenge "Brave and bold".
+
 ## Turning the features off
 
 These values turn each feature off, and the game then plays as it did
@@ -459,6 +506,8 @@ finisher: every click starts a slash, as in 0.5.3):
 - `buffer.next_blow_ms` 0;
 - `attack.move_share` 1 (#339);
 - `roll.untouchable_ms` 0 and `jump_crit.harm_factor` 1 (#635);
+- `block.harm_share` 1 with `block.move_share` 1 for the block. The parry has
+  no such value: `parry_ms` is refused outside 180 to 220;
 - `aim.chest_max_deg` and `aim.neck_max_deg` 0;
 - each `locomotion` lean 0 (`lean_start_deg`, `lean_stop_deg`,
   `lean_side_deg` and `combat_run_lean_deg`), `land_settle_ms` 0 and

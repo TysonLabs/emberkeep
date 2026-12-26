@@ -454,7 +454,8 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   aims it. The attack button fires it; so does letting go of its key after
   holding it 0.25 s or more (a shorter tap only aims, and a second tap
   puts it away). A right click or Esc cancels the aim, with no cooldown
-  spent; the right button does nothing else. Esc with no skill aimed
+  spent; with no skill aimed, the right button
+  holds the Sword & Shield's block ([Movement](movement.md#the-held-block-and-the-perfect-parry)). Esc with no skill aimed
   opens the game menu.
 - **Holding Left Alt frees the mouse**: the cursor comes back at the
   middle of the screen, the fighting bar takes the pointer, and a click on
@@ -1541,8 +1542,19 @@ gold kept for critical blows.
   for 350 ms. The server says which blows these are (`Hurt.Weak`).
 - **A critical blow** (#635) shows its harm as `-n!` in a bright gold
   (`#F5C451`), 44 px, and 34 px for another player's, with the same
-  outline, shadow and motion. A melee hit in the fall of a jump is one
+  outline, shadow and motion. A melee hit in the fall of a jump is one, and
+  so is the counter after a parry
   (`Hurt.Crit`). In the end boss's glow the `×2!` is shown instead.
+
+- **A held block** (`cmd/emberkeep/block.go`, #635) is the raised-shield pose
+  (`block.json`) for as long as it is held; on foot only the upper body keeps
+  it. It has no shape on the ground: the gold half-circle is Raise Shield's.
+- **A Perfect Parry** bursts in gold at the shield (`perfect_parry`), with
+  `weapons.shield_block` and a ring (`quests.anvil_strike`), for every keeper
+  near. The one who parried also has the hit-stop and the shake of a heavy
+  blow (80 ms; none with Reduced motion). "Counter" and the seconds left
+  stand by their health until the counter is used.
+  `-skill-fx parts-block` and `parts-parry` take the pictures.
 
 ### Character pane
 

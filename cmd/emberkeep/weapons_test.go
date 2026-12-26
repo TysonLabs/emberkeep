@@ -179,7 +179,7 @@ func TestTheFightingBarTooltips(t *testing.T) {
 		f           progress.Type
 		basic, skil string
 	}{
-		{progress.SwordShield, "Swing your sword. Three swings make a combo!", "Slam your shield and bash enemies in front of you!"},
+		{progress.SwordShield, "Swing your sword. Three swings make a combo! Hold the right mouse button to block.", "Slam your shield and bash enemies in front of you!"},
 		{progress.Bow, "Tap for a quick arrow. Hold for a mighty one!", "Pick a spot. Arrows rain down on it!"},
 		{progress.FireStaff, "Shoot a bolt of golden light!", "Pick a spot. It burns enemies standing there!"},
 		{progress.EmberCenser, "Send a wave of warm embers ahead!", "Pick a spot. Friends inside the ring heal!"},

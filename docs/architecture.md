@@ -2378,7 +2378,7 @@ a shimmer for regeneration.
 
 | What | Carried by |
 |---|---|
-| A held block, seen by others | `Guarded` with an `Until` far ahead as it is raised, and again with `Until` at the time it is lowered. It goes to everyone in the world, and to who comes later |
+| A held block, seen by others (built, #635) | `Guarded` with an `Until` far ahead as it is raised, and again with `Until` at the time it is lowered. It goes to everyone in the world, and to who comes later |
 | Health of a potion or an orb | `Mended` with `By` 0 for each part that heals, for the +n; `Vitals` where no +n is to show |
 | Regeneration out of combat | `Vitals`. The keeper's game sees its health rise with the same `Most`, no `Mended`, and no slow part of a potion under way (`Potions.Until`): that is regeneration, and its bar shimmers |
 | A boss's bar on the land, its phase and its reset | `Boss`. The notches are 75, 50 and 25 % of the thing's `Most`. `Phase` is `PhaseWhole` or `PhaseHalf`, or -1 for a boss with no phases. The Nature Elemental alone has `PhaseRoots` to `PhaseBlossom` with the same numbers: the `Kind` tells which. A reset is a `Boss` with full `Health` and `PhaseWhole`, and an `Arena` with its `Until`. Until the bosses' change the game ignores a `Boss` outside a dungeon, and draws the Elemental's marks for every phase but -1 |
@@ -2896,8 +2896,13 @@ placeholder for Design and the playtest.
   comes up on, whatever it resists. It goes through nothing either.
 - **Poise** is what a strong creature or a boss has against being staggered
   (`poise.on` turns it all on or off). A common creature has none (0) and is
-  never staggered, nor is the Acorn Slinger.
-- **The end boss has poise 0 as shipped**, so nothing staggers him. The code
+  never staggered by poise, nor is the Acorn Slinger. A Perfect Parry makes it reel for a moment (#635).
+- **Good timing drains a share of the whole poise** (`Server.wear`, #635): a
+  Perfect Parry, the counter after it, and a roll through a blow. The shares
+  are `poise.parry_share`, `counter_share` and `roll_share`.
+- **The end boss has poise 0 as shipped**, so no plain hit staggers him. He has
+  `timed_poise`, which only good timing drains and which does not refill in
+  the fight: three parries break him, or ten rolls through his blows. The code
   for it is there and tested. With poise off, three weapon pairs are already
   14 to 15% apart against him, and their tests allow 15%: any stagger, rare or
   not, moves some of them over it. Bring those weapons closer first, then set
@@ -2905,7 +2910,6 @@ placeholder for Design and the playtest.
 - `Server.drainPoise(t, points, at)` is the one way to drain poise. Each hit
   drains what its weapon does (`hitPoise`). A combo's finisher and the skills
   named in the weapon's `heavy` drain their own points on top (`heavyPoise`).
-  A perfect parry is to call it with its own points.
 - **How often** (`TestHowOftenAFightStaggers`): two to four breaks in 45 s of
   a solo fight with every weapon, and always fewer than its attacks. A weapon
   that hits seldom drains more with each hit.
