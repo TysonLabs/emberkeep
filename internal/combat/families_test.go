@@ -51,11 +51,19 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	} else if sh := v.Shot; sh == nil || sh.Count != 3 || math.Abs(sh.Spread-15*math.Pi/180) > 1e-12 || math.Abs(sh.Assist-6*math.Pi/180) > 1e-12 || sh.Range != 16 || sh.Width != 1.25 {
 		t.Errorf("volley's shot: %+v", sh)
 	}
-	// The Fire Staff (#342): Fire Bolt points the staff; Burning Ground
+	// The Fire Staff (#342): Lantern Bolt points the staff; Burning Ground
 	// raises it over a cast bar of 0.6 to 0.8 s, and lands at its end.
 	staff := Of(progress.FireStaff)
 	if staff.Basic.Act != pose.StaffBolt || staff.Basic.Cast {
-		t.Errorf("fire bolt plays %s, cast %v", staff.Basic.Act.Name, staff.Basic.Cast)
+		t.Errorf("lantern bolt plays %s, cast %v", staff.Basic.Act.Name, staff.Basic.Cast)
+	}
+	if s := staff.Basic.Shot; staff.Basic.Act.HitTime() != 0.18 || math.Abs(staff.Basic.Act.Length()-0.52) > 1e-9 || s.Range != 22 || s.Width != 1.5 || math.Abs(s.Assist-6*math.Pi/180) > 1e-12 {
+		t.Errorf("the lantern bolt: %+v", s)
+	}
+	// Arcane Nova (#606): the Fire Staff's signature, after the skills that
+	// were there before it.
+	if v := staff.Pick(staff.Signature); staff.Signature != 6 || v.ID != "arcane_nova" || v.Level != 1 || !v.Self || v.Around != 4.5 || v.Knock != 3 || v.Harm != 12 || v.Wait != 8 || v.Act != pose.StaffNova || v.Act.HitTime() != 0.3 {
+		t.Errorf("arcane nova, at %d: %+v", staff.Signature, v)
 	}
 	if bg := staff.Skills[0]; bg.Act != pose.StaffCast || !bg.Cast || bg.Act.HitTime() < 0.6 || bg.Act.HitTime() > 0.8 {
 		t.Errorf("burning ground plays %s, cast %v, lands at %v s", bg.Act.Name, bg.Cast, bg.Act.HitTime())
@@ -167,7 +175,7 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"no basic": {`"basic": {
       "name": "Quick Shot",`, `"other": {
       "name": "Quick Shot",`, "unknown field"},
-		"basic with id": {`"name": "Fire Bolt",`, `"name": "Fire Bolt", "id": "fire_bolt",`, "no id and no level"},
+		"basic with id": {`"name": "Lantern Bolt",`, `"name": "Lantern Bolt", "id": "fire_bolt",`, "no id and no level"},
 		"no skills": {`"skills": [
       {
         "id": "shield_slam",`, `"skills": [], "x": [
@@ -189,7 +197,10 @@ func TestBadWeaponsAreRefused(t *testing.T) {
         "self": true,
         "around": {"radius_blocks": 4.5},`, `"clip": "slash",
         "self": true,`, "a self skill needs around, a spot at_self, a guard or a move"},
-		"spin no shape": {`"around": {"radius_blocks": 4.5},`, ``, `clip "spin" hits nothing`},
+		"spin no shape": {`"clip": "spin",
+        "self": true,
+        "around": {"radius_blocks": 4.5},`, `"clip": "spin",
+        "self": true,`, `clip "spin" hits nothing`},
 		"at_self range": {`"at_self": true,`, `"at_self": true, "range_blocks": 4,`, "no range_blocks"},
 		"at_self unself": {`"self": true,
       "harm": 0,`, `"harm": 0,`, "a spot at_self is a self skill"},
@@ -197,9 +208,9 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"long strip":     {`"length_blocks": 10`, `"length_blocks": 20`, "length_blocks 20"},
 		"thin strip":     {`"width_blocks": 2}`, `"width_blocks": 0.5}`, "rule 4"},
 		"strip range":    {`"strip": {"length_blocks": 10, "width_blocks": 2},`, `"strip": {"length_blocks": 10, "width_blocks": 2}, "range_blocks": 10,`, "no range_blocks"},
-		"healing meteor": {`"first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 0}`, `"first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 3}`, "rule 9"},
-		"huge meteor":    {`"first_harm": 40`, `"first_harm": 4000`, "first_harm 4000"},
-		"zero meteor":    {`"first_harm": 40`, `"first_harm": 0`, "first_harm 0"},
+		"healing meteor": {`"first_harm": 35, "seconds": 3, "every_seconds": 0.5, "heal": 0}`, `"first_harm": 35, "seconds": 3, "every_seconds": 0.5, "heal": 3}`, "rule 9"},
+		"huge meteor":    {`"first_harm": 35`, `"first_harm": 4000`, "first_harm 4000"},
+		"zero meteor":    {`"first_harm": 35`, `"first_harm": 0`, "first_harm 0"},
 		"six arrows":     {`"count": 3`, `"count": 6`, "count 6"},
 		"zero arrows":    {`"count": 3`, `"count": 0`, "count 0"},
 		"no spread":      {`"count": 3, "spread_deg": 12`, `"count": 3`, "spread_deg 0"},

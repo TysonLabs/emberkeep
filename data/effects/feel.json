@@ -15,7 +15,7 @@
     },
     "fire_staff": {
       "basic": {
-        "hold_ms": 40,
+        "hold_ms": 50,
         "shake_px": 2,
         "shake_ms": 90
       },

@@ -24,9 +24,9 @@ func TestOwnHitsAreFeltByTheWeapon(t *testing.T) {
 	}{
 		{"an arrow", progress.Bow, true, false, feel.Weapons.Bow.Basic.HoldMS / 1000},
 		{"a tick of Rain of Arrows", progress.Bow, false, true, feel.Weapons.Bow.Skill.HoldMS / 1000},
-		{"a Fire Bolt", progress.FireStaff, true, false, feel.Weapons.FireStaff.Basic.HoldMS / 1000},
+		{"a Lantern Bolt", progress.FireStaff, true, false, feel.Weapons.FireStaff.Basic.HoldMS / 1000},
 		{"a tick of Burning Ground", progress.FireStaff, false, true, feel.Weapons.FireStaff.Skill.HoldMS / 1000},
-		{"a tick of a Fire Bolt's burn", progress.FireStaff, false, false, feel.Weapons.FireStaff.Burn.HoldMS / 1000},
+		{"a tick of a Lantern Bolt's burn", progress.FireStaff, false, false, feel.Weapons.FireStaff.Burn.HoldMS / 1000},
 		{"an Ember Wave", progress.EmberCenser, true, false, feel.Weapons.EmberCenser.Basic.HoldMS / 1000},
 		{"a swing", progress.SwordShield, false, false, impact.Feels[impact.Light].Hold},
 	} {
@@ -93,18 +93,18 @@ func TestOwnHitsKeepTheirWeaponAndTarget(t *testing.T) {
 	g.learnShot(proto.Shot{ID: 9, Who: me, Family: progress.FireStaff, From: at,
 		Dir: [3]float64{1, 0, 0}, Speed: 30, Range: 14, At: 99.9})
 	if family, hit := g.whichHit(1, g.things[1]); family != progress.FireStaff || hit != impact.BasicHit {
-		t.Fatalf("Fire Bolt was %v hit %v", family, hit)
+		t.Fatalf("Lantern Bolt was %v hit %v", family, hit)
 	}
 	g.flights = nil
 	g.wield(progress.Bow)
 	now += 0.6
 	if family, hit := g.whichHit(1, g.things[1]); family != progress.FireStaff || hit != impact.BurnHit {
-		t.Errorf("the Fire Bolt's burn after a weapon change was %v hit %v", family, hit)
+		t.Errorf("the Lantern Bolt's burn after a weapon change was %v hit %v", family, hit)
 	}
 }
 
 // Flame Line's spot is a strip, so a tick near its far end is still the
-// Fire Staff skill hit, not mistaken for a Fire Bolt burn (#371).
+// Fire Staff skill hit, not mistaken for a Lantern Bolt burn (#371).
 func TestAFlameLineTickHasSkillHitFeedback(t *testing.T) {
 	old := me
 	me = 1

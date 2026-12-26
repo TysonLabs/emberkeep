@@ -37,7 +37,7 @@ type WeaponsFeelFile struct {
 }
 
 // WeaponFeel is one weapon's hits: its basic attack's hit (an arrow, a
-// Fire Bolt, an Ember Wave), its skill's (each tick of Rain of Arrows and
+// Lantern Bolt, an Ember Wave), its skill's (each tick of Rain of Arrows and
 // Burning Ground; each heal of Ring of Embers), and for a weapon whose
 // basic attack burns, each tick of the burn.
 type WeaponFeel struct {

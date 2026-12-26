@@ -130,7 +130,7 @@ func showSkillFX(g *game, name string) {
 	case "arrow":
 		g.learnShot(g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.Bow, Speed: 30, Range: 24, At: now - 0.17}, 0)) // a power shot
 	case "bolt", "bolt-hit":
-		shot := g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.FireStaff, Speed: 30, Range: 14, At: now - 0.15}, 0)
+		shot := g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.FireStaff, Speed: 30, Range: 22, At: now - 0.15}, 0)
 		g.learnShot(shot)
 		if name == "bolt-hit" {
 			// It hit something 5 blocks away a moment ago.
@@ -235,7 +235,7 @@ func showSkillLook(g *game, f progress.Type, place int, name string, now float64
 	switch sk.ID {
 	case "raise_shield":
 		play(0.6)
-	case "shield_bang", "spin_slash", "fire_ring":
+	case "shield_bang", "spin_slash", "fire_ring", "arcane_nova":
 		play(sk.Act.HitTime() + 0.12)
 	case "shield_charge":
 		play(0.3)

@@ -32,11 +32,12 @@ see "The relaxed idle and run".
 | `bow-pierce.json` | Piercing Arrow. A `full` clip from the storyboards (#478): a long stand that sinks onto the back leg over the draw, then all the weight goes to the front leg at the loose and the empty hand flies out behind and stays there. The timing of `bow-shot.json`. It has a `first_person` block |
 | `bow-snare.json` | Snare Arrow. A `full` clip from the storyboards (#478): down on one knee before the string moves, the eye along an arrow aimed a little down, the head still through the loose. The timing of `bow-shot.json`. It has a `first_person` block |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
-| `staff-bolt.json` | Fire Bolt (#342, #478), a push: the staff drawn back level at the hip, then driven ahead with both hands in a long step. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. This clip and the five below are full layers that move the feet (see "Planted feet"), and each has a `first_person` block, with the staff in the right hand alone |
+| `staff-bolt.json` | Lantern Bolt (#342, #478, quicker since #606), a push: the staff drawn back level at the hip, then driven ahead with both hands in a long step. Wind-up 140 ms, strike 80 ms, recovery 300 ms; the hit at 180 ms. This clip and the six below are full layers that move the feet (see "Planted feet"), and each has a `first_person` block, with the staff in the right hand alone |
 | `staff-cast.json` | Burning Ground (#342, #478), a lift: a deep squat with both hands under the staff, slow to 430 ms, then up over the head on the hit. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms |
-| `staff-ring.json` | Fire Ring (#478), a stamp: up on tiptoe with the staff high until 380 ms, then down into a deep squat on the hit and held for 160 ms. Its phases and hit are `staff-bolt.json`'s |
-| `staff-line.json` | Flame Line (#478), a scratch: the staff's head dragged behind, scraped past the feet from 240 ms like a match, then a long low lunge on the hit. One hand holds the staff. Its phases and hit are `staff-bolt.json`'s |
-| `staff-fireball.json` | Fireball (#478), a throw: leaned back on one leg with the staff behind the head, flung over on the hit, then on one leg with the other up behind and a wobble. Its phases and hit are `staff-bolt.json`'s |
+| `staff-ring.json` | Fire Ring (#478), a stamp: up on tiptoe with the staff high until 380 ms, then down into a deep squat on the hit and held for 160 ms. Its phases and hit are `cast.json`'s |
+| `staff-nova.json` | Arcane Nova (#606). The body of `staff-ring.json`, quicker: wind-up 260 ms, strike 90 ms, recovery 400 ms; the hit at 300 ms. A stand-in until Design's own clip. It has a `first_person` block |
+| `staff-line.json` | Flame Line (#478), a scratch: the staff's head dragged behind, scraped past the feet from 240 ms like a match, then a long low lunge on the hit. One hand holds the staff. Its phases and hit are `cast.json`'s |
+| `staff-fireball.json` | Fireball (#478), a throw: leaned back on one leg with the staff behind the head, flung over on the hit, then on one leg with the other up behind and a wobble. Its phases and hit are `cast.json`'s |
 | `staff-meteor.json` | Meteor (#478), a pull: a star hooked on tiptoe, 200 ms of leaning back that does not give, then it gives on the hit and the keeper sits down with a bump and gets up. Its phases and hit are `staff-cast.json`'s |
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
@@ -1341,7 +1342,7 @@ effects" in [playground.md](playground.md)).
 |---|---|
 | `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes and ribbon points at once of every ability together (past it no new one starts until one ends), `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept, `glow` (`true`, `false`, `false`), whether the soft halos show, and `decals` (`true`, `true`, `false`), whether the pictures on the ground under an area show. Each keeps no more than the one above it |
 | `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0: flames stand still, #479) of each sway and spin. Colours and places stay: they tell the player where an ability is |
-| `abilities` | By name: `arrow`, `power_shot` (an arrow drawn past the tap) and `volley` (#606), `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`), `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock), and the weapon skills' own (#371 S5, the list in [skills.md](skills.md), "Effects"): `shield_raise` (its area the guard's arc, a `cone`), `shield_bang`, `spin_slash`, `shield_charge` and `leap_back` (they ride with the dash), `triple_shot`, `piercing_arrow`, `snare` (round a held enemy's feet), `fire_ring`, `flame_line` (each circle along the strip), `fireball`, `fireball_burst`, `meteor_fall` (a projectile from the sky to the circle over the cast), `meteor`, `warm_glow`, `ember_shield`, `ember_ward` (a ring round a warded keeper), `drowsy_smoke` and `rekindle`. A skill's circle round the body, shield, ward, dash or hold is an area whose `cast_start` is its start and `cast_end` its end. Each has its `emitters`, at most 16. Another name is refused |
+| `abilities` | By name: `arrow`, `power_shot` (an arrow drawn past the tap) and `volley` (#606), `rain_of_arrows`, `fire_bolt` (the Lantern Bolt), `arcane_nova` (#606), `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`), `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock), and the weapon skills' own (#371 S5, the list in [skills.md](skills.md), "Effects"): `shield_raise` (its area the guard's arc, a `cone`), `shield_bang`, `spin_slash`, `shield_charge` and `leap_back` (they ride with the dash), `triple_shot`, `piercing_arrow`, `snare` (round a held enemy's feet), `fire_ring`, `flame_line` (each circle along the strip), `fireball`, `fireball_burst`, `meteor_fall` (a projectile from the sky to the circle over the cast), `meteor`, `warm_glow`, `ember_shield`, `ember_ward` (a ring round a warded keeper), `drowsy_smoke` and `rekindle`. A skill's circle round the body, shield, ward, dash or hold is an area whose `cast_start` is its start and `cast_end` its end. Each has its `emitters`, at most 16. Another name is refused |
 | `creatures`, `cues` | Optional (#557): the effects of creatures' own that a clip's `vfx` may name, and the look of the two cues, `flare` and `glint`. See [Effects and cues at a bone](#effects-and-cues-at-a-bone) |
 
 An ability's emitter:
@@ -1423,7 +1424,7 @@ for the boss's glow and each ×2 spark (`garden.go`) and a full draw
 scattered from its ability and the server's number of the shot alone,
 so every keeper sees the same effect, a friend's with fewer of the same
 motes and cubes (#479). Each group of pictures is drawn in
-one batch. Four keepers fighting (each a Fire Bolt every 0.4 s, a
+one batch. Four keepers fighting (each a Lantern Bolt every 0.4 s, a
 Burning Ground and a Ring of Embers) keep at most about 620 motes and
 ribbon points on High and 320 on Low, well under the caps
 (`TestFourKeepersStayUnderTheCaps`, `BenchmarkFourKeepersCasting`). A `-data` folder's
@@ -1475,13 +1476,13 @@ came from.
 **How each weapon's hits feel** (`feel.json`, #356,
 `cmd/internal/impact/weaponfeel.go`). For each of `bow`, `fire_staff`
 and `ember_censer` under `weapons`: `basic` (its basic attack's hit on
-an enemy: an arrow, a Fire Bolt, an Ember Wave), `skill` (each tick of
+an enemy: an arrow, a Lantern Bolt, an Ember Wave), `skill` (each tick of
 Rain of Arrows or Burning Ground; each heal of Ring of Embers on the
-player) and, for the Fire Staff only, `burn` (each tick of a Fire Bolt's
+player) and, for the Fire Staff only, `burn` (each tick of a Lantern Bolt's
 burn). Each has `hold_ms` (at most 150), `shake_px` (at most 12) and
 `shake_ms` (at most 400; above 0 when it shakes). The shipped feel is
-crisp for an arrow (30 ms, 1 px for 60 ms), a little harder for a Fire
-Bolt (40 ms, 2 px for 90 ms) and an Ember Wave (35 ms, 1.5 px for 80
+crisp for an arrow (30 ms, 1 px for 60 ms), a little harder for a Lantern
+Bolt (50 ms, 2 px for 90 ms) and an Ember Wave (35 ms, 1.5 px for 80
 ms), a faint shake with no hold for Burning Ground's ticks (0.5 px for
 60 ms), and nothing for Rain of Arrows' ticks, a burn and a heal. The
 Sword & Shield is felt by `impact.json`'s kinds: `light` for the swing

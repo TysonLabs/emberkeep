@@ -56,7 +56,7 @@ func TestPreviewReducedMotionCalmsAbilityData(t *testing.T) {
 	v.preview(preview{on: true, reduced: true, ability: "fire_bolt"}) // as M does
 	calm := burst(2)
 	if calm == 0 || calm >= full {
-		t.Errorf("M changed a Fire Bolt hit from %d motes to %d; want fewer but still visible", full, calm)
+		t.Errorf("M changed a Lantern Bolt hit from %d motes to %d; want fewer but still visible", full, calm)
 	}
 }
 

@@ -79,9 +79,13 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the waystones** is `waystones`: a keeper by the Hearth Waystone. They walk to the Meadowlands (about 120 blocks), light its waystone, travel home and back, and try to leave a fight. A waystone that is lit stays lit: play it in a new world to light it again.
 
+**The scene for the Starter Weapon Rack** is `starter_rack`: a keeper with bare hands in the courtyard. Press F by the rack and pick a weapon. F5 empties their hands again, to pick another.
+
 **The scene for the Bow** is `bow_shots`: a keeper with the Bow before eight Sproutlings and two Acorn Slingers, near and far. Tap, hold until the gold ring closes, and press 1.
 
 **The scene for the Heroic challenges** is `heroic_crystal_troll`: a keeper before the Crystal Troll's banner, which is off. Press F at it and fight. Play it again without the banner to compare. A best time stays in that playtest world.
+
+**The scene for the Fire Staff** is `staff_shots`: a keeper with the staff before eight Sproutlings, one Acorn Slinger and one Swamp Bear. Shoot, let them come close, and press 1. The small ones fly back, and the bear hardly moves.
 
 **The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 

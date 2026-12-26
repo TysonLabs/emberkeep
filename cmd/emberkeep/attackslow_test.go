@@ -26,7 +26,7 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 			g.progress.Character.Weapons[fam].Level = progress.MaxLevel
 			self := n > 0 && w.Skills[n-1].Self
 			if n > progress.BarSlots {
-				g.progress.Character.Loadout[fam] = [progress.BarSlots]uint8{uint8(w.Skills[n-1].Level)} // a fifth skill is put on the bar
+				g.progress.Character.Loadout[fam] = w.Loadout([progress.BarSlots]int{n}) // a fifth skill is put on the bar
 			}
 			if n > 0 && !self {
 				if !g.fight.Aim(n) {

@@ -2647,7 +2647,7 @@ shared Dodge roll.
   The server moves it in steps of a quarter block (`Server.flyShots`). It
   stops on a solid block, on the first thing it may hurt, or at its range,
   and the server sends `Shot` when it leaves and `ShotEnded` where it
-  stops; a game moves it in between. A Fire Bolt's `burn` takes harm again
+  stops; a game moves it in between. A Lantern Bolt's `burn` takes harm again
   after the hit (`Server.tickBurns`). A **spot** (`Skill.Spot`) is a circle
   placed at `Strike.Point`, the ground under the reticule, which the
   server holds to the skill's range (`placeAt`). Every `every_seconds` for
@@ -2746,7 +2746,7 @@ unique in the weapon), its `level`, a `name` and a
 (`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
 `staff-cast`, `censer-swing`, `blessing`, or the skills' own of #371 S5: `spin`,
 `shield-bang`, `shield-charge` or `bow-leap`, or the Fire Staff's of #478:
-`staff-ring`, `staff-line`, `staff-fireball` or `staff-meteor`, or the
+`staff-ring`, `staff-nova` (#606), `staff-line`, `staff-fireball` or `staff-meteor`, or the
 Ember Censer's of #478: `censer-hug`, `censer-spin`, `censer-blow` or
 `censer-set`, or the Bow's of #478: `bow-triple`, `bow-pierce` or
 `bow-snare`, and its `bow-volley` of #606: its timing,
