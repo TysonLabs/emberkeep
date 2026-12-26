@@ -140,7 +140,7 @@ A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 37: the messages for potions (`Drink`, `Potions`), health orbs (`Orb`, `OrbGone`) and
 sealed boss arenas (`Arena`), and three states (`StatusAlert`, `StatusEvading`, `StatusDrinks`), for #670.
-**The potions, the orbs and the states work.** No feature uses `Arena` yet: this server sends none
+**All of them work**
 ([what each is for](architecture.md#potions-orbs-and-sealed-arenas-protocol-37-670)). Protocol 36: the messages for blocking and parrying (`Block`, `Parried`), duels
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival

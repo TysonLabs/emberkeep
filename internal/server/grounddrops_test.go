@@ -74,9 +74,9 @@ func TestAZonesBossDropsForEachKeeperAlone(t *testing.T) {
 	ann, bob, cat := join(t, s, "Ann"), join(t, s, "Bob"), join(t, s, "Cat")
 	pk := s.packs.pockets[0]
 	approach(t, s, ann, pk)
-	stepTo(s, ann, offEdge(s, pk, 0))
-	stepTo(s, bob, offEdge(s, pk, 0))
-	stepTo(s, cat, offEdge(s, pk, pk.leash()+5))
+	stepTo(s, ann, offEdge(s, pk, -2))
+	stepTo(s, bob, offEdge(s, pk, -2))
+	stepTo(s, cat, offEdge(s, pk, 5))
 	pass(s, 0.1)
 	var boss *thing
 	for _, sl := range pk.slots {

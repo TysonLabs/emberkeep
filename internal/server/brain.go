@@ -416,7 +416,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 		s.batBack(t, bat, at)
 	}
 	for _, p := range t.run.players {
-		if !t.run.up(p) || !sameFloor(t, p) || bat != nil && flat(p.pos, t.pos) >= flat(bat.pos, t.pos) {
+		if !t.run.up(p) || walled(p, t) || !sameFloor(t, p) || bat != nil && flat(p.pos, t.pos) >= flat(bat.pos, t.pos) {
 			continue
 		}
 		in := b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth)

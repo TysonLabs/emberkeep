@@ -201,10 +201,10 @@ func (s *Server) fightCounts(pk *pocket) {
 		return
 	}
 	for _, p := range s.packs.ward.run.players {
-		if pk.holds(p.pos, pk.zone.tune.Leash+pk.zone.tune.JoinReach) && (pk.home == nil || !pk.home(p.pos)) && !slices.Contains(c.came, p.number) {
+		if pk.counts(p) && !slices.Contains(c.came, p.number) {
 			c.came = append(c.came, p.number)
 		}
-		if pk.fights(p.pos) && !slices.Contains(c.stood, p.number) {
+		if (pk.arena != nil && pk.arena.has(p) || pk.arena == nil && pk.fights(p.pos)) && !slices.Contains(c.stood, p.number) {
 			c.stood = append(c.stood, p.number)
 		}
 	}

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/arenas"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/heroic"
@@ -171,7 +172,7 @@ func TestTheModeOfAFightIsFixedAsItBegins(t *testing.T) {
 	}
 }
 
-// A blow from far off begins the fight before the boss notices anyone: the
+// A blow from inside his arena begins the fight before the boss notices anyone: the
 // mode, his health and the clock are those of that blow.
 func TestTheFirstBlowBeginsAHeroicFight(t *testing.T) {
 	t.Parallel()
@@ -179,12 +180,11 @@ func TestTheFirstBlowBeginsAHeroicFight(t *testing.T) {
 	turn(s, cs[0], banner, true)
 	approach(t, s, cs[0], pk)
 	pass(s, sparCue)
-	stepTo(s, cs[0], offEdge(s, pk, 6))
-	s.Tick(0.05)
+	stepTo(s, cs[0], offEdge(s, pk, -2)) // and no turn of his before the blow
 	boss := first(pk)
 	own := boss.most
-	if pk.fought || !pk.fights(s.at(cs[0].who).pos) {
-		t.Fatal("he noticed her, or she is out of his reach")
+	if pk.fought || !pk.arena.stands(s.at(cs[0].who)) {
+		t.Fatal("he noticed her, or she is not in his arena")
 	}
 	p, at := s.at(cs[0].who), s.now
 	if s.hurt(p, boss, 1<<20, at) != true || boss.most != int(math.Round(float64(own)*heroic.Built().Health)) || !boss.isHeroic() {
@@ -277,7 +277,7 @@ func TestBestTimesAreKeptByWay(t *testing.T) {
 		pass(s, 0.3) // the clock has not started
 		if party {
 			s.hurt(s.at(ann.who), boss, 1, s.now)
-			stepTo(s, bob, offEdge(s, pk, 1)) // in the middle of it
+			stepTo(s, bob, offEdge(s, pk, -1)) // in the middle of it
 			s.Tick(0.05)
 			putWarp(s, bob, [3]float64{1, 200, 1}) // and gone again
 			pk.challenge.hit = false               // time it from here
@@ -363,7 +363,7 @@ func TestAGivenUpFightHasNoTime(t *testing.T) {
 	if pk.fought || pk.challenge.hit || len(s.bests) != 0 {
 		t.Fatalf("it is still fought: %+v, %v", pk.challenge, s.bests)
 	}
-	stepTo(s, ann, offEdge(s, pk, 1))
+	stepTo(s, ann, offEdge(s, pk, -1))
 	s.Tick(0.05)
 	strikeDown(s, ann, boss, 20)
 	if len(s.bests) != 1 || s.bests[0].MS != 20_000 || s.bests[0].Party {
@@ -371,22 +371,26 @@ func TestAGivenUpFightHasNoTime(t *testing.T) {
 	}
 }
 
-// A keeper who comes back in the same fight is no second keeper.
+// A keeper who comes back in the same fight is no second keeper. A friend keeps
+// the fight going meanwhile (#670).
 func TestOneWhoComesBackIsNoParty(t *testing.T) {
 	t.Parallel()
-	s, pk, _, cs := trollServer(t, "Ann")
+	s, pk, _, cs := trollServer(t, "Ann", "Bob")
 	ann := cs[0]
 	boss := meetBoss(t, s, ann, pk)
+	stepTo(s, cs[1], offEdge(s, pk, -1))
+	s.Tick(0.05)
+	s.scene.NoHarm = true
 	s.hurt(s.at(ann.who), boss, 1, s.now)
 	s.Leave(ann.who)
 	pass(s, 1)
 	if _, err := s.Join(hello("Ann")); err != nil {
 		t.Fatal(err)
 	}
-	putWarp(s, ann, offEdge(s, pk, 1))
+	putWarp(s, ann, offEdge(s, pk, -1))
 	s.Tick(0.05)
 	strikeDown(s, ann, boss, 5)
-	if len(s.bests) != 1 || s.bests[0].Party || len(s.bests[0].Names) != 1 || s.bests[0].MS < 6000 {
+	if len(s.bests) != 1 || !slices.Equal(s.bests[0].Names, []string{"Ann", "Bob"}) || s.bests[0].MS < 6000 {
 		t.Errorf("kept %+v", s.bests)
 	}
 }
@@ -481,45 +485,85 @@ func TestHeroicWinsDropMoreEpicAndLegendary(t *testing.T) {
 	}
 }
 
-func rangedOpenerLeaves(t *testing.T) (*Server, *pocket, [3]float64, *client, *thing) {
+// The first blow and the opener gone in the same moment, before a tick.
+func openerLeaves(t *testing.T, friend bool) (*Server, *pocket, *client, *thing) {
 	t.Helper()
-	s, pk, banner, cs := trollServer(t, "Ann", "Bob")
+	s, pk, _, cs := trollServer(t, "Ann", "Bob")
 	ann, bob := cs[0], cs[1]
 	approach(t, s, ann, pk)
 	pass(s, sparCue)
 	stepTo(s, ann, offEdge(s, pk, 6))
 	s.Tick(0.05)
+	if friend {
+		stepTo(s, bob, offEdge(s, pk, -2))
+	}
+	stepTo(s, ann, offEdge(s, pk, -2))
 	boss, p := first(pk), s.at(ann.who)
 	if pk.fought || !s.mayHurt(p, boss, s.now) {
-		t.Fatal("expected a ranged opener before notice")
+		t.Fatal("expected a blow before notice")
 	}
 	s.hurt(p, boss, 10, s.now)
+	if !pk.challenge.begun {
+		t.Error("the blow began no fight")
+	}
 	s.Leave(ann.who)
-	return s, pk, banner, bob, boss
+	s.Tick(0.05)
+	return s, pk, bob, boss
 }
 
-func TestTheFirstBlowLocksTheBannerUntilHealing(t *testing.T) {
+func TestABossIsWholeWhenHisOnlyKeeperLeft(t *testing.T) {
 	t.Parallel()
-	s, pk, banner, bob, boss := rangedOpenerLeaves(t)
-	putWarp(s, bob, banner)
-	pass(s, pk.zone.tune.GiveUp+0.1)
-	turn(s, bob, banner, true)
-	if pk.challenge.on || !pk.challenge.hit || boss.health == boss.most {
-		t.Errorf("before healing: %+v, health %d/%d", pk.challenge, boss.health, boss.most)
-	}
-	pass(s, pk.zone.tune.HealAfter)
-	if pk.challenge.begun || boss.health != boss.most {
-		t.Errorf("after healing: %+v, health %d/%d", pk.challenge, boss.health, boss.most)
+	_, pk, _, boss := openerLeaves(t, false)
+	if pk.challenge.begun || boss.health != boss.most || pk.arena.on {
+		t.Errorf("%+v, health %d/%d, arena %v", pk.challenge, boss.health, boss.most, pk.arena.on)
 	}
 }
 
 func TestTheFirstBlowCountsTheKeeperWhoLeft(t *testing.T) {
 	t.Parallel()
-	s, pk, _, bob, boss := rangedOpenerLeaves(t)
-	stepTo(s, bob, offEdge(s, pk, 1))
-	s.Tick(0.05)
+	s, _, bob, boss := openerLeaves(t, true)
 	strikeDown(s, bob, boss, 5)
 	if len(s.bests) != 1 || !s.bests[0].Party || !slices.Equal(s.bests[0].Names, []string{"Ann", "Bob"}) {
+		t.Errorf("kept %+v", s.bests)
+	}
+}
+
+// A lost Heroic fight costs nothing (#670): the banner stays, the keeper is up
+// at the gate, and the next try is Heroic with a clock of its own.
+func TestALostHeroicFightIsTriedAgain(t *testing.T) {
+	t.Parallel()
+	s, pk, banner, cs := trollServer(t, "Ann")
+	turn(s, cs[0], banner, true)
+	approach(t, s, cs[0], pk)
+	pass(s, sparCue)
+	p, boss := s.at(cs[0].who), first(pk)
+	stepTo(s, cs[0], offEdge(s, pk, -2))
+	pass(s, 0.05)
+	if !boss.isHeroic() || !pk.arena.shut() {
+		t.Fatal("no Heroic fight")
+	}
+	own := boss.most
+	s.hurt(p, boss, 5, s.now)
+	p.safeUntil = 0
+	s.knockDown(p, s.now)
+	pass(s, 0.05)
+	if boss.isHeroic() || boss.health != boss.most || boss.most >= own || !pk.challenge.on || pk.challenge.hit || len(s.bests) != 0 {
+		t.Errorf("he has %d of %d, heroic %v, %+v, bests %v", boss.health, boss.most, boss.isHeroic(), pk.challenge, s.bests)
+	}
+	pass(s, arenas.Built().Retry+arenas.Built().Calm)
+	if p.down || pk.arena.on || !pk.challenge.on {
+		t.Fatalf("down %v, the fight on %v, the banner %v", p.down, pk.arena.on, pk.challenge.on)
+	}
+	stepTo(s, cs[0], offEdge(s, pk, -2))
+	s.Tick(0.05)
+	from := s.now
+	if !boss.isHeroic() || boss.most != own {
+		t.Errorf("the second try: heroic %v, %d of %d", boss.isHeroic(), boss.most, own)
+	}
+	s.hurt(p, boss, 5, from)
+	s.hurt(p, boss, 1<<20, from+9)
+	s.defeat(boss, from+9)
+	if len(s.bests) != 1 || !s.bests[0].Heroic || s.bests[0].MS != 9000 {
 		t.Errorf("kept %+v", s.bests)
 	}
 }

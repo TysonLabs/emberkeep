@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/animcheck"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/arenas"
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/challenges"
 	"github.com/TysonLabs/emberkeep/internal/codex"
@@ -325,6 +326,10 @@ func validate(dir string) validation {
 	})
 	v.file(read, heroic.File, func(path string, b []byte) error { // the Heroic challenges (#635)
 		_, err := heroic.Read(path, b)
+		return err
+	})
+	v.file(read, arenas.File, func(path string, b []byte) error { // the arenas of bosses (#670)
+		_, err := arenas.Read(path, b)
 		return err
 	})
 	v.file(read, homekeep.File, func(path string, b []byte) error { return v.homeKeep(path, b, tier) })

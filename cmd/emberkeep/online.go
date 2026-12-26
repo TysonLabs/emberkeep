@@ -359,6 +359,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnSecrets(e) // #444
 		case proto.Waystones:
 			g.learnWaystones(e) // #633
+		case proto.Arena:
+			g.arenaHears(e) // #670
 		case proto.Heroic:
 			g.learnHeroic(e) // #635
 		case proto.BestTimes:

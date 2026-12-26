@@ -1598,8 +1598,9 @@ const (
 //
 // From protocol 37 it may tell of a boss on the land too (#670). Its bar has
 // notches at 75, 50 and 25 % of the thing's Most: a game works them out. A
-// reset is a Boss with full Health and PhaseWhole again. No server sends
-// one on the land yet, and a game ignores it there.
+// reset is a Boss with full Health and PhaseWhole again. On the land it goes to
+// each keeper in the fight, and one with no Health says that they are in it no
+// more: their bar goes.
 type Boss struct {
 	ID     int // the thing
 	Kind   int // its kind, for its name on the bar

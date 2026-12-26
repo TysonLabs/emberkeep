@@ -238,7 +238,13 @@ type player struct {
 	// opens by itself, until when the Old Keeper holds it, and the last safe
 	// ground of the land they stood on, nil for none yet.
 	bubbleUntil, bubbleHeld float64
-	safeSpot                *[3]float64
+	// arena is the boss's arena whose fight they are in, and gate the one they
+	// fell in as its boss became whole: they get up at its gate at gateAt.
+	// bossBar is the one whose boss their bar shows, and bounced when they may next be
+	// shown a blow that its edge stops (arena.go, #670).
+	arena, gate, bossBar *arena
+	gateAt, bounced      float64
+	safeSpot             *[3]float64
 	// packZone is the zone they were last told of in the packs' ward
 	// (pockets.go, #570).
 	packZone *packZone
@@ -602,6 +608,7 @@ func (s *Server) Leave(who int) {
 	s.sweepLoot(p) // #604
 	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
+	p.bossBar = nil
 	p.orbs = nil                                     // release the world even if this keeper never rejoins
 	p.friendsTold = [dungeon.MaxParty]proto.Vitals{} // their next game knows nothing
 	s.lower(p)                                       // observers may see the same keeper return
@@ -690,7 +697,8 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !(math.Abs(r.Rise) <= math.Pi/2) || !s.heed(p, r.Pos) {
 			return 0
 		}
-		s.leaps(p, r.Pos) // #635
+		r.Pos = p.enclosed(r.Pos) // #670
+		s.leaps(p, r.Pos)         // #635
 		p.prev, p.pos, p.yaw, p.aim, p.rise = p.pos, r.Pos, r.Yaw, r.Aim, r.Rise
 		s.dirty = s.dirty || p.in == proto.Land
 		s.tell(p, p.shown())

@@ -72,9 +72,9 @@ type OrbGone struct {
 
 // Arena says that a boss's arena is sealed, or how it is now. It is a circle of
 // Radius round At, or, with Radius 0, a box that reaches Half (x and z) to each
-// side of At. While it is sealed a keeper in Inside does not walk out of it,
-// and no other keeper walks in: a game stops its own body at the edge as the
-// server does. The whole of it is told again when it changes. It is sealed
+// side of At. While it is sealed a keeper in Inside does not walk out of it: a
+// game stops its own body at the edge as the server does. Any other keeper may
+// walk in, and is in Inside then. The whole of it is told again when it changes. It is sealed
 // from From; an Until that is not 0 is when it opens, and is its last word. There
 // is a seal only while a fight goes on.
 type Arena struct {

@@ -26,8 +26,10 @@ and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0
   cream "!" shows over those that saw you, one calls out, and they come a moment later. Do you see it in time to step back?
   Then run away. They must turn round, shimmer white, run home and be whole. Do they give up too soon, or too late?
   Sneak up behind a wall, sprint past at a distance, and shoot one with a bow: do only those near it come?
-- **Nothing to see yet (#670).** The game and the server only learned the messages for potions, health orbs
-  and sealed boss arenas.
+- **A boss's arena shuts (#670).** `make playtest SCENE="crystal_troll"`: walk to him. A low white mist closes round the
+  ring as he sees you, and his bar shows at the top. Do you see that you cannot walk out? Try to roll and leap over it.
+  Then lose. You must be up just outside after 3 seconds, and he must be whole. Is that quick enough to try again at once?
+  With a friend: let one walk in late, and let one stay outside and shoot. Is it clear that the arrow does nothing?
 
 ## What to try in 2.10.0
 

@@ -166,6 +166,7 @@ func (s *Server) meet(p *player) {
 			s.tellCharm(o, p)
 		}
 	}
+	s.toldArenas(p) // #670
 	for _, t := range s.things {
 		// A ward's creatures are told to the keepers near it (#443), and a
 		// quest's to those in its fight (#462).
@@ -456,7 +457,11 @@ func (s *Server) hit(p *player, b blow) {
 	var beaten []*thing
 	harm, crit := s.critical(p, b.skill.Harm, b.lands)
 	for _, t := range s.things {
-		if !s.blowLands(p, b, b.yaw, t) || !s.mayHurt(p, t, b.lands) {
+		if !s.blowLands(p, b, b.yaw, t) {
+			continue
+		}
+		if !s.mayHurt(p, t, b.lands) {
+			s.bounces(p, t, b.lands) // #670
 			continue
 		}
 		beat := s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit)

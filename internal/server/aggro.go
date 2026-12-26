@@ -86,6 +86,9 @@ func (pk *pocket) packs() bool {
 
 // leash is how far past a site's edge its creatures get.
 func (pk *pocket) leash() float64 {
+	if pk.arena != nil && pk.arena.sealed {
+		return 0 // its edge is where they stop (#670)
+	}
 	if pk.packs() {
 		return pk.zone.tune.Aggro.Leash
 	}
@@ -386,8 +389,21 @@ func (s *Server) packHome(t *thing, pack []*thing) {
 // evade starts a creature's way home: it lets go of its attack, and of all
 // that slows, holds or staggers it.
 func (s *Server) evade(t *thing) {
-	b, w, k := t.brain, t.brain.wits, &t.parts
+	w := t.brain.wits
 	s.calmsDown(t)
+	s.clearStates(t)
+	w.back, w.held = runsHome, 0
+	w.deadline = s.now + homeSlack
+	if speed := t.walks() * w.tune.HomeSpeed; speed > 0 {
+		w.deadline += 2 * flat(t.pos, w.home) / speed
+	}
+	s.thingStatus(t, proto.StatusEvading, 0, 0, w.deadline+w.tune.Heal)
+}
+
+// clearStates ends what a creature is in the middle of, its attack and all
+// that keepers have done to it but the harm, and tells the games.
+func (s *Server) clearStates(t *thing) {
+	b, k := t.brain, &t.parts
 	if b.winding() {
 		s.giveUp(t, s.now, s.now)
 	} else if b.attack != nil && !b.closed {
@@ -409,12 +425,6 @@ func (s *Server) evade(t *thing) {
 		s.tellThing(t, proto.Pinned{Thing: t.id, Until: s.now})
 	}
 	t.parts = thingParts{}
-	w.back, w.held = runsHome, 0
-	w.deadline = s.now + homeSlack
-	if speed := t.walks() * w.tune.HomeSpeed; speed > 0 {
-		w.deadline += 2 * flat(t.pos, w.home) / speed
-	}
-	s.thingStatus(t, proto.StatusEvading, 0, 0, w.deadline+w.tune.Heal)
 }
 
 // goesHome moves a creature that gave up on to now, and says whether there is
