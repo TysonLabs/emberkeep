@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -40,5 +41,14 @@ func TestEveryJumpIsTold(t *testing.T) {
 	}
 	if g.tick(physics.Input{Hop: 3}); told() != 6 {
 		t.Errorf("a high jump from something bouncy was not told")
+	}
+	land()
+	// The hop of an attack is no jump, also of one tick and with Space held.
+	for _, space := range []bool{false, true} {
+		g.stepping = combat.MoveStep(&combat.Move{Up: 2, Seconds: physics.Tick}, 0)
+		if g.tick(physics.Input{Jump: space}); g.player.Vel[1] <= 0 || told() != 6 {
+			t.Errorf("space %v: up at %v, told %d", space, g.player.Vel[1], told())
+		}
+		land()
 	}
 }
