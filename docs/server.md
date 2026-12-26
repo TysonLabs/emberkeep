@@ -73,7 +73,7 @@ Where they stand is `Land.Waystones` ([Where](world_hex_map.md#waystones)).
 - **To a friend** (#609, `warpfriend.go`). `Warp` with `Who` takes the keeper beside a friend of their party who is on the
   land, wherever the friend is as the server hears of it, also when the friend fights or is knocked out. The place is on the friend's
   floor or up to 8 blocks under it, on firm and dry ground, 1 block or more from every danger mark, and with no wall
-  or floor between the two. With no such place it is by the friend's last safe ground, if that is within 40 blocks.
+  or floor between the two. With no such place it is by the friend's last safe ground, if that is within 40 blocks: it may be outside the room the friend is in now.
 - **Refused**, with a `WarpNote`, and nothing changes:
 
 | Note | When |

@@ -3538,7 +3538,7 @@ zone with hexagons and a creature the game does not have.
   pack.
 - **Who comes and goes** (#609, `partyscale.go`). In the fight health follows
   the keepers within the leash and `join_reach` who are not safe at home. It
-  grows at once, and falls only 10 s after one goes, so that nobody makes a
+  grows at once, and falls only 10 s after each one goes, so that nobody makes a
   boss weak by a step out and in. It changes by 0.6 of the creature's own
   health a second, in steps of a quarter of a second, and each creature keeps the exact share it has left:
   coming and going never heals or beats one, and its bar does not jump. Harm,

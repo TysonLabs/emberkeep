@@ -3,6 +3,7 @@ package server
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/encounter"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 )
 
@@ -28,29 +29,38 @@ const (
 // partyScale is how strong the creatures of one place are for the keepers
 // there, in times their own health. The zero one has no fight.
 type partyScale struct {
-	on        bool
-	now, goal float64
-	heldTo    float64 // goal falls no sooner
-	next      float64 // when now may take its next step
+	on     bool
+	now    float64
+	heldTo [encounter.MaxParty]float64 // each party size has its own grace period
+	next   float64                     // when now may take its next step
 }
 
-// follow moves it on to now with a strength of want for the keepers who are
-// there. It says whether the creatures' health is to change, and whether the
-// fight has only just begun.
-func (c *partyScale) follow(now, want float64) (changed, began bool) {
+// follow holds each lost keeper's contribution for scaleHold, even when
+// another leaves shortly afterwards.
+func (c *partyScale) follow(now float64, n int, health [encounter.MaxParty]float64) (changed, began bool) {
+	n = max(1, min(n, len(health)))
 	if !c.on {
-		*c = partyScale{on: true, now: want, goal: want, heldTo: now + scaleHold, next: now + scaleStep}
+		*c = partyScale{on: true, now: health[n-1], next: now + scaleStep}
+		began = true
+	}
+	for i := 1; i < n; i++ {
+		c.heldTo[i] = now + scaleHold
+	}
+	if began {
 		return true, true
 	}
-	if want >= c.goal || now >= c.heldTo {
-		c.goal, c.heldTo = want, now+scaleHold
+	goal := health[n-1]
+	for i := n; i < len(health); i++ {
+		if now < c.heldTo[i] {
+			goal = health[i]
+		}
 	}
-	if c.now == c.goal || now < c.next {
+	if c.now == goal || now < c.next {
 		return false, false
 	}
 	c.next = now + scaleStep
 	const step = scaleRate * scaleStep
-	c.now += max(-step, min(step, c.goal-c.now))
+	c.now += max(-step, min(step, goal-c.now))
 	return true, false
 }
 
@@ -81,7 +91,7 @@ func (s *Server) pocketScale(pk *pocket) {
 			n++
 		}
 	}
-	changed, began := pk.scale.follow(s.now, pk.zone.tune.Party(max(n, s.scene.Party)))
+	changed, began := pk.scale.follow(s.now, max(n, s.scene.Party), pk.zone.tune.PartyHealth)
 	if !changed {
 		return
 	}
@@ -103,7 +113,7 @@ func (s *Server) wardScale(kw *keepWard, rules *keepplan.Wards) {
 	if n == 0 {
 		return
 	}
-	changed, began := kw.scale.follow(s.now, rules.PartyHealth[min(n, len(rules.PartyHealth))-1])
+	changed, began := kw.scale.follow(s.now, n, rules.PartyHealth)
 	if !changed {
 		return
 	}

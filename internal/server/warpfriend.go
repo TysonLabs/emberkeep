@@ -36,7 +36,8 @@ func (s *Server) warpFriend(p *player, who int) (f *player, note int) {
 
 // besideFriend finds where a keeper who travels to a friend stands: on the
 // friend's floor, or below them when they are in the air or on a pole, or by
-// their last safe ground.
+// their last safe ground. That may be outside the room they are in now: they
+// stood there a moment ago, so it is no way into anywhere new.
 func (s *Server) besideFriend(p, f *player) (at [3]float64, ok bool) {
 	near := func(to [3]float64, floor int) bool {
 		at, ok = s.warpSpot(p, to, floor, func(at [3]float64) bool { return s.landing(to, at) })

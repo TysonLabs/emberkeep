@@ -243,3 +243,24 @@ func TestAWardsHealthFollowsTheParty(t *testing.T) {
 	pass(s, 5)
 	want("later", 1)
 }
+
+// Two who go one after the other each count their own ten seconds.
+func TestHoppingInAndOutStaggered(t *testing.T) {
+	t.Parallel()
+	s, pk, boss, cs := scaleFight(t, "Ann", "Bob", "Cat")
+	own := boss.most
+	comes(s, pk, cs[1], true)
+	comes(s, pk, cs[2], true)
+	pass(s, 3)
+	comes(s, pk, cs[2], false)
+	pass(s, 8)
+	comes(s, pk, cs[1], false)
+	pass(s, 5)
+	if want := int(math.Round(1.5 * float64(own))); boss.most != want {
+		t.Errorf("five seconds after Bob left got %d, want %d", boss.most, want)
+	}
+	pass(s, 7)
+	if boss.most != own {
+		t.Errorf("after both holds expired got %d, want %d", boss.most, own)
+	}
+}
