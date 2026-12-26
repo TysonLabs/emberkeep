@@ -295,8 +295,8 @@ blueprint in chunk form 5 and prints its box; name it in `pieces[]`.
 It refuses a room with a player's own block (it needs that world's
 painted-block table) or a chipped block (a piece keeps whole blocks); the
 plan's reader refuses such a piece too.
-The Keep's own blocks are not in the Build Library, so a piece is built
-of the library's blocks; the first 20 pieces also use the Keep's.
+A piece may be built of any block of the Build Library, the Keep's own
+among them (#637).
 
 `go run ./cmd/keeptool plan -out keep.png` reads the game's plan (or
 `-file FILE`), checks it with the same reader, and draws it from above
@@ -348,7 +348,7 @@ and the dungeons (the folder's `spring.json`, or the game's).
 | `back_after_s` | How long after its defeat a creature comes back at its spawn point (1 to 3600) |
 | `rest_after_s` | How long after leaving every ward a keeper's health is whole again (1 to 600) |
 | `spawn_clear_blocks` | No creature comes out with a keeper nearer its spawn point than this (0 to 32) |
-| `home_alone_s`, `home_wait_s` | How long a downed keeper waits before waking in the Hearthyard: alone in the ward (0.5 to 30), or with a friend there who may help (at least `home_alone_s`, at most 60) |
+| `revive_s`, `bubble_s` | The Hearth-Bubble (#609), in the wards and at the encounter sites: how long a friend stands by to help a keeper up (0.5 to 30), and how long after the fall the bubble opens by itself (at least `revive_s`, at most 60). A dungeon's own time is `party.revive` in its file |
 | `party_health` | How many times its kind's health a creature has for one to four keepers in its ward: the first is 1, then never less, at most 4 |
 | `hearthyard` | The Hearthyard: `points`, its outline (at least 3, each on the Crag), and `y`. No ward may overlap it |
 | `wards[]` | Each ward: `name` (unique); `points` and `y` as the Hearthyard's; `levels`, its creatures' levels, lowest first (1 to 10); `creatures`, each a `kind` (an enemy of the dungeons' file), a `count` (at least 1; at most `most_in_ward` in all), an optional `level` within the ward's (else the ward's are spread over its creatures, lowest first) and an optional `loot` (`enemy`, the default, or `strong_enemy`: a strong one's drop, `strong_drop` in `loot.json`); `spawns`, one point for each creature, in order, inside the ward and at least `spawn_clear_blocks` plus `wake_reach_blocks` from the Hearthyard. No two wards overlap (their outlines and their `y`) |
@@ -429,8 +429,9 @@ each form (see "Saved worlds carry forward" in
 The small things players put on their builds, in the Build Library's order.
 Each entry of `fittings` has `id` (1 to 2999, or 3000 to 3999 for a piece
 that glows: `world.LitFitting`), `piece` (a file in `data/pieces`, at most
-64 voxels a side), `name` (at most 24 letters), `group` (its heading) and
-`mount`: `floor`, `wall`, `ceiling`, or `doorway` for a door, which goes to the
+64 voxels a side), `name` (at most 24 letters), `group` (its heading, which also
+picks its tab of the Library: Doors and Windows go to Doors & Windows, Garden to
+Meadow, every other to Furniture) and `mount`: `floor`, `wall`, `ceiling`, or `doorway` for a door, which goes to the
 middle of the opening it is put in. A wall piece has its back at z 0.
 `words` is optional: more words that find it in a search ("dog" for the
 Puppy), beside its name and its group. No two kinds have the same name.

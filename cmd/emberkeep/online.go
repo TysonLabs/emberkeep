@@ -325,6 +325,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			continue // charms, and the offer of a first weapon (#466)
 		}
 		g.echoesHear(e) // #486
+		g.pingsHear(e)  // #609
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot
@@ -446,6 +447,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Stand:
 			g.learnStand(e) // #604
 		case proto.Gone:
+			if w := g.ward; w != nil {
+				delete(w.body.fallen, e.Who)
+				delete(w.revives, e.Who)
+			}
 			delete(g.others, e.Who)
 			delete(g.parts.keepers, e.Who)
 		case proto.Stanced:
@@ -529,6 +534,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.sparHears(e)
 			}
 		}
+	}
+	if g.pings.wheel && (g.dungeonModal() || g.sparUI.open() || g.questModal()) {
+		g.pings.wheel = false // the incoming screen now owns Enter and clicks
 	}
 	if !differs {
 		return nil

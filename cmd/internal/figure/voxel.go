@@ -1188,6 +1188,7 @@ var (
 	partMaterial rl.Material // what parts are drawn with: voxMaterial, or the shadow's while it is cast
 	voxSunShare  int32       // where the shader keeps how much sun reaches the character
 	voxFade      int32       // and how far the character has faded out
+	voxFlash     int32       // and how white a blow has made it
 	voxSky       int32       // and the colours of the sky's light
 	voxSun       int32       // and of the sun's
 	identity     = rl.MatrixIdentity()
@@ -1223,6 +1224,7 @@ uniform vec3 skyLight;
 uniform vec3 sunLight;
 uniform float sunShare;
 uniform float fade;
+uniform float flash;
 in vec3 fragWorld;
 // SHADOW
 // GLOW
@@ -1238,7 +1240,7 @@ void main() {
         }
     }
     if (fragColor.a < 0.5) {
-        finalColor = vec4(fragColor.rgb, 1.0);
+        finalColor = vec4(mix(fragColor.rgb, vec3(1.0), flash), 1.0);
         return;
     }
     vec3 n = normalize(fragNormal);
@@ -1250,7 +1252,8 @@ void main() {
     }
     vec3 light = skyLight * (0.86 + 0.14 * n.y) + sunLight * toSun * sunShare;
     light = glowLit(fragWorld, light); // a hit's flash (cmd/internal/glow)
-    finalColor = vec4(fragColor.rgb * light, 1.0);
+    // White as a blow lands, as impact.Flashed makes the dummy.
+    finalColor = vec4(mix(fragColor.rgb * light, vec3(1.0), flash), 1.0);
 }`
 
 // lightFigure tells the shader how much of the sun reaches the character,
@@ -1282,6 +1285,12 @@ func fadeFigure(fade float32) {
 	rl.SetShaderValue(voxMaterial.Shader, voxFade, []float32{fade}, rl.ShaderUniformFloat)
 }
 
+// flashFigure tells the shader how far to draw the character towards
+// white, from 0 to 1.
+func flashFigure(flash float32) {
+	rl.SetShaderValue(voxMaterial.Shader, voxFlash, []float32{flash}, rl.ShaderUniformFloat)
+}
+
 // drawOrder is the order a person's parts are drawn in. Where two parts share a
 // face, such as the top of a thigh inside the hips, the one drawn first
 // shows: the legs go before the hips, so the hem of a tunic does not hide
@@ -1292,9 +1301,16 @@ var drawOrder = [...]int{
 	pose.BoneFootR, pose.BoneToeR, pose.BoneFootL, pose.BoneToeL,
 }
 
+// meshDraws counts the parts drawn so far, each a call to the graphics card.
+var meshDraws int
+
+// MeshDraws gives that count: for the measuring flight.
+func MeshDraws() int { return meshDraws }
+
 // part draws one sculpted part where a bone is.
 func part(m rl.Mesh, at rig.Mat) {
 	if m.VertexCount > 0 {
+		meshDraws++
 		rl.DrawMesh(m, partMaterial, matrix(at))
 	}
 }
@@ -1363,9 +1379,11 @@ func setUp() {
 	rl.SetShaderValue(shader, voxSun, direct[:], rl.ShaderUniformVec3)
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
 	voxFade = rl.GetShaderLocation(shader, "fade")
+	voxFlash = rl.GetShaderLocation(shader, "flash")
 	hitglow.Use(shader)
 	lightFigure(1)
 	fadeFigure(0)
+	flashFigure(0)
 }
 
 // Load puts the built-in characters on the graphics card, and after them
@@ -1399,6 +1417,7 @@ func Unload(models []Model) {
 		if v := models[i].vox; v != nil {
 			v.unload()
 			models[i].vox = nil
+			models[i].unloadLooks()
 		}
 		models[i].Weapon.unload()
 		models[i].Shield.unload()

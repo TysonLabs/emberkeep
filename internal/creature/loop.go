@@ -33,7 +33,7 @@ func NewLoop(k *Kind, m Motion, c *Clip, rest float64) *Loop {
 	// Exactly in the movement, not still nearing it.
 	a.speed, a.moving = math.Abs(a.input(m).Forward), clamp(math.Abs(a.input(m).Forward)/moveAt, 0, 1)
 	a.turn = clamp(a.input(m).Turn, -3, 3)
-	a.phase, a.breath = 0, 0
+	a.phase, a.breath, a.quiet = 0, 0, true
 	breath := 2 * math.Pi / (breathRate * (1 + 1.5*a.run())) // seconds a breath takes
 
 	once, strides := breath, 0.0 // what has to come round whole: a breath when nothing else moves
@@ -44,11 +44,11 @@ func NewLoop(k *Kind, m Motion, c *Clip, rest float64) *Loop {
 		l.length = c.Length() + math.Max(0, rest)
 		l.breaths = math.Max(1, math.Round(l.length/breath))
 		return l
-	case k.Gait && k.Stride > 0 && a.speed > 0:
+	case (k.Gait || k.Life != nil) && k.Stride > 0 && a.speed > 0:
 		once, strides = k.Stride*(1+0.9*a.run())/a.speed, 1
 	}
 	n, off := 1.0, math.Inf(1)
-	for i := 1.0; i == 1 || (i*once <= loopMost && k.Gait); i++ {
+	for i := 1.0; i == 1 || (i*once <= loopMost && (k.Gait || k.Life != nil)); i++ {
 		in := i * once / breath
 		whole := math.Max(1, math.Round(in))
 		if o := math.Abs(whole/in - 1); o < off-1e-12 {
@@ -89,5 +89,6 @@ func (l *Loop) At(t float64) *Animator {
 		}
 	}
 	a.vals, a.touched = nil, nil // room of its own
+	a.own, a.last, a.from = nil, nil, nil
 	return &a
 }

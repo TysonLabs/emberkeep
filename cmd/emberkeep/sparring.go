@@ -37,6 +37,7 @@ type sparring struct {
 	downed        bool
 	wasDowned     bool
 	downAt, upAt  float64
+	opens         float64       // when their Hearth-Bubble opens, 0 for none (hearthbubble.go)
 	fallen        map[int]*fall // the other players who are down, or getting up
 	streak        int           // clean dodges since the player was last hurt
 	plusAt        float64       // the last clean dodge, for "+1"

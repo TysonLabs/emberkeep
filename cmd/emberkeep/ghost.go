@@ -163,8 +163,8 @@ type fittingGhostMesh struct {
 	meshes []rl.Mesh
 }
 
-// drawFittingGhost draws a small thing see-through, in its own colours or in
-// danger orange. It must be called inside the 3D view, after the world.
+// drawFittingGhost draws a small thing see-through, in its own colours made
+// warm with cream, or in danger orange. It must be called inside the 3D view, after the world.
 func (s *scene) drawFittingGhost(g fittingGhost) {
 	if !s.thumbs.ready || s.detail == nil {
 		return
@@ -176,7 +176,7 @@ func (s *scene) drawFittingGhost(g fittingGhost) {
 			gpumesh.Free(&m.meshes[i])
 		}
 		quads, _ := detail.MeshFittings(s.detail.in.Pieces, detail.FlatLight{}, cell, []detail.Fitted{{Home: g.Home, Fitting: g.Fitting}}, false)
-		tint := rl.White
+		tint := ghostCream
 		if g.Refused {
 			tint = refusedOrange
 		}

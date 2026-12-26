@@ -684,10 +684,11 @@ func (g *game) sees(e proto.Thing) {
 	if isCreature(e.Kind) {
 		if t.beast == nil {
 			k := kindOf(e.Kind)
-			t.beast = &beast{kind: k, shown: e.Pos, turned: e.Yaw, anim: creature.Animator{Kind: k}}
+			t.beast = &beast{kind: k, shown: e.Pos, turned: e.Yaw, anim: creature.Animator{Kind: k, Seed: uint64(e.ID)}}
 		}
 		t.beast.since = e.Since
 		t.beast.fading = false // seen again: not gone after all
+		t.beast.death, t.beast.puffs = nil, false
 	}
 }
 
@@ -699,6 +700,10 @@ func (g *game) hurts(e proto.Hurt) {
 	}
 	t.loss.lose(t.health)
 	t.health, t.struck = e.Health, 0
+	if t.beast != nil {
+		local := g.now()
+		t.beast.struck(e.Harm, local, g.settings.ReducedMotion || t.beast.inWindUp(g.sclock.server(local)))
+	}
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]
 	}

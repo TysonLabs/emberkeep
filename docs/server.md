@@ -86,8 +86,9 @@ line the server prints gives its protocol: the messages it speaks. This
 version is protocol 36: the messages for blocking and parrying (`Block`, `Parried`), duels
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
-(`ArrivalAct`, `Arrival`) and doors (`UseFitting`). Only the waystones' are used yet, to travel ([Fast travel](#fast-travel)): this server ignores
-the other requests and sends none of the other events (#609, #633, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
+(`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
+waystones' messages, to travel ([Fast travel](#fast-travel)). **No feature uses the others yet**: this server ignores
+those requests and sends none of those events (#609, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
 (`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
 `LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of
 its Home Keep (`Layout`, `KeepStage`, #549), and the message `KeepStage` tells of a later one. Protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`
@@ -295,7 +296,8 @@ The world is one file, `world.emberkeep`, in the server's folder.
   what they found of the Codex and their made looks, and who in the world
   found each mix and Echo first ([Quests: the formats](quests.md#what-is-saved)).
   The file is form 25: it adds the lit waystones, the best time against each boss, how far each
-  keeper's arrival is, and which doors are open. No feature changes these yet. From form 24 on (#604) a keeper's gear is in ten slots, with tiers, perks,
+  keeper's arrival is, and which doors are open. No feature changes these yet. A build bar in it may
+  hold the blocks of the Keep and the zones and the Keep's free pieces (#637). From form 24 on (#604) a keeper's gear is in ten slots, with tiers, perks,
   the zones' materials and what is on their armour stands; loot that lay on the ground is in their
   pack. If the kit already holds 2000 pieces, further ground loot is broken down instead.
   From form 23 (#549) it says which layout of the hexagons the world has,

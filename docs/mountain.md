@@ -149,8 +149,8 @@ air or past its leash while it fights on its own site.
 
 ## What it is built of
 
-Fourteen block types, `world.Basalt` to `world.AshTuft`, at the end of the list. No menu
-offers them to a player.
+Fourteen block types, `world.Basalt` to `world.AshTuft`, at the end of the list. The Build
+Library's Keep tab offers them under "Dragon's mountain" (#637), but for the ash tufts.
 
 - The cliffs are columns of `Basalt`, each 3 or 4 blocks wide with a top of its own, and
   `EmberCrack` seams run through the rock that shows.

@@ -24,7 +24,7 @@ func TestNothingOfTheHUDIsOverAnother(t *testing.T) {
 				"the level": p.level, "the XP": p.xp, "the weapon": wide(p.weapon), "the charm": wide(p.charm),
 				"the menus' bar": micro,
 				"the debug hint": {X: hudMargin, Y: h - hudMargin - float32(ui.Small), W: 70, H: float32(ui.Small)},
-				"the party":      {X: hudMargin, Y: hudMargin, W: friendWide, H: partyBannerTall + 3*friendRowTall},
+				"the party":      {X: hudMargin, Y: hudMargin, W: friendWide, H: partyBannerTall + 3*friendRowTall + inviteTall},
 			}
 			top := buildBandTop(h)
 			if m == fighting {

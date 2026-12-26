@@ -57,6 +57,7 @@ func benchPath(cam *flycam.Camera, t, low float64, ground func(x, z int) int) {
 type frameStats struct {
 	frames              int
 	mean, median, worst float64 // milliseconds
+	p95                 float64 // milliseconds: 95 frames in 100 were quicker
 	slow                float64 // milliseconds: 99 frames in 100 were quicker
 }
 
@@ -84,6 +85,7 @@ func measure(seconds []float32) frameStats {
 		frames: len(ms),
 		mean:   total / float64(len(ms)),
 		median: median,
+		p95:    ms[min(len(ms)-1, len(ms)*95/100)],
 		slow:   ms[min(len(ms)-1, len(ms)*99/100)],
 		worst:  ms[len(ms)-1],
 	}
@@ -108,10 +110,11 @@ loaded in %.1f s: %d chunks hold blocks, %d have faces, %d faces
 frames %d
   mean    %6.2f ms  (%.0f a second)
   median  %6.2f ms  (%.0f a second)
+  p95     %6.2f ms  (%.0f a second)
   slow 1%% %6.2f ms  (%.0f a second)
   worst   %6.2f ms
 chunks drawn a frame %.0f of %d
 faces drawn a frame %.0f
 Go memory %.0f MB (the graphics card's copy of the meshes is not counted)
-`, look, load, worldChunks, held, faces, f.frames, f.mean, fps(f.mean), f.median, fps(f.median), f.slow, fps(f.slow), f.worst, shown, held, drawn, goMB)
+`, look, load, worldChunks, held, faces, f.frames, f.mean, fps(f.mean), f.median, fps(f.median), f.p95, fps(f.p95), f.slow, fps(f.slow), f.worst, shown, held, drawn, goMB)
 }

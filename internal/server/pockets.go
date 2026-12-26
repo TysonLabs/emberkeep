@@ -32,7 +32,7 @@ import (
 // one ward (wards.go), so a keeper there is in a run on the land, also where
 // two zones meet: its creatures
 // think, wind up, harm and are beaten as the Keep's do, and a keeper who
-// falls is helped up or wakes in the Hearthyard. What is a pocket's own is
+// falls waits in a Hearth-Bubble (bubble.go). What is a pocket's own is
 // here: when its creatures are out, and how far they go.
 //
 // A site sleeps with no creatures until a keeper comes within its wake
@@ -339,6 +339,11 @@ func (s *Server) pocketTick() {
 	dt := s.now - b.ticked
 	b.ticked = s.now
 	kw := b.ward
+	// Escape is a deadline even while asleep or airborne. Remove expired
+	// runners before the site resets, blows land or creatures take turns.
+	if kw.run != nil {
+		s.slipAway(kw.run)
+	}
 	var waiting []waker
 	for _, pk := range b.pockets {
 		tune := pk.zone.tune
@@ -391,7 +396,7 @@ func (s *Server) pocketTick() {
 	}
 	s.rise(kw.run)
 	s.revives(kw.run)
-	s.sendHome(kw, s.wardRules())
+	s.openBubbles(kw, s.wardRules())
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
 			s.pocketFight(pk)
@@ -809,6 +814,13 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 			continue
 		}
 		t.brain.target, t.brain.taunt, t.brain.tauntUntil = nil, nil, 0
+		s.calmed(t)
+		// Blows can beat the rest of the pack before his first turn.
+		if m := manners[t.kind].antics; m != nil && slices.ContainsFunc(pk.slots, func(other *wardSlot) bool {
+			return other != sl && other.thing != nil
+		}) {
+			t.brain.moodOf(m).pack = true
+		}
 		t.brain.attacked = false // its next fight opens with its attack, not its special
 		if most := sl.den.most(party); t.most != most || t.health != most {
 			t.health, t.most = most, most
@@ -821,7 +833,11 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 // their drop, and its XP on their account. With the last of them the site is
 // cleared, and everyone who earned some of it is paid. One creature is worth less than
 // one XP to some, so a pack's is paid together.
-func (s *Server) pocketDefeat(r *run, t *thing) {
+func (s *Server) pocketDefeat(r *run, t *thing) { s.pocketGone(r, t, true) }
+
+// pocketGone is pocketDefeat, and with beaten false what is left of it for
+// one that got away: nobody has anything of that creature.
+func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
 	sl := t.slot
 	d := sl.den
@@ -833,7 +849,11 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 			there.players = append(there.players, p)
 		}
 	}
+	caught := beaten && t.brain != nil && t.brain.mood != nil && t.brain.mood.last
 	for _, p := range there.players {
+		if !beaten {
+			break
+		}
 		zone := d.pocket.zone
 		if p.packXP == nil {
 			p.packXP = make(map[*pocket]float64)
@@ -842,9 +862,14 @@ func (s *Server) pocketDefeat(r *run, t *thing) {
 		if d.kind.Loot != encounter.LootNone && (d.kind.LootChance == nil || s.rand().Float64() < *d.kind.LootChance) {
 			s.wardDrop(p, t)
 		}
+		if caught && d.kind.Loot != encounter.LootNone {
+			s.wardDrop(p, t) // the last one was caught as he ran for it
+		}
 	}
-	s.echoWon(there, echoCreature(t)) // #486
-	s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
+	if beaten {
+		s.echoWon(there, echoCreature(t)) // #486
+		s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
+	}
 	if pk := d.pocket; !slices.ContainsFunc(pk.slots, func(o *wardSlot) bool { return !o.den.beaten }) {
 		pk.cleared, pk.wait = true, pk.respawn
 		for _, p := range r.players {

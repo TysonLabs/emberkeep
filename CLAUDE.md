@@ -55,6 +55,7 @@ game design, the architecture decisions, and the roadmap.
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-scene crystal_troll -scene-level 4 -scene-weapon bow` starts in a playtest scene, in a world that is not kept; F5 starts it again (#624, `docs/playtest-scenes.md`).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
+  `-bench-herd A,B,BOSS` with `-bench N` or `-screenshot` stands 100 creatures and a boss before a still camera, all moving, to measure what their bones cost (#627; docs/models.md, "How many bones to use").
   `-stand-demo row|hall|screen` puts up dressed armour stands, 20 for `hall` with `-bench`, or opens the screen of one (#604; `docs/ui.md`, "Armour stands").
   `-loot-demo fountain|beams|card` puts loot on the ground before the start (#604; `fountain,1.2` is 1.2 s after the pop; also in play, with the chimes, and 20 pieces for fountain and beams with `-bench`; `docs/ui.md`, "Loot on the ground").
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
@@ -79,7 +80,7 @@ game design, the architecture decisions, and the roadmap.
   `-mountain cmd/emberkeep/testdata/mountain` makes the land with Dragon's Mountain Keep (docs/mountain.md).
   The land of a picture is a new world's, in the Home layout with all five zones (docs/world_hex_map.md); add `-players 4` for four plots, and `-old-land` for
   the land of a world from before, with the giant Keep: every place in the Keep or on ring 4 above needs it. `-home-stage 4` shows the Home Keep whole (docs/home-keep.md).
-  Add `-workshop` to start in the player's workshop (with `-demo` to save two demo blueprints, a tower and a tower with a wall, and show the Game Guide at the workshop with their pictures; add `-menu toolbar` for no menu, to see the workshop's toolbar, `-menu box` for it with a box chosen and the top layers hidden, `-menu ghost` for the ghost of the tower-and-wall blueprint being placed, `-menu myblocks` to paint four own blocks, build with them and show the bar's first My Blocks page, `-menu myblockspage` for the Guide's My Blocks page with them, or `-menu painter` for the block painter open on one).
+  Add `-workshop` to start in the player's workshop (with `-demo` to save two demo blueprints, a tower and a tower with a wall, and show the Game Guide at the workshop with their pictures; add `-menu toolbar` for no menu, to see the workshop's toolbar, `-menu box` for it with a box chosen and the top layers hidden, `-menu ghost` for the ghost of the tower-and-wall blueprint being placed, `-menu myblocks` to paint four own blocks, build with them and show the bar's first My Blocks page, `-menu myblockspage` for the Guide's My Blocks page with them, `-menu librarytab0` to `librarytab10` for the Build Library's tabs in their order (`librarytabempty`: Favorites with nothing in it), or `-menu painter` for the block painter open on one).
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring
   screen, driven by the server's events.

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -186,6 +187,9 @@ func (g *game) planShape() (*build.Shape, int) {
 	plan, ok := g.barPlan()
 	if !ok {
 		return nil, 0
+	}
+	if free := keep.Free(plan); free != nil {
+		return free.Shape, plan
 	}
 	return g.blueprints[plan], plan
 }

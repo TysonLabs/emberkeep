@@ -322,12 +322,13 @@ func (s *Server) Tick(dt float64) {
 	// fight even when this Tick is the first to notice both boundaries.
 	s.sparTick()
 	s.dungeonTick()
-	s.wardTick()     // the Keep's wards (#443)
-	s.pocketTick()   // the encounter pockets of the open land (#567)
-	s.lootTick()     // what lies on the ground too long (#604)
-	s.keepDayTick()  // the Keep's day: new bounties, chests full again (#451)
-	s.questTick()    // the quests (#462)
-	s.waystoneTick() // #633
+	s.wardTick()       // the Keep's wards (#443)
+	s.pocketTick()     // the encounter pockets of the open land (#567)
+	s.noteSafeGround() // where a Hearth-Bubble may open (#609)
+	s.lootTick()       // what lies on the ground too long (#604)
+	s.keepDayTick()    // the Keep's day: new bounties, chests full again (#451)
+	s.questTick()      // the quests (#462)
+	s.waystoneTick()   // #633
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue
@@ -377,6 +378,7 @@ func (s *Server) Tick(dt float64) {
 	s.think()
 	s.tickWards() // Keep Warm (#482)
 	s.tellParties()
+	s.tellFriends()
 	s.tellOutfits()
 	s.tellStands() // #604
 	s.tellBuilt()
@@ -390,6 +392,9 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	if b.bats() {
+		p.swungAt = b.lands
+	}
 	defer s.mixBlow(p, b) // what it goes through (#484)
 	s.tucks(p, b)         // #469: before it wakes them
 	if _, up := combat.Own[combat.SlingLob](b.skill); !up {

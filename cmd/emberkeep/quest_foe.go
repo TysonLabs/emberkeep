@@ -55,7 +55,7 @@ func (g *game) foeCast(kind *creature.Kind) (who quest.Member, tall float64, ok 
 
 // drawFoeCast has a creature that is one of the cast drawn as themselves this
 // frame, and says whether it was one.
-func (g *game) drawFoeCast(id int, t *seen, shrink float64) bool {
+func (g *game) drawFoeCast(id int, t *seen, shrink, local float64) bool {
 	b := t.beast
 	who, tall, ok := g.foeCast(b.kind)
 	if !ok {
@@ -73,7 +73,7 @@ func (g *game) drawFoeCast(id int, t *seen, shrink float64) bool {
 	}
 	if size > 0.05 {
 		g.crossFolk = append(g.crossFolk, castSpot{Key: "foe " + who.ID, Who: who.Model, At: b.shown, Yaw: b.turned,
-			Rest: castmodel.Stand, Clip: clip, Beat: beat, Scale: size / math.Max(tall, 0.1)})
+			Flash: float32(b.flash(local)), Rest: castmodel.Stand, Clip: clip, Beat: beat, Scale: size / math.Max(tall, 0.1)})
 	}
 	return true
 }

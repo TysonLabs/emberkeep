@@ -66,8 +66,8 @@ func TestTheBuildLibraryPutsItemsOnTheBar(t *testing.T) {
 		t.Fatalf("open %v, in a menu %v, pasting %v, tab %v", g.library.open, g.inMenu(), g.pasting, g.library.tab)
 	}
 
-	if got := g.libraryItems(libBlocks); len(got) != len(build.Palette) || got[5] != (proto.BarSlot{Kind: proto.BarBlock, Index: 5}) {
-		t.Errorf("the Blocks tab holds %+v", got)
+	if got := g.libraryItems(libBuilding); len(got) < build.Everyday || got[5] != (proto.BarSlot{Kind: proto.BarBlock, Index: 5}) {
+		t.Errorf("the Building Blocks tab holds %+v", got)
 	}
 	if got := g.libraryItems(libPlans); len(got) != 1 || got[0] != (proto.BarSlot{Kind: proto.BarBlueprint, Index: 2}) {
 		t.Errorf("the Blueprints tab holds %+v", got)
@@ -200,8 +200,11 @@ func TestTheLibraryFitsAboveTheBar(t *testing.T) {
 		if last.X+last.W > p.panel.X+p.panel.W || last.Y+last.H+float32(ui.Grid+ui.Small) > p.foot || p.foot+float32(ui.Body) > p.panel.Y+p.panel.H {
 			t.Errorf("on %v the grid or its line leaves the panel", screen)
 		}
-		if p.reset.X < p.tabs[libTabs-1].X+p.tabs[libTabs-1].W {
-			t.Errorf("on %v Reset bar is over the tabs", screen)
+		if last := p.tabs[libTabs-1]; p.reset.X < last.X+last.W || p.reset.Y != last.Y || p.reset.Y+p.reset.H > p.body.Y {
+			t.Errorf("on %v Reset bar is over the tabs or the pictures", screen)
+		}
+		if p.panel.X < 0 || p.body.H < smallRow+libHeading {
+			t.Errorf("on %v there is no room for a row of pictures: %v in %v", screen, p.body, p.panel)
 		}
 	}
 	if barCells != barSlots+1 || libraryCell != barSlots {
