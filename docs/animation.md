@@ -855,6 +855,22 @@ creature's folder in `models/creatures` (see "Creatures" in
 [models.md](models.md)). The game, the server and the playground are
 built with the same files.
 
+Two names mean something to the game (#639); a creature without them does
+as it did before they came:
+
+- **`hurt`** is its flinch when a blow does harm. The game plays the whole
+  clip in 250 ms, whatever its length, and adds what it turns away from
+  its first key to what the body does: the legs walk on, and an attack's
+  recovery goes on. The last 30% fades out. So start it on the zero pose.
+  It never shows in an attack's wind-up, nor after it, nor with Reduced
+  motion.
+- **`death`** is its fall, before a defeated creature shrinks away. It
+  plays at its own speed. The creature lies as the last key has it while
+  it shrinks.
+
+Neither may loop, and the game does not use their `root.forward` and
+`root.side`.
+
 The format is a person's clip, with these changes:
 
 - **Joints are named by bone and axis**: `<bone>.<axis>`, as
@@ -1081,15 +1097,15 @@ A creature's clip may start an effect or a cue at one of its bones
   motion, as other effects do.
 
 **What plays in the game.** Only the clips of a creature's attack and of
-its [special](#a-creatures-special) play in the game, so only their effects
-and cues show there: the special's when it makes its special, the attack's
+its [special](#a-creatures-special) show their effects and cues in the
+game: the special's when it makes its special, the attack's
 for every other attack. An event after the hit plays too. When the game stretches
 the clip to a longer wind-up, or to another attack of the creature, their
 times stretch with it. Each starts once in an attack. A cancelled attack
 and a defeated creature start no more. One that a slow frame misses by more
 than 250 ms is left out. The events of a creature's other clips show only
-in the playground. The game does not play the sounds in a creature's clip
-yet: see [Sound](audio.md#sounds-in-a-clip).
+in the playground. The sounds of a flinch and a fall play too: see
+[Sound](audio.md#sounds-in-a-clip).
 
 The server reads these events with the clip and does nothing with them: no
 hit, harm, time, message or saved world changes.

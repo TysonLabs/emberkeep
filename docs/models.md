@@ -499,8 +499,12 @@ Two creatures of a kind do not move together: `Animator.Seed` sets the moments. 
 - `hide` hides parts that are shown.
 - `show` shows parts that are `hidden`, such as a glowing weak point.
 - A boss has one skeleton: a look changes only its parts.
-- Looks are read and checked. Nothing in the game changes a creature's
-  look yet.
+- The game knows two names (#639, `creature.Kind.LookOf`). `damaged` is
+  worn below half its health, and taken off when it is healed to half or
+  more. `staggered` is worn while its poise is broken, over `damaged`:
+  nothing sets that yet. A creature without a look by that name keeps its
+  own parts. No creature has either yet.
+- Any other name is read and checked, and the game does not wear it.
 
 ### What is checked
 
