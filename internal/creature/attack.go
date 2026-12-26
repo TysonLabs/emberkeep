@@ -73,6 +73,10 @@ type Attack struct {
 	// it: the creature plays its kind's attack clip, stretched to the
 	// attack's times (#325: a boss has many attacks and one body).
 	Own bool
+	// Unmarked says that a game shows nothing on the ground for it: the
+	// creature's wind-up, and what it throws, are all the warning. It is
+	// for an ordinary attack, never for a big one.
+	Unmarked bool
 	// spring says this is a Spring-tier attack, whose wind-up has the
 	// tier's stricter floor.
 	spring bool
@@ -463,7 +467,7 @@ var (
 	// PollenPop is its special: a burst round it.
 	PollenPop = &Attack{ID: 24, Name: "Pollen Pop", Range: 2.2, Harm: 6, Cooldown: 8, Around: true}
 	// AcornLob is the Acorn Slinger's.
-	AcornLob = &Attack{ID: 25, Name: "Acorn Lob", Range: 5.5, Harm: 6, Cooldown: 2.8}
+	AcornLob = &Attack{ID: 25, Name: "Acorn Lob", Range: 14, Harm: 6, Cooldown: 2.8, Lob: 14, Unmarked: true}
 	// AcornScatter is its special: three acorns fly out round it.
 	AcornScatter = &Attack{ID: 26, Name: "Triple-Acorn Scatter", Range: 2.7, Harm: 8, Cooldown: 8, Around: true}
 	// HornCharge is the meadow Brambleback's. It has no shell up: it can be
@@ -597,6 +601,10 @@ func (a *Attack) fromClip(k *Kind, c *Clip) error {
 	*a = next
 	return nil
 }
+
+// BatSpeed is how fast an acorn that a keeper batted flies back, in blocks a
+// second.
+const BatSpeed = 18.0
 
 // Attacks are the attacks built in, in the order of their numbers.
 var Attacks = []*Attack{

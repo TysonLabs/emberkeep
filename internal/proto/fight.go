@@ -112,7 +112,14 @@ const (
 	// The states of protocol 36.
 	StatusStaggered = 12 // of a creature: its guard is broken, and it does nothing (#639)
 	StatusCounter   = 13 // of a keeper: their next blow is a CritCounter (#635)
-	Statuses        = 14
+	// The Acorn Slinger's moods. A game plays a clip of his for each.
+	StatusGloats = 14 // he hit someone, and shakes his tail at them
+	StatusEmpty  = 15 // he pats his satchel: no acorns
+	StatusPanics = 16 // he runs away
+	StatusDigs   = 17 // he digs for acorns
+	StatusPuffed = 18 // he has run too much, and pants
+	StatusDazed  = 19 // his own acorn hit him, and he sits
+	Statuses     = 20
 )
 
 // Status says that a keeper or a creature is in a state until Until, or

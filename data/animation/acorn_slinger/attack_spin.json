@@ -8,11 +8,7 @@
     "recover_ms": 550
   },
   "hit_ms": 700,
-  "hit": {
-    "shape": "strip",
-    "length": 6,
-    "width": 1.5
-  },
+  "hit": {"shape": "circle", "radius": 1.4},
   "events": [
     {"ms": 480, "cue": "flare", "bone": "arm_r"},
     {"ms": 700, "vfx": "acorn_shot", "bone": "sling_tip"}

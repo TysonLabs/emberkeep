@@ -389,6 +389,9 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	if b.bats() {
+		p.swungAt = b.lands
+	}
 	defer s.mixBlow(p, b) // what it goes through (#484)
 	s.tucks(p, b)         // #469: before it wakes them
 	if _, up := combat.Own[combat.SlingLob](b.skill); !up {

@@ -884,6 +884,8 @@ The format is a person's clip, with these changes:
   are drawn for a leap as long as their last value, and stretched.
 - **The telegraph rule.** A clip with a `hit` winds up for at least 400
   ms (`windup_ms`), or it is refused. The playground warns under 600 ms.
+  An attack with `Unmarked` (`internal/creature/attack.go`) shows nothing on the ground: its wind-up and what it throws are the
+  warning. It is for an ordinary attack only. The Acorn Slinger's Acorn Lob is the first.
 - **`events`** are written before `keys`, as a person's. An event is a
   sound, or an effect or a cue at a bone: see
   [below](#effects-and-cues-at-a-bone).
