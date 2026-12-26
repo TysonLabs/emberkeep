@@ -156,6 +156,8 @@ func (g *game) escape() {
 		g.guide.quests = false
 	case g.at.menu:
 		g.closeMenu()
+	case g.draw.on:
+		g.dropDraw() // a power shot, as a right click does (#606): the next Esc opens the menu
 	case g.aimedSkill():
 		// Esc cancels an aimed skill, as a right click does, with no
 		// cooldown spent (#284, skill-shot rules "Aiming"). The next Esc

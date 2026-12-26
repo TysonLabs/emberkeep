@@ -849,3 +849,27 @@ func TestDuelRoomService(t *testing.T) {
 		t.Fatal("Room Service sent a healing shot to a rival")
 	}
 }
+
+// The untouchable middle of a dodge roll counts against a rival too: no harm,
+// and no slow.
+func TestDuelRollIsUntouchable(t *testing.T) {
+	t.Parallel()
+	s, all := duelists(t, 2)
+	a, b := all[0], all[1]
+	begin(t, s, 1, true, true, a, b)
+	body, whole := s.duel.bodies[b], b.health
+	s.Handle(b.number, proto.Motion{What: proto.MotionRoll})
+	r := fluidity.Tuned().Roll
+	middle := s.now + (r.UntouchableStartMS+r.UntouchableMS/2)/1000
+	s.duelStruck(a, body, 20, middle)
+	s.hinder(body, 1, middle)
+	if b.health != whole || s.duel.rested[b] != 0 {
+		t.Fatalf("a blow reached the middle of a roll: health %d of %d, rested %v", b.health, whole, s.duel.rested[b])
+	}
+	after := s.now + (r.UntouchableStartMS+r.UntouchableMS)/1000 + 0.01
+	s.duelStruck(a, body, 20, after)
+	s.hinder(body, 1, after)
+	if b.health == whole || s.duel.rested[b] == 0 {
+		t.Fatal("nothing reached a rival who gets up")
+	}
+}

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"slices"
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -87,7 +88,15 @@ func (s *Server) onBar(p *player, n int) bool {
 	if !f.Built() {
 		return false // bare hands (#466)
 	}
-	return s.weaponOf(f).OnBar(n, p.char.Weapons[f].Level, p.char.Loadout[f])
+	w, level := s.weaponOf(f), p.char.Weapons[f].Level
+	if !w.Unlocked(n, level) {
+		return false
+	}
+	bar := w.Bar(level, p.char.Loadout[f])
+	if asked := p.journal.AskedSkill(s.questBook(), f.ID()); w.Unlocked(asked, level) {
+		bar = combat.ToKeyOne(bar, asked)
+	}
+	return slices.Contains(bar[:], n)
 }
 
 // gained tells a keeper a gain, with what gave it and where, and marks

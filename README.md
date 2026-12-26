@@ -96,7 +96,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-joke any` or a joke's id | Pip tells this joke first, about 2 seconds after it is calm. With `-screenshot -fight` it is in the picture, and `-joke riddle_stick:answer` shows its answer ([Pip's jokes](docs/pip.md)) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another weapon, by its file in `data/weapons`: `bow`, `storm_rod`, `war_drum` and so on. With `-aim 1` the picture shows its skill's aimed circle |
-| `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
+| `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `volley`, `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
 | `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`, `end1`, `end2`, `end3`, or a friendly duel: `duel-page`, `duel-asked`, `duel-count`, `duel-fight`, `duel-out` or `duel-over`. `-spar-at SECONDS` takes the picture that long after the event |
@@ -152,10 +152,11 @@ and your hexagon, and cross ponds on plank bridges.
 | O | Use the charm you wear, if it is one that does something: a ghost, a hum, a whistle |
 | Y | Open the wheel of **Echoes**: funny copies of the creatures' moves. Dodge a creature's move three times and win to learn its Echo. When a friend near you does one, Y joins in |
 | , (the comma key) | In a party: open the wheel of signs for your friends. 1 is **Follow me!**, 2 is **Look here!** (what you look at), 3 is **Need heal!** |
+| Backspace | In a party, with all your friends on the land far away: warp to them. A box under their names says so |
 | . (the dot key) | Turn the gold trail to the quest you track off, and on again. It is kept on this computer |
 | I | Open or close **Inventory**: the gear you found, with **Wear** on each piece, your crafting materials, and Visit Hearth |
 | K | Open or close **Talents & Abilities**: your Weapon Levels, skills, Twists and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I, K and M change from one to another; Esc closes them. The buttons at the bottom right open them too, and the Guide |
-| M | Open or close the **Map**: the whole land from above, with everything built on it, you, your friends, quests, secrets and danger. Drag to move, roll the wheel or press + and - to look closer, point at a mark for its name. Right-click the land or a mark to put your own waypoint there, and the trail leads to it in blue; right-click it again to clear it. Click a lit Waystone, then **Fast Travel**, to go there at once. Only on the land |
+| M | Open or close the **Map**: the whole land from above, with everything built on it, you, your friends, quests, secrets and danger. Drag to move, roll the wheel or press + and - to look closer, point at a mark for its name. Right-click the land or a mark to put your own waypoint there, and the trail leads to it in blue; right-click it again to clear it. Click a lit Waystone, then **Fast Travel**, to go there at once; click a friend in your party, then **Warp**, to go to them. Only on the land |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start |
 | F4, F7, F8 | In a playtest world (`-scene`) only: open or close the [playtest panel](docs/ui.md#playtest-panel), and start the scene again a level lower or higher |
@@ -220,7 +221,9 @@ a crouch, and swims, and its head follows where you look.
 
 Left Shift is a dodge roll: a fast tumble the way you are moving, or the way
 your character looks when you stand still. You cannot steer or jump during
-it, and the next roll is ready 1.3 s after the last one started.
+it, and the next roll is ready 1.3 s after the last one started. In the
+middle of a roll no creature's attack touches you, so you can roll through
+one. The start and the end of the roll are open.
 
 In first person, backwards is slower than forwards and you can only sprint
 forwards.
@@ -469,10 +472,11 @@ change. The game starts in build mode.
   Hold Left Alt and rest the pointer on a slot to read what it does.
 - **Shots go to the reticule,** up and down too, and lean a little towards an
   enemy close to it.
-- **The Bow:** hold left click to draw an arrow, and let go to shoot it
-  far away. A bar under the middle of the screen fills as you draw; a
-  quick tap shoots a light arrow, and a full draw a harder, faster one.
-  You walk more slowly while you draw. 1 aims Rain of Arrows: a gold
+- **The Bow:** tap left click for a quick arrow. Hold it to draw a mighty
+  one: a gold ring closes, and let go when it is whole. That arrow flies
+  through up to three enemies in a row. Right click, Esc or a dodge puts it
+  back. You walk more slowly while you draw. 1 aims Volley, three arrows in
+  a fan. 2 aims Rain of Arrows until you choose your own keys: a gold
   circle on the ground where the reticule points, up to 16 blocks away.
   Arrows rain from the sky on enemies inside it.
 - **The Fire Staff:** left click shoots a fire bolt that keeps burning
@@ -546,6 +550,8 @@ change. The game starts in build mode.
 - A dodge roll that starts before your blow lands cancels it: it hits
   nothing and digs nothing, and a cancelled shield slam does not count
   down. A roll after the hit changes nothing.
+- Jump, and land a melee hit as you fall: it does a quarter more harm, and
+  its number is gold.
 - While an attack plays (a swing, a shot, a cast or a skill, with any
   weapon) you move at a little under half speed. A dodge roll still rolls
   at full speed, and full speed comes back as soon as the attack ends.

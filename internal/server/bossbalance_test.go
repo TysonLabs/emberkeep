@@ -68,13 +68,13 @@ type simKeeper struct {
 	who   int
 	p     *player
 	f     progress.Type
-	angle float64    // where round the boss it stands
-	ready [6]float64 // when each skill place is ready again
-	busy  float64    // when its last blow is over
-	step  int        // the sword's combo step next
-	t0    float64    // when the sword's combo started
-	dodge [3]float64 // the safe spot it walks to
-	from  float64    // the boss attack it dodges, by its start
+	angle float64                       // where round the boss it stands
+	ready [combat.MaxSkills + 2]float64 // when each skill place is ready again
+	busy  float64                       // when its last blow is over
+	step  int                           // the sword's combo step next
+	t0    float64                       // when the sword's combo started
+	dodge [3]float64                    // the safe spot it walks to
+	from  float64                       // the boss attack it dodges, by its start
 }
 
 // fightResult is how a fight went.

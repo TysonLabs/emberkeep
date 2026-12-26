@@ -21,6 +21,8 @@ const (
 	waystoneHigh = 4.0 // and no further over or under it
 	// warpAside is how far from its place one arrives when that is taken.
 	warpAside = 5
+	// warpFloor is how far up or down the floor there may be.
+	warpFloor = 2
 	// warpMark is how near to a danger mark one is in danger, in blocks.
 	warpMark = 4.0
 )
@@ -57,14 +59,30 @@ func (s *Server) waystoneTick() {
 
 // warp takes a keeper where a Warp asks, or tells them why not.
 func (s *Server) warp(p *player, r proto.Warp) {
-	to, note := s.warpGoal(p, r)
+	var to [3]float64
+	var friend *player
+	note := proto.WarpNoPlace // from a dungeon, the grounds, a workshop or a scene
+	switch {
+	case r.Who != 0:
+		if friend, note = s.warpFriend(p, r.Who); note < 0 && p.in != proto.Land {
+			note = proto.WarpNoPlace
+		}
+	case p.in == proto.Land:
+		to, note = s.warpGoal(r.Waystone)
+	}
 	if note < 0 && s.inDanger(p) {
 		note = proto.WarpDanger
 	}
-	var at [3]float64
+	at, yaw := to, p.yaw
 	if note < 0 {
-		var ok bool
-		if at, ok = s.warpSpot(p, to); !ok {
+		ok := false
+		if friend != nil {
+			at, ok = s.besideFriend(p, friend)
+			yaw = math.Atan2(friend.pos[2]-at[2], friend.pos[0]-at[0]) // facing them
+		} else {
+			at, ok = s.warpSpot(p, to, warpFloor, nil)
+		}
+		if !ok {
 			note = proto.WarpNoPlace
 		}
 	}
@@ -73,22 +91,17 @@ func (s *Server) warp(p *player, r proto.Warp) {
 		return
 	}
 	s.dropBlows(p)
-	s.putAt(p, at, p.yaw)
+	s.putAt(p, at, yaw)
 	s.dirty = true
 }
 
-// warpGoal gives the place on the land that a Warp is to, or the note that
-// says why there is none; the note is -1 when there is.
-func (s *Server) warpGoal(p *player, r proto.Warp) (to [3]float64, note int) {
-	switch {
-	case r.Who != 0:
-		return to, proto.WarpNobody // to a friend: not yet (#609)
-	case p.in != proto.Land:
-		return to, proto.WarpNoPlace // a dungeon, the grounds, a workshop or a scene
-	case !s.lit(r.Waystone):
+// warpGoal gives where one arrives by a zone's waystone, or the note that says
+// why one may not; the note is -1 when one may.
+func (s *Server) warpGoal(zone string) (to [3]float64, note int) {
+	if !s.lit(zone) {
 		return to, proto.WarpUnlit
 	}
-	w, ok := s.waystone(r.Waystone)
+	w, ok := s.waystone(zone)
 	if !ok {
 		return to, proto.WarpNoPlace // a zone this land does not have
 	}
@@ -112,16 +125,16 @@ func (s *Server) inDanger(p *player) bool {
 }
 
 // warpSpot finds free ground at a place of the land or a little aside of it,
-// clear of creatures and of other keepers.
-func (s *Server) warpSpot(p *player, to [3]float64) (at [3]float64, ok bool) {
+// clear of creatures and of other keepers. More may ask more of it.
+func (s *Server) warpSpot(p *player, to [3]float64, floor int, more func([3]float64) bool) (at [3]float64, ok bool) {
 	for ring := range warpAside + 1 {
 		for dx := -ring; dx <= ring; dx++ {
 			for dz := -ring; dz <= ring; dz++ {
 				if max(dx, -dx, dz, -dz) != ring {
 					continue
 				}
-				at = s.onFloor(proto.Land, [3]float64{to[0] + float64(dx), to[1], to[2] + float64(dz)}, 2)
-				if s.freeAt(p, at) {
+				at = s.onFloor(proto.Land, [3]float64{to[0] + float64(dx), to[1], to[2] + float64(dz)}, floor)
+				if s.freeAt(p, at) && (more == nil || more(at)) {
 					return at, true
 				}
 			}

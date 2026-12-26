@@ -132,7 +132,7 @@ func (s *Server) duelBars(p *player) bool {
 // rival's armour, raised shield and ward, and is made fit for a duel.
 func (s *Server) duelStruck(p *player, t *thing, harm int, at float64) {
 	o, d := t.of, s.duel
-	if harm <= 0 || !s.rivals(p, o, at) {
+	if harm <= 0 || o.untouchable(at) || !s.rivals(p, o, at) {
 		return
 	}
 	s.echoStopAt(o, at)
@@ -158,7 +158,7 @@ func (s *Server) duelStruck(p *player, t *thing, harm int, at float64) {
 func (s *Server) hinder(t *thing, seconds, at float64) {
 	o, d, n := t.of, s.duel, s.duelNumbers().Slow
 	seconds = min(seconds, n.Most)
-	if !d.underWay() || d.phase != proto.DuelFighting || d.done || d.out[o] || !onSand(o.pos) || !(seconds > 0) || at < d.from || at < d.rested[o] {
+	if !d.underWay() || d.phase != proto.DuelFighting || d.done || d.out[o] || o.untouchable(at) || !onSand(o.pos) || !(seconds > 0) || at < d.from || at < d.rested[o] {
 		return
 	}
 	d.rested[o] = at + seconds + n.Rest

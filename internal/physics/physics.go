@@ -164,8 +164,13 @@ func solid(w *world.World, x, y, z int) bool {
 // pieces (chipped or built with a brush under a block), so the body stands
 // on chipped ground at its height and meets the pieces it walks into.
 func blocked(w *world.World, pos [3]float64) bool {
-	lo := [3]float64{pos[0] - HalfWidth + skin, pos[1] + skin, pos[2] - HalfWidth + skin}
-	hi := [3]float64{pos[0] + HalfWidth - skin, pos[1] + Height - skin, pos[2] + HalfWidth - skin}
+	return filled(w,
+		[3]float64{pos[0] - HalfWidth + skin, pos[1] + skin, pos[2] - HalfWidth + skin},
+		[3]float64{pos[0] + HalfWidth - skin, pos[1] + Height - skin, pos[2] + HalfWidth - skin})
+}
+
+// filled reports whether anything solid is in the box from lo to hi.
+func filled(w *world.World, lo, hi [3]float64) bool {
 	x0, x1 := int(math.Floor(lo[0])), int(math.Floor(hi[0]))
 	y0, y1 := int(math.Floor(lo[1])), int(math.Floor(hi[1]))
 	z0, z1 := int(math.Floor(lo[2])), int(math.Floor(hi[2]))

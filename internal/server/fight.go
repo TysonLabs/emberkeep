@@ -64,6 +64,7 @@ type thing struct {
 	shovedAt float64    // when the perk Big Shove may push it again (#604)
 	pushedAt float64    // when a basic attack may push it again (#639)
 	poise    poise      // #639, knockback.go
+	owed     float64    // the part of its health that is only rounding (#609, partyscale.go)
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -281,14 +282,14 @@ func hitIn(r proto.Strike, w *combat.Weapon, skill *combat.Skill, f *fluidity.Fl
 	return (hit - math.Max(0, math.Min(hit, float64(r.At)))) / 1000
 }
 
-// roll is a player's dodge roll starting (#202). It cancels every blow of
-// the player whose hit has not landed. A blow that has landed is not
-// undone.
+// roll is a player's dodge roll, or a dash back, that gives up what they
+// were at (#202). It cancels every blow of the player whose hit has not
+// landed. A blow that has landed is not undone. That a dodge roll started
+// is told apart, by Motion (dodge.go).
 func (s *Server) roll(p *player) {
 	s.dropBlows(p)
 	s.delveRoll(p) // Brave and bold (#325)
 	s.echoStop(p)  // #486
-	s.tell(p, proto.Motioned{Who: p.number, What: proto.MotionRoll, Pos: p.pos, At: s.now})
 }
 
 // dropBlows gives up every blow of a player whose hit has not landed: a
@@ -446,11 +447,12 @@ func (s *Server) hit(p *player, b blow) {
 	s.carveBlow(p, b)
 	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
+	harm, crit := s.critical(p, b.skill.Harm, b.lands)
 	for _, t := range s.things {
 		if !s.blowLands(p, b, b.yaw, t) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
-		if s.hurt(p, t, b.skill.Harm, b.lands) {
+		if s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit) {
 			beaten = append(beaten, t)
 			continue
 		}

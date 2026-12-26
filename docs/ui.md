@@ -449,7 +449,7 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   (#284).
 - **The attack button acts toward the reticule.** Most basic attacks start
   on the press. The Bow instead begins drawing on the press and shoots
-  when it is let go; a press let go within one frame is a quick shot. The
+  when it is let go; a press let go within 0.2 s is a quick shot. The
   combo, its windows and buffers, the forward step and the cancels are as
   before (#235, #243).
 - **A shot goes to what the reticule is on** (#505): up at something on a
@@ -884,13 +884,15 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   shows none. Each, in the playground: `-vfx NAME` ("Reviewing effects"
   in [playground.md](playground.md)).
 - **The Bow's effects** (#341, #355):
-  - `arrow`: a thin ribbon of cool white light (`#F4F8FF` to `#CFE8FF`)
-    trails each arrow, with a few cream and pale gold motes drifting off
-    its feathers. Where it hits, cool white sparks and two or three pale
-    stars.
+  - `arrow`: a thin ribbon of cream and gold light (`#FFF4DC` to
+    `#F6D98A`, gone in 150 ms) trails each arrow, with a few cream and pale gold motes drifting off
+    its feathers. Where it hits, cream sparks and a small gold star.
   - `bow_draw`: at the full draw, a little star of cream light twinkles
-    at the nock, with a few tiny sparks. The draw bar's own glint shows
+    at the nock, with a few tiny sparks. The charge ring's own pulse shows
     too (below).
+  - `power_shot`: an arrow drawn past the tap has a slightly thicker trail.
+  - `volley`: three such trails in a fan, and a small gold ring that puffs
+    at the bow as they leave (#606).
   - `rain_of_arrows`: streaks of cool white light fall at a slant into
     the gold circle, about 20 a second, each from 7 blocks up. Where each
     lands, a soft cream puff, three gold stars that hop out and a thin
@@ -930,17 +932,21 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 - **The boss's glow and spark** (#340, #355): `weak_glow` and
   `double_spark` in `abilities.json`, in gold. See "The Elemental's
   Garden".
-- **The cast bar** (#342): the draw bar below shows also while
-  Burning Ground is cast, filling gold from the click to the moment its
-  flames start (0.7 s, the `staff-cast` clip's hit). It hides when the
-  flames start, or when a dodge cancels the cast.
-- **The draw bar** (#341, `cmd/emberkeep/chargebar.go`): while the Bow's
-  basic attack is drawn, a bar 120 wide and 10 high shows 44 below the
-  middle of the screen, on a dark rounded track. Its fill is gold
-  (`#E6B84C`) and grows with the draw; at the full draw it turns cream
-  (`#FFF4DC`) and a gold spark (`chargeGlint`, 18 across) shows at its
-  right end for 0.35 s. It hides when the arrow is shot, when a Dodge
-  drops the draw, and in a menu (a menu lets the arrow go).
+- **The cast bar** (#342, `cmd/emberkeep/chargebar.go`): while Burning
+  Ground or another cast skill winds up, a bar 120 wide and 10 high shows 44
+  below the middle of the screen, on a dark rounded track. It fills gold
+  (`#E6B84C`) from the click to the moment the skill acts (Burning Ground
+  0.7 s, the `staff-cast` clip's hit). It hides then, or when a dodge
+  cancels the cast.
+- **The charge ring** (#606, `cmd/emberkeep/chargering.go`): while a power
+  shot is drawn, a thin soft gold ring (`#F5C451`) closes round the
+  crosshair in first person, and round the hand on the string in third. A
+  tap (under 0.2 s) shows none. As the ring closes, at 0.8 s, one small
+  cream pulse (`#FFF4DC`) and a soft chime say that the shot is ready, and
+  the ring holds, with no flashing. With reduced motion the pulse stays in
+  its place. The ring goes when the arrow is shot, and when a dodge, a right
+  click or Esc gives the shot up. Esc then does nothing else, and a right
+  click does not put the bow away.
 - The shape is made of squares half a block wide. A square shows when
   the blow reaches its middle. The sector's curved border is stepped, not
   the smooth curve of the design sheet. The squares lie on the ground:
@@ -1092,6 +1098,12 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
   end of the open time (`Closed.At`, or `Opened.Until` before it comes).
   With Reduced motion they stay in place and only fade.
+- **Staggered** (#635). While its poise is broken (`Status`,
+  `StatusStaggered`) a creature wears its `staggered` look, if it has one.
+  One with none has a gold shield (`#F5C451`) with a cream crack over its
+  head, that rocks from side to side. It stands in place of the marks of a
+  creature that is held. The server does not send this yet: poise is off
+  (#639). `-skill-fx parts-states` takes its picture.
 - **Defeat** (#204, #639). `Vanished` with `Fade` ends the creature. One
   with a `death` clip falls first, from the moment of the defeat, at the
   clip's own speed (1 to 2.1 s), and lies still at its end. It can be
@@ -1520,8 +1532,10 @@ gold kept for critical blows.
   (about 49 px), with the same outline, shadow and motion, for every
   keeper's blow and every weapon. A gold spark bursts on the boss's body
   for 350 ms. The server says which blows these are (`Hurt.Weak`).
-- **Not built:** critical blows (gold, 44 px). Nothing in the game makes
-  them yet.
+- **A critical blow** (#635) shows its harm as `-n!` in a bright gold
+  (`#F5C451`), 44 px, and 34 px for another player's, with the same
+  outline, shadow and motion. A melee hit in the fall of a jump is one
+  (`Hurt.Crit`). In the end boss's glow the `×2!` is shown instead.
 
 ### Character pane
 
@@ -1624,6 +1638,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   - The server decides ([Fast travel](server.md#fast-travel)). In a fight, by a danger mark or down it says
     "Finish the fight first!". From a dungeon, a workshop, the training grounds or a quest's scene there is no Map, and
     a request is refused.
+  - A friend's card has **Warp** in the same place ([Warp to a friend](#warp-to-a-friend)).
   - The pillar is a placeholder until Design's `waystone.vox`. One can walk through it.
 
 | Mark | What it is | Filter |
@@ -1660,7 +1675,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   fade at once. The way to another world closes it. A drag ends when the window
   loses the pointer, and one let go over a button does not press it.
 - **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
-  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
+  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, `map-friend` (the card of one in the party, with Warp), and `map-no-quests`, `-family`, `-secrets` or `-danger`
   with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. Nor is `-menu waystone`: the swirl of fast travel by the Hearth Waystone (`-x 899.5 -z 916.5 -face 891,907`). `-menu map-zones -map-zones <folder>` draws the zones of
   `world/zones.json` in that folder in place of the game's:
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
@@ -1870,7 +1885,8 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   waits. ABILITIES
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
-  signature skill and the skills of levels 2, 4, 6 and 8. An unlocked
+  signature skill and the skills of levels 2, 4, 6 and 8 (six for the Bow,
+  with Volley first, #606). An unlocked
   tile has its picture (none yet for the new skills), "Lv n", its name,
   its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
   or a "Put on bar" button (a skill with a Twist on has a gold star and
@@ -3097,6 +3113,22 @@ Built from #609. Code: `cmd/emberkeep/pings.go`; the server's side is "Pings" in
 - **Colour** is never the only signal: the shapes and the words differ too. Ember and orange stay the enemies'.
 - **Placeholders** until Design decides: the comma key, the 3 and 6 seconds and the 160 blocks a Look here! may be away.
 - **Pictures:** `-menu pings` and `-menu ping-wheel`, with `-third`.
+
+### Warp to a friend
+
+Built from #609. Code: `cmd/emberkeep/partywarp.go`; the server's side is [Fast travel](server.md#fast-travel).
+
+- **On the Map** the card of a friend in the keeper's party has **Warp** (Primary) over Set Waypoint. The Map closes and
+  the keeper is beside them at once, facing them. A keeper who is not in the party has no Warp.
+- **Warp to Party.** With every friend of the party on the land 120 blocks away or more, as for one who joins late, a gold
+  edged box under the party's bars says **Backspace** Warp to Party for 20 seconds. The key works after that too, while all
+  are far. It goes to the first friend of the party who is up, or to the first when all are down. Alone, with a friend near,
+  down, in a menu or away from the land there is none.
+- **What shows:** fast travel's swirl at both ends and its chime, for friends who see it as well.
+- **Refused:** "Finish the fight first!", "They are not in your party now", or "You cannot warp to Bo right now" when Bo is in a
+  dungeon, a workshop or a place with no room beside them.
+- **Placeholders** until Design decides: the Backspace key, the 120 blocks and the 20 seconds.
+- **Pictures:** `-menu map-friend` and `-menu party-warp`.
 
 ### The Elemental's Garden
 

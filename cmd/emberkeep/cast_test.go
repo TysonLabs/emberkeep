@@ -28,7 +28,7 @@ func castGame(t *testing.T) *game {
 func TestBurningGroundFillsACastBar(t *testing.T) {
 	g := castGame(t)
 	rolledCast(t, g, -1)
-	if _, ok := g.chargeNow(); ok {
+	if _, ok := g.castNow(); ok {
 		t.Error("the cast bar shows after the flames started")
 	}
 
@@ -36,7 +36,7 @@ func TestBurningGroundFillsACastBar(t *testing.T) {
 	if !g.attack() {
 		t.Fatal("fire bolt did not start")
 	}
-	if _, ok := g.chargeNow(); ok {
+	if _, ok := g.castNow(); ok {
 		t.Error("fire bolt shows a cast bar")
 	}
 }
@@ -59,7 +59,7 @@ func rolledCast(t *testing.T, g *game, rollAt float64) (asked []proto.Request) {
 		if rollAt >= 0 && at >= rollAt && g.player.Rolling() == 0 {
 			g.tick(physics.Input{Roll: true})
 		}
-		if c, ok := g.chargeNow(); ok {
+		if c, ok := g.castNow(); ok {
 			if c.share < last {
 				t.Fatalf("the cast bar went back from %v to %v", last, c.share)
 			}
@@ -85,7 +85,7 @@ func TestADodgeCancelsTheCast(t *testing.T) {
 	if left, _ := g.fight.Waiting(1); left != 0 {
 		t.Errorf("a cancelled cast waits %v s", left)
 	}
-	if _, ok := g.chargeNow(); ok {
+	if _, ok := g.castNow(); ok {
 		t.Error("the cast bar shows after the dodge")
 	}
 

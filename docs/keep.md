@@ -341,7 +341,8 @@ when their parts are.
   1 + 0.5 × (keepers near it − 1), at most 4 keepers counted, as a
   dungeon's `party_health` does (`party_health` in `wards.json`). A
   creature that comes back is as strong as the keepers in the ward then
-  make it. It does not change while they live.
+  make it. As keepers come and go in the fight their health follows, and each
+  keeps the share it has left ([Who comes and goes](architecture.md#encounter-pockets), #609).
 - **When a keeper falls** (#609). They stay where they fell in a
   Hearth-Bubble, and cannot act or be hurt. A friend who stands close for
   2 s helps them up there. With no help the bubble opens by itself 12 s

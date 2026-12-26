@@ -381,7 +381,8 @@ func TestTheTrailIsInTheWorldsOfQuests(t *testing.T) {
 			g := &game{link: link, valley: valley, land: worldgen.Fresh(w.Seed, w.Players)}
 			g.player.Pos = w.At
 			g.hear(early)
-			for i := 0; i < 400 && (g.at.realm == proto.Land || g.busy() || len(g.quests.marker.Marks) == 0); i++ {
+			// It ends as soon as they are there. A busy computer needs over 10 s.
+			for i := 0; i < 4800 && (g.at.realm == proto.Land || g.busy() || len(g.quests.marker.Marks) == 0); i++ {
 				time.Sleep(25 * time.Millisecond)
 				g.hear(link.Events())
 			}

@@ -1,6 +1,6 @@
 # The sounds of places, the Keep, animals, and the music
 
-What is in the files `places`, `keep`, `wildlife` and `music` of `data/audio`, and when each sound is meant to be heard. The formats are in
+What is in the files `places`, `zones`, `keep`, `wildlife` and `music` of `data/audio`, and when each sound is meant to be heard. The formats are in
 [Sound](audio.md). **Built:** the recipes, events, places, and music states, and the game plays them ([Sound](audio.md), "The director").
 No one has approved them by ear yet; only the fire, the meadow, the cavern, the stream and the first eight bars of the land's
 tune come from test sounds that the owner approved.
@@ -23,8 +23,29 @@ Every zone of `audio.Zones` has a place. Beds are quiet: the birds and the thing
 
 **The day:** the dawn birds sing from 4:30 to 7:30, the day's from 5:00 to 20:00 at the most, the last one from 17:00 to 19:30. The night's bed starts at 19:45.
 
+**Between places** the beds cross-fade in 2 s. At a corner of three zones they stay within 2 dB of one alone. A call whose time ran out while
+the player was in another place is not made on the way back: it waits for a new time, so that a place does not call all at once.
+
 **Sources** sound wherever they are: embers, torches, running and falling water (`land.meadow`), and the fountain, great fires, forges and
 ovens, kettles, bees and the giants' clock, by their pieces (`keep.grounds`).
+
+### The five leveling zones
+
+**Made, but not played yet** (#607). The recipes are in `recipes/zones.json`. The director gives a zone's id from `data/world/zones.json` on
+its hexagons, after a cave and a hearth and before the shore, as soon as `audio.Zones` lists it. That list has none of the five yet. So
+there are no events and no places for these sounds, which would only take memory: a zone still sounds like `land`, or like `shore` by open
+water.
+
+| Zone | Bed | Now and then |
+|---|---|---|
+| `mossy_meadowlands` | `zones.meadow_breeze` by day; the land's dusk and night wind | The land's birds, `zones.bee` by day, leaves |
+| `goblin_crags` | `zones.crags_wind`: a canyon that whistles softly | `zones.crystal_chime`, `zones.scree`, `zones.goblin_clatter` far off |
+| `bubbling_bog` | `zones.bog_muck`; at night `zones.bog_night`, its crickets, over it | `zones.muck_bubble`, drips, creaking wood, frogs from dusk |
+| `whispering_amberwood` | `zones.amber_wind`: wind in dry leaves | `zones.lantern_chime`, `zones.leaf_fall`, `zones.wisp_shimmer`, an owl at night |
+| `dragons_mountain_keep` | `zones.mountain_rumble`: low, under a thin high wind | `zones.ember_crackle`, `zones.falling_stones`, `zones.far_dragon` |
+
+Each bed is to be played at -30 to -29 LUFS, as the land's by day is (-29.2), and the crickets of the bog at -39. No call is to have a priority, so
+that a warning, a voice or a ping always goes before it.
 
 ## Events that code asks for
 

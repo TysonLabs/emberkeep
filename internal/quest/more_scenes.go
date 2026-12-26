@@ -201,3 +201,38 @@ func (s *Stage) checkMore(f *faults) {
 		}
 	}
 }
+
+// AsksSkill gives the place of the skill that a step asks for with a weapon,
+// or 0 for none: that skill is on the fighting bar for as long (#606).
+func (s *Step) AsksSkill(weapon string) int {
+	var h *Hit
+	switch {
+	case s == nil:
+	case s.Use != nil:
+		h = s.Use.Hit
+	case s.Scene != nil:
+		h = s.Scene.Hit
+	}
+	if h == nil || h.Skill == nil || h.Weapon != "" && h.Weapon != weapon {
+		return 0
+	}
+	return *h.Skill
+}
+
+// AskedSkill finds the skill required by an open step in the keeper's
+// journal. Changing which quest is tracked leaves the other steps open.
+func (j Journal) AskedSkill(b *Book, weapon string) int {
+	for _, e := range j.Quests {
+		if e.Done {
+			continue
+		}
+		if q := b.Quest(e.ID); q != nil {
+			for _, i := range q.Opened(e) {
+				if n := q.Steps[i].AsksSkill(weapon); n != 0 {
+					return n
+				}
+			}
+		}
+	}
+	return 0
+}
