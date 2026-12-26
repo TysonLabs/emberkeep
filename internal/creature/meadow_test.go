@@ -21,7 +21,7 @@ func TestTheMeadowAttacksAreTheirClips(t *testing.T) {
 	}{
 		{HopLunge, "sproutling", "attack", combat.Circle, 1.5, 0, 0.8, 1.9, 2.3, 1.8, true, false},
 		{PollenPop, "sproutling", "special", combat.Circle, 2, 0, 1, 1.8, 2.3, 0, false, true},
-		{AcornLob, "acorn_slinger", "attack", combat.Circle, 1.4, 0, 0.7, 1.05, 1.6, 0.18, false, false},
+		{AcornLob, "acorn_slinger", "attack", combat.Circle, 1.5, 0, 0.7, 1.05, 1.6, 0.18, false, false},
 		{AcornScatter, "acorn_slinger", "special", combat.Circle, 2.5, 0, 1, 1.4, 2.05, 0.05, false, true},
 		{HornCharge, "brambleback", "attack", combat.Strip, 7, 2, 1.2, 2.1, 2.6, 6, false, false},
 		{ThornShake, "brambleback", "special", combat.Circle, 2.5, 0, 1.1, 1.9, 2.4, 0, false, true},

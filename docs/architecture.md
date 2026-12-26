@@ -2082,7 +2082,7 @@ and the game cannot disagree:
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
 | Headbutt Hop-Lunge | Sproutling (meadow) | circle, radius 1.5 | 0.66–0.88 s, a leap onto the middle of the circle | 0.8 s | to 1.9 s | 2.3 s | 2.5 s |
-| Acorn Lob | Acorn Slinger | circle where its target stood, radius 1.4; lobbed at 14 blocks a second; nothing shows on the ground | to 0.18 blocks by 0.7 s | 0.7 s, and the flight | to 1.05 s | 1.6 s | 2.8 s |
+| Acorn Lob | Acorn Slinger | circle where its target stood, radius 1.5; lobbed at 14 blocks a second; nothing shows on the ground | to 0.18 blocks by 0.7 s | 0.7 s, and the flight | to 1.05 s | 1.6 s | 2.8 s |
 | Horn Charge | Brambleback (meadow) | strip 7 × 2 | 0.9–1.56 s to 6.8 blocks | 1.2 s | to 2.1 s | 2.6 s | 3.0 s |
 | Heavy Stone-Fist Sweep | Mossy Ruin Golem | strip 4 × 2.5 | 0.77–1.05 s to 0.48 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.8 s |
 | Coil Strike | Meadow Snake | strip 3 × 1.2 | draws back, darts 1.25 blocks, and back to its place by 1.8 s | 0.7 s | to 1.15 s | 1.8 s | 3.0 s |
