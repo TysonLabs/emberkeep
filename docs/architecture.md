@@ -2852,7 +2852,8 @@ placeholder for Design and the playtest.
   without a drain, and when a ward is made whole.
 - **What the games are told:** `Cancelled`, which takes the attack's ground
   away too, then `Status` staggered, held and open, all until the end of the
-  window. A keeper who arrives is told of the three as well. A creature that
+  window. A keeper who arrives is told of the three in the same order.
+  A longer hold or glow keeps its own end. A creature that
   its ward heals in a stagger is steady at once (`steadied`): the same three
   with an end of now. A camp out of the doors heals only 10 s after the last
   hit, when no stagger is on. One that is defeated is gone

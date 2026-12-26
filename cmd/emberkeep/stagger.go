@@ -38,9 +38,11 @@ type reeling struct {
 	slump   float64 // how much of the stagger the body shows
 }
 
-// brokeAt gives when the poise broke that a stagger tells of, in server
-// seconds: a keeper who arrives in the middle is told of it later.
-func brokeAt(e proto.Status) float64 { return e.Until - knockback.Built().Poise.Window }
+// freshBreak says whether a stagger is told as it breaks: only then is the
+// whole window ahead. A keeper who arrives is told at least a tick later.
+func freshBreak(e proto.Status) bool {
+	return math.Abs(e.Until-e.At-knockback.Built().Poise.Window) < 1e-3
+}
 
 // hears takes a stagger the server tells of. until is what was known before.
 // The burst comes once for a break: not for one that ends early, and not
@@ -50,7 +52,10 @@ func (r *reeling) hears(e proto.Status, until float64) {
 		r.brokeAt, r.starAt = 0, 0
 		return
 	}
-	r.brokeAt = brokeAt(e)
+	r.brokeAt = 0
+	if freshBreak(e) {
+		r.brokeAt = e.At
+	}
 	r.starAt = e.Until - slumpEnds
 }
 
@@ -88,7 +93,7 @@ func (g *game) showBreak(id int, b *beast, f *figure.Figure, now float64) {
 			return
 		}
 		if now-*due < breakFresh {
-			g.thrown.Burst(field, name, impact.HitSeed(int64(id), int64(math.Round(*due*1000))), at, [3]float64{0, 1, 0}, impact.ClearOf(high))
+			g.thrown.BurstFor(id, field, name, impact.HitSeed(int64(id), int64(math.Round(*due*1000))), at, [3]float64{0, 1, 0}, impact.ClearOf(high))
 		}
 		*due = 0
 	}

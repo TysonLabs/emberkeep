@@ -601,3 +601,26 @@ func TestEveryCreatureGoesOnAfterAStagger(t *testing.T) {
 		}
 	}
 }
+
+// A keeper who arrives in a stagger with a shorter hold and a longer glow is
+// told of each state once.
+func TestLateKeeperStaggerWithHoldAndGlow(t *testing.T) {
+	t.Parallel()
+	s, who, foe := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ})
+	foe.kind = proto.CrystalTrollBoss
+	s.stop(foe, s.at(who[0]), 1, s.now)
+	s.giantGlows(&giant{glows: foe, glowEnd: s.now + giantGlow})
+	s.drainPoise(foe, 1e6, s.now)
+	s.now += 0.1
+	var states []int
+	for _, event := range s.thingStates(foe) {
+		e := event.(proto.Status)
+		states = append(states, e.What)
+		if e.What == proto.StatusHeld && e.Until < foe.poise.until || e.What == proto.StatusOpen && (e.Until != foe.parts.openUntil || e.Amount != openHarm) {
+			t.Errorf("wrong replay %+v", e)
+		}
+	}
+	if !slices.Equal(states, []int{proto.StatusStaggered, proto.StatusHeld, proto.StatusOpen}) {
+		t.Errorf("replayed %v", states)
+	}
+}

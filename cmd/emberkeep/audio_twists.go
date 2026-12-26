@@ -330,7 +330,7 @@ func (d *director) stateComes(g *game, e proto.Status) {
 		}
 		switch e.What {
 		case proto.StatusStaggered:
-			if now-brokeAt(e) > breakFresh {
+			if !freshBreak(e) || now-e.At > breakFresh {
 				return // it broke before this game saw it
 			}
 		case proto.StatusHeld, proto.StatusOpen:
@@ -352,7 +352,7 @@ func (d *director) stateComes(g *game, e proto.Status) {
 	if d.parts.states == nil {
 		d.parts.states = map[string]float64{}
 	}
-	if last, ok := d.parts.states[event]; ok && g.now()-last < stateApart && g.now() >= last {
+	if last, ok := d.parts.states[event]; e.What != proto.StatusStaggered && ok && g.now()-last < stateApart && g.now() >= last {
 		return
 	}
 	d.parts.states[event] = g.now()

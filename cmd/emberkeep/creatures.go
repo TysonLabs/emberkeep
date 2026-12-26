@@ -376,6 +376,11 @@ func (g *game) vanish(e proto.Vanished) {
 	if t == nil || !finite(e.At) {
 		return
 	}
+	if t.beast != nil && t.beast.reel.left > 0 {
+		g.thrown.StopBursts(e.ID)
+		t.beast.reel = reeling{}
+	}
+	delete(g.parts.things, e.ID)
 	if !e.Fade || t.beast == nil {
 		delete(g.things, e.ID)
 		g.dropWarnings(e.ID)
@@ -592,8 +597,16 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		}
 		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
-		b.staggered = g.reels(id, now)
-		b.reel.moves(g.reelsFor(id, now), dt)
+		left := g.reelsFor(id, now)
+		b.staggered = left > 0
+		if !b.staggered && b.reel.left > 0 {
+			g.thrown.StopBursts(id)
+			b.reel = reeling{}
+		}
+		b.reel.moves(left, dt)
+		if g.settings.ReducedMotion {
+			b.reel.slump = 0
+		}
 		b.react(local, now)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {

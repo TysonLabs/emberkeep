@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/knockback"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -87,7 +88,7 @@ func showParts(g *game, name string, now float64) bool {
 		// one without (#639).
 		for n, kind := range []int{proto.CrystalTrollBoss, proto.MossyRuinGolem} {
 			g.sees(proto.Thing{ID: id + n, Kind: kind, Pos: at(11, -5+10*float64(n)), Yaw: yaw + math.Pi, Health: 300, Most: 400})
-			g.hear([]proto.Event{proto.Status{Thing: id + n, What: proto.StatusStaggered, Until: now + 2.1, At: now}})
+			g.hear([]proto.Event{proto.Status{Thing: id + n, What: proto.StatusStaggered, Until: now + knockback.Built().Poise.Window, At: now}})
 			g.things[id+n].beast.reel.slump = 1
 		}
 		g.herd(g.now(), 0) // the burst starts here,

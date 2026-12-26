@@ -238,7 +238,7 @@ func (s *Server) drainPoise(t *thing, points, at float64) bool {
 	until := at + n.Window
 	*k = poise{from: at, until: until, immune: until + n.Immune, harm: n.Harm}
 	s.interrupt(t, at)
-	for _, e := range s.staggerSaid(t, at) {
+	for _, e := range s.staggerSaid(t, at, false) {
 		s.tellThing(t, e)
 	}
 	return true
@@ -246,17 +246,19 @@ func (s *Server) drainPoise(t *thing, points, at float64) bool {
 
 // staggerSaid is what tells a game that a creature is staggered, and so
 // held, and open to harm. A longer hold or glow it already has stands.
-func (s *Server) staggerSaid(t *thing, at float64) (out []proto.Event) {
+func (s *Server) staggerSaid(t *thing, at float64, replay bool) (out []proto.Event) {
 	k := &t.poise
 	if !t.staggered(at) {
 		return nil
 	}
 	out = append(out, proto.Status{Thing: t.id, What: proto.StatusStaggered, Until: k.until, At: at})
-	if t.parts.stopUntil < k.until {
-		out = append(out, proto.Status{Thing: t.id, What: proto.StatusHeld, Until: k.until, At: at})
+	if replay || t.parts.stopUntil < k.until {
+		out = append(out, proto.Status{Thing: t.id, What: proto.StatusHeld, Until: max(k.until, t.parts.stopUntil), At: at})
 	}
 	if t.parts.openUntil < k.until {
 		out = append(out, proto.Status{Thing: t.id, What: proto.StatusOpen, Amount: k.harm, Until: k.until, At: at})
+	} else if replay {
+		out = append(out, proto.Status{Thing: t.id, What: proto.StatusOpen, Amount: openHarm, Until: t.parts.openUntil, At: at})
 	}
 	return out
 }

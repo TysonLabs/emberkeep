@@ -150,3 +150,66 @@ func TestABreakIsOneSound(t *testing.T) {
 		}
 	}
 }
+
+// Reduced motion turned on in a stagger lets the body stand at once.
+func TestReducedMotionStopsStaggerSlump(t *testing.T) {
+	r := ringWith(t, proto.CrystalTrollBoss)
+	calm := ringWith(t, proto.CrystalTrollBoss)
+	r.breaks(100)
+	r.run(100.2)
+	r.settings.ReducedMotion = true
+	if diff := off(r.run(100.25), calm.run(100.25)); diff > 0.001 {
+		t.Fatalf("reduced motion still turns the body by %v", diff)
+	}
+}
+
+// One who arrives a moment after the break sees the window, not the break.
+func TestRecentStaggerReplay(t *testing.T) {
+	r := ringWith(t, proto.CrystalTrollBoss)
+	h, frame := listening(t, r.game)
+	r.run(100.1)
+	r.hear([]proto.Event{proto.Status{Thing: 5, What: proto.StatusStaggered, At: 100.1, Until: 100 + knockback.Built().Poise.Window}})
+	frame(1.0 / 60)
+	r.run(100.15)
+	if got := h.take(); slices.Contains(got, "hits.weak_spot") || len(r.thrown.Motes()) != 0 || len(r.weak) == 0 {
+		t.Fatalf("late keeper heard %v and saw %d motes, %d lights", got, len(r.thrown.Motes()), len(r.weak))
+	}
+}
+
+// The burst goes with the stagger, however it ends.
+func TestStaggerEffectsEndWithCreature(t *testing.T) {
+	for _, end := range []proto.Event{
+		proto.Status{Thing: 5, What: proto.StatusStaggered, At: 100.2, Until: 100.2},
+		proto.Vanished{ID: 5, Fade: true, At: 100.2},
+		proto.Vanished{ID: 5, At: 100.2},
+	} {
+		r := ringWith(t, proto.CrystalTrollBoss)
+		r.breaks(100)
+		r.run(100.2)
+		r.thrown.Pass(0.2)
+		if len(r.thrown.Motes()) == 0 {
+			t.Fatal("missing break")
+		}
+		r.hear([]proto.Event{end})
+		body := r.at(100.21)
+		if len(r.thrown.Motes()) != 0 || len(r.weak) != 0 || r.reels(5, r.clock) || body != nil && (body.Look != "" || r.things[5].beast.reel.slump != 0) {
+			t.Errorf("after %+v: %d motes, %d lights, staggered %v", end, len(r.thrown.Motes()), len(r.weak), r.reels(5, r.clock))
+		}
+	}
+}
+
+// Each of two breaks is heard.
+func TestTwoBreaksCloseTogether(t *testing.T) {
+	r := ringWith(t, proto.CrystalTrollBoss)
+	r.sees(proto.Thing{ID: 6, Kind: proto.CragTroll, Pos: r.player.Pos, Health: 100, Most: 100})
+	h, frame := listening(t, r.game)
+	r.breaks(100)
+	frame(1.0 / 60)
+	r.run(100.1)
+	r.hear([]proto.Event{proto.Status{Thing: 6, What: proto.StatusStaggered, At: r.clock, Until: r.clock + knockback.Built().Poise.Window}})
+	frame(1.0 / 60)
+	got := h.take()
+	if !slices.Equal(got, []string{"hits.weak_spot", "hits.weak_spot"}) {
+		t.Fatalf("two breaks heard %v", got)
+	}
+}
