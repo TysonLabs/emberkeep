@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/survival"
 )
@@ -116,6 +117,30 @@ func TestAnOrbWaitsAndGoes(t *testing.T) {
 	if len(p.orbs) != 0 {
 		t.Error("orbs came along out of the dungeon")
 	}
+}
+
+// Every way of being beaten rolls for an orb: a dungeon's foe and a pack's.
+func TestABeatenCreatureLeavesAnOrb(t *testing.T) {
+	t.Parallel()
+	s, r, p := wounded(t, 10)
+	s.rolls = sameRoll(0)
+	s.defeat(r.foes[0], s.now)
+	if len(p.orbs) != 1 {
+		t.Errorf("a dungeon's foe left %d orbs", len(p.orbs))
+	}
+
+	s = bogServer(t, 2, encounter.Pocket)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	pk := s.packs.pockets[0]
+	approach(t, s, ann, pk)
+	stepTo(s, ann, offEdge(s, pk, 0))
+	pass(s, 0.1) // she is one of its keepers now
+	s.rolls = sameRoll(0)
+	s.defeat(first(pk), s.now)
+	if n, far := len(s.at(ann.who).orbs), len(s.at(bob.who).orbs); n != 1 || far != 0 {
+		t.Errorf("a pack's creature left %d orbs for the keeper there and %d for one far away", n, far)
+	}
+	checkOrbs(t, s, s.at(ann.who))
 }
 
 // Seedlings come without end, and Sparring's creatures are for training.
