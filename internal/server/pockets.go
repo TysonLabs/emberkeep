@@ -849,7 +849,7 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 			there.players = append(there.players, p)
 		}
 	}
-	caught := beaten && t.brain.mood != nil && t.brain.mood.last
+	caught := beaten && t.brain != nil && t.brain.mood != nil && t.brain.mood.last
 	for _, p := range there.players {
 		if !beaten {
 			break
