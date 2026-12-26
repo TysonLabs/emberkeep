@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "FIRST GUESSES (#639): the numbers wait for Design and the playtest. A weapon that hits seldom drains more with each hit, so that all of them break a poise about as often. Every push_blocks is 0: the weapons were balanced without a push, and the Sword & Shield's combo is locked (#606). See knockback/knockback.json in docs/tooling.md.",
+  "note": "FIRST GUESSES (#639): the numbers wait for Design and the playtest. A weapon that hits seldom drains more with each hit, so that all of them break a poise about as often. The end boss has poise 0, so he is never staggered: any stagger of his moves weapon pairs that are at the edge of their balance band already. Every push_blocks is 0: the weapons were balanced without a push, and the Sword & Shield's combo is locked (#606). See knockback/knockback.json in docs/tooling.md.",
   "basic_rest_s": 1,
   "weapons": {
     "sword_shield": {"push_blocks": 0, "poise": 14, "heavy": {"finisher": 10, "shield_slam": 15, "shield_bang": 15, "shield_charge": 15}},
@@ -25,7 +25,7 @@
     "common": {"resists": 0, "poise": 0},
     "strong": {"resists": 0.75, "poise": 100},
     "boss": {"resists": 1, "poise": 150},
-    "end_boss": {"resists": 1, "poise": 200}
+    "end_boss": {"resists": 1, "poise": 0}
   },
   "creatures": {
     "swamp_bear": {"resists": 0.75, "poise": 100},

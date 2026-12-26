@@ -2835,6 +2835,11 @@ placeholder for Design and the playtest.
 - **Poise** is what a strong creature or a boss has against being staggered
   (`poise.on` turns it all on or off). A common creature has none (0) and is
   never staggered, nor is the Acorn Slinger.
+- **The end boss has poise 0 as shipped**, so nothing staggers him. The code
+  for it is there and tested. With poise off, three weapon pairs are already
+  14 to 15% apart against him, and their tests allow 15%: any stagger, rare or
+  not, moves some of them over it. Bring those weapons closer first, then set
+  `ranks.end_boss.poise`.
 - `Server.drainPoise(t, points, at)` is the one way to drain poise. Each hit
   drains what its weapon does (`hitPoise`). A combo's finisher and the skills
   named in the weapon's `heavy` drain their own points on top (`heavyPoise`).

@@ -467,10 +467,16 @@ func TestFourKeepersCannotLockABoss(t *testing.T) {
 	}
 }
 
+// The end boss can be staggered as every boss can, once he has poise: he has
+// none as shipped.
 func TestTheEndBossIsStaggered(t *testing.T) {
 	t.Parallel()
 	s, _, r := arenaServer(t)
+	if p := s.stands(r.delve.boss.t).Poise; p != 0 {
+		t.Errorf("as shipped he has poise %v", p)
+	}
 	n := poiseOn(s)
+	n.Ranks.EndBoss.Poise = 200
 	boss := r.delve.boss.t
 	for range 400 {
 		if boss.brain.winding() {
