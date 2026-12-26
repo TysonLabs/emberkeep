@@ -124,10 +124,12 @@ func TestABadFileIsRefused(t *testing.T) {
 			r := d["rooms"].([]any)
 			d["rooms"] = append(r, r[0], r[1])
 		},
-		"a chest in the first room": func(f map[string]any) { room(f, 0)["chest"] = true },
-		"no chest":                  func(f map[string]any) { delete(room(f, 3), "chest") },
-		"a tiny room":               func(f map[string]any) { room(f, 1)["width"] = 6 },
-		"a kind that is none":       func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["kind"] = "dragon" },
+		"a chest in the first room":    func(f map[string]any) { room(f, 0)["chest"] = true },
+		"no chest":                     func(f map[string]any) { delete(room(f, 3), "chest") },
+		"a pack that gives no warning": func(f map[string]any) { first(f)["aggro"].(map[string]any)["alert_s"] = 0.1 },
+		"a pack that notices nobody":   func(f map[string]any) { delete(first(f)["aggro"].(map[string]any), "notice") },
+		"a tiny room":                  func(f map[string]any) { room(f, 1)["width"] = 6 },
+		"a kind that is none":          func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["kind"] = "dragon" },
 		// #325: the boss is only in the end's arena, a mini-boss is one in
 		// a last room, and the boss's and enemies' numbers keep the rules.
 		"the boss in a solo dungeon": func(f map[string]any) { room(f, 3)["foes"].([]any)[1].(map[string]any)["kind"] = NatureElemental },

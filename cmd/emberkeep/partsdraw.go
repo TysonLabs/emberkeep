@@ -66,6 +66,9 @@ type mindLook struct {
 	wander, drowsy, asleep bool
 	stopped                bool // it stands still for a moment (#469)
 	reels                  bool // its poise is broken, and it has no look of its own for it (#635)
+	alert, evades          bool // it has just noticed a keeper, or runs home (#670)
+	feet                   [3]float64
+	tall                   float64
 }
 
 type puffLook struct {
@@ -118,13 +121,15 @@ func (g *game) partsAt(now float64) partsLook {
 			stopped: now < s.until[proto.StatusHeld]}
 		// One with a look for it wears that (creatures.go).
 		m.reels = g.reels(id, now) && (t.beast == nil || !t.beast.kind.HasLook(creature.StaggeredLook))
-		if !m.reels && !m.stopped && !m.wander && !m.drowsy && !m.asleep {
+		m.alert, m.evades = g.thingIs(id, proto.StatusAlert, now), g.thingIs(id, proto.StatusEvading, now)
+		if !m.alert && !m.evades && !m.reels && !m.stopped && !m.wander && !m.drowsy && !m.asleep {
 			continue
 		}
 		tall := physics.Height
 		if t.beast != nil {
 			m.over, tall = t.beast.shown, t.beast.top
 		}
+		m.feet, m.tall = m.over, tall
 		m.over[1] += tall + 1.1 // over the health bar and its words
 		out.minds = append(out.minds, m)
 	}
@@ -314,6 +319,14 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 		// The heart first: the glow round it would hide it.
 		rod(a, b, thick, thick, 5, partCream)
 		rod(a, b, thick*1.9, thick*1.9, 5, faint(friendGold, 120))
+	}
+	if m.evades {
+		drawShimmer(m, now)
+		return // nothing else holds it
+	}
+	if m.alert {
+		drawAlert(at, v3([3]float64{-right[2], 0, right[0]}))
+		return
 	}
 	if m.asleep || m.drowsy {
 		n := 1

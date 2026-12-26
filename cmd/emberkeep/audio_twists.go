@@ -333,6 +333,8 @@ func (d *director) stateComes(g *game, e proto.Status) {
 		}
 		if n := "creatures." + voiceOf(t.kind) + "_idle"; (e.What == proto.StatusWander || moodClips[e.What] != "" && !d.out.Has("creatures."+voiceOf(t.kind)+"_"+moodWords[e.What])) && d.out.Has(n) {
 			event = n // it giggles, in its own voice
+		} else if e.What == proto.StatusAlert && e.Amount > 0 && d.out.Has(n) {
+			event = n // one of a pack calls out for all (#670)
 		}
 	}
 	if event == "" || was != nil && (was.until[e.What] > now || e.What == proto.StatusKeeps && was.amount[e.What] >= e.Amount) {

@@ -9,7 +9,7 @@ import (
 
 // The shared skill parts' pictures (#480) for -skill-fx: each puts some of
 // them round the player as a server would tell of them.
-var partsFXNames = []string{"parts-raised", "parts-waves", "parts-ground", "parts-states", "parts-shots", "parts-danger"}
+var partsFXNames = []string{"parts-raised", "parts-waves", "parts-ground", "parts-states", "parts-alert", "parts-shots", "parts-danger"}
 
 // showParts stages a picture of the shared parts, and says whether the name
 // is one.
@@ -81,6 +81,14 @@ func showParts(g *game, name string, now float64) bool {
 			proto.Status{Thing: drowses, What: proto.StatusDrowsy, Amount: 0.5, Until: now + 2, At: now},
 			proto.Status{Thing: reels, What: proto.StatusHeld, Until: now + 2, At: now},
 			proto.Status{Thing: reels, What: proto.StatusStaggered, Until: now + 2, At: now},
+		})
+	case "parts-alert": // a pack that has just seen the player, and one that runs home (#670)
+		g.hear([]proto.Event{
+			proto.Status{Thing: thing(0, 6, -2), What: proto.StatusAlert, Amount: 1, Until: now + 2, At: now},
+			proto.Status{Thing: thing(1, 9, 1), What: proto.StatusAlert, Until: now + 2, At: now},
+			proto.Status{Thing: thing(2, 13, -5), What: proto.StatusAlert, Until: now + 2, At: now},
+			proto.Status{Thing: thing(3, 6, 4), What: proto.StatusEvading, Until: now + 2, At: now},
+			proto.Status{Thing: thing(4, 10, 6), What: proto.StatusEvading, Until: now + 2, At: now},
 		})
 	case "parts-shots":
 		t := thing(1, 8, 2)

@@ -413,13 +413,12 @@ func (s *Server) fires(t *thing, at float64) {
 	}
 }
 
-// spotted has those with antics in a site that has just seen a keeper stop and
+// spotted has those with antics of a pack that has just seen a keeper stop and
 // stare, and then squeal; the others of the site only come then. One who
 // got away before has something to say first.
-func (s *Server) spotted(pk *pocket) {
-	for _, sl := range pk.slots {
-		t := sl.thing
-		if t == nil || manners[t.kind].antics == nil || t.brain.attack != nil {
+func (s *Server) spotted(pack []*thing) {
+	for _, t := range pack {
+		if manners[t.kind].antics == nil || t.brain.attack != nil {
 			continue
 		}
 		if k := t.brain.moodOf(manners[t.kind].antics); k.what != 0 || k.last {
@@ -430,7 +429,7 @@ func (s *Server) spotted(pk *pocket) {
 			what, long = proto.StatusBoasts, boastFor
 		}
 		s.feels(t, what, s.now, long)
-		pk.hush = s.now + squealAt
+		t.den().pocket.hush = s.now + squealAt
 	}
 }
 

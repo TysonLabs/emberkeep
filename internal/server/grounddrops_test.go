@@ -116,7 +116,7 @@ func TestAZonesBossDropsForEachKeeperAlone(t *testing.T) {
 		}
 		for _, d := range told[c] {
 			x, y, z := int(math.Floor(d.To[0])), int(d.To[1]), int(math.Floor(d.To[2]))
-			if d.Item.Tier != tier || !s.wild(x, z) || !pk.holds(d.To, pk.zone.tune.Leash) || !s.standable(x, y, z) || s.world.At(x, y, z).Liquid() {
+			if d.Item.Tier != tier || !s.wild(x, z) || !pk.holds(d.To, pk.leash()) || !s.standable(x, y, z) || s.world.At(x, y, z).Liquid() {
 				t.Errorf("a piece of tier %v lies at %v", d.Item.Tier, d.To)
 			}
 		}

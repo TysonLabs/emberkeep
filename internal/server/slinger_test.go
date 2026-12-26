@@ -541,7 +541,8 @@ func TestTheSlingerSeesAKeeper(t *testing.T) {
 	for foe.brain.attack != nil || sprout.brain.attack != nil || foe.brain.mood.what != 0 {
 		s.Tick(0.05)
 	}
-	pk.roused, foe.brain.ready = false, s.now
+	forget(s, pk)
+	foe.brain.ready = s.now
 	s.pocketFight(pk)
 	k := foe.brain.mood
 	if !pk.roused || k.what != proto.StatusSpots || k.until != s.now+spotFor || pk.hush != s.now+squealAt {
@@ -559,7 +560,7 @@ func TestTheSlingerSeesAKeeper(t *testing.T) {
 	}
 	// A blow wakes them at once.
 	pk.hush = s.now + squealAt
-	s.alarm(foe)
+	s.alarm(s.at(ann.who), foe)
 	if pk.hush > s.now {
 		t.Error("they wait though one of them was hurt")
 	}
@@ -599,7 +600,7 @@ func TestTheOneThatGotAway(t *testing.T) {
 		t.Error("one who comes late is not told of his grudge")
 	}
 	pk.roused, foe.brain.attack, foe.brain.mood = true, nil, nil
-	s.spotted(pk)
+	s.spotted(pk.things())
 	if k := foe.brain.mood; k == nil || k.what != proto.StatusBoasts {
 		t.Errorf("his mood is %+v", k)
 	}

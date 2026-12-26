@@ -466,7 +466,7 @@ creatures. A keeper who leaves takes their own parts with them.
 
 `-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
 `parts-raised`, `parts-waves`, `parts-ground`, `parts-states`,
-`parts-shots` or `parts-danger` takes a picture of each.
+`parts-alert`, `parts-shots` or `parts-danger` takes a picture of each.
 
 **Still open:**
 

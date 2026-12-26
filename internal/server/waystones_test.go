@@ -225,7 +225,7 @@ func TestAWaystoneIsQuietGround(t *testing.T) {
 	near := 0
 	for _, w := range s.land.Waystones() {
 		for _, pk := range s.packs.pockets {
-			if !pk.holds(w.Arrive, pk.zone.tune.Leash) {
+			if !pk.holds(w.Arrive, pk.leash()) {
 				continue
 			}
 			near++
@@ -241,7 +241,7 @@ func TestAWaystoneIsQuietGround(t *testing.T) {
 				p[1] = float64(s.land.Ground(int(math.Floor(p[0])), int(math.Floor(p[2]))))
 				return p
 			}
-			if off := at(waystoneQuiet + 0.5); s.wild(int(math.Floor(off[0])), int(math.Floor(off[2]))) && pk.holds(off, pk.zone.tune.Leash) && !pk.fights(off) {
+			if off := at(waystoneQuiet + 0.5); s.wild(int(math.Floor(off[0])), int(math.Floor(off[2]))) && pk.holds(off, pk.leash()) && !pk.fights(off) {
 				t.Errorf("%s does not fight off the quiet ground of %q", pk.ID, w.Zone)
 			}
 		}

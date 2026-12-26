@@ -26,8 +26,8 @@ func (t *thing) rooted() bool { return t.brain != nil && (t.brain.rooted || mann
 // shift puts a creature somewhere it may stand, with the attack it may be
 // in the middle of.
 func (s *Server) shift(t *thing, to [3]float64) {
-	if t.of != nil {
-		return // a keeper stands where their game says (#635)
+	if t.of != nil || t.evading() {
+		return // a keeper stands where their game says (#635), and nothing moves one that runs home (#670)
 	}
 	s.carry(t, s.barred(t, s.keep(t, s.room(t, to))))
 }
@@ -61,7 +61,7 @@ func (s *Server) toss(t *thing, blocks, at float64) {
 		s.hinder(t, hinderPush, at) // #635
 		return
 	}
-	if t.steady() {
+	if t.steady() || t.evading() {
 		return
 	}
 	s.interrupt(t, at)
