@@ -554,3 +554,21 @@ func TestATorchIsAimedAsAWholeBlock(t *testing.T) {
 		t.Fatalf("with a torch the aim is %+v, want the whole block %v", got, cell)
 	}
 }
+
+func TestTheCameraAgainstAWallDoesNotExtendChipReach(t *testing.T) {
+	w := new(world.World)
+	g := &game{valley: w, land: worldgen.New(1, 1), chip: true,
+		eye: [3]float64{ownX + 10.5, 13.3, ownZ + 0.5}}
+	w.Set(ownX+9, 14, ownZ, world.Stone)
+	w.Set(ownX+13, 14, ownZ, world.Stone)
+	w.Carve(ownX+13, 14, ownZ, func(_, sy, sz int) bool { return sy == 4 && sz == 4 })
+	w.Set(ownX+28, 14, ownZ, world.Stone)
+	frame(g)
+	g.target = g.lookAt(0, 0, 1)
+	if !g.reachable() || g.target.hit[0] != ownX+13 {
+		t.Fatalf("expected the near block under the reticle, got %+v", g.target)
+	}
+	if e := g.chipAway(); e.Changed != 0 {
+		t.Fatal("chipped through the hole beyond the arm's reach")
+	}
+}

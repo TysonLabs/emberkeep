@@ -1439,12 +1439,14 @@ func (g *game) chipAway() build.Edit {
 
 // chipReach is how long the line of a chip is.
 func (g *game) chipReach() float64 {
-	if !g.flying {
-		// The camera's ray starts behind and above the eye, so it needs
-		// enough line to reach the same blocks as the player's arm.
-		return armReach + boom + boomLift
+	if g.flying {
+		return armReach
 	}
-	return armReach
+	// Stop where the unit ray leaves the sphere within arm's reach of
+	// the eye. The camera can be much closer than the full boom length.
+	toEye := minus(g.eye, g.rayFrom)
+	along := dot3(toEye, g.rayDir)
+	return along + math.Sqrt(max(0, armReach*armReach-dot3(toEye, toEye)+along*along))
 }
 
 // reachable reports whether there is a target and it is still within reach.

@@ -211,3 +211,21 @@ func TestTheLitFaceGetsTheBlock(t *testing.T) {
 		}
 	}
 }
+
+func TestTheCameraTurnsSmoothlyPastAThinWall(t *testing.T) {
+	g := placedGame(t, 0, 0)
+	x, z := int(g.eye[0]), int(g.eye[2])
+	for y := 11; y < 30; y++ {
+		g.valley.PutPieces(x-4, y, z, world.Stone, func(sx, _, _ int) bool { return sx == 4 })
+	}
+	g.cam.Look(-math.Pi/2, 0)
+	frame(g)
+	for range 180 {
+		was := boomNow(g)
+		g.cam.Look(float32(math.Pi/180), 0)
+		frame(g)
+		if now := boomNow(g); math.Abs(now-was) > 1.3 {
+			t.Fatalf("camera jumped from %.2f to %.2f blocks in one frame", was, now)
+		}
+	}
+}

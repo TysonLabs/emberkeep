@@ -175,6 +175,9 @@ var nearBy = []struct{ angle, share float64 }{{0.1, 0.9}, {0.2, 0.5}, {0.33, 0.2
 // the nearer it is, so the camera is on its way before the wall is reached.
 func SoftBoom(w *world.World, from, dir [3]float64, length float64) float64 {
 	soft := Boom(w, from, dir, length)
+	if soft == 0 {
+		return 0
+	}
 	// Two directions across the line.
 	flat := math.Hypot(dir[0], dir[2])
 	side := [3]float64{1, 0, 0}
@@ -190,7 +193,9 @@ func SoftBoom(w *world.World, from, dir [3]float64, length float64) float64 {
 			for a := range d {
 				d[a] = along*dir[a] + out*(cos*side[a]+sin*up[a])
 			}
-			if reach := Reach(w, from, d, length); reach < length {
+			reach := Reach(w, from, d, length)
+			reach = thinReach(w, from, d, reach)
+			if reach < length {
 				soft = math.Min(soft, length+(reach-length)*ring.share)
 			}
 		}
