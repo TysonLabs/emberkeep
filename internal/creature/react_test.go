@@ -39,6 +39,7 @@ func TestAFlinchIsShortAndLeavesTheBodyAsItWas(t *testing.T) {
 		a := Animator{Kind: k}
 		a.Settle(Motions["walk"])
 		was, high := a.Stance(nil)
+		swell := a.Squash() // one with a life of its own breathes
 		most := 0.0
 		for at := 0.0; at < 0.1; at += 0.005 {
 			a.FlinchAt(at)
@@ -53,7 +54,7 @@ func TestAFlinchIsShortAndLeavesTheBodyAsItWas(t *testing.T) {
 		}
 		a.FlinchAt(math.Nextafter(FlinchTime, 0))
 		s, lift := a.Stance(nil)
-		if by := farthest(was, s); by > 1e-6 || math.Abs(lift-high) > 1e-6 || math.Abs(a.Squash()-1) > 1e-6 {
+		if by := farthest(was, s); by > 1e-6 || math.Abs(lift-high) > 1e-6 || math.Abs(a.Squash()-swell) > 1e-6 {
 			t.Errorf("%s: at the end of its flinch it is still %v off", k.Folder, by)
 		}
 		a.FlinchAt(FlinchTime)

@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -49,6 +50,14 @@ func checkTelegraphSheetOptions(given []string) error {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "reel" {
+		runtime.LockOSThread()
+		if err := runReel(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, "playground:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	// Every body takes the aim twist of data/movement/fluidity.json
 	// (#235), as a -data folder changes it.
 	pose.AimFrom(fluidity.TunedAim)

@@ -645,10 +645,15 @@ func (b *beast) move(t *seen, now, dt float64) {
 		step[i] = (t.pos[i] - b.shown[i]) * share
 		b.shown[i] += step[i]
 	}
+	was := b.turned
 	b.turned = pose.Turn(b.turned, t.yaw, turnRate, dt)
 	if dt > 0 {
 		sin, cos := math.Sincos(b.turned)
-		b.anim.Advance(creature.Input{Forward: (step[0]*cos + step[2]*sin) / dt}, dt)
+		in := creature.Input{Forward: (step[0]*cos + step[2]*sin) / dt}
+		if b.kind != nil && b.kind.Life != nil {
+			in.Turn = math.Remainder(b.turned-was, 2*math.Pi) / dt // what trails swings out in a turn
+		}
+		b.anim.Advance(in, dt)
 	}
 }
 
