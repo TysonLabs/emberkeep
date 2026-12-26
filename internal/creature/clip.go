@@ -172,6 +172,8 @@ type Clip struct {
 	// Marks are the effects and the cues that start at a bone, in the
 	// clip's own time and in time order (bonemark.go).
 	Marks []BoneMark
+	// Hides are the bones it does not show for a while, or nil (hides.go).
+	Hides *Hides
 
 	ms    [3]float64 // the phases as written, in ms, so their sums are exact
 	layer []bool     // the bones in the layer, or nil for every bone
@@ -290,6 +292,7 @@ type clipFile struct {
 	HitMS   *float64   `json:"hit_ms,omitempty"`
 	Hit     *hitFile   `json:"hit,omitempty"`
 	Leap    *bool      `json:"leap,omitempty"`
+	Hides   *hidesFile `json:"hides,omitempty"`
 	// Events are the clip's sound marks, as a person's clip has them, and
 	// its effects and cues at a bone.
 	Events []pose.SoundMarkFile `json:"events,omitempty"`
@@ -408,6 +411,13 @@ func (k *Kind) readClip(name string, b []byte) (*Clip, error) {
 			c.Leap = true
 		}
 		length = c.Length()
+	}
+	if f.Hides != nil {
+		h, err := k.readHides(f.Hides, length)
+		if err != nil {
+			return nil, fmt.Errorf("hides: %w", err)
+		}
+		c.Hides = h
 	}
 	if err := k.readKeys(c, f.Keys, length); err != nil {
 		return nil, err
@@ -738,6 +748,7 @@ func (k *Kind) WriteClip(c *Clip) []byte {
 			b.WriteString("  \"leap\": true,\n")
 		}
 	}
+	b.WriteString(c.Hides.write(ms))
 	b.WriteString(c.writeEvents())
 	b.WriteString("  \"keys\": [\n")
 	keys := append([]Key(nil), c.Keys...)

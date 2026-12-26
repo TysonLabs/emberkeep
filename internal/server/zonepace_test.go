@@ -379,8 +379,14 @@ var paceStuff = map[string]float64{
 // The zones are full of fights, take a casual keeper about seven hours from
 // level 1 to 10 and a fast party no less than three and a half, and give a
 // casual keeper about the loot they gave before the packs came back fast.
+//
+// It is a report and not a gate (Tyson, 25 December 2026): health and harm go
+// by how a fight feels, and there is no set time to the end of the game yet.
 func TestTheZonesKeepTheirPace(t *testing.T) {
 	t.Parallel()
+	if os.Getenv("EMBERKEEP_ZONE_PACE") == "" {
+		t.Skip("set EMBERKEEP_ZONE_PACE=1 to count it")
+	}
 	all, table := paceTable(t)
 	for _, id := range paceZones {
 		alone := all[paceCasual.name][id]

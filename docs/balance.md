@@ -188,6 +188,10 @@ time a new reader takes for the words, and 12 minutes for a dungeon.
 
 ## The zones' pace (#549)
 
+**A report, not a gate, since 25 December 2026.** Tyson tunes health and harm by how a fight feels, and there is no set time to
+the end of the game yet. The zones' creatures then got twice the health, elites and bosses one and a half times, with the same XP
+and loot, so the table below is from before that. `EMBERKEEP_ZONE_PACE=1 go test ./internal/server -v -run 'TestZonePaceTable|TestTheZonesKeepTheirPace'` counts it anew.
+
 Tyson wants the zones fast and full of fights, and nobody at the end of the game in an evening. So a cleared pack or
 elite is back in 60 to 90 seconds with nobody near, and gives little. The target: the zones alone take a casual keeper
 alone about 7 hours from level 1 to 10, and a fast party of four no less than 3.5. `TestTheZonesKeepTheirPace`

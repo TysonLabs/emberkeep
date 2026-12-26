@@ -52,12 +52,16 @@ func (m *mood) clip(k *creature.Kind, now float64) (*creature.Clip, float64) {
 type batted struct {
 	from [3]float64
 	at   float64
+	// big says it is his giant acorn, or what he dropped: it went off
+	// towards to, and comes down on him wherever he is (slinger_tricks.go).
+	big bool
+	to  [3]float64
 }
 
 // flies gives where it is on its way to a place, if it still flies.
 func (b batted) flies(to [3]float64, now float64) ([3]float64, bool) {
 	far := dist(b.from, to)
-	if b.at <= 0 || now < b.at || !(far > 0) || (now-b.at)*creature.BatSpeed >= far {
+	if b.big || b.at <= 0 || now < b.at || !(far > 0) || (now-b.at)*creature.BatSpeed >= far {
 		return to, false
 	}
 	at := b.from

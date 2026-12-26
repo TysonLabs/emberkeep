@@ -417,6 +417,9 @@ func (g *game) learnLobStopped(e proto.LobStopped) {
 	}
 	if t := g.things[e.Thing]; e.Back && t != nil && t.beast != nil && t.kind == proto.AcornSlinger {
 		t.beast.home = batted{from: e.Pos, at: e.At}
+		if w := t.beast.wind; w != nil && (w.attack.ID == proto.AcornBomb || w.attack.ID == proto.AcornBazooka) {
+			t.beast.home.big, t.beast.home.to = true, t.pos
+		}
 	}
 }
 
