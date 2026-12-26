@@ -125,7 +125,7 @@ func (g *game) playtestKeys(down func(int32) bool) {
 	switch {
 	case down(panelKey) && g.rpg.open == rpgPlaytest:
 		g.closeRPG()
-	case down(panelKey) && !g.sparUI.open() && !g.dungeonModal() && !g.echoes.wheel:
+	case down(panelKey) && !g.sparUI.open() && !g.dungeonModal() && !g.echoes.wheel && !g.pings.wheel:
 		g.openPanel()
 	case down(levelDownKey):
 		g.levelBy(-1)

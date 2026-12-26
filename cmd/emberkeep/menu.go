@@ -104,7 +104,7 @@ func (g *game) inMenu() bool { return g.otherMenu() || g.noteOpen() }
 
 // otherMenu says whether a menu besides the box for a note (marks.go) is.
 func (g *game) otherMenu() bool {
-	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.stands.pane.open || g.sparUI.open() || g.library.open || g.dungeonModal() || g.echoes.wheel || g.questModal()
+	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.stands.pane.open || g.sparUI.open() || g.library.open || g.dungeonModal() || g.echoes.wheel || g.pings.wheel || g.questModal()
 }
 
 // aimedSkill says a skill is aimed in fighting mode.
@@ -146,6 +146,8 @@ func (g *game) escape() {
 		g.closeLibrary()
 	case g.echoes.wheel:
 		g.echoes.wheel = false // #486
+	case g.pings.wheel:
+		g.pings.wheel = false // #609
 	case g.at.menu && g.guide.hearth.open:
 		g.closeHearth()
 	case g.at.menu && g.guide.painting != nil:

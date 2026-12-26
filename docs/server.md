@@ -67,8 +67,8 @@ line the server prints gives its protocol: the messages it speaks. This
 version is protocol 36: the messages for blocking and parrying (`Block`, `Parried`), duels
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
-(`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **No feature uses them yet**: this server ignores
-the requests and sends none of the events (#609, #633, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
+(`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609). **No feature uses the others yet**: this
+server ignores the requests and sends none of the events (#633, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
 (`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
 `LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of
 its Home Keep (`Layout`, `KeepStage`, #549), and the message `KeepStage` tells of a later one. Protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`

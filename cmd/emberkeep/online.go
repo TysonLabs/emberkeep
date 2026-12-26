@@ -325,6 +325,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			continue // charms, and the offer of a first weapon (#466)
 		}
 		g.echoesHear(e) // #486
+		g.pingsHear(e)  // #609
 		switch e.(type) {
 		case proto.Chunk, proto.Cell, proto.Entered:
 			g.counted = false // the small things on the plot

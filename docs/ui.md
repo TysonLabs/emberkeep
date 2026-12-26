@@ -65,7 +65,7 @@ scrollwork, carved frames, wood or parchment.
 | `copper` | `#B87235` to `#965522` from top to foot, edge `gold`, words `#FFFAF2` | The primary button, and `Positive`: a good next step such as Equip Weapon, Pick or Again |
 | `warmGold` | `#E6B84C` | Gold over the world: stars, the trail, a dot that something waits |
 | `ember` | `#FF8A24` | Danger and warnings only (#540, #542), as reds are. Never decoration |
-| `sky` | `#5CC8FF` | The player's own waypoint, on the Map and over the world, and the trail to it (#633) |
+| `sky` | `#5CC8FF` | The player's own waypoint, on the Map and over the world, and the trail to it (#633). A friend who is down, and Need heal! ([Pings](#pings), #609) |
 | `text` | `#F5F2EC` | Primary text |
 | `textDim` | `#A9ABB3` | Secondary text and labels |
 | `textOnLight` | `#1A120A` | Text on gold, copper or ember |
@@ -2666,7 +2666,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the bars. When something new comes a gold ring goes out from the dot for 1.8 seconds; with reduced motion it stands
   still. When a step is done the words turn green and a small tick takes the dot's place, before the next objective.
   Under a talk only the line shows.
-- **Where the rest is:** the party's cards in the top left corner, the bounties and the loot toasts under the
+- **Where the rest is:** the party's bars in the top left corner, the bounties and the loot toasts under the
   quest line (`columnUnder`), and the answers of friends at the top, left of it. A pin that would be on the line waits
   at its left, and one that would be over the bar, the health or the buttons stands on top of them (`pinOver`).
 
@@ -2760,7 +2760,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   page "Hold it now" (`U`, Quiet) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.
 - **The party banner** (`quest_banner.go`), from lesson 5, stands by the
-  keeper's own hearth from then on. A small one hangs over the party's cards,
+  keeper's own hearth from then on. A small one hangs over the party's bars,
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
 - **Steps in any order** (`quest_group.go`) are in the quest book under "Also open now", a line each with
@@ -2948,13 +2948,18 @@ never "wipe".
   shows, which is then the main button). Start!
   asks the server; the party goes in together. It fits a 1024 by 600
   window.
-- **The HUD** in the top left corner, which no quest moves: a row for each friend in the party
-  (`panel` at 80%, 220 wide): their weapon icon (gold), name (Body
-  Strong, cream; `textDim` while down), a health bar 150 wide in green,
-  and while they are down their revive ring at the right. Outside a run
-  a friend's party that invited the keeper shows "Name · Join" with a
-  gold edge. A keeper alone in a dungeon has [hearth ember] "×2" over
+- **The HUD** in the top left corner, which no quest moves (`partyhud.go`, #609): a slim bar for each friend in
+  the party, 208 by 32 and 36 from one to the next (`panel`, a 1 px `border` line): their name (Small Strong, cream),
+  under it a green health bar, and at the right their state. Down: "Down" and a sky-blue `#5CC8FF` bubble with
+  the cream heart, whose ring fills as they are helped up. In another world: "Away" and a house, and the health still
+  counts. The name is `textDim` for both. A sign they gave ([Pings](#pings)) takes the picture's place while it
+  shows. The server tells the health of the whole party wherever each is, in the open world too. Alone there are no bars. Outside a run a friend's party that invited the keeper shows
+  "Name · Join" with a gold edge. A keeper alone in a dungeon has [hearth ember] "×2" over
   their health: the second winds left, icon and count, no words.
+- **The way to a friend out of view** (#609): an arrow at the edge of the screen, a disc 30 wide with two
+  keepers in it (the heart while they are down) and the name under it. There is one in the open world and in a dungeon,
+  and none for a friend in another world. It moves aside for the bars, the quest line with what is under it, the
+  gold pin, the boss's bar, the lantern and all at the foot of the screen (`hudTaken`, `placeArrows`).
 - **Down** in a dungeon: no scrim. "Hang on! A friend can help you up!"
   (Title, Strong, cream, in the "Up you get!" box) with a kneeling
   keeper and, while a friend helps, the sky-blue `#58C4FF` revive ring
@@ -2995,9 +3000,33 @@ never "wipe".
   `party-family` (two melee weapons refused), `party-invited` (a
   friend's party asking to join) and `party-lesson` (no weapon yet); `-dungeon glasshouse -dungeon-screen
   party|hangon|windwait|wind|revive|up|fell|home|back`, and `-dungeon
-  elementals_garden -dungeon-screen fell` for the garden's words.
+  elementals_garden -dungeon-screen fell` for the garden's words. `-menu party-hud` has the bars of three friends,
+  one hurt, one down and one away.
 - **Not built:** a list of the keepers on the server to invite one by
   one ("Invite friends" asks them all).
+
+### Pings
+
+Built from #609. Code: `cmd/emberkeep/pings.go`; the server's side is "Pings" in
+[architecture.md](architecture.md). Three things to say to the party without typing:
+
+| Sign | Shape | Colour | Where | Sound |
+|---|---|---|---|---|
+| 1 Follow me! | A flag | `#F5C451` | Over the keeper, and goes with them | `progress.ping_follow` |
+| 2 Look here! | An eye | `#FFF4DC` | The place in the middle of the view as the wheel opened | `progress.ping_look` |
+| 3 Need heal! | A cross | `#5CC8FF` | Over the keeper, and goes with them | `progress.ping_heal` |
+
+- **The wheel:** the comma key opens and closes it, Esc closes it. Three tiles of 120 by 64 stand left of, over and
+  right of the middle, so what is fought there stays in sight; nothing is darkened. 1, 2 or 3 or a click gives a sign
+  at once; the arrow keys and Enter do too. The keeper stands still while it is open, as with the Echo wheel. A keeper
+  who is down may use it. Alone the key says "Join a party to call your friends!".
+- **In the world:** a dark disc 38 wide with the shape, a point down and "Name: words" over it, for 6 seconds. It is
+  seen through walls. A keeper sees their own sign over themselves only in third person; the sound comes to them in
+  both. Out of view it is an arrow at the edge with the sign in it, and it is on the friend's bar as well.
+- **The wait** is 3 seconds, and the server keeps it. Before that the key says "Wait a moment!".
+- **Colour** is never the only signal: the shapes and the words differ too. Ember and orange stay the enemies'.
+- **Placeholders** until Design decides: the comma key, the 3 and 6 seconds and the 160 blocks a Look here! may be away.
+- **Pictures:** `-menu pings` and `-menu ping-wheel`, with `-third`.
 
 ### The Elemental's Garden
 

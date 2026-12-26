@@ -142,7 +142,6 @@ func (g *game) dungeonState(e proto.DungeonState) {
 	if d == nil || d.run != e.Run {
 		d = &delving{run: e.Run, id: e.Dungeon}
 		g.dungeon = d
-		g.friends = nil // each friend's health comes with the run
 	}
 	d.winds, d.windsMost = e.Winds, e.WindsMost
 	g.sclock.hear(g.now(), e.From)

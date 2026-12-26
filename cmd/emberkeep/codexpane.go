@@ -287,6 +287,9 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if demoPings(g, what) {
+		return // #609
+	}
 	if what == "party" || what == "party-family" || what == "party-invited" || what == "party-lesson" {
 		// "Your Party" for the Glasshouse (#326): three keepers and a
 		// friend invited; with two melee weapons, the start refused; or a

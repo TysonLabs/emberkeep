@@ -24,7 +24,13 @@ and server must update. Worlds of 2.6.0 to 2.9.0 open in it, but a world that wa
 in it does not open in 2.9.0 again. Try a copy of a world.
 
 - **Your world is as you left it.** Open a world of 2.9.0. Are your builds, your keeper and
-  your gear all there? Nothing else is new yet: this build only prepares the next features.
+  your gear all there?
+- **Your friends at a glance (#609).** On one server, make a party on the Dungeons page (Invite friends, Join). Each
+  friend has a bar at the top left with their health, in the open world too. Turn away from one: does the arrow at the
+  edge of the screen lead you back? Let one be knocked out, and let one go into a dungeon alone.
+- **Three signs (#609).** In a party press the comma key, then 1, 2 or 3: Follow me!, Look here! and Need heal!. Can
+  you tell the three apart by shape and by ear? Is comma easy to reach? Is a wait of 3 seconds right, and 6 seconds to
+  see a sign?
 
 ## What to try in 2.9.0
 

@@ -32,6 +32,10 @@ func (d *director) hears(g *game, e proto.Event) {
 	switch e := e.(type) {
 	case proto.Entered:
 		d.enters()
+	case proto.Pinged:
+		if g.pingHeard(e) {
+			d.here(pingLooks[e.What].sound) // #609
+		}
 	case proto.Hurt:
 		d.hurt(g, e)
 	case proto.PlayerHurt:
