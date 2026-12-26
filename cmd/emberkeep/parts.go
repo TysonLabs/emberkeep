@@ -415,6 +415,9 @@ func (g *game) learnLobStopped(e proto.LobStopped) {
 	if len(g.parts.puffs) < maxPuffs {
 		g.parts.puffs = append(g.parts.puffs, puff{pos: e.Pos, at: e.At, back: e.Back})
 	}
+	if t := g.things[e.Thing]; e.Back && t != nil && t.beast != nil && t.kind == proto.AcornSlinger {
+		t.beast.home = batted{from: e.Pos, at: e.At}
+	}
 }
 
 // aimedParts gives the ground of the aimed skill that is one of the shared

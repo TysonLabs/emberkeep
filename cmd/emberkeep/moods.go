@@ -47,3 +47,22 @@ func (m *mood) clip(k *creature.Kind, now float64) (*creature.Clip, float64) {
 	}
 	return c, math.Max(0, c.Length()-(m.until-now))
 }
+
+// batted is an acorn that a keeper sent back, from a place at a server time.
+type batted struct {
+	from [3]float64
+	at   float64
+}
+
+// flies gives where it is on its way to a place, if it still flies.
+func (b batted) flies(to [3]float64, now float64) ([3]float64, bool) {
+	far := dist(b.from, to)
+	if b.at <= 0 || now < b.at || !(far > 0) || (now-b.at)*creature.BatSpeed >= far {
+		return to, false
+	}
+	at := b.from
+	for i := range at {
+		at[i] += (to[i] - at[i]) * (now - b.at) * creature.BatSpeed / far
+	}
+	return at, true
+}

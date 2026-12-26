@@ -53,7 +53,7 @@ func TestEveryMeadowCreatureUsesItsAttacks(t *testing.T) {
 			if i > 0 && w.Attack == c.special && got[i-1] == c.special {
 				t.Errorf("%s made its special twice in a row: %v", c.id, got)
 			}
-			if a := creature.AttackNumbered(w.Attack); w.WindUp < 0.6 || w.WindUp != a.WindUp {
+			if a := creature.AttackNumbered(w.Attack); w.WindUp < 0.6 || w.WindUp != a.WindUp && a.Lob == 0 {
 				t.Errorf("%s was told to hit after %v s", a.Name, w.WindUp)
 			}
 		}

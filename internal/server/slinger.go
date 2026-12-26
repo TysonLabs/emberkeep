@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -24,10 +25,11 @@ type antics struct {
 	// somewhere to dig, and for good. A keeper walks at 9 and sprints at 14.
 	boltPace, digPace, fleePace float64
 	cover                       float64 // how far behind a friend he stands
+	back                        float64 // how near a keeper he hides at most
 	bonk                        int     // the harm of his own acorn
 }
 
-var slinger = &antics{acorns: 3, bolts: 2, near: 2.8, brave: 1.8, boltPace: 11, digPace: 9, fleePace: 10.5, cover: 1.7, bonk: 4}
+var slinger = &antics{acorns: 3, bolts: 2, near: 3.5, brave: 2.2, boltPace: 12, digPace: 10, fleePace: 10.5, cover: 1.7, back: 6, bonk: 4}
 
 // How long each of his moods lasts, in seconds.
 const (
@@ -43,7 +45,6 @@ const (
 	// arrives or so long after, or with a shield that is up.
 	batBefore, batAfter = 0.12, 0.18
 	batArc              = 2 * math.Pi / 3 // of the way they face
-	batSpeed            = 15.0            // how fast it flies back, in blocks a second
 	packReach           = 12.0            // how far off one of his run is still a friend
 )
 
@@ -207,8 +208,8 @@ func (s *Server) hides(t *thing, m *antics, p *player) (wx, wz, far float64, ok 
 		return 0, 0, 0, false
 	}
 	d := flat(o.pos, p.pos)
-	stand := d + m.cover
-	if d < 1 || stand < m.brave+0.5 || stand > manners[t.kind].attack.Range-0.2 {
+	stand := max(d+m.cover, m.back)
+	if d < 1 || stand > manners[t.kind].attack.Range-0.2 {
 		return 0, 0, 0, false
 	}
 	to := [3]float64{p.pos[0] + (o.pos[0]-p.pos[0])/d*stand, t.pos[1], p.pos[2] + (o.pos[2]-p.pos[2])/d*stand}
@@ -270,14 +271,10 @@ func (b blow) bats() bool { return b.skill.Shot == nil && b.skill.Spot == nil &&
 func (s *Server) batBack(t *thing, p *player, at float64) {
 	from, to := chest(p.pos), chest(t.pos)
 	s.tellThing(t, proto.LobStopped{Thing: t.id, By: p.number, Back: true, Pos: from, At: at, Ground: t.brain.area.At})
-	dir, far := toward(from, to)
-	s.lastID++
-	s.tellIn(t.in, nil, proto.Shot{ID: s.lastID, Who: p.number, Family: p.char.Hand, From: from, Dir: dir, Speed: batSpeed, Range: far, At: at})
-	hits := at + far/batSpeed
-	id := s.lastID
+	_, far := toward(from, to)
+	hits := at + far/creature.BatSpeed
 	k := t.brain.moodOf(manners[t.kind].antics)
 	s.parts.dues = append(s.parts.dues, due{by: p, at: hits, do: func() {
-		s.tellIn(t.in, nil, proto.ShotEnded{ID: id, Pos: to})
 		if t.run == nil || !slices.Contains(t.run.foes, t) || !s.mayHurt(p, t, hits) {
 			return
 		}

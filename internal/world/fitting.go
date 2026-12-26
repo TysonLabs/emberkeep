@@ -61,6 +61,10 @@ type Fitting struct {
 	// piece is flipped west to east first when Mirror is set.
 	Turn   uint8
 	Mirror bool
+	// Open is a door's: open or shut (#637). It is kept with the fitting, but
+	// does not say which one it is: an open door is the same one as when
+	// shut (Is), at the same place in its block's list.
+	Open bool
 }
 
 // OK reports whether the fitting is one that can be kept. It does not say
@@ -69,7 +73,14 @@ func (f Fitting) OK() bool {
 	return f.ID > 0 && f.ID < FittingEnd && f.At[0] < Voxels && f.At[1] < Voxels && f.At[2] < Voxels && f.Turn < 4
 }
 
-// place packs where the fitting is and how it is turned: 15 bits.
+// Is reports whether the two are the same fitting, open or shut.
+func (f Fitting) Is(other Fitting) bool {
+	f.Open = other.Open
+	return f == other
+}
+
+// place packs where the fitting is and how it is turned: 15 bits. It says
+// nothing of Open.
 func (f Fitting) place() uint16 {
 	v := uint16(f.At[0]) | uint16(f.At[1])<<4 | uint16(f.At[2])<<8 | uint16(f.Turn)<<12
 	if f.Mirror {
@@ -82,6 +93,8 @@ func placedFitting(id FittingID, v uint16) Fitting {
 	return Fitting{ID: id, At: [3]uint8{uint8(v & 15), uint8(v >> 4 & 15), uint8(v >> 8 & 15)}, Turn: uint8(v >> 12 & 3), Mirror: v>>14&1 == 1}
 }
 
+// compareFittings is the order of a block's fittings. Open has no part in it,
+// so opening a door does not move it in the list.
 func compareFittings(a, b Fitting) int {
 	return cmp.Or(cmp.Compare(a.place(), b.place()), cmp.Compare(a.ID, b.ID))
 }
@@ -124,7 +137,7 @@ func (w *World) Fittings(x, y, z int) []Fitting {
 
 // AddFitting puts a fitting in its home block. It reports false, and
 // changes nothing, outside the world, for a fitting that is not OK, for
-// one that is there already, where the home block hides what is in it
+// one that is there already, open or shut, where the home block hides what is in it
 // (Covers), and past MaxFittings or MaxFittingsCell.
 func (w *World) AddFitting(x, y, z int, f Fitting) bool {
 	if !InWorld(x, y, z) || !f.OK() || w.Covers(x, y, z) {
@@ -151,7 +164,7 @@ func (w *World) NearFittings(x, y, z int) int {
 func floorTo(v, n int) int { return v / n * n }
 
 // TakeFitting takes a fitting out of its home block. It reports false when
-// that very fitting is not there.
+// that very fitting is not there, open or shut.
 func (w *World) TakeFitting(x, y, z int, f Fitting) bool {
 	old := w.Fittings(x, y, z)
 	at, there := slices.BinarySearchFunc(old, f, compareFittings)

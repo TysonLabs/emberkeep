@@ -109,8 +109,9 @@ const (
 	StatusHaste    = 9 // of a keeper: they walk faster
 	StatusSafe     = 10
 	StatusKeeps    = 11 // of a keeper: Amount caught shots go with their next basic attack; Until is always 0, and Amount 0 is none
-	// 12 and 13 are kept for #639 and #635.
-
+	// The states of protocol 36.
+	StatusStaggered = 12 // of a creature: its guard is broken, and it does nothing (#639)
+	StatusCounter   = 13 // of a keeper: their next blow is a CritCounter (#635)
 	// The Acorn Slinger's moods. A game plays a clip of his for each.
 	StatusGloats = 14 // he hit someone, and shakes his tail at them
 	StatusEmpty  = 15 // he pats his satchel: no acorns

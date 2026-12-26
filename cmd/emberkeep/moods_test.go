@@ -76,3 +76,38 @@ func TestSlingerMoodPoseUsesServerTime(t *testing.T) {
 		t.Error("mood pose ran ahead of the server")
 	}
 }
+
+// His ordinary shot shows nothing on the ground: his acorn flies, and comes
+// back when it is batted. His scatter shows its circle.
+func TestTheSlingersShotIsReadFromHisAcorn(t *testing.T) {
+	creatureModelsForTest(t)
+	g, _ := delver(t)
+	setNow(g, 0)
+	from, to := [3]float64{0, 1, 0}, [3]float64{8, 1, 0}
+	a := creature.AcornLob
+	hit := a.WindUp + a.Flight(8)
+	g.hear([]proto.Event{
+		proto.Thing{ID: 2, Kind: proto.AcornSlinger, Pos: from, Health: 18, Most: 18},
+		proto.WindUp{ID: 2, Attack: a.ID, Form: a.Form, At: to, Radius: a.Radius, Start: 0, WindUp: hit, Lob: a.Lob},
+	})
+	if n := len(g.telegraphs(0.3)); n != 0 {
+		t.Errorf("it shows %d marks on the ground", n)
+	}
+	if m := g.gardenNow((a.WindUp + hit) / 2); len(m.nuts) != 1 || len(m.seeds) != 0 {
+		t.Errorf("half way there are acorns at %v, seeds at %v", m.nuts, m.seeds)
+	}
+	setNow(g, hit)
+	g.hear([]proto.Event{proto.LobStopped{Thing: 2, By: me, Back: true, Pos: [3]float64{8, 2, 0}, At: hit, Ground: to}})
+	if m := g.gardenNow(hit + 0.2); len(m.nuts) != 1 || !(m.nuts[0][0] < 6) {
+		t.Errorf("batted, the acorns are at %v", m.nuts)
+	}
+	if m := g.gardenNow(hit + 1); len(m.nuts) != 0 {
+		t.Error("the acorn flies on after it hit him")
+	}
+	sc := creature.AcornScatter
+	setNow(g, 5)
+	g.hear([]proto.Event{proto.WindUp{ID: 2, Attack: sc.ID, Form: sc.Form, At: from, Radius: sc.Radius, Start: 5, WindUp: sc.WindUp}})
+	if n := len(g.telegraphs(5.3)); n != 1 {
+		t.Errorf("his scatter shows %d marks on the ground, want 1", n)
+	}
+}

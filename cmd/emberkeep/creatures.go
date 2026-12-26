@@ -181,6 +181,7 @@ type beast struct {
 	stance rig.Stance // room for its pose, used again each frame
 
 	wind *attacking // the attack under way, or nil
+	home batted     // his acorn on its way back to him
 	mood mood       // what it is up to besides (moods.go)
 
 	// open says it is open after an attack, from openAt to closeAt, in
@@ -243,9 +244,12 @@ type warning struct {
 	t  telegraph.Telegraph
 	// A lob's seed flies from from at throw to the telegraph's middle at
 	// its hit (#325); lob is 0 for an attack that throws nothing.
-	lob   float64
-	from  [3]float64
-	throw float64
+	lob float64
+	// quiet shows no ground (creature.Attack.Unmarked), and nut is an acorn
+	// in the air, not a seed.
+	quiet, nut bool
+	from       [3]float64
+	throw      float64
 }
 
 // creatureEvent takes what the server says of a creature's moves and
@@ -305,6 +309,9 @@ func (g *game) attackLands(e proto.Landed, b *beast) {
 		return
 	}
 	a := b.wind.attack
+	if a.ID == proto.AcornLob && len(g.parts.puffs) < maxPuffs {
+		g.parts.puffs = append(g.parts.puffs, puff{pos: [3]float64{float64(tg.At[0]), float64(tg.At[1]) + 0.3, float64(tg.At[2])}, at: e.At})
+	}
 	if a.ID == proto.EmberLunge {
 		g.thrown.AgeScorch(e.ID, g.sclock.server(g.now())-b.wind.start-a.Travel)
 	}
@@ -454,7 +461,7 @@ func (g *game) windUp(e proto.WindUp) {
 			a.Forward(a.WindUp, w.toArea), e.Start+a.Travel-now, a.WindUp-a.Travel)
 	}
 	g.warn(warning{id: e.ID, t: telegraph.Telegraph{Shape: shape, Start: e.Start, WindUp: e.WindUp},
-		lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp})
+		lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp, quiet: a.Unmarked, nut: a.ID == proto.AcornLob})
 }
 
 // warn keeps a telegraph, while there is room.
@@ -511,6 +518,9 @@ func (g *game) telegraphs(local float64) []telegraph.Telegraph {
 			continue
 		}
 		keep = append(keep, w)
+		if w.quiet {
+			continue
+		}
 		t := w.t
 		t.Start = g.sclock.local(t.Start) // WindUp.Start plus the clock's offset
 		t.CancelAt = g.sclock.local(t.CancelAt)

@@ -494,7 +494,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
 		return u(reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), zig(m.Level)), nil
 	case proto.Hurt:
-		return u(append(u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), flag(m.Weak)), zig(m.Cause)), nil
+		return u(u(append(u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), flag(m.Weak)), zig(m.Cause)), zig(m.Crit)), nil
 	case proto.Spar:
 		return u(append(dst, tSpar), zig(m.Act)), nil
 	case proto.SparState:
@@ -517,7 +517,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(u(append(dst, tCancelled), zig(m.ID)), m.At), nil
 	case proto.PlayerHurt:
 		dst = u(u(u(u(append(dst, tPlayerHurt), zig(m.Who)), zig(m.By)), zig(m.Harm)), zig(m.Health))
-		return reals(dst, m.At), nil
+		return u(reals(dst, m.At), zig(m.Keeper)), nil
 	case proto.Downed:
 		return reals(u(append(dst, tDowned), zig(m.Who)), m.At, m.UpAt), nil
 	case proto.Up:
@@ -665,7 +665,8 @@ func (r *reader) count(least int) int {
 }
 
 // fitting appends a fitting in the block cell. Reading one checks its form
-// (world.Fitting.OK); package build says which may be placed.
+// (world.Fitting.OK); package build says which may be placed. Whether a door
+// is open is not in it: the server alone says so, in a Cell or a Chunk.
 func fitting(dst []byte, cell [3]int, f world.Fitting) []byte {
 	for _, v := range cell {
 		dst = binary.AppendUvarint(dst, zig(v))
@@ -1032,7 +1033,7 @@ func Parse(b []byte) (any, error) {
 	case tThing:
 		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real(), Level: r.int()}
 	case tHurt:
-		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), Weak: r.flag(), Cause: r.int()}
+		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), Weak: r.flag(), Cause: r.int(), Crit: r.int()}
 	case tSpar:
 		m = proto.Spar{Act: r.int()}
 	case tSparState:
@@ -1054,7 +1055,7 @@ func Parse(b []byte) (any, error) {
 	case tCancelled:
 		m = proto.Cancelled{ID: r.int(), At: r.real()}
 	case tPlayerHurt:
-		m = proto.PlayerHurt{Who: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), At: r.real()}
+		m = proto.PlayerHurt{Who: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), At: r.real(), Keeper: r.int()}
 	case tDowned:
 		m = proto.Downed{Who: r.int(), At: r.real(), UpAt: r.real()}
 	case tUp:

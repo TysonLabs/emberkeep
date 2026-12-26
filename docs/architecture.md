@@ -87,6 +87,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/questbot` | The robot player (#465): plays a quest on a server with the messages a game sends, alone or as four, and leaves and comes back in every step. Only tests use it |
 | `cmd/questtool` | The checker and the quest map on the command line. Opens no window |
 | `internal/madelook` | The looks keepers make for their weapons (#487): the boxes, a look's cubes and a keeper's shelf as records |
+| `internal/feats` | What a world keeps of its keepers' deeds from save form 25 on: the lit waystones, the best times against bosses, and how far a keeper's arrival is. The save and the wire share its records, which are bounded and in order |
 | `internal/record` | What the smaller saved records share: ids, lists and a reader that trusts nothing |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/host` | Puts a server on a network: listens, lets players join, carries requests and events, and saves the world. No graphics library |
@@ -1964,7 +1965,9 @@ for every pull request:
   (#549): the world has the Old layout of the hexagons, and its Home Keep is at stage 0
   ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)). Form 23 is upgraded to
   24 (#604): the gear record in it is converted as it is read, by the table under
-  ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed.
+  ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed. Form 24 is
+  upgraded to 25 (#609, #633, #635, #637): no waystone is lit, there are no best times, every
+  keeper has arrived (so nobody who played before sees the arrival), and every door is shut.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1983,7 +1986,7 @@ for every pull request:
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
   for block, that each player's blueprints, own blocks, build bar, levels,
-  gear, materials, armour stands, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
+  gear, materials, armour stands, deeds, finds, ledger, journal, Codex, looks and arrival, the lit waystones and the best times are as saved, and that the world saves again in
   the form written now (`TestAWorldSavedAgainIsTheSame`: byte for byte the same). A record inside the save with its own form
   (`progress`, `gear`, `dungeon.Deeds`, `keep.Finds`, `keep.Ledger`, the
   chunk forms)
@@ -2079,7 +2082,7 @@ and the game cannot disagree:
 | Heavy Claw Swipe | Mossback Swamp Bear | strip 2.5 × 2.5 | 0.68–0.75 s to 0.3 blocks, to 0.4 by 0.92 s | 0.75 s | to 1.3 s | 1.9 s | 2.5 s |
 | Triple-Bite | Three-Headed Barf Hound | strip 5 × 2.5 | 0.52–0.9 s, to 4.05 blocks from its target at the nearest (`Attack.Short`), at most 3 blocks | 0.7 s | to 1.3 s | 1.8 s | 2.5 s |
 | Headbutt Hop-Lunge | Sproutling (meadow) | circle, radius 1.5 | 0.66–0.88 s, a leap onto the middle of the circle | 0.8 s | to 1.9 s | 2.3 s | 2.5 s |
-| Acorn Lob | Acorn Slinger | strip 6 × 1.5 | to 0.18 blocks by 0.7 s | 0.7 s | to 1.05 s | 1.6 s | 2.8 s |
+| Acorn Lob | Acorn Slinger | circle where its target stood, radius 1.4; lobbed at 14 blocks a second; nothing shows on the ground | to 0.18 blocks by 0.7 s | 0.7 s, and the flight | to 1.05 s | 1.6 s | 2.8 s |
 | Horn Charge | Brambleback (meadow) | strip 7 × 2 | 0.9–1.56 s to 6.8 blocks | 1.2 s | to 2.1 s | 2.6 s | 3.0 s |
 | Heavy Stone-Fist Sweep | Mossy Ruin Golem | strip 4 × 2.5 | 0.77–1.05 s to 0.48 blocks | 0.85 s | to 1.4 s | 2.05 s | 2.8 s |
 | Coil Strike | Meadow Snake | strip 3 × 1.2 | draws back, darts 1.25 blocks, and back to its place by 1.8 s | 0.7 s | to 1.15 s | 1.8 s | 3.0 s |
@@ -2227,7 +2230,7 @@ bring them out:
 | Creature | Role | Health | Girth | Speed | Comes as near as | Attack: range, harm |
 |---|---|---|---|---|---|---|
 | Sproutling (meadow) | swarm | 14 | 0.5 | 3.5 | as others do | 4, 5 |
-| Acorn Slinger | ranged | 18 | 0.5 | 2.5 | 4.5 | 5.5, 6 |
+| Acorn Slinger | ranged | 18 | 0.5 | 6.5 | 8 | 14, 6 |
 | Brambleback (meadow) | bruiser | 60 | 0.8 | 3 | as others do | 6.5, 12 |
 | Mossy Ruin Golem | elite, `big` | 220 | 1.3 | 2 | 3 | 3.5, 16 |
 | Meadow Snake | hit and run | 12 | 0.5 | 5 | as others do | 2.8, 5 |
@@ -2261,9 +2264,9 @@ bring them out:
   |---|---|---|
   | Out of acorns | after his third attack | `StatusEmpty` 0.9 s: he pats his satchel. `StatusPanics` 0.9 s: he runs. `StatusDigs` 2.4 s: he digs, open. Then he has three again |
   | Gloats | he hit somebody | `StatusGloats` 2.4 s, inside the wait before his next attack: he shakes his tail |
-  | Bolts | a keeper within 2.8 blocks, 1.8 in company | `StatusPanics` 0.55 s at 11 blocks a second; then he shoots at once. After two, `StatusPuffed` 2.4 s, open. Rested, he strikes once before he bolts again, and that near it may be his scatter: he never walks up for it |
-  | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, a `Shot`, then 4 harm to him and `StatusDazed` 2.6 s, open |
-  | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, where he can still shoot |
+  | Bolts | a keeper within 3.5 blocks, 2.2 in company | `StatusPanics` 0.55 s at 12 blocks a second; then he shoots at once. After two, `StatusPuffed` 2.4 s, open. Rested, he strikes once before he bolts again, and that near it may be his scatter: he never walks up for it |
+  | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, and as the acorn is back (18 blocks a second) 4 harm to him and `StatusDazed` 2.6 s, open |
+  | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, no nearer than 6 to his target |
   | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared |
 
   His hop shot and spin shot are Acorn Lob with another clip (`life.also`): each game picks the same one from the attack's seed.
@@ -2291,7 +2294,7 @@ shell.
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |
 | 40 | `Cancelled{ID, At}` | the creature was defeated during its wind-up. A hit that does not defeat it never cancels |
-| 41 | `PlayerHurt{Who, By, Harm, Health, At}` | a creature's hit took health from a player |
+| 41 | `PlayerHurt{Who, By, Harm, Health, At, Keeper}` | a creature's hit took health from a player. `Keeper` is the player who hit them in a duel, from protocol 36; always 0 until #635 |
 | 42 | `Downed{Who, At, UpAt}` | a player's health is gone |
 | 43 | `Up{Who, Pos, Yaw, Health, SafeUntil}` | a downed player is up, at `Pos`. The server moved them: the game of `Who` moves its own body there |
 | 44 | `Vitals{Who, Health, Most}` | a player's health |

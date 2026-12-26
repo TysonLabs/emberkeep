@@ -80,7 +80,7 @@ var manners = map[int]manner{
 	proto.Brambleback: {attack: creature.BrambleRoll, speed: 3},
 	// The Mossy Meadowlands' (#570).
 	proto.MeadowSproutling:  {attack: creature.HopLunge, special: creature.PollenPop, speed: 3.5},
-	proto.AcornSlinger:      {attack: creature.AcornLob, special: creature.AcornScatter, speed: 2.5, stand: 4.5, antics: slinger},
+	proto.AcornSlinger:      {attack: creature.AcornLob, special: creature.AcornScatter, speed: 6.5, stand: 8, antics: slinger},
 	proto.MeadowBrambleback: {attack: creature.HornCharge, special: creature.ThornShake, speed: 3},
 	proto.MossyRuinGolem:    {attack: creature.StoneSweep, special: creature.RuinStomp, speed: 2, stand: 3, big: true},
 	proto.MeadowSnake:       {attack: creature.CoilStrike, speed: 5, flee: 6},
