@@ -896,7 +896,7 @@
         "acorn.pitch": 180,
         "arm_r.pitch": 50,
         "arm_r.yaw": 0,
-        "arm_r.roll": 56,
+        "arm_r.roll": -56,
         "forearm_r.pitch": 0,
         "hand_r.pitch": 0,
         "hand_r.roll": 0,
