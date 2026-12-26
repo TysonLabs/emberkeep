@@ -41,6 +41,8 @@ type vitals struct {
 	// states are the words for what a friend's skill gave the player
 	// (#480: "Fast 3"), under the bar.
 	states []string
+	// soothed is the healing that goes on (#670), set as states are.
+	soothed soothed
 }
 
 // takeHarm shows the harm of a hit the player took late seconds ago: a
@@ -81,6 +83,7 @@ const (
 // wide the last ones may be, and top where all of it begins.
 type vitalsPlan struct {
 	bar, level, xp ui.Rect
+	potion         ui.Rect // the Potion slot (potions.go), in fighting mode
 	weapon, charm  ui.Rect // their widths come from their words
 	states, embers float32
 	room, top      float32
@@ -91,7 +94,8 @@ func planVitals(m mode, w, h float32, charm, states, embers bool) (p vitalsPlan)
 	const x = float32(hudMargin)
 	y := h - healthFoot
 	if m == fighting {
-		p.room = ui.FightRow(6, w, h)[0].X - 2*x
+		p.potion = potionTile(w, h) // #670
+		p.room = p.potion.X - 2*x
 		p.bar = ui.Rect{X: x, Y: y, W: min(healthMost, p.room-levelWide-2*ui.Grid), H: healthTall}
 		p.level = ui.Rect{X: x + p.bar.W + 2*ui.Grid, Y: y - 1, W: levelWide, H: levelTall}
 		p.xp = ui.Rect{X: x, Y: y + healthTall + 5, W: p.bar.W, H: 2}
@@ -146,6 +150,7 @@ func (s *scene) drawPlayerHealth(v vitals, now float64, p vitalsPlan) {
 	share := float32(v.health) / float32(most)
 	k.Box(p.bar.Inset(-1), ui.Well, ui.Border, ui.BorderWidth)
 	k.BarTrail(p.bar, share, float32(v.loss.reach(v.health))/float32(most), healthColour(share, now))
+	v.soothed.draw(k, p.bar, share, float32(most), now, s.still) // #670
 	words := fmt.Sprintf("%d/%d", v.health, v.most)
 	y := p.bar.Y + (p.bar.H-float32(ui.Body))/2 - 1
 	k.Outline(p.bar.X+p.bar.W-8-k.Measure(words, ui.Body, ui.Strong), y, words, ui.Body, ui.Strong, ui.Text, 2)

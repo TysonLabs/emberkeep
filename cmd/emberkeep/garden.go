@@ -139,6 +139,9 @@ func (s *scene) drawBossBar(g *game) {
 	bar := ui.Rect{X: x, Y: nameY + float32(ui.Heading) + 6, W: wide, H: bossBarTall}
 	most := float32(max(1, t.most))
 	k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
+	if notched(b.kind) {
+		drawNotches(k, bar, float32(t.health)/most) // #670
+	}
 	if b.phase < 0 {
 		return
 	}

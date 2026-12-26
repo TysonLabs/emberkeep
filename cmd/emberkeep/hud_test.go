@@ -30,6 +30,7 @@ func TestNothingOfTheHUDIsOverAnother(t *testing.T) {
 			if m == fighting {
 				top = fightBandTop(h)
 				parts["the health"] = p.bar
+				parts["the potions"] = ui.Rect{X: p.potion.X, Y: p.potion.Y - pipRise - 3, W: p.potion.W, H: p.potion.H + pipRise + 3}
 				parts["the states"] = ui.Rect{X: hudMargin, Y: p.states, W: p.room, H: 18}
 				parts["the embers"] = ui.Rect{X: hudMargin, Y: p.embers, W: 70, H: 30}
 				parts["the lantern and its words"] = ui.Rect{X: hudMargin, Y: p.top - 14 - lanternTall - 50, W: p.room, H: lanternTall + 50}

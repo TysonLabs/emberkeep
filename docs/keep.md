@@ -351,8 +351,9 @@ when their parts are.
   stood on, or else in the Hearthyard by the hearth. When everyone in the
   ward is down, all their bubbles open together, with the first. Nothing
   is lost. The encounter sites of the open land have the same rule;
-  dungeons and Sparring keep their own. A ward with no keeper in it for 10 s heals its creatures to full,
-  and a keeper out of every ward for 10 s is whole again.
+  dungeons and Sparring keep their own. A ward with no keeper in it for 10 s heals its creatures to full.
+  A keeper out of a fight for 5 s rests and heals, here as everywhere
+  ([Health Potions, health orbs and rest](architecture.md#health-potions-health-orbs-and-rest-670)).
 - **XP and loot.** Every keeper in the ward gets a dungeon enemy's XP for
   each creature beaten, and rolls their own drop for its level (built,
   K10; below).
@@ -1477,8 +1478,8 @@ Each part updates this file (its section says "Built"), design.md, and
   - Fighting mode stays allowed in the Hearthyard (above).
   - A creature's strength is its level's Spring dungeon band, not new
     numbers: one place to tune.
-  - A keeper's health is whole again 10 s after leaving every ward, as a
-    ward's creatures are; every keeper in the ward gets the enemy XP.
+  - A keeper's health was whole again 10 s after leaving every ward. Replaced
+    by the rest of #670 on 26 December 2026. Every keeper in the ward gets the enemy XP.
   - A ward wakes at 16 blocks and its creatures are sent within 48: a
     keeper sees them come out as they arrive, and nobody farther away
     pays for them.

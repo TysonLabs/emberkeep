@@ -106,6 +106,7 @@ var stateSounds = map[int]string{
 	proto.StatusHaste:  "skills.warm_glow_hit",
 	proto.StatusSafe:   "skills.ember_ward_start",
 	proto.StatusKeeps:  "building.take_small",
+	proto.StatusDrinks: "hits.heal",
 }
 
 // stateApart is how long the same state of many bodies is one sound, in
@@ -335,7 +336,7 @@ func (d *director) stateComes(g *game, e proto.Status) {
 			event = n // it giggles, in its own voice
 		}
 	}
-	if event == "" || was != nil && (was.until[e.What] > now || e.What == proto.StatusKeeps && was.amount[e.What] >= e.Amount) {
+	if event == "" || e.What != proto.StatusDrinks && was != nil && (was.until[e.What] > now || e.What == proto.StatusKeeps && was.amount[e.What] >= e.Amount) {
 		return
 	}
 	if d.parts.states == nil {

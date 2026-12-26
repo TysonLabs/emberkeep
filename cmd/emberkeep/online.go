@@ -347,6 +347,12 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnFound(e)
 		case proto.LootDropped:
 			g.learnLoot(e) // #604
+		case proto.Potions:
+			g.learnPotions(e) // #670
+		case proto.Orb:
+			g.learnOrb(e)
+		case proto.OrbGone:
+			g.orbGone(e)
 		case proto.LootNote:
 			g.lootNote(e)
 		case proto.Secrets:
@@ -500,6 +506,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
 				g.guards, g.wards, g.parts, g.giant = nil, nil, partsSeen{}, giantSeen{}
 				g.loot = lootSeen{}
+				g.potions.orbs = nil
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:

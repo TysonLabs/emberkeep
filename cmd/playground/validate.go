@@ -319,11 +319,11 @@ func validate(dir string) validation {
 	})
 	v.file(read, zonefile.Name, func(path string, b []byte) error { return v.zones(path, b, tier) }) // the leveling zones (#549)
 	v.file(read, encounter.Name, v.encounters)                                                       // their encounter pockets (#567)
-	v.file(read, survival.File, func(path string, b []byte) error { // potions, orbs and rest (#670)
+	v.file(read, survival.File, func(path string, b []byte) error {                                  // potions, orbs and rest (#670)
 		_, err := survival.Read(path, b)
 		return err
 	})
-	v.file(read, heroic.File, func(path string, b []byte) error {                                    // the Heroic challenges (#635)
+	v.file(read, heroic.File, func(path string, b []byte) error { // the Heroic challenges (#635)
 		_, err := heroic.Read(path, b)
 		return err
 	})
