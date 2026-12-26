@@ -22,8 +22,12 @@ How playtesters report what they see, and what to try in the current build.
 The next build is protocol 37 and save form 25: it does not play with 2.10.0. Every game
 and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0 after.
 
-- **Nothing to see yet (#670).** The game and the server only learned the messages for potions, health orbs,
-  a creature's alert beat and sealed boss arenas. Play a fight and a dungeon: is all as it was in 2.10.0?
+- **Packs notice you, and give up (#670).** `make playtest SCENE="loot"` starts beside a goblin pack. Walk up to it: a
+  cream "!" shows over those that saw you, one calls out, and they come a moment later. Do you see it in time to step back?
+  Then run away. They must turn round, shimmer white, run home and be whole. Do they give up too soon, or too late?
+  Sneak up behind a wall, sprint past at a distance, and shoot one with a bow: do only those near it come?
+- **Nothing to see yet (#670).** The game and the server only learned the messages for potions, health orbs
+  and sealed boss arenas.
 
 ## What to try in 2.10.0
 

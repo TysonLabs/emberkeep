@@ -334,6 +334,7 @@ func (s *Server) Tick(dt float64) {
 	// fight even when this Tick is the first to notice both boundaries.
 	s.sparTick()
 	s.duelTick() // #635
+	s.gaits()    // #670
 	s.dungeonTick()
 	s.wardTick()       // the Keep's wards (#443)
 	s.pocketTick()     // the encounter pockets of the open land (#567)

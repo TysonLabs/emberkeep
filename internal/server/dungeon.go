@@ -341,6 +341,9 @@ func (s *Server) delveTick(r *run) {
 	if dv.d.Challenge == dungeon.Flood && !dv.flooded && r.phase < proto.DungeonWon && s.now >= dv.start+dv.d.FloodSeconds {
 		s.flood(r)
 	}
+	if r.phase == proto.DungeonFight {
+		s.packTick(r.foes) // #670
+	}
 	for _, p := range r.players {
 		s.byDoor(r, p)
 	}
@@ -459,6 +462,9 @@ func (s *Server) spawnFoe(r *run, f dungeon.Foe, spot [3]float64, i int, at, par
 		power: dv.d.Harm, loot: loot, level: dv.d.LevelOf(f),
 		brain: &brain{at: at + sparCue, turn: float64(1 - 2*(i%2)),
 			harm: n.Harm, speed: n.Speed, reach: n.Range, wait: n.Wait},
+	}
+	if a := dv.d.Aggro; a != nil && !dungeon.MiniBoss(f.Kind) {
+		t.brain.wits = &wits{tune: a, notice: a.Notice, home: spot, next: t.brain.at + lookEach*float64(i%5)/5}
 	}
 	s.things = append(s.things, t)
 	r.foes = append(r.foes, t)

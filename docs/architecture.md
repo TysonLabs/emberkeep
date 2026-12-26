@@ -104,6 +104,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/footing` | Which ground a shape on the ground lies on: the slopes, steps and edges round its middle, whom it reaches there, and the shape cut to lie on it ("Shapes lie on the ground" in [ui.md](ui.md)). The server judges harm with it and the game draws with it. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/turntable` | The creation studio's turntable (#537): where the camera is and its limits, the views, the block turned over, and which pixel of which side the pointer is on (`Ray.Cube`) or went over (`Across`). Its sides lie as `internal/mesh` draws them, and a test holds the two together. No graphics library dependency. The painter uses it: see "The painter" in [ui.md](ui.md) |
+| `internal/aggro` | How packs notice keepers and give them up (#670): the `aggro` numbers of a zone and of a dungeon, and their ranges. See "Packs notice, chase and give up" |
 | `internal/encounter` | The encounter pockets' tuning (#567): reads `data/world/encounters.json` strictly (`Read`, `Built`, `CheckZone`), and what a site is (`Site`). The tools may import it. See "Encounter pockets" |
 | `internal/daytime` | The day and night (#400): reads `data/daytime/daytime.json` strictly (`Read`, `Built`), turns the server's phase of the day into an hour and back, gives the sky's look by the hour (`At`), where the sun and the moon are, when the night's animals are out, and a game's copy of the server's clock (`Clock`). No graphics library dependency. See "Day and night" |
 | `internal/bog` | The layout of the Bubbling Bog (#567, [The Bubbling Bog](bog.md)): its encounter sites, boardwalks, pools and heights from the seed and its hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
@@ -2292,7 +2293,7 @@ bring them out:
   | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, and as the acorn is back (18 blocks a second) 4 harm to him and `StatusDazed` 2.6 s, open |
   | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, no nearer than 6 to his target |
   | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared. The journal's fight ends `away` |
-  | Sees a keeper | his site is roused by a keeper it notices, not by a blow | `StatusSpots` 1.5 s: he freezes, and squeals at 0.7 s. The others of the site wait for that (`pocket.hush`). A blow ends the wait |
+  | Sees a keeper | he or one of his pack near him notices a keeper, and it is no blow | `StatusSpots` 1.5 s: he freezes, and squeals at 0.7 s. The others of the site wait for that (`pocket.hush`). A blow ends the wait |
   | Has a grudge | one got away from this site before (`pocket.grudge`, until he is beaten there or the server stops) | `StatusGrudge`, told as he comes out and to whoever comes late: he wears his bandage. As he sees a keeper it is `StatusBoasts` 2.6 s. Beaten, he drops for sure, as a strong creature does |
 
   His **tricks** (`tricks` in `manners`, `creature.AcornBomb` and `AcornBazooka`) never come first, always have an ordinary attack
@@ -2346,9 +2347,10 @@ of another protocol is.
 ## Potions, orbs and sealed arenas (protocol 37, #670)
 
 These are the messages for the potions, orbs, alert beat and leash of #670 and
-for the bosses of #639 and #635 (`internal/proto/survive.go`). **None is in use
-yet**: the server ignores a `Drink` and sends none of the rest, and the game
-shows nothing of them. Nothing here is saved: the save form stays 25.
+for the bosses of #639 and #635 (`internal/proto/survive.go`). **Only
+`StatusAlert` and `StatusEvading` are in use** ([Packs](#packs-notice-chase-and-give-up-670)):
+the server ignores a `Drink` and sends none of the rest, and the game shows
+nothing of them. Nothing here is saved: the save form stays 25.
 
 | Tag | Message | Who sends it, to whom | When | Used first by |
 |---|---|---|---|---|
@@ -2362,8 +2364,8 @@ The new states of `Status` go to everyone in the world, and to who comes later:
 
 | State | Of | When | Used first by |
 |---|---|---|---|
-| `StatusAlert` 23 | a creature | it has seen a keeper and stands for its beat, until `Until`. `Amount` is 1 for the one of its pack that barks | the alert beat |
-| `StatusEvading` 24 | a creature | it runs home past its leash and nothing hurts it. `Until` 0 ends it | the leash |
+| `StatusAlert` 23 | a creature | it has seen a keeper and stands for its beat, until `Until`. `Amount` is 1 for the one of its pack that barks, and who comes later is told 0. `Until` at the time it is sent ends it: the keeper left | in use |
+| `StatusEvading` 24 | a creature | it gave up, and nothing hurts it until it is home and whole. `Until` is the latest that can be; it is told again as it gets home, and once more, with `Until` at that time, as it is over | in use |
 | `StatusDrinks` 25 | a keeper | they drank, and the slow part heals until `Until`. This is all that others see of a drink | potions |
 
 `StatusSpots` stays the Acorn Slinger's own notice, with his own clip.
@@ -2372,9 +2374,8 @@ The new states of `Status` go to everyone in the world, and to who comes later:
 room is a box (`Radius` 0, and `Half` to each side of `At`). The fog edge and
 the stop of a game's own body both come from it.
 
-How the planned features will use older messages. The server does not yet
-estimate sprint speed for creature notice, and the game does not yet show
-a shimmer for regeneration.
+How the planned features will use older messages. The game does not yet
+show a shimmer for regeneration.
 
 | What | Carried by |
 |---|---|
@@ -2385,7 +2386,7 @@ a shimmer for regeneration.
 | Several blows in one attack | Each blow will have its own attack number and a `WindUp` when it starts. Only `WindUp` carries `Attack`. `Landed` gives the creature's `ID` and hit time `At`. A delayed blow will have a longer wind-up. Only the last blow will be followed by `Opened` |
 | The time to punish | `Opened` starts it and says when it ends; `Closed` ends it |
 | A retry after a wipe | `Up`, with the `Pos` of the fog gate outside the arena: the server puts a keeper wherever it says. In a dungeon `DungeonAgain` asks for it, as before |
-| Whether a keeper sprints, for the shorter notice | `Moved` reports position without a sprint flag. The plan is to estimate speed over several reports. Base forward speeds are 9 blocks a second walking and 14 sprinting. Haste, slows, attacks, guarding and water can change those speeds |
+| Whether a keeper sprints, for the shorter notice | In use. `Moved` reports position without a sprint flag, so the server measures the speed over half a second, and two such in a row count (`gait`). Base forward speeds are 9 blocks a second walking and 14 sprinting. Haste, slows, attacks, guarding and water can change those speeds |
 
 **New attack numbers** (`proto.WindUp.Attack`) may be added at the end of their
 list under protocol 37 with no new version, until a build that speaks 37 is
@@ -3160,7 +3161,7 @@ What a zone's leaders and bosses and a dungeon's bosses drop of
 - **Where.** `lootPlaces` walks out from the keeper's feet, one block up or
   down at a step, and gives the dry ground it reaches: never in a wall, in
   water or over a chasm. In a zone only what is outside the Heart and the plots
-  and within the site's `leash` counts, and in a dungeon only the boss's room.
+  and within the leash of the site's creatures counts, and in a dungeon only the boss's room.
   Each piece takes the place nearest to where the fountain throws it
   (`lootdrop.Fountain`), a gap from the others. With no such place the pieces go
   to the kit.
@@ -3228,7 +3229,9 @@ one from the Game Guide, from anywhere; the server runs it
   the grounds.
 - **Rooms and doors.** Each room is walled, with a doorway of planks to
   the next. A room's foes come out when a keeper walks into it, each at a
-  spot in the room's far part, and stay inside its walls. While they are
+  spot in the room's far part, and stay inside its walls. They notice keepers as
+  [a pack](#packs-notice-chase-and-give-up-670) does, but for a mini-boss and the
+  end boss, who come at once. While they are
   out its door is shut: a keeper who comes up to it is told
   (`DungeonNote{NoteLocked}`, with `First` the first time in the run).
   The last foe beaten opens the door (the planks become air, and the
@@ -3312,6 +3315,7 @@ optional). The playground checks it with
 | `rooms` | Each a `width` and a `depth` in blocks, `chest`, and its `foes` | 3 to 5 rooms; sides 12 to 28; a chest only in the last two rooms, at least one |
 | `foes` | Each a `kind` (`sproutling`, `cinderhound`, `brambleback`, `mire_newt`, `bloom_spitter`; a mini-boss `drowned_gardener`, `bloomwarden` or `old_rootmother`; `nature_elemental`), a `count`, its own `health` (times the dungeon's, 1 to 5; 1 if left out), its `loot` (`enemy`, `strong_enemy` or `boss`; `enemy` if left out) and its own `level` (#367; the dungeon's `foe_level` if left out; within the dungeon's band) | 1 to 10 in a room; a mini-boss one, in the last room |
 | `enemies` | For each kind but the boss: `health`, `speed` (blocks/s), `harm`, `range` (how near it comes to attack) and `wait` (seconds between attacks) | health 1 to 2000; harm 1 to 200; speed 0 to 10; range above 0 to 32; wait 0 to 30 |
+| `aggro` | In a dungeon and in `end`, optional: how its foes notice keepers and give them up (#670), with the keys of `aggro` in [world/encounters.json](tooling.md) and `notice` too. Left out, they come at once and never give up | `notice` 1 to 64 |
 | `end` | The end dungeon: a dungeon's fields (look `garden`, no `challenge`, `flood_seconds` or `shuffle`), the `locked` words, its `boss` and `party_health` | the last room is the boss's arena: one `nature_elemental` and nothing else |
 | `boss` | `health`; `phases` (the two shares of its health where Thorns and Blossom start); `seedlings` and `seedling_health`; `pause` between attacks; `weak` (what a blow in the weak window is multiplied by); `mend` (`seconds`, `heal` a second, `per_seedling` more a second for each seedling standing, `radius`); `attacks` | health 100 to 20000; phases falling, between 0 and 1; 1 to 8 seedlings of 1 to 500; pause 0.3 to 10; weak 1 to 5; mend 1 to 10 s, patch 1.5 to 10 |
 | `attacks` | Exactly `root_sweep` (`radius`, `arc` in degrees), `root_slam` and `bloom_blast` (`radius`), `thorn_walls` (`width`, `gap`, `count`), `falling_petals` (`radius`, `count`); each with `harm` and `windup` | harm 1 to 200; wind-up 0.6 to 5 s; fan 3 to 16 long, 25° to 180°; circle 1.5 to 12; petals 1.5 to 4, 1 to 12; walls 1 to 4 wide, gap 3 to 8, 1 to 3 |
@@ -3629,32 +3633,39 @@ zone with hexagons and a creature the game does not have.
   site that somebody came to before a sunrise, cleared or not, is filled anew
   once after one or more of them, when nobody is within `clear_reach`. A fight
   begun after the sunrise waits for its own time or the next one.
-- **Noticing.** A pack leaves a keeper alone until one of its creatures sees
+- **Noticing.** How a pack notices, chases and gives up is
+  [below](#packs-notice-chase-and-give-up-670). In an arena and a court it is
+  the older way: the site leaves a keeper alone until one of its creatures sees
   them within `notice` blocks of itself, they step into the site, or a blow
-  hurts one of it (`noticed`, `alarm`). Then all of it goes for the keepers at
-  once (`pocket.roused`). The blow that began the fight still counts.
-- **The leash.** From then on a creature goes for, and can be hurt by, any
-  keeper within `leash` of its site's edge and 12 blocks of its height
-  (`thing.minds`), and `pocketKeep` holds it to that circle, off the plots and
-  the Heart, a block up or two down at a step. Two sites are at least two
-  leashes apart, so two packs never meet. In the Home layout a keeper on a plot
+  hurts one of it (`noticed`, `alarm`). Then all of it goes for the keepers
+  (`pocket.roused`), after the same alert beat as a pack. The blow that began
+  the fight still counts.
+- **Its ground.** A creature has to do with any keeper within the leash of its
+  site's edge (`pocket.leash`: a pack's `aggro.leash`, and else the zone's
+  `leash`) and 12 blocks of its height (`thing.minds`). `pocketKeep` holds it to
+  that circle, off the plots and
+  the Heart, a block up or two down at a step, and a pack also off the quiet
+  ground of a waystone. Two packs can meet between their sites, and one never
+  calls the other. In the Home layout a keeper on a plot
   or the Home Hex, or within 6 blocks of where one arrives at a waystone
   (`waystoneQuiet`), is out of its fight even within the leash (`pocket.fights`):
   a blow that lands after they step home misses, but they still get their share
   if it is beaten just then.
-- **Giving up.** With no keeper within the leash each walks home, at its full
-  speed until it is back in the site (`stroll`). After `give_up_s` the pack
-  must notice a keeper anew, and after `heal_after_s` it is whole again. An
+- **Giving up, in an arena or a court.** With no keeper within the leash each
+  walks home, at its full speed until it is back in the site (`stroll`). After
+  `give_up_s` it must notice a keeper anew, and after `heal_after_s` it is whole
+  again. A pack's site has its strength for the party reset after `heal_after_s`
+  with none of it up, and a Heroic fight's clock ends then. An
   elite with nobody to fight walks from place to place in its round.
 - **An ambush.** A creature with a `notice` of its own waits in its place, by
   itself, until a keeper it can see comes that near to it, or one hurts it
-  (`thing.waiting`). From then on the leash alone counts, until it has nobody
-  left to fight and is whole. Only the mountain's gargoyle has one.
+  (`thing.waiting`). No call of its pack reaches it, and a sprint does not hide a
+  keeper from it. It gives up as the others do, and waits again. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
   pack.
 - **Who comes and goes** (#609, `partyscale.go`). In the fight health follows
-  the keepers within the leash and `join_reach` who are not safe at home. It
+  the keepers within the zone's `leash` and `join_reach` who are not safe at home. It
   grows at once, and falls only 10 s after each one goes, so that nobody makes a
   boss weak by a step out and in. It changes by 0.6 of the creature's own
   health a second, in steps of a quarter of a second, and each creature keeps the exact share it has left:
@@ -3672,6 +3683,61 @@ zone with hexagons and a creature the game does not have.
   roll their own drop for its level too, at its `loot_chance`, but never for a key of the Keep. It counts on
   the zone bounties of a Home world (`countZoneDefeat`).
 - **Nothing is saved.** A server that starts has every site full and asleep.
+
+#### Packs notice, chase and give up (#670)
+
+`internal/server/aggro.go`, with the numbers of `internal/aggro`: the `aggro`
+object of a zone in `world/encounters.json`, and of a dungeon in
+`dungeons/spring.json`.
+
+**Who.** A pack is the creatures of one site (a pocket, a stream, a crossing, a
+round of an elite), or of one dungeon room. Each has a mind of its own for it
+(`brain.wits`).
+
+| Creatures | Notice and call | Alert beat | Leash, run home, whole |
+|---|---|---|---|
+| Packs and elites of the open land, also a Heroic elite | yes | yes | yes |
+| An ambusher with its own `notice` | its own notice; no call reaches it | yes | yes |
+| A dungeon's foes | yes | yes | yes, by the keeper's distance |
+| A site's arena or court: its boss and his guards | the whole site at once, as before | yes | no: the sealed arenas come later |
+| A dungeon's mini-boss, and the end boss | come at once, as before | no | no |
+| The old Keep's wards, sparring, quests' creatures, wildlife | as before | no | no |
+| The last Acorn Slinger of his pack, who runs off with his sack | - | - | no: he gets away |
+
+- **Notice.** Each creature looks round four times a second, not all at the same
+  time. It notices a keeper within `notice` blocks whom it can see, or within
+  `fast_notice` if they go at `fast_speed` or faster. The speed is over two
+  half seconds in a row (`gait`), so a late report or a warp is no run.
+- **Sight.** Solid blocks hide a keeper. `clearWay` walks each cell the line
+  goes through, so it misses no corner. Their chest or their head will do; from more than `ledge` blocks of height both must show.
+- **The call.** The one that notices, or is hit, calls those of its own pack
+  within `call` blocks of itself. They call nobody. A blow is noticed from any
+  distance.
+- **The beat.** All that were called turn to the keeper for `alert_s` and do not
+  move or attack (`stares`). One of them barks. Who gets out of the notice or out
+  of the ground in that time is let go, unless they hit one. The Acorn Slinger
+  squeals instead, and has no mark; hit first, he waits out the beat too.
+- **The leash.** A creature more than `leash` blocks from its home, or one that
+  has seen no keeper it goes for in `lose_sight_s`, gives up. Its home is its
+  place in the site; an elite's is where it stood as it noticed. Until then it goes to
+  where it last saw them. Those of the pack after the same keeper, or after
+  nobody, turn back with it, and those that fight another keeper stay. Those after one
+  keeper tell each other where they see them.
+- **Running home** (`evade`, `goesHome`). It drops its attack and every state,
+  a stagger too. It runs at `home_speed` times its speed, past everybody, and
+  nothing harms, moves or holds it (`thing.evading`). At home it is whole after
+  `reset_heal_s`, and only then can it notice anybody or be hurt. Held up for 2 seconds,
+  or after twice the time the way takes and 3 seconds more, it is put at home; if
+  somebody has built there, at another place of the site; with no place, it gets whole where it stands. It gives no XP
+  and no drop, and as it is whole again there is nothing to gain by it.
+- **In a dungeon** a foe never leaves its room, and a room is at most 28 blocks
+  long, so it is never `leash` (40) blocks from its home. There the leash is on the keeper: one more than
+  40 blocks from a foe's home is out of its fight, can not hurt it, and is lost
+  from sight after `lose_sight_s`. The foe then runs home and is whole, as above.
+- **What a player sees** (`cmd/emberkeep/alerts.go`): a cream "!" with a dark line
+  round it over each head, one call in the creature's own voice (its `idle`
+  sound), and on the way home a cool white shimmer with a few motes. None of it is
+  orange or red. `-skill-fx parts-alert` shows them.
 
 #### Heroic challenges and best times (#635)
 
@@ -3697,7 +3763,7 @@ the Elder Owlbear and the Ashen Dread Knight. The Heartfire Dragon waits for #57
   nothing after a reset (nobody in the leash for `heal_after`), when the site
   sleeps, and when the server starts.
 - **Alone or a party** is by the rule that makes the pack healthier: a fight that ever had two keepers within the
-  leash and `join_reach` is a party's, whoever leaves. One who leaves the game
+  zone's `leash` and `join_reach` is a party's, whoever leaves. One who leaves the game
   and comes back in the same fight is one keeper.
 - **What is kept** (`keepBest`): for each boss the fastest of normal and
   Heroic, alone and party, with the names of up to four who stood in the leash.

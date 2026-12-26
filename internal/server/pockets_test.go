@@ -517,18 +517,18 @@ func TestAPocketsCreaturesKeepToIt(t *testing.T) {
 	t.Parallel()
 	s := bogServer(t, 1, encounter.Pocket)
 	ann := join(t, s, "Ann")
-	p, pk, leash := s.at(ann.who), s.packs.pockets[0], s.encounters[0].Leash
+	p, pk, leash := s.at(ann.who), s.packs.pockets[0], s.encounters[0].Aggro.Leash
 	approach(t, s, ann, pk)
-	stepTo(s, ann, offEdge(s, pk, leash-1))
+	stepTo(s, ann, offEdge(s, pk, 8))
 	p.safeUntil = math.Inf(1)
-	s.alarm(first(pk)) // it noticed her
+	s.alarm(s.at(ann.who), first(pk)) // it noticed her
 	walk := func(secs float64) {
 		t.Helper()
 		for range int(secs * 20) {
 			s.Tick(0.05)
 			p.prev = p.pos
 			for _, c := range s.packs.ward.run.foes {
-				if pk.away(c.pos) > leash+1e-9 {
+				if pk.away(c.pos) > leash+leashSlip+1e-9 {
 					t.Fatalf("a creature is %v out of its pocket", pk.away(c.pos))
 				}
 			}
@@ -548,7 +548,7 @@ func TestAPocketsCreaturesKeepToIt(t *testing.T) {
 		t.Error("Ann in the pocket cannot hurt its creature")
 	}
 	near.health = 1
-	stepTo(s, ann, offEdge(s, pk, leash+2))
+	stepTo(s, ann, offEdge(s, pk, leash+0.5))
 	pass(s, 0.05)
 	if !s.inRun(p) || s.mayHurt(p, near, s.now) {
 		t.Errorf("Ann just outside: in the run %v, can hurt them %v", s.inRun(p), s.mayHurt(p, near, s.now))
@@ -645,6 +645,7 @@ func TestPocketHealthGrowsWithTheKeepersThere(t *testing.T) {
 		for i, c := range cs {
 			stepTo(s, c, offEdge(s, pk, -2*float64(i)))
 		}
+		s.alarm(s.at(cs[0].who), first(pk))
 		pass(s, 0.05)
 		want := int(math.Round(float64(foes[proto.BarfBlob].health) * pk.slots[0].den.kind.Health * times))
 		if c := first(pk); c.most != want || c.health != want {
@@ -743,6 +744,7 @@ func TestSunriseRemembersAPocketAfterHealingAndSleep(t *testing.T) {
 	ann := join(t, s, "Ann")
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, 0))
+	s.alarm(s.at(ann.who), first(pk))
 	pass(s, 0.1)
 	first(pk).health = 1
 	stepTo(s, ann, offEdge(s, pk, s.encounters[0].ClearReach-2))

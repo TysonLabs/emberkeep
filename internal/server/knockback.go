@@ -62,7 +62,7 @@ func (s *Server) push(t *thing, dx, dz, blocks float64, past bool) {
 	}
 	d := math.Hypot(dx, dz)
 	blocks *= 1 - s.stands(t).Resists
-	if t.steady() || d == 0 || blocks <= 0 {
+	if t.steady() || t.evading() || d == 0 || blocks <= 0 {
 		return
 	}
 	along := func(far float64) [3]float64 {
@@ -221,7 +221,7 @@ func (t *thing) staggered(at float64) bool { return at >= t.poise.from && at < t
 // poise.on false in the data this does nothing at all.
 func (s *Server) drainPoise(t *thing, points, at float64) bool {
 	n, k := &s.knocks().Poise, &t.poise
-	if !n.On || t.brain == nil || t.health <= 0 || points <= 0 || at < k.immune {
+	if !n.On || t.brain == nil || t.health <= 0 || t.evading() || points <= 0 || at < k.immune {
 		return false
 	}
 	full := s.stands(t).Poise

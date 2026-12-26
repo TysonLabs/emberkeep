@@ -306,7 +306,8 @@ func TestTheStatesShow(t *testing.T) {
 }
 
 // Until their features are built, this game shows nothing of the messages and
-// the states of protocol 37, on the land and with its boss bar.
+// the state of protocol 37 for potions, health orbs and boss arenas, on the
+// land and with its boss bar.
 func TestTheEventsOfProtocolThirtySevenShowNothingYet(t *testing.T) {
 	creatureModelsForTest(t)
 	g, _ := partGame()
@@ -314,8 +315,6 @@ func TestTheEventsOfProtocolThirtySevenShowNothingYet(t *testing.T) {
 	g.hear([]proto.Event{proto.Status{Thing: 9, What: proto.StatusSpots, Until: 102, At: 100}})
 	pos, vitals, mood := g.player.Pos, g.vitals.health, g.things[9].beast.mood
 	g.hear([]proto.Event{
-		proto.Status{Thing: 9, What: proto.StatusAlert, Amount: 1, Until: 102, At: 100},
-		proto.Status{Thing: 9, What: proto.StatusEvading, Until: 109, At: 100},
 		proto.Status{Who: me, What: proto.StatusDrinks, Until: 103, At: 100},
 		proto.Status{Who: me + 1, What: proto.StatusDrinks, Until: 103, At: 100},
 		proto.Potions{Charges: 3, Most: 4, Next: 101, From: 100, Until: 103},
