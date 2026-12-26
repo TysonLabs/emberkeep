@@ -50,8 +50,9 @@ import (
 //	          for a cube that is not there
 //
 // and a block's fittings are how many there are (1 byte), then for each, in
-// order, where it is and how it is turned (Fitting.place) as two bytes and
-// its ID as a uvarint.
+// order, where it is and how it is turned (Fitting.place) as two bytes, whose
+// highest bit is set for an open door (save form 25, #637), and its ID as a
+// uvarint.
 //
 // The same world is always the same bytes, and only those bytes are read:
 // a type nothing uses, a block whose own type is not its most common and a
@@ -494,12 +495,19 @@ func readPart(data []byte, main BlockID) (*Part, []byte, error) {
 	return p, data[AllPieces*wide/8:], nil
 }
 
+// openBit is the bit of Fitting.Open in the two bytes of a fitting, over the
+// 15 of Fitting.place.
+const openBit = 1 << 15
+
 // appendFittings writes the fittings of one block (see the form at the
 // top).
 func appendFittings(dst []byte, list []Fitting) []byte {
 	dst = append(dst, byte(len(list)))
 	for _, f := range list {
 		v := f.place()
+		if f.Open {
+			v |= openBit
+		}
 		dst = append(dst, byte(v), byte(v>>8))
 		dst = binary.AppendUvarint(dst, uint64(f.ID))
 	}
@@ -520,10 +528,11 @@ func readFittings(data []byte) ([]Fitting, []byte, error) {
 		}
 		v := uint16(data[0]) | uint16(data[1])<<8
 		id, size := uvarint(data[2:])
-		if size == 0 || id >= uint64(FittingEnd) || v>>15 != 0 {
+		if size == 0 || id >= uint64(FittingEnd) {
 			return nil, nil, badChunk("a fitting is not one")
 		}
 		out[i] = placedFitting(FittingID(id), v)
+		out[i].Open = v&openBit != 0
 		if !out[i].OK() || i > 0 && compareFittings(out[i-1], out[i]) >= 0 {
 			return nil, nil, badChunk("a fitting is not one, or is out of order")
 		}

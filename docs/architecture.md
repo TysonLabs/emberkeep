@@ -87,6 +87,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/questbot` | The robot player (#465): plays a quest on a server with the messages a game sends, alone or as four, and leaves and comes back in every step. Only tests use it |
 | `cmd/questtool` | The checker and the quest map on the command line. Opens no window |
 | `internal/madelook` | The looks keepers make for their weapons (#487): the boxes, a look's cubes and a keeper's shelf as records |
+| `internal/feats` | What a world keeps of its keepers' deeds from save form 25 on: the lit waystones, the best times against bosses, and how far a keeper's arrival is. The save and the wire share its records, which are bounded and in order |
 | `internal/record` | What the smaller saved records share: ids, lists and a reader that trusts nothing |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/host` | Puts a server on a network: listens, lets players join, carries requests and events, and saves the world. No graphics library |
@@ -1965,7 +1966,9 @@ for every pull request:
   (#549): the world has the Old layout of the hexagons, and its Home Keep is at stage 0
   ([The Home layout](world_hex_map.md#the-home-layout-in-the-code)). Form 23 is upgraded to
   24 (#604): the gear record in it is converted as it is read, by the table under
-  ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed.
+  ["The record"](#season-1-gear-protocol-12-323), and nothing else in the file changed. Form 24 is
+  upgraded to 25 (#609, #633, #635, #637): no waystone is lit, there are no best times, every
+  keeper has arrived (so nobody who played before sees the arrival), and every door is shut.
 - **An older form is upgraded as it loads, one form at a time.**
   `server.Load` reads the fields the file's form has (`decode`), then
   runs the steps of `upgrades` from that form up to `saveForm`, each from
@@ -1984,7 +1987,7 @@ for every pull request:
   missing, or when the floor goes up. `TestEverySavedFormLoads` loads
   every saved world and checks that the players' land is the same block
   for block, that each player's blueprints, own blocks, build bar, levels,
-  gear, materials, armour stands, deeds, finds, ledger, journal, Codex and looks are as saved, and that the world saves again in
+  gear, materials, armour stands, deeds, finds, ledger, journal, Codex, looks and arrival, the lit waystones and the best times are as saved, and that the world saves again in
   the form written now (`TestAWorldSavedAgainIsTheSame`: byte for byte the same). A record inside the save with its own form
   (`progress`, `gear`, `dungeon.Deeds`, `keep.Finds`, `keep.Ledger`, the
   chunk forms)
@@ -2279,7 +2282,7 @@ shell.
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |
 | 40 | `Cancelled{ID, At}` | the creature was defeated during its wind-up. A hit that does not defeat it never cancels |
-| 41 | `PlayerHurt{Who, By, Harm, Health, At}` | a creature's hit took health from a player |
+| 41 | `PlayerHurt{Who, By, Harm, Health, At, Keeper}` | a creature's hit took health from a player. `Keeper` is the player who hit them in a duel, from protocol 36; always 0 until #635 |
 | 42 | `Downed{Who, At, UpAt}` | a player's health is gone |
 | 43 | `Up{Who, Pos, Yaw, Health, SafeUntil}` | a downed player is up, at `Pos`. The server moved them: the game of `Who` moves its own body there |
 | 44 | `Vitals{Who, Health, Most}` | a player's health |

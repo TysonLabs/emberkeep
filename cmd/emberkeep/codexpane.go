@@ -412,6 +412,10 @@ func showMenu(g *game, what string) {
 		demoCharm(g, id) // no menu: a keepsake at work (#466)
 		return
 	}
+	if what == "waypoint" {
+		demoWaypoint(g) // no menu: the trail to it (#633)
+		return
+	}
 	if what == "perk-warm_spark" {
 		demoSpark(g) // no menu: the perk at work (#604)
 		return
@@ -520,6 +524,8 @@ var rpgPictures = map[string]rpgPane{
 	"map-local":           rpgMap,
 	"map-tip":             rpgMap,
 	"map-card":            rpgMap,
+	"map-waypoint":        rpgMap,
+	"map-spot":            rpgMap,
 	"map-friends":         rpgMap,
 	"map-zones":           rpgMap,
 	"map-no-quests":       rpgMap,

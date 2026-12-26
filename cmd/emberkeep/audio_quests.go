@@ -96,6 +96,14 @@ func (d *director) questHears(g *game, e proto.Event) {
 	}
 }
 
+// waypointSounds is the soft chime of coming to the waypoint (waypoint.go).
+func (d *director) waypointSounds(g *game) {
+	if n := g.waypoint.reached; n != d.reached {
+		d.reached = n
+		d.here("codex.found")
+	}
+}
+
 // propChanged hears one of a quest's things picked up or done. One that was
 // not known is there, and is no news.
 func (d *director) propChanged(g *game, e proto.QuestProp) {

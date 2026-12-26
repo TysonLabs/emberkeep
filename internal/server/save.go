@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
@@ -43,6 +44,9 @@ import (
 //	keep.AppendIDs writes them: by the rooms' ids, not by blocks
 //	from form 19, how many bytes the firsts have (#483: who found each mix
 //	and Echo first), then the record that codex.Firsts.Append writes
+//	from form 25, how many bytes the lit waystones have, then the record that
+//	feats.Waystones.Append writes (#633); and the same of the best times
+//	against the bosses (#635; feats.Bests.Append)
 //	each player: key, name, where they stand, the way they face, how many
 //	blueprints they have, then each: its slot, its name and its bytes as
 //	build.TakeBlueprint writes them (world.AppendRuns);
@@ -63,7 +67,8 @@ import (
 //	has (#451), then the record that keep.Ledger.Append writes; and from
 //	form 19, each with how many bytes it has: their journal of the quests
 //	(#461; quest.Journal.Append), what they know of the Codex (#483;
-//	codex.Known.Append) and their made looks (#487; madelook.Shelf.Append)
+//	codex.Known.Append) and their made looks (#487; madelook.Shelf.Append);
+//	and from form 25 how far their arrival is (#609; feats.Arrival), 0 to 2
 //	each chunk that is not all air, or has a fitting: where it is, and its
 //	blocks, small cubes and fittings as world.AppendRuns writes them, unpacked, since the save is gzipped
 //	whole (a chunk that is all one block, as most of the rock under the
@@ -119,7 +124,11 @@ const (
 	// armour stands. The record says its own form, and gear.ReadRecord converts
 	// an older one. Nothing else in the file is another way: a game of 2.8 says
 	// that the world is newer, not that it is broken.
-	saveForm = 24
+	//
+	// Form 25 (#633, #635, #609, #637) has the lit waystones, the best times
+	// against the bosses, how far each keeper's arrival is, and in chunks and
+	// blueprints whether a door is open (world.Fitting.Open).
+	saveForm = 25
 	// oldestForm is the oldest form read: the floor. It never goes up again.
 	oldestForm = 18
 	// maxSavedFinds is the most bytes a player's finds may take in a file:
@@ -149,6 +158,10 @@ const (
 	maxSavedKnown   = 1 << 18
 	maxSavedFirsts  = 1 << 16
 	maxSavedLooks   = (madelook.MaxLooks + 1) * madelook.MaxBytes
+	// maxSavedWaystones and maxSavedBests are the most bytes of those records
+	// in a file: more than full ones need.
+	maxSavedWaystones = 1 << 10
+	maxSavedBests     = 1 << 16
 	// maxSavedChunk is the most bytes one chunk may take in a file.
 	maxSavedChunk = world.MaxChunkBytes
 )
@@ -185,6 +198,7 @@ type savedPlayer struct {
 	journal    quest.Journal   // the same
 	known      codex.Known     // the same
 	looks      madelook.Shelf  // the same
+	arrival    feats.Arrival
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -201,6 +215,8 @@ type Snapshot struct {
 	keepRev string   // the Keep in the Heart (Land.KeepRev)
 	open    []string // the Keep's open doors, by room (Server.open)
 	firsts  codex.Firsts
+	lit     feats.Waystones
+	bests   feats.Bests
 	players []savedPlayer
 	at      [][3]int
 	chunks  [][]byte
@@ -214,14 +230,14 @@ func (s *Server) Changed() bool { return s.dirty }
 
 // Snapshot copies the world as it is now.
 func (s *Server) Snapshot() *Snapshot {
-	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, zones: s.land.Zones(), layout: s.land.Layout, stage: s.land.KeepStage, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, form: saveForm, at: s.world.StoredChunks(), playtest: s.playtest}
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, zones: s.land.Zones(), layout: s.land.Layout, stage: s.land.KeepStage, day: s.day, keepRev: s.land.KeepRev(), open: s.openRooms(), firsts: s.firsts, lit: s.waystones, bests: s.bests, form: saveForm, at: s.world.StoredChunks(), playtest: s.playtest}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
 		var room []byte
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, s.wholeKit(p), p.deeds, p.finds, p.ledger, p.journal, p.known, p.looks})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, s.wholeKit(p), p.deeds, p.finds, p.ledger, p.journal, p.known, p.looks, p.arrival})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendRuns(nil, c[0], c[1], c[2]))
@@ -263,6 +279,10 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	b.Write(keepplan.AppendIDs(nil, n.open))
 	record := func(data []byte) { num(uint64(len(data))); b.Write(data) }
 	record(n.firsts.Append(nil))
+	if n.form >= 25 {
+		record(n.lit.Append(nil))
+		record(n.bests.Append(nil))
+	}
 	num(uint64(len(n.players)))
 	for _, p := range n.players {
 		b.Write(p.key[:])
@@ -324,6 +344,9 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		record(p.journal.Append(nil))
 		record(p.known.Append(nil))
 		record(p.looks.Append(nil))
+		if n.form >= 25 {
+			num(uint64(p.arrival))
+		}
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -433,6 +456,12 @@ var upgrades = []upgrade{
 	{23, "gear is in ten slots and five rarities, with a shield for each Sword & Shield; nothing is on an armour stand", func(*loaded) {
 		// gear.ReadRecord converts an older record as decode reads it
 		// (internal/gear/older.go, TestSavedKeepersAreNoWeaker).
+	}},
+	{24, "no waystone is lit but the one at home, there are no best times, every keeper has arrived, and every door is shut", func(l *loaded) {
+		// Only the arrival is not right as decode leaves it.
+		for _, p := range l.s.players {
+			p.arrival = feats.ArrivalDone
+		}
 	}},
 }
 
@@ -549,6 +578,12 @@ func decode(r io.Reader) (*loaded, error) {
 	if form >= 19 {
 		firsts = readSaved(bytes(num(maxSavedFirsts)), &failed, "the firsts", codex.ReadFirsts)
 	}
+	var lit feats.Waystones
+	var bests feats.Bests
+	if form >= 25 {
+		lit = readSaved(bytes(num(maxSavedWaystones)), &failed, "the waystones", feats.ReadWaystones)
+		bests = readSaved(bytes(num(maxSavedBests)), &failed, "the best times", feats.ReadBests)
+	}
 	count := int(num(uint64(hexes)))
 	if failed != nil || hexes < 1 || !(day >= 0 && day < 1) {
 		return bad("its first numbers are wrong")
@@ -558,7 +593,7 @@ func decode(r io.Reader) (*loaded, error) {
 		return bad("%v", err)
 	}
 	length, _ := dayLength(0)
-	s := &Server{capacity: hexes, land: land, world: new(world.World), dayLength: length, firsts: firsts}
+	s := &Server{capacity: hexes, land: land, world: new(world.World), dayLength: length, firsts: firsts, waystones: lit, bests: bests}
 	for i := 0; i < count && failed == nil; i++ {
 		p := &player{number: i + 1}
 		copy(p.key[:], bytes(32))
@@ -653,6 +688,9 @@ func decode(r io.Reader) (*loaded, error) {
 			p.journal = readSaved(bytes(num(maxSavedJournal)), &failed, whose("journal"), quest.ReadJournal)
 			p.known = readSaved(bytes(num(maxSavedKnown)), &failed, whose("Codex"), codex.ReadKnown)
 			p.looks = readSaved(bytes(num(maxSavedLooks)), &failed, whose("looks"), madelook.ReadShelf)
+		}
+		if form >= 25 {
+			p.arrival = feats.Arrival(num(uint64(feats.Arrivals - 1)))
 		}
 		switch {
 		case failed != nil:

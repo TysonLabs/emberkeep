@@ -78,6 +78,7 @@ type trailDot struct {
 	ahead int     // how far along the way it is from the keeper
 	share float64 // how much of it is there
 	want  bool    // it is to be there
+	own   bool    // it is of the way to the keeper's waypoint, and sky blue
 }
 
 // passTrail keeps the way to the gold mark up to date. It reads the world,
@@ -97,12 +98,9 @@ func (g *game) passTrail(dt float64) {
 		eyes, t.eyesIn = true, questEyesEvery
 		t.stars = g.giverStars() // quest_tracker.go
 	}
-	marks, whose := g.quests.marker.Marks, g.quests.marker.Quest
-	next, ready := g.pointed() // quest_ready.go
-	if len(marks) == 0 && ready {
-		marks, whose = [][3]float64{next.at}, next.quest.ID
-	} else {
-		ready = false
+	marks, whose, ready := g.questPlaces()
+	if g.waypointLeads() {
+		marks, whose, ready = [][3]float64{g.waypoint.at}, waypointWay, false
 	}
 	if len(marks) == 0 {
 		// The way is kept: the mark may come back in a moment.
@@ -110,9 +108,15 @@ func (g *game) passTrail(dt float64) {
 		t.wantDots(nil, 0)
 		return
 	}
-	if best := t.nearest(marks, g.player.Pos); !t.on || best != t.goal {
-		if whose != t.quest {
+	if best := t.nearest(marks, g.player.Pos); !t.on || best != t.goal || whose != t.quest {
+		newPin := best != t.goal && (whose == waypointWay || t.quest == waypointWay)
+		if newPin || whose != t.quest && best != t.goal {
 			t.path = nil // that way leads to something else
+		}
+		if newPin {
+			// A replacement pin is a different destination, even nearby.
+			t.next, t.hold, t.failed = nil, 0, false
+			t.pin = [3]float64{}
 		}
 		if t.next != nil && dist3(t.next.goal, best) > trailMoved {
 			t.next = nil
@@ -151,6 +155,32 @@ func (g *game) passTrail(dt float64) {
 			t.pin[i] += (to[i] - t.pin[i]) * (1 - math.Exp(-9*dt))
 		}
 	}
+}
+
+// questPlaces gives the places the quests lead to now, whose they are, and
+// whether it is to one who has a quest to give (quest_ready.go).
+func (g *game) questPlaces() (marks [][3]float64, whose string, ready bool) {
+	if m := g.quests.marker; len(m.Marks) > 0 {
+		return m.Marks, m.Quest, false
+	}
+	if next, ok := g.pointed(); ok {
+		return [][3]float64{next.at}, next.quest.ID, true
+	}
+	return nil, "", false
+}
+
+// questGoal gives the place of the Map's gold star: the quests', also while
+// the trail leads to the keeper's waypoint.
+func (g *game) questGoal() (at [3]float64, ok bool) {
+	t := &g.quests.trail
+	if !g.waypointLeads() && t.quest != waypointWay {
+		return t.goal, t.on
+	}
+	marks, _, _ := g.questPlaces()
+	if len(marks) == 0 {
+		return at, false
+	}
+	return new(questTrail).nearest(marks, g.player.Pos), true
 }
 
 // nearest gives the mark to lead to: the nearest one, but the one already led
@@ -376,7 +406,7 @@ func (t *questTrail) wantDots(q *questPath, at int) {
 				d.n, d.share = was.n, was.share
 				delete(old, of)
 			}
-			d.ahead, d.want = i-at, true
+			d.ahead, d.want, d.own = i-at, true, t.quest == waypointWay
 			t.dots = append(t.dots, d)
 		}
 	}
