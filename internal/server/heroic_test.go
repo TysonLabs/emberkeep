@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/arenas"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/heroic"
@@ -519,6 +520,46 @@ func TestTheFirstBlowCountsTheKeeperWhoLeft(t *testing.T) {
 	s.Tick(0.05)
 	strikeDown(s, bob, boss, 5)
 	if len(s.bests) != 1 || !s.bests[0].Party || !slices.Equal(s.bests[0].Names, []string{"Ann", "Bob"}) {
+		t.Errorf("kept %+v", s.bests)
+	}
+}
+
+// A lost Heroic fight costs nothing (#670): the banner stays, the keeper is up
+// at the gate, and the next try is Heroic with a clock of its own.
+func TestALostHeroicFightIsTriedAgain(t *testing.T) {
+	t.Parallel()
+	s, pk, banner, cs := trollServer(t, "Ann")
+	turn(s, cs[0], banner, true)
+	approach(t, s, cs[0], pk)
+	pass(s, sparCue)
+	p, boss := s.at(cs[0].who), first(pk)
+	stepTo(s, cs[0], offEdge(s, pk, -2))
+	pass(s, 0.05)
+	if !boss.isHeroic() || !pk.arena.shut() {
+		t.Fatal("no Heroic fight")
+	}
+	own := boss.most
+	s.hurt(p, boss, 5, s.now)
+	p.safeUntil = 0
+	s.knockDown(p, s.now)
+	pass(s, 0.05)
+	if boss.isHeroic() || boss.health != boss.most || boss.most >= own || !pk.challenge.on || pk.challenge.hit || len(s.bests) != 0 {
+		t.Errorf("he has %d of %d, heroic %v, %+v, bests %v", boss.health, boss.most, boss.isHeroic(), pk.challenge, s.bests)
+	}
+	pass(s, arenas.Built().Retry+arenas.Built().Calm)
+	if p.down || pk.arena.on || !pk.challenge.on {
+		t.Fatalf("down %v, the fight on %v, the banner %v", p.down, pk.arena.on, pk.challenge.on)
+	}
+	stepTo(s, cs[0], offEdge(s, pk, -2))
+	s.Tick(0.05)
+	from := s.now
+	if !boss.isHeroic() || boss.most != own {
+		t.Errorf("the second try: heroic %v, %d of %d", boss.isHeroic(), boss.most, own)
+	}
+	s.hurt(p, boss, 5, from)
+	s.hurt(p, boss, 1<<20, from+9)
+	s.defeat(boss, from+9)
+	if len(s.bests) != 1 || !s.bests[0].Heroic || s.bests[0].MS != 9000 {
 		t.Errorf("kept %+v", s.bests)
 	}
 }

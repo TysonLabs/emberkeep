@@ -135,7 +135,7 @@ How the arenas of bosses close, open and look (#670). Which arenas there are is 
 | `retry_s` | Once nobody in the fight is up, they all get up at the gate this long after the last fall, 1 to 12 seconds (3) |
 | `gate_out` | How far outside the edge the gate is, 0.5 to 6 blocks (1.5) |
 | `gate_near` | A keeper's last safe ground is their gate if it is within this of the edge, 2 to 24 blocks (8) |
-| `enter` | How far inside the edge a keeper must be to be in the fight, 0.2 to 1 block (0.5) |
+| `enter` | On the land, how far inside the edge a keeper must be to be in the fight, 0.2 to 1 block (0.5). In a dungeon's room all of it counts |
 | `calm_s` | After a reset no new fight begins for this long, 1 to 10 seconds (3) |
 | `idle_s` | A fight with no blow either way for this long is over, and the edge opens, 20 to 300 seconds (45) |
 | `wall` | How high the edge is drawn, 0.5 to 4 blocks (1.6) |

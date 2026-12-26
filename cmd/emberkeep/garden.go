@@ -3,6 +3,7 @@ package main
 import (
 	"image/color"
 	"math"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -134,7 +135,7 @@ func (s *scene) drawBossBar(g *game) {
 	kind := kindOf(b.kind)
 	wide := float32(math.Min(bossBarWide, float64(k.W()-80)))
 	x := (k.W() - wide) / 2
-	name := kind.Name
+	name := strings.TrimSuffix(kind.Name, " Boss") // the Crystal Troll, as his banner has it
 	nameY := float32(bossBarTop)
 	// Its level after its name (#367), in danger red above the keeper's.
 	lv, ink := levelWords(t.level, g.progress.Character.Level)

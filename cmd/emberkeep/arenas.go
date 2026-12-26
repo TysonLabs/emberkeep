@@ -107,7 +107,7 @@ func (g *game) arenaInk(boss int, show float64) color.RGBA {
 			}
 		}
 	}
-	return color.RGBA{ink[0], ink[1], ink[2], uint8(150 * max(0, show))}
+	return color.RGBA{ink[0], ink[1], ink[2], uint8(200 * max(0, show))}
 }
 
 // line gives where an arena's wall stands: all round a circle, and in a
@@ -150,7 +150,7 @@ func drawArenaWalls(walls []arenaWall) {
 			for k := range arenaBands {
 				lo, hi := float32(k)/arenaBands, float32(k+1)/arenaBands
 				at := func(p [3]float32, h float32) {
-					left := (1 - h) * (1 - h)
+					left := (1 - h) * (1 - 0.4*h)
 					rl.Color4ub(w.ink.R, w.ink.G, w.ink.B, uint8(float32(w.ink.A)*left))
 					rl.Vertex3f(p[0], p[1]-0.3+h*(w.high+0.3), p[2]) // its foot is in the ground, which is not level
 				}

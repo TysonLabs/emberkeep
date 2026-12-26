@@ -6,7 +6,9 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/arenas"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -268,5 +270,49 @@ func TestTheEndBossesRoomIsShut(t *testing.T) {
 	s.closeDungeon(r)
 	if p.arena != nil {
 		t.Error("the closed dungeon still holds her")
+	}
+}
+
+// A dungeon's mini-boss shuts its room too, also on a keeper who stands
+// against its wall. A friend in the room before walks in. With the one inside
+// gone home the boss is whole and new for the friend.
+func TestAMiniBossesRoomIsShut(t *testing.T) {
+	t.Parallel()
+	s, err := New(Config{Seed: 7, Capacity: 2, Armed: true, SkipTo: 99})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	p, q := s.at(ann.who), s.at(bob.who)
+	s.startDungeon(dungeon.Built().Any("root_cellar"), []*player{p, q}, nil)
+	r := s.runOf(p)
+	p.safeUntil, q.safeUntil = math.Inf(1), math.Inf(1)
+	room := r.delve.lay.Rooms[r.delve.room]
+	p.pos = [3]float64{room.Hi[0] - physics.HalfWidth, p.pos[1], room.Lo[1] + 2}
+	q.pos[2] = room.Lo[1] - 3
+	pass(s, dungeonBanner+sparCue+0.1)
+	a := r.delve.arena
+	if !a.shut() || p.arena != a || q.arena != nil {
+		t.Fatalf("shut %v, Ann in it %v, Bob %v", a.shut(), p.arena == a, q.arena == a)
+	}
+	boss := a.boss
+	p.safeUntil, q.safeUntil = 0, 0
+	if s.harm(q, boss, 5, 0) || !s.harm(p, boss, 5, 0) {
+		t.Error("harm goes in over the edge, or not inside it")
+	}
+	p.safeUntil, q.safeUntil = math.Inf(1), math.Inf(1)
+	if at := walkTo(s, ann, [3]float64{p.pos[0], p.pos[1], room.Lo[1] - 3}); at[2] < room.Lo[1] {
+		t.Errorf("Ann is out of the door at %v", at)
+	}
+	s.travel(p, proto.Land)
+	pass(s, 0.05)
+	if b := r.delve.arena; a.on || b.on || b.boss == boss || b.boss.health != b.boss.most || slices.Contains(s.things, boss) {
+		t.Errorf("with nobody left inside: shut %v, health %v of %v", b.on, b.boss.health, b.boss.most)
+	}
+	pass(s, arenas.Built().Calm)
+	walkTo(s, bob, room.Entry)
+	pass(s, 0.05)
+	if b := r.delve.arena; !b.shut() || q.arena != b {
+		t.Error("Bob has no fight")
 	}
 }

@@ -91,7 +91,11 @@ func (a *arena) stands(p *player) bool {
 	case a.pocket != nil && math.Abs(p.pos[1]-a.pocket.y) > pocketTall:
 		return false
 	}
-	return a.edge.Holds(p.pos[0], p.pos[2], arenas.Built().Enter)
+	in := arenas.Built().Enter
+	if a.run != nil {
+		in = 0 // its edge is the walls, and a keeper may stand against one
+	}
+	return a.edge.Holds(p.pos[0], p.pos[2], in)
 }
 
 // has says whether a keeper is in the fight, or with none under way, stands

@@ -89,7 +89,7 @@ func (t *Tuning) check() error {
 		{"retry_s", t.Retry, 1, 12},
 		{"gate_out", t.GateOut, 0.5, 6},
 		{"gate_near", t.GateNear, 2, 24},
-		{"enter", t.Enter, 0.2, 1}, // "Try again" puts them 1.5 blocks inside a room
+		{"enter", t.Enter, 0.2, 1},
 		{"calm_s", t.Calm, 1, 10},
 		{"idle_s", t.Idle, 20, 300},
 		{"wall", t.Wall, 0.5, 4},

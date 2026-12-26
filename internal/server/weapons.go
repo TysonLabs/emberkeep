@@ -503,7 +503,11 @@ func (s *Server) blast(f *shot, when float64, but []*thing) {
 	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(f.by, t, when) || t != f.on && !s.inside(t.in, area, t.pos, t.girth) || slices.Contains(but, t) {
+		if t != f.on && !s.inside(t.in, area, t.pos, t.girth) || slices.Contains(but, t) {
+			continue
+		}
+		if !s.mayHurt(f.by, t, when) {
+			s.bounces(f.by, t, when) // #670
 			continue
 		}
 		if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
@@ -580,6 +584,7 @@ func (s *Server) pierced(f *shot, from, to [3]float64, fromGone, blockAt float64
 		}
 		when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
 		if !s.mayHurt(f.by, t, when) {
+			s.bounces(f.by, t, when) // #670
 			continue
 		}
 		out = append(out, met{t, at})

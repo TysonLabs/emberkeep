@@ -454,6 +454,7 @@ func (s *scene) drawDungeonsPage(g *game, x, y, wide, bottom float32) {
 func (s *scene) drawDungeonOver(g *game, cam *flycam.Camera) {
 	d := g.dungeon
 	if d == nil {
+		s.drawBossBar(g) // of the land (#670)
 		return
 	}
 	now, still := g.now(), g.settings.ReducedMotion
