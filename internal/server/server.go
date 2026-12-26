@@ -102,6 +102,7 @@ type player struct {
 	number int // from 1; the hexagon of this number is theirs
 	key    [32]byte
 	name   string
+	gait   gait // how fast they go (aggro.go, #670)
 	equal  bool // in a duel with equal gear: what they wear and their level count for nothing (#635)
 	here   bool
 	pos    [3]float64

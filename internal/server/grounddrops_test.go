@@ -76,7 +76,7 @@ func TestAZonesBossDropsForEachKeeperAlone(t *testing.T) {
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, 0))
 	stepTo(s, bob, offEdge(s, pk, 0))
-	stepTo(s, cat, offEdge(s, pk, s.encounters[0].Leash+5))
+	stepTo(s, cat, offEdge(s, pk, pk.leash()+5))
 	pass(s, 0.1)
 	var boss *thing
 	for _, sl := range pk.slots {
@@ -116,7 +116,7 @@ func TestAZonesBossDropsForEachKeeperAlone(t *testing.T) {
 		}
 		for _, d := range told[c] {
 			x, y, z := int(math.Floor(d.To[0])), int(d.To[1]), int(math.Floor(d.To[2]))
-			if d.Item.Tier != tier || !s.wild(x, z) || !pk.holds(d.To, pk.zone.tune.Leash) || !s.standable(x, y, z) || s.world.At(x, y, z).Liquid() {
+			if d.Item.Tier != tier || !s.wild(x, z) || !pk.holds(d.To, pk.leash()) || !s.standable(x, y, z) || s.world.At(x, y, z).Liquid() {
 				t.Errorf("a piece of tier %v lies at %v", d.Item.Tier, d.To)
 			}
 		}

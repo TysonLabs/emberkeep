@@ -16,6 +16,7 @@ import (
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/aggro"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
@@ -280,8 +281,11 @@ type Dungeon struct {
 	Harm   float64 `json:"harm"`
 	// Shuffle lets the middle rooms without a chest change places each
 	// run.
-	Shuffle bool   `json:"shuffle,omitempty"`
-	Rooms   []Room `json:"rooms"`
+	Shuffle bool `json:"shuffle,omitempty"`
+	// Aggro is how its foes, but no mini-boss and no end boss, notice
+	// keepers and give them up (#670). Nil has them all come at once.
+	Aggro *aggro.Tuning `json:"aggro,omitempty"`
+	Rooms []Room        `json:"rooms"`
 }
 
 // Room is one room of a dungeon. A keeper comes in at its near end; the
@@ -595,6 +599,14 @@ func (d *Dungeon) check() error { return d.checkAs(false) }
 // look, no challenge hook of a solo dungeon, and a chest only if it
 // wants one.
 func (d *Dungeon) checkAs(end bool) error {
+	if a := d.Aggro; a != nil {
+		if errs := a.Check(); len(errs) > 0 {
+			return errs[0]
+		}
+		if !(a.Notice >= 1 && a.Notice <= 64) {
+			return fmt.Errorf("aggro: notice is from 1 to 64")
+		}
+	}
 	switch {
 	case d.Name == "" || d.Line == "":
 		return fmt.Errorf("it needs a name and a line")

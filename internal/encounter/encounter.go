@@ -18,6 +18,7 @@ import (
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/aggro"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
@@ -96,15 +97,19 @@ type Tuning struct {
 	SleepAfter float64 `json:"sleep_after_s"`
 	HealAfter  float64 `json:"heal_after_s"`
 	// Notice is how near one of a site's creatures, in blocks, a keeper must
-	// come for the site to go for them, all its creatures together. A hit on
-	// one does it too. From then on the leash counts, until no keeper has
-	// been within it for GiveUp seconds: then they go home.
+	// come to be noticed. In an arena or a court all its creatures then go
+	// for them together, until no keeper has been within Leash for GiveUp
+	// seconds. A pack goes by Aggro.
 	Notice float64 `json:"notice"`
 	GiveUp float64 `json:"give_up_s"`
 	// Leash is how far past a site's edge its creatures go after a keeper.
 	// JoinReach is how far past that a player counts as being there.
 	Leash     float64 `json:"leash"`
 	JoinReach float64 `json:"join_reach"`
+	// Aggro is how the zone's packs notice keepers and give them up (#670):
+	// every site but its arena and its court, which go by Leash and GiveUp.
+	// Nil, or left out, all go by those.
+	Aggro *aggro.Tuning `json:"aggro,omitempty"`
 	// Respawn is the least and the most time a cleared site is empty,
 	// counted only while every player is out of its clear reach, and
 	// OnReturn what a player who comes back does to the count.
@@ -326,6 +331,17 @@ func (t *Tuning) check(name string) (errs []error) {
 	// the band between the two reaches in more than one tick.
 	if least := t.Leash + t.JoinReach; !(t.ClearReach >= least) {
 		bad("clear_reach %g: want %g or more, the leash and the join reach", t.ClearReach, least)
+	}
+	if a := t.Aggro; a != nil {
+		for _, err := range a.Check() {
+			bad("%v", err)
+		}
+		if a.Notice != 0 {
+			bad("aggro: notice: the zone's own notice is for its packs too")
+		}
+		if a.Leash > t.Leash+t.JoinReach {
+			bad("aggro: leash %g: want %g or less, the zone's leash and its join reach", a.Leash, t.Leash+t.JoinReach)
+		}
 	}
 	if !(t.WakeReach >= t.ClearReach+8) {
 		bad("wake_reach %g: want at least 8 more than clear_reach %g", t.WakeReach, t.ClearReach)

@@ -158,10 +158,11 @@ func TestACragsPackComesBackWithAKeeperInAFightBesideIt(t *testing.T) {
 	stepTo(s, ann, onGround(s, next.X+(pk.X-next.X)*k, next.Z+(pk.Z-next.Z)*k))
 	pass(s, 0.1)
 	for n := 0.0; pk.cleared && n < pk.respawn+1; n++ {
+		s.alarm(p, first(next)) // she goes on hitting one
+		pass(s, 1)
 		if !next.awake || !next.fought {
 			t.Fatalf("the fight at %s ended", next.ID)
 		}
-		pass(s, 1)
 	}
 	if pk.cleared || pk.fills != 1 {
 		t.Errorf("%s did not come back with a keeper at %s, %.1f blocks from it", pk.ID, next.ID, gap)

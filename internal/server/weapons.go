@@ -276,9 +276,10 @@ func (s *Server) ignite(p *player, t *thing, b *combat.Burn, when float64) {
 // mayHurt says whether a player's skill may hurt a thing at a moment: the
 // dummy always, a creature of a sparring run or a dungeon run only when
 // the player is in its run and the creature's spawn cue is over, and one of
-// an encounter pocket only from where it can go itself (#567).
+// an encounter pocket only from where it can go itself (#567). Nothing
+// harms one that gave up and runs home (#670).
 func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
-	if t.in != p.in || t.hidden {
+	if t.in != p.in || t.hidden || t.evading() {
 		return false
 	}
 	if t.of != nil {
@@ -334,7 +335,7 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 		s.perksHit(p, t, raw, harm, at, cause)
 	}
 	if harm > 0 {
-		s.alarm(t)
+		s.alarm(p, t)
 		s.fumbles(p, t, at)
 	}
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)

@@ -147,7 +147,7 @@ func TestBigShoveKeepsTheSite(t *testing.T) {
 		f.health = f.most
 		s.hurtBy(ps[0], f, f.most/2, s.now, proto.CauseBlow)
 		s.now += loot.Built().PerkNumbers.BigShove.Rest
-		if !pk.holds(f.pos, pk.zone.tune.Leash) {
+		if !pk.holds(f.pos, pk.leash()+leashSlip) {
 			t.Fatalf("it was pushed out of its site to %v", f.pos)
 		}
 	}

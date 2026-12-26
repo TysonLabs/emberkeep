@@ -60,7 +60,7 @@ func (s *Server) zoneDrops(p *player, t *thing, tier loot.Tier) {
 	before := len(p.drops)
 	s.rollDrops(p, t, from, tier, pk.zone.tune.PieceShare, func(x, y, z int) bool {
 		at := [3]float64{float64(x) + 0.5, float64(y), float64(z) + 0.5}
-		return s.wild(x, z) && pk.holds(at, pk.zone.tune.Leash)
+		return s.wild(x, z) && pk.holds(at, pk.leash())
 	})
 	// Several sites can share a run. Each keeps its own boundary.
 	for _, g := range p.drops[before:] {

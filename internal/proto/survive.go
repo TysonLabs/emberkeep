@@ -1,9 +1,8 @@
 package proto
 
 // The messages of protocol 37: potions, health orbs and sealed boss arenas
-// (#670), with the states StatusAlert, StatusEvading and StatusDrinks. Until
-// its feature is built a server does nothing with a request here, and sends
-// none of the events. docs/architecture.md says who sends each and when, and
+// (#670), with the state StatusDrinks. Until its feature is built a server does
+// nothing with a request here, and sends none of the events. docs/architecture.md says who sends each and when, and
 // which older messages carry the rest: a held block, regeneration, a boss's
 // bar on the land and a boss's chain of blows.
 //
