@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"image/png"
+	"strings"
 	"testing"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -10,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
 // signatureBar is a bar at weapon level 1: the signature skill in slot 1.
@@ -231,5 +233,23 @@ func TestTheFightingBarFollowsTheLoadout(t *testing.T) {
 	g.tryAim(piercing)
 	if _, aimed := g.fight.Aimed(); aimed != piercing {
 		t.Error("Piercing Arrow was not aimed")
+	}
+}
+
+// The step asks for its skill also while another quest is followed.
+func TestFightBarBowUntrackedRainStep(t *testing.T) {
+	g, _ := comboGame(t)
+	g.wield(progress.Bow)
+	g.quests.journal = quest.Journal{Quests: []quest.Entry{{ID: "hats_off", Step: "rain"}}}
+	if got := g.skillBar(); got[0] != 1 || got[1] != combat.Of(progress.Bow).Signature {
+		t.Fatalf("rain step without tracking: %v", got)
+	}
+}
+
+// Volley need not be on key 1, so the Codex names it.
+func TestFightBarBowCodexNamesVolley(t *testing.T) {
+	body := codexBook.Entry("bow").Body
+	if !strings.Contains(body, "Volley") || strings.Contains(body, "Press 1 for three arrows") {
+		t.Fatalf("the Bow should identify Volley even on a saved bar: %s", body)
 	}
 }

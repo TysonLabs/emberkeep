@@ -218,3 +218,21 @@ func (s *Step) AsksSkill(weapon string) int {
 	}
 	return *h.Skill
 }
+
+// AskedSkill finds the skill required by an open step in the keeper's
+// journal. Changing which quest is tracked leaves the other steps open.
+func (j Journal) AskedSkill(b *Book, weapon string) int {
+	for _, e := range j.Quests {
+		if e.Done {
+			continue
+		}
+		if q := b.Quest(e.ID); q != nil {
+			for _, i := range q.Opened(e) {
+				if n := q.Steps[i].AsksSkill(weapon); n != 0 {
+					return n
+				}
+			}
+		}
+	}
+	return 0
+}

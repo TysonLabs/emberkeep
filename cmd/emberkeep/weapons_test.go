@@ -180,7 +180,7 @@ func TestTheFightingBarTooltips(t *testing.T) {
 		basic, skil string
 	}{
 		{progress.SwordShield, "Swing your sword. Three swings make a combo!", "Slam your shield and bash enemies in front of you!"},
-		{progress.Bow, "Hold to draw, let go to shoot!", "Pick a spot. Arrows rain down on it!"},
+		{progress.Bow, "Tap for a quick arrow. Hold for a mighty one!", "Pick a spot. Arrows rain down on it!"},
 		{progress.FireStaff, "Shoot a bolt of fire!", "Pick a spot. It burns enemies standing there!"},
 		{progress.EmberCenser, "Send a wave of warm embers ahead!", "Pick a spot. Friends inside the ring heal!"},
 	} {
@@ -256,6 +256,25 @@ func TestAFireBoltsEffectComesFromData(t *testing.T) {
 	g.trackAbilities(g.volleyAt(1)) // long after: it is gone
 	if g.thrown.Runs() != 0 {
 		t.Errorf("%d runs after the bolt is gone", g.thrown.Runs())
+	}
+}
+
+// An arrow drawn past a tap flies with the power shot's effect, and a tap's
+// with the arrow's (#606).
+func TestAPowerShotFliesWithItsOwnEffect(t *testing.T) {
+	runs := func(ms float64, as string) int {
+		g := &game{}
+		speed := combat.Drawn(&combat.Of(progress.Bow).Basic, ms).Shot.Speed
+		g.learnShot(proto.Shot{ID: 4, Family: progress.Bow, From: [3]float64{0, 2, 0}, Dir: [3]float64{1, 0, 0}, Speed: speed, Range: 24})
+		g.trackAbilities(g.volleyAt(0.1))
+		// The run is there under this name: following it makes no second one.
+		g.thrown.Track(impact.AbilityKey{Ability: as, ID: 4}, impact.Anchor{Dir: [3]float64{1, 0, 0}})
+		return g.thrown.Runs()
+	}
+	for ms, name := range map[float64]string{0: arrow, 800: powerArrow} {
+		if n := runs(ms, name); n != 1 {
+			t.Errorf("drawn for %v ms: %d runs, want only %s", ms, n, name)
+		}
 	}
 }
 

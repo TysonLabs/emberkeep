@@ -853,9 +853,11 @@ An example, the Bow's level-8 skill:
   1 for a keeper who never chose, and the others fill keys 2 to 4 in level
   order: Rain of Arrows moves to key 2 of the Bow, then come Leap Back and
   Triple Shot, and Piercing Arrow (level 6) waits in ABILITIES. A keeper who
-  chose a bar keeps it as it is, and finds the signature in ABILITIES. While
-  a quest's step asks for a skill, that skill is on key 1
-  (`quest.Step.AsksSkill`, `combat.ToKeyOne`, `Server.onBar`).
+  chose a bar keeps it as it is, empty slots too, and finds the signature in ABILITIES. While
+  an open step in the keeper's journal asks for a skill, that skill takes
+  key 1 even if the quest is untracked. If it was off the bar, the old
+  key 1 skill is unavailable until the step ends. The saved bar stays intact
+  (`quest.Journal.AskedSkill`, `combat.ToKeyOne`, `Server.onBar`).
   To give another weapon its moves, write a `signature`, and for a held
   attack a `draw` on its `basic`. No message and no save changes for it.
 - **Protocol 16:** `proto.Strike.Skill` keeps meaning the skill's place in

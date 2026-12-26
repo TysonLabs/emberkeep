@@ -104,7 +104,7 @@ func TestASignatureSkillTakesKeyOneOnlyFromAKeeperWhoNeverChose(t *testing.T) {
 		for level := 1; level <= progress.MaxLevel; level++ {
 			was, is := old.Bar(level, kept), w.Bar(level, kept)
 			for i, n := range was {
-				if n != 0 && is[i] != n {
+				if is[i] != n {
 					t.Errorf("level %d, kept %v: the bar was %v and is %v", level, kept, was, is)
 					break
 				}
@@ -133,5 +133,17 @@ func TestAQuestsSkillGoesToKeyOne(t *testing.T) {
 		if got := ToKeyOne(c.bar, 1); got != c.want {
 			t.Errorf("%v: %v, want %v", c.bar, got, c.want)
 		}
+	}
+}
+
+// A saved bar with room gets no Volley by itself.
+func TestSavedBowLoadoutKeepsEmptySlots(t *testing.T) {
+	w := Of(progress.Bow)
+	kept := slots{2, 1}
+	if err := w.CheckLoadout(2, kept); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.Bar(2, kept); got != [4]int{2, 1} {
+		t.Fatalf("saved bar %v became %v", kept, got)
 	}
 }

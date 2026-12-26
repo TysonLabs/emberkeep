@@ -95,7 +95,7 @@ func TestARightClickOrEscCancelsAPowerShot(t *testing.T) {
 	for name, cancel := range map[string]func(g *game){
 		"a right click": func(g *game) {
 			g.clicks = [2]bool{false, true}
-			if !g.dropClick(true) || g.clicks[1] {
+			if !g.dropClick() || g.clicks[1] {
 				t.Error("the right click was not the draw's own")
 			}
 		},
@@ -123,7 +123,7 @@ func TestARightClickOrEscCancelsAPowerShot(t *testing.T) {
 	}
 	g, _ := comboGame(t)
 	g.clicks = [2]bool{false, true}
-	if g.wield(progress.Bow); g.dropClick(true) || !g.clicks[1] {
+	if g.wield(progress.Bow); g.dropClick() || !g.clicks[1] {
 		t.Error("a right click with no draw was taken")
 	}
 }
@@ -199,5 +199,33 @@ func TestARolledVolleyCostsNoWait(t *testing.T) {
 		if got := strikes(*asked); len(got) != 1 || got[0].Skill != n {
 			t.Errorf("the server was told %+v", got)
 		}
+	}
+}
+
+// Left Alt frees the pointer: a right click cancels then too.
+func TestPowerShotRightClickWithFreePointer(t *testing.T) {
+	g, asked := comboGame(t)
+	g.wield(progress.Bow)
+	g.click()
+	g.drawWork(true, 0.5)
+	g.clicks[1] = true
+	g.dropClick()
+	g.drawWork(false, 0.01)
+	if g.clicks[1] || len(strikes(*asked)) != 0 {
+		t.Fatal("right click with Alt held left the click or fired the arrow")
+	}
+}
+
+// The time up to the release counts, not only up to the frame before it.
+func TestPowerShotCountsTheReleaseFrame(t *testing.T) {
+	g, asked := comboGame(t)
+	g.wield(progress.Bow)
+	g.click()
+	for range 47 {
+		g.drawWork(true, 1.0/60)
+	}
+	g.drawWork(false, 1.0/60)
+	if got := strikes(*asked); len(got) != 1 || got[0].Draw != 800 {
+		t.Fatalf("released after 48 frames at 60 Hz: %+v", got)
 	}
 }

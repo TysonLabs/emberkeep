@@ -560,7 +560,8 @@ Weapon skills, part S1 (#371, #381). Report whether the bar and the
 Talents & Abilities tiles are easy to understand.
 
 - **The skill bar.** The fighting bar has four skill slots, keys 1 to 4.
-  At weapon level 1 only the signature skill is on it.
+  At weapon level 1 the Bow starts with Volley and Rain of Arrows.
+  Other weapons start with their signature skill alone.
 - **Piercing Arrow.** Get the Bow to level 6: the level-up says "New
   skill: Piercing Arrow! Press K to put it on your bar" (Volley, Rain of
   Arrows, Leap Back and Triple Shot fill the four keys, #606). Put it on

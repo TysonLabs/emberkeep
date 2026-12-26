@@ -89,14 +89,14 @@ func (s *Server) onBar(p *player, n int) bool {
 		return false // bare hands (#466)
 	}
 	w, level := s.weaponOf(f), p.char.Weapons[f].Level
-	return w.OnBar(n, level, p.char.Loadout[f]) || w.Unlocked(n, level) && s.questAsks(p, f, n)
-}
-
-// questAsks says whether a quest's step of theirs asks for skill n of a
-// weapon: it is on key 1 then, whatever their bar is (#606,
-// combat.ToKeyOne).
-func (s *Server) questAsks(p *player, f progress.Type, n int) bool {
-	return slices.ContainsFunc(s.views(p), func(v questView) bool { return v.s.AsksSkill(f.ID()) == n })
+	if !w.Unlocked(n, level) {
+		return false
+	}
+	bar := w.Bar(level, p.char.Loadout[f])
+	if asked := p.journal.AskedSkill(s.questBook(), f.ID()); w.Unlocked(asked, level) {
+		bar = combat.ToKeyOne(bar, asked)
+	}
+	return slices.Contains(bar[:], n)
 }
 
 // gained tells a keeper a gain, with what gave it and where, and marks

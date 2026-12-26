@@ -157,8 +157,21 @@ func TestAQuestsSkillIsOnTheBarWhileItAsks(t *testing.T) {
 		if got := s.onBar(p, 1); got != want {
 			t.Errorf("step %s: Rain of Arrows can be used: %v, want %v", step, got, want)
 		}
-		if !s.onBar(p, w.Signature) {
-			t.Errorf("step %s: Volley was taken away", step)
+		if s.onBar(p, w.Signature) == want {
+			t.Errorf("step %s: Volley should be displaced only while Rain takes its slot", step)
 		}
+	}
+}
+
+// A quest's skill takes the place of the one on key 1: no keeper has five.
+func TestBowQuestCannotGrantAFifthSkill(t *testing.T) {
+	t.Parallel()
+	s, r := atStep(t, "hats_off", "rain")
+	p := r.p()
+	p.char.Hand = progress.Bow
+	p.char.Weapons[progress.Bow].Level = 8
+	p.char.Loadout[progress.Bow] = [4]uint8{10, 2, 4, 6}
+	if s.onBar(p, combat.Of(progress.Bow).Signature) || !s.onBar(p, 1) {
+		t.Fatal("Rain must replace Volley on a full bar")
 	}
 }

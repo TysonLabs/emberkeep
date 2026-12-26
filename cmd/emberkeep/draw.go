@@ -59,7 +59,10 @@ func (g *game) drawWork(down bool, dt float64) {
 		g.draw = drawing{} // the clip was stopped: the draw is given up
 		return
 	}
+	// The press starts the draw after drawWork. Count the interval from
+	// the last sample to release, as skillKeys does for a held key.
 	if !down {
+		g.draw.held += max(0, dt)
 		g.loose()
 		return
 	}
@@ -112,8 +115,8 @@ const looseFade = 0.06
 
 // dropClick gives the draw up for a right click (#606), and says whether
 // there was one: that click does nothing else.
-func (g *game) dropClick(captured bool) bool {
-	if !g.draw.on || !captured || !g.clicks[1] {
+func (g *game) dropClick() bool {
+	if !g.draw.on || !g.clicks[1] {
 		return false
 	}
 	g.dropDraw()

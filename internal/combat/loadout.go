@@ -77,15 +77,17 @@ func (w *Weapon) Bar(level int, kept [progress.BarSlots]uint8) [progress.BarSlot
 
 // fillOrder gives the places of the skills in the order they fill the empty
 // slots of a bar: a weapon's signature skill (#606) and then the others by
-// level. For a keeper who chose their bar without the signature it comes last:
-// they chose, or chose before there was one, so nothing of theirs gives way.
+// level. A keeper who chose their bar gets the signature only if they chose it.
 func (w *Weapon) fillOrder(kept [progress.BarSlots]uint8) []int {
 	var out []int
 	for n := range w.Skills {
 		out = append(out, n+1)
 	}
-	if n := w.Signature; n != 0 && (kept == [progress.BarSlots]uint8{} || slices.Contains(kept[:], SignatureNumber)) {
-		out = slices.Insert(out[:n-1], 0, n)
+	if n := w.Signature; n != 0 {
+		out = out[:n-1]
+		if kept == [progress.BarSlots]uint8{} {
+			out = slices.Insert(out, 0, n)
+		}
 	}
 	return out
 }

@@ -65,12 +65,8 @@ func (g *game) skillBar() [progress.BarSlots]int {
 	c := g.progress.Character
 	level := max(1, c.Weapons[w.Kind].Level)
 	bar := w.Bar(level, c.Loadout[w.Kind])
-	if o, ok := g.objective(); ok {
-		for _, s := range g.openSteps(o) {
-			if n := s.AsksSkill(w.Kind.ID()); n != 0 && w.Unlocked(n, level) {
-				return combat.ToKeyOne(bar, n)
-			}
-		}
+	if n := g.quests.journal.AskedSkill(g.questBook(), w.Kind.ID()); w.Unlocked(n, level) {
+		return combat.ToKeyOne(bar, n)
 	}
 	return bar
 }
