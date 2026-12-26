@@ -81,7 +81,7 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the Heroic challenges** is `heroic_crystal_troll`: a keeper before the Crystal Troll's banner, which is off. Press F at it and fight. Play it again without the banner to compare. A best time stays in that playtest world.
 
-**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, count his shots, and beat him last.
+**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 

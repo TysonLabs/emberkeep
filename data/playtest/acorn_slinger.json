@@ -2,7 +2,7 @@
   "$schema_version": 2,
   "id": "acorn_slinger",
   "name": "The Acorn Slinger's tricks",
-  "do": "Swing or raise your shield (2) as his acorn comes, to bat it back. Count his shots. Beat him last.",
+  "do": "Bat his acorns back with a swing or your shield (2). Hit the giant acorn while its fuse burns. Hit him while he loads his log.",
   "ask": ["When did you know it was a good time to hit him?", "Did he make you laugh, or was he a nuisance?"],
   "level": 2,
   "weapons": [{"id": "sword_shield"}, {"id": "bow"}],

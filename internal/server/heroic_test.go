@@ -49,11 +49,11 @@ func turn(s *Server, c *client, banner [3]float64, on bool) {
 	s.Handle(c.who, proto.HeroicAct{Boss: troll, On: on})
 }
 
-// meetBoss wakes a site and has a keeper step into the boss's reach.
+// meetBoss wakes a site and has a keeper step into it.
 func meetBoss(t *testing.T, s *Server, c *client, pk *pocket) *thing {
 	t.Helper()
 	approach(t, s, c, pk)
-	stepTo(s, c, offEdge(s, pk, 1))
+	stepTo(s, c, offEdge(s, pk, -1))
 	s.Tick(0.05)
 	if !pk.fought {
 		t.Fatal("no fight began")
@@ -140,7 +140,7 @@ func TestTheModeOfAFightIsFixedAsItBegins(t *testing.T) {
 			turn(s, ann, banner, true)
 		}
 		boss := meetBoss(t, s, ann, pk)
-		own := foes[boss.kind].health
+		own := int(math.Round(float64(foes[boss.kind].health) * boss.den().kind.Health))
 		want, harm, wait := own, 10, creature.MaulChop.Cooldown
 		if on {
 			want, harm, wait = int(math.Round(float64(own)*h.Health)), int(math.Round(10*h.Harm)), wait*h.Wait
@@ -168,6 +168,41 @@ func TestTheModeOfAFightIsFixedAsItBegins(t *testing.T) {
 		if pk.fought || boss.most != own || boss.health != own || boss.hits(10) != 10 || boss.isHeroic() {
 			t.Errorf("after the fight he has %d of %d health and does %d for 10", boss.health, boss.most, boss.hits(10))
 		}
+	}
+}
+
+// A blow from far off begins the fight before the boss notices anyone: the
+// mode, his health and the clock are those of that blow.
+func TestTheFirstBlowBeginsAHeroicFight(t *testing.T) {
+	t.Parallel()
+	s, pk, banner, cs := trollServer(t, "Ann", "Bob")
+	turn(s, cs[0], banner, true)
+	approach(t, s, cs[0], pk)
+	pass(s, sparCue)
+	stepTo(s, cs[0], offEdge(s, pk, 6))
+	s.Tick(0.05)
+	boss := first(pk)
+	own := boss.most
+	if pk.fought || !pk.fights(s.at(cs[0].who).pos) {
+		t.Fatal("he noticed her, or she is out of his reach")
+	}
+	p, at := s.at(cs[0].who), s.now
+	if s.hurt(p, boss, 1<<20, at) != true || boss.most != int(math.Round(float64(own)*heroic.Built().Health)) || !boss.isHeroic() {
+		t.Errorf("he has %d health of his own %d, heroic %v", boss.most, own, boss.isHeroic())
+	}
+	boss.health = 10 // as if the blow had been a small one
+	turn(s, cs[1], banner, false)
+	if !pk.challenge.on {
+		t.Error("the banner was turned after the first blow")
+	}
+	s.Tick(0.05)
+	if !pk.fought || !boss.isHeroic() || pk.challenge.from != at {
+		t.Errorf("a moment later: fought %v, %+v", pk.fought, pk.challenge)
+	}
+	s.hurt(p, boss, 1<<20, at+9)
+	s.defeat(boss, at+9)
+	if len(s.bests) != 1 || !s.bests[0].Heroic || s.bests[0].MS != 9000 {
+		t.Errorf("kept %+v", s.bests)
 	}
 }
 

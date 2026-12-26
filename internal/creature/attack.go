@@ -77,6 +77,15 @@ type Attack struct {
 	// creature's wind-up, and what it throws, are all the warning. It is
 	// for an ordinary attack, never for a big one.
 	Unmarked bool
+	// Throw and Lands are when, from the start of the wind-up, the creature
+	// lets go of a bomb and when it comes down in the middle of its circle:
+	// it lies there with its fuse burning until the hit, whatever the
+	// distance. Both are 0 for an attack with none.
+	Throw, Lands float64
+	// Speed is how fast what it shoots along its strip flies, in blocks a
+	// second: it reaches a player so much later than the hit, which is the
+	// shot. 0 hits all along the strip at once.
+	Speed float64
 	// spring says this is a Spring-tier attack, whose wind-up has the
 	// tier's stricter floor.
 	spring bool
@@ -199,6 +208,10 @@ func (a *Attack) Check() error {
 		return fmt.Errorf("attack %q: only a strip with a travel stops short of its target", a.Name)
 	case a.Lob != 0 && !(a.Lob >= LobSlowest && a.Lob <= LobFastest && a.Form == combat.Circle):
 		return fmt.Errorf("attack %q: a lob flies at %v to %v blocks a second onto a circle", a.Name, LobSlowest, LobFastest)
+	case (a.Throw != 0 || a.Lands != 0) && !(a.Form == combat.Circle && a.Lob == 0 && 0 < a.Throw && a.Throw < a.Lands && a.Lands < a.WindUp):
+		return fmt.Errorf("attack %q: a bomb is thrown onto a circle, lands, and then bursts", a.Name)
+	case a.Speed != 0 && !(a.Speed > 0 && a.Form == combat.Strip):
+		return fmt.Errorf("attack %q: a rocket flies along a strip", a.Name)
 	case !(a.Range > 0) || a.Harm <= 0:
 		return fmt.Errorf("attack %q needs a range and harm", a.Name)
 	case a.spring && a.WindUp < SpringMinWindUp:
@@ -485,6 +498,11 @@ var (
 	AcornLob = &Attack{ID: 25, Name: "Acorn Lob", Range: 14, Harm: 6, Cooldown: 2.8, Lob: 14, Unmarked: true}
 	// AcornScatter is its special: three acorns fly out round it.
 	AcornScatter = &Attack{ID: 26, Name: "Triple-Acorn Scatter", Range: 2.7, Harm: 8, Cooldown: 8, Around: true}
+	// AcornBomb is one of its tricks: an acorn as big as itself, with a
+	// fuse. A keeper can run from it, or send it back.
+	AcornBomb = &Attack{ID: 68, Name: "Giant Acorn", Range: 12, Harm: 14, Cooldown: 10, Throw: 1.65, Lands: 2.55}
+	// AcornBazooka is the other: an acorn out of a hollow log, far and fast.
+	AcornBazooka = &Attack{ID: 69, Name: "Acorn Bazooka", Range: 22, Harm: 12, Cooldown: 12, Speed: 30}
 	// HornCharge is the meadow Brambleback's. It has no shell up: it can be
 	// hit all the way.
 	HornCharge = &Attack{ID: 27, Name: "Horn Charge", Range: 6.5, Harm: 12, Cooldown: 3}
@@ -591,6 +609,13 @@ var wildClips = []attackClip{
 	{HornCharge, "brambleback", "attack"},
 }
 
+// trickClips names the clips of the attacks a creature has beside those:
+// Kind.Tricks.
+var trickClips = []attackClip{
+	{AcornBomb, "acorn_slinger", "bomb"},
+	{AcornBazooka, "acorn_slinger", "bazooka"},
+}
+
 // fromClip gives an attack its ground, its times and its travel from a
 // clip: the hit is the clip's hit_ms, the creature is open from it to the
 // end of the strike, and its root.forward keys are its Path. Its WindUp is
@@ -621,6 +646,13 @@ func (a *Attack) fromClip(k *Kind, c *Clip) error {
 // second.
 const BatSpeed = 18.0
 
+// BombHome gives how long a giant acorn that a keeper sent back takes to
+// come down on who threw it, so many blocks away, in seconds.
+func BombHome(far float64) float64 { return math.Max(0.4, far/14) }
+
+// BombBlast is how far from him it hurts the others of his pack.
+const BombBlast = 2.4
+
 // Attacks are the attacks built in, in the order of their numbers.
 var Attacks = []*Attack{
 	SeedlingHop, EmberLunge, BrambleRoll,
@@ -636,6 +668,7 @@ var Attacks = []*Attack{
 	BranchHaymaker, RootQuake, ClawCombo, WingGust,
 	SwordChop, ShieldBash, EmberBolt, LavaRing, PhantomReach, ChillPulse,
 	DreadCleave, DreadSlam, CinderBite, SparkBreath, ObsidianRake, StoneSlam,
+	AcornBomb, AcornBazooka,
 }
 
 // AttackNumbered gives the attack with a protocol number, or nil.

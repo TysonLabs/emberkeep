@@ -29,8 +29,8 @@ type Banner struct {
 }
 
 const (
-	// bannerCalm is how far it is from every site: as a waystone, out of what
-	// any creature there follows a keeper to.
+	// bannerCalm is how far it is from every site, as a waystone: no creature
+	// there notices a keeper at it.
 	bannerCalm = waystoneCalm
 	// bannerOut is how far it is from the sites of its boss's role: past
 	// every clear_reach of world/encounters.json, so the boss can come back

@@ -70,6 +70,7 @@ Where they stand is `Land.Waystones` ([Where](world_hex_map.md#waystones)).
 - **Travel.** `Warp` names a zone, or nothing for home. The keeper is put on free ground within 5 blocks of the
   arrival place: no block, raised wall or pillar, no creature and no other keeper is in it, so two who arrive at once stand side by side.
   They are safe for as long as after getting up. Everyone gets `Up`. The game has the whole land already.
+- **Quiet ground.** No pack fights a keeper within 6 blocks of the arrival place, and none can be hurt from there (`waystoneQuiet`), as on a plot.
 - **Refused**, with a `WarpNote`, and nothing changes:
 
 | Note | When |

@@ -56,7 +56,7 @@ There are two layouts of the hexagons (`hexgrid.Layout`). A world keeps the one 
 
 - **They are props, not blocks.** No saved land is made again for them, and the save holds only which are lit.
 - **The one at home** is `homehex.Waystone`, 5 west and 12 south of the hearth, at every stage. An Old land has it as far from the hearth of its Keep.
-- **A zone's** stands at the edge of one of the zone's own paths, at least 6 blocks inside its border and about 14 from the edge of every encounter's site, so no pack reaches one who arrives. Of the places like that it is the one nearest to the Home Hex. It is worked out from the zone's plan, so it does not depend on who plays.
+- **A zone's** stands at the edge of one of the zone's own paths, at least 6 blocks inside its border and about 14 from the edge of every encounter's site, and no pack fights within 6 blocks of where one arrives ([Fast travel](server.md#fast-travel)). Of the places like that it is the one nearest to the Home Hex. It is worked out from the zone's plan, so it does not depend on who plays.
 - **Nobody builds over one**: no player may change a block in the Home Hex or in a zone.
 
 `waystones_test.go` there holds this for both layouts, every stage and several seeds.

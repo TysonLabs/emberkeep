@@ -35,8 +35,9 @@ const (
 	waystoneOn = 3.0
 	// waystoneRim is how far inside the zone it is, along the path.
 	waystoneRim = 6.0
-	// waystoneCalm is how far it is from an encounter's site: farther than
-	// any creature there follows a keeper (encounters.json, leash).
+	// waystoneCalm is how far it is from an encounter's site: about as far as
+	// its creatures notice a keeper. They follow one farther, but fight nobody
+	// on the quiet ground there (internal/server, waystoneQuiet).
 	waystoneCalm = 14.0
 )
 

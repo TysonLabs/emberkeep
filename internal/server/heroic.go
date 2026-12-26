@@ -33,9 +33,10 @@ type challenge struct {
 	turned float64 // when it was last turned
 	near   float64 // when a keeper was last near, while it is on
 
-	// Of the fight under way: whether it is Heroic, who was counted in it
+	// Of the fight under way: whether there is one and it is Heroic, who was counted in it
 	// and who was where the boss fights, by number, and when the first and
 	// the latest harm was done to the boss.
+	begun       bool
 	heroic      bool
 	came, stood []int
 	hit         bool
@@ -68,7 +69,7 @@ func (s *Server) heroicAct(p *player, r proto.HeroicAct) {
 	c := &pk.challenge
 	switch {
 	case c.on == r.On || c.turned > 0 && s.now < c.turned+bannerRest:
-	case pk.fought && !pk.cleared:
+	case c.begun && !pk.cleared:
 		p.out = append(p.out, proto.Heroic{Boss: r.Boss, On: c.on, From: s.now})
 	default:
 		c.turned = s.now
@@ -143,17 +144,35 @@ func (t *thing) heroicShift(a *creature.Attack) float64 {
 	return heroic.Built().WindUp(a.WindUp) - a.WindUp
 }
 
-// fightBegins fixes how a site's fight is, as a keeper comes to its creatures.
+// fightBegins fixes how a site's fight is, as its creatures notice a keeper or
+// at the first blow to its boss, whichever comes first.
 func (s *Server) fightBegins(pk *pocket) {
+	if pk.challenge.begun {
+		return
+	}
 	s.fightEnds(pk)
-	pk.challenge.heroic = pk.challenge.on
+	pk.challenge.begun, pk.challenge.heroic = true, pk.challenge.on
 	s.heroicMind(pk)
+}
+
+// bossOpens begins the fight at a blow to a boss that has noticed nobody yet.
+// A Heroic one has its health before the blow counts.
+func (s *Server) bossOpens(t *thing) {
+	d := t.den()
+	if d == nil || d.pocket.challenge.begun || heroic.Built().Boss(d.kind.ID) == nil {
+		return
+	}
+	s.fightBegins(d.pocket)
+	if most := d.most(1); d.pocket.challenge.heroic && t.most < most {
+		t.health, t.most = t.health+most-t.most, most
+		s.tellThing(t, t.said())
+	}
 }
 
 // fightEnds is a site's fight over with its boss not beaten.
 func (s *Server) fightEnds(pk *pocket) {
 	c := &pk.challenge
-	c.heroic, c.came, c.stood, c.hit = false, nil, nil, false
+	c.begun, c.heroic, c.came, c.stood, c.hit = false, false, nil, nil, false
 	s.heroicMind(pk)
 }
 
@@ -177,7 +196,7 @@ func (s *Server) heroicMind(pk *pocket) {
 // creatures healthier, a fight that ever had two is a party's.
 func (s *Server) fightCounts(pk *pocket) {
 	c := &pk.challenge
-	if !pk.fought {
+	if !c.begun {
 		return
 	}
 	for _, p := range s.packs.ward.run.players {

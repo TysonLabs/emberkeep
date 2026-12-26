@@ -696,8 +696,12 @@ type scene struct {
 	// garden is what the Elemental's Garden draws in the world this frame
 	// (#325), and still says motion is reduced.
 	garden gardenMarks
-	hearth hearthProps
-	still  bool
+	// The Acorn Slingers' giant acorns, logs and rockets (slinger_tricks.go).
+	trickThings  []trickThing
+	trickBits    []trickBit
+	trickFlashes []trickFlash
+	hearth       hearthProps
+	still        bool
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
@@ -1473,6 +1477,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		drawBubbles(s.bubbles) // as the light of loot: under every danger mark
 	}
 	parts.run("telegraphs", func() { telegraph.Draw(s.telegraphs, s.telegraphNow) })
+	drawTricks(s.trickThings, s.trickBits, s.trickFlashes)
 	drawGarden(s.garden, s.still)     // #325: seeds, the weak spot, the mending, the hearth
 	s.hpieces.draw(s.hearth.pieces()) // #337: the Hearth's signpost and anvil
 	// A creature's embers show over its telegraph.
