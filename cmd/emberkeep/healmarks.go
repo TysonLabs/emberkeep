@@ -3,6 +3,7 @@ package main
 import (
 	"maps"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -85,8 +86,28 @@ func (g *game) markedThings() map[int]*seen {
 // ageMended lets time pass for the numbers over friends.
 func (g *game) ageMended(dt float64) {
 	for who, t := range g.mended {
-		if t.age(dt); len(t.marks) == 0 {
+		keep := t.marks[:0]
+		for _, m := range t.marks {
+			if m.age += dt; m.age < markTime {
+				keep = append(keep, m)
+			}
+		}
+		if t.marks = keep; len(keep) == 0 {
 			delete(g.mended, who)
 		}
 	}
+}
+
+// drawMendOrb draws the Ember Censer's Hearth-Mend (#606): a sky ball with a
+// cream heart, and a plus when it flies to a friend. Its sparkles are the
+// ability effect hearth_mend.
+func drawMendOrb(s shotLook) {
+	at := v3(s.at)
+	orb(at, 0.17, 8, 10, partCream)
+	if s.mends {
+		box(at, 0.7, 0.13, 0.13, ui.Sky)
+		box(at, 0.13, 0.7, 0.13, ui.Sky)
+		box(at, 0.13, 0.13, 0.7, ui.Sky)
+	}
+	orb(at, 0.3, 8, 10, faint(ui.Sky, 110))
 }

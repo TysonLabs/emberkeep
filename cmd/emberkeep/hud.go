@@ -166,7 +166,7 @@ func (s *scene) drawPlayerHealth(v vitals, now float64, p vitalsPlan) {
 		size := ui.Size(float32(harmTaken) * grow)
 		colour, words := ui.Danger, fmt.Sprintf("-%d", m.harm)
 		if m.heal {
-			colour, words = ui.Good, fmt.Sprintf("+%d", m.harm) // healing (#168 item 2)
+			colour, words = ui.Sky, fmt.Sprintf("+%d", m.harm) // healing (#168 item 2)
 		}
 		colour.A = uint8(255 * alpha)
 		k.Outlined(middle+m.side-k.Measure(words, size, ui.Strong)/2, markTop(p.bar.Y, harmTaken, size, rise), words, size, ui.Strong, colour)

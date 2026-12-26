@@ -56,6 +56,7 @@ var Icons = []Icon{
 	{"ember_shield", "Ember Shield", emberShield},
 	{"drowsy_smoke", "Drowsy Smoke", drowsySmoke},
 	{"rekindle", "Rekindle", rekindle},
+	{"sanctuary_pulse", "Sanctuary Pulse", sanctuaryPulse},
 }
 
 // shield draws a kite shield centred on (x, y), w wide: a steel rim, a
@@ -356,4 +357,19 @@ func rekindle(c *canvas) {
 	c.line(39, 9, 39, 22, 2.5, sky)
 	c.sparkle(16, 4, 2)
 	c.sparkle(33, 3, 1)
+}
+
+// Sanctuary Pulse (#606): a dashed sky ring on the ground round the keeper,
+// a plus rising in the middle and small ones over its edge.
+func sanctuaryPulse(c *canvas) {
+	c.ellipse(24, 34, 21, 10, skyDark)
+	c.ellipse(24, 33, 18, 8, sky)
+	c.ellipse(24, 33, 14, 5.5, skyLight)
+	for i := 0; i < 6; i++ {
+		x, y := polar(24, 33, 19.5, float64(i)*60+30)
+		c.disc(x, 33+(y-33)*0.45, 2, cream)
+	}
+	plus(c, 24, 19, 11, 6, cream, white)
+	plus(c, 9, 17, 4, 2.5, skyLight, white)
+	plus(c, 39, 17, 4, 2.5, skyLight, white)
 }

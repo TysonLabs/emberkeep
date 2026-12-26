@@ -131,6 +131,7 @@ func (g *game) learnSpot(e proto.Spot) {
 // learnMended shows the player's own healing as +n (in good) by the health bar
 // (#168 item 2), and keeps the health the server says.
 func (g *game) learnMended(e proto.Mended) {
+	g.showMended(e)
 	if e.Who != me || e.Heal <= 0 {
 		return
 	}
@@ -538,6 +539,10 @@ func drawShot(s shotLook) {
 		return // a later weapon's own (#469)
 	}
 	drawEmberShot(s)
+	if s.family == progress.EmberCenser && s.skill == 0 {
+		drawMendOrb(s) // #606
+		return
+	}
 	if s.mends || s.stuck || shotAbility(s.family, s.skill) == "" {
 		drawPlainShot(s) // #480
 		return
@@ -584,7 +589,7 @@ const (
 	rainOfArrows  = "rain_of_arrows"
 	fireBolt      = "fire_bolt"
 	burningGround = "burning_ground"
-	hearthMend     = "hearth_mend"
+	hearthMend    = "hearth_mend"
 	ringOfEmbers  = "ring_of_embers"
 	weakGlow      = "weak_glow"
 	doubleSpark   = "double_spark"
@@ -667,7 +672,7 @@ func (g *game) trackAbilities(v volley) {
 		if s.power {
 			name = powerArrow
 		}
-		if s.stuck || s.mends || name == "" || !impact.HasAbility(name) {
+		if s.stuck || s.mends && s.family != progress.EmberCenser || name == "" || !impact.HasAbility(name) {
 			continue
 		}
 		k := impact.AbilityKey{Ability: name, ID: s.id}
