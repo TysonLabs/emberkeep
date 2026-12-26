@@ -129,6 +129,8 @@ func laterMessages() []any {
 			{Boss: "swamp_bear", Heroic: true, Party: true, MS: feats.MaxMS, Names: []string{"Ann", "Ben Ben"}},
 		}}, proto.BestTimes{},
 		filled[proto.Waystones](), proto.Waystones{}, filled[proto.WarpNote](), filled[proto.Pinged](), filled[proto.Arrival](),
+		proto.Drink{}, filled[proto.Potions](), filled[proto.Orb](), filled[proto.OrbGone](), filled[proto.Arena](), proto.Arena{},
+		proto.Arena{Boss: 9, At: [3]float64{1, 2, 3}, Half: [2]float64{20, 27.5}, Inside: make([]int, proto.MaxKeepers)},
 	}
 }
 
@@ -175,6 +177,7 @@ func TestALaterMessageThatIsNotOne(t *testing.T) {
 		proto.HeroicAct{Boss: "Crystal Troll"},
 		proto.Warp{Waystone: strings.Repeat("a", 41)},
 		proto.DuelScores{Scores: make([]proto.DuelScore, proto.MaxDuelScores+1)},
+		proto.Arena{Inside: make([]int, proto.MaxKeepers+1)},
 	} {
 		if _, err := Append(nil, m); !errors.Is(err, ErrMessage) {
 			t.Errorf("%+v was sent: %v", m, err)
@@ -186,7 +189,7 @@ func TestALaterMessageThatIsNotOne(t *testing.T) {
 		"more marks than bytes":  {tQuestMarker, 0, 0, 5, 1, 2, 3},
 		"a later journal":        {tJournal, 9, 0, 0, 0, 0, 0, 0},
 		"a look that is not one": {tSaveLook, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-		"a kind not there yet":   {tArrival + 1, 0},
+		"a kind not there yet":   {tArena + 1, 0},
 		"a block of 2":           {tBlock, 2},
 		"too many scores":        append([]byte{tDuelScores, proto.MaxDuelScores + 1}, make([]byte, 3*(proto.MaxDuelScores+1))...),
 		"more scores than bytes": {tDuelScores, 5, 1, 2, 3},
@@ -195,6 +198,11 @@ func TestALaterMessageThatIsNotOne(t *testing.T) {
 		"a later best times":     {tBestTimes, 2, 0},
 		"too many best times":    append([]byte{tBestTimes, 1, feats.MaxBests + 1}, make([]byte, 600)...),
 		"a fitting of turn 4":    {tUseFitting, 0, 0, 0, 7, 0, 0, 0, 4, 0, 1},
+		"a drink of something":   {tDrink, 0},
+		"potions cut short":      {tPotions, 8, 8, 0, 0, 0},
+		"an orb cut short":       {tOrb, 2, 0, 2, 0, 0, 0},
+		"too many in an arena":   append(append([]byte{tArena, 2}, make([]byte, 8*8)...), append([]byte{proto.MaxKeepers + 1}, make([]byte, proto.MaxKeepers+1)...)...),
+		"more in it than bytes":  append(append([]byte{tArena, 2}, make([]byte, 8*8)...), 5, 2, 4),
 		"a fitting there is not": {tUseFitting, 0, 0, 0, 0xA0, 0x1F, 0, 0, 0, 0, 0, 1},
 	} {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
