@@ -125,20 +125,14 @@ func TestTheLeansScaleWithTheChangeOfSpeed(t *testing.T) {
 	}
 }
 
-// fieldsOf gives every number of a pose, the first-person offsets after.
-func fieldsOf(p Pose, off *Offsets) []float64 {
-	out := append(v1Fields(&p), v2Fields(&p)...)
-	out = append(out, p.Hips, p.Tumble)
-	if off != nil {
-		out = append(out, off[0][:]...)
-		out = append(out, off[1][:]...)
-	}
-	return out
+// fieldsOf gives every number of a pose.
+func fieldsOf(p Pose) []float64 {
+	return append(append(v1Fields(&p), v2Fields(&p)...), p.Hips, p.Tumble)
 }
 
 // samplesOf plays every movement, the scripted previews and the clips, and
-// gives its poses in third person, then in first person with the offsets.
-func samplesOf(names []string, fp bool) map[string][]float64 {
+// gives its poses.
+func samplesOf(names []string) map[string][]float64 {
 	out := map[string][]float64{}
 	for _, name := range names {
 		m := Motions[name]
@@ -151,16 +145,7 @@ func samplesOf(names []string, fp bool) map[string][]float64 {
 		for i, t := 0, 0.0; t < length; i++ {
 			a.Play(m, t, 1.0/60)
 			t += 1.0 / 60
-			var got []float64
-			if fp {
-				p, off := a.FirstPerson()
-				got = fieldsOf(p, &off)
-				g := a.Gait()
-				got = append(got, g.Phase, g.Moving, g.Grounded, g.Speed, g.Settled)
-			} else {
-				got = fieldsOf(a.Pose(), nil)
-			}
-			out[name+string(rune('A'+i%26))+string(rune('0'+i/26%10))+string(rune('0'+i/260))] = got
+			out[name+string(rune('A'+i%26))+string(rune('0'+i/26%10))+string(rune('0'+i/260))] = fieldsOf(a.Pose())
 		}
 	}
 	return out
@@ -191,14 +176,14 @@ func sameSamples(t *testing.T, what string, a, b map[string][]float64) {
 // did before grounded movement: the features turned off in data.
 func TestLeansAtZeroChangeNothing(t *testing.T) {
 	LeansFrom(nil)
-	before := samplesOf(leanMotions, false)
+	before := samplesOf(leanMotions)
 	off := shippedLeans
 	off.StartDeg, off.StopDeg, off.SideDeg, off.CombatRunDeg, off.LandSettleMS, off.RollKneeDeg = 0, 0, 0, 0, 0, 0
 	useLeans(t, off)
-	sameSamples(t, "third person", before, samplesOf(leanMotions, false))
-	// And with them on, they do change the third-person body.
+	sameSamples(t, "leans at 0", before, samplesOf(leanMotions))
+	// And with them on, they do change the body.
 	useLeans(t, shippedLeans)
-	on := samplesOf(leanMotions, false)
+	on := samplesOf(leanMotions)
 	changed := 0
 	for n, x := range before {
 		for i := range x {
@@ -211,15 +196,6 @@ func TestLeansAtZeroChangeNothing(t *testing.T) {
 	if changed == 0 {
 		t.Error("the shipped leans change nothing")
 	}
-}
-
-// The first-person pose, its placement and its bob are the same with the
-// leans and settles on: no lean or tilt reaches the view (#235).
-func TestTheFirstPersonViewHasNoLeans(t *testing.T) {
-	LeansFrom(nil)
-	before := samplesOf(leanMotions, true)
-	useLeans(t, shippedLeans)
-	sameSamples(t, "first person", before, samplesOf(leanMotions, true))
 }
 
 // soles gives the lower sole's height at each 1/60 s of a movement.

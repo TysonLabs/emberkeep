@@ -134,10 +134,10 @@ func TestAStanceCycleKeepsItsExactMillisecondLength(t *testing.T) {
 // action. HIT shows on one frame only.
 func TestSteppingReachesTheHitExactly(t *testing.T) {
 	c := newClip(pose.Motions["slash"], pose.Standard)
-	// The parts of the action, then every key of the clip and of its
-	// first-person block, each once, in no set order.
+	// The parts of the action, then every key of the clip,
+	// each once, in no set order.
 	want := []float64{0, pose.Slash.WindUp, pose.Slash.HitTime(), pose.Slash.WindUp + pose.Slash.Strike, pose.Slash.Length()}
-	for _, k := range slices.Concat(pose.Slash.Keys, pose.Slash.FP) {
+	for _, k := range pose.Slash.Keys {
 		if !slices.ContainsFunc(want, func(m float64) bool { return math.Abs(m-k.At) < nearly }) {
 			want = append(want, k.At)
 		}

@@ -26,7 +26,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
@@ -73,12 +72,11 @@ const (
 	fastMultiplier = 5.0   // while the fast key is held, when flying
 	mouseSpeed     = 0.003 // radians per pixel of mouse movement
 
-	// The third-person camera's distance behind the player, in blocks.
+	// The camera's distance behind the player, in blocks.
 	boom = 8.0
-	// keyTurnSpeed is how fast the turn keys turn the character in third
-	// person, in radians a second: half a turn a second.
+	// keyTurnSpeed is how fast the turn keys turn the character, in radians a second: half a turn a second.
 	keyTurnSpeed = math.Pi
-	// boomLift raises the point the third-person camera turns about above
+	// boomLift raises the point the camera turns about above
 	// the eye, so the character stands below the middle of the screen and
 	// does not hide what the player is looking at.
 	boomLift = 1.2
@@ -92,7 +90,7 @@ const (
 	screenshotFrames = 10
 )
 
-// boomLength is the third-person camera's distance in use. It is boom
+// boomLength is the camera's distance in use. It is boom
 // unless a screenshot asks for a closer look.
 var boomLength = boom
 
@@ -116,10 +114,9 @@ func main() {
 	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the Map)")
 	flag.Float64Var(&startY, "y", math.NaN(), "with -x and -z: start at this height, in blocks, in the first free place at or above it (default: on the ground), for example in a cavern")
 	faceFlag := flag.String("face", "", "look towards this column at the start, as x,z in blocks (default: towards the heart)")
-	third := flag.Bool("third", false, "start in the third-person view")
 	flag.Float64Var(&startPitch, "pitch", 0, "tilt the start view up by this many degrees (down below 0), for example 30 to see the top of the Keep from a plot; 0 keeps the view along the road")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
-	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
+	strike := flag.String("pose", "", "with -screenshot: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
 	flag.IntVar(&allWeapons, "all-weapons", 0, "playing alone: have every weapon there is, each at this level from 1 to 10, also those no quest gives yet (docs/weapons.md)")
@@ -131,8 +128,8 @@ func main() {
 	flag.BoolVar(&startInArena, "arena", false, "with -dungeon: the run starts in its last room, the mini-boss's or the Nature Elemental's arena, with its doors open")
 	flag.StringVar(&dungeonScreen, "dungeon-screen", "", "with -screenshot -dungeon: show a dungeon screen, driven by the server's events: "+dungeonScreenNames)
 	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
-	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
-	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
+	closeUp := flag.Float64("boom", boom, "with -screenshot: how far the camera is behind the character, in blocks")
+	orbit := flag.Float64("orbit", 0, "with -screenshot: turn the camera round the character by this many degrees")
 	style := flag.String("look", "lit", "how the world is lit: lit (sun, shadows and ground cover) or plain (every face lit the same, no ground cover)")
 	plotFlag := flag.Bool("plot", false, "show the border of your hexagon of land from the start")
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
@@ -146,7 +143,7 @@ func main() {
 	})
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
-	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
+	pointerFlag := flag.String("pointer", "", "with -screenshot: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
 	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the loading screen (loading, loading-join, loading-stopped), the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry, entry-fire_staff, entry-ember_censer), a locked one (locked), a search (search), the Mixes and Echoes (mixes, echoes; a page: mixlocked, mixhalf, mixfound, mixplain, echolocked, echotry, echofound; a mix just found: newmix), Achievements (achievements), Challenges (challenges), Settings (settings) or its Sound page (sound), Reading page (reading), Pip page (pip) or Playtest page (playtest), the box for the note of a marked moment (mark; mark-many with a long note and more to come) or the sign that one is kept (marksign, marksign-later), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation; party-lesson with no weapon yet), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), the Keep's quest board with a bounty taken and one done (board), a Keep chest beside the keeper opened (chestopen: start beside one with -x and -z), the toasts of a ward creature's drop and a bounty done (keepdrop), the toast of a hidden room found (secretfound), with -home-stage and -demo the banner of the Home Keep's new stage (keeprise), a friend in a Hearth-Bubble being helped up (bubble) or the keeper's own (bubble-own), the quest book (quests), the story so far (story) or the Great Hall (greathall) of a sample keeper, with -scene a page of the playtest panel (panel-keeper, panel-skills, panel-gear, panel-weapon, panel-bag, panel-place, panel-creatures, panel-nowhere or panel-quest), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine) or Furniture (librarysmall), a lantern about to go where -point aims (small), a barrel there (smallfloor), a table lamp just placed (smalldone), paint with -brush (paint), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons; weapons-bare with bare hands and nothing unlocked; weapons-locked with a locked type chosen), its stats (keeper-stats), Inventory (inventory; inventory-keepsakes with every keepsake), salvage (salvage) or Talents & Abilities (talents), the same menu over made-up loot (paperdoll; paperdoll-pack, -hands, -empty or -busy), making and salvage (lootcraft; lootcraft-weapon, -salvage or -sure), the Map (map; map-world, map-local, map-tip, map-card, map-waypoint, map-waystone, map-spot, map-friends, map-friend, map-zones, and map-no-quests, -family, -secrets or -danger), and its choice screens (twist: a pick that waits; twistchange: one picked; mastery); no menu, but a friend and the player with a keepsake at work (charm- and its id in data/gear/keepsakes.json); no menu, but a Warm Spark between two creatures (perk-warm_spark); no menu, but the trail to a waypoint ahead (waypoint); no menu, but the swirl of fast travel by the Hearth Waystone (waystone); the picker of the Starter Weapon Rack (rack); no menu, but the Heroic Challenge banners on, with made-up best times (heroic); no menu, but friends at an Echo (echo- and its id in data/echoes/echoes.json, then :1 for one friend alone and : with the ms of it to show), the Echoes' wheel (echo-wheel) or leaves lit (echo-leaves); no menu, but a party on the HUD (party-hud), the same party far away (party-warp), its signs (pings) or the wheel of signs (ping-wheel)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
@@ -472,7 +469,7 @@ func main() {
 	if f, ok := sceneWeapon(); ok {
 		*fight, held = true, f
 	}
-	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1, *fight, *aim, held)
+	err := run(uint32(*seed), *screenshot, *startX, *startZ, *demo, *strike, *orbit, *design-1, *fight, *aim, held)
 	if err != nil {
 		glog.Printf("stopped with an error: %v", err)
 		glog.Close()
@@ -551,7 +548,8 @@ type game struct {
 	strikes, blowSeed, dodges uint32
 	// trail is the trail of the player's own swing.
 	trail  impact.Trail
-	cam    flycam.Camera // the view; when walking it sits at the player's eye
+	cam    flycam.Camera // the view: on foot it follows the player from behind
+	follow followCam     // how far behind and above the eye it is (camera.go)
 	flying bool          // the free camera instead of the player's body
 
 	// settings are the player's choices, kept in the file keepAt between
@@ -559,20 +557,18 @@ type game struct {
 	settings settings
 	keepAt   string
 
-	third bool // on foot: look from behind the player, not through their eyes
-
 	clock    physics.Clock
 	from, to [3]float64 // the eye before and after the latest tick
 	eye      [3]float64 // the eye as drawn this frame, between those two
 	facing   float32    // the heading: the way the W key goes
-	// bodyAim is the way the body should look. In third person that is the
+	// bodyAim is the way the body should look. That is the
 	// way it is running, which need not be the heading: the character turns
 	// and runs, it does not step backwards or sideways.
 	bodyAim float64
 	// turned is the way the body is drawn facing. It follows bodyAim over a
 	// moment, so the character turns and does not snap round.
 	turned float64
-	// aiml is the aim of fighting mode in third person (aim.go, #235).
+	// aiml is the aim of fighting mode (aim.go, #235).
 	aiml aimState
 	// accel is the body's strongest change of speed over the ground in a
 	// tick of the last frame that had any, in blocks a second per second,
@@ -582,11 +578,8 @@ type game struct {
 	sun   float32 // how much of the sun reaches the character, smoothed
 	model int     // which of the character designs is shown
 
-	// hand is first person's empty hand in Build Mode (#280): an animator
-	// of its own that stands still, so only the swing moves it. pops are
-	// the placed blocks popping in, and builds counts the breaks, for the
+	// pops are the placed blocks popping in (#280), and builds counts the breaks, for the
 	// seeds of their bits.
-	hand   pose.Animator
 	pops   buildfx.Pops
 	builds uint32
 
@@ -981,85 +974,8 @@ func (g *game) keepRises(stage int) {
 	g.changeLand(next)
 }
 
-// toggleThird switches between first person and third person. The character
-// turns to face the way the camera looks.
-func (g *game) toggleThird() {
-	g.third = !g.third
-	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
-}
-
-// aim puts the camera where this frame is seen from. On foot that is the
-// eye, or in third person a point above and behind it on the line of sight,
-// as far as the boom reaches before something solid is in the way.
-func (g *game) aim() {
-	if g.flying {
-		return
-	}
-	at := g.eye
-	if g.third {
-		fx, fy, fz := g.cam.Forward()
-		back := [3]float64{-float64(fx), -float64(fy), -float64(fz)}
-		at[1] += view.Reach(g.valley, at, [3]float64{0, 1, 0}, boomLift)
-		reach := view.Reach(g.valley, at, back, boomLength)
-		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
-	}
-	if !g.third {
-		at[1] -= g.downDrop() // the view sits down with the body
-	}
-	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
-}
-
-// viewmodel returns the player's own arms to draw in first person, seen
-// from a camera, or nil. In fighting mode they are both arms with the
-// weapon and the shield (#124); in Build Mode the empty right hand alone,
-// which swings on each place and break (#280).
-func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
-	if g.flying || g.third {
-		return nil
-	}
-	if !g.weaponOut() {
-		return g.buildHand(cam) // the empty hand (#280)
-	}
-	own := g.ownModel()
-	main, off := arms(own, g.inHand())
-	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
-	reduced := g.settings.ReducedMotion
-	view := viewmodel.Tuned()
-	p, moved := g.anim.FirstPerson()
-	if reduced {
-		p, moved = g.anim.FirstPersonTravel(view.Motion.ReducedTravel)
-	}
-	made, later := carried(g.inHand(), g.ownLevel(g.inHand()), &g.anim) // #469
-	if later {
-		main, off = made.main, made.off
-	}
-	main, off = inHands(own, main, off)
-	return &figure.FirstPerson{
-		Worn:  made.worn,
-		Prop:  made.prop,
-		Model: own,
-		Pose:  p,
-		Sun:   g.sun,
-		Main:  main,
-		Off:   off,
-		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
-		Yaw:   float64(cam.Yaw),
-		Pitch: float64(cam.Pitch),
-		View:  view.Placed(moved, g.anim.Gait(), reduced),
-	}
-}
-
-// figure returns the character to draw, or nil when the view is through the
-// character's own eyes.
-func (g *game) figure() *figure.Figure {
-	if !g.flying && !g.third {
-		return nil
-	}
-	return g.ownBody()
-}
-
-// ownBody returns the character's body as it is now, seen or not: the
-// swing's blade tip is read from it. nil with no characters loaded.
+// ownBody returns the character's body as it is now, to draw it, and to read
+// the swing's blade tip from it. nil with no characters loaded.
 func (g *game) ownBody() *figure.Figure {
 	if g.model < 0 || g.model >= len(models) {
 		return nil
@@ -1109,8 +1025,7 @@ func (g *game) lightFigure(dt float32) {
 // the view: not while Left Alt is held (freeing the pointer, to click the
 // bar), not when -pointer started the game with it free (toggled false),
 // and never with a menu open. Build mode (#280) and fighting mode (#284)
-// aim from the middle of the screen in third person too, so the mouse is
-// captured there as in first person.
+// aim from the middle of the screen, so the mouse is captured in both.
 func (g *game) wantsMouse(toggled, altHeld bool) bool {
 	if g.inMenu() {
 		return false // a menu is used with the pointer
@@ -1126,16 +1041,13 @@ func (g *game) controlHelp() string {
 	if g.flying {
 		return "WASD fly   Space/Shift up/down   Ctrl fast   Z walk   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 	}
-	if g.third {
-		if g.mode == building {
-			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
-		}
-		return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
+	if g.mode == building {
+		return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 	}
-	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F use   Z fly   Hold Alt free the mouse   Tab guide   M map   F9 mark   Esc menu"
+	return "Mouse turn   Left attack   1-4 aim a skill   Right or Esc cancel it   WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   F use   Z fly   Hold Alt free the mouse   Tab guide   F9 mark   Esc menu"
 }
 
-// controls reads the third-person steering for this frame. captured says
+// controls reads the steering for this frame. captured says
 // the mouse turns the view.
 func (g *game) controls(captured bool) view.Steering {
 	c := view.Controls{
@@ -1146,7 +1058,7 @@ func (g *game) controls(captured bool) view.Steering {
 	return view.Steer(lockedSteering(c, captured))
 }
 
-// lockedSteering gives the controls as third person reads them in both
+// lockedSteering gives the controls as the game reads them in both
 // modes: build mode since #280, fighting mode since #284. The buttons
 // break and place, or attack and cancel, so they steer nothing. While the
 // mouse is captured it turns the character and the camera together: the
@@ -1204,15 +1116,13 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		return
 	}
 
-	if g.third {
-		st := g.controls(captured)
-		forward, right = float32(st.Forward), float32(st.Right)
-		// The mouse, while it is captured, and the turn keys, while it is
-		// free, turn the character and the camera together (#280, #284):
-		// the camera stays straight behind the character.
-		g.cam.Look(float32(st.KeyTurn)*keyTurnSpeed*dt, 0)
-		g.aimFromCamera() // the aim is the camera's way (#284)
-	}
+	st := g.controls(captured)
+	forward, right = float32(st.Forward), float32(st.Right)
+	// The mouse, while it is captured, and the turn keys, while it is
+	// free, turn the character and the camera together (#280, #284):
+	// the camera stays straight behind the character.
+	g.cam.Look(float32(st.KeyTurn)*keyTurnSpeed*dt, 0)
+	g.aimFromCamera() // the aim is the camera's way (#284)
 	g.moveCancel([2]float64{float64(forward), float64(right)})
 	turnedBy := g.cam.Yaw - g.facing
 	g.facing = g.cam.Yaw
@@ -1227,16 +1137,12 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Sprint:  fast,
 		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
 	}
-	if g.third {
-		was := g.bodyAim
-		in.Forward, in.Right, in.Yaw, g.bodyAim = view.Travel(in.Forward, in.Right, in.Yaw, g.bodyAim, turnedBy != 0)
-		// In fighting mode the aim steers the standing body (#235).
-		g.steer(was, in.Forward != 0, float64(dt))
-		if in.Forward == 0 {
-			in.Yaw = g.bodyAim // a standing dodge roll goes the way the body looks
-		}
-	} else {
-		g.bodyAim = float64(g.facing)
+	was := g.bodyAim
+	in.Forward, in.Right, in.Yaw, g.bodyAim = view.Travel(in.Forward, in.Right, in.Yaw, g.bodyAim, turnedBy != 0)
+	// In fighting mode the aim steers the standing body (#235).
+	g.steer(was, in.Forward != 0, float64(dt))
+	if in.Forward == 0 {
+		in.Yaw = g.bodyAim // a standing dodge roll goes the way the body looks
 	}
 	in.AttackShare = g.walkShare()
 	in.Haste = g.haste() // a friend's skill makes the walk faster (#480)
@@ -1309,12 +1215,10 @@ func (g *game) tick(in physics.Input) {
 const settleTime = 0.5
 
 // settleBody lets the body stand for settleTime before a screenshot, so
-// it shows the stance of its mode as it does in play: the first-person
-// Ready hold of the weapon in hand and the third-person carry. The game
-// moves the body only in play, so a picture taken as the land finishes
-// loading showed it as it was at the start: not yet on the ground, with
-// no stance, its first-person arms hanging and only the weapon's tip in
-// view (#356).
+// it shows the stance of its mode as it does in play: the carry of the
+// weapon in hand. The game moves the body only in play, so a picture taken
+// as the land finishes loading showed it as it was at the start: not yet
+// on the ground, with no stance (#356).
 func (g *game) settleBody() {
 	for t := 0.0; t < settleTime; t += physics.Tick {
 		g.tick(physics.Input{}) // it stands on the ground, not in the air
@@ -1369,11 +1273,7 @@ func (g *game) animate(dt float64) {
 	if !g.busy() && g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
 	}
-	if g.third {
-		g.turnBody(dt)
-	} else {
-		g.turned = g.bodyAim
-	}
+	g.turnBody(dt)
 	// The body's speed, split into forwards and to its right.
 	sin, cos := math.Sincos(g.turned)
 	v := g.player.Vel
@@ -1391,12 +1291,10 @@ func (g *game) animate(dt float64) {
 		Accel:      [2]float64{g.accel[0]*cos + g.accel[1]*sin, -g.accel[0]*sin + g.accel[1]*cos},
 		AccelKnown: true,
 	}
-	if g.third {
-		// The head looks where the camera looks.
-		in.LookYaw = view.Wrap(float64(g.cam.Yaw) - g.turned)
-		in.LookUp = float64(g.cam.Pitch)
-		g.aimInput(&in)
-	}
+	// The head looks where the camera looks.
+	in.LookYaw = view.Wrap(float64(g.cam.Yaw) - g.turned)
+	in.LookUp = float64(g.cam.Pitch)
+	g.aimInput(&in)
 	// The body holds while a hit lands. A slam that lands is felt in the
 	// ground, whether or not it hits anything. A swing's blade tip chips
 	// the ground, unfelt. A blow a dodge roll took over before its hit
@@ -1411,7 +1309,6 @@ func (g *game) animate(dt float64) {
 	g.holdGuard(me, &g.anim, g.mode == fighting && !g.player.Swimming)
 	g.turns.pass(&g.anim)     // #481
 	g.held1.pass(&g.anim, dt) // #469
-	g.advanceHand(dt)
 	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && strikesGround(g.inHand(), act, g.blowShape) && was < g.blowHit && at >= g.blowHit &&
 		g.mode == fighting && !g.flying && !g.anim.Tucked() {
 		switch {
@@ -1462,13 +1359,13 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	fx, fy, fz := g.cam.Forward()
 	dir := view.ScreenRay([3]float64{float64(fx), float64(fy), float64(fz)}, fieldOfView*math.Pi/180, aspect, x, y)
 	from := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
-	// The third-person camera is behind the player, so the line is longer
+	// The camera is behind the player, so the line is longer
 	// than the arm. Reach is checked from the eye below.
 	g.rayFrom, g.rayDir = from, dir
 	var t target
 	var at [3]float64
 	var found bool
-	// The line begins at the camera. In third person that can be a boom
+	// The line begins at the camera. That can be a boom
 	// behind and above the eye, and the orange preview extends farShown past
 	// the arm's reach from the eye.
 	length := aimLength()
@@ -1498,6 +1395,9 @@ func (g *game) lookAt(x, y, aspect float64) target {
 		t.ok = view.Near(g.origin(), t.hit, armReach)
 		t.far = !t.ok && view.Near(g.origin(), t.hit, armReach+farShown)
 		return t
+	}
+	if !g.flying {
+		from = view.PastCell(w, from, dir, dist(from, g.eye))
 	}
 	t.hit, t.before, at, found = view.PickPoint(w, from, dir, length)
 	if !found {
@@ -1539,8 +1439,8 @@ func (g *game) chipAway() build.Edit {
 
 // chipReach is how long the line of a chip is.
 func (g *game) chipReach() float64 {
-	if g.third && !g.flying {
-		// The third-person ray starts behind and above the eye, so it needs
+	if !g.flying {
+		// The camera's ray starts behind and above the eye, so it needs
 		// enough line to reach the same blocks as the player's arm.
 		return armReach + boom + boomLift
 	}
@@ -1548,8 +1448,7 @@ func (g *game) chipReach() float64 {
 }
 
 // reachable reports whether there is a target and it is still within reach.
-// In third person the target is the one aimed at when the button went down,
-// and the player may have run on since.
+// The target is the one aimed at when the button went down, and the player may have run on since.
 func (g *game) reachable() bool {
 	return g.target.ok && view.Near(g.origin(), g.target.hit, armReach)
 }
@@ -1561,7 +1460,7 @@ func (g *game) reachable() bool {
 // In build mode the middle of the screen aims, in every view, while the
 // mouse is captured (#280). A press acts at once, and a held button acts
 // again every buildRepeat. With the mouse free nothing in the world is
-// aimed at; in third person a left press on a slot of the build bar picks
+// aimed at; a left press on a slot of the build bar picks
 // that block.
 func (g *game) work(sc *scene, captured bool, dt float32) {
 	if g.quests.tiptoe.on {
@@ -2106,7 +2005,7 @@ func (p loadProgress) changeLook(a arrival, pressed bool) bool {
 	return pressed && p.done() && !a.covered()
 }
 
-func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Type) error {
+func run(seed uint32, screenshot string, x, z float64, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Type) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
 	if joinAddr == "" && !startAtWelcome && !worldgen.Fresh(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
@@ -2198,7 +2097,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
 	useEffectFlags(g)                 // -effects, -calm: a picture's or a measurement's
 	g.hear(early)
-	g.third = third
 	if resizable {
 		g.keepAt = settingsPath()
 		g.settings = kept
@@ -2208,7 +2106,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.snd = startSound() // before the land is ready, for the theme
 		defer g.snd.stop()
 		impact.SetQuality(g.settings.quality())
-		g.third = g.third || g.settings.ThirdPerson // -third starts in third person whatever the setting
 		g.coming.start()
 	}
 	if sparScreen != "" {
@@ -2500,9 +2397,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && rl.IsKeyPressed(rl.KeyZ) {
 				g.pressFly(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), showDebug)
 			}
-			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
-				g.pressV()
-			}
 			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
 				sc.plot.toggle(valley, g.land.Grid(), g.land.Layout.Place(me))
 			}
@@ -2521,9 +2415,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if !hidden && rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				was := g.mode
-				if g.changeMode(); g.mode == building || (g.mode != was && g.third) {
-					// Build mode (#280), and fighting mode in third person
-					// (#284), aim with the captured mouse.
+				if g.changeMode(); g.mode == building || g.mode != was {
+					// Build mode (#280) and fighting mode (#284) aim with the captured mouse.
 					toggled = true
 				}
 			}
@@ -2532,7 +2425,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if captured {
 					pointer = rl.GetMousePosition()
 					g.onSlot = 0
-					if g.third && !g.flying {
+					if !g.flying {
 						// Both modes aim from the middle of the screen: the
 						// cursor comes back there when it is freed (#280, #284).
 						pointer = rl.NewVector2(float32(rl.GetScreenWidth())/2, float32(rl.GetScreenHeight())/2)
@@ -2540,7 +2433,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					rl.DisableCursor()
 				} else {
 					rl.EnableCursor()
-					if g.third && !g.flying {
+					if !g.flying {
 						rl.SetMousePosition(int(pointer.X), int(pointer.Y))
 					}
 				}
@@ -2570,6 +2463,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" {
 			g.passSlow(float64(rl.GetFrameTime()), loading.done() && !g.coming.covered() && !g.busy() && rl.IsWindowFocused())
 		}
+		g.easeCamera(float64(rl.GetFrameTime()))
 		g.aim()
 		// A click on the bar of buttons, or on the level or the weapon,
 		// opens its menu, and is not also a place, a break or a blow (#337).
@@ -2726,9 +2620,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			rl.SetMousePosition(int(freePointer[0]), int(freePointer[1]))
 		}
 		rl.BeginDrawing()
-		// The reticule marks the middle of the screen. A plain first-person
-		// screenshot leaves it out, so the picture is of the valley alone.
-		reticule := screenshot == "" || demo || (g.third && !g.flying)
+		// The reticule marks the middle of the screen. A screenshot from the
+		// free camera leaves it out, so the picture is of the valley alone.
+		reticule := screenshot == "" || demo || !g.flying
 		g.lightFigure(rl.GetFrameTime())
 		parts.run("crowd", func() { sc.others = g.crowd(float64(rl.GetFrameTime())) })
 		now := g.now()
@@ -2768,20 +2662,19 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.charms = g.passCharms(float64(rl.GetFrameTime())) // #466
 		sc.echoes = g.passEchoes(&sc.charms)                 // #486
 		sc.bubbles = g.bubblesNow()                          // #609
-		sc.arms = g.viewmodel(seen)
-		who := g.figure()
-		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
+		who := g.ownBody()
+		if who != nil {
+			who.Fade = g.ownFade() // the camera is close, and it would fill the view
+		}
+		g.followTrails(float64(rl.GetFrameTime()), who)
 		parts.run("follow", func() {
-			sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
+			sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(who)...), g.burstRuns()...))
 		})
 		g.lootDemo(now, loading.done(), screenshot != "", benchSeconds > 0) // loot_demo.go
 		g.snd.frame(g, sc, sc.volley, loading.done(), float64(rl.GetFrameTime()))
 		sc.loot = g.lootNow(now) // #604
 		sc.showStands(g, now, loading.done(), screenshot != "")
-		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
-		if sc.arms != nil {
-			sc.armsTrail = &g.trail
-		}
+		sc.trails = g.trails(who != nil)
 		sc.room = g.at.realm == proto.Workshop
 		if !sc.room {
 			g.leaveBoxTools()
@@ -2908,7 +2801,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawSaid(line, g.promptTop(sc.hud.H())) // #624
 			}
 			if !g.menu.open {
-				sc.drawBurstEdge(g)                                        // #367 part 4
 				sc.drawXPFloats(g.levels, &seen, g.settings.ReducedMotion) // #367 part 4
 				sc.drawLevels(g.levels, g.settings.ReducedMotion)          // #322
 				sc.drawToasts(g, g.settings.ReducedMotion)                 // #323
@@ -3002,8 +2894,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == 0 && strike == "" {
 				// The body has stood still while the land loaded: let it
-				// take its stance, as it has in play by then (#356: the
-				// first-person arms showed only the weapon's tip).
+				// take its stance, as it has in play by then (#356).
 				g.settleBody()
 			}
 			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
@@ -3090,10 +2981,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		rl.DrawText(help, 12, debugY, 18, rl.RayWhite)
 		rl.DrawText(tools, 12, debugY+48, 18, rl.RayWhite)
-		if g.third || g.flying {
-			m := &models[g.model]
-			rl.DrawText(fmt.Sprintf("F6 next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, debugY+72, 18, rl.RayWhite)
-		}
+		m := &models[g.model]
+		rl.DrawText(fmt.Sprintf("F6 next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, debugY+72, 18, rl.RayWhite)
 		status := fmt.Sprintf("%d faces, %d drawn   %d fps   L look: %s   remesh %.1f ms (most %.1f), %d waiting",
 			sc.faces, sc.drawn, rl.GetFPS(), sc.look, ms(remeshLast), ms(remeshMost), sc.waiting())
 		if !loading.done() {
@@ -3115,11 +3004,7 @@ func (g *game) buildToolHelp() string {
 	if g.smallInHand() != nil {
 		return "Left click take   Right click place   1-8 or wheel pick a slot   R/G turn   J flip   Arrows nudge   B fighting mode"
 	}
-	tools := "Left mouse break   Right mouse place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
-	if g.third {
-		tools = "Left click break   Right click place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
-	}
-	return tools
+	return "Left click break   Right click place   1-8 or wheel pick a slot   R/T brush size   C chip pieces off   B fighting mode"
 }
 
 // startInitialMeshing finishes changes made only to the client's initial

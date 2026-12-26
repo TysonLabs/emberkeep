@@ -7,8 +7,8 @@ import (
 
 func TestAPictureIsNamedForWhatItShows(t *testing.T) {
 	none := func(string) bool { return false }
-	got := pictureName("out", []string{"Ironbound, mid-game gear", "ready sprint", "first person", "332ms"}, none)
-	if want := filepath.Join("out", "ironbound-mid-game-gear-ready-sprint-first-person-332ms.png"); got != want {
+	got := pictureName("out", []string{"Ironbound, mid-game gear", "ready sprint", "blocking", "332ms"}, none)
+	if want := filepath.Join("out", "ironbound-mid-game-gear-ready-sprint-blocking-332ms.png"); got != want {
 		t.Errorf("got %s, want %s", got, want)
 	}
 	if got := pictureName("", []string{"", "  "}, none); got != "picture.png" {

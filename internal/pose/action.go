@@ -1,6 +1,9 @@
 package pose
 
-import "math"
+import (
+	"encoding/json"
+	"math"
+)
 
 // An action is a thing the body does on top of how it moves: a swing of a
 // sword, a block, a spell. It takes over the arms and the turn of the body
@@ -25,9 +28,10 @@ type Action struct {
 	// its end. An action from a clip file has at least two; one with none
 	// (a creature's bite) lays nothing over the pose.
 	Keys []Key
-	// FP is the first-person block's keys, at times of their own on the
-	// same clock: none when the clip has no block (firstperson.go).
-	FP []Key
+	// FirstPerson is the clip file's retired first_person block, as its
+	// bytes: nil when the file has none. Nothing plays it (#641). It is kept
+	// only so that saving a clip does not drop what was authored.
+	FirstPerson json.RawMessage
 	// Sounds are the clip's sound marks, in time order: a sound event each
 	// and when it starts. Only the client plays them (soundmark.go).
 	Sounds []SoundMark
@@ -365,65 +369,30 @@ func (a *Animator) overlay(p *Pose, move float64) {
 	if a.act == nil && !fading {
 		return
 	}
-	under, underOff := *p, Offsets{}
-	if a.fp != nil {
-		underOff = *a.fp
-	}
+	under := *p
 	if a.act != nil {
-		a.layClip(a.act, a.actAt, a.wrapFrom(), a.Held(), p, a.fp)
+		a.layClip(a.act, a.actAt, a.wrapFrom(), a.Held(), p)
 		a.maskClip(p, &under, a.act.Name, move)
 	}
 	if fading {
-		// From the clip faded out of, as it was left, to what is laid now:
-		// joints and first-person placement alike.
-		out, outOff := under, underOff
+		// From the clip faded out of, as it was left, to what is laid now.
+		out := under
 		if f := a.fade.from; f != nil {
-			off := &outOff
-			if a.fp == nil {
-				off = nil
-			}
-			a.layClip(f, a.fade.at, a.fade.at, a.fade.at >= f.Length(), &out, off)
+			a.layClip(f, a.fade.at, a.fade.at, a.fade.at >= f.Length(), &out)
 			a.maskClip(&out, &under, f.Name, move)
 		}
-		k := ease(a.fade.since / a.fade.length)
-		mixFrom(p, &out, k)
-		if a.fp != nil {
-			for side := range a.fp {
-				for c := range a.fp[side] {
-					a.fp[side][c] = outOff[side][c] + (a.fp[side][c]-outOff[side][c])*k
-				}
-			}
-		}
+		mixFrom(p, &out, ease(a.fade.since/a.fade.length))
 	}
 	// The relaxed rest (#270): a blow comes up from the relaxed pose, with
 	// the Ready guard coming in under it, over the relaxed block's time:
-	// the joints its own keys set from its first key too. Third person.
+	// the joints its own keys set from its first key too.
 	if k := a.guardIn(); k < 1 && a.act != nil {
 		mixFrom(p, &under, k)
 	}
 	// A dodge roll takes the action over (issue #202): the body blends
-	// from the action to what is under it, joints and placement alike.
+	// from the action to what is under it.
 	if h := a.tuckShare(); h > 0 {
 		mixFrom(p, &under, 1-h)
-		if a.fp != nil {
-			for side := range a.fp {
-				for c := range a.fp[side] {
-					a.fp[side][c] = underOff[side][c] + (a.fp[side][c]-underOff[side][c])*(1-h)
-				}
-			}
-		}
-	}
-	// Reduced motion: the action moves only part of the way from what is
-	// under it, joints and placement alike.
-	if w := a.travel; w > 0 && w < 1 {
-		mixFrom(p, &under, w)
-		if a.fp != nil {
-			for side := range a.fp {
-				for c := range a.fp[side] {
-					a.fp[side][c] = underOff[side][c] + (a.fp[side][c]-underOff[side][c])*w
-				}
-			}
-		}
 	}
 }
 
@@ -442,22 +411,15 @@ func (a *Animator) maskClip(p, under *Pose, clip string, move float64) {
 // layClip lays a clip's keys over a pose at a time from its start: its
 // last key's exact pose when held is set (a clip held at its end, or one
 // that has ended). since is when a blend of the clip that still goes on
-// began, or at for none (layFrom). off, when not nil, takes its
-// first-person block's placement, and the pose its first-person joints.
-func (a *Animator) layClip(c *Action, at, since float64, held bool, p *Pose, off *Offsets) {
+// began, or at for none (layFrom).
+func (a *Animator) layClip(c *Action, at, since float64, held bool, p *Pose) {
 	if held {
 		if len(c.Keys) > 0 {
-			layKey(&c.Keys[len(c.Keys)-1], p, c.Full, false)
-		}
-		if off != nil && c != a.fpSkip && len(c.FP) > 0 {
-			layFPKey(&c.FP[len(c.FP)-1], p, off)
+			layKey(&c.Keys[len(c.Keys)-1], p, c.Full)
 		}
 		return
 	}
-	layFrom(c.Keys, at, since, p, c.Full, false)
-	if off != nil && c != a.fpSkip {
-		layFP(c.FP, at, p, off)
-	}
+	layFrom(c.Keys, at, since, p, c.Full)
 }
 
 // wrapFrom gives when the earliest blend of the action going that still
@@ -490,26 +452,14 @@ func (a *Animator) stance(p *Pose, move float64) {
 	if w <= 0 || len(st.Keys) < 2 || !(st.Length() > 0) {
 		return
 	}
-	laid, off := a.layStance(st, math.Mod(a.readyAt, st.Length()), *p)
+	laid := layStance(st, math.Mod(a.readyAt, st.Length()), *p)
 	// The loop plays only while the body stands still (#232). On foot it
 	// holds the loop's first key, so a walk, a run or a sprint keeps a
 	// still Ready over its stride. The change takes the blending file's
 	// crossfade between the stance and walking, as layerMove does.
 	if moving := ease(a.layerMove); moving > 0 {
-		held, heldOff := a.layStance(st, 0, *p)
+		held := layStance(st, 0, *p)
 		mixToward(&laid, &held, moving)
-		for side := range off {
-			for c := range off[side] {
-				off[side][c] += (heldOff[side][c] - off[side][c]) * moving
-			}
-		}
-	}
-	if a.fp != nil && len(st.FP) > 0 && a.fpSkip != st {
-		for side := range off {
-			for c := range off[side] {
-				a.fp[side][c] += (off[side][c] - a.fp[side][c]) * w
-			}
-		}
 	}
 	// While the body moves, the layer mask keeps the movement in the bones
 	// it gives less than 1: the stance's shifts of the legs give way to
@@ -525,19 +475,10 @@ func (a *Animator) stance(p *Pose, move float64) {
 	mixEach(p, &laid, &ws)
 }
 
-// layStance gives a stance's keys laid over a pose at a time in its loop,
-// and, while FirstPerson works out a pose, its first-person block's
-// placement over the offsets so far.
-func (a *Animator) layStance(st *Action, at float64, under Pose) (Pose, Offsets) {
-	laid, off := under, Offsets{}
-	lay(st.Keys, at, &laid, st.Full, false)
-	if a.fp != nil {
-		off = *a.fp
-		if len(st.FP) > 0 && a.fpSkip != st {
-			layFP(st.FP, at, &laid, &off)
-		}
-	}
-	return laid, off
+// layStance gives a stance's keys laid over a pose at a time in its loop.
+func layStance(st *Action, at float64, under Pose) Pose {
+	lay(st.Keys, at, &under, st.Full)
+	return under
 }
 
 // advanceStance moves the body into the Ready stance or out of it, over

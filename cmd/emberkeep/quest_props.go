@@ -65,8 +65,8 @@ func (g *game) questThings(out *questShown) {
 			}
 			continue
 		}
-		if far > questThingSeen || p.State == proto.PropCarried && p.Who == me && !g.third {
-			continue // it would be in front of the eyes
+		if far > questThingSeen {
+			continue
 		}
 		if p.State == proto.PropCarried {
 			at[1] += headHigh

@@ -72,7 +72,7 @@ func TestTheSlashsFrames(t *testing.T) {
 		t.Errorf("HIT on frames %v, want only frame 20, at 333 ms", hits)
 	}
 	// The window shows that frame as HIT.
-	v.jumpForShot(shots[20], 0)
+	v.jumpForShot(shots[20])
 	if phase, hit := v.phase(); phase != "strike" || !hit {
 		t.Errorf("frame 20 shows %q, HIT %v; want strike, HIT", phase, hit)
 	}
@@ -266,7 +266,7 @@ func TestFrameOptions(t *testing.T) {
 		want  string
 	}{
 		{ok, []string{"frames-out", "motion"}, ""},
-		{ok, []string{"frames-out", "motion", "view", "model", "effects"}, ""},
+		{ok, []string{"frames-out", "motion", "model", "effects"}, ""},
 		{ok, []string{"frames-out"}, "-motion"},
 		{ok, []string{"frames-out", "motion", "out"}, "-out"},
 		{ok, []string{"frames-out", "motion", "snap"}, "-snap"},

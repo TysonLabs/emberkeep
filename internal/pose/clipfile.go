@@ -40,8 +40,9 @@ type clipFile struct {
 	// Events are the clip's sound marks (soundmark.go).
 	Events []SoundMarkFile `json:"events,omitempty"`
 	Keys   []keyFile       `json:"keys,omitempty"`
-	// FirstPerson is the optional first-person block (firstperson.go).
-	FirstPerson *fpFile `json:"first_person,omitempty"`
+	// FirstPerson is the retired first-person block (#641): any JSON, read
+	// past and kept as it is (Action.FirstPerson).
+	FirstPerson json.RawMessage `json:"first_person,omitempty"`
 	// Chain is the optional chain block (chain.go).
 	Chain *chainFile `json:"chain,omitempty"`
 }
@@ -106,7 +107,7 @@ func readClipNamed(name string, b []byte, named bool) (*Action, error) {
 	case f.Phases.WindUp == nil || f.Phases.Strike == nil || f.Phases.Recover == nil:
 		return nil, errors.New("phases needs windup_ms, strike_ms and recover_ms")
 	}
-	a := &Action{Name: *f.Action, Full: *f.Layer == "full", Hold: f.Hold != nil}
+	a := &Action{Name: *f.Action, Full: *f.Layer == "full", FirstPerson: f.FirstPerson, Hold: f.Hold != nil}
 	for _, p := range []struct {
 		name string
 		ms   float64
@@ -125,9 +126,6 @@ func readClipNamed(name string, b []byte, named bool) (*Action, error) {
 		return nil, fmt.Errorf("hit_ms %v is not in the strike, from %v to %v", *f.HitMS, *f.Phases.WindUp, *f.Phases.WindUp+*f.Phases.Strike)
 	}
 	if err := readKeys(a, f.Keys, a.Length()); err != nil {
-		return nil, err
-	}
-	if err := readFP(a, f.FirstPerson, a.Length()); err != nil {
 		return nil, err
 	}
 	if err := a.readSounds(f.Events); err != nil {
@@ -155,16 +153,13 @@ func readLoop(f *clipFile) (*Action, error) {
 	case !(*f.BlendMS >= 0 && *f.BlendMS <= 2000):
 		return nil, fmt.Errorf("blend_ms is %v: it is from 0 to 2000", *f.BlendMS)
 	}
-	a := &Action{Name: *f.Action, Full: *f.Layer == "full", Loop: true, Blend: *f.BlendMS / 1000}
+	a := &Action{Name: *f.Action, Full: *f.Layer == "full", FirstPerson: f.FirstPerson, Loop: true, Blend: *f.BlendMS / 1000}
 	if len(f.Keys) > 0 && f.Keys[len(f.Keys)-1].MS != nil {
 		if end := *f.Keys[len(f.Keys)-1].MS; !(end > 0) {
 			return nil, fmt.Errorf("key %d: a loop's last key is after 0 ms", len(f.Keys))
 		}
 	}
 	if err := readKeys(a, f.Keys, -1); err != nil {
-		return nil, err
-	}
-	if err := readFP(a, f.FirstPerson, a.Length()); err != nil {
 		return nil, err
 	}
 	if err := a.readSounds(f.Events); err != nil {
@@ -180,16 +175,13 @@ func readLoop(f *clipFile) (*Action, error) {
 // readOnce reads a clip that plays once and does not hit: keys, and
 // neither phases nor a hit. Its length is its last key's time.
 func readOnce(f *clipFile) (*Action, error) {
-	a := &Action{Name: *f.Action, Full: *f.Layer == "full", NoHit: true, Hold: f.Hold != nil}
+	a := &Action{Name: *f.Action, Full: *f.Layer == "full", FirstPerson: f.FirstPerson, NoHit: true, Hold: f.Hold != nil}
 	if len(f.Keys) > 0 && f.Keys[len(f.Keys)-1].MS != nil {
 		if end := *f.Keys[len(f.Keys)-1].MS; !(end > 0) {
 			return nil, fmt.Errorf("key %d: the last key is after 0 ms", len(f.Keys))
 		}
 	}
 	if err := readKeys(a, f.Keys, -1); err != nil {
-		return nil, err
-	}
-	if err := readFP(a, f.FirstPerson, a.Length()); err != nil {
 		return nil, err
 	}
 	if err := a.readSounds(f.Events); err != nil {
@@ -289,7 +281,8 @@ func readKey(kf keyFile, last, full bool) (Key, error) {
 // WriteClip writes an action as a clip file, always the same way for the
 // same action: the fields in a fixed order, the keys in time order, each
 // key's joints in the order of Joints, two spaces for each level, and
-// each number written short but read back exactly as it is held.
+// each number written short but read back exactly as it is held. A retired
+// first_person block is written back as its own bytes.
 func WriteClip(a *Action) []byte {
 	var b bytes.Buffer
 	layer := "upper"
@@ -355,22 +348,13 @@ func WriteClip(a *Action) []byte {
 		}
 		b.WriteByte('\n')
 	}
-	if len(a.FP) == 0 && len(a.Chain) == 0 {
-		b.WriteString("  ]\n}\n")
-		return b.Bytes()
-	}
-	last := strconv.FormatFloat(end, 'f', -1, 64)
-	if a.Loop || a.NoHit {
-		last = ms(a.Length())
-	}
-	b.WriteString("  ],\n")
-	if len(a.FP) > 0 {
-		writeFP(&b, a, ms, last)
-		if len(a.Chain) > 0 {
-			b.WriteString(",\n")
-		}
+	b.WriteString("  ]")
+	if len(a.FirstPerson) > 0 { // the retired block, byte for byte
+		b.WriteString(",\n  \"first_person\": ")
+		b.Write(a.FirstPerson)
 	}
 	if len(a.Chain) > 0 {
+		b.WriteString(",\n")
 		writeChain(&b, a, ms)
 	}
 	b.WriteString("\n}\n")
@@ -502,7 +486,7 @@ func UseClips(clips map[string]*Action) {
 			continue
 		}
 		a.WindUp, a.Strike, a.Recover, a.Hit = c.WindUp, c.Strike, c.Recover, c.Hit
-		a.Keys, a.Full, a.Arms, a.Blend, a.FP = c.Keys, c.Full, c.Arms, c.Blend, c.FP
+		a.Keys, a.Full, a.Arms, a.Blend, a.FirstPerson = c.Keys, c.Full, c.Arms, c.Blend, c.FirstPerson
 		a.Sounds, a.Chain = c.Sounds, c.Chain
 	}
 }

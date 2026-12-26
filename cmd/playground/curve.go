@@ -70,7 +70,7 @@ func (v *viewer) drawCurve() {
 	if !ok {
 		return
 	}
-	seg, ok := segmentAt(v.track(a).Keys(), t)
+	seg, ok := segmentAt(a.Keys, t)
 	if !ok {
 		return
 	}
@@ -169,8 +169,7 @@ func (v *viewer) curveMouse() bool {
 		v.curveDrag = 0
 		return false
 	}
-	tr := v.track(a)
-	seg, ok := segmentAt(tr.Keys(), t)
+	seg, ok := segmentAt(a.Keys, t)
 	box := graphBox(rl.GetScreenWidth(), rl.GetScreenHeight())
 	at := rl.GetMousePosition()
 	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld {
@@ -178,7 +177,7 @@ func (v *viewer) curveMouse() bool {
 		if ok && seg.key.Ease == pose.Curve {
 			if which := handleNear(box, seg.key.Handles, at); which != 0 {
 				v.curveDrag, v.curveKey = which, seg.index
-				before := snapshot{act: a, clip: a.State(), posed: v.posed.pose, posedOff: v.posed.off, posedFP: v.posed.fp}
+				before := snapshot{act: a, clip: a.State(), posed: v.posed.pose}
 				v.curveBefore = &before // kept for undo once the drag changes something
 			}
 		}
@@ -190,17 +189,17 @@ func (v *viewer) curveMouse() bool {
 		return true // the moment moved off the key: hold the drag, change nothing
 	}
 	x, y := graphPoint(box, at)
-	v.setHandles(a, tr, seg.index, dragHandle(seg.key.Handles, v.curveDrag, x, y))
+	v.setHandles(a, seg.index, dragHandle(seg.key.Handles, v.curveDrag, x, y))
 	return true
 }
 
 // setHandles sets a key's curve handles, as a drag leaves them, and plays
 // the clip with them.
-func (v *viewer) setHandles(a *pose.Action, tr pose.Track, key int, h [4]float64) {
-	if tr.Keys()[key].Handles == h {
+func (v *viewer) setHandles(a *pose.Action, key int, h [4]float64) {
+	if a.Keys[key].Handles == h {
 		return
 	}
-	if err := tr.SetHandles(key, h); err != nil {
+	if err := a.SetHandles(key, h); err != nil {
 		v.ed.say(err.Error(), true)
 		return
 	}
@@ -210,9 +209,9 @@ func (v *viewer) setHandles(a *pose.Action, tr pose.Track, key int, h [4]float64
 		v.curveBefore = nil
 	}
 	v.markDirty(a)
-	held, off := v.posed.pose, v.posed.off
+	held := v.posed.pose
 	v.relayout()
 	if v.posed.on {
-		v.posed.pose, v.posed.off = held, off // a pose set by hand stays
+		v.posed.pose = held // a pose set by hand stays
 	}
 }

@@ -103,18 +103,18 @@ func TestANewMovementIsPlayedSteppedAndEdited(t *testing.T) {
 		t.Errorf("stepping stops at %v, want the end", at)
 	}
 	// The phases cannot be moved; the end can, into the rest after it.
-	v.change("hit", func(a pose.Track, t float64, _ beneath) error { return a.A.SetHit(t) })
+	v.change("hit", func(a *pose.Action, t float64, _ pose.Pose) error { return a.SetHit(t) })
 	if !v.ed.noteBad || !strings.Contains(v.ed.note, "does not hit") {
 		t.Errorf("moving the hit: %q", v.ed.note)
 	}
 	v.jump(newMoveLength + 0.3)
 	v.repose()
-	v.changeIn(true, "the action ends here", func(a pose.Track, t float64, _ beneath) error { return a.A.EndAt(t) })
+	v.changeIn(true, "the action ends here", func(a *pose.Action, t float64, _ pose.Pose) error { return a.EndAt(t) })
 	if v.ed.noteBad || math.Abs(wave.Length()-1.3) > 1e-9 {
 		t.Fatalf("made longer: %q, length %v", v.ed.note, wave.Length())
 	}
 	// Hold: the last pose stays through the rest.
-	v.changeIn(true, "hold changed", func(a pose.Track, _ float64, _ beneath) error { return a.A.SetHold(!a.A.Hold) })
+	v.changeIn(true, "hold changed", func(a *pose.Action, _ float64, _ pose.Pose) error { return a.SetHold(!a.Hold) })
 	if v.ed.noteBad || !wave.Hold {
 		t.Fatalf("hold: %q", v.ed.note)
 	}

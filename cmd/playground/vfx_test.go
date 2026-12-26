@@ -129,15 +129,12 @@ func TestMaterialIsTheGround(t *testing.T) {
 func TestCamReadsPresetsAndNumbers(t *testing.T) {
 	for _, name := range []string{"third", "TOP", "low", "side"} {
 		c, err := parseCam(name)
-		if err != nil || c.first {
+		if err != nil {
 			t.Errorf("%s: %+v %v", name, c, err)
 		}
 	}
 	if c, _ := parseCam("third"); c.cam != homeCamera {
 		t.Errorf("third is %+v, want the window's start camera", c.cam)
-	}
-	if c, err := parseCam("first"); err != nil || !c.first {
-		t.Errorf("first: %+v %v", c, err)
 	}
 	c, err := parseCam("-90, 30, 10")
 	if err != nil {
@@ -180,7 +177,7 @@ func TestCamReadsPresetsAndNumbers(t *testing.T) {
 			t.Errorf("-cam %s changes without mouse input: %+v to %+v", at, extreme.cam, got)
 		}
 	}
-	for _, bad := range []string{"near", "1,2", "1,2,3,4", "x,10,5", "0,90,5", "0,-20,5", "0,10,0.1", "0,10,500", "NaN,10,5"} {
+	for _, bad := range []string{"first", "near", "1,2", "1,2,3,4", "x,10,5", "0,90,5", "0,-20,5", "0,10,0.1", "0,10,500", "NaN,10,5"} {
 		if _, err := parseCam(bad); err == nil {
 			t.Errorf("-cam %s is taken", bad)
 		}
@@ -188,29 +185,11 @@ func TestCamReadsPresetsAndNumbers(t *testing.T) {
 }
 
 func TestCamGoesWithTheOtherOptions(t *testing.T) {
-	third, _ := parseCam("top")
-	first, _ := parseCam("first")
-	for _, c := range []struct {
-		cam   camSpec
-		given []string
-		view  string
-		sheet bool
-		says  string
-	}{
-		{cam: third},
-		{cam: third, sheet: true},
-		{cam: third, given: []string{"view"}, view: "both"},
-		{cam: first},
-		{cam: first, given: []string{"view"}, view: "first"},
-		{cam: third, given: []string{"angle"}, says: "give one"},
-		{cam: first, sheet: true, says: "first-person sheet"},
-		{cam: first, given: []string{"view"}, view: "both", says: "different views"},
-		{cam: third, given: []string{"view"}, view: "first", says: "shows none"},
-	} {
-		err := checkCam(c.cam, givenOf(c.given...), c.view, c.sheet)
-		if (c.says == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.says)) {
-			t.Errorf("%+v: %v, want %q", c, err, c.says)
-		}
+	if err := checkCam(givenOf("cam", "out")); err != nil {
+		t.Errorf("-cam with -out: %v", err)
+	}
+	if err := checkCam(givenOf("cam", "angle")); err == nil || !strings.Contains(err.Error(), "give one") {
+		t.Errorf("-cam with -angle: %v", err)
 	}
 }
 

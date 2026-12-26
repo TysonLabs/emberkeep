@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -23,7 +22,7 @@ import (
 //	OUTFIT_SHEETS=/tmp/sheets go test -run TestDrawOutfitSheets ./cmd/internal/figure
 //
 // writes one picture for each outfit: how it grows, its rest and its held
-// pose, first person, and its shape in black.
+// pose, and its shape in black.
 
 // painter is a picture with a depth for each pixel, seen from an eye.
 type painter struct {
@@ -171,22 +170,6 @@ func (p *painter) figure(f *Figure, o *Outfit) {
 	}
 }
 
-// eyes paints what the keeper's own eyes see of the arms and the outfit.
-func (p *painter) eyes(f *FirstPerson, o *Outfit) {
-	placed := f.place()
-	for bone, g := range f.Model.sculpt.parts() {
-		if f.Drawn(bone) {
-			p.part(g, placed[bone], false)
-		}
-	}
-	p.part(o.main.grid(), placed[MainHand.bone()].Then(f.main().at), false)
-	for _, w := range o.Worn {
-		if w.View != nil {
-			p.part(w.of.grid(), f.Camera().Then(*w.View), false)
-		}
-	}
-}
-
 // outfitClip reads a stance of an outfit's, from data/animation.
 func outfitClip(t testing.TB, name string) (*pose.Action, []byte) {
 	t.Helper()
@@ -202,7 +185,7 @@ func outfitClip(t testing.TB, name string) (*pose.Action, []byte) {
 }
 
 // outfitPose gives a stance of an outfit's, by its part's name, at a time.
-func outfitPose(t testing.TB, name string, body pose.Body, at float64) (third, first pose.Pose, off pose.Offsets) {
+func outfitPose(t testing.TB, name string, body pose.Body, at float64) pose.Pose {
 	t.Helper()
 	stance, _ := outfitClip(t, name)
 	defer lend(name, stance)() // an animator plays only a clip that is known
@@ -212,8 +195,7 @@ func outfitPose(t testing.TB, name string, body pose.Body, at float64) (third, f
 	for range int(at * 60) {
 		a.Advance(in, 1.0/60)
 	}
-	first, off = a.FirstPerson()
-	return a.Pose(), first, off
+	return a.Pose()
 }
 
 func TestDrawOutfitSheets(t *testing.T) {
@@ -251,7 +233,7 @@ func TestDrawOutfitSheets(t *testing.T) {
 			panels = append(panels, p)
 		}
 		stand := func(stance string, model int, at, yaw float64, black bool) {
-			third, _, _ := outfitPose(t, o.Rest+"-"+stance, models[model].Body, at)
+			third := outfitPose(t, o.Rest+"-"+stance, models[model].Body, at)
 			f := &Figure{Model: &models[model], Pose: third, Main: o.Main}
 			p := newPainter(w*fine, h*fine, [3]float64{0, 2.1, 0}, yaw, 9, 7.8, 40)
 			if p.black = black; !black {
@@ -260,28 +242,15 @@ func TestDrawOutfitSheets(t *testing.T) {
 			p.figure(f, o)
 			panels = append(panels, p)
 		}
-		eyes := func(stance string) {
-			_, first, off := outfitPose(t, o.Rest+"-"+stance, models[0].Body, 0)
-			f := &FirstPerson{Model: &models[0], Pose: first, Main: o.Main, View: viewmodel.Tuned().Moved(off)}
-			// As wide as the game's window, with its field of view.
-			p := &painter{cam: f.Camera(), zoom: float64(w*fine) * 9 / 16 / 2 / math.Tan(35*math.Pi/180)}
-			p.clear(w*fine, h*fine)
-			p.eyes(f, o)
-			bar := h * fine * 7 / 32
-			draw.Draw(p.img, image.Rect(0, 0, w*fine, bar), image.Black, image.Point{}, draw.Src)
-			draw.Draw(p.img, image.Rect(0, h*fine-bar, w*fine, h*fine), image.Black, image.Point{}, draw.Src)
-			panels = append(panels, p)
-		}
 		if len(set) > 3 { // the other seasons
 			for _, look := range set[3:] {
 				p := newPainter(w*fine, h*fine, [3]float64{0, 1.75, 0}, 75, 9, 4.4, 40)
-				third, _, _ := outfitPose(t, o.Rest+"-idle", models[0].Body, 0)
+				third := outfitPose(t, o.Rest+"-idle", models[0].Body, 0)
 				p.floor()
 				p.figure(&Figure{Model: &models[0], Pose: third, Main: o.Main}, look)
 				panels = append(panels, p)
 			}
 		}
-		eyes("ready")
 		for _, stance := range []string{"idle", "ready"} {
 			stand(stance, 0, 0, 40, false)
 			stand(stance, 0, 0, 90, false)

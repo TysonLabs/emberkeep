@@ -11,14 +11,13 @@ import (
 )
 
 // Warnings at the top of the window (#220): when a check or a path needs a
-// shield or a sword and the character chosen holds none, and when the
-// first-person keys follow a third-person key's body joints. They show in
-// the window, in -snap pictures and -frames-out frames, and in -check. No
-// other character is chosen in its place.
+// shield or a sword and the character chosen holds none. They show in the
+// window, in -snap pictures and -frames-out frames, and in -check. No other
+// character is chosen in its place.
 
-// gearNeeds says what the movement shown, the view and the onion skin
-// need held: a sword for an armed action or the edge's paths, a shield for
-// the shield's blows and the first-person view's shield and fist checks.
+// gearNeeds says what the movement shown and the onion skin need held: a
+// sword for an armed action or the edge's paths, a shield for the shield's
+// blows.
 func (v *viewer) gearNeeds() (sword, shield string) {
 	if v.beast.Kind != nil || v.clip == nil {
 		return "", ""
@@ -30,11 +29,8 @@ func (v *viewer) gearNeeds() (sword, shield string) {
 	case v.onion.mode == onionPath:
 		sword = "the edge ticks"
 	}
-	switch {
-	case act == pose.Slam || act == pose.Block:
+	if act == pose.Slam || act == pose.Block {
 		shield = "the " + act.Name
-	case v.view != thirdView:
-		shield = "the first-person shield and fist checks"
 	}
 	return sword, shield
 }
@@ -87,29 +83,18 @@ func (v *viewer) modelWith(slot figure.Slot) string {
 	return first
 }
 
-// windowWarnings are the lines drawn at the top of the window.
-func (v *viewer) windowWarnings() []string {
-	out := v.gearWarnings()
-	if v.view != thirdView || (v.posed.on && v.posed.fp) {
-		for _, w := range v.fpFollows() {
-			out = append(out, "warning: "+w)
-		}
-	}
-	return out
-}
-
 // drawWarnings draws the warnings across the top of the window, under the
 // first two lines of words, on a band of their own so they read over the
-// scene and the first-person view.
+// scene.
 func (v *viewer) drawWarnings() {
-	lines := v.windowWarnings()
+	lines := v.gearWarnings()
 	if len(lines) == 0 {
 		return
 	}
 	const size, step = 18, 22
 	y := int32(62)
-	if v.onion.edge.words() != "" && v.onion.mode == onionPath && v.view != firstView {
-		y += 24 // under the third-person edge readout
+	if v.onion.edge.words() != "" && v.onion.mode == onionPath {
+		y += 24 // under the edge readout
 	}
 	w := int32(0)
 	for _, l := range lines {

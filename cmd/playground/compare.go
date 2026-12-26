@@ -9,7 +9,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -38,7 +37,7 @@ type comparing struct {
 	// where it was read from.
 	data      *datadir.Set
 	dataPath  string
-	dataWorld dataWorld // B's clips, placement and blending, with data
+	dataWorld dataWorld // B's clips and blending, with data
 	b         side      // B's own state, kept between frames
 	bLast     float64
 	aClip     *clip // A's clip B was laid out for: a new one lays B out again
@@ -51,32 +50,30 @@ type side struct {
 	anim   pose.Animator
 	mo     moment
 	onion  onion
-	fp     firstPerson
 	canvas figure.Canvas
 	landed float64
 }
 
 // sideOf takes the viewer's side state.
 func sideOf(v *viewer) side {
-	return side{clip: v.clip, anim: v.anim, mo: v.mo, onion: v.onion, fp: v.fp, canvas: v.side, landed: v.landed}
+	return side{clip: v.clip, anim: v.anim, mo: v.mo, onion: v.onion, canvas: v.side, landed: v.landed}
 }
 
 // put puts a side's state in the viewer.
 func (s side) put(v *viewer) {
-	v.clip, v.anim, v.mo, v.onion, v.fp, v.side, v.landed = s.clip, s.anim, s.mo, s.onion, s.fp, s.canvas, s.landed
+	v.clip, v.anim, v.mo, v.onion, v.side, v.landed = s.clip, s.anim, s.mo, s.onion, s.canvas, s.landed
 }
 
 // dataWorld is what a data folder puts in use that B's clip plays by: each
-// clip's keys and timing, the first-person placement and the blending.
+// clip's keys and timing, and the blending.
 type dataWorld struct {
 	clips map[*pose.Action]pose.ClipState
-	view  viewmodel.Settings
 	blend *pose.Blending
 }
 
 // worldNow takes what is in use.
 func worldNow() dataWorld {
-	w := dataWorld{clips: map[*pose.Action]pose.ClipState{}, view: viewmodel.Tuned(), blend: pose.BlendingInUse()}
+	w := dataWorld{clips: map[*pose.Action]pose.ClipState{}, blend: pose.BlendingInUse()}
 	for _, a := range pose.AllClips() {
 		w.clips[a] = a.State()
 	}
@@ -87,10 +84,9 @@ func worldNow() dataWorld {
 }
 
 // worldOf gives what a data folder puts in use: its clip for each clip in
-// use (a new movement it does not have keeps its own), its placement and
-// its blending.
+// use (a new movement it does not have keeps its own) and its blending.
 func worldOf(set *datadir.Set) dataWorld {
-	w := dataWorld{clips: map[*pose.Action]pose.ClipState{}, view: set.View, blend: set.Blending}
+	w := dataWorld{clips: map[*pose.Action]pose.ClipState{}, blend: set.Blending}
 	for name, a := range pose.AllClips() {
 		if c := set.Clips[name]; c != nil {
 			w.clips[a] = c.State()
@@ -109,7 +105,6 @@ func (w dataWorld) use() {
 	for a, s := range w.clips {
 		a.SetState(s)
 	}
-	viewmodel.Use(w.view)
 	pose.UseBlending(w.blend)
 }
 
@@ -183,7 +178,7 @@ func (v *viewer) restartB() {
 }
 
 // asB runs do with B's state in the viewer: its movement, moment, paths
-// and canvases, and with -compare-data its folder's clips in use. A's
+// and canvas, and with -compare-data its folder's clips in use. A's
 // come back after. Posing is A's: B shows its own moment.
 func (v *viewer) asB(do func()) {
 	c := &v.cmp
@@ -193,7 +188,6 @@ func (v *viewer) asB(do func()) {
 		mine = worldNow()
 		c.dataWorld.use()
 	}
-	c.b.fp.overlay = v.fp.overlay
 	posed := v.posed.on
 	v.posed.on = false
 	c.b.put(v)
@@ -234,21 +228,21 @@ func (v *viewer) phaseB() (phase string, hit bool) {
 	return phase, hit
 }
 
-// drawScenes draws the character and its world: as the view shows it,
+// drawScenes draws the character and its world,
 // or the two of a compare view.
-func (v *viewer) drawScenes(st *stage, carved *carvedGround, frame int) error {
+func (v *viewer) drawScenes(st *stage, carved *carvedGround) error {
 	sw, sh := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
 	whole := rl.NewRectangle(0, 0, sw, sh)
 	if !v.cmp.on || v.models[v.model].Kind != nil {
-		return v.drawWorld(st, carved, frame, whole, false)
+		return v.drawWorld(st, carved, whole, false)
 	}
 	v.followB()
-	a, b := compareRegions(whole, v.view, v.cmp.mode)
-	if err := v.drawWorld(st, carved, frame, a, false); err != nil {
+	a, b := compareRegions(whole, v.cmp.mode)
+	if err := v.drawWorld(st, carved, a, false); err != nil {
 		return err
 	}
 	var err error
-	v.asB(func() { err = v.drawWorld(st, carved, frame, b, v.cmp.mode == compareOverlay) })
+	v.asB(func() { err = v.drawWorld(st, carved, b, v.cmp.mode == compareOverlay) })
 	if err != nil {
 		return err
 	}
@@ -257,15 +251,10 @@ func (v *viewer) drawScenes(st *stage, carved *carvedGround, frame int) error {
 }
 
 // compareRegions gives where A and B are drawn: the whole window for both
-// when overlaid; side by side, the left half and the right, or with both
-// views (first and third person) the top half and the bottom.
-func compareRegions(whole rl.Rectangle, view, mode int) (a, b rl.Rectangle) {
-	switch {
-	case mode == compareOverlay:
+// when overlaid; side by side, the left half and the right.
+func compareRegions(whole rl.Rectangle, mode int) (a, b rl.Rectangle) {
+	if mode == compareOverlay {
 		return whole, whole
-	case view == bothView:
-		h := whole.Height / 2
-		return rl.NewRectangle(whole.X, whole.Y, whole.Width, h), rl.NewRectangle(whole.X, whole.Y+h, whole.Width, h)
 	}
 	w := whole.Width / 2
 	return rl.NewRectangle(whole.X, whole.Y, w, whole.Height), rl.NewRectangle(whole.X+w, whole.Y, w, whole.Height)
@@ -296,7 +285,7 @@ func (v *viewer) compareWords() (a, b string) {
 	if hit {
 		b += " HIT"
 	}
-	if v.onion.mode == onionPath && v.view != firstView {
+	if v.onion.mode == onionPath {
 		v.asB(func() {
 			if w := v.onion.edge.words(); w != "" {
 				b += "   " + w
@@ -340,16 +329,12 @@ func (v *viewer) toggleCompare() {
 		return
 	}
 	v.cmp.mode = (v.cmp.mode + 1) % len(compareModeNames)
-	v.restartB() // the canvases change size
+	v.restartB() // the canvas changes size
 	v.ed.say("compare: "+compareModeNames[v.cmp.mode], false)
 }
 
-// unloadCompare frees B's canvases.
-func (v *viewer) unloadCompare() {
-	v.cmp.b.fp.world.Unload()
-	v.cmp.b.fp.arms.Unload()
-	v.cmp.b.canvas.Unload()
-}
+// unloadCompare frees B's canvas.
+func (v *viewer) unloadCompare() { v.cmp.b.canvas.Unload() }
 
 // compareNote is said on the terminal when B's folder is read once.
 func compareNote(o compareOptions) {

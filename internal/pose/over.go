@@ -12,9 +12,9 @@ func (a *Action) Over(p Pose, t float64) Pose {
 		return p
 	}
 	if t >= a.Length() {
-		layKey(&a.Keys[len(a.Keys)-1], &p, a.Full, false)
+		layKey(&a.Keys[len(a.Keys)-1], &p, a.Full)
 	} else {
-		lay(a.Keys, max(t, 0), &p, a.Full, false)
+		lay(a.Keys, max(t, 0), &p, a.Full)
 	}
 	if s := p.Soles(); a.Full && p.Tumble == 0 {
 		p.Hips -= min(s[0], s[1], 0)

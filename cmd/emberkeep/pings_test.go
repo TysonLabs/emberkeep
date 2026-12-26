@@ -273,7 +273,6 @@ func TestASignEndsWhenISwitchParties(t *testing.T) {
 func TestPingPicturesShowTheHUD(t *testing.T) {
 	for _, name := range []string{"party-hud", "pings", "ping-wheel"} {
 		g := fighter()
-		g.third = true
 		showMenu(g, name)
 		if !drawsGameUI("picture.png", false, g) {
 			t.Errorf("-menu %s hides the party HUD", name)

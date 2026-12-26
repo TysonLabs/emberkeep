@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -28,8 +27,7 @@ import (
 // saves <weapon>.png for each weapon in the folder, a row of cells in the
 // order of the weapon's skills with its basic attack first, and under it
 // the same skills a tenth of a second after their hit, and
-// <weapon>-clips.png, a row for each skill with its whole clip in colour;
-// <weapon>-first.png is the same as the player sees it in first person.
+// <weapon>-clips.png, a row for each skill with its whole clip in colour.
 
 // paper is a picture being drawn, with a depth for each point.
 type paper struct {
@@ -40,7 +38,6 @@ type paper struct {
 	scale, floor float64
 	black        bool
 	yaw, pitch   float64 // the camera, in radians: 0, 0 sees the right side, ahead to the right
-	eyes         bool    // seen from the origin through the character's own eyes, looking along +x
 }
 
 func newPaper(w, h int, black bool) *paper {
@@ -74,12 +71,6 @@ func (k *keeper) lowest(q *pose.Pose) float64 {
 
 // see gives where a point is on the picture, and how near it is.
 func (p *paper) see(v [3]float64) (x, y, near float64) {
-	if p.eyes {
-		h := float64(p.img.Rect.Dy())
-		ahead := max(v[0], 0.02)
-		far := h / 2 / math.Tan(eyesFOV/2*math.Pi/180) / ahead
-		return float64(p.img.Rect.Dx())/2 + v[2]*far, h/2 - v[1]*far, -v[0]
-	}
 	c, s := math.Cos(p.yaw), math.Sin(p.yaw)
 	right, toward := v[0]*c+v[2]*s, -v[0]*s+v[2]*c
 	up := v[1]*math.Cos(p.pitch) - toward*math.Sin(p.pitch)
@@ -110,9 +101,6 @@ func (p *paper) grid(g *grid, at rig.Mat) {
 }
 
 func (p *paper) triangle(x, y, z [3]float64, c color.RGBA) {
-	if p.eyes && max(z[0], z[1], z[2]) > -0.05 {
-		return // at the eye or behind it
-	}
 	w, h := p.img.Rect.Dx(), p.img.Rect.Dy()
 	area := (x[1]-x[0])*(y[2]-y[0]) - (x[2]-x[0])*(y[1]-y[0])
 	if math.Abs(area) < 1e-9 {
@@ -179,40 +167,8 @@ func (k *keeper) draw(p *paper, q *pose.Pose, f progress.Type) {
 		p.grid(k.shieldG, at[OffHand.bone()].Then(k.shield.at))
 		return
 	}
-	it := drawnBow(k.bow, at[OffHand.bone()], at[MainHand.bone()], q.StringDraw, q.ArrowFan, stringThird)
+	it := drawnBow(k.bow, at[OffHand.bone()], at[MainHand.bone()], q.StringDraw, q.ArrowFan)
 	hold := at[OffHand.bone()].Then(it.at)
-	p.grid(bowGrid(), hold)
-	var buf [bowPieces]bowPiece
-	for _, piece := range it.bow.pieces(&buf) {
-		p.grid(it.bow.grids[piece.shape], hold.Then(piece.at))
-	}
-}
-
-// eyesFOV is the game's field of view, in degrees.
-const eyesFOV = 70.0
-
-// eyes draws the arms as the player sees them in first person.
-func (k *keeper) eyes(p *paper, a *pose.Animator, f progress.Type) {
-	q, off := a.FirstPerson()
-	fp := &FirstPerson{Model: &Model{Rig: k.rig}, Pose: q, Main: k.sword, Off: k.shield, View: viewmodel.Tuned().Moved(off)}
-	if f == progress.Bow {
-		fp.Main, fp.Off = nil, k.bow
-	}
-	at := fp.place()
-	p.eyes = true
-	for bone, g := range k.parts {
-		if fp.Drawn(bone) {
-			p.grid(g, at[bone])
-		}
-	}
-	hold := at[OffHand.bone()]
-	if f != progress.Bow {
-		p.grid(k.swordG, at[MainHand.bone()].Then(fp.main().at))
-		p.grid(k.shieldG, hold.Then(fp.gripped().at))
-		return
-	}
-	it := fp.off(at)
-	hold = hold.Then(it.at)
 	p.grid(bowGrid(), hold)
 	var buf [bowPieces]bowPiece
 	for _, piece := range it.bow.pieces(&buf) {
@@ -223,11 +179,6 @@ func (k *keeper) eyes(p *paper, a *pose.Animator, f progress.Type) {
 // poseAt gives the body's pose at a time into a skill's clip, as the game
 // plays it from the weapon's own stance.
 func poseAt(act *pose.Action, at float64) pose.Pose {
-	a := playedTo(act, at)
-	return a.Pose()
-}
-
-func playedTo(act *pose.Action, at float64) *pose.Animator {
 	a := &pose.Animator{}
 	a.Settle(pose.Motions[act.Name])
 	a.Start(act)
@@ -237,7 +188,7 @@ func playedTo(act *pose.Action, at float64) *pose.Animator {
 		a.Advance(in, dt)
 		t += dt
 	}
-	return a
+	return a.Pose()
 }
 
 // shown is the moment a skill is told by: its hit, or the last of the
@@ -260,12 +211,11 @@ func TestSilhouetteSheet(t *testing.T) {
 		t.Skip("SILHOUETTES_OUT is not set")
 	}
 	k := paperKeeper(t)
-	const cell, frames, wide = 300, 9, 300 * 16 / 9
+	const cell, frames = 300, 9
 	for _, f := range []progress.Type{progress.Bow, progress.SwordShield} {
 		skills := silhouetteSkills(f)
 		sheet := image.NewRGBA(image.Rect(0, 0, cell*len(skills), 2*cell))
 		clips := image.NewRGBA(image.Rect(0, 0, cell*frames, cell*len(skills)))
-		first := image.NewRGBA(image.Rect(0, 0, wide*frames, cell*len(skills)))
 		for i := range skills {
 			s := &skills[i]
 			for row, at := range []float64{shown(s), s.Act.HitTime() + 0.1} {
@@ -285,13 +235,10 @@ func TestSilhouetteSheet(t *testing.T) {
 				k.draw(p, &q, f)
 				in := image.Rect(j*cell+3, i*cell+3, (j+1)*cell-3, (i+1)*cell-3)
 				draw.Draw(clips, in, p.img, image.Point{}, draw.Src)
-				p = newPaper(wide-6, cell-6, false)
-				k.eyes(p, playedTo(s.Act, math.Min(at, s.Act.Length()-0.001)), f)
-				draw.Draw(first, image.Rect(j*wide+3, i*cell+3, (j+1)*wide-3, (i+1)*cell-3), p.img, image.Point{}, draw.Src)
 			}
 		}
 		name := strings.ReplaceAll(f.ID(), "_", "-")
-		for file, img := range map[string]image.Image{name + ".png": sheet, name + "-clips.png": clips, name + "-first.png": first} {
+		for file, img := range map[string]image.Image{name + ".png": sheet, name + "-clips.png": clips} {
 			w, err := os.Create(filepath.Join(out, file))
 			if err != nil {
 				t.Fatal(err)

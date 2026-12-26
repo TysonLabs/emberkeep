@@ -110,7 +110,7 @@ func TestTheSlingHoldsWhatYouStandOn(t *testing.T) {
 }
 
 // Each later weapon has its resting and its held pose, stances that loop
-// without a jump, and the held one has its own first person.
+// without a jump.
 func TestTheLaterWeaponsHaveTheirPoses(t *testing.T) {
 	for _, w := range laterWeapons() {
 		for _, part := range []string{"idle", "ready"} {
@@ -125,9 +125,6 @@ func TestTheLaterWeaponsHaveTheirPoses(t *testing.T) {
 				if first != last || set != still {
 					t.Errorf("%s: %s jumps where its loop starts again", name, pose.Joints[j].Name)
 				}
-			}
-			if fp := len(c.FP) > 0; fp != (part == "ready") {
-				t.Errorf("%s has first-person keys: %v", name, fp)
 			}
 		}
 	}

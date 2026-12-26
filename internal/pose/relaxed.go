@@ -8,19 +8,16 @@ import (
 )
 
 // The relaxed rest of the open world (#270): in Build Mode and in
-// Fighting Mode the third-person body stands with its arms down at its
-// sides and breathes, and runs with the runner's arm swing of the stride.
-// In Fighting Mode the hands hold the weapon and the shield, hanging
+// Fighting Mode the body stands with its arms down at its sides and
+// breathes, and runs with the runner's arm swing of the stride. In
+// Fighting Mode the hands hold the weapon and the shield, hanging
 // naturally, and a blow comes up from there into the Ready stance it was
 // made from (its first key), and goes back down after it (its last).
 //
-// It is drawn in third person only: the first-person pose (FirstPerson)
-// keeps the Ready stance in Fighting Mode, as before. A body whose Input
-// gives no Rest keeps the Ready guard too: the playground's previews of
-// the clips, and every tool, show them as they were made.
+// A body whose Input gives no Rest keeps the Ready guard: the playground's
+// previews of the clips, and every tool, show them as they were made.
 
-// Rest is what the body rests in between blows in fighting mode (Ready),
-// in third person.
+// Rest is what the body rests in between blows in fighting mode (Ready).
 type Rest string
 
 const (
@@ -109,7 +106,7 @@ func (a *Animator) relaxed() bool { return a.resting != RestGuard }
 
 // breathStep is how far the relaxed rest's separate breath clock goes in
 // dt seconds, in radians. Animator.breath keeps its original rate because
-// Pose.Breath and first person are unchanged by the relaxed rest.
+// Pose.Breath is unchanged by the relaxed rest.
 func (a *Animator) breathStep(dt float64) float64 {
 	rate := breathRate
 	if a.relaxed() && a.calm.BreathMS > 0 {
@@ -118,7 +115,7 @@ func (a *Animator) breathStep(dt float64) float64 {
 	return rate * dt * 2 * math.Pi
 }
 
-// advanceGuard moves the third-person body of a relaxed rest into the
+// advanceGuard moves the body of a relaxed rest into the
 // Ready guard while a blow plays, and out of it after, over the relaxed
 // block's times. The guard holds a while after a blow ends. A clip that
 // does not hit (NoHit), such as Build Mode's swing (#280), is not a blow:
@@ -144,38 +141,37 @@ func (a *Animator) advanceGuard(dt float64) {
 	}
 }
 
-// guard is how far the third-person body shows the Ready stance, as a
+// guard is how far the body shows the Ready stance, as a
 // share of how far it is in fighting mode: all of it for the guard rest,
-// and for a relaxed rest only around a blow. The first-person pose always
-// shows all of it.
+// and for a relaxed rest only around a blow.
 func (a *Animator) guard() float64 {
-	if a.fp != nil || !a.relaxed() {
+	if !a.relaxed() {
 		return 1
 	}
 	return ease(a.guardW)
 }
 
 // guardIn is how far an action is laid over the relaxed pose of the
-// third-person body, 0 to 1: as far as the body has come up into the
-// Ready guard for it. 1 for the guard rest, in first person and for a
+// body, 0 to 1: as far as the body has come up into the
+// Ready guard for it. 1 for the guard rest and for a
 // clip that does not hit. A blow accepted during the Fighting Mode
 // crossfade still rises over BlowInMS.
 func (a *Animator) guardIn() float64 {
-	if a.fp != nil || !a.relaxed() || (a.act != nil && a.act.NoHit) {
+	if !a.relaxed() || (a.act != nil && a.act.NoHit) {
 		return 1
 	}
 	return ease(a.guardW)
 }
 
-// GuardShown gives how far the third-person body shows the Ready guard,
+// GuardShown gives how far the body shows the Ready guard,
 // 0 to 1: for tools and tests.
 func (a *Animator) GuardShown() float64 { return ease(a.readyW) * a.guard() }
 
 // relax lays the relaxed rest over the pose of the movement, before the
 // stance: the breathing while the body stands, and in fighting mode the
-// way the hands carry the weapon and the shield. Third person only.
+// way the hands carry the weapon and the shield.
 func (a *Animator) relax(p *Pose, tuck float64) {
-	if a.fp != nil || !a.relaxed() {
+	if !a.relaxed() {
 		return
 	}
 	v := a.calm

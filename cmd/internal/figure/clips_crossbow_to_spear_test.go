@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
@@ -77,16 +76,10 @@ func heldClipOf(t *testing.T, s heldClip) *pose.Action {
 	return a
 }
 
-// acted is a moment of a clip: the body, and the arms in first person.
-type acted struct {
-	body, eyes pose.Pose
-	off        pose.Offsets
-}
-
 // acting gives a keeper that is ms into a clip, from the weapon's ready
 // stance. The clips move the feet, so they are not planted (Action.Steps
 // does that in the game).
-func acting(stance, act *pose.Action, ms float64) acted {
+func acting(stance, act *pose.Action, ms float64) pose.Pose {
 	// The animator takes only a stance it knows as a new movement, as long
 	// as it is asked for the pose.
 	defer lend(stance.Name, stance)()
@@ -96,9 +89,7 @@ func acting(stance, act *pose.Action, ms float64) acted {
 	if act != nil {
 		a.Continue(act, math.Min(ms/1000, act.Length()*0.9999), 0)
 	}
-	q := acted{body: a.Pose()}
-	q.eyes, q.off = a.FirstPerson()
-	return q
+	return a.Pose()
 }
 
 // clipActor draws the Wayfarer with one of the weapons.
@@ -123,8 +114,8 @@ func newClipActor(t *testing.T, weapon string) *clipActor {
 }
 
 // place gives where each bone is, and the weapon.
-func (k *clipActor) place(a acted) (bones []rig.Mat, weapon rig.Mat) {
-	f := &Figure{Model: &k.m, Pose: a.body, Main: k.it}
+func (k *clipActor) place(p pose.Pose) (bones []rig.Mat, weapon rig.Mat) {
+	f := &Figure{Model: &k.m, Pose: p, Main: k.it}
 	bones = append(bones, f.place()...)
 	return bones, bones[pose.BoneGripR].Then(f.main().at)
 }
@@ -205,9 +196,6 @@ func TestTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 		}
 		if got := act.Hit * 1000; math.Abs(got-s.hit) > 1e-6 {
 			t.Errorf("%s hits at %v ms, want %v", s.clip, got, s.hit)
-		}
-		if len(act.FP) == 0 {
-			t.Errorf("%s has no first-person keys", s.clip)
 		}
 		if s.shown <= 0 || s.shown >= act.Length()*1000 {
 			t.Errorf("%s is shown at %v ms, outside the clip", s.clip, s.shown)
@@ -345,8 +333,7 @@ func shapesShare(a, b *weaponPainter) float64 {
 //
 // <weapon>-shapes.png has the black shape of each skill, in the order of
 // crossbowToSpearClips; <weapon>-clips.png has a row for each skill, from
-// its start to its end, with a bar over the hit; <weapon>-first.png is the
-// same through the player's own eyes.
+// its start to its end, with a bar over the hit.
 func TestDrawTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 	dir := os.Getenv("CLIP_SHEETS")
 	if dir == "" {
@@ -367,7 +354,6 @@ func TestDrawTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 		const cw, ch = sheetW / 2, sheetH / 2
 		shapes := image.NewNRGBA(image.Rect(0, 0, len(clips)*sheetW*2/3, sheetH*2/3))
 		film := image.NewNRGBA(image.Rect(0, 0, frames*cw, len(clips)*ch))
-		first := image.NewNRGBA(film.Rect)
 		for i, s := range clips {
 			act := heldClipOf(t, s)
 			black := k.shapeOf(t, s, act)
@@ -390,15 +376,12 @@ func TestDrawTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 				bones, weapon := k.at(t, s, act, ms)
 				k.paint(p, bones, weapon)
 				putShrunk(film, image.Pt(j*cw, i*ch), p.picture(), 1, 2)
-				putShrunk(first, image.Pt(j*cw, i*ch), k.eyes(acting(stanceOf(t, s.weapon, "ready"), act, ms), s.planted == 0 || ms <= s.planted), 1, 2)
 				if hit {
-					for _, sheet := range []*image.NRGBA{film, first} {
-						draw.Draw(sheet, image.Rect(j*cw, i*ch, (j+1)*cw, i*ch+4), image.Black, image.Point{}, draw.Src)
-					}
+					draw.Draw(film, image.Rect(j*cw, i*ch, (j+1)*cw, i*ch+4), image.Black, image.Point{}, draw.Src)
 				}
 			}
 		}
-		for name, img := range map[string]image.Image{"shapes": shapes, "clips": film, "first": first} {
+		for name, img := range map[string]image.Image{"shapes": shapes, "clips": film} {
 			out, err := os.Create(filepath.Join(dir, fmt.Sprintf("%s-%s.png", w.id, name)))
 			if err != nil {
 				t.Fatal(err)
@@ -411,30 +394,6 @@ func TestDrawTheClipsOfTheCrossbowToTheSpear(t *testing.T) {
 			}
 		}
 	}
-}
-
-// eyes draws the arms as the player sees them, 70 degrees high on a wide
-// screen that fills the cell from side to side.
-func (k *clipActor) eyes(a acted, holds bool) image.Image {
-	fp := &FirstPerson{Model: &k.m, Pose: a.eyes, Main: k.it, View: viewmodel.Tuned().Moved(a.off)}
-	p := newWeaponPainter()
-	wide := math.Tan(35*math.Pi/180) * 16 / 9
-	p.ahead, p.right, p.up, p.zoom = [3]float64{1, 0, 0}, [3]float64{0, 0, 1}, [3]float64{0, 1, 0}, sheetW/wide/sheetH
-	placed := fp.place()
-	for bone, part := range k.body.parts() {
-		if part != nil && fp.Drawn(bone) {
-			p.part(part, placed[bone])
-		}
-	}
-	if holds {
-		p.part(k.g, placed[pose.BoneGripR].Then(fp.main().at))
-	}
-	img := image.NewNRGBA(image.Rect(0, 0, sheetW, sheetH))
-	draw.Draw(img, img.Bounds(), p.picture(), image.Point{}, draw.Src)
-	const bar = (sheetH - sheetW*9/16) / 2
-	draw.Draw(img, image.Rect(0, 0, sheetW, bar), image.Black, image.Point{}, draw.Src)
-	draw.Draw(img, image.Rect(0, sheetH-bar, sheetW, sheetH), image.Black, image.Point{}, draw.Src)
-	return img
 }
 
 // putShrunk puts a picture on a sheet at num/den of its size.

@@ -373,8 +373,7 @@ func (g *game) leavesHush() bool {
 }
 
 // drawEchoLeaves shows the player the leaf that was just lit, with the
-// others of its Echo: over their head, or above the middle of the view in
-// first person. Nobody else sees them.
+// others of its Echo: over their head. Nobody else sees them.
 func (s *scene) drawEchoLeaves(g *game, cam *flycam.Camera) {
 	h := &g.echoes
 	n, age := h.leaves[h.leaf], g.now()-h.leafAt
@@ -383,12 +382,10 @@ func (s *scene) drawEchoLeaves(g *game, cam *flycam.Camera) {
 	}
 	k := s.hud
 	x, y := k.W()/2, k.H()*0.17
-	if g.third {
-		at := g.player.Pos
-		at[1] += 3.6
-		if px, py, ok := s.onScreen(cam, at); ok {
-			x, y = px, max(k.H()*0.12, py)
-		}
+	at := g.player.Pos
+	at[1] += 3.6
+	if px, py, ok := s.onScreen(cam, at); ok {
+		x, y = px, max(k.H()*0.12, py)
 	}
 	words := []string{"Two more dodges!", "One more dodge!", "Now win!"}[n-1]
 	w, tall := max(124, k.Measure(words, ui.Body, ui.Strong)+24), float32(74)

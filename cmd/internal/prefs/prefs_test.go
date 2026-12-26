@@ -75,12 +75,12 @@ func TestHowTheGameLooksIsKept(t *testing.T) {
 	if got := Load(path); got != starts() || got.Windowed {
 		t.Fatalf("a new game starts as %+v, want full screen and the game's own starts", got)
 	}
-	for _, err := range []error{SetWindowed(path, true), SetDetail(path, 3), SetEffects(path, 2), SetThirdPerson(path, true), SetReducedMotion(path, true)} {
+	for _, err := range []error{SetWindowed(path, true), SetDetail(path, 3), SetEffects(path, 2), SetReducedMotion(path, true)} {
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	want := Prefs{Volume: VolumeStart, Size: Auto, Windowed: true, Detail: 3, Effects: 2, ThirdPerson: true, ReducedMotion: true}
+	want := Prefs{Volume: VolumeStart, Size: Auto, Windowed: true, Detail: 3, Effects: 2, ReducedMotion: true}
 	if got := Load(path); got != want {
 		t.Errorf("read back %+v, want %+v", got, want)
 	}

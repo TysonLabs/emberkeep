@@ -15,7 +15,6 @@ import (
 	"os"
 	"runtime"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
@@ -87,15 +86,13 @@ func main() {
 	size := flag.String("cell", "360x480", "the size of one cell, in points")
 	tune := flag.Bool("tune", false, "with no -out: open the window with the effect settings' panel (T), to tune how a hit looks and feels")
 	flag.StringVar(&tuneGroup, "tune-group", "", "with -tune: choose the first setting of the first group that starts with this, such as \"emitters: moves.slam\" or \"marks: scorch\"")
-	viewName := flag.String("view", "third", "with no -out: the window's view: third (third person), first (the game's first-person view, with the arms the player sees) or both, side by side")
-	overlay := flag.Bool("overlay", false, "with no -out: show the HUD's safe areas over the first-person view (O)")
 	onionName := flag.String("onion", "", "with no -out: onion skin the movement: keys or paths (N)")
 	skeleton := flag.Bool("skeleton", false, "with no -out: open the window with the skeleton and the bones' names shown")
 	aimDeg := flag.Float64("aim", 0, "the aim of the upper body's twist in fighting mode (#235), in degrees to the right of the way the body starts facing: 0 ahead, 90 to its right; A and D move it in the window")
 	feet := flag.Bool("feet", false, "with no -out: open the window with the planted feet marked, and how far each foot slides in a frame (J)")
 	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and marks; the window also holds and shakes")
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
-	reduced := flag.Bool("reduced", false, "with -effects or -view: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel")
+	reduced := flag.Bool("reduced", false, "with -effects: Reduced motion, as in the game's Settings: no hold and no shake")
 	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
 	framesOut := flag.String("frames-out", "", "with -motion: save the window's picture at each frame of the movement, from its start to its end, as numbered PNG files in this folder, with an animated GIF of them, and exit")
 	fps := flag.Int("fps", defaultFPS, "with -frames-out: frames a second")
@@ -105,7 +102,7 @@ func main() {
 	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up; with a player's effect (-vfx slam): lay a Cinderhound's Ember Lunge telegraph across the hit")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
 	vfxName := flag.String("vfx", "", "show an effect by the design's name, with the movement that makes it: "+effectNames())
-	vfxSheet := flag.String("vfx-sheet", "", "save a review sheet of every ability effect of abilities.json, each in third and first person at its clearest moment, to this PNG file and exit")
+	vfxSheet := flag.String("vfx-sheet", "", "save a review sheet of every ability effect of abilities.json, each at its clearest moment, to this PNG file and exit")
 	moveName := flag.String("move", "", "show a movement by the design's name: "+moveNames())
 	materialName := flag.String("material", "", "the ground, as -ground: sand, grass, stone, dirt, snow (no block yet), brick or planks")
 	seed := flag.Uint64("seed", 0, "with -effects or -vfx: the seed that scatters the debris; the same seed throws the same pieces")
@@ -120,7 +117,7 @@ func main() {
 	baseName := flag.String("base", "", "with -motion: lay the clip over this movement in place of standing, to see the upper-body layer: "+strings.Join(baseNames(), ", "))
 	thenName := flag.String("then", "", "with -motion: play this movement after it, to see the crossfade from one clip to the next; a list such as slash,chop,slash plays each in turn")
 	blendMS := flag.Float64("blend", 0, "with -then: the crossfade time in ms, in place of the blending file's")
-	checkOut := flag.String("check", "", "with -motion: write the window's checks as JSON to this file, at each frame (1/60 s) or each -at moment, and exit; no window is shown. -view picks third person, first or both")
+	checkOut := flag.String("check", "", "with -motion: write the window's checks as JSON to this file, at each frame (1/60 s) or each -at moment, and exit; no window is shown")
 	var clipFiles listFlag
 	flag.Var(&clipFiles, "clip", "CLIP=FILE: play a clip file as a version of a built-in clip, beside it, for example slash=review/slash_v2.json (-motion slash_v2); may be given again")
 	compareName := flag.String("compare", "", "compare the movement with this one, at the same moment: a version such as slash_v2, or any movement")
@@ -345,24 +342,11 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := checkCam(spec, has, *viewName, *list || see.sheet != "" || see.exports() || (*out != "" && *motion == "")); err != nil {
+		if err := checkCam(has); err != nil {
 			fail(err)
 		}
-		if spec.first {
-			*viewName = "first"
-			if *out != "" {
-				// A first-person sheet (#220): the window's first-person
-				// pictures at the moments asked for, on one sheet, as
-				// -snap -at makes them.
-				*snap, *out = *out, ""
-				if *at == "" {
-					*at = sheetMoments(*frames, *every)
-				}
-			}
-		} else {
-			cam = &spec.cam
-			r.cam, r.angle = cam, cam.angle
-		}
+		cam = &spec.cam
+		r.cam, r.angle = cam, cam.angle
 	}
 	if *telegraphs != "" {
 		if err := checkTelegraphSheetOptions(given); err != nil {
@@ -456,11 +440,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		view, err := viewNamed(*viewName)
-		if err != nil {
-			fail(err)
-		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *notes, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, anim: see.anim != "", check: *checkOut, compare: compare, vfxSheet: *vfxSheet != ""}); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *notes, *skeleton, *feet, *tune, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, anim: see.anim != "", check: *checkOut, compare: compare, vfxSheet: *vfxSheet != ""}); err != nil {
 			fail(err)
 		}
 		return
@@ -487,17 +467,6 @@ func checkCheckOptions(check, motion string, has func(string) bool) error {
 		}
 	}
 	return nil
-}
-
-// sheetMoments gives the moments of a movement sheet, in ms, as -frames
-// and -every pick them, for -at.
-func sheetMoments(frames int, every float64) string {
-	frames = max(1, min(frames, 64))
-	var parts []string
-	for i := range frames {
-		parts = append(parts, strconv.Itoa(int(math.Round(float64(i)*every*1000))))
-	}
-	return strings.Join(parts, ",")
 }
 
 // length is how far a held thing reaches past the hand, in blocks.

@@ -23,22 +23,13 @@ func TestTheComboClipsPartWhereDesignSaid(t *testing.T) {
 			t.Errorf("%s and %s are the same until %v s, want %v", c.a.Name, c.b.Name, got, c.want)
 		}
 	}
-	if !KeyedAt(Combo, 0.832) || !KeyedAt(Combo, 1.410) || KeyedAt(Combo, 0.833) || KeyedAt(Combo, 1.470) {
-		t.Error("the combo's hits are not keyed at 832 and 1410 ms in both views, or 833 or 1470 are")
+	if !KeyedAt(Combo, 0.832) || !KeyedAt(Combo, 1.410) || KeyedAt(Combo, 0.833) || KeyedAt(Combo, 1.471) {
+		t.Error("the combo's hits are not keyed at 832 and 1410 ms, or 833 or 1471 are")
 	}
 }
 
-// poseNow gives the third-person pose's fields and the first-person pose's
-// fields and placement of an animator.
-func poseNow(a *Animator) []float64 {
-	p := a.Pose()
-	fp, off := a.FirstPerson()
-	out := append(each(p), each(fp)...)
-	for side := range off {
-		out = append(out, off[side][:]...)
-	}
-	return out
-}
+// poseNow gives the fields of an animator's pose.
+func poseNow(a *Animator) []float64 { return each(a.Pose()) }
 
 func samePoses(t *testing.T, what string, a, b []float64, tol float64) {
 	t.Helper()

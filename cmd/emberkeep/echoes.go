@@ -47,7 +47,6 @@ type echoesSeen struct {
 	wheel  bool         // the wheel is open, at the tile pick
 	pick   int
 	asked  float64 // when the player last asked for one, 0 for an answer heard
-	viewed bool    // the view went to third person for the player's own
 }
 
 // echoBody is a keeper who does an Echo, or has just done one.
@@ -342,7 +341,6 @@ func (g *game) passEchoes(charms *charmsShown) (out []echoLook) {
 		b.ended = now // at once; the server sees the step too
 		g.tell(proto.Emote{})
 	}
-	g.echoView()
 	fade := echo.Built().Fade
 	for _, k := range g.keepersSeen() {
 		b := s.bodies[k.who]
@@ -365,7 +363,7 @@ func (g *game) passEchoes(charms *charmsShown) (out []echoLook) {
 			b.grown = true
 			g.echoFlowers(b.do.ID, k, pop)
 		}
-		if !k.body || !b.drew || len(models) == 0 {
+		if !b.drew || len(models) == 0 {
 			continue
 		}
 		f := figure.Figure{Model: &models[0], X: float32(k.at[0]), Y: float32(k.at[1]), Z: float32(k.at[2]), Yaw: float32(k.yaw), Pose: b.drawn}
@@ -446,22 +444,6 @@ const (
 	ptooFar   = 2.6  // blocks the melon seed flies
 	ptooFlies = 0.55 // seconds it takes
 )
-
-// echoView shows the player their own Echo: the view goes to third person
-// for it, and back again. The setting stays as it is.
-func (g *game) echoView() {
-	goes := g.echoing(me)
-	switch {
-	case goes && !g.third && !g.flying && !g.echoes.viewed:
-		g.echoes.viewed = true
-		g.toggleThird()
-	case !goes && g.echoes.viewed:
-		g.echoes.viewed = false
-		if g.third {
-			g.toggleThird()
-		}
-	}
-}
 
 // demoEcho sets up a picture of the Echoes (-menu): echo-wheel, some of them
 // learned; echo-leaves, two leaves lit; or echo-ID, three

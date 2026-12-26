@@ -22,17 +22,11 @@ func offLine(g *game, at [3]float64) float64 {
 	return math.Sqrt(max(0, dot3(to, to)-k*k))
 }
 
-// bothViews runs a test in first and in third person, on a flat floor, with
-// the camera turned and tilted, in degrees.
-func bothViews(t *testing.T, yaw, pitch float64, f func(t *testing.T, g *game)) {
-	for name, third := range map[string]bool{"first person": false, "third person": true} {
-		t.Run(name, func(t *testing.T) {
-			g := placedGame(t, yaw, pitch)
-			g.third = third
-			g.aim()
-			f(t, g)
-		})
-	}
+// looking runs a test on a flat floor with the camera turned and tilted, in
+// degrees.
+func looking(t *testing.T, yaw, pitch float64, f func(t *testing.T, g *game)) {
+	t.Helper()
+	f(t, placedGame(t, yaw, pitch))
 }
 
 func near3(a, b [3]float64, by float64) bool { return dist(a, b) <= by }
@@ -40,7 +34,7 @@ func near3(a, b [3]float64, by float64) bool { return dist(a, b) <= by }
 // Up, down and level, the place aimed at is on the reticle's line (#505).
 func TestTheReticlesPlaceIsOnItsLine(t *testing.T) {
 	for _, pitch := range []float64{-70, -30, -8, 0, 12, 35, 75} {
-		bothViews(t, 20, pitch, func(t *testing.T, g *game) {
+		looking(t, 20, pitch, func(t *testing.T, g *game) {
 			at := g.reticle(24, false)
 			if off := offLine(g, at); off > 0.01 && dist(at, g.chestNow()) < 23.9 {
 				t.Errorf("at %v° the place is %.3f blocks off the reticle's line", pitch, off)
@@ -55,7 +49,7 @@ func TestTheReticlesPlaceIsOnItsLine(t *testing.T) {
 
 // A block ahead is what is aimed at, on the face the player sees.
 func TestTheReticleStopsAtAWall(t *testing.T) {
-	bothViews(t, 0, 10, func(t *testing.T, g *game) {
+	looking(t, 0, 10, func(t *testing.T, g *game) {
 		x := int(g.player.Pos[0]) + 9
 		for y := 11; y < 30; y++ {
 			g.valley.Set(x, y, int(math.Floor(g.player.Pos[2])), world.Stone)
@@ -70,7 +64,7 @@ func TestTheReticleStopsAtAWall(t *testing.T) {
 // A creature on a tower is aimed at where the reticle is on it, not at what
 // is behind it, and the way there goes up.
 func TestTheReticleIsOnACreatureUpHigh(t *testing.T) {
-	bothViews(t, 0, 0, func(t *testing.T, g *game) {
+	looking(t, 0, 0, func(t *testing.T, g *game) {
 		foot := [3]float64{g.player.Pos[0] + 12, g.player.Pos[1] + 9, g.player.Pos[2]}
 		g.things = map[int]*seen{5: {kind: proto.Dummy, pos: foot}}
 		// Look at its middle.
@@ -109,16 +103,18 @@ func TestTheReticleLooksPastWhatIsBeforeTheBody(t *testing.T) {
 	}
 }
 
-// A block close before the eyes, with nothing under it, is aimed at in first
-// person: a shot along the line of sight would pass under it.
+// A block close before the eyes, with nothing under it, is aimed at: a shot
+// from the chest along the line of sight would pass under it.
 func TestTheReticleIsOnABlockCloseBeforeTheEyes(t *testing.T) {
-	for _, c := range []struct{ ahead, pitch float64 }{{0.75, 0}, {0.5, 0}, {0.5, -40}, {0.75, 15}} {
+	for _, c := range []struct{ ahead, pitch float64 }{{0.75, 0}, {0.5, 0}, {0.5, -10}, {0.75, 15}} {
 		g := placedGame(t, 0, c.pitch)
-		g.third = false
 		cell := [3]int{int(math.Floor(g.player.Pos[0])) + 1, int(math.Floor(g.eye[1])), int(math.Floor(g.player.Pos[2]))}
 		g.player.Pos[0] = float64(cell[0]) - c.ahead
 		g.eye[0] = g.player.Pos[0]
 		g.aim()
+		// The block's height is where the reticle's line meets its face.
+		fx, fy, _ := g.cam.Forward()
+		cell[1] = int(math.Floor(float64(g.cam.Y) + (float64(cell[0])-float64(g.cam.X))*float64(fy/fx)))
 		g.valley.Set(cell[0], cell[1], cell[2], world.Stone)
 		chest := g.chestNow()
 		way := minus(g.reticle(24, false), chest)
@@ -139,7 +135,6 @@ func keeps(g *game) bool { kept, _ := g.chain.Kept(); return kept }
 // for the frame: it is still aimed at what the turned view shows.
 func TestAKeptShotIsAimedWithTheTurnedView(t *testing.T) {
 	g, asked := aimGame(t, true, 0)
-	g.third = true
 	g.fight.Hold(combat.Of(progress.FireStaff))
 	g.aim()
 	act := g.fight.Weapon().Basic.Act

@@ -8,21 +8,21 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// lockedFighter is a fighter in third person in fighting mode, as #284
+// lockedFighter is a fighter in fighting mode, as #284
 // plays it: the mouse captured, the reticle in the middle of the screen.
 func lockedFighter() *game {
 	g := fighter()
-	g.mode, g.third = fighting, true
+	g.mode = fighting
 	g.tick(physics.Input{}) // on the ground
 	return g
 }
 
-// In third-person fighting mode the mouse is captured as Tab says, as in
+// In fighting mode the mouse is captured as Tab says, as in
 // build mode (#284), and a menu frees it.
 func TestFightingModeCapturesTheMouseInThirdPerson(t *testing.T) {
 	g := lockedFighter()
 	if !g.wantsMouse(true, false) || g.wantsMouse(false, false) {
-		t.Error("in third-person fighting mode the mouse is not captured as Tab says")
+		t.Error("in fighting mode the mouse is not captured as Tab says")
 	}
 	g.at.menu = true
 	if g.wantsMouse(true, false) {

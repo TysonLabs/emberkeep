@@ -571,7 +571,7 @@ func (g *game) report(dt float64) {
 		return
 	}
 	if pos, yaw, aim, rise := g.player.Pos, g.turned, g.aimYaw(), g.riseNow(); pos != g.reported || yaw != g.reportedYaw || aim != g.reportedAim || rise != g.reportedRise {
-		g.tell(proto.Moved{Pos: pos, Yaw: yaw, Aim: aim, Rise: rise}) // the aim: the cursor's in fighting mode in third person (#235)
+		g.tell(proto.Moved{Pos: pos, Yaw: yaw, Aim: aim, Rise: rise}) // the aim: the camera's in fighting mode (#235)
 		g.reported, g.reportedYaw, g.reportedAim, g.reportedRise, g.sinceReport = pos, yaw, aim, rise, 0
 	}
 }

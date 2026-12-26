@@ -1,5 +1,5 @@
 // Package view holds the maths for looking at the player from outside: how
-// far a third-person camera can sit from the player, what a line of sight
+// far the camera can sit from the player, what a line of sight
 // points at, and how the controls steer. It does not depend on a graphics
 // library.
 package view
@@ -104,6 +104,100 @@ func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 	return reach
 }
 
+// bodyRoom is half the width of the box that is kept clear round the camera,
+// in blocks. It is wider than the view's near plane, so a wall that the line
+// only grazes does not cut into the picture.
+const bodyRoom = 0.2
+
+// thinWall is how many pieces a block that is not whole must hold to stop the
+// camera: one full layer, so that a thin wall does and a post does not.
+const thinWall = world.Parts * world.Parts
+
+// Boom returns how far a camera can go from a point along a direction, up to
+// length. It is Reach, and besides that the box round the camera stays clear
+// of every whole block, and the camera stays before a wall thinner than half
+// a block. The direction must be a unit vector.
+func Boom(w *world.World, from, dir [3]float64, length float64) float64 {
+	reach := Reach(w, from, dir, length)
+	if reach <= 0 {
+		return 0
+	}
+	// The box is narrower than a block, so each block it meets holds one of
+	// its corners. A corner that starts in a block has no say: the point is
+	// closer to that block than the box is wide.
+	for i := range 8 {
+		c := from
+		for a := range c {
+			c[a] += bodyRoom * float64(i>>a&1*2-1)
+		}
+		if at := cellOf(c); !open(w, at[0], at[1], at[2]) {
+			continue
+		}
+		cells(c, dir, reach, func(at [3]int, d float64) bool {
+			if open(w, at[0], at[1], at[2]) {
+				return true
+			}
+			reach = math.Max(0, d-0.01)
+			return false
+		})
+	}
+	return thinReach(w, from, dir, reach)
+}
+
+// thinReach shortens reach to stay a margin before the first piece on the line
+// that is of a thin wall: a block with too few pieces to be whole.
+func thinReach(w *world.World, from, dir [3]float64, reach float64) float64 {
+	for a := range from {
+		from[a] *= world.Parts
+	}
+	cells(from, dir, (reach+margin)*world.Parts, func(c [3]int, d float64) bool {
+		var at, sub [3]int
+		for a := range c {
+			at[a] = int(math.Floor(float64(c[a]) / world.Parts))
+			sub[a] = c[a] - at[a]*world.Parts
+		}
+		p := w.PartAt(at[0], at[1], at[2])
+		if p == nil || p.Left() < thinWall || w.Firm(at[0], at[1], at[2]) || !w.HasPiece(at[0], at[1], at[2], sub[0], sub[1], sub[2]) {
+			return true
+		}
+		reach = math.Max(0, math.Min(reach, d/world.Parts-margin))
+		return false
+	})
+	return reach
+}
+
+// nearBy are the rings of lines looked along round the camera's own, by their
+// angle in radians, and how much of the way each brings the camera in.
+var nearBy = []struct{ angle, share float64 }{{0.1, 0.9}, {0.2, 0.5}, {0.33, 0.2}}
+
+// SoftBoom returns how far the camera should be, which is never more than
+// Boom. A wall near the camera's line brings it part of the way in, and more
+// the nearer it is, so the camera is on its way before the wall is reached.
+func SoftBoom(w *world.World, from, dir [3]float64, length float64) float64 {
+	soft := Boom(w, from, dir, length)
+	// Two directions across the line.
+	flat := math.Hypot(dir[0], dir[2])
+	side := [3]float64{1, 0, 0}
+	if flat > 1e-6 {
+		side = [3]float64{-dir[2] / flat, 0, dir[0] / flat}
+	}
+	up := [3]float64{side[1]*dir[2] - side[2]*dir[1], side[2]*dir[0] - side[0]*dir[2], side[0]*dir[1] - side[1]*dir[0]}
+	for _, ring := range nearBy {
+		out, along := math.Sincos(ring.angle)
+		for i := range 8 {
+			sin, cos := math.Sincos(float64(i) * math.Pi / 4)
+			var d [3]float64
+			for a := range d {
+				d[a] = along*dir[a] + out*(cos*side[a]+sin*up[a])
+			}
+			if reach := Reach(w, from, d, length); reach < length {
+				soft = math.Min(soft, length+(reach-length)*ring.share)
+			}
+		}
+	}
+	return math.Max(0, soft)
+}
+
 // Sight gives how far a line gets from a point along a direction before it
 // comes to anything solid, up to length: 0 when it starts in something solid.
 // The direction must be a unit vector.
@@ -169,6 +263,27 @@ func pickable(w *world.World, c [3]int) bool {
 	return b != world.Air && !b.Liquid()
 }
 
+// PastCell returns the first point on a line whose cell holds nothing that
+// can be picked, up to length away. The camera can be in the cell of a post
+// or a thin wall, and Pick finds nothing from there. With no such point it
+// returns from.
+func PastCell(w *world.World, from, dir [3]float64, length float64) [3]float64 {
+	if !finite(from[0], from[1], from[2], dir[0], dir[1], dir[2], length) || !pickable(w, cellOf(from)) {
+		return from
+	}
+	out := from
+	cells(from, dir, length, func(c [3]int, d float64) bool {
+		if pickable(w, c) {
+			return true
+		}
+		for a := range out {
+			out[a] = from[a] + dir[a]*(d+1e-6)
+		}
+		return false
+	})
+	return out
+}
+
 // ScreenRay returns the unit direction of the line of sight through a point
 // on the screen. forward is the unit vector the camera looks along, fovY is
 // the vertical field of view in radians, and aspect is the screen's width
@@ -230,7 +345,7 @@ func MouseDelta(wasCaptured bool, x, y float32) (float32, float32) {
 	return x, y
 }
 
-// Controls is what the player is pressing in third person. Each axis is -1,
+// Controls is what the player is pressing. Each axis is -1,
 // 0 or 1.
 type Controls struct {
 	Forward     float64 // forward key less back key
@@ -251,7 +366,7 @@ type Steering struct {
 	MouseTurnsCharacter bool
 }
 
-// Steer works out third-person steering. Its rules are the usual ones for
+// Steer works out the steering. Its rules are the usual ones for
 // this kind of game:
 //
 //   - With no mouse button held the cursor is free and the mouse turns nothing.
@@ -302,7 +417,7 @@ func Near(from [3]float64, cell [3]int, reach float64) bool {
 	return sum <= reach*reach // false when anything is not a number
 }
 
-// Travel turns third-person movement keys into "turn and run": the character
+// Travel turns the movement keys into "turn and run": the character
 // faces the way it goes and runs forwards, and does not step backwards or
 // sideways. forward and right are the keys, -1 to 1 each, relative to the
 // heading, an angle in radians. aim is the way the body looks now, and

@@ -17,8 +17,7 @@ import (
 // starts; the hit moments are the server's own (hitIn). Each attack clip
 // has a key on the moment the server lands the hit (the contact), a key
 // before it (the anticipation) and a key between it and the end (the
-// follow-through), in third person and, when it has one, in its
-// first-person block.
+// follow-through).
 
 // keyAt reports whether a key is at t seconds, to the millisecond.
 func keyAt(keys []pose.Key, t float64) bool {
@@ -88,11 +87,6 @@ func TestAttackClipContactIsTheServerHit(t *testing.T) {
 				t.Errorf("%s: the server hits at %.0f ms, the clip's hit_ms is %.0f ms", what, hit*1000, s.Act.HitTime()*1000)
 			}
 			shaped(t, what, s.Act.Keys, hit, s.Act.Length())
-			if len(s.Act.FP) == 0 {
-				t.Errorf("%s: no first-person block", what)
-			} else {
-				shaped(t, what+" first person", s.Act.FP, hit, s.Act.Length())
-			}
 		}
 	}
 	// The later steps of the Sword & Shield's combo land at their moments
@@ -105,6 +99,5 @@ func TestAttackClipContactIsTheServerHit(t *testing.T) {
 		hit := start/1000 + hitIn(r, w, &w.Basic, f)
 		what := fmt.Sprintf("combo step %d", step)
 		shaped(t, what, pose.Combo.Keys, hit, pose.Combo.Length())
-		shaped(t, what+" first person", pose.Combo.FP, hit, pose.Combo.Length())
 	}
 }

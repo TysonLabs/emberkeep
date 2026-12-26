@@ -129,7 +129,7 @@ What is in play (#604):
   Character menu shows the ten slots and the pack, makes the tiers' pieces, and takes off worn gear when the pack has room.
   Salvage accepts packed pieces except keepsakes. The
   Hearth crafts, forges and gilds Spring pieces ([UI](ui.md#the-keepers-ten-slots-making-and-salvage)).
-- A worn piece of a tier shows on the keeper, in first person and to friends.
+- A worn piece of a tier shows on the keeper, to them and to friends.
 - Leaders and bosses of the zones, and the bosses of the dungeons, drop each keeper's own pieces on the ground. F picks one
   up, and what is left lying comes to the backpack ([Architecture](architecture.md#loot-on-the-ground-604)).
 - Every perk a piece can be got with works ([below](#perks)).

@@ -24,16 +24,15 @@ game design, the architecture decisions, and the roadmap.
   to look at that column. Add `-old-land -x 896 -z 1330 -pitch 28` for the giant Keep from the
   Heart's land south of it, the view tilted up to its top (#383), or
   `-old-land -players 18 -x 940 -z 1540` for the Keep on the horizon from player 1's plot, drawn as its far outline (#431);
-  `-hour 23` shows it at night, and `-bench 10 -bench-still` with the same place measures that view's frames. Add
-  `-third` for the third-person view. Add `-size 1920x1080` to take the
+  `-hour 23` shows it at night, and `-bench 10 -bench-still` with the same place measures that view's frames. Add `-size 1920x1080` to take the
   picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first (`-demo-wall house` builds it of timber, plaster and roof tile, to check their fine detail)
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
   With `-demo`, `-brush 1/8|1/4|1/2|1|2|3|4|6|8` sets the brush the preview shows, in blocks, and `-point X,Y` (each -1 to 1)
-  aims it at another point of the screen, for example `-point 0,-0.55` with `-third` for a place
-  refused because the character stands there. `-pointer X,Y` (pixels, with `-third`) shows the
+  aims it at another point of the screen, for example `-point 0,-0.55` for a place
+  refused because the character stands there. `-pointer X,Y` (pixels) shows the
   mouse free, as while Left Alt is held, with the pointer there, for example `-fight -pointer 640,648` for a hovered
-  slot of the fighting bar (#284: third-person fighting mode captures the mouse in play). Add
-  `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
+  slot of the fighting bar (#284: fighting mode captures the mouse in play). Add
+  `-pose run -orbit 120` to check the character: `-pose`
   takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread
   (or the relaxed rest of #270: build idle, build run, fight idle, fight run and the others),
   and `-orbit` turns the camera round the character in degrees. `-model N`
@@ -66,8 +65,7 @@ game design, the architecture decisions, and the roadmap.
   draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas`, `-menu blueprints` and `-menu stats` open it at those pages.
   `-menu quests`, `story` and `greathall` draw the quest book, and `-quest-screen NAME` the other quest screens ([Quests](docs/ui.md#quests)).
   `-menu character`, `-menu weapons`, `-menu inventory` and `-menu talents` draw the Character, Weapons, Inventory and Talents & Abilities
-  menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` (add `-third` to see the
-  burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
+  menus (`cmd/emberkeep/rpg.go`) with a sample keeper and kit. `-fight -menu levelup` draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
   `-menu paperdoll` (and `paperdoll-pack`, `-hands`, `-empty`, `-busy`) and `-menu lootcraft` (and `lootcraft-weapon`, `-salvage`, `-sure`) draw the
   keeper's ten slots, making and salvage over made-up loot (`cmd/emberkeep/lootpane.go`, #604). P and I open them in play over the real kit (`keeperloot.go`): `-menu character`, `keeper-stats`, `inventory` and `salvage`.
   `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-waypoint`, `map-waystone`, `map-spot`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
@@ -99,7 +97,7 @@ game design, the architecture decisions, and the roadmap.
   the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
   designed telegraph from above. `-vfx slam` (or swing, dodge, lunge,
   sproutling-land, defeat) shows an effect by the design's name, with `-material`,
-  `-cam first|third|top|low|side`, `-seed`, `-quality`, and `-frames-out`
+  `-cam third|top|low|side`, `-seed`, `-quality`, and `-frames-out`
   with `-slow 4` for a slowed clip. `-motion slash -base walk` lays an
   attack over a movement, and `-then chop -blend 120` plays a second clip
   to show the crossfade (`data/blending/blending.json`). `-motion "turn in place"

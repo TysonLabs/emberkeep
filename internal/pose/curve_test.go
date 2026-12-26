@@ -36,7 +36,7 @@ func TestACurveOvershootsAGroupedTurn(t *testing.T) {
 	keys[1].Set(j, 20)
 
 	var p Pose
-	lay(keys, 0.6, &p, false, false)
+	lay(keys, 0.6, &p, false)
 	want := 20 * bezier(h, 0.6)
 	if got := Joints[j].Value(&p); math.Abs(got-want) > 1e-9 || got <= 20 {
 		t.Errorf("the chest reached %v degrees, want the curve's overshoot, %v", got, want)
@@ -64,7 +64,7 @@ func TestACurveKeyIsReadLaidAndWritten(t *testing.T) {
 		t.Fatalf("the key is %v %v", k.Ease, k.Handles)
 	}
 	p := Pose{}
-	lay(a.Keys, 0.25, &p, false, false)
+	lay(a.Keys, 0.25, &p, false)
 	want := 100 * bezier([4]float64{0.1, 0.9, 0.2, 1}, 0.25) * math.Pi / 180
 	if math.Abs(p.Arm[Right]-want) > 1e-12 || p.Arm[Right] <= 25*math.Pi/180 {
 		t.Errorf("a quarter of the way the arm is %v, want %v", p.Arm[Right], want)
@@ -109,10 +109,10 @@ func TestTheEditorSetsACurve(t *testing.T) {
 	if err := a.SetEase(0, Curve); err != nil || a.Keys[0].Handles != DefaultCurve {
 		t.Fatalf("%v %v", err, a.Keys[0].Handles)
 	}
-	if err := a.Track(false).SetHandles(0, [4]float64{0.2, 0, 0.8, 1}); err != nil || a.Keys[0].Handles[0] != 0.2 {
+	if err := a.SetHandles(0, [4]float64{0.2, 0, 0.8, 1}); err != nil || a.Keys[0].Handles[0] != 0.2 {
 		t.Fatalf("%v %v", err, a.Keys[0].Handles)
 	}
-	if err := a.Track(false).SetHandles(0, [4]float64{2, 0, 0.8, 1}); err == nil {
+	if err := a.SetHandles(0, [4]float64{2, 0, 0.8, 1}); err == nil {
 		t.Error("a handle at x 2 was set")
 	}
 }

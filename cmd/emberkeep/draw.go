@@ -136,20 +136,15 @@ func (g *game) dropDraw() {
 }
 
 // drawRuns gives the full draw's glint at the nock to show (bow_draw in
-// abilities.json, #355): from the first-person arms when they are drawn,
-// else from the body.
-func (g *game) drawRuns(arms *figure.FirstPerson, who *figure.Figure) []tracked {
+// abilities.json, #355): from the body.
+func (g *game) drawRuns(who *figure.Figure) []tracked {
 	if g.draw.glint <= 0 || !g.draw.on {
 		return nil
 	}
-	var hand [3]float64
-	ok := false
-	switch {
-	case arms != nil:
-		hand, ok = arms.BowNock()
-	case who != nil:
-		hand, ok = who.BowNock()
+	if who == nil {
+		return nil
 	}
+	hand, ok := who.BowNock()
 	if !ok {
 		return nil
 	}

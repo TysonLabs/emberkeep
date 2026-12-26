@@ -98,14 +98,12 @@ func TestABadFileFailsWithItsFileAndField(t *testing.T) {
 	files := shippedClips(t)
 	files["animation/slash.json"] = bytes.Replace(files["animation/slash.json"], []byte(`"hit_ms": 332`), []byte(`"hit_ms": 9999`), 1)
 	files["effects/impact.json"] = bytes.Replace(shipped(t, "effects/impact.json"), []byte(`"hold_ms": 50`), []byte(`"hold_ms": -1`), 1)
-	files["viewmodel/viewmodel.json"] = bytes.Replace(shipped(t, "viewmodel/viewmodel.json"), []byte(`"$schema_version": 1`), []byte(`"$schema_version": 7`), 1)
 	files["codex/weapons.json"] = []byte(`{"category": {}}`)
 	dir := dataFolder(t, files)
 	v := validate(dir)
 	for _, want := range []string{
 		filepath.Join(dir, "animation", "slash.json") + ": hit_ms 9999",
 		filepath.Join(dir, "effects", "impact.json") + ": kinds.light.hold_ms is -1",
-		filepath.Join(dir, "viewmodel", "viewmodel.json") + ": $schema_version 7: this game reads version 1",
 		filepath.Join(dir, "codex", "weapons.json") + ": no $schema_version",
 		// Blending waits for good clips: the run fails already.
 	} {
@@ -126,15 +124,14 @@ func TestABadFileFailsWithItsFileAndField(t *testing.T) {
 
 func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	dir := dataFolder(t, map[string][]byte{
-		"viewmodel/viewmodel.json": shipped(t, "viewmodel/viewmodel.json"),
 		// A version (#227) alone: it plays beside the built-in clips.
 		"animation/slash_v2.json": bytes.Replace(shipped(t, "animation/slash.json"), []byte(`"hit_ms": 332`), []byte(`"hit_ms": 330`), 1),
 		"effects/impact.json":     shipped(t, "effects/impact.json"),
 		"notes/todo.json":         []byte(`{}`),
 	})
 	v := validate(dir)
-	if len(v.problems) > 0 || v.checked != 3 {
-		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
+	if len(v.problems) > 0 || v.checked != 2 {
+		t.Fatalf("problems %q, checked %d, want none and 2", v.problems, v.checked)
 	}
 	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/", "weapons/mixes/", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "daytime/daytime.json", "knockback/knockback.json", "duel/duel.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
@@ -146,8 +143,34 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	}
 	var out bytes.Buffer
 	v.print(&out)
-	if !strings.Contains(out.String(), "OK: "+dir+": 3 data files checked; skipped") {
+	if !strings.Contains(out.String(), "OK: "+dir+": 2 data files checked; skipped") {
 		t.Errorf("printed %q", out.String())
+	}
+}
+
+// A folder from when the game had a first-person view may still hold
+// viewmodel/viewmodel.json. It is ignored, whatever is in it: no problem,
+// not counted, and not named as a file that is not the game's. A folder
+// that holds nothing else is still a data folder.
+func TestAnOldViewmodelFileIsNotAProblem(t *testing.T) {
+	for name, old := range map[string]string{
+		"as it shipped":  `{"$schema_version": 1, "right": {"forward": 0.62}}`,
+		"broken":         `{ half a file`,
+		"of a later day": `{"$schema_version": 7}`,
+	} {
+		v := validate(dataFolder(t, map[string][]byte{
+			"viewmodel/viewmodel.json": []byte(old),
+			"effects/impact.json":      shipped(t, "effects/impact.json"),
+		}))
+		if len(v.problems) > 0 || len(v.unchecked) > 0 || v.checked != 1 {
+			t.Errorf("%s: problems %q, not checked %q, checked %d; want none, none and 1", name, v.problems, v.unchecked, v.checked)
+		}
+		if strings.Contains(strings.Join(v.skipped, ","), "viewmodel") {
+			t.Errorf("%s: the retired file is asked for: %q", name, v.skipped)
+		}
+	}
+	if v := validate(dataFolder(t, map[string][]byte{"viewmodel/viewmodel.json": []byte(`{}`)})); len(v.problems) > 0 {
+		t.Errorf("alone: problems %q", v.problems)
 	}
 }
 

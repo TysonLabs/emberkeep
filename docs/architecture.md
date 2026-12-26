@@ -58,8 +58,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/synth` | Makes the samples of a sound from its recipe (`data/audio/recipes`), the same on every computer. No graphics or audio library dependency |
 | `internal/soundstage` | The part of the sound's director that needs no window: loops, beds, bird calls, walls and the music's states over the mixer (`internal/audio`). The game feeds it from `cmd/emberkeep/audio_*.go`, and `cmd/soundtool scene` from a file |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Gathers the glowing voxels of a creature into the spots its halos sit on (`halo.go`, #557). Dresses a character, or an armour stand, in loot (`wear.go`, `stand.go`, #604), and lays a piece on the ground (`lying.go`). Shared by every program with a window |
-| `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
-| `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
+| `cmd/internal/datadir` | For design: reads the clip files (a creature's too) and every effect settings file from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash, the marks on the ground (`marks.go`, `marks_draw.go`: the trail, the crack ring, which lies in a carved crater through `Effects.Surface`, the ripple, the scorch, the embers), the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Draws the halos of creatures (`halos.go`). Shared by the game and the playground, so the playground previews what the game plays |
 | `cmd/internal/batchring` | A ring of buffers for the flat shapes raylib queues, in place of its single one, so that no flush writes a buffer the card still draws from. The game uses it from the moment its window opens; `-bench` prints the flushes a frame (docs/skills.md, "What effects cost") |
 | `cmd/internal/gpumesh` | Puts meshes on the graphics card and takes them off, for every program with a window (#229). After an upload the card holds the only copy; a free gives back only what the card holds, once per upload, so a mesh copied by value is not freed twice and no Go memory reaches C's `free()`. Its test fails when other code calls `rl.UploadMesh`, `rl.UnloadMesh` or `rl.GenMesh*` |
@@ -68,7 +67,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/smallmap` | The picture of the whole land for the Map (M): one pixel for each column, coloured by its top block, with relief; and which blocks are looked through. No graphics library calls, so it is unit tested. See "Map" in [ui.md](ui.md) |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
-| `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
+| `internal/view` | View maths: how far the camera can sit behind the player (`Boom`, `SoftBoom`), which block a line of sight points at, the line of sight through a point on the screen, and the steering. No graphics library dependency |
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, with the strength of their emitting colours, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
 | `internal/dungeon` | The dungeons (#324): reads `data/dungeons/spring.json` strictly (`Read`, `Built`), lays out a run's world from a dungeon and a seed (`Build`: rooms, doors, props, flood water), and a keeper's deeds, the dungeons cleared and challenges done, with their record (`Deeds`). No graphics library dependency. See "Dungeon runs" |
@@ -132,8 +131,7 @@ window, and lets it be unit tested without one.
 ## Data files and reloading
 
 The numbers design tunes are data, not code: clips in `data/animation/`,
-effect settings in `data/effects/`, the first-person placement in
-`data/viewmodel/`. Each file is built into the programs (`data/data.go`)
+effect settings in `data/effects/`. Each file is built into the programs (`data/data.go`)
 and read with a strict reader (`internal/strictjson`) and its own checks,
 when the program starts: a built-in file with a mistake stops it.
 
@@ -547,12 +545,28 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
 ## Point of view today
 
-- First person is the default. The V key switches to third person and back.
-- In third person the camera turns about a point 0.6 m above the eye and sits
-  4.5 m behind it on the line of sight. The distance is fixed.
-- A reticule marks the middle of the screen in third person. That is where
+- The game is third-person only (#641). There is no key and no setting for the
+  view; the fly camera is for looking at the land.
+- The camera turns about a point 0.6 m above the eye and sits at most
+  4 m behind it on the line of sight (`cmd/emberkeep/camera.go`).
+  - `view.Boom` is how far it may go: `view.Reach` along its line, with a box
+    0.4 blocks wide round the camera clear of every whole block, so that a
+    wall it only grazes does not cut into the picture. It also stays before a
+    wall thinner than half a block. A post does not stop it.
+  - `view.SoftBoom` looks along lines round its own, up to 19° away, and
+    brings the camera part of the way in as a wall comes near it.
+    `easeCamera` follows that distance smoothly, in quickly and out slowly.
+    `aim` never puts the camera past `Boom`, so it is never in a wall
+    or behind one.
+  - The point it turns about comes down under a low ceiling and goes up again
+    the same way. After a jump of more than 6 blocks the camera is in place at once.
+  - All these places are on one line through the middle of the screen, so
+    a move in or out does not move what the reticule is on.
+  - From 1.8 blocks between the camera and the eye the player's own body
+    fades, and at 1.25 it is gone (`ownFade`), so that it does not fill the view.
+- A reticule marks the middle of the screen. That is where
   the camera is aimed, and where the player aims in both modes.
-- In third person the mouse is captured, as in first person, in build mode
+- The mouse is captured in build mode
   (#280) and fighting mode (#284), except while Left Alt is held, which
   frees it. Captured, it turns
   the character and the camera together, so the camera stays straight
@@ -564,10 +578,10 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - With the mouse free, the mouse turns nothing and A and D turn the
     character at half a turn a second. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.
-- First person and the fly camera keep ordinary mouse-look; holding Left
+- The fly camera keeps ordinary mouse-look; holding Left
   Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`),
   and F uses what is near (`usekey.go`).
-- Switching view, or coming back from flying, turns the character to face
+- Coming back from flying turns the character to face
   where the camera looks.
 - `view.Reach` visits every block the line passes through, in order, and
   stops the camera 0.25 m short of the first solid one, so it never looks
@@ -655,7 +669,7 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - `internal/pose` gives its pose each frame from the body's speed, split
   into forwards and sideways, its upward speed, and whether it is on the
   ground or swimming. See "The character's animation" below.
-- In third person the character turns and runs (`view.Travel`): the movement
+- The character turns and runs (`view.Travel`): the movement
   keys pick a direction relative to the heading, and the body faces that way
   and runs forwards at full speed. It does not step backwards or sideways.
   Standing still it keeps looking the way it last ran, until the player turns
@@ -674,15 +688,8 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     character that fails is reported and left out.
   - [Making a character](models.md) is the guide for the people who make
     them.
-- The character is drawn in third person and while flying. In first person
-  only its arms and what they hold are drawn, while the weapon is out
-  (fighting mode): the viewmodel (`figure.FirstPerson`). Each arm is bent by
-  the body's pose and placed in the camera's frame by
-  `data/viewmodel/viewmodel.json`, and drawn into its own picture with its
-  own depth, laid over the world, so a wall close by never cuts it. Build
-  mode has no hands yet.
+- The character is drawn on foot and while flying.
 - The character takes no fog.
-- First person has no reticule yet. It comes with block editing.
 
 ## The character's animation
 
@@ -789,19 +796,19 @@ dependency. The client calls them.
 
 In the client:
 
-- In build mode the line of sight through the middle of the screen aims, in
-  every view; in third person the mouse is captured for it. A press edits at
+- In build mode the line of sight through the middle of the screen aims, and
+  the mouse is captured for it. A press edits at
   once and a held button edits again every 0.2 s, on a timer that keeps its
   remainder (`holdRepeat`). Presses are read as events: the library's
   `IsMouseButtonPressed`, and on macOS also an AppKit event monitor
   (`clicks_darwin.go`), because there a click pressed and let go between two
   frames is otherwise lost.
 - Fighting mode reads presses the same way (#284): with the mouse captured,
-  a press of the attack button acts in every view. A Bow press begins its
+  a press of the attack button acts at once. A Bow press begins its
   held draw; letting go fires. Every other basic attack starts at once
   (`fightButtons`). There is no separate tap-to-aim rule.
 - Reach is 12 blocks from the eye to the nearest part of the block
-  (`view.Near`), also in third person, where the line starts at the camera.
+  (`view.Near`). The line itself starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.
 - After an edit the client meshes the listed chunks again at once, side by
   side on the workers, and swaps them in in the same frame
@@ -1772,7 +1779,7 @@ On this M3 Max the mean frame did not change (3.2 to 3.3 ms lit, 3.0 to
 is where fewer vertices should count (#190).
 
 Pictures: screenshots before and after (`-screenshot` at the start, at
-`-x 1120 -z 1120`, with `-third`, `-demo`, `-demo -chips`, `-look plain`
+`-x 1120 -z 1120`, `-demo`, `-demo -chips`, `-look plain`
 and `-look plain -x 1120 -z 1120`) differ in 0 to 5.5% of their pixels,
 all along the old faces' inner edges. With anti-aliasing a pixel on a
 triangle's edge took a texture sample from each triangle; a joined face
@@ -2658,8 +2665,7 @@ shared Dodge roll.
 - **Where a shot goes** (#505; `internal/server/shotaim.go`,
   `internal/combat/shotaim.go`, `cmd/emberkeep/reticle.go`). The camera and
   the hand are not in one place, so the game sends a place and not an
-  angle. `game.reticle` follows the line of sight from beside the body (in
-  first person from the eyes), so that nothing between the camera and the
+  angle. `game.reticle` follows the line of sight from beside the body, so that nothing between the camera and the
   body counts, to the first block, creature or other thing to hit, at most the shot's range away. For a
   creature less than a block before the body it takes a place far off along
   the same line; a block that near is aimed at. The server refuses a

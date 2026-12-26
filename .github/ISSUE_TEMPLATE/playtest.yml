@@ -29,18 +29,6 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: view
-    attributes:
-      label: Camera view
-      description: Settings, Camera view. V switches it.
-      options:
-        - First person
-        - Third person
-        - Both
-        - Not sure
-    validations:
-      required: true
-  - type: dropdown
     id: computer
     attributes:
       label: Computer

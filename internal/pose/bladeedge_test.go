@@ -6,9 +6,8 @@ import (
 	"testing"
 )
 
-// BladeEdgeR (#220) is keyed in a clip's own keys and in its first-person
-// block, from −180 to 180, writes back the same, takes over the right arm
-// on its own, and a value past its range is refused with the reader's
+// BladeEdgeR (#220) is keyed in a clip from −180 to 180, writes back the same,
+// takes over the right arm on its own, and a value past its range is refused with the reader's
 // message.
 func TestClipFilesKeyTheBladeEdge(t *testing.T) {
 	src := `{
@@ -19,13 +18,7 @@ func TestClipFilesKeyTheBladeEdge(t *testing.T) {
     {"ms": 0, "ease": "linear", "joints": {"BladeEdgeR": -180}},
     {"ms": 100, "ease": "in-out", "joints": {"BladeEdgeR": 180}},
     {"ms": 200, "joints": {}}
-  ],
-  "first_person": {
-    "keys": [
-      {"ms": 0, "ease": "linear", "joints": {"BladeEdgeR": 45}},
-      {"ms": 200, "joints": {}}
-    ]
-  }
+  ]
 }
 `
 	a, err := ReadClip("edge.json", []byte(src))
@@ -47,9 +40,6 @@ func TestClipFilesKeyTheBladeEdge(t *testing.T) {
 		if v, ok := b.Keys[i].Value(j); !ok || v != want {
 			t.Errorf("key %d: BladeEdgeR reads back as %v, %v; want %v", i+1, v, ok, want)
 		}
-	}
-	if v, ok := b.FP[0].Value(j); !ok || v != 45 {
-		t.Errorf("the first-person BladeEdgeR reads back as %v, %v", v, ok)
 	}
 	if lo, hi := Joints[j].Range(false); lo != -180 || hi != 180 {
 		t.Errorf("the range is %v to %v, want −180 to 180", lo, hi)

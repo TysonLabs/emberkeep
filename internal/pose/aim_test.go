@@ -163,7 +163,7 @@ func TestABlowTurnsToFaceTheAim(t *testing.T) {
 }
 
 // aimSamples plays movements with an aim and gives the poses.
-func aimSamples(fp bool) [][]float64 {
+func aimSamples() [][]float64 {
 	var out [][]float64
 	for _, name := range []string{"stand", "run", "strafe", "ready", "ready run", "slash", "slam", "roll"} {
 		m := Motions[name]
@@ -173,15 +173,8 @@ func aimSamples(fp bool) [][]float64 {
 			in := m.Loop(t)
 			in.Aim, in.Aiming = 75*rad, true
 			a.Advance(in, 1.0/60)
-			var p Pose
-			var off Offsets
-			if fp {
-				p, off = a.FirstPerson()
-			} else {
-				p = a.Pose()
-			}
-			f := append(v1Fields(&p), v2Fields(&p)...)
-			out = append(out, append(f, off[0][0], off[1][0], p.Hips))
+			p := a.Pose()
+			out = append(out, append(append(v1Fields(&p), v2Fields(&p)...), p.Hips))
 		}
 	}
 	return out
@@ -202,26 +195,24 @@ func sameRows(t *testing.T, what string, a, b [][]float64) {
 }
 
 // With the limits at 0 the aim changes nothing: the features turned off
-// in data. On, it changes the third-person body but not the first-person
-// one.
-func TestTheAimAtZeroChangesNothingAndNeverFirstPerson(t *testing.T) {
+// in data. On, it changes the body.
+func TestTheAimAtZeroChangesNothing(t *testing.T) {
 	AimFrom(nil)
-	third, first := aimSamples(false), aimSamples(true)
+	before := aimSamples()
 	off := shippedAim
 	off.ChestDeg, off.NeckDeg = 0, 0
 	useAim(t, off)
-	sameRows(t, "limits 0", third, aimSamples(false))
+	sameRows(t, "limits 0", before, aimSamples())
 	useAim(t, shippedAim)
-	sameRows(t, "first person", first, aimSamples(true))
-	on := aimSamples(false)
+	on := aimSamples()
 	differ := false
 	for i := range on {
 		for j := range on[i] {
-			differ = differ || on[i][j] != third[i][j]
+			differ = differ || on[i][j] != before[i][j]
 		}
 	}
 	if !differ {
-		t.Error("the aim changes nothing in third person")
+		t.Error("the aim changes nothing")
 	}
 }
 

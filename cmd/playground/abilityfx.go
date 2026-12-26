@@ -366,7 +366,7 @@ func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 		}
 		at := dummyAt
 		if ability == "ring_of_embers" {
-			at = [3]float64{1.5, 0, 0} // a healing circle round the character's front, so first person sees it too
+			at = [3]float64{1.5, 0, 0} // a healing circle round the character's front
 		}
 		return []stagedRun{{id: n, at: impact.Anchor{At: at, Radius: sp.Radius, Age: age, Life: sp.Seconds}}}, shotShown{}
 	case "weak_glow":
@@ -445,15 +445,13 @@ var sheetAt = map[string]float64{
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its
-// clearest moment, in third person and then in first person.
+// clearest moment.
 func vfxSheetShots() []shot {
 	var out []shot
 	for _, a := range abilityShows {
 		t := sheetAt[a.ability]
-		for _, view := range []int{thirdView, firstView} {
-			out = append(out, shot{t: t, ability: a.ability, view: view,
-				label: fmt.Sprintf("%s, %s, %d ms", a.name, viewNames[view], int(math.Round(t*1000)))})
-		}
+		out = append(out, shot{t: t, ability: a.ability,
+			label: fmt.Sprintf("%s, %d ms", a.name, int(math.Round(t*1000)))})
 	}
 	return out
 }
@@ -464,11 +462,11 @@ func vfxSheetTitle() string {
 }
 
 // checkVFXSheet refuses what -vfx-sheet does not go with: it picks the
-// effects, the moments and the views itself, and saves its own picture.
+// effects and the moments itself, and saves its own picture.
 func checkVFXSheet(given func(string) bool) error {
-	for _, o := range []string{"vfx", "move", "motion", "at", "snap", "out", "frames-out", "view", "cam", "check", "list"} {
+	for _, o := range []string{"vfx", "move", "motion", "at", "snap", "out", "frames-out", "cam", "check", "list"} {
 		if given(o) {
-			return errors.New("-vfx-sheet picks the effects, moments and views itself: leave out -" + o)
+			return errors.New("-vfx-sheet picks the effects and moments itself: leave out -" + o)
 		}
 	}
 	return nil

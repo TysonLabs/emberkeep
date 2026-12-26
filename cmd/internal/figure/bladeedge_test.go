@@ -5,15 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
-// actionAt gives an action's third-person pose, and its first-person pose
-// and placement offsets, ms after it starts, as the game plays it.
-func actionAt(t *testing.T, motion string, ms float64) (third, first pose.Pose, off pose.Offsets) {
+// actionAt gives an action's pose ms after it starts, as the game plays it.
+func actionAt(t *testing.T, motion string, ms float64) pose.Pose {
 	t.Helper()
 	m, ok := pose.Motions[motion]
 	if !ok || m.Act == nil {
@@ -28,62 +26,34 @@ func actionAt(t *testing.T, motion string, ms float64) (third, first pose.Pose, 
 		a.Advance(m.Then, dt)
 		left -= dt
 	}
-	first, off = a.FirstPerson()
-	return a.Pose(), first, off
+	return a.Pose()
 }
 
-// held is one view of a character holding a sword: third person or the
-// viewmodel, with the camera looking along +X so the world's axes are the
-// view's: +X ahead (into the screen), +Y up, +Z right.
-type heldView struct {
-	name  string
-	place func(p pose.Pose) []rig.Mat
-	item  func(p pose.Pose) *Item
-	blade func(p pose.Pose) (tip, edge [3]float64)
-	line  func(p pose.Pose) (low, tip [3]float64)
-}
+// swordView is a character holding a sword, facing +X: +X is ahead, +Y up
+// and +Z right.
+type swordView struct{ f *Figure }
 
-// heldViews gives the two views of Ironbound, who holds a sword.
-func heldViews(t *testing.T, view viewmodel.Settings) []heldView {
+// sword gives Ironbound, who holds a sword.
+func sword(t *testing.T) swordView {
 	t.Helper()
 	m := newModel("test", "", gearSets[1].sculpt(), false)
 	if m.Weapon == nil {
 		t.Fatal("no sword")
 	}
-	third := &Figure{Model: &m, Main: m.Weapon, Off: m.Shield}
-	first := &FirstPerson{Model: &m, Main: m.Weapon, Off: m.Shield, Eye: [3]float64{0, 1.7, 0}, View: view}
-	return []heldView{
-		{
-			name:  "third person",
-			place: func(p pose.Pose) []rig.Mat { third.Pose = p; return third.place() },
-			item:  func(p pose.Pose) *Item { third.Pose = p; return third.main() },
-			blade: func(p pose.Pose) (tip, edge [3]float64) {
-				third.Pose = p
-				tip, edge, _ = third.Blade()
-				return tip, edge
-			},
-			line: func(p pose.Pose) (low, tip [3]float64) {
-				third.Pose = p
-				low, tip, _ = third.BladeLine()
-				return low, tip
-			},
-		},
-		{
-			name:  "first person",
-			place: func(p pose.Pose) []rig.Mat { first.Pose = p; return first.place() },
-			item:  func(p pose.Pose) *Item { first.Pose = p; return first.main() },
-			blade: func(p pose.Pose) (tip, edge [3]float64) {
-				first.Pose = p
-				tip, edge, _ = first.Blade()
-				return tip, edge
-			},
-			line: func(p pose.Pose) (low, tip [3]float64) {
-				first.Pose = p
-				low, tip, _ = first.BladeLine()
-				return low, tip
-			},
-		},
-	}
+	return swordView{&Figure{Model: &m, Main: m.Weapon, Off: m.Shield}}
+}
+
+func (v swordView) place(p pose.Pose) []rig.Mat { v.f.Pose = p; return v.f.place() }
+func (v swordView) item(p pose.Pose) *Item      { v.f.Pose = p; return v.f.main() }
+func (v swordView) blade(p pose.Pose) (tip, edge [3]float64) {
+	v.f.Pose = p
+	tip, edge, _ = v.f.Blade()
+	return tip, edge
+}
+func (v swordView) line(p pose.Pose) (low, tip [3]float64) {
+	v.f.Pose = p
+	low, tip, _ = v.f.BladeLine()
+	return low, tip
 }
 
 func unit3(v [3]float64) [3]float64 {
@@ -139,16 +109,16 @@ var wristJoints = []string{"ForearmRoll", "WristRoll", "WristBend", "WristSide",
 
 // axisRow is what turning a joint does to the held sword, measured.
 type axisRow struct {
-	axis               [3]float64         // the axis in the view: +X ahead or into the screen, +Y up, +Z right
+	axis               [3]float64         // +X ahead, +Y up, +Z right
 	along              map[string]float64 // |cos| between the axis and each of the arm's own lines
 	reaim              float64            // degrees the blade's length turns
 	tipMoved, fistMove float64            // blocks
 	edgeTurn           float64            // degrees the edge turns
 }
 
-// measure turns one joint by deg from a pose in a view and measures what
-// the held sword does.
-func measure(t *testing.T, v heldView, p pose.Pose, joint string, deg float64) axisRow {
+// measure turns one joint by deg from a pose and measures what the held
+// sword does.
+func measure(t *testing.T, v swordView, p pose.Pose, joint string, deg float64) axisRow {
 	t.Helper()
 	j := &pose.Joints[pose.JointNamed(joint)]
 	q := p
@@ -186,11 +156,10 @@ func measure(t *testing.T, v heldView, p pose.Pose, joint string, deg float64) a
 // The axis table in docs/animation.md, measured: the line of the arm each
 // wrist and grip joint turns the sword about, whether that re-aims the
 // blade or only spins it about its length, and whether the fist moves.
-// The same holds in third person and in the first-person viewmodel, at
-// rest and in the middle of the slash's cut: the viewmodel places the arm,
-// it does not change its joints. The cut is measured with its wrist
-// straight: the slash bends the wrist since #232, and a bent wrist takes
-// the fist off the forearm's line. Run it with -v for the numbers.
+// The same holds at rest and in the middle of the slash's cut. The cut is
+// measured with its wrist straight: the slash bends the wrist since #232,
+// and a bent wrist takes the fist off the forearm's line. Run it with -v
+// for the numbers.
 func TestTheWristAxesTable(t *testing.T) {
 	want := map[string]struct {
 		about     string
@@ -207,38 +176,28 @@ func TestTheWristAxesTable(t *testing.T) {
 	}
 	var a pose.Animator
 	a.Settle(pose.Motions["stand"])
-	stand3 := a.Pose()
-	stand1, standOff := a.FirstPerson()
-	cut3, cut1, cutOff := actionAt(t, "slash", 360)
-	for _, p := range []*pose.Pose{&cut3, &cut1} {
-		for _, j := range []string{"ForearmRoll", "WristRoll", "WristBend", "WristSide", "BladeEdgeR"} {
-			pose.Joints[pose.JointNamed(j)].Set(p, 0)
-		}
+	cut := actionAt(t, "slash", 360)
+	for _, j := range []string{"ForearmRoll", "WristRoll", "WristBend", "WristSide", "BladeEdgeR"} {
+		pose.Joints[pose.JointNamed(j)].Set(&cut, 0)
 	}
+	v := sword(t)
 	for _, at := range []struct {
-		name         string
-		third, first pose.Pose
-		off          pose.Offsets
-	}{{"stand", stand3, stand1, standOff}, {"slash 360 ms", cut3, cut1, cutOff}} {
-		for vi, v := range heldViews(t, viewmodel.Tuned().Moved(at.off)) {
-			p := at.third
-			if vi == 1 {
-				p = at.first
+		name string
+		p    pose.Pose
+	}{{"stand", a.Pose()}, {"slash 360 ms", cut}} {
+		for _, name := range wristJoints {
+			w := want[name]
+			r := measure(t, v, at.p, name, 20)
+			t.Logf("%-12s %-11s axis %+.2f %+.2f %+.2f  along the %s %.3f (blade %.2f)  re-aim %5.1f°  tip %.3f  fist %.3f  edge %5.1f°",
+				at.name, name, r.axis[0], r.axis[1], r.axis[2], w.about, r.along[w.about], r.along["blade"], r.reaim, r.tipMoved, r.fistMove, r.edgeTurn)
+			if r.along[w.about] < 0.999 {
+				t.Errorf("%s, %s: the axis is %.3f along the %s", at.name, name, r.along[w.about], w.about)
 			}
-			for _, name := range wristJoints {
-				w := want[name]
-				r := measure(t, v, p, name, 20)
-				t.Logf("%-12s %-12s %-11s axis %+.2f %+.2f %+.2f  along the %s %.3f (blade %.2f)  re-aim %5.1f°  tip %.3f  fist %.3f  edge %5.1f°",
-					at.name, v.name, name, r.axis[0], r.axis[1], r.axis[2], w.about, r.along[w.about], r.along["blade"], r.reaim, r.tipMoved, r.fistMove, r.edgeTurn)
-				if r.along[w.about] < 0.999 {
-					t.Errorf("%s, %s, %s: the axis is %.3f along the %s", at.name, v.name, name, r.along[w.about], w.about)
-				}
-				if w.reaims != (r.reaim > 5) || (!w.reaims && (r.reaim > 1e-6 || r.tipMoved > 1e-9)) {
-					t.Errorf("%s, %s, %s: the blade turned %.3f° and the tip moved %.3g blocks", at.name, v.name, name, r.reaim, r.tipMoved)
-				}
-				if w.movesFist != (r.fistMove > 0.01) || (!w.movesFist && r.fistMove > 1e-9) {
-					t.Errorf("%s, %s, %s: the fist moved %.3g blocks", at.name, v.name, name, r.fistMove)
-				}
+			if w.reaims != (r.reaim > 5) || (!w.reaims && (r.reaim > 1e-6 || r.tipMoved > 1e-9)) {
+				t.Errorf("%s, %s: the blade turned %.3f° and the tip moved %.3g blocks", at.name, name, r.reaim, r.tipMoved)
+			}
+			if w.movesFist != (r.fistMove > 0.01) || (!w.movesFist && r.fistMove > 1e-9) {
+				t.Errorf("%s, %s: the fist moved %.3g blocks", at.name, name, r.fistMove)
 			}
 		}
 	}
@@ -247,35 +206,30 @@ func TestTheWristAxesTable(t *testing.T) {
 // Turning only BladeEdgeR, from −90 to 90, spins the blade about its
 // length (#220): the tip and the pommel stay where they are, so the blade
 // stays on its line, the fist does not move, and the edge turns by the
-// joint's value, in both views, at moments through the slash. The
+// joint's value, at moments through the slash. The
 // slash's own BladeEdgeR (#232) is set to 0 first.
 func TestTheBladeEdgeOnlySpinsTheBlade(t *testing.T) {
+	v := sword(t)
 	for _, ms := range []float64{0, 150, 220, 320, 360, 410, 500} {
-		third, first, off := actionAt(t, "slash", ms)
-		for vi, v := range heldViews(t, viewmodel.Tuned().Moved(off)) {
-			p := third
-			if vi == 1 {
-				p = first
+		p := actionAt(t, "slash", ms)
+		pose.Joints[pose.JointNamed("BladeEdgeR")].Set(&p, 0)
+		low0, tip0 := v.line(p)
+		_, edge0 := v.blade(p)
+		fist0 := v.place(p)[pose.BoneGripR].Origin()
+		for deg := -90.0; deg <= 90; deg += 15 {
+			q := p
+			pose.Joints[pose.JointNamed("BladeEdgeR")].Set(&q, deg)
+			low, tip := v.line(q)
+			_, edge := v.blade(q)
+			fist := v.place(q)[pose.BoneGripR].Origin()
+			if dist(tip, tip0) > 1e-9 || dist(low, low0) > 1e-9 || dist(fist, fist0) > 1e-9 {
+				t.Errorf("%v ms, %v°: the tip moved %.3g, the pommel %.3g, the fist %.3g blocks", ms, deg, dist(tip, tip0), dist(low, low0), dist(fist, fist0))
 			}
-			pose.Joints[pose.JointNamed("BladeEdgeR")].Set(&p, 0)
-			low0, tip0 := v.line(p)
-			_, edge0 := v.blade(p)
-			fist0 := v.place(p)[pose.BoneGripR].Origin()
-			for deg := -90.0; deg <= 90; deg += 15 {
-				q := p
-				pose.Joints[pose.JointNamed("BladeEdgeR")].Set(&q, deg)
-				low, tip := v.line(q)
-				_, edge := v.blade(q)
-				fist := v.place(q)[pose.BoneGripR].Origin()
-				if dist(tip, tip0) > 1e-9 || dist(low, low0) > 1e-9 || dist(fist, fist0) > 1e-9 {
-					t.Errorf("%v ms, %s, %v°: the tip moved %.3g, the pommel %.3g, the fist %.3g blocks", ms, v.name, deg, dist(tip, tip0), dist(low, low0), dist(fist, fist0))
-				}
-				if got := angleDeg(edge0, edge); math.Abs(got-math.Abs(deg)) > 1e-6 {
-					t.Errorf("%v ms, %s, %v°: the edge turned %.4f°", ms, v.name, deg, got)
-				}
-				if c := dot3(edge, unit3(sub3(tip, low))); math.Abs(c) > 1e-9 {
-					t.Errorf("%v ms, %s, %v°: the edge is not square to the blade (cos %v)", ms, v.name, deg, c)
-				}
+			if got := angleDeg(edge0, edge); math.Abs(got-math.Abs(deg)) > 1e-6 {
+				t.Errorf("%v ms, %v°: the edge turned %.4f°", ms, deg, got)
+			}
+			if c := dot3(edge, unit3(sub3(tip, low))); math.Abs(c) > 1e-9 {
+				t.Errorf("%v ms, %v°: the edge is not square to the blade (cos %v)", ms, deg, c)
 			}
 		}
 	}
@@ -301,8 +255,7 @@ func TestTheBladeEdgeSign(t *testing.T) {
 }
 
 // Every shipped clip and movement but the slash and the combo's clips
-// leaves BladeEdgeR at 0 at every frame, in third and in first person, so
-// every character draws what it holds with the same item, placed as
+// leaves BladeEdgeR at 0 at every frame, so every character draws what it holds with the same item, placed as
 // before (#220). The slash keys the edge since #232, and the combo's clips
 // since #243. The later weapons' clips turn their own edges (#469).
 func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
@@ -322,19 +275,15 @@ func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 		}
 		var a pose.Animator
 		a.Watch(m, n, 1.0/60, func(i int, p pose.Pose) {
-			fp, _ := a.FirstPerson()
-			for _, q := range []pose.Pose{p, fp} {
-				frames++
-				if q.BladeEdge != 0 {
-					t.Fatalf("%s frame %d: BladeEdge %v", name, i, q.BladeEdge)
-				}
-				for mi := range models {
-					md := &models[mi]
-					f := &Figure{Model: md, Pose: q, Main: md.Weapon}
-					fv := &FirstPerson{Model: md, Pose: q, Main: md.Weapon}
-					if f.main() != md.Weapon || fv.main() != md.Weapon {
-						t.Fatalf("%s frame %d, %s: the held item is placed anew", name, i, md.Name)
-					}
+			frames++
+			if p.BladeEdge != 0 {
+				t.Fatalf("%s frame %d: BladeEdge %v", name, i, p.BladeEdge)
+			}
+			for mi := range models {
+				md := &models[mi]
+				f := &Figure{Model: md, Pose: p, Main: md.Weapon}
+				if f.main() != md.Weapon {
+					t.Fatalf("%s frame %d, %s: the held item is placed anew", name, i, md.Name)
 				}
 			}
 		})

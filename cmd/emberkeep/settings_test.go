@@ -1,8 +1,6 @@
 package main
 
 import (
-	"github.com/TysonLabs/emberkeep/internal/pose"
-
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,10 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-func TestReducedMotionDescriptionIncludesFirstPerson(t *testing.T) {
-	if !strings.Contains(reducedMotionDescription, "first-person arm motion") {
-		t.Errorf("the Settings pane says %q", reducedMotionDescription)
-	}
+func TestTheReducedMotionDescriptionIsInTheGuide(t *testing.T) {
 	doc, err := os.ReadFile("../../docs/ui.md")
 	if err != nil {
 		t.Fatal(err)
@@ -63,8 +58,7 @@ func TestTheKeysChangeReducedMotion(t *testing.T) {
 	if g.settings.ReducedMotion {
 		t.Fatal("Left did not pick Off")
 	}
-	// Moving round the rows comes back and changes nothing.
-	g.press(menuKeys{down: true}) // six rows since Detail (#459)
+	// Moving round the five rows comes back and changes nothing.
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
@@ -74,82 +68,40 @@ func TestTheKeysChangeReducedMotion(t *testing.T) {
 		t.Fatalf("past the last row: row %d, want the buttons that pick the page", g.menu.set.row)
 	}
 	g.press(menuKeys{next: true})
-	if g.menu.set.row != setReducedMotion || g.settings.ReducedMotion || g.third {
-		t.Errorf("moving: row %d, reduced motion %v, third %v", g.menu.set.row, g.settings.ReducedMotion, g.third)
+	if g.menu.set.row != setReducedMotion || g.settings.ReducedMotion {
+		t.Errorf("moving: row %d, reduced motion %v", g.menu.set.row, g.settings.ReducedMotion)
 	}
 }
 
-func TestTheCameraViewSettingPicksTheView(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "Emberkeep", settingsFile)
-	g := fighter()
-	g.keepAt = path
-	g.escape()
-	g.choose(rowSettings)
-	g.press(menuKeys{down: true})
-	g.press(menuKeys{down: true})
-	if g.menu.set.row != setCameraView {
-		t.Fatalf("Down went to row %d", g.menu.set.row)
-	}
-	g.press(menuKeys{right: true})
-	if !g.settings.ThirdPerson || !g.third || g.settings.ReducedMotion {
-		t.Fatalf("Right: setting %v, view %v, reduced motion %v", g.settings.ThirdPerson, g.third, g.settings.ReducedMotion)
-	}
-	if got := loadSettings(path); !got.ThirdPerson {
-		t.Error("Third person was not kept")
-	}
-	g.press(menuKeys{choose: true})
-	if g.settings.ThirdPerson || g.third {
-		t.Error("Enter did not go back to First person")
-	}
-	g.press(menuKeys{up: true})
-	if g.menu.set.row != setScreenShake {
-		t.Errorf("Up went to row %d", g.menu.set.row)
-	}
-}
-
-func TestVSwitchesTheViewAndKeepsIt(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "Emberkeep", settingsFile)
-	g := fighter()
-	g.keepAt = path
-	g.pressV()
-	if !g.third || !g.settings.ThirdPerson || !loadSettings(path).ThirdPerson {
-		t.Errorf("after V: view %v, setting %v, kept %v", g.third, g.settings.ThirdPerson, loadSettings(path).ThirdPerson)
-	}
-	g.pressV()
-	if g.third || g.settings.ThirdPerson || loadSettings(path).ThirdPerson {
-		t.Errorf("after V again: view %v, setting %v", g.third, g.settings.ThirdPerson)
-	}
-	// Started with -third over a first-person setting: V goes to first
-	// person, which the setting already holds.
-	g.third = true
-	g.pressV()
-	if g.third || g.settings.ThirdPerson {
-		t.Errorf("from -third: view %v, setting %v", g.third, g.settings.ThirdPerson)
-	}
-}
-
-func TestChangingTheViewMidAttackKeepsItsPhase(t *testing.T) {
-	g := fighter()
-	if !g.attack() {
-		t.Fatal("no attack")
-	}
-	for range 10 {
-		g.anim.Advance(pose.Input{Ground: true, Ready: true}, 1.0/60)
-	}
-	act, phase, share, since := g.anim.Acting()
-	g.setCameraView(true)
-	act2, phase2, share2, since2 := g.anim.Acting()
-	if !g.third || act2 != act || phase2 != phase || share2 != share || since2 != since {
-		t.Errorf("the attack went from %v %v %v to %v %v %v", phase, share, since, phase2, share2, since2)
-	}
-}
-
-func TestFlyingKeepsItsViewWhenTheSettingChanges(t *testing.T) {
-	g := fighter()
-	g.flying = true
-	g.setCameraView(true)
-	if g.third || !g.settings.ThirdPerson {
-		t.Errorf("flying: view %v, setting %v", g.third, g.settings.ThirdPerson)
+// A file from before #641 still has the view the player last used. It is
+// read, everything else in it is kept, and the next change leaves it out.
+func TestAnOldFilesViewIsLeftOutAndTheRestIsKept(t *testing.T) {
+	for _, view := range []string{"true", "false"} {
+		path := filepath.Join(t.TempDir(), settingsFile)
+		old := `{"reduced_motion":true,"windowed":true,"screen_shake_off":true,"third_person":` + view + `,"seen_sparring_card":true,"effects":"low","detail":"medium","ui_size":"large","sound":{"overall":40}}`
+		if err := os.WriteFile(path, []byte(old), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		g := fighter()
+		g.keepAt, g.settings = path, loadSettings(path)
+		check := func(got settings) {
+			t.Helper()
+			if !got.ReducedMotion || !got.Windowed || !got.SeenSparringCard || got.quality() != impact.Low ||
+				g.chosen(setDetail) != 2 || g.chosen(setUISize) != int(uiLarge) || got.Sound.Overall.percent != 40 {
+				t.Errorf("third_person %s: the file gives %+v", view, got)
+			}
+		}
+		check(g.settings)
+		if !g.settings.NoShake {
+			t.Error("Screen shake off was lost")
+		}
+		g.setReducedMotion(false)
+		g.setReducedMotion(true)
+		b, err := os.ReadFile(path)
+		if err != nil || strings.Contains(string(b), "third_person") {
+			t.Errorf("the file is now %q, %v", b, err)
+		}
+		check(loadSettings(path))
 	}
 }
 
@@ -322,7 +274,7 @@ func TestSettingsAreKeptBetweenGames(t *testing.T) {
 		t.Fatal("turning reduced motion on was not kept")
 	}
 	b, err := os.ReadFile(path)
-	if err != nil || string(b) != `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"seen_sparring_card":false}` {
+	if err != nil || string(b) != `{"reduced_motion":true,"screen_shake_off":false,"seen_sparring_card":false}` {
 		t.Errorf("the file holds %q, %v", b, err)
 	}
 	if _, err := os.Stat(path + ".new"); !os.IsNotExist(err) {
@@ -364,7 +316,7 @@ func TestTheGameReadsWhatTheLauncherChose(t *testing.T) {
 	same := func(when string) {
 		t.Helper()
 		g, l := loadSettings(path), prefs.Load(path)
-		if g.Windowed != l.Windowed || g.ThirdPerson != l.ThirdPerson || g.ReducedMotion != l.ReducedMotion ||
+		if g.Windowed != l.Windowed || g.ReducedMotion != l.ReducedMotion ||
 			int(g.quality()) != l.Effects || detailChoice(g.detailQuality()) != l.Detail {
 			t.Errorf("%s: the game reads %+v, the launcher shows %+v", when, g, l)
 		}
@@ -386,7 +338,7 @@ func TestTheGameReadsWhatTheLauncherChose(t *testing.T) {
 			t.Errorf("Effects %s is read as button %d", prefs.EffectsWords[i], got)
 		}
 	}
-	for _, set := range []func(string, bool) error{prefs.SetWindowed, prefs.SetThirdPerson, prefs.SetReducedMotion} {
+	for _, set := range []func(string, bool) error{prefs.SetWindowed, prefs.SetReducedMotion} {
 		if err := set(path, true); err != nil {
 			t.Fatal(err)
 		}
