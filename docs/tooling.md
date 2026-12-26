@@ -67,6 +67,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
 | `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
 | `knockback/knockback.json` | 1 | `internal/knockback` | "Pushes and poise" in [Architecture](architecture.md), and "knockback/knockback.json" below |
+| `duel/duel.json` | 1 | `internal/duel` | [Friendly duels](server.md#friendly-duels), and "duel/duel.json" below |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `echoes/echoes.json` | 1 | `internal/echo` | [Echoes](echoes.md) |
 | `jokes/pip.json` | 1 | `internal/jokebook` | [Pip's jokes](pip.md) |
@@ -106,6 +107,19 @@ The day and night of the land (#400). Each name ends in its unit.
 | `start_hour` | 0 to less than 24 | The hour a new world starts at (8) |
 | `night_from_hour`, `night_to_hour` | sunset to 24, 0 to sunrise | When the night's animals are out (19.5 to 5) |
 | `keys` | 2 or more, hours in order | The sky at some hours: `hour`, `sky` (overhead) and `horizon` (also the fog), `sky_light` and `sun_light` (the share of the day's light for each colour: `#ffffff` is the full day; at night the sun's is the moon's), and `stars` (0 to 1). Colours are `#rrggbb`. Between two keys the look is mixed; after the last it mixes towards the first |
+
+### duel/duel.json
+
+Friendly duels (#635). **Every number is a placeholder.**
+
+| Key | Range | What it is |
+|---|---|---|
+| `note` | | Words for people |
+| `harm_share` | 0.05 to 2 | The share of a blow's harm that a rival takes |
+| `round_s` | 20 to 300 | The longest round |
+| `slow.share` | 0.3 to 1 | The share of their speed a rival keeps when a push, stun or freeze reaches them |
+| `slow.most_s` | 0 to 2 | The longest such slow |
+| `slow.rest_s` | 1 to 30 | The time after a slow in which there is no other |
 
 ### knockback/knockback.json
 

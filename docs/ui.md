@@ -762,10 +762,33 @@ centred on the screen.
 - `-screenshot … -grounds -spar-screen NAME` takes a picture of a screen,
   driven by the same events the server sends: `ready`, `ready-later`,
   `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`,
-  `end1`, `end2` or `end3`. `-spar-at SECONDS` takes it that long after
+  `end1`, `end2`, `end3`, or `duel-page`, `duel-asked`, `duel-count`,
+  `duel-fight`, `duel-out` or `duel-over`. `-spar-at SECONDS` takes it that long after
   the event, to check a motion. It sets `-fight`.
 - **Not built:** a drawn downed pose, and hover growing to 1.04 (hover
   never changes size, see "Motion and time").
+
+### Friendly duels
+
+A duel between keepers in the sparring ring (#635). Code:
+`cmd/emberkeep/duel.go`; the rules are in [Friendly duels](server.md#friendly-duels).
+
+- **Asking:** the Guide's Sparring page lists the others on the sand, each with
+  **1 v 1** and **2 v 2** (which needs four on the sand), and an
+  **Equal gear** button.
+- **The card** at the top of the screen says who asks, who fights, the time left
+  and the score. **F** accepts, and after a round asks for a rematch. **N** says
+  no. N does nothing during a round: the game menu's **Leave duel** leaves.
+- **The countdown:** a large 3, 2, 1 with a horn for each, then a longer horn.
+  The player cannot move or strike until then.
+- **In the round:** a name and a health bar stand over each of the others, a
+  rival's in coral (`ui.Danger`). Harm to a rival shows over them. Without
+  health a player reads "You are out!" and may walk.
+- **The board** beside the ring shows this session's wins and streaks: slate
+  `#14161C`, a hairline of muted gold.
+- **Effects:** a friend's effects are drawn faint. A rival's are drawn whole
+  during the round (`game.faint`), in the keeper's own colours. Orange stays for
+  creatures. Design has not decided this yet.
 
 ### Ground shapes
 

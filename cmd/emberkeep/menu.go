@@ -22,7 +22,7 @@ const (
 	rowResume = iota
 	rowSettings
 	rowPlaytest     // only in a playtest world (playpanel.go)
-	rowLeaveSpar    // only during a Sparring run
+	rowLeaveSpar    // only during a Sparring run or a round of a duel
 	rowLeaveDungeon // only in a dungeon (#324)
 	rowExit
 	menuRows
@@ -183,7 +183,7 @@ func (g *game) escape() {
 func (g *game) closeGameMenu() {
 	m := &g.menu
 	m.closing = !g.settings.ReducedMotion && m.age > 0
-	m.sparRow = g.spar != nil
+	m.sparRow = g.spar != nil || g.dueling()
 	m.dungeonRow = g.at.realm == proto.Dungeon
 	m.open, m.asking, m.askDungeon = false, false, false
 	g.settle()
@@ -254,7 +254,7 @@ func (g *game) rowShown(row int) bool {
 		if g.menu.closing {
 			return g.menu.sparRow
 		}
-		return g.spar != nil
+		return g.spar != nil || g.dueling()
 	case rowLeaveDungeon:
 		if g.menu.closing {
 			return g.menu.dungeonRow
@@ -449,6 +449,9 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		}
 		if i == rowExit {
 			row.Label = w.exitLabel()
+		}
+		if i == rowLeaveSpar && g.dueling() {
+			row.Label = "Leave duel" // #635
 		}
 		if k.MenuRow(ui.Rect{X: r.X + 40, Y: y, W: menuWide - 80, H: rowH}, row) && m.open && !m.asking {
 			m.keys = false

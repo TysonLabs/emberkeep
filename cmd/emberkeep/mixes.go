@@ -125,7 +125,7 @@ func drawStraws(ls []proto.Laid) {
 // time, is as faint as a friend's (#479): not when this keeper had the
 // other half of it.
 func (g *game) mixFaint(mix string, who int, at float64) bool {
-	return friend(who) && !(mix != "" && mix == g.parts.shared && math.Abs(at-g.parts.sharedAt) < sharedSoon)
+	return g.faint(who) && !(mix != "" && mix == g.parts.shared && math.Abs(at-g.parts.sharedAt) < sharedSoon)
 }
 
 // sharedSoon is how near in time a mix and what came of it are, in seconds.

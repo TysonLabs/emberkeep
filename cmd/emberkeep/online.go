@@ -531,6 +531,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.creatureEvent(e)
 		default:
 			if !g.weaponHears(e) && !g.questHears(e) && !g.mixesHear(e) && !g.partsHear(e) && !g.giantHears(e) && !g.partyHears(e) && !g.dungeonHears(e) {
+				g.duelHears(e) // #635
 				g.sparHears(e)
 			}
 		}

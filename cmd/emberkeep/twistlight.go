@@ -66,7 +66,7 @@ func (g *game) secondSlams(now float64) {
 				middles = append(middles, footing.Point{x, z})
 			}
 		}
-		g.slamLands(friend(s.Who), impact.HitSeed(int64(g.at.realm), int64(s.ID)), g.squaresOn(s.At, middles), s.At, s.Yaw)
+		g.slamLands(g.faint(s.Who), impact.HitSeed(int64(g.at.realm), int64(s.ID)), g.squaresOn(s.At, middles), s.At, s.Yaw)
 	}
 }
 
