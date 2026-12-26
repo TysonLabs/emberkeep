@@ -141,8 +141,8 @@ training grounds, and it shows no ground effect yet.
 | `damage` | 10 | | 0 to 100 | The harm it does. |
 | `length_blocks` | 3 | blocks | 0.5 to 12 | How far in front of the body its rectangle reaches. |
 | `width_blocks` | 3 | blocks | 0.5 to 12 | How wide its rectangle is. |
-| `knockback_blocks` | 0 | blocks | 0 to 4 | Not used yet. How far it would push a target back. |
-| `stagger_ms` | 0 | ms | 0 to 2000 | Not used yet. How long it would stagger a target. |
+| `knockback_blocks` | 0 | blocks | 0 to 4 | Not used: the game pushes ([Pushes and poise](architecture.md#pushes-and-poise-639)), but the combo is locked and stays at 0 until Design decides (#606). How far it would push a target back. |
+| `stagger_ms` | 0 | ms | 0 to 2000 | Not used, as `knockback_blocks`. How long it would stagger a target. |
 
 ### `step`: the forward step
 

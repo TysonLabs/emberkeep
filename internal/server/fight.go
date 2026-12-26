@@ -59,6 +59,8 @@ type thing struct {
 	pinUntil float64
 	parts    thingParts // the shared skill parts' (#480, parts.go)
 	shovedAt float64    // when the perk Big Shove may push it again (#604)
+	pushedAt float64    // when a basic attack may push it again (#639)
+	poise    poise      // #639, knockback.go
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -446,6 +448,7 @@ func (s *Server) hit(p *player, b blow) {
 		if b.skill.Knock > 0 {
 			s.knock(p, t, b.skill.Knock)
 		}
+		s.basicPush(t, b.family, b.n, p.pos, b.lands) // #639
 		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {

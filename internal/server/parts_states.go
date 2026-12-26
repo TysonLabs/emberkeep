@@ -24,27 +24,9 @@ func (t *thing) steady() bool { return t.brain == nil || t.rooted() || t.brain.b
 func (t *thing) rooted() bool { return t.brain != nil && (t.brain.rooted || manners[t.kind].rooted) }
 
 // shift puts a creature somewhere it may stand, with the attack it may be
-// in the middle of: its ground stays, and its body goes on from the new
-// place.
+// in the middle of.
 func (s *Server) shift(t *thing, to [3]float64) {
-	was := t.pos
-	s.moveTo(t, s.room(t, to), t.yaw)
-	if b := t.brain; b.attack != nil && !b.thrown(s.now) {
-		b.from[0] += t.pos[0] - was[0]
-		b.from[2] += t.pos[2] - was[2]
-	}
-}
-
-// shove pushes a creature so many blocks away from a place.
-func (s *Server) shove(t *thing, from [3]float64, blocks float64) {
-	if t.steady() {
-		return
-	}
-	dx, dz, d := t.pos[0]-from[0], t.pos[2]-from[2], flat(t.pos, from)
-	if d < 1e-9 {
-		dx, dz, d = math.Cos(t.yaw+math.Pi), math.Sin(t.yaw+math.Pi), 1 // back the way it came
-	}
-	s.shift(t, [3]float64{t.pos[0] + dx/d*blocks, t.pos[1], t.pos[2] + dz/d*blocks})
+	s.carry(t, s.barred(t, s.keep(t, s.room(t, to))))
 }
 
 // pull drags a creature to so many blocks from a player, unless it is
@@ -282,17 +264,18 @@ func (s *Server) touched(t *thing) {
 	k.beside = beside
 }
 
-// muddled is the turn of a creature that is in the air, asleep or
+// muddled is the turn of a creature that is in the air, asleep, staggered or
 // wandering, in place of its own. It says whether it was one. An attack
 // that has hit, and a shot it threw before, still run their course.
 func (s *Server) muddled(t *thing) bool {
 	b, k := t.brain, &t.parts
-	if t.steady() {
+	staggers := b.boss == nil && t.staggered(s.now) // the end boss's turn sees to its own (#639)
+	if t.steady() && !staggers {
 		return false
 	}
 	s.touched(t)
 	air := k.airUntil > 0
-	stands := s.now < k.stopUntil // #469
+	stands := staggers || s.now < k.stopUntil // #469
 	sleeps, wanders := t.asleep(s.now), s.now < k.wanderUntil
 	if !air && !stands && !sleeps && !wanders && !k.rides {
 		return false

@@ -238,8 +238,10 @@ played:
   does not come back if they get up before its time.
 - `knock_blocks` on an around skill (Fire Ring) or a melee blow pushes
   each creature the hit reaches and does not beat that far away from the
-  user (`Server.knock`; the end boss and rooted creatures stand). Mighty
-  Shield Slam's push is the larger of the two.
+  user (`Server.knock`), less what the creature resists. Bosses and rooted
+  creatures stand. It goes past other bodies and stops at the first wall or edge
+  ([Pushes and poise](architecture.md#pushes-and-poise-639)). Shield
+  Charge pushes. Shield Slam and the Sword & Shield combo do not.
 - `pin_s` on a shot (Snare Arrow): the creature it hits and does not beat
   cannot walk for that long; a rooted creature or a boss walks at half
   speed (`combat.PinBoss`). It still attacks. The server tells every
@@ -312,7 +314,7 @@ All in the weapon's file `data/weapons/<id>.json` and checked by the reader in
 | `self` | skill | No aim: the key fires it at once (no gold outline to place) | Not with `spot` unless `at_self`; not with `shot` | `Fighter.UseSkill` |
 | `around` | skill | `{"radius_blocks": r}`: a circle round the body, hit once at the clip's hit | r 1.5 to 8 | `combat.Area` Circle (`internal/combat/area.go`), `Server.hurt` |
 | `taunt_s` | skill | Creatures hit pick the user as their target for this long | 0.5 to 10 | The brain's target choice (`internal/server/brain.go:15`) |
-| `knock_blocks` | skill | Creatures hit are pushed this far away from the user | 0.5 to 4 | `Server.knock` (`weapons.go:493`); `Skill.Knock` |
+| `knock_blocks` | skill | Creatures hit are pushed this far away from the user | 0.5 to 4 | `Server.knock` (`internal/server/knockback.go`), less what the creature resists; `Skill.Knock` |
 | `move` | skill | `{"blocks": d, "seconds": t, "back": bool}`: the body moves d blocks forward (or back) over t seconds, with the step's wall and drop rules. With a skill shape, the shape is a rectangle along the path | d 2 to 10, t 0.2 to 0.6 | `combat.MoveStep` (`internal/combat/step.go`) in physics ticks, so it stays deterministic. Not with a shot, spot, around, guard or cast; forward: aimed, harm, a clip with a width; back: self, no harm |
 | `guard` | skill | `{"seconds": s, "share": f, "arc_deg": a}`: hits from within a° of the facing take f of their harm | s 0.5 to 5, f 0 to 0.9, a 60 to 180 | `Server.harm` (`spar.go:512`) |
 | `count`, `spread_deg` | shot | Fires `count` shots in a fan `spread_deg` apart | count 1 to 5, spread 4 to 30 | `Server.fire` (`weapons.go:132`) once each |

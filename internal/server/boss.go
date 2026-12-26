@@ -113,7 +113,7 @@ func (s *Server) bossThink(t *thing) {
 	b, bf, r := t.brain, t.brain.boss, t.run
 	s.nextPhase(bf)
 	s.mendOn(bf)
-	if b.attack != nil || s.now < b.ready || s.now < bf.mend[1] || s.now < r.calm {
+	if b.attack != nil || t.staggered(s.now) || s.now < b.ready || s.now < bf.mend[1] || s.now < r.calm {
 		return
 	}
 	pats := bf.e.Boss.Attacks
@@ -322,13 +322,16 @@ func glowing(t *thing, at float64) bool {
 }
 
 // weakened gives the harm of a blow that lands on a creature at a moment:
-// more on the end boss while it glows.
+// more on one that glows, else more on one that is staggered.
 func weakened(t *thing, harm int, at float64) int {
 	if glowing(t, at) {
 		if t.brain == nil || t.brain.boss == nil {
 			return int(math.Round(float64(harm) * openHarm)) // #485
 		}
 		return int(math.Round(float64(harm) * t.brain.boss.e.Boss.Weak))
+	}
+	if t.staggered(at) {
+		return int(math.Round(float64(harm) * t.poise.harm)) // #639
 	}
 	return harm
 }

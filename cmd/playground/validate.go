@@ -31,6 +31,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/jokebook"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/knockback"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/playtest"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -198,6 +199,10 @@ func validate(dir string) validation {
 		_, err := wildlife.Read(path, b)
 		return err
 	})
+	v.file(read, knockback.File, func(path string, b []byte) error {
+		_, err := knockback.Read(path, b)
+		return err
+	})
 	v.file(read, daytime.File, func(path string, b []byte) error {
 		_, err := daytime.Read(path, b)
 		return err
@@ -330,7 +335,7 @@ func validate(dir string) validation {
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/, playtest/, world/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, knockback/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/, playtest/, world/)", dir))
 	}
 	return v
 }

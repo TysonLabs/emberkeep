@@ -259,7 +259,7 @@ func (s *Server) spearFence(p *player, b blow) bool {
 	if r.Ring {
 		for _, t := range s.things {
 			if d := flat(t.pos, p.pos); !t.steady() && d < r.Radius && s.mayHurt(p, t, b.lands) && math.Abs(t.pos[1]-p.pos[1]) <= combat.Tall {
-				s.shove(t, p.pos, r.Radius-d)
+				s.putOut(t, p.pos, r.Radius-d)
 			}
 		}
 	}
