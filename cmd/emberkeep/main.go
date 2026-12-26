@@ -1266,16 +1266,22 @@ func (g *game) move(in physics.Input, dt float64) {
 func (g *game) tick(in physics.Input) {
 	g.from = g.to
 	before, rolling := g.player.Pos, g.player.Rolling() > 0
+	blowHops := false
 	if g.stepping.On() {
 		in.Hop = g.stepping.Hop() // a move that goes up (#480)
+		blowHops = in.Hop > 0
 		in.Push[0], in.Push[1] = g.stepping.Advance(physics.Tick)
 		in.PushDrop = fluidity.Tuned().Step.MaxDropBlocks
 	}
 	in.Solids = g.solids() // the raised things a skill put up (#480)
 	in = g.overWay(in)     // washing that bounces, and a roof to slide (quest_roofs.go)
+	jumps := g.player.OnGround && (in.Jump || in.Hop > 0) && !blowHops
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
+	if jumps && !g.player.OnGround && g.player.Vel[1] > 0 {
+		g.tell(proto.Motion{What: proto.MotionJump}) // a quest counts them (#473)
+	}
 	if !rolling && g.player.Rolling() > 0 {
 		g.stats.rolls++
 		g.dodged(true)
