@@ -11468,6 +11468,120 @@
         }
       ]
     },
+    "poise_break": {
+      "emitters": [
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "sprite": "star",
+          "glow_size": 2.2,
+          "glow_share": 0.35,
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            1.2,
+            3.6,
+            2.4
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ]
+        },
+        {
+          "kind": "spark",
+          "beat": "hit",
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 16,
+          "jitter_blocks": 0.1,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            7,
+            12
+          ],
+          "rise_blocks_s2": -3,
+          "drag_s": 3,
+          "life_ms": [
+            320,
+            520
+          ],
+          "size_blocks": [
+            0.16,
+            0.06
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F5C451"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "beat": "release",
+          "sprite": "flame",
+          "attach": "socket",
+          "socket": "bone",
+          "when": "cast_start",
+          "count": 12,
+          "jitter_blocks": 0.3,
+          "aim": "around",
+          "spread_degrees": 180,
+          "speed_blocks_s": [
+            3,
+            6.5
+          ],
+          "rise_blocks_s2": -9,
+          "drag_s": 0.6,
+          "life_ms": [
+            600,
+            900
+          ],
+          "size_blocks": [
+            0.34,
+            0.34,
+            0.2
+          ],
+          "alpha": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#F5C451",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 1.5
+        }
+      ]
+    },
     "pollen_pop": {
       "emitters": [
         {

@@ -16,9 +16,10 @@ type blows struct {
 	// struckAt is when a blow last landed, and flinchAt when the flinch
 	// that shows began, on this game's clock. 0 is never.
 	struckAt, flinchAt float64
-	// staggered says its poise is broken (game.reels). The server says so
-	// only once #639's poise is on.
+	// staggered says its poise is broken (game.reels), and reel is how that
+	// shows (stagger.go).
 	staggered bool
+	reel      reeling
 	// death is the clip it falls with before it shrinks away, or nil to
 	// shrink at once. puffs says its puffs are still to come, and seed
 	// scatters them.
@@ -48,8 +49,10 @@ func (b *beast) inWindUp(now float64) bool {
 	return w != nil && !w.ended && now >= w.start && now < w.start+w.attack.WindUp+w.shift
 }
 
-// react lays the flinch, or the fall, over how the body moves this frame.
+// react lays the flinch, the stagger or the fall over how the body moves
+// this frame.
 func (b *beast) react(local, now float64) {
+	b.anim.Slump(b.reel.slump)
 	if b.fading || b.inWindUp(now) {
 		b.flinchAt = 0 // lost, and not shown later
 	}

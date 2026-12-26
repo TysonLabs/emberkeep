@@ -600,7 +600,7 @@ func (s *Server) Leave(who int) {
 	s.sweepLoot(p) // #604
 	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
-	p.orbs = nil // release the world even if this keeper never rejoins
+	p.orbs = nil                                     // release the world even if this keeper never rejoins
 	p.friendsTold = [dungeon.MaxParty]proto.Vitals{} // their next game knows nothing
 	p.fighting, p.blows = false, nil
 	p.landSteps = landHistory{}

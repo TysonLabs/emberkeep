@@ -694,6 +694,7 @@ type scene struct {
 	// (#325), and still says motion is reduced.
 	garden gardenMarks
 	// The Acorn Slingers' giant acorns, logs and rockets (slinger_tricks.go).
+	weak         []glow.Halo // staggered creatures (stagger.go)
 	trickThings  []trickThing
 	trickBits    []trickBit
 	trickFlashes []trickFlash

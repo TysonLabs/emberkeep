@@ -100,13 +100,14 @@ var twistParts = map[string]string{
 // others come with something that is heard already, or are a trouble that
 // shows and does not sound.
 var stateSounds = map[int]string{
-	proto.StatusHeld:   "hits.pin",
-	proto.StatusOpen:   "skills.weak_glow_start",
-	proto.StatusHidden: "skills.leap_back_end",
-	proto.StatusHaste:  "skills.warm_glow_hit",
-	proto.StatusSafe:   "skills.ember_ward_start",
-	proto.StatusKeeps:  "building.take_small",
-	proto.StatusDrinks: "hits.heal",
+	proto.StatusStaggered: "hits.weak_spot", // its poise breaks (#639)
+	proto.StatusHeld:      "hits.pin",
+	proto.StatusOpen:      "skills.weak_glow_start",
+	proto.StatusHidden:    "skills.leap_back_end",
+	proto.StatusHaste:     "skills.warm_glow_hit",
+	proto.StatusSafe:      "skills.ember_ward_start",
+	proto.StatusKeeps:     "building.take_small",
+	proto.StatusDrinks:    "hits.heal",
 }
 
 // stateApart is how long the same state of many bodies is one sound, in
@@ -328,6 +329,16 @@ func (d *director) stateComes(g *game, e proto.Status) {
 		if t == nil {
 			return
 		}
+		switch e.What {
+		case proto.StatusStaggered:
+			if !freshBreak(e) || now-e.At > breakFresh {
+				return // it broke before this game saw it
+			}
+		case proto.StatusHeld, proto.StatusOpen:
+			if g.reels(e.Thing, now) {
+				return // they come with a stagger, which has its own sound
+			}
+		}
 		was, at = g.parts.things[e.Thing], up(t.pos, 1)
 		if t.beast != nil {
 			at = up(t.beast.shown, max(t.beast.top, 1)/2)
@@ -342,7 +353,7 @@ func (d *director) stateComes(g *game, e proto.Status) {
 	if d.parts.states == nil {
 		d.parts.states = map[string]float64{}
 	}
-	if last, ok := d.parts.states[event]; ok && g.now()-last < stateApart && g.now() >= last {
+	if last, ok := d.parts.states[event]; e.What != proto.StatusStaggered && ok && g.now()-last < stateApart && g.now() >= last {
 		return
 	}
 	d.parts.states[event] = g.now()
