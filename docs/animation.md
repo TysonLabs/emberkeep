@@ -882,6 +882,10 @@ The format is a person's clip, with these changes:
 - **`leap`** (optional, `true`, after `hit`): the creature lands on the
   middle of a circle, wherever its target stood. Its `root.forward` keys
   are drawn for a leap as long as their last value, and stretched.
+- **`hides`** (optional, before `events`) are bones that do not show for a
+  part of an action, with all that hangs on them:
+  `{"bones": ["sling"], "from_ms": 170, "to_ms": 3370}`. It is for what the
+  creature has put away to have its hands free.
 - **The telegraph rule.** A clip with a `hit` winds up for at least 400
   ms (`windup_ms`), or it is refused. The playground warns under 600 ms.
   An attack with `Unmarked` (`internal/creature/attack.go`) shows nothing on the ground: its wind-up and what it throws are the

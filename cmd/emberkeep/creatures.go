@@ -612,7 +612,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 					Model: m,
 					X:     float32(b.shown[0]), Y: float32(b.shown[1]), Z: float32(b.shown[2]),
 					Yaw:    float32(b.turned),
-					Stance: s, Lift: lift,
+					Stance: s, Lift: lift, Hidden: b.anim.Hidden(),
 					Scale: float32(size), Squash: float32(squash),
 					Sun: 1,
 				})

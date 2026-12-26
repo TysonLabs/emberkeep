@@ -165,6 +165,9 @@ type Figure struct {
 	// root is above the ground.
 	Stance rig.Stance
 	Lift   float64
+	// Hidden are the bones of a creature that are not drawn, by their place
+	// in its rig, or nil (creature.Animator.Hidden).
+	Hidden []bool
 	// Scale and Squash size a creature, about the ground under it: Scale
 	// all ways, as it grows in its spawn cue, and Squash up and down only,
 	// as an attack squashes and stretches it. 0 is taken as 1.
@@ -278,7 +281,11 @@ func (f *Figure) Joints() []Joint {
 // material is in use, so the shadow has them too.
 func (f *Figure) body() {
 	if f.Model.Kind != nil {
-		f.Model.vox.draw(f.place(), [slotCount]*Item{}) // a creature holds nothing
+		var keep func(int) bool
+		if f.Hidden != nil {
+			keep = func(bone int) bool { return bone >= len(f.Hidden) || !f.Hidden[bone] }
+		}
+		f.Model.vox.drawSome(f.place(), [slotCount]*Item{}, keep) // a creature holds nothing
 		return
 	}
 	placed := f.place()

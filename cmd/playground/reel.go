@@ -182,7 +182,7 @@ func runReel(args []string) error {
 		}
 		stance, lift := a.Stance(s)
 		s = stance
-		f := &figure.Figure{Model: &m, X: float32(x + shift*math.Cos(yaw)), Z: float32(z + shift*math.Sin(yaw)), Yaw: float32(yaw), Stance: s, Lift: lift, Squash: float32(a.Squash()), Sun: 1}
+		f := &figure.Figure{Model: &m, X: float32(x + shift*math.Cos(yaw)), Z: float32(z + shift*math.Sin(yaw)), Yaw: float32(yaw), Stance: s, Lift: lift, Hidden: a.Hidden(), Squash: float32(a.Squash()), Sun: 1}
 		look += math.Remainder(yaw-look, 2*math.Pi) * (1 - math.Exp(-3*dt))
 		if n == 0 {
 			look = yaw
