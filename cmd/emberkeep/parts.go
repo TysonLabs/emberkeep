@@ -130,6 +130,9 @@ func (g *game) learnStatus(e proto.Status) {
 			return
 		}
 		s = statesOf(&g.parts.things, e.Thing)
+		if b := g.things[e.Thing].beast; b != nil {
+			b.mood.hear(e)
+		}
 	}
 	s.until[e.What], s.amount[e.What] = e.Until, e.Amount
 }
@@ -411,6 +414,9 @@ func (g *game) learnLobStopped(e proto.LobStopped) {
 	}
 	if len(g.parts.puffs) < maxPuffs {
 		g.parts.puffs = append(g.parts.puffs, puff{pos: e.Pos, at: e.At, back: e.Back})
+	}
+	if t := g.things[e.Thing]; e.Back && t != nil && t.beast != nil && t.kind == proto.AcornSlinger {
+		t.beast.home = batted{from: e.Pos, at: e.At}
 	}
 }
 

@@ -333,7 +333,7 @@ func forgetQuestionLines(name string, width float32, measure func(string) float3
 // plain whole blocks, not the lights (#400).
 func paintable() []world.BlockID {
 	var out []world.BlockID
-	for _, b := range build.Palette {
+	for _, b := range build.Palette[:build.Everyday] {
 		if b.Shape() == nil && !b.Glows() {
 			out = append(out, b)
 		}

@@ -342,11 +342,15 @@ when their parts are.
   dungeon's `party_health` does (`party_health` in `wards.json`). A
   creature that comes back is as strong as the keepers in the ward then
   make it. It does not change while they live.
-- **When a keeper falls.** As in a dungeon: they are downed, and a friend
-  who stands close for 3 s helps them up (`internal/server/downed.go`).
-  Alone, they wake in the Hearthyard by the hearth with full health after
-  3 s; with a friend in the ward who does not come, after 8 s. Nothing is
-  lost. A ward with no keeper in it for 10 s heals its creatures to full,
+- **When a keeper falls** (#609). They stay where they fell in a
+  Hearth-Bubble, and cannot act or be hurt. A friend who stands close for
+  2 s helps them up there. With no help the bubble opens by itself 12 s
+  after the fall, and they are up with full health: where they fell if no
+  creature could reach them there, or else on the last safe ground they
+  stood on, or else in the Hearthyard by the hearth. When everyone in the
+  ward is down, all their bubbles open together, with the first. Nothing
+  is lost. The encounter sites of the open land have the same rule;
+  dungeons and Sparring keep their own. A ward with no keeper in it for 10 s heals its creatures to full,
   and a keeper out of every ward for 10 s is whole again.
 - **XP and loot.** Every keeper in the ward gets a dungeon enemy's XP for
   each creature beaten, and rolls their own drop for its level (built,
@@ -759,8 +763,9 @@ total in either form.
 - **The Keep's own blocks**, at the end of the block list with their
   tiles (`internal/world/block.go`, `internal/atlas`): `KeepStone`,
   `KeepStonePale`, `KeepStoneDark`, `Slate`, `RoofTile`, `Ivy`, `Iron`,
-  `Banner`, `CragRock`, `CragRockDark` and `Flagstone`. Only the Keep is
-  built of them: they are not in the Build Library.
+  `Banner`, `CragRock`, `CragRockDark` and `Flagstone`. Players may build
+  with them too, from the Build Library's Keep and Building Blocks tabs
+  (#637).
 - **The look** (`internal/keep/look.go`) is worked out from where each
   block is, the same either side of the mirror. The stone is dark to mid
   grey: each block of keep stone is drawn as eight cut stones in courses,
@@ -967,7 +972,7 @@ far mesh's 238 more triangles cost nothing to measure.
   `Plaster`, `Timber`, `Crate`, `Barrel`, `Chest`, `IronBars` and
   `IronBarsZ` (shaped bars, solid), `MossStone`, `BannerBlue`,
   `Bookshelf` and `StainedGlass` (it glows). K6's insides use the last
-  six. Like the Keep's other blocks, they are not in the Build Library
+  six. Like the Keep's other blocks, they are in the Build Library (#637)
   and are no animal's habitat.
 - **The join budget**: busy chunks are now sent packed (chunk form 4,
   below), so the land sends 1.77 MB on join, not 4.37 MB, and the Keep
@@ -1137,8 +1142,8 @@ few hundred more. The join is unchanged (+0 bytes).
   strength and XP**: as "Monsters in the open world" above, and "The
   Keep's wards" in [Architecture](architecture.md).
 - **In the game** (protocol 25): coming into a ward shows its name and
-  enemy levels; downed there, "Hang on!" and a friend's revive ring as in
-  a dungeon; woken in the Hearthyard, "You woke by the hearth"
+  enemy levels; down there, the Hearth-Bubble with its rings, and "Hang
+  on!"; up in the Hearthyard after a fall, "You woke by the hearth"
   ([UI](ui.md), "Parties").
 - **Not built:** fighting mode is not kept out of the Hearthyard
   (decision log); towers, the wall-walk, the Underlake and the Ember
@@ -1321,6 +1326,25 @@ back to the Keep reaches the end boss's band of #424 (keeper and weapon
 level 9 with an uncommon weapon) over a few days, with the dungeons
 besides. A test holds it (`TestADayOfTheKeepFitsTheBossBand`).
 
+### Pieces a player may place
+
+The Build Library's Keep tab offers 19 of the Keep's pieces (`data/keep`)
+under "Ready to place" (#637): the banquet table, the giant throne, the
+forge and so on. `internal/keep/free.go` lists them.
+
+- A piece has a number, which follows the player's own 100 blueprint slots:
+  100 is the first. A build bar and `proto.Stamp` name it by that number. The
+  number is saved, so add a piece at the end and never take one out. These 19 must ship
+  in the same release as save form 25, and a later one needs a form that no release has
+  ([Saved worlds carry forward](architecture.md#saved-worlds-carry-forward-441)).
+- The game and the server read the pieces from the same data. No message
+  carries one.
+- The server holds a piece to the rules of any stamp: the player's own plot
+  only, never the road or a zone.
+- The armour stand is not one of them, as armour stands are not free. A
+  request for a number that is not in the list is refused.
+- The cauldron holds a bog pool in place of water, as players place no water.
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -1448,6 +1472,7 @@ Each part updates this file (its section says "Built"), design.md, and
     Height means difficulty.
   - The fall rule: alone, a downed keeper wakes in the Hearthyard after
     3 s; with another keeper up in the ward, after 8 s if nobody helps.
+    Replaced on 25 December 2026 by the Hearth-Bubble (#609, above).
   - Fighting mode stays allowed in the Hearthyard (above).
   - A creature's strength is its level's Spring dungeon band, not new
     numbers: one place to tune.

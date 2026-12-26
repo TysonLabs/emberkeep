@@ -203,9 +203,11 @@ type player struct {
 	// wardFrom until wardUntil.
 	guard                 *combat.Guard
 	guardFrom, guardUntil float64
-	ward                  int
-	wardFrom, wardUntil   float64
-	parts                 keeperParts // the shared skill parts' (#480, parts.go)
+	// swungAt is when their last blow that swings something landed.
+	swungAt             float64
+	ward                int
+	wardFrom, wardUntil float64
+	parts               keeperParts // the shared skill parts' (#480, parts.go)
 
 	echo echoes // the Echoes (#486, echoes.go)
 
@@ -216,10 +218,14 @@ type player struct {
 	pingAgain   float64 // when they may give a sign again (pings.go, #609)
 
 	// inWard is the Keep's ward they stand in (wards.go, #443), nil for
-	// none; restAt is when their health is whole again out of every ward,
-	// and homeAt when, downed in a ward, they wake in the Hearthyard.
-	inWard         *keepWard
-	restAt, homeAt float64
+	// none; restAt is when their health is whole again out of every ward.
+	inWard *keepWard
+	restAt float64
+	// The Hearth-Bubble (bubble.go, #609): when, downed in a ward, theirs
+	// opens by itself, until when the Old Keeper holds it, and the last safe
+	// ground of the land they stood on, nil for none yet.
+	bubbleUntil, bubbleHeld float64
+	safeSpot                *[3]float64
 	// packZone is the zone they were last told of in the packs' ward
 	// (pockets.go, #570).
 	packZone *packZone
@@ -898,10 +904,14 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.Stamp:
 		shape := p.clipboard
 		if r.Slot != build.Clipboard {
-			if r.Slot < 0 || r.Slot >= build.Slots {
+			switch free := keepplan.Free(r.Slot); {
+			case free != nil:
+				shape = free.Shape // one of the Keep's (#637)
+			case r.Slot < 0 || r.Slot >= build.Slots:
 				return 0
+			default:
+				shape = p.shapes[r.Slot]
 			}
-			shape = p.shapes[r.Slot]
 		}
 		if !building || shape == nil {
 			return 0

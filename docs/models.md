@@ -245,10 +245,17 @@ creature, change its files in the source and build again.
   `design/ui-pass-1`. Each has the clips `attack` and `special`. Their
   clips keep the order of fields Design wrote them in, which the
   playground would change when it saves them.
-- The Goblin Crags' five are Design's own files too, from commit
-  `3d81a2c9` on `design/ui-pass-1`. The Sapper's and the Shaman's
-  `attack.json` and `special.json` have one event more than Design's: the
-  one that starts the bomb's or the crystal's effect.
+- The Goblin Crags' five have Design's rigs from commit `21e86c4e` on
+  `design/ui-pass-1` (#627), with changes. Those of the Goblin Scavenger,
+  the Crag Troll and the Crystal Troll Boss are in their weapons and
+  clips (`rest_pitch`, below). The Goblin Sapper (20 bones) and the Goblin
+  Shaman (21) differ from Design's in `attack.json` and `special.json`, and
+  in the Shaman's `staff_tip`, which is at the crystal: their shots leave
+  level, the bomb and the staff point at the target at the hit and stay out
+  of the ground, and each clip ends in the stance it began in
+  (`TestTheGoblinsPointTheirWeaponsAtTheHit`). Neither has a `rest_pitch`:
+  the Sapper carries his bomb over his head with both hands, and the Shaman
+  stands his staff upright with its butt at the ground.
 - The Whispering Amberwood's five are Design's own files too, from commit
   `735c9d16`. Five of their clips have one event more than Design's, which
   starts the clip's effect: `special.json` of the Lantern-Cap Myconid, the
@@ -309,9 +316,10 @@ data/animation/cinderhound/
 | `voxels_per_block`, `vary_shades`, `smooth` | As in a character's `model.json`. `voxels_per_block` is from 8 to 64; the Cinderhound uses 32 |
 | `size` | In blocks. `long`, `tall` and `wide` are the box the creature fits in, for the camera. `stand` is the root's height above the ground when it stands |
 | `stars` | Optional. Where the open cue's stars circle: blocks ahead of its middle, and above the ground. Left out, they are over the middle at its height |
-| `bones` | Its skeleton, at most 64 bones (below) |
+| `bones` | Its skeleton, at most 256 bones (below; [how many to use](#how-many-bones-to-use)) |
 | `gait` | Optional. How it walks by its legs (below). A creature with no `gait` stands still, and moves only by its clips |
 | `layers` | Optional. Sets of bones a clip can move alone, by name: `"layers": {"wings": ["wing_r", "wing_l"]}`. `full` is every bone, and is not written |
+| `life` | Optional. Small movement of its own between attacks (below) |
 | `looks` | Optional. Looks, such as a boss's phases, by name (below) |
 
 ### Bones
@@ -351,7 +359,7 @@ both sides is a mirror image: `"fore_upper_r.roll": 20` and
 
 A bone carries every bone that hangs from it, and all that hang from
 those: turn a neck, and its head and its jaw go with it. A chain can be as
-long as you like, within the 64 bones of a creature. The root and the bones
+long as you like, within the 256 bones of a creature. The root and the bones
 with no part count too. A test (`internal/creature/chain_test.go`) reads
 the three shapes below from files and checks where every turn puts them.
 
@@ -400,6 +408,63 @@ make a smooth curl. For a chain that sways by itself, call its first bone
 first bone that has two hanging from it.
 
 A clip turns bones. It does not slide a bone away from its parent.
+
+### How many bones to use
+
+256 is the most the game reads. It is there for a colossal boss made of
+many parts, and is not a target. Every bone with a part is a draw call of
+its own, for every creature in sight, so what a creature should have
+depends on how many of it there are and how large it is on the screen
+(#627):
+
+| Creature | Bones |
+|---|---|
+| Swarms and common creatures, such as goblins | 16 to 24 |
+| Elites and a zone's boss | 32 to 48 |
+| Colossal raid bosses | 96 to 128 |
+
+These are for new and reworked creatures. One with fewer is right as it
+is.
+
+**Measuring a creature's bones.** `-bench-herd` stands 100 creatures and a
+boss before a still camera, each playing its attack in place and at its own moment, and
+`-bench` measures the frames. Give the creatures with commas between them:
+the last is the boss, and the others share the 100 places. Each is a
+built-in creature's folder name, or a folder with a `/` in its path, laid
+out as for `-creature-dir` in [playground.md](playground.md). From a folder
+it plays the first clip by name.
+
+```sh
+go build -o bin/emberkeep ./cmd/emberkeep
+H=cmd/emberkeep/testdata/herd
+bench() { ./bin/emberkeep -hour 12 -wildlife off -detail high -effects high -window 1920x1080 -bench 12 "$@"; }
+bench -bench-still                                                       # the land alone
+bench -bench-herd $H/mob_8,$H/mob_8,$H/mob_9,$H/boss_11                    # the Goblin Crags before #627
+bench -bench-herd $H/mob_20,$H/mob_8,$H/mob_9,$H/boss_41                   # with two of them reworked
+bench -bench-herd $H/mob_20,$H/mob_22,$H/mob_24,$H/boss_128                # the whole budget
+bench -bench-herd goblin_scavenger,goblin_sapper,goblin_shaman,crystal_troll_boss  # the real ones
+```
+
+1. Run nothing else heavy meanwhile, and keep the computer on its charger.
+   Write down the load (`uptime`) before and after each run.
+2. Run every line five times, in turn (A, B, C, A, B, C) and not five of
+   one kind together, so that other work slows them all alike. Take the
+   middle one of the five.
+3. Read the lines that start with `herd` first. The parts drawn a frame,
+   the bones and the size of the models do not change with the load, and
+   the time the processor takes to pose the herd changes little.
+4. Then read `median`, `p95` and `worst`. They are of use only from a quiet
+   computer: with a load above its number of cores, claim nothing from
+   them. `Go memory` is the whole game's.
+5. `-bench-parts` prints `part beasts` too: what drawing the herd takes the
+   processor. `-screenshot herd.png` in place of `-bench 12` shows it.
+
+The creatures in `cmd/emberkeep/testdata/herd` are made up and are never in
+the game. The name says how many bones. The mobs have about as many faces
+as each other, and so have the bosses, so the bones are the difference.
+Every bone turns all three ways, more than a real creature's do. They are
+written by `go test -tags fixturegen -run TestWriteHerdRigs
+./cmd/emberkeep/`.
 
 ### Soft glow
 
@@ -462,6 +527,25 @@ The gait also rocks the `body`, turns the `head`, opens the `jaw` and
 sways the `tail`, about the axes those bones have. The Sproutling has a
 gait with no legs: it bobs along.
 
+### Life
+
+`life` keeps a creature alive between its attacks (`internal/creature/life.go`). It is drawn only: the server knows nothing of
+it. It fades out under a clip that turns the same joints, and comes back as the clip ends. The Acorn Slinger has all of it.
+Each turn needs its axis in the bone's `turns`, and stays inside that limit.
+
+| Field | Meaning |
+|---|---|
+| `breathe` | How much the whole body swells with a breath, a share of its height, from 0 to 0.1 |
+| `waves` | Bones that turn to and fro with the breath: `bone`, `axis`, `degrees`, and `lag`, how many breaths behind |
+| `twitches` | Bones that turn for a moment now and then: `bones`, `axis`, `degrees`, how long in `ms`, and `every` so many seconds. `shape` is `flick` (`times` of them), `hold` or `snap`. `either` picks a side by chance, and `standing` leaves it out on the move |
+| `move` | How it steps along with no `gait`: `trot` and `stride` as the gait has them, and a `walk` and a `run`, each with its `hops` in a stride, their `height` in blocks, its `squash` and its `swings` (as `waves`, with `lag` in strides). `keeps` says how much of its step a bone keeps under an attack made on the move, from 0 to 1. `steady` bones face the way it goes while the body twists |
+| `acts` | Clips it plays by itself while it stands: one of `clips` in each `every` seconds |
+| `also` | Clips that a game plays in place of its ordinary attack's, by chance. Their wind-up, hit and end are at the same times, or they are not used |
+| `trails` | Bones on a spring, dragged behind: they lean `run` degrees at a full stride and `turn` degrees for each radian a second of turning. `follow` is how stiff the spring is, from 1 to 40 |
+
+Two creatures of a kind do not move together: `Animator.Seed` sets the moments. Watch it all with the
+[reel](playground.md#a-creatures-reel).
+
 ### Looks
 
 ```json
@@ -472,8 +556,12 @@ gait with no legs: it bobs along.
 - `hide` hides parts that are shown.
 - `show` shows parts that are `hidden`, such as a glowing weak point.
 - A boss has one skeleton: a look changes only its parts.
-- Looks are read and checked. Nothing in the game changes a creature's
-  look yet.
+- The game knows two names (#639, `creature.Kind.LookOf`). `damaged` is
+  worn below half its health, and taken off when it is healed to half or
+  more. `staggered` is worn while its poise is broken, over `damaged`:
+  nothing sets that yet. A creature without a look by that name keeps its
+  own parts. No creature has either yet.
+- Any other name is read and checked, and the game does not wear it.
 
 ### What is checked
 
@@ -484,7 +572,7 @@ a message that names the file and the field, for example
 
 - a field that is missing, misspelled, unknown, or written twice;
 - a version other than 1;
-- more than 64 bones, two bones of one name, a parent that is not listed
+- more than 256 bones, two bones of one name, a parent that is not listed
   before its child, a root that is not first or not called `root`;
 - a part file that is not in the folder or is not a `.vox` of one model,
   at most 128 voxels along each side, or a part with no joint;

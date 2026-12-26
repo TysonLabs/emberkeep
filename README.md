@@ -111,6 +111,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-bench-parts` | With `-bench`: also print the processor's time a frame in each part of the drawing of a fight |
 | `-bench-skip A,B` | With `-bench`: leave these parts out, by the names `-bench-parts` prints. The difference is what they cost in all, the graphics card with it |
 | `-bench-cpu FILE` | With `-bench`: write a processor profile of the measured frames, for `go tool pprof` |
+| `-bench-herd A,B,C` | With `-bench` or `-screenshot`: 100 creatures of the kinds given and the last one as a boss, all moving, before a still camera (#627). Built-in names, or folders such as `cmd/emberkeep/testdata/herd/mob_20` ([How many bones to use](docs/models.md#how-many-bones-to-use)) |
 | `-casters N` | With `-bench` or `-screenshot`, and `-fight`: N players (1 to 4) cast skills round the player at once, over two enemy telegraphs (#479) |
 | `-effects NAME` | With `-bench` or `-screenshot`: how much the effects throw up: `high`, `low` or `off` |
 | `-calm` | With `-bench` or `-screenshot`: play with Reduced motion on |
@@ -140,7 +141,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks |
 | X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same |
-| G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J) |
+| G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J). R turns a small thing too |
 | Arrow keys, Page Up, Page Down | With a blueprint in hand: move it one block. With a small thing in hand: move it 3 cm |
 | Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays |
 | Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop |
@@ -383,9 +384,9 @@ The sun moves: a day and a night take 20 minutes.
 - **Paint**: hold N and right click to change what you point at to the block
   in your hand. The shape stays as it was. It works with every brush.
 - **Small Things** are lamps, signs, doors, flowers and friends, made of
-  3 cm pieces. Press X, open **Small Things** and click a picture. Point at
+  3 cm pieces. Press X, open **Furniture** and click a picture. Point at
   a wall, the floor or a ceiling: a see-through one shows where it goes.
-  Right click to put it there. G turns it, J flips it, and the arrow keys,
+  Right click to put it there. R or G turns it, J flips it, and the arrow keys,
   Page Up and Page Down move it 3 cm. An orange one cannot go there, and a
   line says why. Left click takes a small thing away, and never breaks the
   blocks behind it. Some stand on others: a lamp on a barrel.
@@ -409,11 +410,16 @@ The sun moves: a day and a night take 20 minutes.
   thing, or that you are chipping (C) or painting (N). Blocks are unlimited for now. The server keeps
   your bar, so it is the same next time you play.
 - The **Build Library** (press **X**, or click **Library** at the right
-  end of the bar) chooses what is on your bar. It has four tabs:
-  **Blocks**, **My Blocks**, **Blueprints** and **Small Things**. A click on
-  a small thing puts it in your hand at once and closes the Library. Put an item on the bar in
-  any of three ways: drag it onto a slot; click it, then click a slot;
-  or point at it and press 1 to 8. **Reset bar** puts the 8 blocks back.
+  end of the bar) chooses what is on your bar. It has a tab for
+  **Favorites**, **Furniture**, **Doors & Windows**, **Building Blocks**,
+  the four places **Meadow**, **Crags**, **Bog** and **Amberwood**, the
+  **Keep**, **My Blocks** and **Blueprints**. Turn the mouse wheel for
+  more of a tab. A click on a picture puts it in your hand at once and
+  closes the Library. Click the star in its corner and it is in
+  **Favorites**, beside what you placed last. The Keep tab also has whole
+  pieces to place, such as a giant throne. To put an item on a slot, drag
+  it there, or point at it and press 1 to 8; in My Blocks and Blueprints
+  you can also click it and then a slot. **Reset bar** puts the 8 blocks back.
   **+ Paint new block** opens the painter, and **+ Open Workshop** takes
   you to your workshop. X, Esc or a click outside it closes the Library.
 - **Put on bar**: after you save a blueprint with the workshop's toolbar,

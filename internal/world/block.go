@@ -50,7 +50,7 @@ const (
 	// The Keep's own stone (#420, docs/keep.md "K3"): the giants' cut
 	// stone in three shades, slate and red tile for roofs, stone grown over
 	// with ivy, iron, banner cloth, the Crag's rock in two shades, and
-	// worn flagstones for its floors. Only the Keep is built of them.
+	// worn flagstones for its floors.
 	KeepStone
 	KeepStonePale
 	KeepStoneDark
@@ -67,7 +67,7 @@ const (
 	// timber), crates, barrels and chests, iron bars in a row along X and
 	// in a row along Z, keep stone grown over with moss, the Hearthyard's
 	// blue banner cloth, the giants' bookshelves, and stained glass that
-	// glows. Only the Keep is built of them.
+	// glows.
 	Plaster
 	Timber
 	Crate
@@ -114,7 +114,7 @@ const (
 	// The Mossy Meadowlands' own (#570, docs/meadow.md): deep green
 	// clover, its tall grass and its wildflowers in three colours, the
 	// reeds of its streams, and the old conservatory's glass, which holds
-	// a soft light, in three colours. Only the meadow is built of them.
+	// a soft light, in three colours.
 	Clover
 	MeadowGrass
 	FlowerGold
@@ -149,7 +149,7 @@ const (
 	// The Whispering Amberwood's own (#576, docs/amberwood.md): its ground of
 	// fallen leaves, moss and dark earth, the bark and the three crowns of its
 	// trees, the stone of its shrines and bridges, and the lantern mushrooms,
-	// whose gills glow pale gold. Only the wood is built of them.
+	// whose gills glow pale gold.
 	AmberLitter
 	AmberMoss
 	AmberEarth
@@ -168,8 +168,7 @@ const (
 
 	// Dragon's Mountain Keep (#578, docs/mountain.md): the basalt of its
 	// cliffs, its slate brick, the pale stone, the horn and the amber eyes
-	// its dragons are carved of, and its amber-gold vents. Only the mountain
-	// is built of them.
+	// its dragons are carved of, and its amber-gold vents.
 	Basalt
 	BasaltPale
 	AshEarth
@@ -645,7 +644,8 @@ var flowing = blockInfo{name: "water", tiles: [3]Tile{FaceTop: TileWater, FaceSi
 // Known reports whether b is a defined block type: a built-in one, or an
 // ID in the custom range (whether a player has painted it or not).
 // Keep says whether a block is one of the Keep's own (KeepStone to
-// Flagstone, and Plaster to GoldLock): only the Keep is built of them.
+// Flagstone, and Plaster to GoldLock). A player may build with most of them
+// too (build.Palette, #637).
 func (b BlockID) Keep() bool {
 	return b >= KeepStone && b <= Flagstone || b >= Plaster && b <= GoldLock
 }

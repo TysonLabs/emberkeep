@@ -418,13 +418,13 @@ func drawHearthEmber(scale, x, y, side float32, alpha float32) {
 	rl.DrawCircleV(v(0.5, 0.7), side*0.13*scale, cream)
 }
 
-// drawReviveRing draws the sky-blue revive ring round a point, r across
-// in design units: a faint full ring and the share of it filled.
-func drawReviveRing(scale, cx, cy, r float32, share float64) {
+// drawReviveRing draws the revive ring round a point, r across in design
+// units, in a sky blue: a faint full ring and the share of it filled.
+func drawReviveRing(scale, cx, cy, r float32, share float64, sky color.RGBA) {
 	c := rl.NewVector2(cx*scale, cy*scale)
-	rl.DrawRing(c, (r-3)*scale, r*scale, 0, 360, 36, fadedBy(reviveSky, 0.3))
+	rl.DrawRing(c, (r-3)*scale, r*scale, 0, 360, 36, fadedBy(sky, 0.3))
 	if share > 0 {
-		rl.DrawRing(c, (r-3)*scale, r*scale, -90, -90+float32(360*share), 36, reviveSky)
+		rl.DrawRing(c, (r-3)*scale, r*scale, -90, -90+float32(360*share), 36, sky)
 	}
 }
 
@@ -433,7 +433,9 @@ func drawReviveRing(scale, cx, cy, r float32, share float64) {
 // drawHangOn draws the keeper's own words while they are down in a
 // dungeon: "Hang on!" with a hearth ember when a second wind is coming,
 // "Hang on! A friend can help you up!" with a kneeling keeper and their
-// revive ring when a friend can help. There is no scrim.
+// revive ring when a friend can help. On the open land the ring first runs
+// out until their bubble opens, and with no friend near the words say so
+// (#609). There is no scrim.
 func (s *scene) drawHangOn(g *game, alpha float32) {
 	d := g.dungeon
 	if alpha <= 0 || d == nil && g.ward == nil {
@@ -444,6 +446,8 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 	words := "Hang on! A friend can help you up!"
 	if wind {
 		words = "Hang on!"
+	} else if g.inBubble() && !g.friendNear() {
+		words = bubbleAlone
 	}
 	tw := k.Measure(words, ui.Title, ui.Strong)
 	w := tw + 2*upPad + 56
@@ -455,8 +459,16 @@ func (s *scene) drawHangOn(g *game, alpha float32) {
 		drawHearthEmber(k.Scale(), ix, iy, 40, alpha)
 	} else {
 		drawKneeling(k.Scale(), ix+4, iy+4, 32, fadedBy(ui.Cream, alpha))
-		if rv, ok := g.revivesShown()[me]; ok {
-			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()))
+		rv, helped := g.revivesShown()[me]
+		switch {
+		case helped && g.inBubble():
+			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()), bubbleSky)
+		case helped:
+			drawReviveRing(k.Scale(), ix+20, iy+20, 24, rv.now(g.now()), reviveSky)
+		case g.inBubble():
+			// It runs out as the bubble's time does (#609).
+			body := &g.ward.body
+			drawReviveRing(k.Scale(), ix+20, iy+20, 24, bubbleLeft(g.now(), body.downAt, body.opens), bubbleSky)
 		}
 	}
 	k.Label(ix+56, r.Y+(upTall-float32(ui.Title))/2, words, ui.Title, ui.Strong, fadedBy(ui.Cream, alpha))
@@ -502,9 +514,13 @@ func (s *scene) drawReviveMarks(g *game, cam *flycam.Camera) {
 		if rv, ok := revives[who]; ok {
 			share = rv.now(g.now())
 		}
-		drawReviveRing(k.Scale(), x, cy, heart/2+10, share)
+		sky := reviveSky
+		if g.inBubble() {
+			sky = bubbleSky // #609
+		}
+		drawReviveRing(k.Scale(), x, cy, heart/2+10, share, sky)
 		const help = "Help up!"
-		k.Outline(x-k.Measure(help, ui.Small, ui.Strong)/2, y+6, help, ui.Small, ui.Strong, reviveSky, 2)
+		k.Outline(x-k.Measure(help, ui.Small, ui.Strong)/2, y+6, help, ui.Small, ui.Strong, sky, 2)
 	}
 }
 

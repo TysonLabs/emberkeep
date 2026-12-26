@@ -72,6 +72,8 @@ type castSpot struct {
 	// grown is the Scale it is coming to, and eased how long it has leaned back
 	// in a chair, in seconds (quest_film.go).
 	grown, eased float64
+	// Flash is how white a blow has just turned a quest's foe, 0 to 1.
+	Flash float32
 }
 
 // scale gives how many times its own size one is drawn.
@@ -219,6 +221,7 @@ uniform vec3 fogRange;
 uniform float cubes;   // a block
 uniform float lines;   // how dark the line round each cube is (castLines)
 uniform float solid;   // 1: really there; 0: a memory
+uniform float flash;
 uniform float shine;   // the clip's glow
 uniform float through; // how much is there
 uniform float edge;    // the height the light has come up to
@@ -262,7 +265,7 @@ void main() {
     float hot = 1.0 - smoothstep(0.0, band, over);
     c = mix(c, vec3(1.0, 0.96, 0.82), hot * 0.85);
     float k = clamp((depth - fogRange.x) / max(fogRange.y - fogRange.x, 0.001), 0.0, 1.0) * fogRange.z;
-    finalColor = vec4(mix(min(c, vec3(1.0)), fogCol, k), min(a, 1.0));
+    finalColor = vec4(mix(mix(min(c, vec3(1.0)), vec3(1.0), flash), fogCol, k), min(a, 1.0));
 }
 `
 
@@ -569,7 +572,7 @@ func (v *castView) make(glow rl.Texture2D) {
 	v.loc = map[string]int32{}
 	if s := rl.LoadShaderFromMemory(castVertexShader, castFragmentShader); !shaderLoadFailed(s.ID, rl.GetShaderIdDefault()) {
 		v.mat.Shader = s
-		for _, n := range []string{"eye", "light", "fogCol", "fogRange", "cubes", "lines", "solid", "shine", "through", "edge", "band"} {
+		for _, n := range []string{"eye", "light", "fogCol", "fogRange", "cubes", "lines", "solid", "flash", "shine", "through", "edge", "band"} {
 			v.loc[n] = rl.GetShaderLocation(s, n)
 		}
 	}
@@ -733,6 +736,7 @@ func (v *castView) one(s *scene, lens rl.Camera3D, a *castActor, air float32) {
 			solid = 1
 		}
 		v.set("solid", solid)
+		v.set("flash", a.spot.Flash)
 		v.set("shine", pulse)
 		band := tall * 0.10
 		v.set("band", band)

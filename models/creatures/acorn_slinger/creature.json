@@ -2,7 +2,7 @@
   "$schema_version": 1,
   "name": "Acorn Slinger",
   "note": "cheeky squirrel-sprite meadow raider: leafy hood and tunic, acorn satchel, Y-slingshot, big curled tail",
-  "voxels_per_block": 16,
+  "voxels_per_block": 32,
   "vary_shades": true,
   "smooth": [],
   "size": {
@@ -24,9 +24,9 @@
       "parent": "root",
       "part": "body.vox",
       "joint": [
-        5,
-        3,
-        3
+        9.0,
+        5.0,
+        6.0
       ],
       "turns": {
         "pitch": [
@@ -44,15 +44,15 @@
       "name": "head",
       "parent": "body",
       "at": [
-        0.5,
-        5,
+        1.0,
+        10,
         0
       ],
       "part": "head.vox",
       "joint": [
-        5,
-        4.5,
-        3
+        10.0,
+        16.0,
+        5.0
       ],
       "turns": {
         "pitch": [
@@ -73,15 +73,15 @@
       "name": "ear_l",
       "parent": "head",
       "at": [
-        -0.5,
-        7,
-        -4.5
+        -1.0,
+        14,
+        -9.0
       ],
       "part": "ear_l.vox",
       "joint": [
-        1.5,
-        2,
-        0
+        4.0,
+        2.0,
+        2.0
       ],
       "turns": {
         "pitch": [
@@ -102,15 +102,15 @@
       "name": "ear_r",
       "parent": "head",
       "at": [
-        -0.5,
-        7,
-        2.5
+        -1.0,
+        14,
+        5.0
       ],
       "part": "ear_r.vox",
       "joint": [
-        1.5,
-        2,
-        0
+        4.0,
+        2.0,
+        2.0
       ],
       "turns": {
         "pitch": [
@@ -128,18 +128,79 @@
       }
     },
     {
+      "name": "lid_l",
+      "parent": "head",
+      "at": [
+        3,
+        8,
+        -5
+      ],
+      "part": "lid_l.vox",
+      "joint": [
+        7.0,
+        0.0,
+        4.0
+      ],
+      "turns": {
+        "yaw": "spin"
+      }
+    },
+    {
+      "name": "lid_r",
+      "parent": "head",
+      "at": [
+        3,
+        8,
+        1
+      ],
+      "part": "lid_r.vox",
+      "joint": [
+        -1.0,
+        0.0,
+        4.0
+      ],
+      "turns": {
+        "yaw": "spin"
+      }
+    },
+    {
+      "name": "nose",
+      "parent": "head",
+      "at": [
+        13,
+        4,
+        -2
+      ],
+      "part": "nose.vox",
+      "joint": [
+        2.0,
+        3.0,
+        2.0
+      ],
+      "turns": {
+        "pitch": [
+          -40,
+          40
+        ],
+        "yaw": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
       "name": "tail",
       "parent": "body",
       "at": [
-        -3,
-        0.5,
+        -6,
+        1.0,
         0
       ],
       "part": "tail.vox",
       "joint": [
-        3,
-        2,
-        3.5
+        7.0,
+        5.0,
+        7.0
       ],
       "turns": {
         "pitch": [
@@ -160,15 +221,15 @@
       "name": "tail_mid",
       "parent": "tail",
       "at": [
-        -5,
-        2.5,
-        -1.5
+        -10,
+        5.0,
+        -3.0
       ],
       "part": "tail_mid.vox",
       "joint": [
-        4.5,
-        3,
-        1
+        10.0,
+        6.0,
+        3.0
       ],
       "turns": {
         "pitch": [
@@ -189,15 +250,15 @@
       "name": "tail_tip",
       "parent": "tail_mid",
       "at": [
-        0.5,
-        5,
+        1.0,
+        10,
         0
       ],
       "part": "tail_tip.vox",
       "joint": [
-        3.5,
-        6.5,
-        1
+        8.0,
+        14.0,
+        4.0
       ],
       "turns": {
         "pitch": [
@@ -219,14 +280,14 @@
       "parent": "body",
       "at": [
         0,
-        3.6,
-        -5.6
+        7.2,
+        -11.2
       ],
       "part": "arm_l.vox",
       "joint": [
-        1.5,
-        1.5,
-        4
+        4.0,
+        4.0,
+        9.0
       ],
       "rest_pitch": -18,
       "turns": {
@@ -249,14 +310,14 @@
       "parent": "arm_l",
       "at": [
         0,
-        -3.6,
+        -7.2,
         0
       ],
       "part": "forearm_l.vox",
       "joint": [
-        1.5,
-        1.5,
-        4
+        3.0,
+        3.0,
+        9.0
       ],
       "rest_pitch": 78,
       "turns": {
@@ -279,14 +340,14 @@
       "parent": "forearm_l",
       "at": [
         0,
-        -3.6,
+        -7.2,
         0
       ],
       "part": "hand_l.vox",
       "joint": [
-        1.5,
-        2.5,
-        3
+        3.0,
+        4.0,
+        6.0
       ],
       "turns": {
         "pitch": [
@@ -307,15 +368,15 @@
       "name": "acorn",
       "parent": "hand_l",
       "at": [
-        1.7,
-        -1.5,
+        3.4,
+        -3.0,
         0
       ],
       "part": "acorn.vox",
       "joint": [
-        1.5,
-        1.5,
-        4.2
+        3.0,
+        3.0,
+        8.0
       ],
       "rest_pitch": 180,
       "turns": {
@@ -330,14 +391,14 @@
       "parent": "body",
       "at": [
         0,
-        3.6,
-        5.6
+        7.2,
+        11.2
       ],
       "part": "arm_r.vox",
       "joint": [
-        2.5,
-        1.5,
-        4
+        4.0,
+        4.0,
+        9.0
       ],
       "rest_pitch": -18,
       "turns": {
@@ -360,14 +421,14 @@
       "parent": "arm_r",
       "at": [
         0,
-        -3.6,
+        -7.2,
         0
       ],
       "part": "forearm_r.vox",
       "joint": [
-        1.5,
-        1.5,
-        4
+        3.0,
+        3.0,
+        9.0
       ],
       "rest_pitch": 78,
       "turns": {
@@ -390,14 +451,14 @@
       "parent": "forearm_r",
       "at": [
         0,
-        -3.6,
+        -7.2,
         0
       ],
       "part": "hand_r.vox",
       "joint": [
-        1.5,
-        2.5,
-        3
+        3.0,
+        4.0,
+        6.0
       ],
       "turns": {
         "pitch": [
@@ -419,14 +480,14 @@
       "parent": "hand_r",
       "at": [
         0,
-        -1.5,
+        -3.0,
         0
       ],
       "part": "sling.vox",
       "joint": [
-        4,
-        1,
-        3
+        8.0,
+        2.0,
+        9.0
       ],
       "rest_pitch": -152,
       "turns": {
@@ -449,14 +510,14 @@
       "parent": "sling",
       "at": [
         0,
-        8,
+        16,
         0
       ],
       "part": "bands.vox",
       "joint": [
-        4,
-        0.5,
-        9
+        7.0,
+        1.0,
+        19.0
       ],
       "rest_pitch": 6,
       "turns": {
@@ -478,8 +539,8 @@
       "name": "sling_tip",
       "parent": "sling",
       "at": [
-        0.5,
-        7,
+        1.0,
+        14,
         0
       ],
       "turns": {
@@ -494,16 +555,20 @@
       "parent": "body",
       "at": [
         0,
-        -1,
-        -2
+        -2,
+        -4
       ],
       "part": "leg_l.vox",
       "joint": [
-        1,
-        3,
-        5
+        2.0,
+        6.0,
+        10.0
       ],
       "turns": {
+        "yaw": [
+          -60,
+          60
+        ],
         "pitch": [
           -60,
           60
@@ -519,16 +584,20 @@
       "parent": "body",
       "at": [
         0,
-        -1,
-        2
+        -2,
+        4
       ],
       "part": "leg_r.vox",
       "joint": [
-        1,
-        3,
-        5
+        2.0,
+        6.0,
+        10.0
       ],
       "turns": {
+        "yaw": [
+          -60,
+          60
+        ],
         "pitch": [
           -60,
           60
@@ -539,5 +608,385 @@
         ]
       }
     }
-  ]
+  ],
+  "life": {
+    "breathe": 0.012,
+    "waves": [
+      {
+        "bone": "body",
+        "axis": "pitch",
+        "degrees": 1.2
+      },
+      {
+        "bone": "head",
+        "axis": "pitch",
+        "degrees": 1.6,
+        "lag": 0.15
+      },
+      {
+        "bone": "arm_l",
+        "axis": "pitch",
+        "degrees": 2.5,
+        "lag": 0.12
+      },
+      {
+        "bone": "arm_r",
+        "axis": "pitch",
+        "degrees": 2,
+        "lag": 0.18
+      },
+      {
+        "bone": "tail",
+        "axis": "pitch",
+        "degrees": 3,
+        "lag": 0.2
+      },
+      {
+        "bone": "tail",
+        "axis": "yaw",
+        "degrees": 3,
+        "lag": 0.45
+      },
+      {
+        "bone": "tail_mid",
+        "axis": "pitch",
+        "degrees": 4,
+        "lag": 0.32
+      },
+      {
+        "bone": "tail_tip",
+        "axis": "pitch",
+        "degrees": 7,
+        "lag": 0.44
+      },
+      {
+        "bone": "tail_tip",
+        "axis": "yaw",
+        "degrees": 5,
+        "lag": 0.65
+      }
+    ],
+    "twitches": [
+      {
+        "bones": [
+          "lid_l",
+          "lid_r"
+        ],
+        "axis": "yaw",
+        "degrees": 180,
+        "ms": 110,
+        "every": 3.4,
+        "shape": "snap"
+      },
+      {
+        "bones": [
+          "nose"
+        ],
+        "axis": "pitch",
+        "degrees": 24,
+        "ms": 480,
+        "times": 3,
+        "every": 2.8
+      },
+      {
+        "bones": [
+          "ear_l"
+        ],
+        "axis": "pitch",
+        "degrees": 26,
+        "ms": 260,
+        "times": 2,
+        "every": 4.6
+      },
+      {
+        "bones": [
+          "ear_r"
+        ],
+        "axis": "pitch",
+        "degrees": 26,
+        "ms": 260,
+        "times": 2,
+        "every": 5.7
+      },
+      {
+        "bones": [
+          "tail_tip"
+        ],
+        "axis": "pitch",
+        "degrees": -24,
+        "ms": 420,
+        "times": 2,
+        "every": 6.5
+      },
+      {
+        "bones": [
+          "head"
+        ],
+        "axis": "yaw",
+        "degrees": 28,
+        "ms": 1300,
+        "every": 6,
+        "shape": "hold",
+        "either": true,
+        "standing": true
+      },
+      {
+        "bones": [
+          "head"
+        ],
+        "axis": "roll",
+        "degrees": 13,
+        "ms": 1000,
+        "every": 9,
+        "shape": "hold",
+        "either": true,
+        "standing": true
+      }
+    ],
+    "trails": [
+      {
+        "bone": "body",
+        "axis": "pitch",
+        "run": -7,
+        "follow": 10
+      },
+      {
+        "bone": "tail",
+        "axis": "pitch",
+        "run": 12,
+        "follow": 9
+      },
+      {
+        "bone": "tail",
+        "axis": "yaw",
+        "turn": -7,
+        "follow": 9
+      },
+      {
+        "bone": "tail_mid",
+        "axis": "yaw",
+        "turn": -7,
+        "follow": 7
+      },
+      {
+        "bone": "tail_tip",
+        "axis": "yaw",
+        "turn": -8,
+        "follow": 5.5
+      },
+      {
+        "bone": "tail_tip",
+        "axis": "pitch",
+        "run": 10,
+        "follow": 6
+      },
+      {
+        "bone": "ear_l",
+        "axis": "pitch",
+        "run": 16,
+        "follow": 11
+      },
+      {
+        "bone": "ear_r",
+        "axis": "pitch",
+        "run": 16,
+        "follow": 10
+      }
+    ],
+    "move": {
+      "trot": 3.2,
+      "stride": 1.15,
+      "walk": {
+        "hops": 2,
+        "height": 0.05,
+        "squash": 0.025,
+        "swings": [
+          {
+            "bone": "leg_l",
+            "axis": "pitch",
+            "degrees": 30,
+            "lag": 0
+          },
+          {
+            "bone": "leg_r",
+            "axis": "pitch",
+            "degrees": 30,
+            "lag": 0.5
+          },
+          {
+            "bone": "body",
+            "axis": "roll",
+            "degrees": 5,
+            "lag": 0.1
+          },
+          {
+            "bone": "body",
+            "axis": "yaw",
+            "degrees": 6,
+            "lag": 0.25
+          },
+          {
+            "bone": "head",
+            "axis": "roll",
+            "degrees": 4,
+            "lag": 0.6
+          },
+          {
+            "bone": "head",
+            "axis": "yaw",
+            "degrees": 6,
+            "lag": 0.75
+          },
+          {
+            "bone": "arm_l",
+            "axis": "pitch",
+            "degrees": 20,
+            "lag": 0.5
+          },
+          {
+            "bone": "arm_r",
+            "axis": "pitch",
+            "degrees": 13,
+            "lag": 0
+          },
+          {
+            "bone": "forearm_l",
+            "axis": "pitch",
+            "degrees": 10,
+            "lag": 0.6
+          },
+          {
+            "bone": "tail",
+            "axis": "yaw",
+            "degrees": 9,
+            "lag": 0.35
+          },
+          {
+            "bone": "tail_mid",
+            "axis": "yaw",
+            "degrees": 9,
+            "lag": 0.47
+          },
+          {
+            "bone": "tail_tip",
+            "axis": "yaw",
+            "degrees": 13,
+            "lag": 0.6
+          },
+          {
+            "bone": "sling",
+            "axis": "pitch",
+            "degrees": 8,
+            "lag": 0.15
+          }
+        ]
+      },
+      "run": {
+        "hops": 1,
+        "height": 0.3,
+        "squash": 0.09,
+        "swings": [
+          {
+            "bone": "leg_l",
+            "axis": "pitch",
+            "degrees": 52,
+            "lag": 0
+          },
+          {
+            "bone": "leg_r",
+            "axis": "pitch",
+            "degrees": 52,
+            "lag": 0.07
+          },
+          {
+            "bone": "body",
+            "axis": "pitch",
+            "degrees": 11,
+            "lag": 0.9
+          },
+          {
+            "bone": "head",
+            "axis": "pitch",
+            "degrees": 8,
+            "lag": 0.42
+          },
+          {
+            "bone": "arm_l",
+            "axis": "pitch",
+            "degrees": 34,
+            "lag": 0.5
+          },
+          {
+            "bone": "arm_r",
+            "axis": "pitch",
+            "degrees": 20,
+            "lag": 0.52
+          },
+          {
+            "bone": "forearm_l",
+            "axis": "pitch",
+            "degrees": 18,
+            "lag": 0.6
+          },
+          {
+            "bone": "tail",
+            "axis": "pitch",
+            "degrees": 12,
+            "lag": 0.15
+          },
+          {
+            "bone": "tail_mid",
+            "axis": "pitch",
+            "degrees": 14,
+            "lag": 0.3
+          },
+          {
+            "bone": "tail_tip",
+            "axis": "pitch",
+            "degrees": 20,
+            "lag": 0.45
+          },
+          {
+            "bone": "ear_l",
+            "axis": "pitch",
+            "degrees": 14,
+            "lag": 0.25
+          },
+          {
+            "bone": "ear_r",
+            "axis": "pitch",
+            "degrees": 14,
+            "lag": 0.28
+          },
+          {
+            "bone": "sling",
+            "axis": "pitch",
+            "degrees": 12,
+            "lag": 0.2
+          }
+        ]
+      },
+      "keeps": {
+        "leg_l": 1,
+        "leg_r": 1,
+        "tail": 0.5,
+        "tail_mid": 0.5,
+        "tail_tip": 0.4
+      },
+      "steady": [
+        "leg_l",
+        "leg_r"
+      ]
+    },
+    "acts": {
+      "every": 8,
+      "clips": [
+        "nibble",
+        "scratch",
+        "listen",
+        "cheeky"
+      ]
+    },
+    "also": ["attack_hop", "attack_spin"]
+  }
 }

@@ -46,6 +46,7 @@ type Model struct {
 	sculpt *sculpt
 	// halos are where a creature's glowing voxels have a halo (halo.go).
 	halos []boneSpot
+	looks map[string]*lookParts // a creature's other looks, by name (looks.go)
 	// fistLo and fistHi are the corners of the box of the left hand's
 	// part, in blocks, in the frame of the hand bone: the fist that
 	// FistSight looks at.
@@ -172,6 +173,12 @@ type Figure struct {
 	// Fade is how far the character has faded out, from 0 whole to 1 gone,
 	// as a defeated creature does.
 	Fade float32
+	// Flash is how far a creature is drawn towards white, from 0 to 1, in
+	// the moment a blow lands on it.
+	Flash float32
+	// Look is the look a creature wears, by its name (creature.Look). ""
+	// or one it does not have is its own.
+	Look string
 }
 
 // Draw renders the character, lit by the sun and the sky. It must be
@@ -184,6 +191,10 @@ func (f *Figure) Draw() {
 	if f.Fade > 0 {
 		fadeFigure(f.Fade)
 		defer fadeFigure(0)
+	}
+	if f.Flash > 0 {
+		flashFigure(f.Flash)
+		defer flashFigure(0)
 	}
 	f.body()
 }
@@ -278,7 +289,8 @@ func (f *Figure) Joints() []Joint {
 // material is in use, so the shadow has them too.
 func (f *Figure) body() {
 	if f.Model.Kind != nil {
-		f.Model.vox.draw(f.place(), [slotCount]*Item{}) // a creature holds nothing
+		vox, _ := f.parts()
+		vox.draw(f.place(), [slotCount]*Item{}) // a creature holds nothing
 		return
 	}
 	placed := f.place()

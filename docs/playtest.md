@@ -24,7 +24,10 @@ and server must update. Worlds of 2.6.0 to 2.9.0 open in it, but a world that wa
 in it does not open in 2.9.0 again. Try a copy of a world.
 
 - **Your world is as you left it.** Open a world of 2.9.0. Are your builds, your keeper and
-  your gear all there?
+  your gear all there, and is your build bar as it was?
+- **The Build Library (#637).** On your own land press B, then X. Place a giant throne from the Keep tab and a
+  glowing cap from the Bog tab, and turn a chair with R. One click on a picture puts the thing in your hand
+  and closes the Library: is that good, or in the way?
 - **Your friends at a glance (#609).** On one server, make a party on the Dungeons page (Invite friends, Join). Each
   friend has a bar at the top left with their health, in the open world too. Turn away from one: does the arrow at the
   edge of the screen lead you back? Let one be knocked out, and let one go into a dungeon alone.
@@ -303,8 +306,8 @@ from then on.
 - **Mix materials in one block.** Take a small brush (T), build with planks,
   then put brick beside them in the same block. Look at it close and from
   far. Save it as a blueprint and stamp it turned.
-- **Put a lamp on your house.** Press X, open Small Things and click a
-  lantern. Point at a wall and right click. Try a sign over a door (G turns
+- **Put a lamp on your house.** Press X, open Furniture and click a
+  lantern. Point at a wall and right click. Try a sign over a door (R turns
   it), a barrel, and a lamp on the barrel. Left click takes one away: does
   the wall ever break? Can a 6-year-old do it with no help?
 - **Paint a wall.** Hold N and right click with brick in hand. Try the 1/8
@@ -414,8 +417,10 @@ A taller world with smaller hexagons and a big Heart (#368).
   you come near. Further north are the Library and Forge Wards (4 to 7);
   up the great stair, the Middle Ward (5 to 8); and on the citadel round
   the Great Hall, the Spire Court (8 to 10). Fight them in fighting mode
-  as in a dungeon. Fall alone and you wake by the Hearthyard's hearth;
-  with a friend, stand by them to help them up. Check: no creature ever
+  as in a dungeon. Fall alone and you wait in a blue bubble for 12 s, then
+  get up on safe ground near by; with a friend, stand by their bubble for
+  2 s to help them up. Check: you never get up beside the creatures that
+  felled you, in water or in the air; no creature ever
   comes into the Hearthyard or climbs out of its ward; a fresh keeper
   finds the Spire Court far too strong; with friends, every attack's
   telegraph shows for everyone near. Report a creature stuck in a wall,
@@ -674,8 +679,8 @@ Day and night (#400).
   birds come back.
 - **Other places stay light.** The workshop, the training grounds and
   the dungeons keep the day's light at any hour.
-- **Torches, lanterns and lit windows.** Press X for the Build Library.
-  Put a torch, a lantern and a lit window on your bar. Light up your plot
+- **Torches, lanterns and lit windows.** Press X for the Build Library and
+  open Building Blocks. Put a torch, a lantern and a lit window on your bar. Light up your plot
   before night falls. Check that the light goes round a wall and not
   through it, and that you can walk through a torch.
 - **Light a cave.** Take torches down a way in to a cavern. Put them on
@@ -803,8 +808,10 @@ too easy or unclear, with your keeper level and weapon.
   A blueprint slot has a little house in its corner; choose it and its
   ghost shows, then right-click to place a copy. G turns it.
 - **The Build Library.** Press X, or click Library at the end of the
-  bar. Try the three tabs. Put an item on the bar three ways: drag it
-  onto a slot; click it, then a slot; point at it and press 1 to 8.
+  bar. Try the tabs: the wheel shows more. Click a picture: it is in your
+  hand. Drag one onto a slot, or point at it and press 1 to 8. Star two
+  things and find them in Favorites, also after you leave and join.
+  Place a giant throne from the Keep tab.
   Reset bar puts back the 8 building blocks. X, Esc or a click outside
   closes it.
 - **Put on bar.** In your workshop, save a blueprint with the toolbar:

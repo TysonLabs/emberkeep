@@ -396,8 +396,8 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   exactly: the edit and the preview are worked out by the same function.
   - A break: a frame round the outside of the blocks it takes, a light line
     with a dark line just inside.
-  - A place: a faint ghost of the cells it fills, in the chosen block's
-    colour (35% fill, a lighter edge).
+  - A place: a faint ghost of the cells it fills, cream with a gold edge
+    (#637). While N is held to paint, in the chosen block's colour.
   - Refused, in danger orange `#FF5A1F`: a place into anyone's body (the
     whole ghost), cells that are not the player's own land or are on a road,
     and an aimed block up to 2 m past reach (the whole preview).
@@ -405,7 +405,7 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     pasted, the preview is the ghost of the whole
     copy in its own blocks' colours, see-through (alpha 150 of 255, drawn
     with the thumbnails' plain shader, `cmd/emberkeep/ghost.go`), with the
-    outline of its cells in the colour of the block it has most of and
+    outline of its cells in gold and
     each cell that would not be filled in orange. Out of reach the whole
     copy is orange. Nothing shows for an empty slot. The arrow keys move
     it one block (away, back, left, right along the ground axis nearest
@@ -414,10 +414,10 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     chosen. The bar's notes: G turn, Arrows move, Ctrl+Z
     undo, J flip.
   - With a small thing in hand (#459), its see-through ghost where a right
-    click puts it, with a thin frame; in danger orange when it cannot go
+    click puts it, tinted cream with a thin gold frame; in danger orange when it cannot go
     there, with one short line over the bar that says why ("Try a wall",
-    "Something is there"). Nothing is placed twice by a held button. G
-    turns it, J flips it, and the arrow keys, Page Up and Page Down move it
+    "Something is there"). Nothing is placed twice by a held button. R
+    turns it, and so does G (#637), J flips it, and the arrow keys, Page Up and Page Down move it
     3 cm, as long as it is in hand.
   - A small thing pointed at has a frame of its own, and no block behind it
     has: the left button takes the small thing. A brush's break frames the
@@ -1068,7 +1068,12 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
   end of the open time (`Closed.At`, or `Opened.Until` before it comes).
   With Reduced motion they stay in place and only fade.
-- **Defeat** (#204). `Vanished` with `Fade` shrinks the creature to
+- **Defeat** (#204, #639). `Vanished` with `Fade` ends the creature. One
+  with a `death` clip falls first, from the moment of the defeat, at the
+  clip's own speed (1 to 2.1 s), and lies still at its end. It can be
+  walked through and is no target; its health bar goes after the last
+  blow's number. With Reduced motion, in a quest's cast and with no such
+  clip there is no fall. Then it shrinks to
   nothing over 200 ms (ease-in quad), about the ground under it, then it
   is gone. As it starts, 8 soft `#FFF4DC` puffs at 80% and 6 pale
   `#A9D8FF` sparkles rise where it stood; the sparkles rise 0.6 blocks
@@ -1456,8 +1461,16 @@ gold kept for critical blows.
 - **Blows close together** stand apart: each new one 24 px to the side of
   the middle, on the other side from the last.
 - **The target flashes** near white for 80 ms when a blow lands, then is
-  drawn as before at once. It also rocks back, as it did before. This is
-  built for anything that can be struck; today that is the dummy.
+  drawn as before at once: the training dummy, which also rocks back, and
+  every creature (#639), whoever struck it. It starts on the frame the
+  hit-stop starts. Reduced motion keeps it: it is light, not movement.
+- **A creature flinches** (#639) for 250 ms when a blow does harm, if it
+  has a `hurt` clip, over whatever it does; its legs walk on. Never in an
+  attack's wind-up, so a telegraph is not disturbed; a flinch under way
+  stops as one begins. Blows less than 100 ms after a flinch began are
+  part of it. Not with Reduced motion.
+- **A creature badly hurt** (#639), below half its health, wears its
+  `damaged` look, if it has one: see "Looks" in [models.md](models.md).
 - **A creature's level** (#367) shows before its health in words over
   its bar, "Lv 3  36 / 36", Small strong: in `danger` when it is above
   the keeper's level (their blows do less to it), else in `text`. The
@@ -2185,8 +2198,17 @@ card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
 - **Reduced motion.** A piece lies where it lands from the start, its beam
   stands at once, its sparkles stand still, and no sparks fly.
 - **The chimes** are a ladder, each richer and louder than the last (see
-  [Sound](audio.md)). Of a fountain the best rarity's is heard in full as its
-  piece lands, and before it at most two others at a quarter of the loudness.
+  [Sound](audio.md)): 0.55, 0.85, 1.85, 2.6 and 4.2 s long, all in D major. Of a
+  fountain the best rarity's is heard in full 0.2 s after its piece lands, and
+  before it at most two others at a quarter of the loudness. A keeper hears only
+  their own drops, as the server tells nobody else of them.
+- **The other sounds** (#607), in `data/audio/events/loot.json`: a pop with a
+  whoosh as a fountain goes up, a soft tick for each piece that lands (at most
+  3 at once), and a short pluck for a piece picked up, higher for a rarer one.
+  The pluck takes the place of the sound of a piece found. The card has a very
+  quiet tick, once for a piece. With Reduced motion there are no landing ticks,
+  and the chime is 0.2 s after its piece shows. A piece put on the Armor Stand has a
+  knock on wood; taking on, taking off and salvage sound as in the menus.
 - **The card** shows for a piece within 6 blocks: the one aimed at, else the
   nearest, and never two. It is 264 wide, at the left, half way up: clear of
   the middle, the health and the toasts. Its edge is the rarity's colour. It has
@@ -2213,7 +2235,7 @@ card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
   gloves, amulet and ring, and a tier's weapon that is not a sword.
 
 `-loot-demo fountain`, `beams` or `card` shows each, in play too, where the
-fountain comes again every 6 s with its chimes. `-loot-demo fountain,SECONDS`
+fountain comes again every 6 s with its sounds. `-loot-demo fountain,SECONDS`
 with `-screenshot` is that long after the pop. With `-bench`, `fountain` and
 `beams` show 20 pieces: `-bench 20 -bench-still -loot-demo beams -bench-parts`, and again with
 `-bench-skip loot`.
@@ -2547,7 +2569,7 @@ and `travel.go`.
   high, 8 apart, full width) of ideas, each with a 64 by 64 picture in a
   slot at the left (a small build drawn like a blueprint's thumbnail, or
   an icon in gold), a Heading Strong gold title and a Small line of what
-  to try. Light up your house (a lantern, from Small Things), Make tiny
+  to try. Light up your house (a lantern, from Furniture), Make tiny
   furniture (a chair of small cubes of two materials), Build a house (with Mirror X), Try Sparring (target
   icon). Nothing is locked or required. The words are drafts for the
   Player Experience lead (`cmd/emberkeep/ideas.go`).
@@ -2970,17 +2992,27 @@ never "wipe".
 - **In a ward of the Keep** (#443): coming in, the banner with the
   ward's name (Title, Strong, gold) and "Enemy levels 1 to 3" (Body
   Strong) under it, as a dungeon's start banner; walking out, nothing.
-  Down there: "Hang on! A friend can help you up!" with the kneeling
-  keeper and the revive ring, as in a dungeon, but no second winds.
-  Woken in the Hearthyard after a fall: the banner [hearth ember] "You
-  woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
+  Up in the Hearthyard after a fall: the banner [hearth ember] "You woke
+  by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
   `-x` and `-z` in a ward.
+- **The Hearth-Bubble** (#609; `hearthbubble.go`): on the open land (the
+  Keep's wards and the encounter sites) each keeper who is down is in a
+  see-through sky-blue `#5CC8FF` bubble, 3.8 blocks across, with a small
+  shine; from inside, in first person, only its rings show. A thin ring low round it runs out until it opens by itself; a
+  thick ring round its middle fills while a friend helps (2 s), and the
+  revive chime plays as they get up. It grows in over 0.35 s; with reduced
+  motion it is there at once. It lies under every danger mark. The keeper's
+  own box says "Hang on! A friend can help you up!" with a friend who is up
+  within 40 blocks, or else "Hang on! You will be up again soon!"; the ring
+  round the kneeling keeper runs out with the bubble's time, and fills
+  while a friend helps. No second winds. Pictures: `-screenshot -menu
+  bubble` (a friend's, being helped up) and `-menu bubble-own`.
 - **The Home Keep's new stage** (#549): the same banner with the stage's name, and
   "The Home Keep" under it, once, when the player is on the land with no menu open. Picture:
   `-home-stage 2 -demo -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
-  by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.
+  by (about 3 s; 2 s on the open land, in the bubble's `#5CC8FF`), and "Help up!" (Small Strong, sky blue) under it.
   Sky blue is the keepers' healing colour; orange and red stay the
   enemies'.
 - **"Keep going?"** when a friend goes home during a run: scrim, a panel
@@ -3523,8 +3555,8 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit (#311): 8 slots with key numbers, each empty or holding a built-in block (its side tile), one of the player's own blocks (its painted side) or a small thing (its picture, #459), or a blueprint (a small 3D picture of the build, or the block it has most of until the picture is drawn, and a gold house badge, 18 a side, in its lower right corner), with its name under it, cut to fit with …; the chosen slot marked gold. A slot whose own block or blueprint is not known yet reads "My Block" or "Blueprint" and is empty. A ninth cell at the right end is the Build Library's button: the X key chip, a gold book, "Library" under it, outlined gold while the Library is open; a click opens or closes it. The line reads `[R] brush 2` (1/8 to 8), `[Ctrl+Z] undo`, `[N] paint` for a block's slot; G turn, Arrows move, Ctrl+Z undo, J flip for a blueprint's; G turn, Ctrl+Z undo, J flip, Arrows nudge for a small thing's; `[N] painting: right mouse changes the block` while N is held. Keys that do not fit are left out from the end (`barKeys`); to chip, a BUILD MODE tag, and the B key with the mode it leads to. A new player's bar is the 8 building blocks, the first of the built-in blocks; the server keeps the bar (`proto.SetBar`, `proto.Bar`) | `cmd/emberkeep/buildbar.go` |
-| Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; four Quiet tabs, Blocks, My Blocks, Blueprints and Small Things (124 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). Blocks holds the 8 building blocks, then the torch, the lantern and the lit window (#400), each shown by its side tile. My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. Small Things (#459) has a row of headings (Lights, Doors, Garden, Signs, Home, Friends) and pictures 88 a side, 6 to a row, each with its name; a click puts the thing in hand and closes the Library, with "Point at a wall and right click". The line under a grid with more rows ends in "Turn the wheel for more". An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Small Things. `-workshop -demo -menu library`, `-menu librarymine` and `-menu librarysmall` take its pictures; `-menu small`, `smallfloor`, `smalldone` and `paint` take those of the tools | `cmd/emberkeep/library.go`, `smalldraw.go`, `smallthings.go`, `paint.go`, `finedemo.go` |
+| Build bar | Drawn with the kit (#311): 8 slots with key numbers, each empty or holding a built-in block (its side tile), one of the player's own blocks (its painted side) or a small thing (its picture, #459), or a blueprint (a small 3D picture of the build, or the block it has most of until the picture is drawn, and a gold house badge, 18 a side, in its lower right corner), with its name under it, cut to fit with …; the chosen slot marked gold. A slot whose own block or blueprint is not known yet reads "My Block" or "Blueprint" and is empty. A ninth cell at the right end is the Build Library's button: the X key chip, a gold book, "Library" under it, outlined gold while the Library is open; a click opens or closes it. The line reads `[R] brush 2` (1/8 to 8), `[Ctrl+Z] undo`, `[N] paint` for a block's slot; G turn, Arrows move, Ctrl+Z undo, J flip for a blueprint's; R turn, Ctrl+Z undo, J flip, Arrows nudge for a small thing's (G turns it too, #637); `[N] painting: right mouse changes the block` while N is held. Keys that do not fit are left out from the end (`barKeys`); to chip, a BUILD MODE tag, and the B key with the mode it leads to. A new player's bar is the 8 building blocks, the first of the built-in blocks; the server keeps the bar (`proto.SetBar`, `proto.Bar`) | `cmd/emberkeep/buildbar.go` |
+| Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel 880 wide (the window less its margins when that is narrower), 12 above the bar, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; two rows of six cells: the eleven tabs (#637), each a picture and a short name, the shown one marked, and "Reset bar" (Quiet, disabled while the bar is the default) in the last; the tab; a strip along the bottom; and a line of help. The tabs are Favorites, Furniture, Doors & Windows, Building Blocks, Meadow, Crags, Bog, Amberwood, Keep, My Blocks and Blueprints. The first nine are pictures 88 a side, 6 to a row (fewer in a narrow window), each with its name under it and a star in its corner, under small headings, and the wheel turns them a row at a time. An item may be in more than one tab. A small thing goes to a tab by its heading in `data/fittings/fittings.json`: Doors and Windows to Doors & Windows, Garden to Meadow, every other to Furniture, so a new one needs an entry there and nothing else. Blocks go where `libBlockLists` says. The Keep's tab ends in "Ready to place", the Keep's free pieces ([Keep](keep.md#pieces-a-player-may-place)). Gifts a player has not earned, and anything else that is not free, are not shown. A click on a picture puts it in hand and closes the Library, with "Point at a wall and right click" or the like for a small thing; a drag, or pointing at it and pressing 1 to 8, puts it on that slot. A click on its star adds it to Favorites or takes it off. Favorites holds the starred, then "Placed last" (the last 12 placed); with neither it says "Star things you like and they show up here.", and the Library then opens at Building Blocks. The strip shows the same, 44 a side, in every picture tab. Stars and the last placed are kept in `settings.json` on the player's computer (`library`), never sent; My Blocks and the player's own blueprints have no star, as their numbers mean another thing in another world. My Blocks and Blueprints are as before: a grid of 8 slots a row (the bar's slot size), a line "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold); My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. The line under a tab with more rows ends in "Turn the wheel for more". While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Blueprints. `-workshop -demo -menu librarytab0` to `librarytab10` take a picture of each tab, `librarytabempty` of Favorites with nothing in it, and `library`, `librarymine` and `librarysmall` of three of them as before; `-menu small`, `smallfloor`, `smalldone` and `paint` take those of the tools | `cmd/emberkeep/library.go`, `libtabs.go`, `smalldraw.go`, `smallthings.go`, `paint.go`, `finedemo.go` |
 | Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. Both count down in every frame, also while flying or in a menu, and why the small thing in hand does not go where it is aimed shows before either (`game.lineShown`). Opening the Build Library takes an older line away. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a small thing, a building block or the player's own (of a mixed block, the small cube aimed at), chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, the four skill slots of the keeper's loadout (#371) with their keys in the tiles and their names in tooltips, Dodge as a small pill, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
@@ -3534,11 +3566,11 @@ Not chosen: see "Open decisions".
 | Game Guide | Tab: what there is to do and the way to each place. See "Game Guide". On the workshop's page, "Blueprints" with "<", "Page N of 13" and ">" at the right of its line: a page of 8 of the 100 slots (the build bar's slot, showing the blueprint's 3D picture, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24) with "Rename" (Quiet, for a filled slot whose name differs) beside it, "Save to N" (Primary, full width; "Replace Blueprint N?" in Destructive after the first click over a filled slot; "Build something to save it", disabled, with an empty workshop), and a row of "Load" (Quiet; "Replace build?" in Destructive after the first click over a build), "Duplicate" (Quiet; to the first empty slot) and "Delete" (Quiet; "Delete it?" in Destructive after the first click). The Blueprints page has the same panel without Save and Load: the library, from anywhere. Save keeps the Guide open, and the slot's name reads "Saving" until the server answers. Below the panel, "Go home" (Quiet). While the keyboard is in the field, the game's letter keys do nothing. A "Tab Guide" key hint above the bar shows beside the hearth, in the grounds and in the workshop | `cmd/emberkeep/guide.go`, `travel.go`, `blueprints.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
-| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
+| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the fall and the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/emberkeep/reactions.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode the player's health at the bottom left; in both modes the Keeper Level, the XP line and the weapon there, the quest line and the bounties at the top right, and the bar of buttons at the bottom right. No small map: the Map (M) has the land. During a Sparring run, the wave dots and clean-dodge counter. See "HUD" | `cmd/emberkeep/hud.go`, `rpg.go`, `quest_tracker.go`, `sparring.go` |
 | Sparring | The ring, "F Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
-| Keep wards | A ward's banner with its name and enemy levels, "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go` |
+| Keep wards | A ward's banner with its name and enemy levels, the Hearth-Bubble (#609), "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go`, `hearthbubble.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |

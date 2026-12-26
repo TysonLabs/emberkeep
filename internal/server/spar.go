@@ -720,8 +720,7 @@ func (s *Server) heed(p *player, pos [3]float64) bool {
 	if p.down && s.inRun(p) {
 		return false
 	}
-	// A keeper sent home from a ward is out of it, and settles all the
-	// same (#443).
+	// A keeper whose bubble opened out of a ward settles all the same (#609).
 	if p.settling {
 		if math.Hypot(pos[0]-p.pos[0], pos[2]-p.pos[2]) > settleReach {
 			return false

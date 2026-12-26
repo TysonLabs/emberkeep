@@ -208,18 +208,33 @@ const (
 	softGain   = 0.25 // how loud: about 12 dB under
 )
 
-// Chimes gives what is heard of drops thrown up together: the best rarity's
-// chime in full as its first piece lands, and before it at most two others
-// softly, each of another rarity. So a fountain of any size is at most three
-// sounds. With still they are heard at once, as the pieces lie at once.
+// chimeAfter is how long after a piece lands its chime is heard, in seconds:
+// the tick of the landing first, then the chime (#607).
+const chimeAfter = 0.2
+
+// Pop gives when and where drops thrown up together are heard going up, and
+// false for no drops.
+func Pop(drops []Drop) (at float64, from [3]float64, ok bool) {
+	for _, d := range drops {
+		if !ok || d.At < at {
+			at, from, ok = d.At, d.From, true
+		}
+	}
+	return at, from, ok
+}
+
+// Chimes gives the chimes of drops thrown up together: the best rarity's in
+// full just after its first piece lands, and before it at most two others
+// softly, each of another rarity. So a fountain of any size has at most three.
+// With still each is heard just after its piece shows, as it lies at once.
 func Chimes(drops []Drop, still bool) []Chime {
 	var first [loot.Rarities]*Drop
 	best := loot.Rarity(-1)
 	heard := func(d *Drop) float64 {
 		if still {
-			return d.At
+			return d.At + chimeAfter
 		}
-		return d.Touches()
+		return d.Touches() + chimeAfter
 	}
 	for i := range drops {
 		d := &drops[i]

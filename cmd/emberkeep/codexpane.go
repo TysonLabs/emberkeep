@@ -401,6 +401,9 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if demoBubble(g, what) {
+		return // #609
+	}
 	if what == "levelup" {
 		showLevelUp(g)
 		return
