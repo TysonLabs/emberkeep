@@ -7,7 +7,7 @@
       "icon": "flame",
       "chips": ["Magic", "Weapon"],
       "summary": "A staff that tells light and fire what to do.",
-      "body": "Shoot quick golden bolts, draw lines of fire and call down a star! If they come too close, Arcane Nova pushes them all away. Stay back, and burn many enemies at once.",
+      "body": "Shoot quick golden bolts, draw lines of fire and call down a star! Arcane Nova pushes nearby enemies back. Strong ones move less. Bosses stand firm. Stay back, and burn many enemies at once.",
       "facts": [
         {"label": "Family", "value": "Magic"},
         {"label": "Best at", "value": "Many enemies"},

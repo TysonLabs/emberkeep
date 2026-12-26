@@ -16,7 +16,7 @@ Sizes, harm and waits are as built (`data/weapons`). The skills need no new game
 | Level | Skill | Key line | Shape and size | Effect | Harm | Wait | New code |
 |---|---|---|---|---|---|---|---|
 | 1 | Lantern Bolt (basic, #606) | "Shoot a bolt of golden light!" | Shot, 22 far, 1.5 wide | A small burn | 5, then 1 twice | none | none |
-| Key 1 | Arcane Nova (#606) | "Boom! A ring of light pushes everyone away!" | Circle round you, radius 4.5 | Pushes 3 blocks | 12 | 8 s | `signature` |
+| Key 1 | Arcane Nova (#606) | "Boom! A ring of light pushes small enemies away!" | Circle round you, radius 4.5 | Pushes 3 blocks | 12 | 8 s | `signature` |
 | 1 | Burning Ground | "Pick a spot. It burns enemies standing there!" | Circle, radius 2.5, up to 14 away | Burns for 4 s | 4 each half second | 10 s | none |
 | 2 | Fire Ring | "A ring of fire pushes enemies away from you!" | Circle round you, radius 3.5 | Pushes 2 blocks, small burn | 8, then 2 three times | 10 s | none |
 | 4 | Flame Line | "Draw a line of fire on the ground!" | Strip, 10 × 2 | Burns for 3 s | 3 each half second | 8 s | none |

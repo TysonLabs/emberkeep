@@ -17,7 +17,7 @@
     "signature": {
       "id": "arcane_nova",
       "name": "Arcane Nova",
-      "note": "Boom! A ring of light pushes everyone away!",
+      "note": "Boom! A ring of light pushes small enemies away!",
       "clip": "staff-nova",
       "self": true,
       "around": {"radius_blocks": 4.5},
