@@ -90,7 +90,7 @@ func TestARefusedChangeChangesNothing(t *testing.T) {
 	v := posingSlash(t, 0.3)
 	before := string(pose.WriteClip(pose.Slash))
 	// Delete where there is no key.
-	v.change("key deleted", func(a pose.Track, t float64, _ beneath) error {
+	v.change("key deleted", func(a *pose.Action, t float64, _ pose.Pose) error {
 		i, err := keyHere(a, t)
 		if err != nil {
 			return err
@@ -247,7 +247,7 @@ func TestTheReadyStanceIsEditedAndSaved(t *testing.T) {
 		t.Errorf("the arm shows %v after keying, want 24", got)
 	}
 	// A stance has no hit and no phases to move.
-	v.change("hit", func(a pose.Track, t float64, _ beneath) error { return a.A.SetHit(t) })
+	v.change("hit", func(a *pose.Action, t float64, _ pose.Pose) error { return a.SetHit(t) })
 	if !v.ed.noteBad {
 		t.Error("a hit was set on Ready")
 	}
@@ -275,10 +275,14 @@ func TestTheReadyReadoutHasLoopTiming(t *testing.T) {
 	}
 }
 
-// The joints of rig v2 are keyed in the clip editor, in the clip's own
-// keys and in its first-person block, and saved to the clip file.
+// The joints of rig v2 are keyed in the clip editor and saved to the clip
+// file, with the clip's retired first_person block as it was.
 func TestRigV2JointsAreKeyedAndSaved(t *testing.T) {
 	v := posingSlash(t, 0.3)
+	retired := string(pose.Slash.FirstPerson)
+	if retired == "" {
+		t.Fatal("the shipped slash has no retired block to keep")
+	}
 	dir := t.TempDir()
 	b, _ := fs.ReadFile(data.Effects, "effects/impact.json")
 	if err := os.MkdirAll(filepath.Join(dir, "effects"), 0o755); err != nil {
@@ -301,13 +305,6 @@ func TestRigV2JointsAreKeyedAndSaved(t *testing.T) {
 	v.keyPose()
 	if v.ed.noteBad {
 		t.Fatalf("refused: %s", v.ed.note)
-	}
-	v.toggleTrack() // the first-person block
-	joints[pose.JointNamed("WristRoll")].set(&v.posed.pose, 25)
-	joints[pose.JointNamed("BladeEdgeR")].set(&v.posed.pose, -120)
-	v.keyPose()
-	if v.ed.noteBad {
-		t.Fatalf("refused in first person: %s", v.ed.note)
 	}
 	v.save()
 	if v.ed.noteBad {
@@ -335,17 +332,8 @@ func TestRigV2JointsAreKeyedAndSaved(t *testing.T) {
 			t.Errorf("%s saved as %v, %v; want %v", name, got, ok, want)
 		}
 	}
-	found, edge := false, false
-	for _, k := range a.FP {
-		if got, ok := k.Value(pose.JointNamed("WristRoll")); ok && got == 25 {
-			found = true
-		}
-		if got, ok := k.Value(pose.JointNamed("BladeEdgeR")); ok && math.Abs(got+120) < 1e-9 {
-			edge = true
-		}
-	}
-	if !found || !edge {
-		t.Errorf("the first-person WristRoll (%v) or BladeEdgeR (%v) was not saved", found, edge)
+	if got := string(a.FirstPerson); got != retired {
+		t.Errorf("the retired block was not kept:\n%s\nwant\n%s", got, retired)
 	}
 	if !strings.Contains(string(file), `"WristRoll": -65`) {
 		t.Errorf("the file does not name WristRoll:\n%s", file)

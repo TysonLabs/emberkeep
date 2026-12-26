@@ -9,8 +9,6 @@ import (
 // speed, takes a combat-run posture in fighting mode, settles after the
 // landing crouch and rises out of a dodge roll. All of it is pose only:
 // it never changes where the body is, and the feet stay on the ground.
-// It is drawn in third person only: the first-person pose (FirstPerson)
-// and its bob (Gait) are as they were before.
 
 // Leans are the values of grounded movement, from the locomotion block of
 // data/movement/fluidity.json (internal/fluidity gives them). A value of 0
@@ -201,7 +199,7 @@ type groundState struct {
 	trail trail      // where the body has been, to work out its speed
 	accel [2]float64 // the change of that speed, smoothed, in the world
 
-	// The landing settle: shown is the crouch third person draws. It
+	// The landing settle: shown is the crouch that is drawn. It
 	// follows the crouch while it deepens; from its deepest it comes up
 	// over LandSettleMS (settleAt counts the time, from settleFrom), and
 	// then stays up until the next landing.

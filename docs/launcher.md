@@ -368,14 +368,13 @@ Emberkeep/
 **Game** has how the game looks when it starts, so it can be set before
 PLAY:
 
-![The Game tab: Display, Detail, Effects, Camera view and Reduced motion, each with its buttons](images/launcher-settings-game.png)
+![The Game tab: Display, Detail, Effects and Reduced motion, each with its buttons](images/launcher-settings-game.png)
 
 | Setting | Choices | At first |
 |---|---|---|
 | Display | Full screen (without a border) or Window. F11 in the game switches it, and the game keeps that | Full screen |
 | Detail | Ultra, High, Medium, Low, Off | High |
 | Effects | High, Low, Off | High |
-| Camera view | First person, Third person | First person |
 | Reduced motion | Off, On | Off |
 
 There is no resolution to choose: full screen is as large as the monitor.

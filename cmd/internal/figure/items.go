@@ -76,7 +76,7 @@ type Item struct {
 
 	stand *Stand // for an armour stand shown as an item (Stand.Item)
 
-	shape *grid // what mesh was made from (Silhouette, Covers)
+	shape *grid // what mesh was made from (Silhouette)
 	mesh  rl.Mesh
 	bow   *bow    // for a bow, its limbs, its string and its arrow (#478)
 	at    rig.Mat // how it sits in the hand: from the hand's frame to its own
@@ -89,7 +89,7 @@ var shieldAt = rig.Shift(0, 3*vox, -3.5*vox)
 
 // Outward gives which way along its own z a flat item held in the off
 // hand, a shield, faces out, toward an enemy: +1 or -1. It is the face
-// away from the fist as third person holds it: the fist grips the other
+// away from the fist: the fist grips the other
 // face, the back. The Keep shield's outward face is -z, its boss's side;
 // its cross is painted through, so it shows on both faces (#275).
 func (it *Item) Outward() float64 {
@@ -289,4 +289,23 @@ func (f *Figure) BladeLine() (low, tip [3]float64, ok bool) {
 	}
 	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.main())
 	return low, tip, true
+}
+
+// localIn gives where a point is in the frame placed by at (turns and an
+// even scale).
+func localIn(at rig.Mat, p [3]float64) (q [3]float64) {
+	o := at.Origin()
+	for k := range 3 {
+		var e [3]float64
+		e[k] = 1
+		ax := at.Apply(e)
+		var dot, n float64
+		for m := range 3 {
+			ax[m] -= o[m]
+			dot += (p[m] - o[m]) * ax[m]
+			n += ax[m] * ax[m]
+		}
+		q[k] = dot / n
+	}
+	return q
 }

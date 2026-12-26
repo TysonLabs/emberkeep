@@ -750,16 +750,13 @@ slam of the sword and shield, tried on a target dummy in the training
 grounds. The ground shows each shape: a wide sector for the swing and a
 straight strip for the slam. The swing, the slam and Ready play design's
 melee v2 animations (#232): the swing's hit at 332 ms and back to Ready at
-660 ms, the slam's hit at 362 ms and its end at 800 ms. In third person
-the body takes the Ready guard only for a blow (#270): between blows, on
+660 ms, the slam's hit at 362 ms and its end at 800 ms.
+The body takes the Ready guard only for a blow (#270): between blows, on
 the open world and in the training grounds, it rests relaxed, arms at
 the sides with the sword and the shield hanging, breathing when it
 stands and swinging its arms like a runner when it runs. In Build Mode
-it rests the same way with empty hands. In first person Ready's slow
-tilt of the blade plays while the player stands still, and on the move
-the view holds the still Ready. In third person the body leans into each
-start, stop and change of direction. In fighting mode in third
-person the mouse is captured and turns the character and the camera
+it rests the same way with empty hands. The body leans into each
+start, stop and change of direction. In fighting mode the mouse is captured and turns the character and the camera
 together, as in build mode; the chest and head turn toward the way the
 camera looks while the legs follow the movement, and a blow goes that way
 (#235, #284, see [movement.md](movement.md)). The first enemies are the creatures of
@@ -889,7 +886,7 @@ Examples from issue #120, all melee:
 - A point circle follows the cursor, held to the skill's maximum range.
 - A right click or Esc cancels the aim. No cooldown is spent.
 - Changed by the owner on 18 December 2026 (#284): the aim is the
-  reticule in the middle of the screen, in first and third person. A
+  reticule in the middle of the screen. A
   directional shape faces the way the camera looks, and a point circle
   lands on the ground under the reticule, held to the skill's maximum
   range. The design source is still to be updated to say so.
@@ -1043,7 +1040,7 @@ work, not decisions to reopen.
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
 | 5. Friendly outline | Gold double edge while aimed (issue #80). On release the pale inner line doubles in width for 80 ms, then eases back over 120 ms (issue #167) | Matches |
 | 6. Aim and fire | A key, or a click on the slot with the mouse free (Left Alt held), aims; a left click fires, and so does letting go of the key after holding it 0.25 s; a right click or Esc cancels, with no cooldown spent (#284) | Matches |
-| 6. Facing | Shapes and blows face the way the camera looks, at the reticule, in third and first person (#284). A placed shape would land on the ground under the reticule, held to its range, or at its range the camera's way above the horizon (`placedAt`, tested). No skill is a placed shape yet | Matches the owner's rule of #284 |
+| 6. Facing | Shapes and blows face the way the camera looks, at the reticule (#284). A placed shape would land on the ground under the reticule, held to its range, or at its range the camera's way above the horizon (`placedAt`, tested). No skill is a placed shape yet | Matches the owner's rule of #284 |
 | 7. Moving | Walking does not stop during a blow | Matches |
 | 2, 4, 5 (enemy), 8, 9 | Enemy ground shapes are built for the Spring enemies and the Nature Elemental (#325): circles, strips, fans and rings with ember fill from the middle out, spiked edges and stripes; lobbed seeds; the boss's blossom-pink mending. Player projectiles and healing shapes are built too (#321) | Built in part (#321, #325) |
 | 8.4 Walls | Ground shapes pass through walls | Matches v1 |
@@ -1470,7 +1467,7 @@ Sizes and tools:
   preview shows exactly what the next break and place change, in danger
   orange where it would be refused (see "Build mode aim and preview" in
   `ui.md`).
-- Building aims from the middle of the screen in first and third person.
+- Building aims from the middle of the screen.
   A press acts at once and a held button repeats 5 times a second. Chipping
   lasts while C is held.
 - A player can edit their own hexagon only (see "The land"). Dungeon blocks
@@ -1502,10 +1499,15 @@ make there, are in [User interface standards](ui.md#open-decisions).
    with the keeper in quest 23. Decided: none of them sells
    or makes gear; the hearth does that. Whether traders of other things
    stand in the Keep's Hearthyard is open ([The Keep](keep.md), "Open").
-5. Decided: the game is first person, with a key to switch to third person.
-   Combat is designed for third person, where the shapes on the ground are
-   easy to see. Still open: how skills are aimed in first person,
-   and what the character looks like. Decided: the character has human proportions in a
+5. Decided, 25 December 2026 (Tyson): Emberkeep is **third-person only**.
+   Third person is the sole camera mode. First-person view, first-person
+   viewmodels, and every camera-mode toggle (the V key and the Settings
+   **Camera view** row) are removed. All combat (melee, bow and staff aiming,
+   Perfect Parry and the dodge roll), building and block placement, and the
+   camera in tight indoor and dungeon spaces (it pulls in smoothly at walls,
+   without snapping or hiding the player) are designed 100% for third person,
+   where the shapes on the ground are easy to see and players see their
+   character, gear and capes. Decided: the character has human proportions in a
    heroic style (about six heads high, long legs, defined shoulders, a
    neck, and a face with sculpted brows, nose and mouth), and is
    sculpted from voxels large enough to read at a distance, with armour and weapons as the main thing to
@@ -1518,8 +1520,8 @@ make there, are in [User interface standards](ui.md#open-decisions).
    (18 December 2026).
 8. Decided, 18 December 2026 (owner, #284; this replaces the 15 December
    rule "aimed toward the cursor"): every skill is aimed toward the
-   centre of the screen, in first and third person. In third-person
-   fighting mode the mouse is captured, as in build mode, and turns the
+   centre of the screen. Aiming is always from the third-person view (see 5).
+   In fighting mode the mouse is captured, as in build mode, and turns the
    character and the camera together; a reticule marks the middle of the
    screen. A cone or a line starts at the player and points the way the
    camera looks. A placed shape lands on the ground under the reticule,

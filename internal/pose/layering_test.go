@@ -96,7 +96,7 @@ func same(a, b []float64, tol float64) bool {
 
 // The shipped blending file changes nothing while the body stands: every
 // shipped clip, watched and played over and over (through the crossfade
-// after each playing), in third and first person, gives exactly the pose
+// after each playing), gives exactly the pose
 // it gives with no masks and no crossfades.
 func TestTheShippedBlendingChangesNothingStanding(t *testing.T) {
 	shipped := blending
@@ -109,8 +109,7 @@ func TestTheShippedBlendingChangesNothingStanding(t *testing.T) {
 		out := map[string][]float64{}
 		keep := func(name string, a *Animator) {
 			p := a.Pose()
-			fp, off := a.FirstPerson()
-			out[name] = append(append(v1Fields(&p), v2Fields(&p)...), append(v1Fields(&fp), append(off[0][:], off[1][:]...)...)...)
+			out[name] = append(v1Fields(&p), v2Fields(&p)...)
 		}
 		n := 0
 		for name, m := range Motions {

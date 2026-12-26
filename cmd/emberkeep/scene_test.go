@@ -41,13 +41,13 @@ func TestThirdPersonPreviewFindsABlockPastReach(t *testing.T) {
 	w := new(world.World)
 	// The block is 13.5 blocks ahead of the eye: out of the 12-block arm
 	// reach, but inside the four-block band where an orange preview shows.
-	// From the third-person camera eight blocks behind, its near face is
+	// From the camera eight blocks behind, its near face is
 	// 21.5 blocks away, just beyond the old in-reach pick limit of 21.2.
 	cell := [3]int{24, 11, 10}
 	if !w.Set(cell[0], cell[1], cell[2], world.Stone) {
 		t.Fatal("could not arrange the target")
 	}
-	g := &game{valley: w, third: true, eye: [3]float64{10.5, 10.5, 10.5}}
+	g := &game{valley: w, eye: [3]float64{10.5, 10.5, 10.5}}
 	g.cam.X, g.cam.Y, g.cam.Z = 2.5, 11.7, 10.5
 
 	got := g.lookAt(0, 0, 16.0/9)
@@ -97,7 +97,7 @@ func TestRunRefusesAStartingPlaceOnClosedLand(t *testing.T) {
 	old := startPlayers
 	startPlayers = 1
 	defer func() { startPlayers = old }()
-	if err := run(1, "", 1, 1, false, false, "", 0, 0, false, 0, 0); err == nil {
+	if err := run(1, "", 1, 1, false, "", 0, 0, false, 0, 0); err == nil {
 		t.Fatal("run accepted a starting place where there is no land")
 	}
 }
@@ -204,7 +204,7 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 	}
 }
 
-func TestChipDoesNotReachPastTheArmInFirstPerson(t *testing.T) {
+func TestChipDoesNotReachPastTheArm(t *testing.T) {
 	w := new(world.World)
 	if !w.Set(ownX+11, 10, ownZ, world.Stone) || !w.Set(ownX+28, 10, ownZ, world.Stone) {
 		t.Fatal("could not arrange targets")
@@ -221,7 +221,7 @@ func TestChipDoesNotReachPastTheArmInFirstPerson(t *testing.T) {
 		rayDir:  [3]float64{1, 0, 0},
 	}
 	if e := g.chipAway(); e.Changed != 0 || w.PartAt(ownX+28, 10, ownZ) != nil {
-		t.Fatalf("first-person chip reached a block beyond the arm: %+v", e)
+		t.Fatalf("the chip reached a block beyond the arm: %+v", e)
 	}
 	// With the arm's reach taken away as the reason, the far block is one
 	// the player may change: the same chip with a long reach takes it.
@@ -552,5 +552,23 @@ func TestATorchIsAimedAsAWholeBlock(t *testing.T) {
 	g.bar[0] = proto.BarSlot{Kind: proto.BarBlock, Index: slices.Index(build.Palette, world.Torch)}
 	if got := g.lookAt(0, 0, 16.0/9); got.tiny || got.hit != cell {
 		t.Fatalf("with a torch the aim is %+v, want the whole block %v", got, cell)
+	}
+}
+
+func TestTheCameraAgainstAWallDoesNotExtendChipReach(t *testing.T) {
+	w := new(world.World)
+	g := &game{valley: w, land: worldgen.New(1, 1), chip: true,
+		eye: [3]float64{ownX + 10.5, 13.3, ownZ + 0.5}}
+	w.Set(ownX+9, 14, ownZ, world.Stone)
+	w.Set(ownX+13, 14, ownZ, world.Stone)
+	w.Carve(ownX+13, 14, ownZ, func(_, sy, sz int) bool { return sy == 4 && sz == 4 })
+	w.Set(ownX+28, 14, ownZ, world.Stone)
+	frame(g)
+	g.target = g.lookAt(0, 0, 1)
+	if !g.reachable() || g.target.hit[0] != ownX+13 {
+		t.Fatalf("expected the near block under the reticle, got %+v", g.target)
+	}
+	if e := g.chipAway(); e.Changed != 0 {
+		t.Fatal("chipped through the hole beyond the arm's reach")
 	}
 }

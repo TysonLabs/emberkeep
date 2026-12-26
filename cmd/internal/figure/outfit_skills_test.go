@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
@@ -102,36 +101,18 @@ func lowestSole(p *pose.Pose) float64 {
 	return low
 }
 
-// skillBody gives a skill's pose at a moment, over its weapon's stance, in
-// third person, as the game does for a skill that moves its own feet: none
+// skillBody gives a skill's pose at a moment, over its weapon's stance, as
+// the game does for a skill that moves its own feet: none
 // is planted, and a sole that would go into the ground is lifted out.
 func skillBody(t testing.TB, rest, clip string, body pose.Body, ms float64) pose.Pose {
 	t.Helper()
 	act, _ := outfitClip(t, rest+"-"+clip)
-	under, _, _ := outfitPose(t, rest+"-ready", body, 0)
+	under := outfitPose(t, rest+"-ready", body, 0)
 	p := act.Laid(ms/1000, under)
 	if low := lowestSole(&p); low < 0 {
 		p.Hips -= low
 	}
 	return p
-}
-
-// skillEyes gives a skill's pose at a moment as first person shows it.
-func skillEyes(t testing.TB, rest, clip string, body pose.Body, ms float64) (pose.Pose, pose.Offsets) {
-	t.Helper()
-	act, _ := outfitClip(t, rest+"-"+clip)
-	stance, _ := outfitClip(t, rest+"-ready")
-	for _, c := range []*pose.Action{act, stance} {
-		defer lend(c.Name, c)()
-	}
-	a := pose.Animator{Body: body}
-	in := pose.Input{Ground: true, Ready: true}
-	a.Settle(pose.Motion{Lead: in, Then: in, Still: 30, Stance: stance})
-	a.Start(act)
-	for i := 0.0; i < ms; i++ {
-		a.Advance(in, 0.001)
-	}
-	return a.FirstPerson()
 }
 
 // props are the things held for one skill, made once.
@@ -168,27 +149,6 @@ func (p *painter) skill(f *Figure, o *Outfit, prop *Prop) {
 	}
 }
 
-// skillEyes paints what the keeper's own eyes see in the middle of a skill.
-func (p *painter) skillEyes(f *FirstPerson, o *Outfit, prop *Prop) {
-	placed := f.place()
-	for bone, g := range f.Model.sculpt.parts() {
-		if f.Drawn(bone) {
-			p.part(g, placed[bone], false)
-		}
-	}
-	if !prop.HidesWeapon() {
-		p.part(o.main.grid(), placed[MainHand.bone()].Then(f.main().at), false)
-	}
-	for _, w := range o.Worn {
-		if w.View != nil {
-			p.part(w.of.grid(), f.Camera().Then(*w.View), false)
-		}
-	}
-	if prop != nil {
-		p.part(prop.of.grid(), prop.at(placed), false)
-	}
-}
-
 // shape is a skill's black shape at its moment, seen from round it.
 func (s *outfitSkill) shape(t testing.TB, o *Outfit, m *Model, w, h int, yaw, pitch float64) *painter {
 	p := newPainter(w, h, [3]float64{0.1, 2.2, 0}, yaw, pitch, 60, 6.8)
@@ -210,8 +170,8 @@ func TestDrawOutfitSkillSheets(t *testing.T) {
 	m := &models[0]
 	for rest, skills := range outfitSkills() {
 		o := outfitCalled(rest)
-		shapes := image.NewNRGBA(image.Rect(0, 0, len(skills)*w, 5*h))
-		film := image.NewNRGBA(image.Rect(0, 0, films*w, 2*len(skills)*h))
+		shapes := image.NewNRGBA(image.Rect(0, 0, len(skills)*w, 4*h))
+		film := image.NewNRGBA(image.Rect(0, 0, films*w, len(skills)*h))
 		put := func(on *image.NRGBA, col, row int, p *painter) {
 			small := image.NewNRGBA(image.Rect(0, 0, w-2, h-2))
 			for y := range h - 2 {
@@ -233,29 +193,16 @@ func TestDrawOutfitSkillSheets(t *testing.T) {
 			p.skill(&Figure{Model: m, Pose: skillBody(t, rest, s.clip, m.Body, ms), Main: o.Main}, o, s.propAt(ms))
 			return p
 		}
-		eyes := func(s *outfitSkill, ms float64) *painter {
-			first, off := skillEyes(t, rest, s.clip, m.Body, ms)
-			f := &FirstPerson{Model: m, Pose: first, Main: o.Main, View: viewmodel.Tuned().Moved(off)}
-			p := &painter{cam: f.Camera(), zoom: float64(w*fine) * 9 / 16 / 2 / math.Tan(35*math.Pi/180)}
-			p.clear(w*fine, h*fine)
-			p.skillEyes(f, o, s.propAt(ms))
-			bar := h * fine * 7 / 32
-			draw.Draw(p.img, image.Rect(0, 0, w*fine, bar), image.Black, image.Point{}, draw.Src)
-			draw.Draw(p.img, image.Rect(0, h*fine-bar, w*fine, h*fine), image.Black, image.Point{}, draw.Src)
-			return p
-		}
 		for i := range skills {
 			s := &skills[i]
 			put(shapes, i, 0, s.shape(t, o, m, w*fine, h*fine, 90, 0))
 			put(shapes, i, 1, s.shape(t, o, m, w*fine, h*fine, 55, 8))
 			put(shapes, i, 2, s.shape(t, o, m, w*fine, h*fine, 180, 12))
 			put(shapes, i, 3, colour(s, s.at, 50))
-			put(shapes, i, 4, eyes(s, s.at))
 			act, _ := outfitClip(t, rest+"-"+s.clip)
 			for k := range films {
 				ms := math.Round(act.Length() * 1000 * (float64(k) + 0.5) / films)
-				put(film, k, 2*i, colour(s, ms, 70))
-				put(film, k, 2*i+1, eyes(s, ms))
+				put(film, k, i, colour(s, ms, 70))
 			}
 		}
 		for name, img := range map[string]image.Image{rest + "-shapes.png": shapes, rest + "-film.png": film} {
@@ -271,8 +218,7 @@ func TestDrawOutfitSkillSheets(t *testing.T) {
 }
 
 // Every clip reads, is written as the editor writes it, starts and ends as
-// the body was, and has a key at its hit in both views, with one before to
-// draw back and one after to follow through (docs/animation.md).
+// the body was, and has a key at its hit, with one before to draw back and one after to follow through (docs/animation.md).
 func TestTheOutfitsSkillClips(t *testing.T) {
 	for rest, skills := range outfitSkills() {
 		for _, s := range skills {
@@ -283,21 +229,19 @@ func TestTheOutfitsSkillClips(t *testing.T) {
 			if !act.Full || act.Loop || act.NoHit {
 				t.Errorf("%s: a skill's clip is a full one that hits once", act.Name)
 			}
-			for view, keys := range map[string][]pose.Key{"third": act.Keys, "first": act.FP} {
-				hit := -1
-				for i := range keys {
-					if math.Abs(keys[i].At-act.HitTime()) < 1e-6 {
-						hit = i
-					}
+			hit := -1
+			for i := range act.Keys {
+				if math.Abs(act.Keys[i].At-act.HitTime()) < 1e-6 {
+					hit = i
 				}
-				if hit < 2 || hit > len(keys)-3 {
-					t.Errorf("%s, %s person: key %d of %d is at the hit; it needs one to draw back and one to follow through", act.Name, view, hit, len(keys))
-				}
-				for _, i := range []int{0, len(keys) - 1} {
-					for j := range pose.Joints {
-						if _, ok := keys[i].Value(j); ok {
-							t.Errorf("%s, %s person: key %d sets %s; the ends leave the body as it was", act.Name, view, i, pose.Joints[j].Name)
-						}
+			}
+			if hit < 2 || hit > len(act.Keys)-3 {
+				t.Errorf("%s: key %d of %d is at the hit; it needs one to draw back and one to follow through", act.Name, hit, len(act.Keys))
+			}
+			for _, i := range []int{0, len(act.Keys) - 1} {
+				for j := range pose.Joints {
+					if _, ok := act.Keys[i].Value(j); ok {
+						t.Errorf("%s: key %d sets %s; the ends leave the body as it was", act.Name, i, pose.Joints[j].Name)
 					}
 				}
 			}
@@ -319,7 +263,7 @@ func TestTheOutfitsSkillsStandAndHold(t *testing.T) {
 		o := outfitCalled(rest)
 		for _, s := range skills {
 			act, _ := outfitClip(t, rest+"-"+s.clip)
-			under, _, _ := outfitPose(t, rest+"-ready", m.Body, 0)
+			under := outfitPose(t, rest+"-ready", m.Body, 0)
 			var deep, high, worn float64
 			for ms := 0.0; ms < act.Length()*1000; ms += 10 {
 				p := act.Laid(ms/1000, under)
@@ -361,8 +305,8 @@ func TestTheOutfitsSkillsStandAndHold(t *testing.T) {
 	}
 }
 
-// The part of a held skill that repeats ends in the pose it began in, in
-// both views, whichever way round the body has turned.
+// The part of a held skill that repeats ends in the pose it began in,
+// whichever way round the body has turned.
 func TestTheHeldSkillsRepeat(t *testing.T) {
 	m := &Shapes()[0]
 	for rest, skills := range outfitSkills() {
@@ -371,13 +315,11 @@ func TestTheHeldSkillsRepeat(t *testing.T) {
 			if s.loop[1] == 0 {
 				continue
 			}
-			var hands [2][3][3]float64
+			var hands [2][2][3]float64
 			for i, ms := range s.loop {
 				f := &Figure{Model: m, Pose: skillBody(t, rest, s.clip, m.Body, ms), Main: o.Main}
 				_, tip, _ := f.BladeLine()
-				first, off := skillEyes(t, rest, s.clip, m.Body, ms)
-				e := &FirstPerson{Model: m, Pose: first, Main: o.Main, View: viewmodel.Tuned().Moved(off)}
-				hands[i] = [3][3]float64{tip, f.Fist(OffHand), e.place()[pose.BoneGripR].Origin()}
+				hands[i] = [2][3]float64{tip, f.Fist(OffHand)}
 			}
 			for k := range hands[0] {
 				for c := range 3 {
@@ -386,24 +328,6 @@ func TestTheHeldSkillsRepeat(t *testing.T) {
 						break
 					}
 				}
-			}
-		}
-	}
-}
-
-// First person shows the hand that does the skill at the moment it hits.
-func TestTheSkillsShowInFirstPerson(t *testing.T) {
-	m := &Shapes()[0]
-	for rest, skills := range outfitSkills() {
-		o := outfitCalled(rest)
-		for _, s := range skills {
-			act, _ := outfitClip(t, rest+"-"+s.clip)
-			first, off := skillEyes(t, rest, s.clip, m.Body, act.HitTime()*1000)
-			f := &FirstPerson{Model: m, Pose: first, Main: o.Main, View: viewmodel.Tuned().Moved(off)}
-			at := f.place()[pose.BoneGripR].Origin()
-			up, right := at[1]/at[0]/math.Tan(35*math.Pi/180), at[2]/at[0]/math.Tan(35*math.Pi/180)*9/16
-			if at[0] < 0.4 || math.Abs(up) > 1 || math.Abs(right) > 1 {
-				t.Errorf("%s: at the hit the fist is %.2f ahead, %.2f up and %.2f across the picture", act.Name, at[0], up, right)
 			}
 		}
 	}

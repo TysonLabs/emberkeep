@@ -946,15 +946,9 @@ func TestTheDownedBodySitsInBothViews(t *testing.T) {
 	if p := g.otherPose(me+2, stand); p != stand {
 		t.Error("a player who is not down sits")
 	}
-	// In first person the view lowers with the body.
-	g.eye = [3]float64{100, 10, 100}
-	g.aim()
-	if math.Abs(float64(g.cam.Y)-(10-downDrop)) > 1e-5 {
-		t.Errorf("the first-person view is at %v", g.cam.Y)
-	}
 	g.hear([]proto.Event{proto.Up{Who: me, Pos: [3]float64{proto.SparX + 2.5, 8, proto.SparZ}, Health: 50}})
 	spend(g, downOut)
-	if g.downDrop() != 0 || g.ownPose(stand) != stand {
+	if g.ownPose(stand) != stand {
 		t.Error("the body is still down after getting up")
 	}
 }

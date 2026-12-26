@@ -32,7 +32,7 @@ Other places to stand in seed 1:
 | Great shrine | `-x 1293 -z 1264 -y 194 -face 1293,1278 -pitch 4` |
 | The owlbear's arena | `-x 1450 -z 1203 -y 194 -face 1473,1203` |
 | The edge | `-x 1200 -z 1254 -face 1240,1254 -pitch 4` |
-| Telegraphs on its ground | `-x 1473 -z 1203 -face 1473,1190 -pitch -25 -third -fight -casters 1` |
+| Telegraphs on its ground | `-x 1473 -z 1203 -face 1473,1190 -pitch -25 -fight -casters 1` |
 
 `-life-at SECONDS` holds the leaves, the mist and the glows still, as it does the other
 [signs of life](life.md).

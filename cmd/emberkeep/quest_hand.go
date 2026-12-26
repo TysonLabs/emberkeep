@@ -7,8 +7,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
-// What a keeper carries for a quest (#467): in first person nothing over the
-// head is seen, so it shows beside the objective, with its name, and pops up
+// What a keeper carries for a quest (#467): what is over
+// the head is easy to miss, so it shows beside the objective, with its name, and pops up
 // as it is taken.
 
 // questHandPop is how long it takes to pop up, in seconds.

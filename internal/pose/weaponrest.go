@@ -9,14 +9,13 @@ import "math"
 // data/animation like every clip (docs/animation.md), and so have the later
 // weapons (weaponclips.go):
 //
-//   - <rest>-idle, a stance: how the third-person body carries the weapon
+//   - <rest>-idle, a stance: how the body carries the weapon
 //     in Fighting Mode, in place of the hanging blade. It loops while the
 //     body stands still, and holds its first key on foot.
 //   - <rest>-run, a stance, when the weapon has one: how it is carried on
 //     foot instead, blended in as the body starts to move.
 //   - <rest>-ready, a stance: the weapon's own Ready, in place of the
-//     sword's. Its first-person block is the viewmodel's hold of the
-//     weapon, and in third person a blow comes up into it.
+//     sword's: a blow comes up into it.
 //
 // A weapon with no clips of its own (or a data folder without them)
 // carries it as the Sword & Shield does.
@@ -56,7 +55,7 @@ func (r Rest) Run() *Action { return r.clipOf("run") }
 // Ready gives the rest's own Ready stance, or nil.
 func (r Rest) Ready() *Action { return r.clipOf("ready") }
 
-// carryOwn lays a weapon's own idle (and run) over the third-person pose,
+// carryOwn lays a weapon's own idle (and run) over the pose,
 // as far as carry, in place of the hanging blade and shield. It reports
 // whether the weapon has one.
 func (a *Animator) carryOwn(p *Pose, carry float64) bool {
@@ -65,13 +64,13 @@ func (a *Animator) carryOwn(p *Pose, carry float64) bool {
 		return false
 	}
 	laid := *p
-	lay(idle.Keys, math.Mod(a.clock, idle.Length()), &laid, idle.Full, false)
+	lay(idle.Keys, math.Mod(a.clock, idle.Length()), &laid, idle.Full)
 	if moving := ease(a.layerMove); moving > 0 {
 		held := *p
 		if run := a.resting.Run(); run != nil {
-			lay(run.Keys, math.Mod(a.clock, run.Length()), &held, run.Full, false)
+			lay(run.Keys, math.Mod(a.clock, run.Length()), &held, run.Full)
 		} else {
-			lay(idle.Keys, 0, &held, idle.Full, false)
+			lay(idle.Keys, 0, &held, idle.Full)
 		}
 		mixToward(&laid, &held, moving)
 	}

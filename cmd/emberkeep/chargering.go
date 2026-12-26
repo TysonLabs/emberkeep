@@ -11,8 +11,7 @@ import (
 )
 
 // The charge ring (#606): a thin, soft gold ring that closes while a power
-// shot is drawn. It is round the reticule in first person and round the bow's
-// hand in third person. A quick shot never shows it. At the full draw one
+// shot is drawn. It is round the bow's hand. A quick shot never shows it. At the full draw one
 // small cream ring opens out of it, once, and then it holds: it never
 // flashes. See "Charge ring" in docs/ui.md.
 
@@ -45,7 +44,7 @@ func ringPulseOf(c charge, still bool) (out, bright float64) {
 }
 
 // ringAt gives where the ring is on the screen, in design units: round the
-// hand on the string in third person, else round the middle.
+// hand on the string, else round the middle.
 func (s *scene) ringAt(cam *flycam.Camera, who *figure.Figure) (x, y float32) {
 	k := s.hud
 	x, y = k.W()/2, k.H()/2

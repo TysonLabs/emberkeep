@@ -38,9 +38,6 @@ func HerbSatchel(n Grown, season Herbs, upload bool) *Outfit {
 	weed := o.wear("Polite weed", wornHips, hip.Then(rig.Shift(0.2, 0.22, 0.06)).
 		Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: 62 * math.Pi / 180})), weedSculpture(n, season), upload)
 	bag.Hangs, weed.Hangs = true, true
-	// In first person the weed looks up over the edge at its friend.
-	bag.View = inView(1.5, -1.45, 0.25, 80, 0, 0.85)
-	weed.View = inView(1.3, -1.25, 0.3, 190, 0, 0.8)
 	return o
 }
 

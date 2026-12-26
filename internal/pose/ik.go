@@ -215,10 +215,7 @@ func (f *plant) target(natural [3]float64) [3]float64 {
 // plantLegs moves the legs of a pose to reach the planted feet, as far as
 // the feet are planted.
 func (a *Animator) plantLegs(p *Pose) {
-	w := a.plantW
-	if a.fp == nil {
-		w = a.plantShown // third person: the relaxed rest's, eased in
-	}
+	w := a.plantShown // the relaxed rest's, eased in
 	if w <= 0 {
 		return
 	}

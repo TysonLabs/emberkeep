@@ -154,8 +154,7 @@ func readChain(a *Action, f *chainFile) error {
 	return nil
 }
 
-// writeChain writes the block, every number of every key, as WriteClip
-// writes the first-person block.
+// writeChain writes the block, every number of every key.
 func writeChain(b *bytes.Buffer, a *Action, ms func(float64) string) {
 	b.WriteString("  \"chain\": {\n    \"keys\": [\n")
 	num := func(v float64) string { return shortest(v, func(x float64) float64 { return x }, v) }

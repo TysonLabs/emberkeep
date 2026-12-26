@@ -2,7 +2,6 @@ package main
 
 import (
 	"math"
-	"slices"
 	"strings"
 	"testing"
 
@@ -135,7 +134,7 @@ func TestAJointIsKeptWithinItsLimits(t *testing.T) {
 func TestPosingByHand(t *testing.T) {
 	var s posing
 	start := pose.Pose{Body: pose.Standard, Arm: [2]float64{0.5, 0.2}}
-	s.start(start, pose.NoOffsets, "Wayfarer, slash at 332 ms (hit)")
+	s.start(start, "Wayfarer, slash at 332 ms (hit)")
 	s.joint = pose.JointNamed("ArmR")
 	if joints[s.joint].name != "ArmR" {
 		t.Fatalf("joint %d is %s", s.joint, joints[s.joint].name)
@@ -167,7 +166,7 @@ func TestPosingByHand(t *testing.T) {
 		t.Errorf("going round the whole list moved the choice to %d", s.joint)
 	}
 	// Starting again keeps the chosen joint.
-	s.start(start, pose.NoOffsets, "again")
+	s.start(start, "again")
 	if s.joint != pose.JointNamed("ArmOutR") || !s.on {
 		t.Error("starting to pose again lost the chosen joint")
 	}
@@ -295,10 +294,10 @@ func TestThePanelOwnsAPressWhereItOverlapsTheTimeline(t *testing.T) {
 }
 
 // Every joint of rig v2 is a row of the posing panel, with its sign and
-// its range, and the first-person panel has the arms' new joints too.
+// its range.
 func TestTheRigV2JointsArePosed(t *testing.T) {
 	var s posing
-	s.start(pose.Pose{Body: pose.Standard}, pose.NoOffsets, "test")
+	s.start(pose.Pose{Body: pose.Standard}, "test")
 	names := map[string]row{}
 	for _, r := range s.rows() {
 		names[r.name()] = r
@@ -322,19 +321,9 @@ func TestTheRigV2JointsArePosed(t *testing.T) {
 	if off.step(false, false) != 0.01 {
 		t.Errorf("AutoBendOff moves %v a step", off.step(false, false))
 	}
-	off.set(&s.pose, &s.off, 0.5)
-	if got := off.shown(&s.pose, &s.off); got != "0.50" || s.pose.AutoBendOff != 0.5 {
+	s.set(off, 0.5)
+	if got := s.shown(off); got != "0.50" || s.pose.AutoBendOff != 0.5 {
 		t.Errorf("AutoBendOff at a half is shown %q, held %v", got, s.pose.AutoBendOff)
-	}
-	s.fp = true
-	var fp []string
-	for _, r := range s.rows() {
-		fp = append(fp, r.name())
-	}
-	for _, n := range []string{"WristRoll", "ForearmRoll", "WristBendL", "ChestTwist"} {
-		if !slices.Contains(fp, n) {
-			t.Errorf("%s is not a first-person row", n)
-		}
 	}
 }
 
@@ -342,7 +331,7 @@ func TestTheRigV2JointsArePosed(t *testing.T) {
 // and only as many as fit in the window.
 func TestThePanelScrollsToTheRowChosen(t *testing.T) {
 	var s posing
-	s.start(pose.Pose{Body: pose.Standard}, pose.NoOffsets, "test")
+	s.start(pose.Pose{Body: pose.Standard}, "test")
 	n := len(s.rows())
 	shown := panelShown(600, n)
 	if shown >= n || shown < 10 {

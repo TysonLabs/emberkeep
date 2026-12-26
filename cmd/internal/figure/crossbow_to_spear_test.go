@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
@@ -93,15 +92,13 @@ func stanceOf(t *testing.T, id, part string) *pose.Action {
 }
 
 // posed gives a keeper holding a weapon in one of its stances.
-func posed(m *Model, it *Item, stance *pose.Action) (*Figure, *FirstPerson) {
+func posed(m *Model, it *Item, stance *pose.Action) *Figure {
 	// The animator takes only a stance it knows as a new movement.
 	defer lend(stance.Name, stance)()
 	a := pose.Animator{Body: pose.Standard}
 	still := pose.Input{Ground: true, Ready: true}
 	a.Settle(pose.Motion{Lead: still, Then: still, Still: 30, Stance: stance})
-	f := &Figure{Model: m, Pose: a.Pose(), Main: it}
-	p, off := a.FirstPerson()
-	return f, &FirstPerson{Model: m, Pose: p, Main: it, View: viewmodel.Tuned().Moved(off)}
+	return &Figure{Model: m, Pose: a.Pose(), Main: it}
 }
 
 // Each has a resting and a held stance, and the hands are on the weapon in
@@ -113,7 +110,7 @@ func TestHowTheCrossbowToTheSpearAreHeld(t *testing.T) {
 		it := w.item(false)
 		for _, part := range []string{"idle", "ready"} {
 			stance := stanceOf(t, w.id, part)
-			f, fp := posed(&m, it, stance)
+			f := posed(&m, it, stance)
 			low, tip, _ := f.BladeLine()
 			for _, end := range [][3]float64{low, tip} {
 				if end[1] < -0.02 {
@@ -128,15 +125,6 @@ func TestHowTheCrossbowToTheSpearAreHeld(t *testing.T) {
 			}
 			if d := offLine(f.Fist(OffHand), low, tip); w.bothHands && d > 0.3 {
 				t.Errorf("%s-ready: the left fist is %.2f blocks off the weapon", w.id, d)
-			}
-			if stance.FP == nil {
-				t.Errorf("%s-ready has no first-person hold", w.id)
-			}
-			// In first person the weapon's far end is ahead of the eye and in
-			// the view.
-			at := fp.place()[pose.BoneGripR].Then(fp.main().at).Apply([3]float64{0, it.Hi[1] * 0.9, 0})
-			if at[0] < 0.3 || math.Abs(at[2]) > at[0] || math.Abs(at[1]) > at[0]*0.8 {
-				t.Errorf("%s-ready: in first person the end is out of sight at %.2f", w.id, at)
 			}
 		}
 	}
@@ -165,8 +153,7 @@ func offLine(p, a, b [3]float64) float64 {
 //	WEAPON_SHEETS=dir go test -run TestDrawTheCrossbowToTheSpear ./cmd/internal/figure
 //
 // Top row: the weapon from three sides, and its icon at 1×, 2× and 6×.
-// Bottom row: at rest from the front and the side, ready, and ready in
-// first person.
+// Bottom row: at rest from the front and the side, and ready.
 func TestDrawTheCrossbowToTheSpear(t *testing.T) {
 	dir := os.Getenv("WEAPON_SHEETS")
 	if dir == "" {
@@ -207,7 +194,7 @@ func TestDrawTheCrossbowToTheSpear(t *testing.T) {
 			clip       string
 			yaw, ahead float64
 		}{{"idle", 40, 0}, {"idle", 90, 0}, {"ready", 65, 0.4}} {
-			f, _ := posed(&m, it, stanceOf(t, w.id, v.clip))
+			f := posed(&m, it, stanceOf(t, w.id, v.clip))
 			p := newWeaponPainter()
 			p.look([3]float64{0.3 + v.ahead*size/2, 1.4 + size/6, 0}, v.yaw, 8, 4.4+size*0.7, 45)
 			p.ground = true
@@ -220,25 +207,6 @@ func TestDrawTheCrossbowToTheSpear(t *testing.T) {
 			p.part(g, placed[pose.BoneGripR].Then(f.main().at))
 			put(4+i, p.picture())
 		}
-		_, fp := posed(&m, it, stanceOf(t, w.id, "ready"))
-		p := newWeaponPainter()
-		// As the player sees it, 70 degrees high on a wide screen (16:9),
-		// which fills the cell from side to side.
-		wide := math.Tan(35*math.Pi/180) * 16 / 9
-		p.eye, p.ahead, p.right, p.up, p.zoom = [3]float64{}, [3]float64{1, 0, 0}, [3]float64{0, 0, 1}, [3]float64{0, 1, 0}, sheetW/wide/sheetH
-		placed := fp.place()
-		for bone, part := range c.parts() {
-			if part != nil && fp.Drawn(bone) {
-				p.part(part, placed[bone])
-			}
-		}
-		p.part(g, placed[pose.BoneGripR].Then(fp.main().at))
-		eyes := image.NewNRGBA(image.Rect(0, 0, sheetW, sheetH))
-		draw.Draw(eyes, eyes.Bounds(), p.picture(), image.Point{}, draw.Src)
-		const bar = (sheetH - sheetW*9/16) / 2
-		draw.Draw(eyes, image.Rect(0, 0, sheetW, bar), image.Black, image.Point{}, draw.Src)
-		draw.Draw(eyes, image.Rect(0, sheetH-bar, sheetW, sheetH), image.Black, image.Point{}, draw.Src)
-		put(7, eyes)
 		out, err := os.Create(filepath.Join(dir, w.id+".png"))
 		if err != nil {
 			t.Fatal(err)

@@ -13,7 +13,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/animcheck"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/castmodel"
 	"github.com/TysonLabs/emberkeep/internal/challenges"
@@ -83,6 +82,10 @@ type validation struct {
 	advice    []string // what to look at in the quests' text: no problem
 }
 
+// retiredFile placed the arms of the first-person view, which is gone. A
+// data folder from before may still hold it: it is ignored, whatever is in it.
+const retiredFile = "viewmodel/viewmodel.json"
+
 // validate checks the data folder dir.
 func validate(dir string) validation {
 	v := validation{dir: dir}
@@ -98,10 +101,6 @@ func validate(dir string) validation {
 	read := map[string]bool{} // the files read, by their path in dir
 	clips := v.clips(read)
 	v.effects(read)
-	v.file(read, "viewmodel/viewmodel.json", func(path string, b []byte) error {
-		_, err := viewmodel.Read(path, b)
-		return err
-	})
 	// The blending file and the Echoes name clips, and the movement values are
 	// checked against the blows' times: all wait for good clips.
 	for _, name := range []string{pose.BlendingFile, fluidity.File, echo.File} {
@@ -348,9 +347,10 @@ func validate(dir string) validation {
 	v.speech(read) // the spoken lines (docs/speech.md)
 	v.clipEffects()
 	v.checked = len(read)
+	read[retiredFile] = true // not listed as a file in the wrong place
 	v.unchecked = v.others(read)
-	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, knockback/, duel/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/, playtest/, world/)", dir))
+	if v.checked == 0 && len(v.problems) == 0 && !v.has(retiredFile) {
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, blending/, movement/, checks/, codex/, challenges/, progress/, weapons/, gear/, dungeons/, wildlife/, daytime/, knockback/, duel/, keep/, pieces/, fittings/, quests/, castmodel/, questprops/, audio/, echoes/, jokes/, playtest/, world/)", dir))
 	}
 	return v
 }

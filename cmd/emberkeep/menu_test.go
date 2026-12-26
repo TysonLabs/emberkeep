@@ -13,8 +13,7 @@ func TestEveryViewSaysEscOpensTheMenu(t *testing.T) {
 		name string
 		game game
 	}{
-		{"first person", game{}},
-		{"third person", game{third: true}},
+		{"on foot", game{}},
 		{"flying", game{flying: true}},
 	} {
 		help := c.game.controlHelp()
@@ -142,7 +141,7 @@ func TestLeavingNeedsTheSecondChoice(t *testing.T) {
 func TestTheMenuFreesTheMouse(t *testing.T) {
 	g := fighter()
 	if !g.wantsMouse(true, false) {
-		t.Fatal("the mouse is free in first person with the view toggled to it")
+		t.Fatal("the mouse is free with the view toggled to it")
 	}
 	g.escape()
 	if g.wantsMouse(true, false) {

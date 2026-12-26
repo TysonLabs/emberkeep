@@ -104,8 +104,7 @@ func stackedAt(fs []xpFloat, i int) float32 {
 }
 
 // ownXP says whether a +XP is the keeper's own (a clear), which rises
-// from the middle of the screen: over their own head it would be out of
-// sight in first person.
+// from the middle of the screen: the eye is there, on the reticle.
 func ownXP(f xpFloat) bool { return f.what == proto.XPClear || f.what == proto.XPDaily }
 
 // drawXPFloats draws each +XP over the place it came from, as it rises and
@@ -237,32 +236,6 @@ func (g *game) burstRuns() []tracked {
 			at: impact.Anchor{At: feet, Radius: 1, Age: b.age, Life: levelBurstTime}})
 	}
 	return out
-}
-
-// burstEdge is how far in the first-person glow of a level-up reaches,
-// as a share of the screen's height.
-const burstEdge = 0.22
-
-// drawBurstEdge draws, in first person, where the keeper cannot see the
-// burst round their feet, a soft gold glow in from the screen's edges
-// that fades with the burst. It is light, not motion: reduced motion
-// keeps it.
-func (s *scene) drawBurstEdge(g *game) {
-	if g.third || len(g.bursts) == 0 {
-		return
-	}
-	young := g.bursts[len(g.bursts)-1].age
-	share := float32(1 - young/levelBurstTime)
-	if share <= 0 {
-		return
-	}
-	w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
-	d := int32(float32(h) * burstEdge)
-	gold, clear := fadedBy(ui.Gold, 0.55*share), fadedBy(ui.Gold, 0)
-	rl.DrawRectangleGradientV(0, 0, w, d, gold, clear)
-	rl.DrawRectangleGradientV(0, h-d, w, d, clear, gold)
-	rl.DrawRectangleGradientH(0, 0, d, h, gold, clear)
-	rl.DrawRectangleGradientH(w-d, 0, d, h, clear, gold)
 }
 
 // powerOf gives a keeper's Power for Character, from the one sum the

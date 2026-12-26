@@ -17,9 +17,8 @@ import (
 const noRollFile = "testdata/no_roll_poses.json"
 
 // noRollSamples gives every action and stance, watched and played over
-// and over on its own and over each movement but the dodge roll, in third
-// and first person, by name. Each sample is the pose's fields, and for a
-// first-person sample its placement offsets after them.
+// and over on its own and over each movement but the dodge roll, by
+// name. Each sample is the pose's fields.
 func noRollSamples() map[string][]float64 {
 	out := map[string][]float64{}
 	fields := func(p *Pose) []float64 { return append(v1Fields(p), v2Fields(p)...) }
@@ -48,12 +47,6 @@ func noRollSamples() map[string][]float64 {
 			var a Animator
 			a.Watch(m, 8, 0.1, func(i int, p Pose) {
 				out[fmt.Sprintf("%s watch %d", name, i)] = fields(&p)
-				fp, off := a.FirstPerson()
-				f := fields(&fp)
-				for side := range off {
-					f = append(f, off[side][:]...)
-				}
-				out[fmt.Sprintf("%s watch %d fp", name, i)] = f
 			})
 			var s Animator
 			s.Strike(m)
@@ -77,7 +70,7 @@ func noRollSamples() map[string][]float64 {
 
 // Everything without a dodge roll draws as it did before the roll took
 // the whole body: every action and stance, on its own and over every
-// other movement, in third and first person.
+// other movement.
 func TestWithoutARollEveryClipDrawsAsBefore(t *testing.T) {
 	got := noRollSamples()
 	if os.Getenv("EMBERKEEP_RECORD_NO_ROLL") == "1" {
@@ -155,8 +148,8 @@ func withoutAction(a *Animator) Pose {
 }
 
 // A dodge roll during an attack takes the whole body within the shipped
-// 80 ms: the arms leave the attack and tuck as in a roll with no attack,
-// in third and first person. The attack goes on to its end unseen.
+// 80 ms: the arms leave the attack and tuck as in a roll with no attack.
+// The attack goes on to its end unseen.
 func TestARollDuringAnAttackTucksWithin80ms(t *testing.T) {
 	if got := Crossfade("slash", FadeRoll); got != 0.08 {
 		t.Fatalf("the shipped crossfade from slash into the roll is %v s, want 0.08", got)
@@ -176,13 +169,6 @@ func TestARollDuringAnAttackTucksWithin80ms(t *testing.T) {
 	p, u := full.Pose(), full.Under()
 	if !near(&p, &u) {
 		t.Errorf("80 ms into the roll the arm is %v, want the tucked body's %v", p.Arm[Right], u.Arm[Right])
-	}
-	fp, off := full.FirstPerson()
-	c := *full
-	c.act, c.fade, c.tucked = nil, fade{}, nil
-	ufp, uoff := c.FirstPerson()
-	if !near(&fp, &ufp) || off != uoff {
-		t.Error("80 ms into the roll the first-person arms are not the tucked body's")
 	}
 	if act, _, _, _ := full.Acting(); act != Slash || !full.Tucked() {
 		t.Errorf("the attack is %v, tucked %v: it should go on, taken over", act, full.Tucked())

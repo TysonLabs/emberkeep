@@ -9,8 +9,7 @@ import (
 )
 
 // The aim (#235, section 4; #284): the way the camera looks, which is
-// where the reticle in the middle of the screen points, in first and third
-// person. In fighting mode in third person the legs follow the movement
+// where the reticle in the middle of the screen points. In fighting mode the legs follow the movement
 // and the upper body turns toward the aim; standing still the hips turn
 // toward it; a blow turns the body to face it and goes its way.
 
@@ -27,10 +26,10 @@ type aimState struct {
 	turn     pose.BlowTurn
 }
 
-// aiming says the upper body aims apart from the legs: in fighting mode in
-// third person on foot, with the aim twist on in data.
+// aiming says the upper body aims apart from the legs: in fighting mode
+// on foot, with the aim twist on in data.
 func (g *game) aiming() bool {
-	return g.third && !g.flying && g.mode == fighting && pose.AimNow().On()
+	return !g.flying && g.mode == fighting && pose.AimNow().On()
 }
 
 // aimFromCamera takes the aim from the camera (#284). update calls it
@@ -51,9 +50,8 @@ func finite3(v [3]float64) bool {
 	return true
 }
 
-// aimYaw is the aim now, in radians: the camera's way in fighting mode in
-// third person, and otherwise the way the body faces (the middle of the
-// screen in first person).
+// aimYaw is the aim now, in radians: the camera's way in fighting mode,
+// and otherwise the way the body faces.
 func (g *game) aimYaw() float64 {
 	if g.aiming() && g.aiml.seen {
 		return g.aiml.yaw

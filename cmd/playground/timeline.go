@@ -274,11 +274,6 @@ func (c *clip) marks() []float64 {
 		for _, k := range s.Keys[1:] {
 			out = append(out, k.At)
 		}
-		for _, k := range s.FP {
-			if !slices.ContainsFunc(out, func(m float64) bool { return math.Abs(m-k.At) < nearly }) {
-				out = append(out, k.At)
-			}
-		}
 		return out
 	}
 	if a == nil {
@@ -295,7 +290,7 @@ func (c *clip) marks() []float64 {
 	// The keys of the clip, later by the hold after the hit, as the time
 	// line lays them out.
 	hold := c.fx.hold(a)
-	for _, k := range slices.Concat(a.Keys, a.FP) {
+	for _, k := range a.Keys {
 		at := k.At
 		if hold > 0 && at > a.HitTime()+nearly {
 			at += hold
@@ -456,7 +451,7 @@ func nextMarkIn(marks []float64, start, length float64, repeats bool, t float64,
 // stopping at a mark on the way, so stepping reaches the hit exactly.
 //
 // Steps keep to the frame grid (multiples of stepTime) and stop at each
-// mark on the way, so a mark off the grid (a first-person key at 470 ms)
+// mark on the way, so a mark off the grid (a key at 332 ms)
 // does not shift the frames after it: ten steps on and ten back come back
 // to the same frame.
 func (c *clip) stepFrom(t float64, back bool) float64 { return stepFromIn(c.nextMark, t, back) }

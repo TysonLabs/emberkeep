@@ -12,7 +12,6 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -20,8 +19,7 @@ import (
 
 // A sheet of each later weapon, drawn on the processor: no window, no
 // graphics card. It shows the weapon alone from both sides and close up,
-// its three stages, and a keeper with it at rest, running, ready and in
-// first person, posed as the game poses the starter weapons:
+// its three stages, and a keeper with it at rest, running and ready, posed as the game poses the starter weapons:
 //
 //	WEAPON_SHEETS=/tmp/sheets go test -run TestDrawLaterWeaponSheets ./cmd/internal/figure
 func TestDrawLaterWeaponSheets(t *testing.T) {
@@ -92,7 +90,6 @@ func laterSheet(t *testing.T, w laterWeapon) image.Image {
 	put(0, 2, w.worn(t, still, true, 35*deg))
 	put(1, 2, w.worn(t, still, true, 90*deg))
 	put(2, 2, w.worn(t, still, true, 0))
-	put(3, 2, w.firstPerson(t))
 	return img
 }
 
@@ -142,32 +139,6 @@ func (w laterWeapon) worn(t *testing.T, in pose.Input, ready bool, yaw float64) 
 	s.floor()
 	for bone, g := range c.parts() {
 		if g != nil {
-			s.grid(g, placed[bone])
-		}
-	}
-	items := w.items(StagePlain)
-	for i, g := range w.grids(StagePlain) {
-		it := items[i]
-		if it.Slot == MainHand {
-			it = edged(it, p.BladeEdge)
-		}
-		s.grid(g, placed[it.Slot.bone()].Then(it.at))
-	}
-	return s
-}
-
-func (w laterWeapon) firstPerson(t *testing.T) *softView {
-	in := pose.Input{Ground: true, Ready: true, Rest: w.rest}
-	a := w.animator(t, in)
-	p, off := a.FirstPerson()
-	c := gearSets[0].sculpt()
-	m := newModel("keeper", "", c, false)
-	f := &FirstPerson{Model: &m, Pose: p, View: viewmodel.Tuned().Placed(off, a.Gait(), false)}
-	placed := f.place()
-	s := newSoftView((cellW - 4) * 9 / 16) // the shape of the game's window
-	s.look([3]float64{1, 0, 0}, math.Pi, 0, 1, 70)
-	for bone, g := range c.parts() {
-		if g != nil && f.Drawn(bone) {
 			s.grid(g, placed[bone])
 		}
 	}

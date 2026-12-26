@@ -226,9 +226,7 @@ func (g *game) questParts(p proto.QuestProp) (still []setPiece, bodies []questBo
 		base.at[0] += 0.16 * left * math.Sin((age-then)*42)
 	}
 	if p.State == proto.PropCarried {
-		if !g.carryBody(q, p, w, &base) {
-			return nil, nil, true
-		}
+		g.carryBody(q, p, w, &base)
 	}
 	turned := !math.IsNaN(base.turn)
 	for _, t := range parts {
@@ -280,11 +278,9 @@ func (g *game) partFloor(p proto.QuestProp, t questprop.Part, floor float64, at 
 	})
 }
 
-// carryBody puts a thing where its keeper has it, and is false for one that
-// would only be in front of their own eyes.
-func (g *game) carryBody(q *quest.Quest, p proto.QuestProp, w *questMotion, b *questBody) bool {
+// carryBody puts a thing where its keeper has it.
+func (g *game) carryBody(q *quest.Quest, p proto.QuestProp, w *questMotion, b *questBody) {
 	at, yaw := g.carrierAt(p)
-	mine := p.Who == me && !g.third
 	var c *quest.Carry
 	if i := g.stepIndex(q); i >= 0 {
 		c = q.Steps[i].Carry
@@ -303,13 +299,8 @@ func (g *game) carryBody(q *quest.Quest, p proto.QuestProp, w *questMotion, b *q
 		if w != nil && age-w.going < thingGoing && !calm {
 			b.at[1] += 0.45 * math.Abs(math.Sin(age*8))
 		}
-		return !mine // it goes up to the eyes
 	case c != nil && c.How == "arms":
 		b.at = [3]float64{at[0] + cos*0.8, at[1] + 1.9, at[2] + sin*0.8}
-		if mine {
-			b.at = [3]float64{float64(g.cam.X) + cos*2, float64(g.cam.Y) - 1.45, float64(g.cam.Z) + sin*2}
-			b.times = 0.6 // to see past it
-		}
 		if !calm {
 			b.at[1] += 0.03 * math.Sin(age*1.6) // it breathes
 		}
@@ -320,13 +311,11 @@ func (g *game) carryBody(q *quest.Quest, p proto.QuestProp, w *questMotion, b *q
 			if o, on := g.objective(); on && o.quest == q {
 				if m, near := g.markNear(o, fitReach); near && p.Who == me {
 					b.at, b.turn = g.fitPlace(m)
-					return true // before the hole, for its keeper to see
+					return // before the hole, for its keeper to see
 				}
 			}
 		}
-		return !mine
 	}
-	return true
 }
 
 func (g *game) stepIndex(q *quest.Quest) int {

@@ -28,10 +28,7 @@ var (
 	// edgeOverDark is edgeOver on the window's light ground, for the
 	// readout of an edge past the limit: dark yellow, not orange or red.
 	edgeOverDark = rl.NewColor(140, 110, 0, 255)
-	// warnLight is a warning over the first-person view's dark ground.
-	warnLight = rl.NewColor(255, 150, 140, 255)
-	barBack   = rl.NewColor(205, 208, 212, 255)
-	fpKeyInk  = rl.NewColor(52, 138, 160, 255) // a first-person key
+	barBack      = rl.NewColor(205, 208, 212, 255)
 	// The parts of an action on the bar: wind-up, strike, recovery, rest.
 	partInk = [...]rl.Color{
 		rl.NewColor(108, 142, 191, 255),
@@ -165,26 +162,17 @@ func (v *viewer) drawKeyDiamonds(a *pose.Action, x func(float64) float32, r rl.R
 	if !a.Loop {
 		hold = v.clip.fx.hold(a)
 	}
-	// The clip's own keys, and under them its first-person keys: those of
-	// the keys posed (Tab) are the larger.
-	for row, keys := range [][]pose.Key{a.Keys, a.FP} {
-		fp := row == 1
-		c, y := jointInk, r.Y-14
-		if fp {
-			c, y = fpKeyInk, r.Y-28
-		}
-		var times []float64
-		for _, k := range keys {
-			times = append(times, k.At)
-		}
-		later := func(at float64) float32 {
-			if hold > 0 && at > a.HitTime()+nearly {
-				at += hold
-			}
-			return x(start + at)
-		}
-		drawDiamonds(times, now, editing && v.posed.fp == fp, c, y, later)
+	var times []float64
+	for _, k := range a.Keys {
+		times = append(times, k.At)
 	}
+	later := func(at float64) float32 {
+		if hold > 0 && at > a.HitTime()+nearly {
+			at += hold
+		}
+		return x(start + at)
+	}
+	drawDiamonds(times, now, editing, jointInk, r.Y-14, later)
 }
 
 // drawDiamonds draws keys at times as diamonds at a height, placed by x:
@@ -281,9 +269,6 @@ func (v *viewer) readout() {
 		fx := v.fx.describe()
 		const small = 18
 		rl.DrawText(fx, int32(rl.GetScreenWidth())-16-rl.MeasureText(fx, small), 44, small, ink)
-	} else if v.fx.reduced && v.view != thirdView {
-		const small, l = 18, "reduced motion, in first person"
-		rl.DrawText(l, int32(rl.GetScreenWidth())-16-rl.MeasureText(l, small), 44, small, ink)
 	}
 }
 

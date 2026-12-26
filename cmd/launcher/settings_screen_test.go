@@ -85,7 +85,7 @@ func TestSettingsChangesTheGamesOwnSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	u.keepPrefs(path)
-	if u.prefs.Volume != 40 || u.prefs.Size != prefs.Auto || !u.prefs.ThirdPerson {
+	if u.prefs.Volume != 40 || u.prefs.Size != prefs.Auto {
 		t.Fatalf("Settings shows %+v", u.prefs)
 	}
 	// A volume that is still being moved when another place is opened is kept.
@@ -113,6 +113,35 @@ func TestSettingsChangesTheGamesOwnSettings(t *testing.T) {
 	u.keepVolume()
 	if !u.msgBad || u.prefs.Volume != prefs.VolumeStart {
 		t.Errorf("a broken file: %q, volume %d", u.msg, u.prefs.Volume)
+	}
+}
+
+// A file from when the game had two views opens with everything else in it, and
+// a change in the launcher leaves the rest as it was written (#641).
+func TestAnOldFilesViewDoesNotStopTheLauncher(t *testing.T) {
+	for _, view := range []string{"true", "false"} {
+		u := readyUI(t, false)
+		path := filepath.Join(t.TempDir(), prefs.File)
+		if err := os.WriteFile(path, []byte(`{"third_person":`+view+`,"reduced_motion":true,"windowed":true,"detail":"low","effects":"off","ui_size":"large","sound":{"overall":40}}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		want := prefs.Prefs{Volume: 40, Size: prefs.Large, Windowed: true, Detail: 3, Effects: 2, ReducedMotion: true}
+		u.keepPrefs(path)
+		if u.prefs != want {
+			t.Errorf("third_person %s: Settings shows %+v, want %+v", view, u.prefs, want)
+		}
+		if err := prefs.SetDetail(path, 0); err != nil {
+			t.Fatal(err)
+		}
+		want.Detail = 0
+		if got := prefs.Load(path); got != want {
+			t.Errorf("third_person %s: after a change %+v, want %+v", view, got, want)
+		}
+	}
+	for _, c := range gameChoices {
+		if c.title == "Camera view" {
+			t.Error("the launcher still offers a camera view")
+		}
 	}
 }
 

@@ -4,16 +4,12 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
-	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
-	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // How a place and a break feel in Build Mode (#280, the feedback part): a
-// short swing of the right arm, in third person and in first person's
-// empty hand; a small puff of bits of the broken block; and a quick pop of
+// short swing of the right arm; a small puff of bits of the broken block; and a quick pop of
 // the placed blocks. The swing is a clip (data/animation/build-swing.json);
 // the bits and the pop are cmd/internal/buildfx, which the playground
 // shares. Other players' edits come as changed chunks with no editor
@@ -61,8 +57,7 @@ func (g *game) buildFeedback(kind buildEdit, cells [][3]int, block world.BlockID
 // skill has it.
 const buildSeed = -2
 
-// buildSwing starts the swing of a place or a break, on the body and on
-// first person's empty hand. A swing going starts again, crossfading. It
+// buildSwing starts the swing of a place or a break. A swing going starts again, crossfading. It
 // never cuts a blow: in Build Mode none plays. Without the clip (a data
 // folder that has no build-swing.json) nothing swings.
 func (g *game) buildSwing() {
@@ -70,55 +65,20 @@ func (g *game) buildSwing() {
 	if swing == nil {
 		return
 	}
-	for _, a := range []*pose.Animator{&g.anim, &g.hand} {
-		act, _, _, _ := a.Acting()
-		if act != nil && act != swing {
-			continue
-		}
-		a.Stop()
-		a.Start(swing)
+	if act, _, _, _ := g.anim.Acting(); act != nil && act != swing {
+		return
 	}
+	g.anim.Stop()
+	g.anim.Start(swing)
 }
 
 // endBuildSwing stops a swing still going when the player goes into
 // Fighting Mode, so the first blow is not refused.
 func (g *game) endBuildSwing() {
 	swing := pose.Moves[pose.BuildSwing]
-	for _, a := range []*pose.Animator{&g.anim, &g.hand} {
-		if act, _, _, _ := a.Acting(); act != nil && act == swing {
-			a.Stop()
-		}
+	if act, _, _, _ := g.anim.Acting(); act != nil && act == swing {
+		g.anim.Stop()
 	}
-}
-
-// buildHand gives Build Mode's first person (#280, decision 4): the empty
-// right hand, placed by the viewmodel file's build_hand, swinging on each
-// place and break. Its pose is the hand's own animator, which stands
-// still: the bob and the sway follow the body's stride.
-func (g *game) buildHand(cam flycam.Camera) *figure.FirstPerson {
-	reduced := g.settings.ReducedMotion
-	view := viewmodel.Tuned()
-	p, moved := g.hand.FirstPerson()
-	if reduced {
-		p, moved = g.hand.FirstPersonTravel(view.Motion.ReducedTravel)
-	}
-	return &figure.FirstPerson{
-		Model: g.ownModel(),
-		Pose:  p,
-		Sun:   g.sun,
-		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
-		Yaw:   float64(cam.Yaw),
-		Pitch: float64(cam.Pitch),
-		View:  view.ForBuild().Placed(moved, g.anim.Gait(), reduced),
-		Build: true,
-	}
-}
-
-// advanceHand moves first person's empty hand on by dt seconds. It stands
-// still: only the swing moves it.
-func (g *game) advanceHand(dt float64) {
-	g.hand.Body = g.anim.Body
-	g.hand.Advance(pose.Input{Ground: true}, dt)
 }
 
 // releasePops ends the pops that are over and meshes again, at once, the

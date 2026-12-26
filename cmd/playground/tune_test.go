@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -10,7 +11,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -201,61 +201,19 @@ func TestSavingWritesTheSettingsForTheGame(t *testing.T) {
 	}
 }
 
-func TestTheFirstPersonPlacementIsTunedAndSavedAlone(t *testing.T) {
-	v := tuningSlam(t)
-	for _, side := range []string{"right", "left"} {
-		for _, f := range viewmodel.Fields {
-			rowNamed(t, "first person: "+side, f.Name)
-		}
-	}
-	dir := t.TempDir()
-	d, err := datadir.Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	devData = d
-	t.Cleanup(func() { devData = nil })
-	v.tune.row = rowNamed(t, "first person: left", "out")
-	v.typedSetting("0.9")
-	if v.ed.noteBad || viewmodel.Tuned().Left.Out != 0.9 {
-		t.Fatalf("not tuned: %s", v.ed.note)
-	}
-	v.typedSetting("9")
-	if !v.ed.noteBad || viewmodel.Tuned().Left.Out != 0.9 {
-		t.Errorf("out 9 was not refused: %s", v.ed.note)
-	}
-	v.save()
-	if v.ed.noteBad {
-		t.Fatalf("not saved: %s", v.ed.note)
-	}
-	b, err := os.ReadFile(filepath.Join(dir, "viewmodel", "viewmodel.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if s, err := viewmodel.Read("viewmodel.json", b); err != nil || s.Left.Out != 0.9 {
-		t.Errorf("the saved file: %v, left out %v", err, s.Left.Out)
-	}
-	if _, err := os.Stat(filepath.Join(dir, "effects")); err == nil {
-		t.Error("saving the placement alone wrote the effect settings too")
-	}
-}
-
 func TestSavingDoesNotRewriteUnchangedSettingsWithDifferentFormatting(t *testing.T) {
 	was := cloneTunables(tunedNow())
 	t.Cleanup(was.use)
 	dir := t.TempDir()
-	path := filepath.Join(dir, "viewmodel", "viewmodel.json")
+	path := filepath.Join(dir, "effects", "impact.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	s, err := viewmodel.BuiltIn()
-	if err != nil {
+	var b bytes.Buffer
+	if err := json.Compact(&b, shipped(t, "effects/impact.json")); err != nil {
 		t.Fatal(err)
 	}
-	compact, err := json.Marshal(s)
-	if err != nil {
-		t.Fatal(err)
-	}
+	compact := b.Bytes()
 	if err := os.WriteFile(path, compact, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -278,7 +236,7 @@ func TestSavingDoesNotRewriteUnchangedSettingsWithDifferentFormatting(t *testing
 		t.Fatal(err)
 	}
 	if string(again) != string(compact) {
-		t.Error("saving rewrote an unchanged viewmodel file")
+		t.Error("saving rewrote an unchanged effects file")
 	}
 }
 
