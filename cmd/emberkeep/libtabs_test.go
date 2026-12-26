@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -202,5 +203,28 @@ func TestTheGhostOfAValidPlaceIsCreamAndGold(t *testing.T) {
 	pv = &preview{block: world.Brick, paint: true, colour: g.previewColour(world.Brick)}
 	if fill, _ := pv.placeColours(); fill == ghostCream {
 		t.Error("paint is shown in cream")
+	}
+}
+
+func TestLibraryDirectionsForSmallThings(t *testing.T) {
+	g, _ := shopGame(t, false)
+	lantern := ideaSmall(ideas[0])
+	if lantern == nil || !slices.Contains(g.libraryItems(libFurniture), proto.BarSlot{Kind: proto.BarFitting, Index: int(lantern.ID)}) {
+		t.Fatal("the lantern in the Guide is missing from Furniture")
+	}
+	for _, text := range []string{ideas[0].text, fineHelp[0].text, codexBook.Entry("block_small_things").LockedHint} {
+		if !strings.Contains(text, libTabNames[libFurniture]) {
+			t.Errorf("missing the lantern's tab in %q", text)
+		}
+	}
+}
+
+func TestSmallThingDebugHelpNamesTurnKey(t *testing.T) {
+	g, _, _ := smallGame(t, testLantern)
+	for _, third := range []bool{false, true} {
+		g.third = third
+		if help := g.buildToolHelp(); !strings.Contains(help, "R/G turn") || strings.Contains(help, "R/T brush") {
+			t.Errorf("wrong controls with a lantern in hand: %s", help)
+		}
 	}
 }

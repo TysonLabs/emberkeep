@@ -2533,7 +2533,7 @@ and `travel.go`.
   high, 8 apart, full width) of ideas, each with a 64 by 64 picture in a
   slot at the left (a small build drawn like a blueprint's thumbnail, or
   an icon in gold), a Heading Strong gold title and a Small line of what
-  to try. Light up your house (a lantern, from Small Things), Make tiny
+  to try. Light up your house (a lantern, from Furniture), Make tiny
   furniture (a chair of small cubes of two materials), Build a house (with Mirror X), Try Sparring (target
   icon). Nothing is locked or required. The words are drafts for the
   Player Experience lead (`cmd/emberkeep/ideas.go`).

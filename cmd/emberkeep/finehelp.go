@@ -6,7 +6,7 @@ import "github.com/TysonLabs/emberkeep/cmd/internal/ui"
 // detail (#459 part 5): a key and what it does, one line each. The first
 // is all a small player needs.
 var fineHelp = []barKey{
-	{key: "X", text: "Small Things: lamps, signs, doors and friends"},
+	{key: "X", text: "Furniture for lamps, signs and friends"},
 	{key: "T", text: "Smaller brush: put two kinds of block in one"},
 	{key: "N", text: "Hold it, and right click paints with your block"},
 	{key: "G", text: "Turn what is in your hand. J flips it"},
