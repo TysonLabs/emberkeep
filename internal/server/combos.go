@@ -50,7 +50,9 @@ func (t *thing) newCourse() {
 }
 
 // last says whether no blow follows the one under way.
-func (b *brain) last() bool { return b.course.move == nil || b.course.step == len(b.course.move.Steps)-1 }
+func (b *brain) last() bool {
+	return b.course.move == nil || b.course.step == len(b.course.move.Steps)-1
+}
 
 // rest gives how long after its last hit a boss's move leaves it open, or 0
 // for an attack that is no move.

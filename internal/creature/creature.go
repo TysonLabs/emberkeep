@@ -320,8 +320,12 @@ type Animator struct {
 	own, last, from []float64 // the values under the clip, those last shown, and those faded from
 	lastClip        *Clip
 	fade            float64
-	quiet           bool                  // no twitches: a picture that must join its own start
-	springs         [maxTrails][2]float64 // how far each trail leans, and how fast that changes
+	// Eases says that one clip turns into the next over a moment (ease.go).
+	Eases   bool
+	easing  []float64
+	lastAt  float64
+	quiet   bool                  // no twitches: a picture that must join its own start
+	springs [maxTrails][2]float64 // how far each trail leans, and how fast that changes
 
 	attacking bool
 	attackAt  float64 // seconds since the wind-up began
@@ -379,6 +383,8 @@ func (a *Animator) Advance(in Input, dt float64) {
 	a.breath = math.Mod(a.breath+breathRate*(1+1.5*a.run())*dt, 2*math.Pi)
 	if k.Life != nil {
 		a.trail(dt)
+	} else {
+		a.fade = math.Max(0, a.fade-dt/fadeTime)
 	}
 	if a.attacking {
 		a.attackAt += dt
@@ -509,6 +515,9 @@ func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
 	s, lift := a.gait(s)
 	if a.attacking {
 		s, lift = a.Kind.Laid(a.clip(), a.attackAt, s, lift, a)
+	}
+	if a.Eases && !fallen {
+		s, lift = a.eased(s, lift)
 	}
 	return a.flinched(s, lift)
 }

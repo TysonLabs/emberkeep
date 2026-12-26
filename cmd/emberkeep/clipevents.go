@@ -34,14 +34,26 @@ type boneBurst struct {
 // plays comes: clipAt the other way round.
 func sinceAt(k *creature.Kind, w *attacking, at float64) float64 {
 	ka, _ := k.Played(w.attack)
-	if w.attack == ka && (w.shift == 0 || w.attack.Lob > 0) {
-		return at
+	a, shift := w.attack, w.shift
+	if w.waits() {
+		shift = 0
 	}
-	wu := w.attack.WindUp + w.shift
-	if at <= ka.WindUp {
-		return at * wu / ka.WindUp
+	if a != ka || shift != 0 && a.Lob == 0 {
+		from, hit := playedPart(a, ka)
+		wu := a.WindUp + shift
+		if at <= hit {
+			at = (at - from) * wu / (hit - from)
+		} else {
+			at = wu + (at-hit)*(a.RecoverEnd-a.WindUp)/(ka.RecoverEnd-hit)
+		}
 	}
-	return wu + (at-ka.WindUp)*(w.end()-wu)/(ka.RecoverEnd-ka.WindUp)
+	if w.waits() && at > a.Hold {
+		at += w.shift
+	}
+	if at > a.OpenEnd+w.shift {
+		at += w.rest
+	}
+	return at
 }
 
 // marksNow gives the marks of the creature's attack that came since the

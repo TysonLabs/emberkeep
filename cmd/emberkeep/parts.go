@@ -133,6 +133,9 @@ func (g *game) learnStatus(e proto.Status) {
 		if b := g.things[e.Thing].beast; b != nil {
 			b.mood.hear(e)
 			b.grudge = b.grudge || e.What == proto.StatusGrudge
+			if e.What == proto.StatusRoar {
+				b.roars(e)
+			}
 			if e.What == proto.StatusStaggered {
 				b.reel.hears(e, s.until[e.What])
 			}

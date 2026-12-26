@@ -195,6 +195,7 @@ type beast struct {
 	// open says it is open after an attack, from openAt to closeAt, in
 	// server seconds: the stars show.
 	open            bool
+	boss            bossShows // what a boss shows in its fight (combos.go)
 	openAt, closeAt float64
 
 	// fading says it was defeated: it shrinks away from fadeAt, on this
@@ -224,13 +225,16 @@ type attacking struct {
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
 	shift float64
+	// rest is how long a boss stands spent after the blow, before it rises
+	// (combos.go).
+	rest float64
 	// shown is the latest server time checked for bone marks, in seconds
 	// or negative infinity before the first frame (clipevents.go).
 	shown float64
 }
 
 // end is when the attack's recovery ends, from its start.
-func (w *attacking) end() float64 { return w.attack.RecoverEnd + w.shift }
+func (w *attacking) end() float64 { return w.attack.RecoverEnd + w.shift + w.rest }
 
 // clipAt gives where in its kind's attack clip a creature is, since
 // seconds into its attack. Its own attack and its special play as made; a lob throws on
@@ -241,14 +245,20 @@ func (w *attacking) end() float64 { return w.attack.RecoverEnd + w.shift }
 func clipAt(k *creature.Kind, w *attacking, since float64) float64 {
 	ka, _ := k.Played(w.attack)
 	a := w.attack
-	if a == ka && (w.shift == 0 || a.Lob > 0) {
+	since = w.risen(since)
+	shift := w.shift
+	if w.waits() {
+		since, shift = a.Clock(since, shift), 0
+	}
+	if a == ka && (shift == 0 || a.Lob > 0) {
 		return since
 	}
-	wu, end := a.WindUp+w.shift, w.end()
+	from, hit := playedPart(a, ka)
+	wu, end := a.WindUp+shift, a.RecoverEnd+shift
 	if since < wu {
-		return since * ka.WindUp / wu
+		return from + since*(hit-from)/wu
 	}
-	return ka.WindUp + (since-wu)*(ka.RecoverEnd-ka.WindUp)/math.Max(end-wu, 1e-6)
+	return hit + (since-wu)*(ka.RecoverEnd-hit)/math.Max(end-wu, 1e-6)
 }
 
 // warning is the ground telegraph of one attack, in server seconds.
@@ -288,10 +298,14 @@ func (g *game) creatureEvent(e proto.Event) {
 	case proto.Opened:
 		if b := g.beastOf(e.ID); b != nil && finite(e.At, e.Until) {
 			b.open, b.openAt, b.closeAt = true, e.At, e.Until
+			b.rests(e)
 		}
 	case proto.Closed:
 		if b := g.beastOf(e.ID); b != nil && b.open && finite(e.At) {
 			b.closeAt = e.At
+			if b.wind != nil {
+				b.wind.rest = 0
+			}
 		}
 	case proto.Cancelled:
 		g.cancel(e)
@@ -654,6 +668,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 				}
 				bodies = append(bodies, body)
 				g.showBreak(id, b, body, now)
+				g.showBoss(id, b, body, now)
 				if t.kind == proto.AcornSlinger {
 					g.trickNow(b, body, now, dt)
 				}
@@ -689,7 +704,7 @@ func (b *beast) move(t *seen, now, dt float64) {
 				b.anim.PlayAttackAt(w.attack, clipAt(b.kind, w, since), w.toArea)
 				if w.vary != nil {
 					at := since
-					if w.shift < 0 {
+					if w.attack.Lob == 0 {
 						at = clipAt(b.kind, w, since) // a Heroic boss's (#635)
 					}
 					b.anim.PlayClip(w.vary, at)
@@ -699,6 +714,9 @@ func (b *beast) move(t *seen, now, dt float64) {
 		}
 	}
 	b.anim.AttackAt(-1, 0)
+	if clip == nil && b.wind == nil {
+		clip, into = b.roarClip(now)
+	}
 	share := math.Min(1, follow*dt)
 	var step [3]float64
 	for i := range step {
