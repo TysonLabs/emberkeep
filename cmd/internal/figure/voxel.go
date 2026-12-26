@@ -1301,9 +1301,16 @@ var drawOrder = [...]int{
 	pose.BoneFootR, pose.BoneToeR, pose.BoneFootL, pose.BoneToeL,
 }
 
+// meshDraws counts the parts drawn so far, each a call to the graphics card.
+var meshDraws int
+
+// MeshDraws gives that count: for the measuring flight.
+func MeshDraws() int { return meshDraws }
+
 // part draws one sculpted part where a bone is.
 func part(m rl.Mesh, at rig.Mat) {
 	if m.VertexCount > 0 {
+		meshDraws++
 		rl.DrawMesh(m, partMaterial, matrix(at))
 	}
 }

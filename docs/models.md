@@ -316,7 +316,7 @@ data/animation/cinderhound/
 | `voxels_per_block`, `vary_shades`, `smooth` | As in a character's `model.json`. `voxels_per_block` is from 8 to 64; the Cinderhound uses 32 |
 | `size` | In blocks. `long`, `tall` and `wide` are the box the creature fits in, for the camera. `stand` is the root's height above the ground when it stands |
 | `stars` | Optional. Where the open cue's stars circle: blocks ahead of its middle, and above the ground. Left out, they are over the middle at its height |
-| `bones` | Its skeleton, at most 64 bones (below) |
+| `bones` | Its skeleton, at most 256 bones (below; [how many to use](#how-many-bones-to-use)) |
 | `gait` | Optional. How it walks by its legs (below). A creature with no `gait` stands still, and moves only by its clips |
 | `layers` | Optional. Sets of bones a clip can move alone, by name: `"layers": {"wings": ["wing_r", "wing_l"]}`. `full` is every bone, and is not written |
 | `life` | Optional. Small movement of its own between attacks (below) |
@@ -359,7 +359,7 @@ both sides is a mirror image: `"fore_upper_r.roll": 20` and
 
 A bone carries every bone that hangs from it, and all that hang from
 those: turn a neck, and its head and its jaw go with it. A chain can be as
-long as you like, within the 64 bones of a creature. The root and the bones
+long as you like, within the 256 bones of a creature. The root and the bones
 with no part count too. A test (`internal/creature/chain_test.go`) reads
 the three shapes below from files and checks where every turn puts them.
 
@@ -408,6 +408,63 @@ make a smooth curl. For a chain that sways by itself, call its first bone
 first bone that has two hanging from it.
 
 A clip turns bones. It does not slide a bone away from its parent.
+
+### How many bones to use
+
+256 is the most the game reads. It is there for a colossal boss made of
+many parts, and is not a target. Every bone with a part is a draw call of
+its own, for every creature in sight, so what a creature should have
+depends on how many of it there are and how large it is on the screen
+(#627):
+
+| Creature | Bones |
+|---|---|
+| Swarms and common creatures, such as goblins | 16 to 24 |
+| Elites and a zone's boss | 32 to 48 |
+| Colossal raid bosses | 96 to 128 |
+
+These are for new and reworked creatures. One with fewer is right as it
+is.
+
+**Measuring a creature's bones.** `-bench-herd` stands 100 creatures and a
+boss before a still camera, each playing its attack in place and at its own moment, and
+`-bench` measures the frames. Give the creatures with commas between them:
+the last is the boss, and the others share the 100 places. Each is a
+built-in creature's folder name, or a folder with a `/` in its path, laid
+out as for `-creature-dir` in [playground.md](playground.md). From a folder
+it plays the first clip by name.
+
+```sh
+go build -o bin/emberkeep ./cmd/emberkeep
+H=cmd/emberkeep/testdata/herd
+bench() { ./bin/emberkeep -hour 12 -wildlife off -detail high -effects high -window 1920x1080 -bench 12 "$@"; }
+bench -bench-still                                                       # the land alone
+bench -bench-herd $H/mob_8,$H/mob_8,$H/mob_9,$H/boss_11                    # the Goblin Crags before #627
+bench -bench-herd $H/mob_20,$H/mob_8,$H/mob_9,$H/boss_41                   # with two of them reworked
+bench -bench-herd $H/mob_20,$H/mob_22,$H/mob_24,$H/boss_128                # the whole budget
+bench -bench-herd goblin_scavenger,goblin_sapper,goblin_shaman,crystal_troll_boss  # the real ones
+```
+
+1. Run nothing else heavy meanwhile, and keep the computer on its charger.
+   Write down the load (`uptime`) before and after each run.
+2. Run every line five times, in turn (A, B, C, A, B, C) and not five of
+   one kind together, so that other work slows them all alike. Take the
+   middle one of the five.
+3. Read the lines that start with `herd` first. The parts drawn a frame,
+   the bones and the size of the models do not change with the load, and
+   the time the processor takes to pose the herd changes little.
+4. Then read `median`, `p95` and `worst`. They are of use only from a quiet
+   computer: with a load above its number of cores, claim nothing from
+   them. `Go memory` is the whole game's.
+5. `-bench-parts` prints `part beasts` too: what drawing the herd takes the
+   processor. `-screenshot herd.png` in place of `-bench 12` shows it.
+
+The creatures in `cmd/emberkeep/testdata/herd` are made up and are never in
+the game. The name says how many bones. The mobs have about as many faces
+as each other, and so have the bosses, so the bones are the difference.
+Every bone turns all three ways, more than a real creature's do. They are
+written by `go test -tags fixturegen -run TestWriteHerdRigs
+./cmd/emberkeep/`.
 
 ### Soft glow
 
@@ -515,7 +572,7 @@ a message that names the file and the field, for example
 
 - a field that is missing, misspelled, unknown, or written twice;
 - a version other than 1;
-- more than 64 bones, two bones of one name, a parent that is not listed
+- more than 256 bones, two bones of one name, a parent that is not listed
   before its child, a root that is not first or not called `root`;
 - a part file that is not in the folder or is not a `.vox` of one model,
   at most 128 voxels along each side, or a part with no joint;

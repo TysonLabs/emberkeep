@@ -55,6 +55,7 @@ game design, the architecture decisions, and the roadmap.
   `go run ./cmd/questtool check` checks every quest file, and `questtool map -out quests.svg` draws the set, with no window).
   `-scene crystal_troll -scene-level 4 -scene-weapon bow` starts in a playtest scene, in a world that is not kept; F5 starts it again (#624, `docs/playtest-scenes.md`).
   `-cast pip@hearth` puts one of those who talk in the picture (`docs/cast.md`; `go run ./cmd/casttool -out /tmp/cast.png` draws them all with no window).
+  `-bench-herd A,B,BOSS` with `-bench N` or `-screenshot` stands 100 creatures and a boss before a still camera, all moving, to measure what their bones cost (#627; docs/models.md, "How many bones to use").
   `-stand-demo row|hall|screen` puts up dressed armour stands, 20 for `hall` with `-bench`, or opens the screen of one (#604; `docs/ui.md`, "Armour stands").
   `-loot-demo fountain|beams|card` puts loot on the ground before the start (#604; `fountain,1.2` is 1.2 s after the pop; also in play, with the chimes, and 20 pieces for fountain and beams with `-bench`; `docs/ui.md`, "Loot on the ground").
   `-menu loading` (or `loading-join`, `loading-stopped`) draws the loading screen (#545).
