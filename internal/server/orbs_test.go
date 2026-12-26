@@ -218,6 +218,36 @@ func TestABossGivesOrbsAtEachNotchOnce(t *testing.T) {
 	}
 }
 
+// The Swamp Bear walks the bog, and runs home from a keeper who leaves. It is
+// whole there, and so are its notches.
+func TestABossThatRanHomeGivesItsOrbsAgain(t *testing.T) {
+	t.Parallel()
+	s := bogServer(t, 1, encounter.Roam)
+	ann, pk := join(t, s, "Ann"), s.packs.pockets[0]
+	approach(t, s, ann, pk)
+	bear := first(pk)
+	if !bear.bossy() || bear.brain.wits == nil {
+		t.Fatal("no boss that runs home")
+	}
+	stepTo(s, ann, offEdge(s, pk, 0))
+	pass(s, 0.1)
+	s.scene.NoHarm = true
+	p := s.at(ann.who)
+	p.orbs = nil
+	hurtTo(s, p, bear, 0.7)
+	n := len(p.orbs)
+	s.evade(bear)
+	pass(s, 6+bear.brain.wits.tune.Heal)
+	if n == 0 || bear.evading() || bear.health != bear.most {
+		t.Fatalf("%d orbs, evading %v, health %d of %d", n, bear.evading(), bear.health, bear.most)
+	}
+	p.orbs = nil
+	hurtTo(s, p, bear, 0.7)
+	if len(p.orbs) == 0 {
+		t.Error("no orbs in its next fight")
+	}
+}
+
 func TestNotchOrbsKeepClearOfAMark(t *testing.T) {
 	t.Parallel()
 	s, pk, _, cs := trollServer(t, "Ann")

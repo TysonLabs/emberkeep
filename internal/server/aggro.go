@@ -462,6 +462,7 @@ func (s *Server) goesHome(t *thing) bool {
 		}
 		if done {
 			w.back, w.next = staysHere, 0
+			t.notches = 0 // whole again: they give their orbs again (#670)
 			if d := t.den(); d != nil {
 				d.goal, d.held, d.rest = w.home, 0, s.now+strollStuck
 			}
