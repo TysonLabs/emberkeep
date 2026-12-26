@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/heroic"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/meadow"
 	"github.com/TysonLabs/emberkeep/internal/mountain"
@@ -100,6 +101,8 @@ type pocket struct {
 	wait    float64 // how much of that is left
 	dawns   int     // the sunrises it has counted
 	dawn    bool    // a sunrise waits for the keepers to be out of its clear reach
+
+	challenge challenge // its boss's Heroic challenge and clock (heroic.go, #635)
 }
 
 // pocketKind is a creature of a site, with the game's number for it.
@@ -400,6 +403,7 @@ func (s *Server) pocketTick() {
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
 			s.pocketFight(pk)
+			s.fightCounts(pk)
 		}
 	}
 }
@@ -520,6 +524,7 @@ func (s *Server) pocketEmpty(pk *pocket) {
 // in their places when it wakes.
 func (s *Server) pocketSleep(pk *pocket) {
 	pk.awake, pk.left, pk.fought = false, 0, false
+	s.fightEnds(pk)
 	r := s.packs.ward.run
 	for _, sl := range pk.slots {
 		t := sl.thing
@@ -629,6 +634,9 @@ func (s *Server) pocketWake(pk *pocket) full {
 
 // most gives a creature's whole health, so many times its own.
 func (d *den) most(party float64) int {
+	if h := heroic.Built(); d.pocket.challenge.heroic && h.Boss(d.kind.ID) != nil {
+		party *= h.Health // #635
+	}
 	return max(1, int(math.Round(float64(foes[d.kind.kind].health)*d.kind.Health*party)))
 }
 
@@ -797,10 +805,12 @@ func (s *Server) pocketFight(pk *pocket) {
 			if !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
 				pk.dawn = false // a whole pack's fight starts after that sunrise
 			}
+			s.fightBegins(pk)
 			s.pocketWhole(pk, tune.Party(max(there, s.scene.Party)))
 		}
 	case pk.fought && s.now >= pk.lastIn+tune.HealAfter:
 		pk.fought = false
+		s.fightEnds(pk)
 		s.pocketWhole(pk, 1)
 	}
 }
@@ -869,6 +879,7 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 	if beaten {
 		s.echoWon(there, echoCreature(t)) // #486
 		s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
+		s.bossBeaten(d.pocket, sl.kindID) // #635
 	}
 	if pk := d.pocket; !slices.ContainsFunc(pk.slots, func(o *wardSlot) bool { return !o.den.beaten }) {
 		pk.cleared, pk.wait = true, pk.respawn

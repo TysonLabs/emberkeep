@@ -550,6 +550,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	s.toldRecords(p)
 	s.toldStands(p) // #604
 	p.out = append(p.out, proto.Waystones{Lit: s.waystones})
+	s.toldHeroic(p) // #635
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
@@ -673,6 +674,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Travel:
 		s.travel(p, r.To)
+		return 0
+	case proto.HeroicAct: // #635
+		s.heroicAct(p, r)
 		return 0
 	case proto.Warp: // #633
 		s.warp(p, r)

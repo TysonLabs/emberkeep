@@ -1642,6 +1642,21 @@ out in `cmd/internal/smallmap` (`whole.go`).
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
   `-screenshot`.
 
+### Heroic challenges
+
+`cmd/emberkeep/heroic.go` (#635) has the banners, their prompt and the best times.
+
+- **The banner** is gold and slate, never orange: that is for a boss's warnings. Off, it is slate with a dull gold sign.
+  On, it is gold with a slate sign, and a light glows on its pole. With Reduced motion the cloth is still.
+- **F** within 4 blocks turns it: **Turn Heroic on**, **Turn Heroic off**. While that boss is being fought the game says "Not now! Someone is fighting the …".
+- **Who is told:** those within 48 blocks and those in the party of the one who turned it, at once, with a toast.
+  Everyone else is told as they come within 48 blocks while it is on, once each time.
+- **The plate of best times** shows over the prompt at the banner: normal and Heroic, alone and party, each with the names or "No time yet".
+  The same plate shows within 1.8 blocks of the boss's pedestal in the Trophy & Keepsake Hall, from stage 3 on. A small gold and slate
+  plaque marks each of the five pedestals, in the order of `world/heroic.json`.
+- **A new best time** is a toast for everyone in the world.
+- **Pictures:** `-seed 7 -x 496 -z 822 -face 499.5,820.5 -fight -menu heroic -screenshot …` has every banner on and made-up times. The banner and the plaque are placeholders until Design's models.
+
 ### Game menu
 
 Built from issue #88 (design spec there; pictures in `design/menu/` on

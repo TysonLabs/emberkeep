@@ -73,7 +73,12 @@ func (s *Server) ApplyScene(who int, scene playtest.Scene) error {
 			return err
 		}
 		var ok bool
-		if start, yaw, ok = s.sceneStart(site); !ok {
+		if at.Banner {
+			start, yaw, ok = s.sceneBanner(site)
+		} else {
+			start, yaw, ok = s.sceneStart(site)
+		}
+		if !ok {
 			return fmt.Errorf("server: there is no open ground before the %s of %s", at.Site, site.zone.name)
 		}
 	}
@@ -362,6 +367,7 @@ func (s *Server) sceneSites(site *pocket, kinds []pocketKind) {
 	}
 	for _, pk := range s.packs.pockets {
 		s.pocketEmpty(pk)
+		s.bannerOff(pk)
 		pk.fills, pk.again, pk.wait, pk.party, pk.dawn = 0, 0, 0, 0, false
 		pk.kind = pk.own
 		if s.scene.NoCreatures {
@@ -371,6 +377,22 @@ func (s *Server) sceneSites(site *pocket, kinds []pocketKind) {
 	if site != nil {
 		site.kind = kinds
 	}
+}
+
+// sceneBanner gives where a keeper starts before a site's Heroic Challenge
+// banner, and the way to it.
+func (s *Server) sceneBanner(site *pocket) (at [3]float64, yaw float64, ok bool) {
+	for _, b := range s.land.Banners() {
+		if b.Site != site.ID {
+			continue
+		}
+		for out := 6.0; out >= 1; out-- { // as far as the ground is open
+			if at, ok = s.sceneGround(b.Pos[0]+out*math.Cos(b.Facing), b.Pos[2]+out*math.Sin(b.Facing)); ok {
+				return at, math.Atan2(b.Pos[2]-at[2], b.Pos[0]-at[0]), true
+			}
+		}
+	}
+	return at, 0, false
 }
 
 // sceneStart gives where a keeper starts at a site, and the way to its middle:

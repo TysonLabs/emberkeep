@@ -300,6 +300,10 @@ minutes or more for a set. `EMBERKEEP_ZONE_PACE=1 go test ./internal/server -v -
 - A leader or an elite drops a piece at 2.5% and a unique at 0.2% of the falls that drop at all, and 1 or 2 materials at 25%. A
   zone's boss drops a piece at 70%, a unique at 10%, and 1 or 2 materials always. In the meadow, where
   bosses fall so often that this gives more than the most allowed, 40% of the pieces drop (`piece_share`).
+- A Heroic win (#635) rolls on its own rows, which the tables above do not count. For each keeper, a zone's boss gives an Epic piece in
+  about 21% of the wins and a Legendary in 20%, for 9% and 10% normally. A Heroic elite (the Swamp Bear, the Amber Treant) drops a
+  piece at 10% and a unique at 2%, for 2.5% and 0.2%, of the falls that drop at all.
+  `TestHeroicWinsDropMoreEpicAndLegendary` counts it. The boss has 1.5 times the health and does 1.3 times the harm.
 - The materials are now the tier's own, and no longer Spring ones: those come from the dungeons and the Keep. The crags gave more than twice the
   materials of the other zones, and now give about half of that, so that a fast party does not have a set in half an hour.
 - The four dungeons' bosses drop as a zone's boss does, once each in a run, beside what `gear.json` gives. No table counts it.

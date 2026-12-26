@@ -1,0 +1,11 @@
+{
+  "$schema_version": 2,
+  "id": "heroic_crystal_troll",
+  "name": "The Crystal Troll's Heroic Challenge",
+  "do": "Walk to the banner and press F. Then fight the Crystal Troll.",
+  "ask": ["Could you still see each attack coming, and get away?", "Did you want to beat your time?"],
+  "level": 6,
+  "weapons": [{"id": "sword_shield"}, {"id": "bow"}, {"id": "fire_staff"}, {"id": "ember_censer"}],
+  "place": {"zone": "goblin_crags", "site": "arena", "banner": true},
+  "hour": 11
+}

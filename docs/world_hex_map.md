@@ -61,6 +61,14 @@ There are two layouts of the hexagons (`hexgrid.Layout`). A world keeps the one 
 
 `waystones_test.go` there holds this for both layouts, every stage and several seeds.
 
+### Heroic Challenge banners
+
+`Land.Banners` (`internal/worldgen/banners.go`, #635) gives one for each boss of `data/world/heroic.json` whose zone the land has. They are props, as the waystones are: no saved land is made again, and nobody can build over one, since nobody builds in a zone.
+
+- **Where:** beside a path of the zone, 1.5 blocks from its middle, at least 29 from the edge of its boss's sites, 14 from every other site, 12 from a waystone, and off every shrine, ruin, landmark and bridge. 29 is past every `clear_reach`, so a boss can come back while a keeper waits at its banner. Of the places like that it is the one nearest to a site of the boss. It comes from the zone's plan alone.
+- **For which site:** that nearest one. The Swamp Bear and the Amber Treant have three sites each, and their banner is for one.
+- `banners_test.go` there holds this for several seeds.
+
 **The quests in a Home land:** a quest's place in the Keep keeps its numbers, and `Land.KeepPlace` (`internal/worldgen/keepplace.go`) says where that is: in an Old land the Keep's middle and the numbers, in a Home land a spot on the open ground of the Home Hex. `planSites` there is the only table; the server, the game, the robots and the checks all ask it. Set pieces that copy a part of the Keep are the same blocks: a server with a Home land makes the Keep of its seed off to one side, for about 5 s at the first join. If someone reaches a copied scene during that time, entry waits while play continues. The ring of light of the Spire's bell goes out from the air over the hearth.
 
 **Not there yet:** the quests' own words (they still speak of the great stair, the wards and the walls), and the fine dressing of the roads ([Roads](roads.md)).

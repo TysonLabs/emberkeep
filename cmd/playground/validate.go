@@ -28,6 +28,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fitting"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	gearfile "github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/heroic"
 	"github.com/TysonLabs/emberkeep/internal/homekeep"
 	"github.com/TysonLabs/emberkeep/internal/jokebook"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
@@ -308,6 +309,10 @@ func validate(dir string) validation {
 	})
 	v.file(read, zonefile.Name, func(path string, b []byte) error { return v.zones(path, b, tier) }) // the leveling zones (#549)
 	v.file(read, encounter.Name, v.encounters)                                                       // their encounter pockets (#567)
+	v.file(read, heroic.File, func(path string, b []byte) error {                                    // the Heroic challenges (#635)
+		_, err := heroic.Read(path, b)
+		return err
+	})
 	v.file(read, homekeep.File, func(path string, b []byte) error { return v.homeKeep(path, b, tier) })
 	v.folder(read, playtest.Dir, func(files fs.FS) []error { // the playtest scenes (#624)
 		if _, err := playtest.Load(files); err != nil {
