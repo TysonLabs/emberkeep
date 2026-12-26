@@ -308,7 +308,7 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 // or another (critical). The harm has the crit's share in it already.
 func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit int) bool {
 	if t.of != nil {
-		s.duelStruck(p, t, harm, at) // a rival in a duel, who is never defeated (#635)
+		s.duelStruck(p, t, harm, at, cause == proto.CauseBlow) // a rival in a duel, who is never defeated (#635)
 		return false
 	}
 	foe := t.kind != proto.Dummy

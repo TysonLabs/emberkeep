@@ -180,8 +180,8 @@ func (s *Server) meet(p *player) {
 // tellStates gives dst the timed combat states src has now. Their original
 // events may have happened before dst entered this world.
 func (s *Server) tellStates(dst, src *player) {
-	if src.guard != nil && s.now < src.guardUntil {
-		dst.out = append(dst.out, proto.Guarded{Who: src.number, From: src.guardFrom, Until: src.guardUntil})
+	if g := s.guardSaid(src); g.Until > s.now {
+		dst.out = append(dst.out, g)
 	}
 	if src.ward > 0 && s.now < src.wardUntil {
 		dst.out = append(dst.out, proto.Warded{Who: src.number, Left: src.ward, Until: src.wardUntil})
@@ -253,6 +253,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if a := skill.Again; a != nil {
 		p.parts.pressed = pressed{n: r.Skill, from: p.pos, until: b.lands + a.Within}
 	}
+	s.unblock(p) // #635
 	p.blows = append(p.blows, b)
 	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill == 1) // #325's challenges: the Shield Slam
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point,
@@ -455,7 +456,11 @@ func (s *Server) hit(p *player, b blow) {
 		if !s.blowLands(p, b, b.yaw, t) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
-		if s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit) {
+		beat := s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit)
+		if crit == proto.CritCounter {
+			s.countered(p, t, b.lands)
+		}
+		if beat {
 			beaten = append(beaten, t)
 			continue
 		}

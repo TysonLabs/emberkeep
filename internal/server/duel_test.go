@@ -739,7 +739,7 @@ func TestDuelUmbrella(t *testing.T) {
 	}
 	goTo(s, b, 0, -2)
 	goTo(s, watch, 0, -3)
-	s.duelStruck(b, s.duel.bodies[a], 10000, s.now)
+	s.duelStruck(b, s.duel.bodies[a], 10000, s.now, false)
 	if s.shelters(a, mate) {
 		t.Error("beaten keeper still shelters teammate")
 	}
@@ -861,13 +861,13 @@ func TestDuelRollIsUntouchable(t *testing.T) {
 	s.Handle(b.number, proto.Motion{What: proto.MotionRoll})
 	r := fluidity.Tuned().Roll
 	middle := s.now + (r.UntouchableStartMS+r.UntouchableMS/2)/1000
-	s.duelStruck(a, body, 20, middle)
+	s.duelStruck(a, body, 20, middle, false)
 	s.hinder(body, 1, middle)
 	if b.health != whole || s.duel.rested[b] != 0 {
 		t.Fatalf("a blow reached the middle of a roll: health %d of %d, rested %v", b.health, whole, s.duel.rested[b])
 	}
 	after := s.now + (r.UntouchableStartMS+r.UntouchableMS)/1000 + 0.01
-	s.duelStruck(a, body, 20, after)
+	s.duelStruck(a, body, 20, after, false)
 	s.hinder(body, 1, after)
 	if b.health == whole || s.duel.rested[b] == 0 {
 		t.Fatal("nothing reached a rival who gets up")

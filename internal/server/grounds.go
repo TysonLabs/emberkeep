@@ -130,6 +130,7 @@ func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, y
 		s.leaveWard(p) // #443
 		s.unwatch(p)
 	}
+	s.unblock(p)
 	s.tell(p, proto.Gone{Who: p.number})
 	p.blows = nil
 	left := p.in

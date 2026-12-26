@@ -46,6 +46,11 @@ type Attack struct {
 	// Shell says that hits from the start of the wind-up to the hit take no
 	// health: the creature is curled up.
 	Shell bool
+	// Parry says that a block raised just in time turns it away (#635): a
+	// blow with the creature's body or with what it holds. A slam on the
+	// ground, a burst round it and a shot are only blocked. The Watering Can
+	// Splash and the Thorn Ring count too: they are all their bosses do.
+	Parry bool
 
 	// Path is how far the creature's middle has moved along the attack, by
 	// time: straight lines between its steps, 0 before the first and the
@@ -243,16 +248,16 @@ func (a *Attack) Check() error {
 var (
 	// SeedlingHop is the Sproutling's: it squashes, then leaps onto a
 	// circle under where its target stood. Its clip is sproutling/hop.json.
-	SeedlingHop = &Attack{ID: 1, Name: "Seedling Hop", Range: 5, Harm: 8, Cooldown: 2.0}
+	SeedlingHop = &Attack{ID: 1, Name: "Seedling Hop", Range: 5, Harm: 8, Cooldown: 2.0, Parry: true}
 	// EmberLunge is the Cinderhound's: it crouches, then lunges down a
 	// strip, and skids on a little after the hit. Its clip is
 	// cinderhound/lunge.json. Its jaws are about 1.9 blocks ahead of its
 	// middle, so at the hit they reach the far end of the strip.
-	EmberLunge = &Attack{ID: 2, Name: "Ember Lunge", Range: 6, Harm: 12, Cooldown: 2.5}
+	EmberLunge = &Attack{ID: 2, Name: "Ember Lunge", Range: 6, Harm: 12, Cooldown: 2.5, Parry: true}
 	// BrambleRoll is the Brambleback's: it tucks into its shell, rolls to
 	// the far end of a strip, and lands belly up. Its clip is
 	// brambleback/roll.json (#325, the poses approved on #170).
-	BrambleRoll = &Attack{ID: 3, Name: "Bramble Roll", Range: 8, Harm: 12, Cooldown: 3.0, Shell: true, spring: true}
+	BrambleRoll = &Attack{ID: 3, Name: "Bramble Roll", Range: 8, Harm: 12, Cooldown: 3.0, Shell: true, spring: true, Parry: true}
 
 	// The Spring dungeons' enemies (#325). Each attack's ground and times
 	// are its clip's; the dungeon file (data/dungeons/spring.json) gives
@@ -268,13 +273,13 @@ var (
 	// tips three splashes in a row across where its target stood, with
 	// room between them (drowned_gardener/splash.json; the server lays
 	// the other two).
-	Splash = &Attack{ID: 6, Name: "Watering Can Splash", Range: 10, Harm: 12, Cooldown: 2.5, Lob: 11, spring: true}
+	Splash = &Attack{ID: 6, Name: "Watering Can Splash", Range: 10, Harm: 12, Cooldown: 2.5, Lob: 11, spring: true, Parry: true}
 	// ThornRing is the Bloomwarden's: it crouches and bursts open, thorns
 	// all round it with a safe middle (bloomwarden/bloom.json).
-	ThornRing = &Attack{ID: 7, Name: "Thorn Ring", Range: 5.5, Harm: 14, Cooldown: 2.0, spring: true}
+	ThornRing = &Attack{ID: 7, Name: "Thorn Ring", Range: 5.5, Harm: 14, Cooldown: 2.0, spring: true, Parry: true}
 	// RootSweep is the Old Rootmother's: it raises its root arms and
 	// sweeps a wide fan in front of it (old_rootmother/sweep.json).
-	RootSweep = &Attack{ID: 8, Name: "Root Sweep", Range: 6.5, Harm: 14, Cooldown: 2.0, spring: true}
+	RootSweep = &Attack{ID: 8, Name: "Root Sweep", Range: 6.5, Harm: 14, Cooldown: 2.0, spring: true, Parry: true}
 	// RootSlam is the Old Rootmother's other attack: a root bursts up in
 	// a circle under where its target stood, the same body as its sweep.
 	RootSlam = &Attack{
@@ -292,7 +297,7 @@ var (
 	ElementalSlam = &Attack{ID: 10, Name: "Root Slam", Range: 40, Harm: 14, spring: true}
 	// ElementalSweep is Root Sweep: a wide fan towards a keeper.
 	ElementalSweep = &Attack{
-		ID: 11, Name: "Root Sweep", Form: combat.Sector, Radius: 10, Arc: 110 * math.Pi / 180,
+		ID: 11, Name: "Root Sweep", Parry: true, Form: combat.Sector, Radius: 10, Arc: 110 * math.Pi / 180,
 		Range: 40, Harm: 16, Own: true, spring: true,
 		WindUp: 1.4, OpenEnd: 2.2, RecoverEnd: 2.8,
 	}
@@ -329,11 +334,11 @@ var (
 	// ClawSwipe is the Swamp Bear's (swamp_bear/attack.json): as long as its
 	// claws reach at the hit. A target who stands still in Range is hit: the
 	// strip and half a keeper's width is 3 blocks.
-	ClawSwipe = &Attack{ID: 17, Name: "Heavy Claw Swipe", Range: 2.95, Harm: 20, Cooldown: 2.5}
+	ClawSwipe = &Attack{ID: 17, Name: "Heavy Claw Swipe", Range: 2.95, Harm: 20, Cooldown: 2.5, Parry: true}
 	// TripleBite is the Barf Hound's (barf_hound/attack.json). Its snout is
 	// up to 3.16 blocks ahead of its middle in the skid, so Short leaves 0.9
 	// between the snout and where its target stood.
-	TripleBite = &Attack{ID: 18, Name: "Triple-Bite", Range: 5, Harm: 22, Cooldown: 2.5, Short: 4.05}
+	TripleBite = &Attack{ID: 18, Name: "Triple-Bite", Range: 5, Harm: 22, Cooldown: 2.5, Short: 4.05, Parry: true}
 
 	// Their specials. Each has a clip of its own, special.json, which
 	// attackClips does not name: a kind has one attack clip. Their ground
@@ -380,7 +385,7 @@ var (
 	// ScrapSlash is the Goblin Scavenger's: it runs in, slashes twice and
 	// springs back to where it stood. Its cleaver is at most 0.66 blocks
 	// ahead of its middle, so it starts from near.
-	ScrapSlash = &Attack{ID: 36, Name: "Scrap Slash", Range: 2.6, Harm: 10, Cooldown: 2.0, Short: 1.55}
+	ScrapSlash = &Attack{ID: 36, Name: "Scrap Slash", Range: 2.6, Harm: 10, Cooldown: 2.0, Short: 1.55, Parry: true}
 	// SpinLeap is its special: a leap onto the middle of its circle, where
 	// its target stood. The hit is as it comes down, before it lands.
 	SpinLeap = &Attack{ID: 37, Name: "Spin Leap", Range: 4, Harm: 14, Cooldown: 7}
@@ -395,13 +400,13 @@ var (
 	// ClubChop is the Crag Troll's: its club is at most 2.13 blocks ahead of
 	// its middle. Range is where its whole travel still ends Short, and not
 	// the end of its strip, which is longer than the club reaches.
-	ClubChop = &Attack{ID: 42, Name: "Club Chop", Range: 3.5, Harm: 18, Cooldown: 2.5, Short: 3.05}
+	ClubChop = &Attack{ID: 42, Name: "Club Chop", Range: 3.5, Harm: 18, Cooldown: 2.5, Short: 3.05, Parry: true}
 	// CragSlam is its special: a circle round it.
 	CragSlam = &Attack{ID: 43, Name: "Crag Slam", Range: 3.7, Harm: 22, Cooldown: 8, Around: true}
 	// MaulChop is the Crystal Troll Boss's, as ClubChop is the Crag Troll's:
 	// the head of its mace lands 3.4 to 5.3 blocks ahead of where it stood,
 	// and its strip reaches as far.
-	MaulChop = &Attack{ID: 44, Name: "Maul Chop", Range: 4.15, Harm: 22, Cooldown: 2.5, Short: 3.7}
+	MaulChop = &Attack{ID: 44, Name: "Maul Chop", Range: 4.15, Harm: 22, Cooldown: 2.5, Short: 3.7, Parry: true}
 	// CrystalSlam is its special: a circle round it.
 	CrystalSlam = &Attack{ID: 45, Name: "Crystal Slam", Range: 4.2, Harm: 25, Cooldown: 8, Around: true}
 
@@ -417,12 +422,12 @@ var (
 
 	// CapBash is the Lantern Myconid's: its cap is at most 0.7 blocks ahead
 	// of its middle.
-	CapBash = &Attack{ID: 46, Name: "Cap Bash", Range: 2.05, Harm: 12, Cooldown: 2, Short: 1.6}
+	CapBash = &Attack{ID: 46, Name: "Cap Bash", Range: 2.05, Harm: 12, Cooldown: 2, Short: 1.6, Parry: true}
 	// SporeFlash is its special: a circle round it.
 	SporeFlash = &Attack{ID: 47, Name: "Spore Flash", Range: 2.7, Harm: 16, Cooldown: 8, Around: true}
 	// ScytheSweep is the Hollow Scarecrow's: its scythe is at most 0.97
 	// blocks ahead of its middle.
-	ScytheSweep = &Attack{ID: 48, Name: "Scythe Sweep", Range: 2.2, Harm: 16, Cooldown: 2, Short: 1.85}
+	ScytheSweep = &Attack{ID: 48, Name: "Scythe Sweep", Range: 2.2, Harm: 16, Cooldown: 2, Short: 1.85, Parry: true}
 	// HarvestWhirl is its special: a circle round it.
 	HarvestWhirl = &Attack{ID: 49, Name: "Harvest Whirl", Range: 2.7, Harm: 20, Cooldown: 7, Around: true}
 	// EmberSpark is the Shrine Wisp's: it draws back and flicks a spark from
@@ -432,13 +437,13 @@ var (
 	LureFlash = &Attack{ID: 51, Name: "Lure Flash", Range: 3.2, Harm: 18, Cooldown: 8, Around: true}
 	// BranchHaymaker is the Amber Treant's: its fist is at most 1.52 blocks
 	// ahead of its middle.
-	BranchHaymaker = &Attack{ID: 52, Name: "Branch Haymaker", Range: 2.75, Harm: 24, Cooldown: 2.5, Short: 2.4}
+	BranchHaymaker = &Attack{ID: 52, Name: "Branch Haymaker", Range: 2.75, Harm: 24, Cooldown: 2.5, Short: 2.4, Parry: true}
 	// RootQuake is its special, the Root Slam: a circle round it. RootSlam
 	// is the Old Rootmother's.
 	RootQuake = &Attack{ID: 53, Name: "Root Slam", Range: 4.2, Harm: 29, Cooldown: 8, Around: true}
 	// ClawCombo is the Elder Owlbear's: its claws are at most 1.4 blocks
 	// ahead of its middle as they swipe. It shows two swipes and hits once.
-	ClawCombo = &Attack{ID: 54, Name: "Claw Combo", Range: 2.7, Harm: 26, Cooldown: 2.5, Short: 2.3}
+	ClawCombo = &Attack{ID: 54, Name: "Claw Combo", Range: 2.7, Harm: 26, Cooldown: 2.5, Short: 2.3, Parry: true}
 	// WingGust is its special: a leap onto the middle of its circle, where
 	// its target stood.
 	WingGust = &Attack{ID: 55, Name: "Wing Gust", Range: 3.5, Harm: 31, Cooldown: 8}
@@ -453,31 +458,31 @@ var (
 
 	// SwordChop is the Skeleton Warrior's: its sword is at most 0.75 blocks
 	// ahead of its middle, so it steps in.
-	SwordChop = &Attack{ID: 56, Name: "Sword Chop", Range: 2.55, Harm: 16, Cooldown: 2.3, Short: 1.6}
+	SwordChop = &Attack{ID: 56, Name: "Sword Chop", Range: 2.55, Harm: 16, Cooldown: 2.3, Short: 1.6, Parry: true}
 	// ShieldBash is its special: the shield goes ahead of it.
-	ShieldBash = &Attack{ID: 57, Name: "Shield Bash", Range: 2.55, Harm: 19, Cooldown: 7, Short: 1.7}
+	ShieldBash = &Attack{ID: 57, Name: "Shield Bash", Range: 2.55, Harm: 19, Cooldown: 7, Short: 1.7, Parry: true}
 	// EmberBolt is the Skeleton Mage's: it leaves the staff just before the hit.
 	EmberBolt = &Attack{ID: 58, Name: "Ember Bolt", Range: 6, Harm: 18, Cooldown: 2.5}
 	// LavaRing is its special: the ring is where its target stood.
 	LavaRing = &Attack{ID: 59, Name: "Lava Ring", Range: 6, Harm: 21, Cooldown: 8}
 	// PhantomReach is the Keep Phantom's: it drifts back a little after.
-	PhantomReach = &Attack{ID: 60, Name: "Phantom Reach", Range: 2.55, Harm: 16, Cooldown: 2.5, Short: 1.36}
+	PhantomReach = &Attack{ID: 60, Name: "Phantom Reach", Range: 2.55, Harm: 16, Cooldown: 2.5, Short: 1.36, Parry: true}
 	// ChillPulse is its special: a circle round it, whose chill slows whom
 	// it hurts, gently and for a moment (#578).
 	ChillPulse = &Attack{ID: 61, Name: "Chill Pulse", Range: 3.3, Harm: 19, Cooldown: 8, Around: true, Slow: 0.75, SlowFor: 1.5}
 	// DreadCleave is the Ashen Dread-Knight's: its greatsword is at most
 	// 1.27 blocks ahead of its middle at the height of a keeper.
-	DreadCleave = &Attack{ID: 62, Name: "Dread Cleave", Range: 2.95, Harm: 27, Cooldown: 2.8, Short: 1.85}
+	DreadCleave = &Attack{ID: 62, Name: "Dread Cleave", Range: 2.95, Harm: 27, Cooldown: 2.8, Short: 1.85, Parry: true}
 	// DreadSlam is its special: a circle round it.
 	DreadSlam = &Attack{ID: 63, Name: "Dread Slam", Range: 3.7, Harm: 32, Cooldown: 8, Around: true}
 	// CinderBite is the Cinder Hatchling's: its snout is 1.23 blocks ahead
 	// of its middle.
-	CinderBite = &Attack{ID: 64, Name: "Cinder Bite", Range: 2.9, Harm: 11, Cooldown: 2.0, Short: 2.15}
+	CinderBite = &Attack{ID: 64, Name: "Cinder Bite", Range: 2.9, Harm: 11, Cooldown: 2.0, Short: 2.15, Parry: true}
 	// SparkBreath is its special: the breath leaves its jaw just before the hit.
 	SparkBreath = &Attack{ID: 65, Name: "Spark Breath", Range: 4, Harm: 14, Cooldown: 6}
 	// ObsidianRake is the Obsidian Gargoyle's: its claws are at most 1.23
 	// blocks ahead of its middle.
-	ObsidianRake = &Attack{ID: 66, Name: "Obsidian Rake", Range: 2.95, Harm: 25, Cooldown: 2.6, Short: 1.78}
+	ObsidianRake = &Attack{ID: 66, Name: "Obsidian Rake", Range: 2.95, Harm: 25, Cooldown: 2.6, Short: 1.78, Parry: true}
 	// StoneSlam is its special: a leap onto the middle of its circle, where
 	// its target stood. Its range is its longest leap.
 	StoneSlam = &Attack{ID: 67, Name: "Stone Slam", Range: 5, Harm: 30, Cooldown: 8}
@@ -491,7 +496,7 @@ var (
 var (
 	// HopLunge is the meadow Sproutling's: SeedlingHop's body, a quicker
 	// leap (sproutling/attack.json).
-	HopLunge = &Attack{ID: 23, Name: "Headbutt Hop-Lunge", Range: 4, Harm: 5, Cooldown: 2.5}
+	HopLunge = &Attack{ID: 23, Name: "Headbutt Hop-Lunge", Range: 4, Harm: 5, Cooldown: 2.5, Parry: true}
 	// PollenPop is its special: a burst round it.
 	PollenPop = &Attack{ID: 24, Name: "Pollen Pop", Range: 2.2, Harm: 6, Cooldown: 8, Around: true}
 	// AcornLob is the Acorn Slinger's.
@@ -505,22 +510,22 @@ var (
 	AcornBazooka = &Attack{ID: 69, Name: "Acorn Bazooka", Range: 22, Harm: 12, Cooldown: 12, Speed: 30}
 	// HornCharge is the meadow Brambleback's. It has no shell up: it can be
 	// hit all the way.
-	HornCharge = &Attack{ID: 27, Name: "Horn Charge", Range: 6.5, Harm: 12, Cooldown: 3}
+	HornCharge = &Attack{ID: 27, Name: "Horn Charge", Range: 6.5, Harm: 12, Cooldown: 3, Parry: true}
 	// ThornShake is its special: a burst round it.
 	ThornShake = &Attack{ID: 28, Name: "Thorn-Shake", Range: 2.7, Harm: 14, Cooldown: 8, Around: true}
 	// StoneSweep is the Mossy Ruin Golem's.
-	StoneSweep = &Attack{ID: 29, Name: "Heavy Stone-Fist Sweep", Range: 3.5, Harm: 16, Cooldown: 2.8}
+	StoneSweep = &Attack{ID: 29, Name: "Heavy Stone-Fist Sweep", Range: 3.5, Harm: 16, Cooldown: 2.8, Parry: true}
 	// RuinStomp is its special: a burst round it.
 	RuinStomp = &Attack{ID: 30, Name: "Ruin Ground-Stomp", Range: 3.7, Harm: 18, Cooldown: 9, Around: true}
 	// CoilStrike is the Meadow Snake's, and all it has. In its Cooldown the
 	// snake slithers away (the server's manner.flee).
-	CoilStrike = &Attack{ID: 31, Name: "Coil Strike", Range: 2.8, Harm: 5, Cooldown: 3}
+	CoilStrike = &Attack{ID: 31, Name: "Coil Strike", Range: 2.8, Harm: 5, Cooldown: 3, Parry: true}
 	// PrismSwoop is the Glasswing Moth's.
-	PrismSwoop = &Attack{ID: 32, Name: "Prism Swoop", Range: 4.5, Harm: 6, Cooldown: 2.8}
+	PrismSwoop = &Attack{ID: 32, Name: "Prism Swoop", Range: 4.5, Harm: 6, Cooldown: 2.8, Parry: true}
 	// DazzlingDust is its special: a burst round it.
 	DazzlingDust = &Attack{ID: 33, Name: "Dazzling Dust", Range: 2.7, Harm: 8, Cooldown: 8, Around: true}
 	// VineWhip is the Vine Lash's. It is rooted, so its reach is its strip's.
-	VineWhip = &Attack{ID: 34, Name: "Vine Whip", Range: 4.5, Harm: 8, Cooldown: 2.5}
+	VineWhip = &Attack{ID: 34, Name: "Vine Whip", Range: 4.5, Harm: 8, Cooldown: 2.5, Parry: true}
 	// SpinLash is its special: a burst round it.
 	SpinLash = &Attack{ID: 35, Name: "Blossom Spin-Lash", Range: 2.7, Harm: 10, Cooldown: 8, Around: true}
 )

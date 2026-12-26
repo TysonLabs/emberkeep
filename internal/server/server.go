@@ -209,6 +209,7 @@ type player struct {
 	// wardFrom until wardUntil.
 	guard                 *combat.Guard
 	guardFrom, guardUntil float64
+	block                 holding // the held block (block.go)
 	// swungAt is when their last blow that swings something landed.
 	swungAt             float64
 	ward                int
@@ -595,7 +596,7 @@ func (s *Server) Leave(who int) {
 	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
 	p.friendsTold = [dungeon.MaxParty]proto.Vitals{} // their next game knows nothing
-	p.fighting, p.blows = false, nil
+	p.fighting, p.blows, p.block = false, nil, holding{}
 	p.landSteps = landHistory{}
 	s.dropOwn(p)
 	s.leaveWard(p) // #443
@@ -708,6 +709,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Roll:
 		s.roll(p)
+		return 0
+	case proto.Block:
+		s.block(p, r.On)
 		return 0
 	case proto.Emote:
 		s.emote(p, r)

@@ -73,6 +73,29 @@ type Fluidity struct {
 	Attack     Attack     `json:"attack"`
 	Roll       Roll       `json:"roll"`
 	JumpCrit   JumpCrit   `json:"jump_crit"`
+	Block      Block      `json:"block"`
+}
+
+// Block is the shield held up with the right mouse button, and the Perfect
+// Parry (#635). The server judges both.
+type Block struct {
+	// HarmShare is the share of a hit's harm that gets through, for a hit
+	// from within ArcDeg of the way the keeper faces.
+	HarmShare float64 `json:"harm_share"`
+	ArcDeg    float64 `json:"arc_deg"`
+	// MoveShare is the share of its speed the body keeps behind the shield.
+	MoveShare float64 `json:"move_share"`
+	// ParryMS is how long before a melee blow lands the shield may have gone
+	// up to parry it. A press sooner than ParryRestMS after the last one only
+	// blocks.
+	ParryMS     float64 `json:"parry_ms"`
+	ParryRestMS float64 `json:"parry_rest_ms"`
+	// ReelMS is how long a common creature reels from a parry. CounterMS is
+	// how long the keeper's next blow then stays a counter, which does
+	// CounterHarmFactor times the harm.
+	ReelMS            float64 `json:"reel_ms"`
+	CounterMS         float64 `json:"counter_ms"`
+	CounterHarmFactor float64 `json:"counter_harm_factor"`
 }
 
 // Roll is what a dodge roll does for the keeper besides moving them (#635).
@@ -419,6 +442,14 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 		{"roll.untouchable_start_ms", f.Roll.UntouchableStartMS, leastRollOpen, ms(pose.RollTime) - leastRollOpen, "in the middle of the roll: its first and last 50 ms are open"},
 		{"roll.untouchable_ms", f.Roll.UntouchableMS, 0, ms(pose.RollTime) - leastRollOpen - f.Roll.UntouchableStartMS, fmt.Sprintf("from 0, and with untouchable_start_ms at most %v: the last 50 ms of the roll are open", ms(pose.RollTime)-leastRollOpen)},
 		{"jump_crit.harm_factor", f.JumpCrit.HarmFactor, 1, mostCritHarm, ""},
+		{"block.harm_share", f.Block.HarmShare, 0, 1, ""},
+		{"block.arc_deg", f.Block.ArcDeg, 30, 360, ""},
+		{"block.move_share", f.Block.MoveShare, leastMoveShare, 1, ""},
+		{"block.parry_ms", f.Block.ParryMS, 180, 220, ""},
+		{"block.parry_rest_ms", f.Block.ParryRestMS, 2 * f.Block.ParryMS, 2000, "from twice parry_ms to 2000: tapping never parries all the time"},
+		{"block.reel_ms", f.Block.ReelMS, 0, 2000, ""},
+		{"block.counter_ms", f.Block.CounterMS, 0, 10000, ""},
+		{"block.counter_harm_factor", f.Block.CounterHarmFactor, 1, mostCritHarm, ""},
 
 		{"aim.chest_max_deg", a.ChestMaxDeg, 0, mostUpperDeg, ""},
 		{"aim.neck_max_deg", a.NeckMaxDeg, 0, math.Min(mostNeckDeg, mostUpperDeg-a.ChestMaxDeg), fmt.Sprintf("from 0 to %v (the neck's range), and chest_max_deg and neck_max_deg together at most %v: the body never twists backward", float64(mostNeckDeg), float64(mostUpperDeg))},

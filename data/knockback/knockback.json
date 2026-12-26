@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "FIRST GUESSES (#639): the numbers wait for Design and the playtest. A weapon that hits seldom drains more with each hit, so that all of them break a poise about as often. The end boss has poise 0, so he is never staggered: any stagger of his moves weapon pairs that are at the edge of their balance band already. Every push_blocks is 0: the weapons were balanced without a push, and the Sword & Shield's combo is locked (#606). See knockback/knockback.json in docs/tooling.md.",
+  "note": "FIRST GUESSES (#639): the numbers wait for Design and the playtest. A weapon that hits seldom drains more with each hit, so that all of them break a poise about as often. The end boss has poise 0 and a timed_poise: no hit drains him, because a stagger from hits moves weapon pairs that are at the edge of their balance band already. Only a perfect parry, the counter after it and a roll through his attack do (#635). Every push_blocks is 0: the weapons were balanced without a push, and the Sword & Shield's combo is locked (#606). See knockback/knockback.json in docs/tooling.md.",
   "basic_rest_s": 1,
   "weapons": {
     "sword_shield": {"push_blocks": 0, "poise": 14, "heavy": {"finisher": 10, "shield_slam": 15, "shield_bang": 15, "shield_charge": 15}},
@@ -20,12 +20,12 @@
     "storm_rod": {"push_blocks": 0, "poise": 15},
     "spear": {"push_blocks": 0, "poise": 15, "heavy": {"sky_drop": 20}}
   },
-  "poise": {"on": true, "window_s": 2.2, "harm_factor": 1.25, "immune_s": 8, "refills_after_s": 10},
+  "poise": {"on": true, "window_s": 2.2, "harm_factor": 1.25, "immune_s": 8, "refills_after_s": 10, "parry_share": 0.34, "counter_share": 0.1, "roll_share": 0.1},
   "ranks": {
     "common": {"resists": 0, "poise": 0},
     "strong": {"resists": 0.75, "poise": 100},
     "boss": {"resists": 1, "poise": 150},
-    "end_boss": {"resists": 1, "poise": 0}
+    "end_boss": {"resists": 1, "poise": 0, "timed_poise": 100}
   },
   "creatures": {
     "swamp_bear": {"resists": 0.75, "poise": 100},

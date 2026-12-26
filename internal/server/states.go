@@ -17,20 +17,17 @@ import (
 func (s *Server) raise(p *player, b blow) {
 	g := b.skill.Guard
 	p.guard, p.guardFrom, p.guardUntil = g, b.lands, b.lands+g.Seconds
-	s.tellIn(p.in, nil, proto.Guarded{Who: p.number, From: p.guardFrom, Until: p.guardUntil})
+	s.tellIn(p.in, nil, s.guardSaid(p))
 }
 
-// lower ends a player's raised shield at once: a dodge roll, the weapon
+// lower ends a player's raised shield and held block at once: a dodge roll, the weapon
 // put away, going down or leaving a run. Everyone in their world is told
 // it is down, if it was still up.
 func (s *Server) lower(p *player) {
-	if p.guard == nil {
-		return
-	}
-	up := s.now < p.guardUntil
-	p.guard, p.guardFrom, p.guardUntil = nil, 0, 0
+	up := p.block.up || p.guard != nil && s.now < p.guardUntil
+	p.guard, p.guardFrom, p.guardUntil, p.block.up = nil, 0, 0, false
 	if up {
-		s.tellIn(p.in, nil, proto.Guarded{Who: p.number, From: s.now, Until: s.now})
+		s.tellIn(p.in, nil, s.guardSaid(p))
 	}
 }
 
@@ -53,7 +50,7 @@ func (s *Server) guarded(p *player, by *thing, harm int, at float64) int {
 	if harm <= 0 {
 		return harm
 	}
-	taken := p.guards(by, harm, at)
+	taken := min(p.guards(by, harm, at), p.behind(by, harm, at)) // the better one, not both (#635)
 	for _, o := range s.players {
 		if s.shelters(o, p) {
 			taken = min(taken, o.guards(by, harm, at)) // Umbrella (#481)

@@ -85,5 +85,15 @@
   },
   "jump_crit": {
     "harm_factor": 1.25
+  },
+  "block": {
+    "harm_share": 0.5,
+    "arc_deg": 120,
+    "move_share": 0.45,
+    "parry_ms": 200,
+    "parry_rest_ms": 600,
+    "reel_ms": 1000,
+    "counter_ms": 4000,
+    "counter_harm_factor": 1.5
   }
 }
