@@ -366,6 +366,37 @@ func TestArenaStopsOutgoingArrow(t *testing.T) {
 	}
 }
 
+func TestArenaLetsAnArrowOutsideFlyOn(t *testing.T) {
+	t.Parallel()
+	s, a, _, cs := arenaFight(t, "Ann", "Bob")
+	p := s.at(cs[1].who)
+	stepTo(s, cs[1], offEdge(s, a.pocket, 3))
+	pass(s, .05)
+	s.fireWay(p, blow{skill: &combat.Of(progress.Bow).Basic, family: progress.Bow, lands: s.now}, [3]float64{0, 1, 0})
+	stepTo(s, cs[1], offEdge(s, a.pocket, -2))
+	pass(s, .1)
+	if p.arena != a || len(s.shots) != 1 {
+		t.Fatalf("in the fight %v, %d arrows fly", p.arena == a, len(s.shots))
+	}
+}
+
+func TestArenaShotAtARestingBossBounces(t *testing.T) {
+	t.Parallel()
+	s, a, boss, cs := arenaFight(t, "Ann")
+	pass(s, sparCue)
+	p := s.at(cs[0].who)
+	s.bossReset(a)
+	from := chest(boss.pos)
+	from[0] += boss.girth + 1
+	f := &shot{in: p.in, by: p, skill: &combat.Of(progress.Bow).Basic, family: progress.Bow, from: from, dir: [3]float64{-1, 0, 0}, pos: from, at: s.now, last: s.now}
+	s.Events(p.number)
+	s.now += .1
+	s.flyShot(f)
+	if e, ok := last[proto.Hurt](s.Events(p.number)); !ok || e.ID != boss.id || e.Harm != 0 {
+		t.Fatalf("the arrow shows %+v, %v", e, ok)
+	}
+}
+
 func TestArenaResetUnmarksBoss(t *testing.T) {
 	t.Parallel()
 	s, _, boss, cs := arenaFight(t, "Ann")

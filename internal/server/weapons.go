@@ -399,9 +399,9 @@ func (s *Server) flyShots() {
 }
 
 // A shot from a sealed fight stops at its last step inside the wall.
-func (f *shot) leavesArena(to [3]float64) bool {
+func (f *shot) leavesArena(from, to [3]float64) bool {
 	a := f.by.arena
-	return a.shut() && a.world() == f.in && !a.edge.Holds(to[0], to[2], -physics.HalfWidth)
+	return a.shut() && a.world() == f.in && a.edge.Holds(from[0], from[2], -physics.HalfWidth) && !a.edge.Holds(to[0], to[2], -physics.HalfWidth)
 }
 
 // flyShot moves one shot on, and gives whether it stopped.
@@ -429,7 +429,7 @@ func (s *Server) flyShot(f *shot) bool {
 		for i := range to {
 			to[i] = f.from[i] + f.dir[i]*f.gone
 		}
-		if f.leavesArena(to) {
+		if f.leavesArena(from, to) {
 			f.gone = fromGone
 			return s.burst(f, f.at+fromGone/sh.Speed)
 		}
@@ -441,7 +441,7 @@ func (s *Server) flyShot(f *shot) bool {
 		for _, t := range s.things {
 			at, ok := shotMeets(from, to, t, sh.Width)
 			when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
-			if ok && !(blocked && blockAt <= at) && walled(f.by, t) {
+			if ok && !(blocked && blockAt <= at) {
 				s.bounces(f.by, t, when) // #670
 			}
 			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || (sh.Hops != nil || sh.Through > 0) && slices.Contains(f.hit, t) || f.passes(t) {
