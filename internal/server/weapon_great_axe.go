@@ -56,11 +56,12 @@ func (s *Server) axeGround(p *player, b blow) bool {
 		s.showArea(p.in, p, b.family, b.n, look, area, b.lands, b.lands+axeShown(area))
 	}
 	var beaten []*thing
+	harm, crit := s.critical(p, b.skill.Harm, b.lands)
 	for _, t := range s.things {
 		if len(ways) == 1 || lands(ways[0], t) || !lands(ways[1], t) && !lands(ways[2], t) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
-		if s.hurt(p, t, b.skill.Harm, b.lands) {
+		if s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit) {
 			beaten = append(beaten, t)
 			continue
 		}

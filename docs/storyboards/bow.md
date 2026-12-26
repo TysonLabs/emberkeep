@@ -16,7 +16,8 @@ Numbers are as built. "New code" is for what the board adds; every shot needs a 
 
 | Level | Skill | Key line | Shape and size | Effect | Harm | Wait | New code |
 |---|---|---|---|---|---|---|---|
-| Basic | Arrow | "Hold to draw, let go to shoot!" | One shot, range 24 | A thin streak | 12 (15 at the brightest moment) | none | none |
+| Basic | Quick Shot | "Tap for a quick arrow. Hold for a mighty one!" | One shot, range 24. Held to the full: through two more enemies (#606) | A thin cream and gold streak | 3 for a tap, 15 at the full draw | none | none |
+| Key 1 | Volley (#606) | see `data/weapons/bow.json` | Three shots 15° apart, range 16 | Three streaks and a gold ring at the bow | 7 each | 6 s | `signature` |
 | 1 | Rain of Arrows | "Pick a spot. Arrows rain down on it!" | Circle radius 2.5, up to 16 away | Streaks for 2 s, then a small field of arrows | 6 every 0.5 s | 8 s | none |
 | 2 | Leap Back | "Jump back out of danger!" | You, 6 blocks back (`move`) | Toes up, bow overhead | none | 8 s | none |
 | 4 | Triple Shot | "Shoot three arrows at once!" | Three shots 12° apart, range 20 (`count`, `spread_deg`) | Three lines open like a hand | 8 each | 6 s | none |

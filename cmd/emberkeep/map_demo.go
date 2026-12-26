@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
 
@@ -65,6 +66,9 @@ func demoMap(g *game, what string) {
 	case "friends":
 		g.others[3] = &other{name: "Ada", shown: [3]float64{x - 90, 200, z + 50}}
 		g.others[4] = &other{name: "Wilhelmina", shown: [3]float64{float64(kx), 200, float64(kz)}}
+	case "friend":
+		g.party.Members = []proto.PartyKeeper{{Who: me, Name: "Ann"}, {Who: 2, Name: "Bo"}}
+		g.rpg.world.chosen = mapMark{kind: mapFriend, id: "2"}.key()
 	case "no-quests", "no-family", "no-secrets", "no-danger":
 		keep(mapRegion)
 		g.rpg.world.off[map[string]mapGroup{"no-quests": mapQuests, "no-family": mapFamily, "no-secrets": mapSecrets, "no-danger": mapDanger}[name]] = true

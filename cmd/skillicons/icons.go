@@ -46,6 +46,7 @@ var Icons = []Icon{
 	{"triple_shot", "Triple Shot", tripleShot},
 	{"piercing_arrow", "Piercing Arrow", piercingArrow},
 	{"snare_arrow", "Snare Arrow", snareArrow},
+	{"volley", "Volley", volley},
 	{"fire_ring", "Fire Ring", fireRing},
 	{"flame_line", "Flame Line", flameLine},
 	{"fireball", "Fireball", fireball},
@@ -161,6 +162,15 @@ func tripleShot(c *canvas) {
 	arrow(c, 8, 40, 42, 22)
 	arrow(c, 8, 40, 38, 10)
 	c.sparkle(42, 40, 2)
+}
+
+// Volley: three arrows side by side, wide apart, out of one gold ring.
+func volley(c *canvas) {
+	c.band(24, 40, 9, 5, 2, 0, 0, gold)
+	c.band(24, 40, 8.5, 4.5, 1, 200, 340, goldLight)
+	arrow(c, 19, 37, 7, 13)
+	arrow(c, 29, 37, 41, 13)
+	arrow(c, 24, 38, 24, 5)
 }
 
 // Piercing Arrow: one arrow through two gold rings, a bright trail behind.

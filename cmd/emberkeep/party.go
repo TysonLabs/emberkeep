@@ -385,8 +385,7 @@ func drawKeeperGlyph(scale, x, y, side float32, c color.RGBA) {
 // --- The HUD ---
 
 // drawPartyHUD draws the friends in the party at the top left (partyhud.go),
-// and a friend's invitation; and, for a
-// keeper alone in a dungeon, the hearth embers left, over their own
+// a friend's invitation and the way to a party far away; and, for a keeper alone in a dungeon, the hearth embers left, over their own
 // health when it shows.
 func (s *scene) drawPartyHUD(g *game, embers bool) {
 	k := s.hud
@@ -398,6 +397,10 @@ func (s *scene) drawPartyHUD(g *game, embers bool) {
 		k.Box(ui.Rect{X: x, Y: y, W: friendWide, H: inviteTall}, ui.Panel, ui.Gold, ui.BorderWidth)
 		k.Icon(x+8, y+8, 20, ui.IconFriends, ui.Gold)
 		k.Label(x+36, y+(inviteTall-float32(ui.Body))/2, inv.Name+" · Join", ui.Body, ui.Strong, ui.Gold)
+		y += inviteTall
+	}
+	if g.partyWarpShown() {
+		s.drawPartyWarp(y + 4) // partywarp.go
 	}
 	if d := g.dungeon; embers && d != nil && d.windsMost > 0 {
 		// The hearth embers left: an ember and its count, over the health.

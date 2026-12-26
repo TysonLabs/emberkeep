@@ -592,6 +592,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
 		b.react(local, now)
+		b.staggered = g.reels(id, now)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {
 			size = 1

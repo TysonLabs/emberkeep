@@ -87,3 +87,63 @@ func TestALoadoutIsChecked(t *testing.T) {
 		}
 	}
 }
+
+// A signature skill (#606: Volley) is on key 1 for a keeper who never chose
+// their bar. One who did keeps every skill they have on it, in its slot, and
+// what would have come to it still comes.
+func TestASignatureSkillTakesKeyOneOnlyFromAKeeperWhoNeverChose(t *testing.T) {
+	old, w := five(), five()
+	w.Skills = append(w.Skills, Skill{ID: "sig", Level: 1, Name: "Signature", Act: pose.Slam, Harm: 1, Wait: 1})
+	w.Signature = 6
+	for level, want := range map[int][progress.BarSlots]int{1: {6, 1}, 2: {6, 1, 2}, 4: {6, 1, 2, 3}, 6: {6, 1, 2, 3}, 8: {6, 1, 2, 3}} {
+		if got := w.Bar(level, slots{}); got != want {
+			t.Errorf("level %d, never chosen: %v, want %v", level, got, want)
+		}
+	}
+	for _, kept := range []slots{{1}, {2, 1}, {4}, {8, 2, 4, 6}, {0, 0, 1, 0}, {6, 1, 0, 2}} {
+		for level := 1; level <= progress.MaxLevel; level++ {
+			was, is := old.Bar(level, kept), w.Bar(level, kept)
+			for i, n := range was {
+				if is[i] != n {
+					t.Errorf("level %d, kept %v: the bar was %v and is %v", level, kept, was, is)
+					break
+				}
+			}
+		}
+	}
+	// Chosen, it is kept by its own number, and the first skill by its own.
+	bar := [progress.BarSlots]int{1, 6, 2, 0}
+	if kept := w.Loadout(bar); kept != (slots{1, SignatureNumber, 2, 0}) || w.CheckLoadout(2, kept) != nil || w.Bar(2, kept) != bar {
+		t.Errorf("a bar of both: kept %v, back %v, %v", kept, w.Bar(2, kept), w.CheckLoadout(2, kept))
+	}
+	if err := w.CheckLoadout(8, slots{SignatureNumber, SignatureNumber}); !errors.Is(err, ErrSkillTwice) {
+		t.Errorf("the signature twice: %v", err)
+	}
+	if err := old.CheckLoadout(8, slots{SignatureNumber}); !errors.Is(err, ErrNoSkill) {
+		t.Errorf("a signature the weapon has not got: %v", err)
+	}
+}
+
+func TestAQuestsSkillGoesToKeyOne(t *testing.T) {
+	for _, c := range []struct{ bar, want [progress.BarSlots]int }{
+		{[4]int{6, 1, 0, 0}, [4]int{1, 6, 0, 0}},
+		{[4]int{1, 2, 3, 0}, [4]int{1, 2, 3, 0}},
+		{[4]int{6, 2, 3, 4}, [4]int{1, 2, 3, 4}}, // it was not on the bar
+	} {
+		if got := ToKeyOne(c.bar, 1); got != c.want {
+			t.Errorf("%v: %v, want %v", c.bar, got, c.want)
+		}
+	}
+}
+
+// A saved bar with room gets no Volley by itself.
+func TestSavedBowLoadoutKeepsEmptySlots(t *testing.T) {
+	w := Of(progress.Bow)
+	kept := slots{2, 1}
+	if err := w.CheckLoadout(2, kept); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.Bar(2, kept); got != [4]int{2, 1} {
+		t.Fatalf("saved bar %v became %v", kept, got)
+	}
+}

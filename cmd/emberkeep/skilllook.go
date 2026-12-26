@@ -51,6 +51,7 @@ var skillLooks = map[string]skillLook{
 	"spin_slash":     {around: "spin_slash"},
 	"shield_charge":  {move: "shield_charge"},
 	"leap_back":      {move: "leap_back"},
+	"volley":         {shot: "volley"},
 	"triple_shot":    {shot: "triple_shot"},
 	"piercing_arrow": {shot: "piercing_arrow"},
 	"snare_arrow":    {pin: snareVines},

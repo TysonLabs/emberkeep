@@ -105,6 +105,8 @@ type pocket struct {
 	dawns   int     // the sunrises it has counted
 	dawn    bool    // a sunrise waits for the keepers to be out of its clear reach
 
+	scale partyScale // how strong they are in this fight (partyscale.go)
+
 	challenge challenge // its boss's Heroic challenge and clock (heroic.go, #635)
 }
 
@@ -422,6 +424,7 @@ func (s *Server) pocketTick() {
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
 			s.pocketFight(pk)
+			s.pocketScale(pk) // #609
 			s.fightCounts(pk)
 		}
 	}

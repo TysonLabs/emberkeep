@@ -115,6 +115,11 @@ type Weapon struct {
 	// Its harm and shape are in fluidity.json (Blow).
 	Finisher string
 	Skills   []Skill
+	// Signature is the place of the skill key 1 has unless the keeper chose
+	// another (#606: Volley), or 0 for a weapon whose first skill is that. It
+	// is the last place, so that the others keep theirs, and open from
+	// level 1 (loadout.go).
+	Signature int
 	// Twists are the two choices at each pick place, and Masteries those of
 	// the last one (#477, twists.go). twisted holds the weapon with each
 	// set of picks made so far.

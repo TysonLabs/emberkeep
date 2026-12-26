@@ -44,6 +44,7 @@ func TestALockedSkillIsRefused(t *testing.T) {
 	if got := combat.Of(progress.Bow).Pick(piercing); got == nil || got.Level != 6 {
 		t.Fatalf("the Bow's Piercing Arrow is %+v", got)
 	}
+	p.char.Loadout[progress.Bow] = [progress.BarSlots]uint8{6} // off the default bar (#606)
 	p.char.Weapons[progress.Bow].Level = 5
 	if struck(t, s, ann, bob, piercing) {
 		t.Fatal("Piercing Arrow was used at weapon level 5")
@@ -64,7 +65,7 @@ func TestAStrikeOutsideTheLoadoutIsRefused(t *testing.T) {
 	t.Parallel()
 	s, ann, bob, _ := armed(t, progress.Bow, 6, 0)
 	bow := *combat.Of(progress.Bow)
-	bow.Skills = nil
+	bow.Skills, bow.Signature = nil, 0
 	for _, l := range []int{1, 2, 4, 6, 8} {
 		sk := combat.Of(progress.Bow).Skills[0]
 		sk.Level = l
@@ -141,6 +142,7 @@ func TestPiercingArrowFliesFarAndHits(t *testing.T) {
 	far := combat.Of(progress.Bow).Basic.Shot.Range + 2 // past the basic arrow's reach
 	s, ann, _, dummy := armed(t, progress.Bow, far, 0)
 	s.at(ann.who).char.Weapons[progress.Bow].Level = 6
+	s.at(ann.who).char.Loadout[progress.Bow] = [progress.BarSlots]uint8{6} // off the default bar (#606)
 	s.Handle(ann.who, proto.Strike{Skill: piercing, Yaw: 0})
 	pass(s, pa.Act.HitTime()+far/pa.Shot.Speed+0.2)
 	// Its harm grows with the weapon's level, as every skill's (#367).

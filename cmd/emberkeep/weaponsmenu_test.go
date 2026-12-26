@@ -110,7 +110,7 @@ func TestTheTwistsBadgeIsOnItsSkill(t *testing.T) {
 					c.Weapons[f].Twists.Picks[at] = uint8(i + 1)
 				}
 				// Its skill is on the bar, whatever its place.
-				if tw.Skill > progress.BarSlots {
+				if tw.Skill > 0 && !w.OnBar(tw.Skill, progress.MaxLevel, c.Loadout[f]) {
 					c.Loadout[f] = keptAs(f, [progress.BarSlots]int{tw.Skill, 1, 2, 3})
 				}
 				found := false

@@ -28,7 +28,7 @@ func TestLevelsMakeEveryBlowHarder(t *testing.T) {
 		drawn, hit bool
 	}{
 		{name: "Shield Slam", f: progress.SwordShield, skill: 1, wait: slam.Act.HitTime(), was: slam.Harm, want: more(slam.Harm)},
-		{name: "Arrow", f: progress.Bow, wait: 2, was: fullDrawn(bow.Basic.Harm), want: fullDrawn(more(bow.Basic.Harm)), drawn: true},
+		{name: "Quick Shot", f: progress.Bow, wait: 2, was: fullDrawn(bow.Basic.Harm), want: fullDrawn(more(bow.Basic.Harm)), drawn: true},
 		{name: "Rain of Arrows", f: progress.Bow, skill: 1, spot: true, wait: 4, was: 4 * bow.Skills[0].Harm, want: 4 * more(bow.Skills[0].Harm)},
 		{name: "Fire Bolt", f: progress.FireStaff, wait: 2, was: staff.Basic.Harm, want: more(staff.Basic.Harm)},
 		{name: "Burning Ground", f: progress.FireStaff, skill: 1, spot: true, wait: 6, was: 8 * staff.Skills[0].Harm, want: 8 * more(staff.Skills[0].Harm)},
@@ -38,6 +38,7 @@ func TestLevelsMakeEveryBlowHarder(t *testing.T) {
 			s, ann, _, dummy := armed(t, c.f, 4, 0)
 			if top {
 				s.at(ann.who).char = maxedIn(c.f)
+				s.at(ann.who).char.Loadout[c.f] = [progress.BarSlots]uint8{1} // Rain of Arrows is not on the Bow's own bar at this level
 			}
 			r := proto.Strike{Skill: c.skill, Yaw: 0}
 			if c.spot {

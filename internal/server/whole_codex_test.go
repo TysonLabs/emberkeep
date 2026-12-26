@@ -31,7 +31,8 @@ func TestTheCodexTellsTheWeaponsHarm(t *testing.T) {
 			t.Errorf("%s has no page", f.ID())
 			continue
 		}
-		harms := map[string]int{w.Basic.Name: w.Basic.Harm}
+		// Of a drawn shot the page gives a tap's harm first (#606).
+		harms := map[string]int{w.Basic.Name: combat.Drawn(&w.Basic, 0).Harm}
 		for _, k := range w.Skills {
 			harms[k.Name] = k.Harm
 		}

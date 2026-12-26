@@ -11,16 +11,20 @@ import (
 )
 
 // What only a sound needs (protocol 29, #461): the server passes on what a
-// keeper's body does and what they build. It decides nothing.
+// keeper's body does and what they build. Of these only a jump (a quest's)
+// and a dodge roll decide anything.
 
-// motion tells the others that a player jumped or landed. A dodge roll is
-// told by roll.
+// motion tells the others that a player jumped, landed or started a dodge
+// roll, and takes the roll for what it does (dodge.go).
 func (s *Server) motion(p *player, r proto.Motion) {
-	if (r.What != proto.MotionJump && r.What != proto.MotionLand) || !finite(r.Force) || p.down {
+	if r.What < 0 || r.What >= proto.Motions || !finite(r.Force) || p.down {
 		return
 	}
 	if r.What == proto.MotionJump {
 		s.questJump(p)
+	}
+	if r.What == proto.MotionRoll {
+		s.dodgeRoll(p) // #635
 	}
 	s.tell(p, proto.Motioned{Who: p.number, What: r.What, Force: max(0, min(1, r.Force)), Pos: p.pos, At: s.now})
 }

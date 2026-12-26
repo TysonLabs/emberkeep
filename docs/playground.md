@@ -782,7 +782,7 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `burning-ground`, `ember-wave`, `ring-of-embers`, `weak-glow`, `double-spark` or `level-up`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `power-shot`, `volley`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `burning-ground`, `ember-wave`, `ring-of-embers`, `weak-glow`, `double-spark` or `level-up`. Not with `-motion`. See "Reviewing effects" |
 | `-vfx-sheet FILE` | none | Save a review sheet of every ability effect of `abilities.json`, each in third and then first person at its clearest moment, to this PNG file and exit. Goes with `-quality`, `-reduced`, `-material` and `-data`. See "Reviewing effects" |
 | `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
 | `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
@@ -893,7 +893,8 @@ window.
   - The ability effects of `abilities.json` (#355), each played again
     and again as the game plays it, at the weapons' own speeds, sizes
     and lives (`data/weapons`): `arrow` (the Bow's arrow
-    flies to the dummy and hits it), `bow-draw` (a full draw's star at
+    flies to the dummy and hits it), `power-shot` and `volley` (#606),
+    `bow-draw` (a full draw's star at
     the nock), `rain-of-arrows`, `burning-ground` (each on its circle
     round the dummy, for its whole life), `fire-bolt` (to the dummy),
     `ember-wave` (through the dummy to its range), `ring-of-embers` (in
@@ -1341,6 +1342,7 @@ game holds the sword and the shield.
 | `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A squash, a hop with the toes up and the bow overhead, a skidding landing (#478). The body stays in place: the move is the game's |
 | `bow-triple`, `bow-pierce`, `bow-snare` | Triple Shot, Piercing Arrow and Snare Arrow (#478), from the Bow's rest | Sat wide with the bow laid flat; one long lunge; down on one knee. All three have `bow-shot`'s timing |
 | `bow-idle`, `bow-ready`, `staff-idle`, `staff-run`, `staff-ready`, `censer-idle`, `censer-ready` | Each weapon stance alone, in place of Ready | One stance's own keys |
+| `bow-volley` | The Bow's Volley (#606) | Triple Shot's body, quicker: the hit at 220 ms |
 | `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose on the hit at 730 ms, the string hand following through to 840 ms. `volley.json`: a dip, then the bow raised to the sky and loosed on the hit at 420 ms |
 
 To see a blow go back down after it ends, chain the idle after it with

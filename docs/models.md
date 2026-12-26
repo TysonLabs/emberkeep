@@ -559,7 +559,8 @@ Two creatures of a kind do not move together: `Animator.Seed` sets the moments. 
 - The game knows two names (#639, `creature.Kind.LookOf`). `damaged` is
   worn below half its health, and taken off when it is healed to half or
   more. `staggered` is worn while its poise is broken, over `damaged`:
-  nothing sets that yet. A creature without a look by that name keeps its
+  the server does not say so yet (#639). A creature without it has a mark
+  over its head then (#635). A creature without a look by that name keeps its
   own parts. No creature has either yet.
 - `grudge` is worn by an Acorn Slinger who got away before and is back: his
   head with a bandage (`grudgeLook` in `cmd/emberkeep/moods.go`).

@@ -107,7 +107,7 @@ func readyRun(r *partRun) *partRun {
 func (r *partRun) use(n int, point [3]float64) {
 	r.t.Helper()
 	if f := r.ann.char.Hand; !r.onBar(r.ann, n) {
-		r.ann.char.Loadout[f] = [progress.BarSlots]uint8{uint8(r.skills[n-1].Level)} // the fifth
+		r.ann.char.Loadout[f] = r.held(r.ann).Loadout([progress.BarSlots]int{n}) // the fifth
 	}
 	r.Handle(r.ann.number, proto.Strike{Skill: n, Point: point})
 	if len(r.ann.blows) == 0 {
