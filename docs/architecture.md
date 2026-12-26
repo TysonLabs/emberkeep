@@ -2806,7 +2806,8 @@ placeholder for Design and the playtest.
   poise, and then it is full again. It is also full after `refills_after_s`
   without a drain, and when a ward is made whole.
 - The games are told with the messages they know: `Cancelled`, `Status` held
-  and `Status` open, a keeper who arrives too. No message says "staggered".
+  and `Status` open, a keeper who arrives too. `StatusStaggered` (protocol
+  36) is not sent yet: the change that turns poise on sends it.
 
 ## Season 1 gear (protocol 12, #323)
 
