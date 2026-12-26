@@ -27,6 +27,9 @@ go test ./internal/server -run TestWholeCareer -v
 
 ## Alone
 
+The Ember Censer's rows on this page are from before Hearth-Mend and Sanctuary Pulse (#606). After them it takes 3:25 for
+the dungeons and 4:34 for the end boss alone (`TestEveryWeaponDoesItsJob`).
+
 Minutes from the first door to the last foe, the mean of five runs; the test takes 24, with dice of its own. The levels are those a player has there: 1 in the
 Cellar, 4 in the Glasshouse, 6 in the Hollow, and 9 with an uncommon weapon at the Elemental. Only the four starters
 can be had at level 1; the others' times in the Cellar are to compare. **Careless** robots miss every fourth

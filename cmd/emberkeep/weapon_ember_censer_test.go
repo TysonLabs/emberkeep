@@ -60,3 +60,16 @@ func TestAFriendsHealShowsOverThem(t *testing.T) {
 		t.Error("the number stays")
 	}
 }
+
+func TestHearthMendMarksLeaveWithKeeper(t *testing.T) {
+	g := fighter()
+	g.others = map[int]*other{me + 1: {}, me + 2: {}}
+	g.hear([]proto.Event{
+		proto.Mended{Who: me + 1, By: me, Heal: 12},
+		proto.Mended{Who: me + 2, By: me, Heal: 12},
+		proto.Gone{Who: me + 1},
+	})
+	if len(g.blowSpots) != 1 || g.blowSpots[0].who != me+2 || len(g.mended) != 1 || g.mended[me+2] == nil {
+		t.Fatalf("rings %v, marks %v", g.blowSpots, g.mended)
+	}
+}

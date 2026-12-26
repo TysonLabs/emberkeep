@@ -311,3 +311,52 @@ func TestAPulseHelpsHalfwayInADungeon(t *testing.T) {
 		t.Errorf("Cat is told %+v", told)
 	}
 }
+
+func TestHearthMendKeepsItsChosenFriend(t *testing.T) {
+	t.Parallel()
+	m := fourMenders(t)
+	m.stand(m.bob, -12, 0)
+	m.hurt(m.bob, 50)
+	m.stand(m.cat, -6, 0)
+	m.click(0)
+	pass(m.Server, 0.25)
+	m.hurt(m.cat, 50) // hurt after launch, in the orb's path
+	pass(m.Server, 1)
+	if lost(m.bob) != 38 || lost(m.cat) != 50 {
+		t.Fatalf("Bob missing %d, Cat missing %d", lost(m.bob), lost(m.cat))
+	}
+}
+
+func TestHearthMendPrefersCloserAimOverGrazingHit(t *testing.T) {
+	t.Parallel()
+	m := fourMenders(t)
+	m.foe.pos = m.by(2, 1)
+	aligned := m.other(0, 10, -2)
+	m.click(0)
+	pass(m.Server, 1)
+	if hurtBy(aligned) == 0 {
+		t.Fatalf("better aligned enemy missed, grazing enemy lost %d", hurtBy(m.foe))
+	}
+}
+
+func TestHearthMendCannotReachAroundBrickCorner(t *testing.T) {
+	t.Parallel()
+	m := fourMenders(t)
+	at := chest(m.by(-6, 1))
+	m.blocksOf(m.ann.in).Set(int(math.Floor(at[0])), int(math.Floor(at[1])), int(math.Floor(at[2])), world.Brick)
+	m.stand(m.bob, -6.6, 1.0)
+	m.hurt(m.bob, 50)
+	m.click(0)
+	pass(m.Server, 0.21)
+	if len(m.shots) != 1 || !m.shots[0].said.Mends {
+		t.Fatal("no healing orb launched")
+	}
+	m.stand(m.bob, -6.6, 1.16)
+	if m.clear(m.ann.in, m.shots[0].pos, chest(m.bob.pos)) {
+		t.Fatalf("friend still in sight from %v to %v past %v", m.shots[0].pos, chest(m.bob.pos), at)
+	}
+	pass(m.Server, 1)
+	if lost(m.bob) != 50 {
+		t.Fatal("orb healed across the corner")
+	}
+}

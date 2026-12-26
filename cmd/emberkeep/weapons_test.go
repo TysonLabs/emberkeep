@@ -182,7 +182,7 @@ func TestTheFightingBarTooltips(t *testing.T) {
 		{progress.SwordShield, "Swing your sword. Three swings make a combo!", "Slam your shield and bash enemies in front of you!"},
 		{progress.Bow, "Tap for a quick arrow. Hold for a mighty one!", "Pick a spot. Arrows rain down on it!"},
 		{progress.FireStaff, "Shoot a bolt of golden light!", "Pick a spot. It burns enemies standing there!"},
-		{progress.EmberCenser, "Send a wave of warm embers ahead!", "Pick a spot. Friends inside the ring heal!"},
+		{progress.EmberCenser, "Send a light to a hurt friend. It finds them by itself!", "Pick a spot. Friends inside the ring heal!"},
 	} {
 		w := combat.Of(c.f)
 		row := fightRow(w, signatureBar)

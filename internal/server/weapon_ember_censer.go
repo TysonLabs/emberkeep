@@ -89,15 +89,20 @@ func (s *Server) hurtNear(p *player, from [3]float64, reach float64) *player {
 // one nearest its line, at most aim off it, in range and with no wall between.
 // It is nil when the reticle is on another thing that a shot may hit.
 func (s *Server) orbFoe(p *player, b blow, from, way [3]float64, aim float64) *thing {
-	out, on := s.under(p, b, from, way)
-	if on {
-		return out
+	// A graze by the orb's wide edge is not a reticle selection.
+	on, met := s.under(p, b, from, way)
+	if met && on == nil {
+		return nil // a prop or quest target
 	}
+	var out *thing
 	for _, t := range s.things {
 		at := onBody(t, from, way)
 		to, d := toward(from, at)
 		if !s.mayHurt(p, t, b.lands) || d > b.skill.Shot.Range+t.girth || !s.clear(p.in, from, at) {
 			continue
+		}
+		if t == on && b.target != nil && offBody(*b.target, t) <= t.girth+bodyRim {
+			return t
 		}
 		if off := combat.OffWay(way, to); off <= aim {
 			out, aim = t, off
@@ -121,7 +126,7 @@ func (s *Server) steerOrbs() {
 		}
 		var at [3]float64
 		switch {
-		case o.friend != nil && f.hurtFriend(o.friend):
+		case o.friend != nil && f.hurtFriend(o.friend) && s.mayHelp(f.by, o.friend):
 			at = chest(o.friend.pos)
 		case o.foe != nil && !slices.Contains(f.hit, o.foe) && s.has(o.foe) && s.mayHurt(f.by, o.foe, s.now):
 			at = onBody(o.foe, f.pos, f.dir)
