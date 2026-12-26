@@ -42,13 +42,26 @@ const standIn = 0.01
 // blocks, or is in its water. Off the world there is nothing to stand on.
 func Stands(w *world.World, pos [3]float64) (ground, water bool) {
 	const wide = HalfWidth - standIn
-	for a, size := range [3]float64{world.WorldSizeX, world.WorldSizeY, world.WorldSizeZ} {
-		if !(pos[a] >= 0 && pos[a] < size) {
-			return false, false
-		}
+	if !inWorld(pos) {
+		return false, false
 	}
 	// As waterAt looks for wading, a little over the feet.
-	y := pos[1] + 0.2
-	water = y-math.Floor(y) < w.WaterHeight(int(math.Floor(pos[0])), int(math.Floor(y)), int(math.Floor(pos[2])))
+	p := Player{Pos: pos}
+	water = p.waterAt(w, 0.2)
 	return filled(w, [3]float64{pos[0] - wide, pos[1] - standGap, pos[2] - wide}, [3]float64{pos[0] + wide, pos[1], pos[2] + wide}), water
+}
+
+// CanRoll checks the support and swimming rules of Step at the reported start.
+func CanRoll(w *world.World, pos [3]float64, onSolid bool) bool {
+	p := Player{Pos: pos}
+	return inWorld(pos) && (onSolid || supported(w, pos)) && !p.waterAt(w, Height/2)
+}
+
+func inWorld(pos [3]float64) bool {
+	for a, size := range [3]float64{world.WorldSizeX, world.WorldSizeY, world.WorldSizeZ} {
+		if !(pos[a] >= 0 && pos[a] < size) {
+			return false
+		}
+	}
+	return true
 }

@@ -1269,6 +1269,11 @@ func (g *game) tick(in physics.Input) {
 	}
 	in.Solids = g.solids() // the raised things a skill put up (#480)
 	in = g.overWay(in)     // washing that bounces, and a roof to slide (quest_roofs.go)
+	// A landing between reports may last only one tick before the next jump or roll.
+	rollReady := in.Roll && g.player.RollWait()*physics.RollGap <= physics.Tick
+	if g.player.OnGround && !rolling && (in.Jump || rollReady) && before != g.reported {
+		g.report(reportEvery)
+	}
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)

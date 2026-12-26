@@ -422,7 +422,9 @@ is refused if they are not.
 - **It is not for ground that lasts.** A roll through it ends, and then
   the ground is as before. No creature leaves such ground yet.
 - **The server decides** (`internal/server/dodge.go`). The game tells it
-  each roll (`Motion`, `MotionRoll`). A roll told sooner than
+  each roll (`Motion`, `MotionRoll`). The last reported position must
+  support a roll, on ground or a raised thing and out of deep water.
+  A roll told sooner than
   `physics.RollGap` less 0.2 s after the last that counted gives nothing.
   It does not pull the keeper back. The 0.2 s are for words that come late.
 - `Roll` is another word: it says that a blow, a channel or a tune is given

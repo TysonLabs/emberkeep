@@ -187,8 +187,9 @@ type player struct {
 	dodges         int        // clean dodges in this run
 	prev           [3]float64 // where the Moved before the last said: for fair hits
 	down, settling bool
-	rolled         float64 // when their last dodge roll that counted started, 0 for none (dodge.go)
-	leap           leap    // their way through the air (dodge.go)
+	rolled         float64 // when their last dodge roll that counted started (dodge.go)
+	hasRolled      bool
+	leap           leap // their way through the air (dodge.go)
 	downAt, upAt   float64
 	safeUntil      float64
 	// loadsUntil is until when a player who joined, or came back to the land, may still be at the

@@ -208,7 +208,7 @@ func TestAFallThatIsNoJumpIsNoCrit(t *testing.T) {
 	fall := func(from float64) bool {
 		for i := 1; i < 8; i++ {
 			say(from - 32*math.Pow(float64(i)*0.05, 2))
-			if s.jumpFalls(p) {
+			if s.jumpFalls(p, s.now) {
 				return true
 			}
 		}
@@ -218,7 +218,7 @@ func TestAFallThatIsNoJumpIsNoCrit(t *testing.T) {
 		for _, h := range leapOf(0.45) {
 			say(h)
 		}
-		return s.jumpFalls(p)
+		return s.jumpFalls(p, s.now)
 	}
 	say(0)
 	if !leapt() {
@@ -242,6 +242,13 @@ func TestAFallThatIsNoJumpIsNoCrit(t *testing.T) {
 	if leapt() {
 		t.Error("the way up on a raised thing counts")
 	}
+	say(3)
+	for _, h := range leapOf(0.45) {
+		say(3 + h)
+	}
+	if s.jumpFalls(p, s.now) {
+		t.Error("a jump from a raised thing counts")
+	}
 }
 
 // Only a melee hit: an arrow let go in the fall of a jump is none.
@@ -264,5 +271,95 @@ func TestAnArrowIsNoJumpCrit(t *testing.T) {
 	}
 	if crit || hits == 0 {
 		t.Errorf("%d hits, a crit %v", hits, crit)
+	}
+}
+
+// A roll at the very start of the server's time counts, and its wait too.
+func TestUntouchableBeforeFirstTick(t *testing.T) {
+	t.Parallel()
+	s, ann, _, _ := fight(t)
+	p := s.at(ann.who)
+	s.Handle(ann.who, proto.Motion{What: proto.MotionRoll})
+	s.Tick(0.2)
+	if !p.untouchable(s.now) {
+		t.Fatal("first roll lost its middle")
+	}
+	s.Handle(ann.who, proto.Motion{What: proto.MotionRoll})
+	if p.untouchable(0.4) {
+		t.Fatal("second roll bypassed the wait")
+	}
+}
+
+// No roll starts in the air, so one told from there counts for nothing.
+func TestOnlyRollsOnGroundCount(t *testing.T) {
+	t.Parallel()
+	s, ann, _, _ := fight(t)
+	p := s.at(ann.who)
+	pos := p.pos
+	pos[1] += 2
+	s.Tick(0.2)
+	s.Handle(ann.who, proto.Moved{Pos: pos})
+	s.Handle(ann.who, proto.Motion{What: proto.MotionRoll})
+	if p.untouchable(s.now + 0.2) {
+		t.Fatal("a roll reported in midair counted")
+	}
+}
+
+// A late tick judges the jump at the moment the blow landed.
+func TestFallOfAJumpAtHitOnLateTick(t *testing.T) {
+	t.Parallel()
+	s, ann, _, _ := fight(t)
+	pos := s.at(ann.who).pos
+	for i, h := range leapOf(0.45) {
+		s.Tick(0.05)
+		s.Handle(ann.who, proto.Moved{Pos: [3]float64{pos[0], pos[1] + h, pos[2]}})
+		if i == 2 {
+			s.Handle(ann.who, proto.Strike{})
+		}
+	}
+	s.Tick(0.3)
+	if got := events[proto.Hurt](s, ann.who); len(got) != 1 || got[0].Crit != proto.CritJump {
+		t.Fatalf("hit due during the fall: %+v", got)
+	}
+}
+
+// All three ways of a forked chop are the same hit.
+func TestFallOfAJumpGreatAxeFork(t *testing.T) {
+	t.Parallel()
+	r := axeRun(t, 1)
+	side := r.other(0, 4*math.Cos(28*math.Pi/180), 4*math.Sin(28*math.Pi/180))
+	pos := r.ann.pos
+	r.Handle(r.ann.number, proto.Strike{Skill: axeChop})
+	lands := r.ann.blows[0].lands
+	for i, h := range leapOf(0.45) {
+		at := lands - 0.42 + float64(i)*0.05
+		pass(r.Server, at-r.now)
+		r.Handle(r.ann.number, proto.Moved{Pos: [3]float64{pos[0], pos[1] + h, pos[2]}})
+	}
+	passTo(r.Server, lands)
+	if a, b := hurtBy(r.foe), hurtBy(side); a != 38 || b != a {
+		t.Fatalf("middle took %d, side took %d", a, b)
+	}
+}
+
+// A late tick can leave a second turn due before the next Moved.
+func TestFallOfAJumpDoesNotReachAnEarlierSpin(t *testing.T) {
+	t.Parallel()
+	r := axeRun(t)
+	r.Handle(r.ann.number, proto.Strike{Skill: axeSpin})
+	start := r.ann.pos
+	report := func(age float64) {
+		pos := start
+		pos[1] += physics.JumpHeight(age)
+		r.Handle(r.ann.number, proto.Moved{Pos: pos})
+	}
+	passTo(r.Server, r.ann.blows[0].lands-0.01)
+	report(0.25)
+	r.Tick(0.54)
+	report(0.5)
+	r.Events(r.ann.number)
+	r.Tick(0.01)
+	if got := events[proto.Hurt](r.Server, r.ann.number); len(got) != 1 || got[0].Crit != proto.CritNone {
+		t.Fatalf("overdue turn used a later descent: %+v", got)
 	}
 }

@@ -23,10 +23,14 @@ const rollSlack = 0.2
 // after the last gives no untouchable middle, and nothing else happens to
 // it: the keeper's body rolls all the same.
 func (s *Server) dodgeRoll(p *player) {
-	if p.rolled > 0 && s.now-p.rolled < physics.RollGap-rollSlack {
+	if p.hasRolled && s.now-p.rolled < physics.RollGap-rollSlack {
 		return
 	}
-	p.rolled = s.now
+	w := s.blocksOf(p.in)
+	if w == nil || !physics.CanRoll(w, p.pos, s.onSolid(p, p.pos)) {
+		return
+	}
+	p.rolled, p.hasRolled = s.now, true
 }
 
 // untouchable says whether a player is in the middle of a dodge roll at a
@@ -34,7 +38,7 @@ func (s *Server) dodgeRoll(p *player) {
 func (p *player) untouchable(at float64) bool {
 	r := fluidity.Tuned().Roll
 	from := p.rolled + r.UntouchableStartMS/1000
-	return p.rolled > 0 && at >= from && at < from+r.UntouchableMS/1000
+	return p.hasRolled && at >= from && at < from+r.UntouchableMS/1000
 }
 
 // leap is a player's way through the air, from what their game says of
@@ -74,9 +78,9 @@ func (s *Server) leaps(p *player, pos [3]float64) {
 	}
 	ground, water := physics.Stands(w, pos)
 	switch {
-	case water:
+	case water || s.onSolid(p, pos):
 		*l = leap{}
-	case ground || s.onSolid(p, pos):
+	case ground:
 		*l = leap{stood: true, from: pos[1]}
 	case l.stood:
 		if !l.off {
@@ -100,26 +104,26 @@ func (s *Server) onSolid(p *player, pos [3]float64) bool {
 	return false
 }
 
-// jumpFalls says whether a player falls from a jump now. They went up by
+// jumpFalls says whether a player falls from a jump at the hit. They went up by
 // more than a step and come down, no later than a jump of physics would: a
 // step down, a fall off a ledge and a body held in the air are none. The
 // words come late or early, so the jump may look leapSlack longer or
 // shorter.
-func (s *Server) jumpFalls(p *player) bool {
+func (s *Server) jumpFalls(p *player, at float64) bool {
 	l := p.leap
-	if !l.off || !l.falls || s.now-l.toldAt > leapStale || s.now-l.offAt < physics.JumpRise-leapSlack || !(l.top > l.from+physics.StepHeight) {
+	if !l.off || !l.falls || at < l.toldAt || at-l.toldAt > leapStale || at-l.offAt < physics.JumpRise-leapSlack || !(l.top > l.from+physics.StepHeight) {
 		return false
 	}
 	t := math.Max(physics.JumpRise, l.toldAt-l.offAt-leapSlack)
 	return p.pos[1] <= l.from+physics.JumpHeight(t)+leapOver
 }
 
-// critical gives the harm of a player's melee hit that lands now, and what
+// critical gives the harm of a player's melee hit at its landing time, and what
 // kind of critical hit it is: proto.CritJump in the fall of a jump, else
 // proto.CritNone. A counter after a parry has its place here.
-func (s *Server) critical(p *player, harm int) (int, int) {
+func (s *Server) critical(p *player, harm int, at float64) (int, int) {
 	f := fluidity.Tuned().JumpCrit.HarmFactor
-	if harm <= 0 || f <= 1 || !s.jumpFalls(p) {
+	if harm <= 0 || f <= 1 || !s.jumpFalls(p, at) {
 		return harm, proto.CritNone
 	}
 	return int(math.Round(float64(harm) * f)), proto.CritJump

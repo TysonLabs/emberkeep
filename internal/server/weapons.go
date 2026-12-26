@@ -238,7 +238,7 @@ func (s *Server) around(p *player, b blow) {
 	var beaten []*thing
 	harm, crit := b.skill.Harm, proto.CritNone
 	if f, _ := b.family.Family(); f == progress.Melee && b.skill.Move == nil {
-		harm, crit = s.critical(p, harm) // a spin of the blade is a melee hit (#635)
+		harm, crit = s.critical(p, harm, b.lands) // a spin of the blade is a melee hit (#635)
 	}
 	for _, t := range s.things {
 		if !s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {

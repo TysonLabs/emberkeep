@@ -437,7 +437,7 @@ func (s *Server) hit(p *player, b blow) {
 	s.carveBlow(p, b)
 	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
-	harm, crit := s.critical(p, b.skill.Harm)
+	harm, crit := s.critical(p, b.skill.Harm, b.lands)
 	for _, t := range s.things {
 		if !s.blowLands(p, b, b.yaw, t) || !s.mayHurt(p, t, b.lands) {
 			continue

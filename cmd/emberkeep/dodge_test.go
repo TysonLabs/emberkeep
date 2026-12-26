@@ -97,3 +97,25 @@ func TestAStaggeredCreatureShowsIt(t *testing.T) {
 		t.Errorf("after it: look %q", f.Look)
 	}
 }
+
+// A keeper who jumps or rolls the tick after they land has told the server
+// of the ground between.
+func TestGroundBeforeNextJumpOrRollIsTold(t *testing.T) {
+	for _, in := range []physics.Input{{Jump: true}, {Roll: true}} {
+		g, asked := comboGame(t)
+		g.tick(physics.Input{Jump: true})
+		for !g.player.OnGround {
+			g.report(physics.Tick)
+			g.tick(physics.Input{})
+		}
+		ground := g.player.Pos
+		*asked = nil
+		g.tick(in)
+		if len(*asked) == 0 {
+			t.Fatal("missed the landing before takeoff")
+		}
+		if m, ok := (*asked)[0].(proto.Moved); !ok || m.Pos != ground {
+			t.Errorf("first report after landing: %+v", (*asked)[0])
+		}
+	}
+}
