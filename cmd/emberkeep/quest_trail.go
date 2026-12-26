@@ -163,7 +163,9 @@ func (g *game) questPlaces() (marks [][3]float64, whose string, ready bool) {
 	if m := g.quests.marker; len(m.Marks) > 0 {
 		return m.Marks, m.Quest, false
 	}
-	if next, ok := g.pointed(); ok {
+	if next, ok := g.pointed(); ok && next.quest == nil {
+		return [][3]float64{next.at}, rackWay, true
+	} else if ok {
 		return [][3]float64{next.at}, next.quest.ID, true
 	}
 	return nil, "", false

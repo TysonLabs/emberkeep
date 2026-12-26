@@ -69,6 +69,12 @@ var Knockback embed.FS
 //go:embed duel/*.json
 var Duel embed.FS
 
+// Rack holds the weapons of the Starter Weapon Rack: rack/rack.json, read by
+// internal/rack (#609). See "rack/rack.json" in docs/tooling.md.
+//
+//go:embed rack/*.json
+var Rack embed.FS
+
 // Progress holds Season 1's progression: progress/progress.json, the XP
 // each level needs, what each win gives, and the levels that bring a pick
 // (#322). See "progress.json" in docs/tooling.md.

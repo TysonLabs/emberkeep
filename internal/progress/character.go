@@ -109,6 +109,17 @@ func (c *Character) UnlockBasics() {
 // Has says whether the keeper may hold a weapon type.
 func (c *Character) Has(f Type) bool { return f.Built() && c.Weapons[f].Unlocked }
 
+// Armed says whether the keeper has unlocked any weapon type at all. What is
+// unlocked stays so, so a keeper who is armed is never again without.
+func (c *Character) Armed() bool {
+	for f := range Types {
+		if c.Has(f) {
+			return true
+		}
+	}
+	return false
+}
+
 // Unlock unlocks a weapon type, as a quest's reward, and says whether it
 // was locked. The keeper's first weapon of a type starts at half their
 // keeper level, and at least 1, so a new weapon is not a step back.

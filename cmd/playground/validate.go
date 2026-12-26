@@ -40,6 +40,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/questprop"
+	"github.com/TysonLabs/emberkeep/internal/rack"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 	"github.com/TysonLabs/emberkeep/internal/wildlife"
 	"github.com/TysonLabs/emberkeep/internal/zones/zonefile"
@@ -207,6 +208,10 @@ func validate(dir string) validation {
 	})
 	v.file(read, knockback.File, func(path string, b []byte) error {
 		_, err := knockback.Read(path, b)
+		return err
+	})
+	v.file(read, rack.File, func(path string, b []byte) error { // the Starter Weapon Rack (#609)
+		_, err := rack.Read(path, b)
 		return err
 	})
 	v.file(read, daytime.File, func(path string, b []byte) error {

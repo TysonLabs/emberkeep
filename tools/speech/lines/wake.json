@@ -8,6 +8,8 @@
     {"id": "wake-spark-1", "who": "pip", "text": "I am a spark. Fires are what I do when I grow up."},
     {"id": "wake-spark-2", "who": "pip", "text": "I am Pip. I know everything, and I will teach you half."},
     {"id": "wake-spark-3", "who": "pip", "text": "I fell out of a very old lantern. I was not pushed, I was leaning."},
+    {"id": "wake-rack-1", "who": "pip", "text": "First, something to hold! There is a rack by the big fire. Follow the gold lights."},
+    {"id": "wake-pick-1", "who": "pip", "text": "Pick the one you like! I can teach you the others."},
     {"id": "wake-which-1", "who": "pip", "text": "You need something to hold. Which lesson first?"},
     {"id": "wake-friend-1", "who": "pip", "text": "Which lesson first? They are short, and I talk the whole time."},
     {"id": "wake-nudge-1", "who": "pip", "text": "Pick any picture. They are all my best one."},

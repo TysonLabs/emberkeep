@@ -35,7 +35,7 @@ const standsBy, standsOn = 5, 1.5
 func (g *game) markTop(m [3]float64) [3]float64 {
 	// The one the step is about comes first: two may stand together.
 	about, by := func(string) bool { return false }, float64(standsBy)
-	if g.quests.trail.quest == waypointWay {
+	if way := g.quests.trail.quest; way == waypointWay || way == rackWay {
 		by = standsOn
 	} else if o, ok := g.objective(); ok {
 		by = standsOn

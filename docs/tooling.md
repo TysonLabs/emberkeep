@@ -66,6 +66,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
 | `world/heroic.json` | 1 | `internal/heroic`; `playground -validate` checks that each boss is a creature at that site of that zone | "world/heroic.json" below |
+| `rack/rack.json` | 1 | `internal/rack` | "rack/rack.json" below |
 | `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
 | `knockback/knockback.json` | 1 | `internal/knockback` | "Pushes and poise" in [Architecture](architecture.md), and "knockback/knockback.json" below |
 | `duel/duel.json` | 1 | `internal/duel` | [Friendly duels](server.md#friendly-duels), and "duel/duel.json" below |
@@ -262,6 +263,12 @@ between them. It is rolled once, and each one of that number is any of those cre
 all as likely. Two or more must have the name, with the same `count` and `night_extra`;
 `most_awake` counts them once. Each keeps its own levels, health, harm, XP and loot. The
 Amberwood's `leader` is 1 or 2 of scarecrows and wisps in all.
+
+### rack/rack.json
+
+The Starter Weapon Rack's places (#609), in order: at most four, each with `weapon`, the id of a weapon type, and `line`,
+what it does in words for a child of 6 (at most 60 letters). A weapon type with no file in `data/weapons` yet is left
+out of the game's rack. The name on the card is the weapon's own.
 
 ### gear/catalogue.json
 

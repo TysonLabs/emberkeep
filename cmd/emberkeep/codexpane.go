@@ -422,6 +422,10 @@ func showMenu(g *game, what string) {
 		demoWaypoint(g) // no menu: the trail to it (#633)
 		return
 	}
+	if what == "rack" {
+		demoRack(g) // a new keeper's first weapon (#609)
+		return
+	}
 	if what == "waystone" {
 		demoWaystone(g) // no menu: fast travel's swirl (#633)
 		return

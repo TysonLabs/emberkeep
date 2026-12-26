@@ -1,0 +1,10 @@
+{
+  "$schema_version": 2,
+  "id": "starter_rack",
+  "name": "Starter Weapon Rack",
+  "do": "Your hands are empty. Find the rack by the big fire, press F and pick a weapon with the mouse or a number key. Try it out, then press F5 and pick another.",
+  "ask": ["Did you find the rack without help?", "Did you know what each weapon does before you picked one?"],
+  "level": 1,
+  "place": {"spot": "central_hearth"},
+  "hour": 11
+}

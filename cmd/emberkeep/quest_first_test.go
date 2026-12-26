@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/quest"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // newcomer is the game of a keeper who has just come, by the hearth.
@@ -47,6 +48,46 @@ func TestPipWakesForANewKeeper(t *testing.T) {
 		}
 		if g.pipWakes(); g.talkOpen() {
 			t.Fatal("Pip wakes twice")
+		}
+	}
+}
+
+// In a new world Pip sends the keeper to the rack in the courtyard, and F by
+// Pip still brings the pictures.
+func TestPipSendsANewKeeperToTheRack(t *testing.T) {
+	for name, hello := range map[string]func(g *game){
+		"read": func(g *game) {
+			for _, k := range []questKey{{answer: 1}, {next: true}, {next: true}} {
+				g.quests.talk.age = 1
+				g.pressTalk(k)
+			}
+		},
+		"skipped": func(g *game) { g.skipTalk() },
+	} {
+		g, link := newcomer()
+		g.land = worldgen.FreshHome(7, 1)
+		g.pipWakes()
+		if hello(g); g.quests.talk == nil || g.quests.talk.talk.ID != wakeRack {
+			t.Fatalf("%s: after the hello comes %+v", name, g.quests.talk)
+		}
+		g.quests.talk.age = 1
+		if g.pressTalk(questKey{next: true}); g.quests.talk != nil || len(link.asked) != 0 {
+			t.Fatalf("%s: then %+v", name, g.quests.talk)
+		}
+		rack, _ := g.land.StarterRack()
+		p, ok := g.pointed()
+		if marks, whose, _ := g.questPlaces(); !ok || p.at != rack || len(marks) != 1 || marks[0] != rack || whose != rackWay {
+			t.Errorf("%s: the way is to %+v", name, p)
+		}
+		if o, ok := g.lineNow(); !ok || o.step.Objective != rackFind {
+			t.Errorf("%s: the line is %+v", name, o)
+		}
+		g.player.Pos = [3]float64{0, 8, 5}
+		if !g.useQuest() || g.quests.talk == nil || g.quests.talk.talk.ID != wakeWhich {
+			t.Errorf("%s: F by Pip brings %+v", name, g.quests.talk)
+		}
+		if g.skipTalk(); g.quests.talk != nil {
+			t.Errorf("%s: the pictures do not go", name)
 		}
 	}
 }
@@ -186,7 +227,9 @@ func TestTheFirstMinuteOnAServer(t *testing.T) {
 		if g.quests.talk == nil {
 			t.Fatalf("Pip does not wake: the cast is %+v, the keeper at %v", g.folk, g.player.Pos)
 		}
+		g.skipTalk() // the hello: what comes is the way to the rack
 		g.skipTalk()
+		g.openWake(wakeWhich) // F by Pip
 		g.pickLesson(pick)
 		if pick == 5 {
 			g.quests.talk.age = 1

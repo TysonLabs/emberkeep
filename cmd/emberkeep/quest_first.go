@@ -12,11 +12,12 @@ import (
 )
 
 // The new keeper's first minutes (#467, docs/quests.md, "A new keeper's
-// first weapon"): Pip wakes by the hearth, says hello, and holds up a
-// picture for each of the four lessons that give a weapon. Under them is "I
-// know all this!". It is the game's own talk: the server hears only which
-// lesson was picked. It comes by itself once, and F by Pip brings the
-// pictures again for as long as the keeper has no weapon and no quest.
+// first weapon"): Pip wakes by the hearth, says hello, and sends the keeper to
+// the Starter Weapon Rack (rack.go). F by Pip brings a picture for each of the
+// four lessons that give a weapon, and under them "I know all this!", for as
+// long as the keeper is on no quest. In an old world, where the rack is far
+// away, the pictures come by themselves after the hello. It is all the game's
+// own talk: the server hears only what was picked.
 
 // The talks of the wake, by what an answer leads to.
 const (
@@ -24,6 +25,8 @@ const (
 	wakeSpark  = "spark"
 	wakeGood   = "good"
 	wakeWhich  = "which" // its answers are the pictures
+	wakeRack   = "rack"  // on the way to the Starter Weapon Rack
+	wakePick   = "pick"  // at it: its answers are the weapons (rack.go)
 	wakeKnows  = "knows"
 	wakeBack   = "back"  // the hello to a keeper from before the lessons
 	wakeKnown  = "known" // and what they hear when they know it all
@@ -43,6 +46,8 @@ var wakeTalks = func() map[string]quest.Talk {
 		wakeGood:  {ID: wakeGood, Lines: []quest.Line{pipSays("Good enough. I had a list, but it burned."), pipSays("I am Pip. I know everything, and I will teach you half."), more}},
 		wakeSpark: {ID: wakeSpark, Lines: []quest.Line{pipSays("I am a spark. Fires are what I do when I grow up."), pipSays("I am Pip. I know everything, and I will teach you half."), more}},
 		wakeWhich: {ID: wakeWhich, Lines: []quest.Line{pipSays("You need something to hold. Which lesson first?")}},
+		wakeRack:  {ID: wakeRack, Lines: []quest.Line{pipSays("First, something to hold! There is a rack by the big fire. Follow the gold lights.")}},
+		wakePick:  {ID: wakePick, Lines: []quest.Line{pipSays("Pick the one you like! I can teach you the others.")}},
 		wakeBack:  {ID: wakeBack, Lines: []quest.Line{pipSays("There you are! I am Pip, and I look after your fire. I mostly do it by being it."), pipSays("I give lessons now. You may not need one, but I need a pupil.")}},
 		wakeKnown: {ID: wakeKnown, Lines: []quest.Line{pipSays("Good. I would have had to look it up.")}},
 		wakeKnows: {ID: wakeKnows, Lines: []quest.Line{pipSays("Oh. Then take the lot, and act surprised later.")}},
@@ -72,15 +77,7 @@ func (g *game) firstLessons() []*quest.Quest {
 }
 
 // unarmed says whether the keeper has no weapon at all.
-func (g *game) unarmed() bool {
-	c := &g.progress.Character
-	for f := range progress.Types {
-		if c.Has(f) {
-			return false
-		}
-	}
-	return true
-}
+func (g *game) unarmed() bool { return !g.progress.Character.Armed() }
 
 // newHere says whether Pip has yet to teach the keeper anything.
 func (g *game) newHere() bool {
@@ -108,6 +105,7 @@ func (g *game) pipWakes() {
 		return
 	}
 	g.openWake(wakeHello)
+	g.seenPip() // who takes a weapon and goes hears no second hello
 }
 
 // openWake opens one of the wake's talks.
@@ -124,10 +122,19 @@ func (g *game) wakeAnswer(id string) {
 	case id != "":
 		g.openWake(id)
 	case was == wakeGood || was == wakeSpark || was == wakeBack:
-		g.openWake(wakeWhich)
+		g.afterHello()
 	case was == wakeKnows || was == wakeKnown:
 		g.tell(proto.QuestAct{Act: proto.QuestKnowAll})
 	}
+}
+
+// afterHello goes on from Pip's hello: to the rack, or to the pictures.
+func (g *game) afterHello() {
+	if g.rackFirst() {
+		g.openWake(wakeRack)
+		return
+	}
+	g.openWake(wakeWhich)
 }
 
 // pickLesson takes the nth picture, from 1, or "I know all this!" after the
