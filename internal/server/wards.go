@@ -482,6 +482,7 @@ func (s *Server) wardDown(r *run, p *player, at float64) {
 	p.down, p.downAt, p.upAt = true, at, 0
 	p.revive, p.helped, p.wind = 0, false, false
 	s.dropBlows(p)
+	p.gate = nil
 	p.bubbleUntil, p.bubbleHeld = r.opensAt(p, s.wardRules()), 0
 	s.tellOf(r, proto.Downed{Who: p.number, At: at, UpAt: p.bubbleUntil})
 	if r.kw.packs != nil {

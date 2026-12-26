@@ -107,6 +107,8 @@ type pocket struct {
 
 	scale partyScale // how strong they are in this fight (partyscale.go)
 
+	arena *arena // a boss's, or nil (arena.go, #670)
+
 	challenge challenge // its boss's Heroic challenge and clock (heroic.go, #635)
 }
 
@@ -162,6 +164,7 @@ func (s *Server) makePockets() {
 				continue
 			}
 			pk := &pocket{Site: site, zone: z, kind: kinds, own: kinds, dawns: s.dawns}
+			pk.arena = siteArena(pk)
 			if s.land.Layout == hexgrid.Home {
 				var quiet [][3]float64 // where one arrives at the waystones within its leash
 				for _, w := range s.land.Waystones() {
@@ -299,6 +302,12 @@ func (pk *pocket) away(pos [3]float64) float64 {
 	return max(0, math.Hypot(pos[0]-pk.X, pos[2]-pk.Z)-pk.Radius)
 }
 
+// edges gives how much of a body as wide as girth is outside a site's edge, or
+// less than 0 with all of it inside.
+func (pk *pocket) edges(pos [3]float64, girth float64) float64 {
+	return math.Hypot(pos[0]-pk.X, pos[2]-pk.Z) + girth - pk.Radius
+}
+
 // holds says whether a place is where a pocket's creatures go: they see
 // only the keepers there, and only those keepers can hurt them.
 func (pk *pocket) holds(pos [3]float64, leash float64) bool {
@@ -317,6 +326,12 @@ func (t *thing) den() *den {
 // only with those where it can go, and one of a dungeon's packs only with those
 // within its leash.
 func (t *thing) minds(p *player) bool {
+	if a := t.arena(); a != nil && (a.pocket != nil || !a.has(p)) {
+		return a.has(p) // a boss's fight is with those in its arena (#670)
+	}
+	if p.arena.shut() && p.arena != t.arena() {
+		return false // and nobody else's creature reaches them there
+	}
 	if d := t.den(); d != nil {
 		return d.pocket.fights(p.pos)
 	}
@@ -426,14 +441,19 @@ func (s *Server) pocketTick() {
 	}
 	s.rise(kw.run)
 	s.revives(kw.run)
-	s.openBubbles(kw, s.wardRules())
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
-			s.pocketFight(pk)
+			if pk.arena != nil {
+				s.arenaTick(pk.arena, kw.run)
+			} else {
+				s.pocketFight(pk)
+			}
 			s.pocketScale(pk) // #609
 			s.fightCounts(pk)
 		}
 	}
+	s.openBubbles(kw, s.wardRules())
+	s.bossBars()
 }
 
 // waker is a site that is to wake, and how far the nearest keeper is from it.
@@ -484,6 +504,10 @@ func (b *landPacks) together(p, o [3]float64) bool {
 // they are in until a site of the other is nearer by zoneMargin, so that a
 // step to and fro does not tell them again and again.
 func (b *landPacks) zoneAt(p *player) *packZone {
+	// Once inside, climbing above the site's notice height cannot release a keeper.
+	if a := p.arena; a.shut() && a.pocket != nil && a.edge.Holds(p.pos[0], p.pos[2], 0) {
+		return a.pocket.zone
+	}
 	var zone *packZone
 	best := math.Inf(1)
 	for _, pk := range b.pockets {
@@ -551,6 +575,7 @@ func (s *Server) pocketEmpty(pk *pocket) {
 // pocketSleep takes a site's creatures in. Those not beaten are whole and
 // in their places when it wakes.
 func (s *Server) pocketSleep(pk *pocket) {
+	s.arenaOpens(pk.arena)
 	pk.awake, pk.left, pk.fought, pk.roused = false, 0, false, false
 	s.fightEnds(pk)
 	r := s.packs.ward.run
@@ -906,6 +931,12 @@ func (s *Server) alarm(p *player, t *thing) {
 		s.rouse(t, p, true)
 		return
 	}
+	if a := t.arena(); a != nil && a.pocket != nil {
+		if !a.on && t.health > 0 {
+			s.arenaBegins(a, t.run)
+		}
+		return
+	}
 	if d != nil {
 		if !d.pocket.roused {
 			for _, o := range d.pocket.things() {
@@ -985,7 +1016,11 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 	d.pocket.touched = true
 	there := &run{}
 	for _, p := range r.players {
-		if d.pocket.holds(p.pos, d.pocket.leash()) { // also one who has just stepped home
+		in := d.pocket.holds(p.pos, d.pocket.leash()) // also one who has just stepped home
+		if a := d.pocket.arena; a != nil {
+			in = a.has(p) || slices.Contains(a.came, p) // also one who waits at the gate
+		}
+		if in {
 			there.players = append(there.players, p)
 		}
 	}
@@ -1022,6 +1057,7 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 	}
 	if pk := d.pocket; !slices.ContainsFunc(pk.slots, func(o *wardSlot) bool { return !o.den.beaten }) {
 		pk.cleared, pk.wait = true, pk.respawn
+		s.arenaOpens(pk.arena)
 		for _, p := range r.players {
 			if p.packXP[pk] > 0 {
 				s.payPacks(p, pk, t.pos)
@@ -1074,7 +1110,7 @@ func (s *Server) pocketKeep(t *thing, to [3]float64) [3]float64 {
 	feet := int(math.Round(t.pos[1]))
 	for _, at := range [...][3]float64{to, {to[0], to[1], t.pos[2]}, {t.pos[0], to[1], to[2]}} {
 		x, z := int(math.Floor(at[0])), int(math.Floor(at[2]))
-		if pk.away(at) > leash || !s.wild(x, z) {
+		if pk.away(at) > leash || !s.wild(x, z) || pk.arena != nil && pk.arena.sealed && pk.edges(at, t.girth) > max(0, pk.edges(t.pos, t.girth)) {
 			continue
 		}
 		if pk.packs() && pk.home != nil && pk.home(at) && !pk.home(t.pos) {

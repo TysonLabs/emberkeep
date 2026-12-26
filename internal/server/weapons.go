@@ -242,7 +242,11 @@ func (s *Server) around(p *player, b blow) {
 		harm, crit = s.jumpCritical(p, harm, b.lands) // a spin of the blade is a melee hit (#635)
 	}
 	for _, t := range s.things {
-		if !s.mayHurt(p, t, b.lands) || !s.inside(t.in, area, t.pos, t.girth) {
+		if !s.inside(t.in, area, t.pos, t.girth) {
+			continue
+		}
+		if !s.mayHurt(p, t, b.lands) {
+			s.bounces(p, t, b.lands) // #670
 			continue
 		}
 		if s.hurtHard(p, t, harm, b.lands, proto.CauseBlow, crit) {
@@ -287,6 +291,9 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	}
 	if t.kind == proto.Dummy {
 		return true
+	}
+	if t.arena().resting(at) {
+		return false
 	}
 	return t.run != nil && t.run.has(p) && t.active(at) && t.minds(p)
 }
@@ -337,6 +344,9 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 		s.perksHit(p, t, raw, harm, at, cause)
 	}
 	if harm > 0 {
+		if a := t.arena(); a != nil {
+			a.last = s.now
+		}
 		s.alarm(p, t)
 		s.fumbles(p, t, at)
 	}
@@ -389,6 +399,12 @@ func (s *Server) flyShots() {
 	s.takeFlights() // hops and ways home that started (#480)
 }
 
+// A shot from a sealed fight stops at its last step inside the wall.
+func (f *shot) leavesArena(from, to [3]float64) bool {
+	a := f.by.arena
+	return a.shut() && a.world() == f.in && a.edge.Holds(from[0], from[2], -physics.HalfWidth) && !a.edge.Holds(to[0], to[2], -physics.HalfWidth)
+}
+
 // flyShot moves one shot on, and gives whether it stopped.
 func (s *Server) flyShot(f *shot) bool {
 	sh := f.skill.Shot
@@ -414,6 +430,10 @@ func (s *Server) flyShot(f *shot) bool {
 		for i := range to {
 			to[i] = f.from[i] + f.dir[i]*f.gone
 		}
+		if f.leavesArena(from, to) {
+			f.gone = fromGone
+			return s.burst(f, f.at+fromGone/sh.Speed)
+		}
 		blockHit, blockAt, blocked := s.stopsShot(f.in, from, to)
 		s.shotProps(f, from, to) // a dungeon's panes and lanterns (#324)
 		s.questShot(f, from, to, sh.Width/2)
@@ -422,6 +442,9 @@ func (s *Server) flyShot(f *shot) bool {
 		for _, t := range s.things {
 			at, ok := shotMeets(from, to, t, sh.Width)
 			when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
+			if ok && !(blocked && blockAt <= at) {
+				s.bounces(f.by, t, when) // #670
+			}
 			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) || (sh.Hops != nil || sh.Through > 0) && slices.Contains(f.hit, t) || f.passes(t) {
 				continue
 			}
@@ -496,7 +519,11 @@ func (s *Server) blast(f *shot, when float64, but []*thing) {
 	s.questShot(f, f.pos, f.pos, sh.Burst.Radius)
 	var beaten []*thing
 	for _, t := range s.things {
-		if !s.mayHurt(f.by, t, when) || t != f.on && !s.inside(t.in, area, t.pos, t.girth) || slices.Contains(but, t) {
+		if t != f.on && !s.inside(t.in, area, t.pos, t.girth) || slices.Contains(but, t) {
+			continue
+		}
+		if !s.mayHurt(f.by, t, when) {
+			s.bounces(f.by, t, when) // #670
 			continue
 		}
 		if s.hurtBy(f.by, t, f.skill.Harm, when, proto.CauseShot) {
@@ -573,6 +600,7 @@ func (s *Server) pierced(f *shot, from, to [3]float64, fromGone, blockAt float64
 		}
 		when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
 		if !s.mayHurt(f.by, t, when) {
+			s.bounces(f.by, t, when) // #670
 			continue
 		}
 		out = append(out, met{t, at})

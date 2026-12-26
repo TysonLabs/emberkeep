@@ -108,7 +108,7 @@ func (s *Server) revives(r *run) {
 	r.ticked = s.now
 	reach, takes := s.revive().Reach, s.reviveTime(r)
 	for _, p := range r.players {
-		if !p.down || p.upAt > 0 {
+		if !p.down || p.upAt > 0 || p.gate != nil {
 			continue
 		}
 		if p.helped {
@@ -122,7 +122,7 @@ func (s *Server) revives(r *run) {
 		}
 		near := false
 		for _, o := range r.players {
-			if o != p && !o.down && flat(o.pos, p.pos) <= reach {
+			if o != p && !o.down && (!p.arena.shut() || p.arena.has(o)) && flat(o.pos, p.pos) <= reach {
 				near = true
 				break
 			}

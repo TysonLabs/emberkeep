@@ -413,7 +413,7 @@ func (d *director) bossSounds(g *game, now float64) {
 		}
 	}
 	if d.phase != b.phase {
-		if b.phase >= 0 && b.phase < len(phaseNames) && !d.first {
+		if b.kind == proto.NatureElemental && b.phase >= 0 && b.phase < len(phaseNames) && !d.first {
 			d.cue("bosses.nature_elemental_"+phaseNames[b.phase], at)
 		}
 		d.phase = b.phase

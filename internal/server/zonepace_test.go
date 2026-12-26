@@ -524,8 +524,8 @@ func TestAKeeperAboveTheZoneHasLessXP(t *testing.T) {
 	low.char.Level, high.char.Level = 6, 9
 	pk := s.packs.pockets[0]
 	approach(t, s, ann, pk)
-	stepTo(s, ann, offEdge(s, pk, 0))
-	stepTo(s, bob, offEdge(s, pk, 0))
+	stepTo(s, ann, offEdge(s, pk, -1))
+	stepTo(s, bob, offEdge(s, pk, -1))
 	pass(s, 0.05)
 	worth := paceWorth(s, pk)
 	clearOut(s, pk)

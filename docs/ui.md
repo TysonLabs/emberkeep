@@ -3210,6 +3210,21 @@ Built from #609. Code: `cmd/emberkeep/partywarp.go`; the server's side is [Fast 
 - **Placeholders** until Design decides: the Backspace key, the 120 blocks and the 20 seconds.
 - **Pictures:** `-menu map-friend` and `-menu party-warp`.
 
+### Sealed arenas
+
+The edge that shuts round a boss's fight (#670). Code: `cmd/emberkeep/arenas.go`;
+the server's side is [Sealed arenas](architecture.md#sealed-arenas-670).
+
+- **A low wall of mist**, 1.6 blocks, thickest at the ground and gone at its top:
+  half cool white and half the boss's own muted colour (`looks` in
+  `data/world/arenas.json`), never orange or red. The fight shows through and over it.
+  On the land it stands round the site, on the ground there. In a dungeon it is across the doorway.
+- It comes and goes in 0.5 s, and at once with reduced motion.
+- **It holds the keeper in the fight**, in each tick of the body (`Enclose`): they slide
+  along it, with no jump back. Friends outside walk in. Flying (build mode) does not start inside,
+  and a keeper who flew as it shut lands inside.
+- No words tell of it, but the boss's bar comes with it.
+
 ### The Elemental's Garden
 
 Built from #325. Code: `cmd/emberkeep/garden.go`; the server's side is
@@ -3223,8 +3238,8 @@ evil, and it is "calmed", never killed.
   small window) in the danger colour with the loss trail. The Nature
   Elemental's bar has three marks, 26 square with a gold edge: a blossom
   at a third of its health, a thorn at two thirds and roots at the full
-  end, where each phase starts; a phase gone is dimmed. A mini-boss's
-  bar has its name alone. The boss's health does not also show over its
+  end, where each phase starts; a phase gone is dimmed. Every bar has a droplet at 75, 50 and 25 % (#670).
+  On the land the bar shows to the keepers in the fight, and goes when they are in it no more. The boss's health does not also show over its
   head; the harm of each blow on it does, just over its head (#340).
 - **Banners** (as the run's): [roots] "Nature Elemental" (gold) as it
   comes out; [thorn] "Thorns!"; [blossom] "Blossom!"; [gold sun] "Hit

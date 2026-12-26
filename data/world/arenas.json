@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "note": "The sealed boss arenas (#670). Every number is a first value for the playtest. A site of the role arena (world/encounters.json) and the room of a dungeon's mini-boss or end boss close their edge while the fight goes on; a site of the role court does not, but its boss is whole again and its keepers are up again in the same way. retry_s is how long after a knockout the bubble opens at the fog gate when nobody inside is up. gate_out is how far outside the edge the gate is, and gate_near how far from it a keeper's last safe ground may be to be the gate. enter is how far inside the edge of a site a keeper must be to be in; in a room, all of it counts. calm_s is how long the edge stays open after a boss is whole again. idle_s without a blow either way opens the edge too. wall is how high the edge is drawn. looks are the colours of the edge, by creature: muted, and never the orange or red of danger.",
+  "retry_s": 3,
+  "gate_out": 1.5,
+  "gate_near": 8,
+  "enter": 0.5,
+  "calm_s": 3,
+  "idle_s": 45,
+  "wall": 1.6,
+  "looks": {
+    "barf_hound": "#8FB08A",
+    "mossy_ruin_golem": "#8CA886",
+    "crystal_troll_boss": "#93A9C9",
+    "elder_owlbear": "#A79CC0",
+    "drowned_gardener": "#86AFAF",
+    "bloomwarden": "#B79DB8",
+    "old_rootmother": "#94A67F",
+    "nature_elemental": "#9DB892"
+  }
+}

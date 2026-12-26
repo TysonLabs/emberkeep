@@ -77,6 +77,15 @@ func (t *thing) weigh(most int) (changed bool) {
 	return true
 }
 
+// counts says whether a keeper makes a site's creatures stronger: one near
+// enough to help who is not safe at home, or one in a boss's fight (#670).
+func (pk *pocket) counts(p *player) bool {
+	if pk.arena != nil {
+		return pk.arena.has(p)
+	}
+	return pk.holds(p.pos, pk.zone.tune.Leash+pk.zone.tune.JoinReach) && (pk.home == nil || !pk.home(p.pos))
+}
+
 // pocketScale has the health of a site's creatures follow the keepers there
 // while they fight. As the fight begins pocketFight has made them whole with
 // the same strength.
@@ -87,7 +96,7 @@ func (s *Server) pocketScale(pk *pocket) {
 	}
 	n := 0
 	for _, p := range s.packs.ward.run.players {
-		if pk.joined(p.pos) && (pk.home == nil || !pk.home(p.pos)) { // as pocketFight counts them
+		if pk.counts(p) {
 			n++
 		}
 	}

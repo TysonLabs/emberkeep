@@ -66,6 +66,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
 | `world/heroic.json` | 1 | `internal/heroic`; `playground -validate` checks that each boss is a creature at that site of that zone | "world/heroic.json" below |
 | `world/combos.json` | 1 | `internal/combos`; its creatures and attacks are checked against the game's | "world/combos.json" below |
+| `world/arenas.json` | 1 | `internal/arenas` | "world/arenas.json" below, and "Sealed arenas" in [Architecture](architecture.md#sealed-arenas-670) |
 | `rack/rack.json` | 1 | `internal/rack` | "rack/rack.json" below |
 | `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
 | `knockback/knockback.json` | 1 | `internal/knockback` | "Pushes and poise" in [Architecture](architecture.md), and "knockback/knockback.json" below |
@@ -146,6 +147,22 @@ Look at a change with [`playground -combos`](playground.md#previewing-a-bosss-co
 | `steps[].gaps` | A splash of three goes into the two gaps of the one before |
 
 No warning may be under 0.65 s.
+
+### world/arenas.json
+
+How the arenas of bosses close, open and look (#670). Which arenas there are is not here: every site of the role `arena` in `world/encounters.json`, and the last room of every dungeon.
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people |
+| `retry_s` | Once nobody in the fight is up, they all get up at the gate this long after the last fall, 1 to 12 seconds (3) |
+| `gate_out` | How far outside the edge the gate is, 0.5 to 6 blocks (1.5) |
+| `gate_near` | A keeper's last safe ground is their gate if it is within this of the edge, 2 to 24 blocks (8) |
+| `enter` | On the land, how far inside the edge a keeper must be to be in the fight, 0.2 to 1 block (0.5). In a dungeon's room all of it counts |
+| `calm_s` | After a reset no new fight begins for this long, 1 to 10 seconds (3) |
+| `idle_s` | A fight with no blow either way for this long is over, and the edge opens, 20 to 300 seconds (45) |
+| `wall` | How high the edge is drawn, 0.5 to 4 blocks (1.6) |
+| `looks` | The boss's muted colour, by creature id, as `#RRGGBB`. The wall is half that and half cool white. A strong colour, or one with more red than green and blue, is refused: those are danger's |
 
 ### duel/duel.json
 

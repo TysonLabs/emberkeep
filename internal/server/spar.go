@@ -388,6 +388,7 @@ func (p *player) resetVitals() {
 	p.flask.cut()           // #670
 	p.echo.leaves = nil     // the Echoes' leaves go out (#486)
 	p.prev = p.pos
+	p.gate = nil
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
 	p.revive, p.helped, p.wind = 0, false, false
 }
@@ -631,6 +632,9 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	if r == nil || p.down || at < p.safeUntil || p.in == proto.Land && at < p.loadsUntil || harm <= 0 || s.scene.NoHarm {
 		return false
 	}
+	if walled(p, by) {
+		return false // the edge of an arena is between them (#670)
+	}
 	if s.behindGiant(p, at) {
 		return false // the Old Keeper's shield (#485)
 	}
@@ -650,6 +654,9 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	if harm <= 0 {
 		s.diaryStruck(p, by, 0, blocked)
 		return true // the ward took it all: Warded told it
+	}
+	if a := by.arena(); a != nil {
+		a.last = s.now
 	}
 	harm = min(harm, p.health)
 	p.health -= harm

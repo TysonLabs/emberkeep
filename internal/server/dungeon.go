@@ -94,6 +94,9 @@ type delve struct {
 	winds, windsMost int
 	// boss is the end boss's fight, once its arena's foes are out (#325).
 	boss *bossFight
+	// arena is that of the room whose foes are out, with a boss among them
+	// (arena.go, #670), or nil.
+	arena *arena
 	// lootBy is until when the clear screen waits for loot on the ground
 	// to be picked up (#604).
 	lootBy float64
@@ -296,6 +299,7 @@ func (s *Server) quitDungeon(p *player) {
 
 // closeDungeon ends a run nobody is in: its creatures and its world go.
 func (s *Server) closeDungeon(r *run) {
+	s.arenaOpens(r.delve.arena)
 	s.clearSeedlings(r)
 	s.clearFoes(r)
 	s.dungeons = slices.DeleteFunc(s.dungeons, func(o *run) bool { return o == r })
@@ -357,6 +361,14 @@ func (s *Server) delveTick(r *run) {
 			}
 		}
 	}
+	if a := dv.arena; a != nil {
+		if r.phase == proto.DungeonFight {
+			s.arenaTick(a, r)
+		} else { // the boss is beaten, or the party fell
+			s.arenaOpens(a)
+			dv.arena = nil
+		}
+	}
 	for _, pr := range dv.props {
 		if pr.Kind != dungeon.Chest || pr.state != 0 || !s.beaten(r, pr.Room) {
 			continue
@@ -412,6 +424,8 @@ func (s *Server) spawnRoom(r *run, k int, at float64) {
 	dv := r.delve
 	place := dv.lay.Rooms[k]
 	dv.room = k
+	s.arenaOpens(dv.arena)
+	dv.arena = roomArena(r, place)
 	if len(place.Room.Foes) == 1 && place.Room.Foes[0].Kind == dungeon.NatureElemental {
 		s.spawnBoss(r, at)
 		s.enterPhase(r, proto.DungeonFight, k, at, 0)
@@ -471,6 +485,9 @@ func (s *Server) spawnFoe(r *run, f dungeon.Foe, spot [3]float64, i int, at, par
 	r.foes = append(r.foes, t)
 	s.tellIn(r.in, nil, t.said())
 	if dungeon.MiniBoss(f.Kind) {
+		if dv.arena != nil { // as in every room that the file gives one
+			dv.arena.boss = t
+		}
 		tellMiniBoss(t)
 	}
 }
