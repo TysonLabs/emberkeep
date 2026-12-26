@@ -214,7 +214,7 @@ func (s *Server) hides(t *thing, m *antics, p *player) (wx, wz, far float64, ok 
 	}
 	to := [3]float64{p.pos[0] + (o.pos[0]-p.pos[0])/d*stand, t.pos[1], p.pos[2] + (o.pos[2]-p.pos[2])/d*stand}
 	far = flat(to, t.pos)
-	if far < 0.4 { // near enough: he does not fidget
+	if far < 0.4 && flat(p.pos, t.pos) >= m.back-0.01 { // near enough: he does not fidget
 		return (p.pos[0] - t.pos[0]) / max(flat(p.pos, t.pos), 1e-9), (p.pos[2] - t.pos[2]) / max(flat(p.pos, t.pos), 1e-9), 0, true
 	}
 	return (to[0] - t.pos[0]) / far, (to[2] - t.pos[2]) / far, far, true
