@@ -206,7 +206,7 @@ one. The start and the end of the roll are open.
 In fighting mode Q drinks a Health Potion: it heals a third of your health at once and some
 more over 3 seconds. You have 4. Your first dungeon cleared gives you a 5th, and
 the Spring Ember in your hearth a 6th. They fill up again at a lit waystone, at
-home, and when you get up again after a knockout. With full health a press spends nothing.
+home, and when you get up by yourself after a knockout, but not when a friend helps you up in the middle of a dungeon fight. With full health a press spends nothing.
 
 Creatures sometimes leave a health orb, a glowing blue drop. Walk near it and you
 get a potion back, or some health when your potions are full. Each keeper has their

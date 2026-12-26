@@ -3912,7 +3912,7 @@ A tick has 50 ms, so creatures need not be sent by distance yet (#595).
 | Fight | Edge | Whole again, bar, gate |
 |---|---|---|
 | A site of the role `arena`: Barf Hound, Mossy Ruin Golem, Crystal Troll, Elder Owlbear | the site's circle, shut while the fight goes on | yes |
-| The last room of a dungeon: its mini-boss, or the end boss | the room's box, shut the same way | whole and bar yes; "Try again" is its gate |
+| The last room of a dungeon: its mini-boss, or the end boss | the room's box, shut the same way until its boss is beaten, also with other foes left | whole and bar yes; "Try again" is its gate. A beaten boss does not come back |
 | A site of the role `court`: Ashen Dread Knight | never shut: other keepers walk through | yes |
 | Roaming bosses (`roam`) and those of a wall | none | no: they are as packs |
 

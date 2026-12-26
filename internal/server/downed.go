@@ -172,8 +172,8 @@ func (s *Server) bossAim(t *thing) *player {
 	}
 	var best *player
 	for _, p := range r.players {
-		if !s.sees(r, p) {
-			continue // down, or hidden in smoke (#480)
+		if !s.sees(r, p) || walled(p, t) {
+			continue // down, hidden in smoke (#480), or outside his shut room (#670)
 		}
 		if best == nil {
 			best = p

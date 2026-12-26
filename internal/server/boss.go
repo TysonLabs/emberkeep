@@ -195,10 +195,13 @@ func (s *Server) rootSlam(t *thing, p dungeon.Pattern) {
 	a := creature.ElementalSlam
 	var areas []combat.Area
 	for _, o := range t.run.players {
-		if t.run.up(o) {
+		if t.run.up(o) && !walled(o, t) {
 			areas = append(areas, combat.Area{Form: combat.Circle, At: [3]float64{o.pos[0], t.pos[1], o.pos[2]}, Radius: p.Radius,
 				Facing: math.Atan2(o.pos[2]-t.pos[2], o.pos[0]-t.pos[0])})
 		}
+	}
+	if len(areas) == 0 {
+		return // his room holds only the fallen
 	}
 	s.startAttack(t, a, t.yaw, areas, windUpOf(a, p), p.Harm)
 }

@@ -38,9 +38,11 @@ and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0
   button: is half the harm worth the slow walk? Raise the shield just before a claw lands: can a child do it in a few
   tries, and is it clear that it worked? Tap fast: does it feel fair that only the first tap parries?
 - **Health Potions (#670).** `make playtest SCENE="health_potions"`: press Q to drink. Is Q easy to find in a fight, and
-  do you miss it for running to the side? Do you see the blue drops, and that a boss leaves some at each mark of its bar?
+  do you miss it for running to the side? Do you see the blue drops?
+  In `crystal_troll`: does he leave some at each mark of his bar?
 - **One view (#641).** First person is gone. Stand with your back to a wall, go into a dungeon and run through a
-  door: does the picture stay calm, and do you always see your keeper?
+  door: does the picture stay calm? Up against a
+  wall your keeper fades: is that right?
 - **A broken guard (#639).** Hit a big creature again and again. Is it plain when it stands dazed, and when that ends?
 
 ## What to try in 2.10.0

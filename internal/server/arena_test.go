@@ -499,3 +499,95 @@ func TestArenaGateCannotBeCancelledByOutsideRevive(t *testing.T) {
 		t.Fatalf("outside friend interrupted retry, down %v, health %d at %v", p.down, p.health, p.pos)
 	}
 }
+
+// arenaRoom is a dungeon at its last room, with Ann in it and Bob in the room
+// before, both safe.
+func arenaRoom(t *testing.T, id string) (s *Server, r *run, ann, bob *player) {
+	t.Helper()
+	s, err := New(Config{Seed: 7, Capacity: 2, Armed: true, SkipTo: 99})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann, bob = s.at(join(t, s, "Ann").who), s.at(join(t, s, "Bob").who)
+	s.startDungeon(dungeon.Built().Any(id), []*player{ann, bob}, nil)
+	r = s.runOf(ann)
+	ann.safeUntil, bob.safeUntil = math.Inf(1), math.Inf(1)
+	bob.pos[2] = r.delve.lay.Rooms[r.delve.room].Lo[1] - 3
+	pass(s, dungeonBanner+sparCue+0.1)
+	if a := r.delve.arena; !a.shut() || ann.arena != a || bob.arena != nil {
+		t.Fatalf("shut %v, Ann in it %v, Bob %v", a.shut(), ann.arena == a, bob.arena == a)
+	}
+	return s, r, ann, bob
+}
+
+// A mini-boss that is beaten before the others of its room stays beaten when
+// the fighter inside is gone, and is paid for once.
+func TestABeatenMiniBossDoesNotComeBack(t *testing.T) {
+	t.Parallel()
+	s, r, ann, _ := arenaRoom(t, "root_cellar")
+	boss, others := r.delve.arena.boss, len(r.foes)-1
+	if others < 1 {
+		t.Fatal("the boss is alone in its room")
+	}
+	s.hurt(ann, boss, boss.health, s.now)
+	pass(s, 0.05)
+	if slices.Contains(r.foes, boss) || len(r.foes) != others {
+		t.Fatalf("%d foes are left, want %d", len(r.foes), others)
+	}
+	s.travel(ann, proto.Land)
+	pass(s, arenas.Built().Calm+arenas.Built().Idle+1)
+	for _, f := range r.foes {
+		if f.kind == boss.kind {
+			t.Error("the beaten boss is back")
+		}
+	}
+	if len(r.foes) != others {
+		t.Errorf("%d foes, want the %d that were left", len(r.foes), others)
+	}
+}
+
+// While a room just reset cannot be hurt, nothing in it attacks.
+func TestAResetRoomWaitsBeforeItAttacks(t *testing.T) {
+	t.Parallel()
+	s, r, ann, bob := arenaRoom(t, "root_cellar")
+	s.travel(ann, proto.Land)
+	pass(s, 0.05)
+	a := r.delve.arena
+	if a.on || s.now >= a.calm {
+		t.Fatal("the room was not reset")
+	}
+	bob.pos = a.boss.pos
+	bob.pos[0] += 3
+	for s.now < a.calm-0.1 {
+		pass(s, 0.05)
+		for _, f := range r.foes {
+			if f.brain.attack != nil {
+				t.Fatalf("a creature of kind %d attacks %.2f s before it can be hurt", f.kind, a.calm-s.now)
+			}
+		}
+	}
+	for end := s.now + 10; s.now < end; {
+		pass(s, 0.05)
+		if a.boss.brain.attack != nil {
+			return
+		}
+	}
+	t.Error("the boss never fights again")
+}
+
+// The end boss aims at nobody who stands outside his shut room.
+func TestTheEndBossAimsInsideHisRoom(t *testing.T) {
+	t.Parallel()
+	s, r, ann, _ := arenaRoom(t, "elementals_garden")
+	boss := r.delve.boss.t
+	for range 4 {
+		if p := s.bossAim(boss); p != ann {
+			t.Fatal("he aims at Bob, outside")
+		}
+	}
+	boss.brain.attack = nil
+	s.rootSlam(boss, r.delve.boss.t.brain.boss.e.Boss.Attacks[dungeon.PatternSlam])
+	if n := 1 + len(boss.brain.more); n != 1 {
+		t.Errorf("%d circles of the slam, want Ann's alone", n)
+	}
+}
