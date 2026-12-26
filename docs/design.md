@@ -411,6 +411,14 @@ Delver, Wright).
   attack. An arrow leans at most 6° toward an enemy. The
   numbers are in `data/weapons/bow.json` (`draw`), to tune in the
   playtest.
+- **The fire staff's bolt is quick, and its key 1 makes room** (#606). The
+  basic attack is Lantern Bolt: gold light, out 180 ms after the press and
+  ready again after 520 ms, 1.5 blocks wide, 22 far, that leans at most 6°
+  toward an enemy. Key 1 is Arcane Nova: a gold and cream ring, 300 ms after
+  the press, that hits within 4.5 blocks and pushes the small ones 3 blocks
+  back; big ones move a quarter of that, and bosses stay. Burning
+  Ground is on key 2 until the keeper chooses. The numbers are in
+  `data/weapons/fire_staff.json`.
 - **The fire staff's Burning Ground is cast** (#342). After the spot is
   picked, the staff is lifted from the ground over a cast bar of 0.7 s (the `staff-cast`
   clip's hit), and the flames start when it is full: the server lands
@@ -421,7 +429,7 @@ Delver, Wright).
 - **The ember censer's Ember Wave travels** (#343). It is a wave of
   embers 3 blocks wide that flies 12 blocks ahead at 30 blocks a second
   and goes on through every enemy in its path, hitting each once (harm
-  9). It stops on a wall. It reaches less far than the Fire Bolt (14)
+  9). It stops on a wall. It reaches less far than the Lantern Bolt (22)
   and the Bow's arrow (24). It is swung, not a melee blow: no blade
   trail and no ground shape. Every hit goes through the server's hurt,
   so the end boss's glow still doubles it (#340).

@@ -2,7 +2,7 @@
 
 **Skills, their poses (#478), their effects (#479), Twists and mastery (#482) built ([the numbers and looks as they are](../skills.md#the-fire-staff-and-the-ember-censer-482)).** Family: Magic. From: Pip.
 
-Fire that does as it is told. The body moves the fire: arms up, flames up; a stamp, a ring; a scratch, a line. Fire Bolt, Fire Ring, Flame Line and Fireball used to share one clip, and Burning Ground and Meteor another. Since #478 each has a body of its own (`staff-bolt`, `staff-cast`, `staff-ring`, `staff-line`, `staff-fireball` and `staff-meteor` in `data/animation/`), and a child can name the skill from the shadow: **push, lift, stamp, draw, throw, pull**. The shape is a rising tongue of flame with a cream heart. It is always gold, never orange or red.
+Fire that does as it is told. The body moves the fire: arms up, flames up; a stamp, a ring; a scratch, a line. Lantern Bolt (Fire Bolt until #606), Fire Ring, Flame Line and Fireball used to share one clip, and Burning Ground and Meteor another. Since #478 each has a body of its own (`staff-bolt`, `staff-cast`, `staff-ring`, `staff-line`, `staff-fireball` and `staff-meteor` in `data/animation/`), and a child can name the skill from the shadow: **push, lift, stamp, draw, throw, pull**. The shape is a rising tongue of flame with a cream heart. It is always gold, never orange or red.
 
 ![The weapon](art/fire-staff.webp)
 ![First skills](art/fire-staff-skills-1.webp)
@@ -15,12 +15,13 @@ Sizes, harm and waits are as built (`data/weapons`). The skills need no new game
 
 | Level | Skill | Key line | Shape and size | Effect | Harm | Wait | New code |
 |---|---|---|---|---|---|---|---|
-| 1 | Fire Bolt (basic) | "Shoot a bolt of fire!" | Shot, 14 far, 1 wide | A small burn | 9, then 2 twice | none | none |
+| 1 | Lantern Bolt (basic, #606) | "Shoot a bolt of golden light!" | Shot, 22 far, 1.5 wide | A small burn | 5, then 1 twice | none | none |
+| Key 1 | Arcane Nova (#606) | "Boom! A ring of light pushes everyone away!" | Circle round you, radius 4.5 | Pushes 3 blocks | 12 | 8 s | `signature` |
 | 1 | Burning Ground | "Pick a spot. It burns enemies standing there!" | Circle, radius 2.5, up to 14 away | Burns for 4 s | 4 each half second | 10 s | none |
 | 2 | Fire Ring | "A ring of fire pushes enemies away from you!" | Circle round you, radius 3.5 | Pushes 2 blocks, small burn | 8, then 2 three times | 10 s | none |
 | 4 | Flame Line | "Draw a line of fire on the ground!" | Strip, 10 × 2 | Burns for 3 s | 3 each half second | 8 s | none |
 | 6 | Fireball | "A big ball of fire that bursts where it lands!" | Shot, 20 far; bursts in radius 3 | Small burn | 20, then 2 three times | 9 s | none |
-| 8 | Meteor | "Call down a falling star of fire!" | Circle, radius 4, up to 20 away | Burns for 3 s | 40, then 3 each half second | 18 s | none |
+| 8 | Meteor | "Call down a falling star of fire!" | Circle, radius 4, up to 20 away | Burns for 3 s | 35, then 3 each half second | 18 s | none |
 
 ## Twists and mastery
 

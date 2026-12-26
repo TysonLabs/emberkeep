@@ -56,6 +56,7 @@ var skillLooks = map[string]skillLook{
 	"piercing_arrow": {shot: "piercing_arrow"},
 	"snare_arrow":    {pin: snareVines},
 	"fire_ring":      {around: "fire_ring"},
+	"arcane_nova":    {around: "arcane_nova"},
 	"flame_line":     {spot: "flame_line"},
 	"fireball":       {shot: "fireball", burst: fireballBurst},
 	"meteor":         {spot: "meteor", fall: meteorFall},

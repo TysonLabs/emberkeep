@@ -147,7 +147,7 @@ func xpLine(k *ui.Kit, x, y, wide float32, level, xp int, curve [progress.MaxLev
 var weaponTags = [progress.Types]string{
 	progress.SwordShield: "Guard & Smash",
 	progress.Bow:         "Hold to Draw · Long Range",
-	progress.FireStaff:   "Cast & Burn · Mid Range",
+	progress.FireStaff:   "Cast & Burn · Long Range",
 	progress.EmberCenser: "Ranged Wave & Heal",
 }
 

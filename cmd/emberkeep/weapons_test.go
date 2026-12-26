@@ -225,7 +225,7 @@ func TestEachWeaponIsHeld(t *testing.T) {
 	}
 }
 
-// A Fire Bolt's trail and hit come from abilities.json (#353): the game
+// A Lantern Bolt's trail and hit come from abilities.json (#353): the game
 // tells the effects where the bolt is, that it hit, and that it is over.
 func TestAFireBoltsEffectComesFromData(t *testing.T) {
 	g := &game{}

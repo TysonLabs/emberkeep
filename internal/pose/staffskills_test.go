@@ -6,14 +6,14 @@ import (
 )
 
 // The Fire Staff's bodies kept the timing of the clips the skills shared
-// before (#478): the server lands their hits, and frees the keeper for the
+// before (#478), but for the Lantern Bolt and Arcane Nova, which are quick (#606): the server lands their hits, and frees the keeper for the
 // next blow, when it did.
 func TestTheFireStaffsBodiesKeepTheirTiming(t *testing.T) {
 	for _, c := range []struct {
 		act                      *Action
 		windUp, strike, back, at float64
 	}{
-		{StaffBolt, 0.35, 0.16, 0.4, 0.446}, {StaffRing, 0.35, 0.16, 0.4, 0.446},
+		{StaffBolt, 0.14, 0.08, 0.3, 0.18}, {StaffNova, 0.26, 0.09, 0.4, 0.3}, {StaffRing, 0.35, 0.16, 0.4, 0.446},
 		{StaffLine, 0.35, 0.16, 0.4, 0.446}, {StaffFireball, 0.35, 0.16, 0.4, 0.446},
 		{StaffCast, 0.7, 0.12, 0.4, 0.7}, {StaffMeteor, 0.7, 0.12, 0.4, 0.7},
 	} {

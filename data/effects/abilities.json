@@ -26,6 +26,274 @@
     "sway_share": 0
   },
   "abilities": {
+    "arcane_nova": {
+      "weapon": "fire_staff",
+      "ground": {
+        "cubes": 10,
+        "area_share": [
+          0.8,
+          1
+        ],
+        "out_blocks_s": [
+          1.5,
+          3
+        ],
+        "up_blocks_s": [
+          2,
+          3
+        ]
+      },
+      "emitters": [
+        {
+          "kind": "mote",
+          "beat": "release",
+          "sprite": "star",
+          "glow_size": 2.2,
+          "glow_share": 0.3,
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "lift_blocks": [
+            1.8,
+            1.8
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            120,
+            120
+          ],
+          "size_blocks": [
+            0.5,
+            1.2,
+            0.4
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFFFF",
+            "#F4F8FF"
+          ]
+        },
+        {
+          "kind": "ring_wave",
+          "beat": "hit",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            320,
+            320
+          ],
+          "size_blocks": [
+            1.4,
+            5.8
+          ],
+          "alpha": [
+            0.95,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F5C451"
+          ],
+          "stretch": 0.3
+        },
+        {
+          "kind": "ring_wave",
+          "beat": "hit",
+          "attach": "area",
+          "area": "circle",
+          "area_share": [
+            0,
+            0
+          ],
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            240,
+            240
+          ],
+          "size_blocks": [
+            0.8,
+            4.6
+          ],
+          "alpha": [
+            0.8,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#FFF4DC"
+          ],
+          "stretch": 0.2
+        },
+        {
+          "kind": "ember",
+          "beat": "hit",
+          "frames_s": 8,
+          "glow_size": 2,
+          "glow_share": 0.14,
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.85,
+            1
+          ],
+          "when": "cast_start",
+          "count": 26,
+          "jitter_blocks": 0.1,
+          "aim": "up",
+          "spread_degrees": 20,
+          "speed_blocks_s": [
+            2,
+            4
+          ],
+          "rise_blocks_s2": -4,
+          "drag_s": 0.8,
+          "life_ms": [
+            450,
+            800
+          ],
+          "size_blocks": [
+            0.2,
+            0.16,
+            0.04
+          ],
+          "alpha": [
+            1,
+            0.9,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#FFF4DC",
+            "#F5C451"
+          ],
+          "flicker_share": 0.25
+        },
+        {
+          "kind": "spark",
+          "beat": "hit",
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.75,
+            1
+          ],
+          "when": "cast_start",
+          "count": 18,
+          "jitter_blocks": 0.1,
+          "aim": "up",
+          "spread_degrees": 30,
+          "speed_blocks_s": [
+            2.5,
+            4.5
+          ],
+          "rise_blocks_s2": -4,
+          "drag_s": 1.5,
+          "life_ms": [
+            260,
+            480
+          ],
+          "size_blocks": [
+            0.09,
+            0.03
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F5C451"
+          ],
+          "stretch": 3
+        },
+        {
+          "kind": "sparkle",
+          "beat": "leave",
+          "attach": "area",
+          "area": "ring",
+          "area_share": [
+            0.5,
+            1
+          ],
+          "when": "cast_end",
+          "count": 7,
+          "jitter_blocks": 0.2,
+          "lift_blocks": [
+            0.2,
+            0.9
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.6
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            450,
+            700
+          ],
+          "size_blocks": [
+            0.12,
+            0.28,
+            0
+          ],
+          "alpha": [
+            0,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F5C451"
+          ],
+          "spin_turns_s": 0.8
+        }
+      ]
+    },
     "arrow": {
       "emitters": [
         {
@@ -1684,7 +1952,7 @@
           ],
           "colour": [
             "#FFF4DC",
-            "#F6D98A",
+            "#F5C451",
             "#D9A441"
           ]
         },
@@ -1724,7 +1992,7 @@
           ],
           "colour": [
             "#FFF4DC",
-            "#F6D98A",
+            "#F5C451",
             "#D9A441"
           ],
           "flicker_share": 0.35
@@ -1759,8 +2027,8 @@
             0.35
           ],
           "colour": [
-            "#F6D98A",
-            "#E6B84C"
+            "#F5C451",
+            "#F5C451"
           ]
         },
         {
@@ -1824,7 +2092,7 @@
           ],
           "colour": [
             "#FFF4DC",
-            "#E6B84C"
+            "#F5C451"
           ],
           "stretch": 5
         },
@@ -1860,8 +2128,8 @@
             0
           ],
           "colour": [
-            "#FFFDF5",
-            "#F6D98A"
+            "#F4F8FF",
+            "#F5C451"
           ]
         },
         {
@@ -1898,8 +2166,8 @@
           ],
           "colour": [
             "#FFF4DC",
-            "#F6D98A",
-            "#E6B84C",
+            "#F5C451",
+            "#F5C451",
             "#D9A441"
           ],
           "stretch": 2

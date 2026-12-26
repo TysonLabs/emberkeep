@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Lesson 3 (#467): Fire Bolt, Burning Ground. docs/quests/scripts/03-burn_the_soup.md. The soup burns whatever the keeper does.",
+  "note": "Lesson 3 (#467): Lantern Bolt, Burning Ground. docs/quests/scripts/03-burn_the_soup.md. The soup burns whatever the keeper does.",
   "id": "burn_the_soup",
   "name": "Do Not Burn the Soup",
   "chapter": "lessons",

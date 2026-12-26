@@ -636,7 +636,7 @@ var (
 	BowShot = &Action{Name: "bow-shot"}
 	Volley  = &Action{Name: "volley"}
 	// The Fire Staff's own clips (#342). StaffBolt points the staff and
-	// throws a Fire Bolt from its head. StaffCast raises the staff high
+	// throws a Lantern Bolt from its head. StaffCast raises the staff high
 	// over the chosen spot for Burning Ground: its wind-up is the cast
 	// bar, and the flames start at its hit.
 	StaffBolt = &Action{Name: "staff-bolt"}

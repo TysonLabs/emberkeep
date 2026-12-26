@@ -57,7 +57,7 @@ the data shape, the code each one needs, and the build order.
     `internal/server/downed.go:130`).
 - The clips a skill may play are listed in `families.go:102-109`. Their hit
   moments today: block 120 ms, censer-swing 330, slam 362, volley 420,
-  chop 417, cast 446, staff-bolt 446, blessing 446, thrust 290, staff-cast
+  chop 417, cast 446, staff-bolt 180 (#606), blessing 446, thrust 290, staff-cast
   700, bow-shot 730, and the censer's own (#478): censer-hug, censer-spin
   and censer-set 446, censer-blow 330.
 - Every attack clip slows the walk to 45% (`attack.move_share`,
@@ -88,7 +88,7 @@ the data shape, the code each one needs, and the build order.
 4. **Skills are sidegrades, levels are the power.** A new skill is a new
    thing to do, not a bigger number than the signature skill. A skill
    whose job is harm gives at most about the signature's harm for each
-   second of its wait (Meteor's 3.2/s equals Burning Ground's); a guard,
+   second of its wait (Meteor's 2.9/s is just under Burning Ground's 3.2/s); a guard,
    control, movement or revive skill trades harm for its effect (table
    below). The power gain comes from the weapon level
    (#367 part 1: about +6% harm a level, ×1.54 at 10) and from gear.
@@ -161,7 +161,17 @@ First skill: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 
 ### Fire Staff: burning ground, harm over time
 
-Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
+**Built (#606):** the basic attack is **Lantern Bolt** (Fire Bolt before):
+harm 5, then a burn of 1 twice, 180 ms after the press, ready again after 520 ms,
+width 1.5, range 22, aim help 6°. Its pace went from 0.91 s to 0.52 s, so each
+bolt does less. Key 1 is **Arcane Nova** (`arcane_nova`), the staff's
+`signature` in its file ("The signature on key 1" below): a circle of radius
+4.5 round the body, harm 12, that knocks small enemies 3 blocks out, 300 ms
+after the press, ready again after 750 ms, wait 8 s, clip `staff-nova`. A
+strong or large creature is pushed a quarter of that and a boss not at all
+(`resists` in `data/knockback/knockback.json`).
+
+First skill: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 0.5 s for 4 s (32), wait 10 s (value 3.2/s, area).
 
 | Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip | VFX | New code |
@@ -169,7 +179,7 @@ Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 | 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push (S3)** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `staff-ring` (#478, 446 ms) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
 | 4 | **Flame Line** (`flame_line`) **Built (S2)** | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-line` (#478, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
 | 6 | **Fireball** (`fireball`) **Built (S4)** | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-fireball` (#478, 446 ms) | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
-| 8 | **Meteor** (`meteor`) **Built (S2)** | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-meteor` (#478, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
+| 8 | **Meteor** (`meteor`) **Built (S2)** | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 35 (40 before #606) when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 2.9/s, area | `staff-meteor` (#478, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
 
 ### Ember Censer: mostly heals, and hinders
 
@@ -852,7 +862,8 @@ An example, the Bow's level-8 skill:
   (`combat.SignatureNumber`), a level that no skill has. `Bar` puts it on key
   1 for a keeper who never chose, and the others fill keys 2 to 4 in level
   order: Rain of Arrows moves to key 2 of the Bow, then come Leap Back and
-  Triple Shot, and Piercing Arrow (level 6) waits in ABILITIES. A keeper who
+  Triple Shot, and Piercing Arrow (level 6) waits in ABILITIES. In the same way
+  Burning Ground moves to key 2 of the Fire Staff, and Fireball waits. A keeper who
   chose a bar keeps it as it is, empty slots too, and finds the signature in ABILITIES. While
   an open step in the keeper's journal asks for a skill, that skill takes
   key 1 even if the quest is untracked. If it was off the bar, the old
@@ -941,6 +952,7 @@ and red are the enemies' danger colours. The game picks them in
 | Triple Shot | `triple_shot` | Three gold lines that open like a hand, a star where each lands | Each shot (`Shot.Skill`) |
 | Piercing Arrow | `piercing_arrow` | One bright line with gold rings along it; it hangs in the air as a thread for 0.9 s and fades | The shot (`Shot.Skill`) |
 | Snare Arrow | `snare` | The arrow, then pale green vines curl up out of a dark ring round the held enemy's feet | The held enemy (`Pinned`) |
+| Arcane Nova | `arcane_nova` | The lantern flares cool white, a gold ring and a cream one run out to the edge, and cream sparks rise along it (#606) | The circle round the body, at the hit |
 | Fire Ring | `fire_ring` | Small tongues at the feet as the staff stamps, then a wall of gold tongues with cream hearts at the ring's edge, a wave out to it, the ground's cubes; low flames and a little smoke stay a moment | The circle round the body, at the hit |
 | Flame Line | `flame_line` | Tall tongues all along the strip as it is drawn, then low flames until it ends in puffs of smoke. No rune circles: the strip's own line is its shape | Circles along the strip |
 | Fireball | `fireball`, `fireball_burst` | A big ball with a cream heart and a thick trail; one star and a crown of tongues where it bursts, then a few low flames and smoke | The shot (`Shot.Skill`); the burst's circle |
@@ -953,7 +965,7 @@ and red are the enemies' danger colours. The game picks them in
 The first skills and the basic attacks have the same looks: Burning
 Ground's tongues leap up at the hit and burn low until they go out in
 smoke, and Ring of Embers' hoop of smoke drops round the spot and leaves
-gold embers along its edge. A Fire Bolt lands with one star, sparks and
+gold embers along its edge. A Lantern Bolt lands with one star, sparks and
 three small tongues, and an Ember Wave trails curls of smoke.
 
 What tells the two weapons apart is the shape: the Fire Staff's is a

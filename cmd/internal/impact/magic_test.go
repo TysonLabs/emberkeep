@@ -265,7 +265,7 @@ func TestBuiltInFireBoltHitCountMatchesTheDesign(t *testing.T) {
 		counts[m.Kind]++
 	}
 	if counts[kindSpark] != 14 || counts[kindSparkle] != 1 || counts[kindFlame] != 3 {
-		t.Errorf("Fire Bolt hit made %d sparks, %d stars and %d tongues; want 14, 1 (a hit has one star, #479) and 3", counts[kindSpark], counts[kindSparkle], counts[kindFlame])
+		t.Errorf("Lantern Bolt hit made %d sparks, %d stars and %d tongues; want 14, 1 (a hit has one star, #479) and 3", counts[kindSpark], counts[kindSparkle], counts[kindFlame])
 	}
 }
 
@@ -337,7 +337,7 @@ func TestADecalLiesUnderItsAreaForItsLife(t *testing.T) {
 }
 
 // fourKeepers plays four keepers fighting for a time, a frame at a time,
-// with the shipped abilities.json: each shoots a Fire Bolt every 0.4 s
+// with the shipped abilities.json: each shoots a Lantern Bolt every 0.4 s
 // (14 blocks at 30 blocks a second) and keeps a Burning Ground and a
 // Ring of Embers on the ground. It gives the most motes and ribbon
 // points at once.

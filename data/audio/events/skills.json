@@ -47,6 +47,8 @@
     "skills.burning_ground_hit": {"recipe": "skills.burning_ground_hit", "group": "effects", "variations": 3, "gain": 0.69, "distance": {"near": 6, "far": 80}, "priority": 50},
     "skills.burning_ground_loop": {"recipe": "skills.burning_ground_loop", "group": "effects", "variations": 1, "gain": 0.23, "distance": {"near": 3, "far": 35}, "loop": true, "most": 6, "priority": 40},
     "skills.burning_ground_end": {"recipe": "skills.burning_ground_end", "group": "effects", "variations": 2, "gain": 0.2, "distance": {"near": 4, "far": 30}, "priority": 50},
+    "skills.arcane_nova_start": {"recipe": "skills.arcane_nova_start", "group": "effects", "variations": 3, "gain": 0.25, "distance": {"near": 4, "far": 60}, "priority": 50},
+    "skills.arcane_nova_hit": {"recipe": "skills.arcane_nova_hit", "group": "effects", "variations": 3, "gain": 0.56, "distance": {"near": 6, "far": 80}, "priority": 50},
     "skills.fire_ring_start": {"recipe": "skills.fire_ring_start", "group": "effects", "variations": 3, "gain": 0.25, "distance": {"near": 4, "far": 60}, "priority": 50},
     "skills.fire_ring_hit": {"recipe": "skills.fire_ring_hit", "group": "effects", "variations": 3, "gain": 0.56, "distance": {"near": 6, "far": 80}, "priority": 50},
     "skills.flame_line_start": {"recipe": "skills.flame_line_start", "group": "effects", "variations": 3, "gain": 0.25, "distance": {"near": 4, "far": 60}, "priority": 50},

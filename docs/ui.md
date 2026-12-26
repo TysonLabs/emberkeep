@@ -493,7 +493,7 @@ tooltip, and Dodge is a small pill after them.
   whichever skill the keeper put there.
 - **Each weapon's slots** (#321): the basic attack and the signature
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
-  Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
+  Arrows, Lantern Bolt and Burning Ground, Ember Wave and Ring of Embers.
   Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
   `iconArt` in `icons.go`, #341). The Herb Satchel's six (#468: seeds off
   a trowel, a teapot and a cup, each with a sky plus, a green cloud, the
@@ -880,11 +880,15 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     archer (#478; `docs/animation.md`, "The bow's string"). They are the
     bow's own, not an effect.
 - **The Fire Staff's effects** (#342, #353, #354):
-  - `fire_bolt`: a soft ribbon that narrows and fades to its tail, small
+  - `fire_bolt`, the Lantern Bolt: a soft ribbon of lantern gold (`#F5C451`)
+    that narrows and fades to its tail, small
     pixel-art embers that twinkle and cool from cream to amber gold
     (`#D9A441`) as they rise, and a glowing cream head. Where it hits, a
     soft pop: cream puffs that swell and fade, 14 cream sparks that cool
     to gold as they fly out and fall, pale gold stars and a thin ring.
+  - `arcane_nova` (#606): the lantern flares cool white for 120 ms, a gold
+    ring and a cream one run out from the body to the edge, and cream sparks
+    rise along it. No flames: it is light.
   - `burning_ground`: a circle of gold runes on the ground (below), with
     golden tongues of flame that flicker and lean (cream at the root,
     pale gold, gold, then amber at the tip) and embers that drift up.
@@ -1166,7 +1170,7 @@ with its regrow (#203). The crack decals that stood in for chips (step
   shakes the view (it never holds the body). The swing is light and the
   shield slam is heavy. The Bow, the Fire Staff and the Ember Censer
   feel their own hits (#356, `data/effects/feel.json`): an arrow is crisp
-  (30 ms, 1 px), a Fire Bolt and an Ember Wave a little harder, a tick of
+  (30 ms, 1 px), a Lantern Bolt (50 ms) and an Ember Wave a little harder, a tick of
   a placed circle or a burn soft or still, and a heal not at all.
 - A hit on a target is felt when the server says it landed (`Hurt` with
   the player's number). A slam is felt in the ground at the moment it
@@ -1853,7 +1857,7 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
   signature skill and the skills of levels 2, 4, 6 and 8 (six for the Bow,
-  with Volley first, #606). An unlocked
+  with Volley first, and for the Fire Staff, with Arcane Nova first, #606). An unlocked
   tile has its picture (none yet for the new skills), "Lv n", its name,
   its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
   or a "Put on bar" button (a skill with a Twist on has a gold star and

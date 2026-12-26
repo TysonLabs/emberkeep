@@ -51,6 +51,7 @@ var Icons = []Icon{
 	{"flame_line", "Flame Line", flameLine},
 	{"fireball", "Fireball", fireball},
 	{"meteor", "Meteor", meteor},
+	{"arcane_nova", "Arcane Nova", arcaneNova},
 	{"warm_glow", "Warm Glow", warmGlow},
 	{"ember_shield", "Ember Shield", emberShield},
 	{"drowsy_smoke", "Drowsy Smoke", drowsySmoke},
@@ -206,6 +207,21 @@ func fireRing(c *canvas) {
 	for _, f := range [][3]float64{{11, 30, 0.8}, {37, 30, 0.8}, {17, 27, 0.7}, {31, 27, 0.7}, {24, 26, 0.65}, {6, 35, 0.9}, {42, 35, 0.9}, {15, 41, 1}, {33, 41, 1}, {24, 43, 1.05}} {
 		c.flame(f[0], f[1], 8*f[2], 15*f[2], gold, goldLight, cream)
 	}
+}
+
+// Arcane Nova: two rings of light running out from a bright star, no flames.
+func arcaneNova(c *canvas) {
+	c.band(24, 26, 21.5, 15, 3.5, 0, 0, goldDark)
+	c.band(24, 26, 20.5, 14, 2, 0, 0, gold)
+	c.band(24, 26, 13.5, 9, 2, 0, 0, goldLight)
+	for _, r := range [][4]float64{{24, 16, 24, 6}, {24, 36, 24, 45}, {12, 26, 3, 26}, {36, 26, 45, 26}} {
+		c.line(r[0], r[1], r[2], r[3], 2.5, cream)
+	}
+	c.disc(24, 26, 6, gold)
+	c.disc(24, 26, 4.5, cream)
+	c.disc(24, 26, 2, white)
+	c.sparkle(39, 9, 2)
+	c.sparkle(9, 9, 2)
 }
 
 // Flame Line: flames in a line running away from the keeper.

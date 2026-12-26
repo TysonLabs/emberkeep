@@ -222,7 +222,7 @@ const (
 var AbilityNames = []string{
 	"arrow",          // the Bow's arrow: draw glint, flight and hit
 	"rain_of_arrows", // the Bow's skill
-	"fire_bolt",      // the Fire Staff's bolt
+	"fire_bolt",      // the Fire Staff's Lantern Bolt
 	"burning_ground", // the Fire Staff's skill: its cast and its flames
 	"ember_wave",     // the Ember Censer's crescent
 	"ring_of_embers", // the Ember Censer's healing ring
@@ -256,8 +256,9 @@ var AbilityNames = []string{
 	"gather_bow",
 	"gather_fire_staff",
 	"gather_ember_censer",
-	"power_shot", // the Bow's power shot (#606): the arrow's trail, thicker
-	"volley",     // Volley (#606): three gold trails and a ring at the bow
+	"power_shot",  // the Bow's power shot (#606): the arrow's trail, thicker
+	"volley",      // Volley (#606): three gold trails and a ring at the bow
+	"arcane_nova", // Arcane Nova (#606): a gold and cream ring that runs out from the body
 }
 
 // abilitySides gives whose each ability is. Every ability today is the

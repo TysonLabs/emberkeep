@@ -34,7 +34,7 @@ var abilityShows = []abilityShow{
 	{"volley", "volley", "Volley: an arrow's gold line, the small gold ring at the bow, and its star on the dummy"},
 	{"bow-draw", "bow_draw", "the Bow's full draw: a little star of light at the nock"},
 	{"rain-of-arrows", "rain_of_arrows", "Rain of Arrows: gold streaks fall on the dummy's circle, each leaving an arrow of light that stands about a second"},
-	{"fire-bolt", "fire_bolt", "the Fire Staff's Fire Bolt: its ribbon, embers and glowing head in flight, and its pop where it hits the dummy"},
+	{"fire-bolt", "fire_bolt", "the Fire Staff's Lantern Bolt: its ribbon, embers and glowing head in flight, and its pop where it hits the dummy"},
 	{"burning-ground", "burning_ground", "Burning Ground: a gold rune circle round the dummy, golden flames and rising embers, for its whole life"},
 	{"ember-wave", "ember_wave", "the Ember Censer's Ember Wave: a crescent of gold light that sweeps through the dummy, with embers that drift up"},
 	{"ring-of-embers", "ring_of_embers", "Ring of Embers: a sky-blue rune circle in front of the character, with sky motes that rise, for its whole life"},
@@ -52,6 +52,7 @@ var abilityShows = []abilityShow{
 	{"piercing-arrow", "piercing_arrow", "Piercing Arrow: one bright line with rings along it, which hangs as a thread and fades"},
 	{"snare", "snare", "Snare Arrow's hold: pale vines curling up out of a dark ring round the dummy's feet"},
 	{"fire-ring", "fire_ring", "Fire Ring: gold flames standing up round the character's circle, and a wave out"},
+	{"arcane-nova", "arcane_nova", "Arcane Nova: a gold and a cream ring that run out round the character, and sparks rising"},
 	{"flame-line", "flame_line", "Flame Line: low gold flames, one circle of the strip, on the dummy"},
 	{"fireball", "fireball", "Fireball in flight: the fire bolt at twice its size"},
 	{"fireball-burst", "fireball_burst", "Fireball's burst on the dummy: a gold blast of flames and sparks"},
@@ -94,6 +95,7 @@ var skillStages = map[string]skillStage{
 	"piercing_arrow": {skill: "piercing_arrow", where: "shot"},
 	"snare":          {skill: "snare_arrow", where: "dummy", radius: 1},
 	"fire_ring":      {skill: "fire_ring", where: "self", life: 0.35},
+	"arcane_nova":    {skill: "arcane_nova", where: "self", life: 0.35},
 	"flame_line":     {skill: "flame_line", where: "dummy", radius: 1},
 	"fireball":       {skill: "fireball", where: "shot"},
 	"fireball_burst": {skill: "fireball", where: "dummy", life: 0.35},
@@ -436,7 +438,7 @@ var sheetAt = map[string]float64{
 	// The weapon skills' (#371 S5): just after the hit, or with the
 	// circle full.
 	"shield_raise": 1, "shield_bang": 0.3, "spin_slash": 0.3, "shield_charge": 0.45, "leap_back": 0.3,
-	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "flame_line": 1.2,
+	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "arcane_nova": 0.35, "flame_line": 1.2,
 	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
 	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
 	"gather_sword_shield": 0.4, "gather_bow": 0.4, "gather_fire_staff": 0.6, "gather_ember_censer": 0.4,
