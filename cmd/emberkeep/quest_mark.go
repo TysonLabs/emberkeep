@@ -360,6 +360,7 @@ func (s *scene) clearPin(g *game, p questPin) questPin {
 	if r.H > 0 && p.x > r.X-pinSide && p.y > r.Y-10 && p.y-pinSide-30 < r.Y+r.H {
 		p.x = r.X - pinSide
 	}
+	p = g.clearPartyPin(p)
 	boxes := g.footBoxes(s.hud.W(), s.hud.H())
 	if p.edge {
 		p.y = edgePinOver(p, boxes)

@@ -45,6 +45,7 @@ var pingLooks = [proto.Pings]pingLook{
 // pingsSeen is what this game knows of the party's signs.
 type pingsSeen struct {
 	by    map[int]pingSeen // the last one of each keeper, by number
+	used  bool             // the wheel took the keys this frame, even if it closed
 	wheel bool             // the wheel is open, at the tile pick
 	pick  int
 	spot  [3]float64 // what the player looked at as they opened it
@@ -81,8 +82,15 @@ func (g *game) pingsHear(e proto.Event) {
 		s.by[e.Who] = pingSeen{e.What, e.At, min(g.sclock.local(e.Until), g.now()+proto.PingShown)}
 	case proto.Party:
 		in := map[int]bool{}
+		shared := false
 		for _, m := range e.Members {
 			in[m.Who] = true
+			if m.Who != me && g.isMember(m.Who) {
+				shared = true
+			}
+		}
+		if !shared {
+			delete(s.by, me) // leaving or joining a different party
 		}
 		for who := range s.by {
 			if !in[who] {
@@ -110,6 +118,7 @@ func (g *game) pingOf(who int) (pingSeen, bool) {
 // pingKeys is what the keyboard asks of the signs, once a frame. pressed
 // says whether a key went down.
 func (g *game) pingKeys(pressed func(int32) bool) {
+	g.pings.used = g.pings.wheel
 	if pressed(pingKey) {
 		g.pressPing()
 		return

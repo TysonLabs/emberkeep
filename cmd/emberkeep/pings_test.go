@@ -241,3 +241,70 @@ func TestSignsAreToldApart(t *testing.T) {
 		t.Errorf("Need heal! is %v", l.ink)
 	}
 }
+
+func TestTheWheelKeepsTheSelectionKey(t *testing.T) {
+	for _, key := range []int32{rl.KeyOne, rl.KeyTwo, rl.KeyThree, rl.KeySpace} {
+		g, _ := trio(t)
+		g.pressPing()
+		g.keepSpace(key == rl.KeySpace)
+		g.pingKeys(keysOf(key))
+		if g.playKeysFree(true) {
+			t.Errorf("key %d reached play on the selection frame", key)
+		}
+		if key == rl.KeySpace {
+			g.keepSpace(true)
+			if !g.quests.spaceKept {
+				t.Error("holding Space after choosing jumps")
+			}
+		}
+	}
+}
+
+func TestASignEndsWhenISwitchParties(t *testing.T) {
+	for _, party := range []proto.Party{threeOf(me), threeOf(me, me+3)} {
+		g, _ := trio(t)
+		g.hear([]proto.Event{proto.Pinged{Who: me, What: proto.PingLook, Until: 106}, party})
+		if _, on := g.pingOf(me); on {
+			t.Error("my sign survived leaving its party")
+		}
+	}
+}
+
+func TestPingPicturesShowTheHUD(t *testing.T) {
+	for _, name := range []string{"party-hud", "pings", "ping-wheel"} {
+		g := fighter()
+		g.third = true
+		showMenu(g, name)
+		if !drawsGameUI("picture.png", false, g) {
+			t.Errorf("-menu %s hides the party HUD", name)
+		}
+	}
+}
+
+func TestPingHUDLeavesTheGoldPinClear(t *testing.T) {
+	g, _ := trio(t)
+	p := placePin(100, 80, 1024, 600, 10, -3, 3)
+	p = g.clearPartyPin(p)
+	if rectsMeet(g.partyRoom(), ui.Rect{X: p.x - pinSide/2, Y: p.y - pinSide - 14, W: pinSide, H: pinSide}) {
+		t.Errorf("gold pin %+v covers the party", p)
+	}
+}
+
+func TestTheWheelYieldsToRunResults(t *testing.T) {
+	for _, result := range []proto.Event{
+		proto.DungeonState{Run: 1, Phase: proto.DungeonFell, Rooms: 4},
+		proto.DungeonState{Run: 1, Phase: proto.DungeonClear, Rooms: 4},
+		proto.SparState{Run: 1, Phase: proto.SparDone, Waves: 3},
+	} {
+		g, link := trio(t)
+		g.pressPing()
+		g.hear([]proto.Event{result})
+		if !g.dungeonModal() && !g.sparUI.open() {
+			t.Fatalf("no result screen for %+v", result)
+		}
+		g.pingKeys(keysOf(rl.KeyEnter))
+		if len(pinged(link)) > 0 {
+			t.Errorf("Enter on %+v also sent a sign", result)
+		}
+	}
+}

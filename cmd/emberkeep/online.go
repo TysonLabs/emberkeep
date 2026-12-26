@@ -527,6 +527,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			}
 		}
 	}
+	if g.pings.wheel && (g.dungeonModal() || g.sparUI.open() || g.questModal()) {
+		g.pings.wheel = false // the incoming screen now owns Enter and clicks
+	}
 	if !differs {
 		return nil
 	}

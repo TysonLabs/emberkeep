@@ -26,6 +26,7 @@ func (s *Server) ping(p *player, r proto.Ping) {
 		at = r.At
 	}
 	p.pingAgain = s.now + proto.PingAgain
+	s.tellParties() // a new member must recognize the caller before Pinged
 	for _, o := range partyOf(p) {
 		if o.here && o.in == p.in {
 			o.out = append(o.out, proto.Pinged{Who: p.number, What: r.What, At: at, Until: s.now + proto.PingShown})

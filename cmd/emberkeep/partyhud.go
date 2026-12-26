@@ -271,6 +271,7 @@ func demoPings(g *game, what string) bool {
 	if what != "party-hud" && what != "pings" && what != "ping-wheel" {
 		return false
 	}
+	g.mode = fighting // show the HUD even without -demo or -fight
 	fx, _, fz := g.cam.Forward()
 	d := math.Hypot(float64(fx), float64(fz))
 	ax, az := float64(fx)/d, float64(fz)/d
@@ -299,4 +300,12 @@ func demoPings(g *game, what string) bool {
 	g.hear(events)
 	g.pings.wheel, g.pings.pick = what == "ping-wheel", proto.PingLook
 	return true
+}
+
+// Keep the pin and its distance below the party when looking up and left.
+func (g *game) clearPartyPin(p questPin) questPin {
+	if r := g.partyRoom(); g.inParty() && p.x < r.X+r.W+pinSide {
+		p.y = max(p.y, r.Y+r.H+pinSide+40)
+	}
+	return p
 }

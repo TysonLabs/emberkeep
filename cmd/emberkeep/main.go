@@ -2358,6 +2358,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 
 		// Every frame, so a press seen while building waits is not kept for later.
 		g.clicks = takeClicks()
+		g.pings.used = false
 		if screenshot == "" {
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			wasCaptured := captured
@@ -2504,7 +2505,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 			}
 			// Between two worlds, and with a menu open, the body stays.
-			if !g.busy() && !g.inMenu() && !hidden {
+			if !g.busy() && !g.inMenu() && !g.pings.used && !hidden {
 				g.update(captured, wasCaptured, rl.GetFrameTime())
 			} else {
 				// The world still moves behind the menu and while travel is
@@ -2539,7 +2540,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.hudPress = rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft)
 			}
 		}
-		if loading.done() && screenshot == "" && !g.coming.covered() && !g.busy() && !g.inMenu() {
+		if loading.done() && screenshot == "" && !g.coming.covered() && !g.busy() && !g.inMenu() && !g.pings.used {
 			g.work(sc, captured, rl.GetFrameTime())
 			g.weaponsCue()
 		}

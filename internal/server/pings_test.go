@@ -205,3 +205,24 @@ func TestThePartyHearsEachFriendsHealth(t *testing.T) {
 		t.Errorf("as Di joined Ann was told %+v", got)
 	}
 }
+
+func TestPingAfterJoiningFollowsTheRoster(t *testing.T) {
+	t.Parallel()
+	s, who := fourPing(t)
+	s.Handle(who[0], proto.PartyAct{Act: proto.PartyInvite, Who: who[3]})
+	s.Handle(who[3], proto.PartyAct{Act: proto.PartyJoin, Who: who[0]})
+	s.Handle(who[0], proto.Ping{What: proto.PingHeal})
+	var roster []int
+	for _, e := range s.Events(who[3]) {
+		switch v := e.(type) {
+		case proto.Party:
+			roster = whoOf(v.Members)
+		case proto.Pinged:
+			if !slices.Contains(roster, v.Who) {
+				t.Fatal("the new member cannot recognize the caller yet")
+			}
+			return
+		}
+	}
+	t.Fatal("no sign for the new member")
+}
