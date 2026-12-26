@@ -1137,6 +1137,17 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   With Reduced motion the body does not hang and the light is steady.
   `-skill-fx parts-stagger` takes the picture of a break, and `parts-states`
   that of the mark.
+- **A boss's combo** (#635, `cmd/emberkeep/combos.go`):
+  - **Raised:** in a delayed blow the body stops with its blow raised, while
+    the ground goes on filling, and comes down in its usual time.
+  - **Between blows** the body goes over into the next one in 0.12 s.
+  - **Spent:** after its last hit it hangs as in a stagger, under the stars,
+    without the light of a break.
+  - **Up again:** a cream glint (`glint`) shows at its head 0.4 s before the rest
+    is over.
+  - **The roar** at half health (`StatusRoar`): it rears up, with a burst in its own
+    colours and its own wind-up sound. A keeper who arrives later has neither
+    burst nor sound.
 - **Defeat** (#204, #639). `Vanished` with `Fade` ends the creature. One
   with a `death` clip falls first, from the moment of the defeat, at the
   clip's own speed (1 to 2.1 s), and lies still at its end. It can be

@@ -85,6 +85,8 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the Heroic challenges** is `heroic_crystal_troll`: a keeper before the Crystal Troll's banner, which is off. Press F at it and fight. Play it again without the banner to compare. A best time stays in that playtest world.
 
+**The scenes for the bosses' combos** are `mossy_ruin_golem`, `ashen_dread_knight` and `old_rootmother` (#635). Watch the blows without hitting first, roll when the raised blow comes down, and hit back while the boss hangs under its stars. At half its health it roars, and its combo changes.
+
 **The scene for the Fire Staff** is `staff_shots`: a keeper with the staff before eight Sproutlings, one Acorn Slinger and one Swamp Bear. Shoot, let them come close, and press 1. The small ones fly back, and the bear hardly moves.
 
 **The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.

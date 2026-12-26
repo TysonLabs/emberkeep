@@ -277,9 +277,12 @@ func TestTheMountainsPacksFightWhereTheyLive(t *testing.T) {
 			s.Events(ann.who)
 			last := map[uint32]proto.WindUp{}
 			burst := map[uint32]float64{}
-			step := 0
+			step, stays := 0, 60 // every 3 s she stands somewhere else
+			if pk.Role == encounter.Wall {
+				stays = 160 // the gargoyle's slam ends its second move (#635): it has the time to come to it
+			}
 			for n := range 90 * 20 {
-				if n%60 == 0 { // every 3 s she stands somewhere else
+				if n%stays == 0 {
 					a, d := float64(step)*2.4, []float64{0, pk.Radius, pk.Radius - 3, pk.Radius + pk.leash() - 1}[step%4]
 					for ; ; d -= 0.5 {
 						at := onGround(s, pk.X+math.Cos(a)*d, pk.Z+math.Sin(a)*d)

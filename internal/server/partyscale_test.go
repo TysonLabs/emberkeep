@@ -87,6 +87,9 @@ func TestACreaturesHealthFollowsThePartyInAFight(t *testing.T) {
 	}
 	eases(scaleHold-0.5, 2.5) // those who left count a little longer
 	eases(3.5, 1)
+	if m := boss.brain.course.move; m != nil && boss.brain.attack != nil {
+		harm = m.HarmOf(boss.brain.attack) // each move of a boss has its own (#635)
+	}
 	if boss.power != power || boss.brain.harm != harm {
 		t.Error("its harm changed")
 	}

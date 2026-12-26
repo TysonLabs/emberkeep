@@ -165,16 +165,16 @@ func TestAStretchedClipsMarksStretch(t *testing.T) {
 	var clock float64
 	g.wall = func() float64 { return clock }
 	feet := [3]float64{90, 11, 90}
-	const windUp = 2.0 // longer than its own
+	const windUp = 1.0 // shorter than its own, as in Heroic: a longer one waits raised (#635)
 	s := script{
 		{1, []proto.Event{proto.Thing{ID: 8, Kind: proto.OldRootmother, Pos: feet, Yaw: 1, Health: 50, Most: 50}}},
 		{2, []proto.Event{proto.WindUp{ID: 8, Attack: a.ID, Form: proto.Circle, At: [3]float64{94, 11, 90}, Radius: 2, Start: 2, WindUp: windUp}}},
 	}
-	s.play(g, &clock, 2.95)
+	s.play(g, &clock, 2.45)
 	if n, _ := glints(g); n != 0 {
 		t.Fatal("the first mark came before its stretched time")
 	}
-	bodies, _ := s.play(g, &clock, 3+justAfter)
+	bodies, _ := s.play(g, &clock, 2+windUp/2+justAfter)
 	want, _ := bodies[0].Where(bone)
 	if n, got := glints(g); n != 1 || !closeTo(got, want, 1e-3) {
 		t.Errorf("half way through the wind-up: %d marks at %v, want one at %v", n, got, want)

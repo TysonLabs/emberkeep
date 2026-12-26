@@ -19,6 +19,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/challenges"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/combos"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/detail"
@@ -326,6 +327,10 @@ func validate(dir string) validation {
 	})
 	v.file(read, heroic.File, func(path string, b []byte) error { // the Heroic challenges (#635)
 		_, err := heroic.Read(path, b)
+		return err
+	})
+	v.file(read, combos.File, func(path string, b []byte) error { // the bosses' combos (#635)
+		_, err := combos.Read(path, b)
 		return err
 	})
 	v.file(read, arenas.File, func(path string, b []byte) error { // the arenas of bosses (#670)

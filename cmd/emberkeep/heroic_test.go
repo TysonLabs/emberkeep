@@ -158,14 +158,18 @@ func TestAHeroicAttackIsShownFaster(t *testing.T) {
 		if w.shift >= 0 {
 			t.Fatalf("%s is not faster", a.Name)
 		}
-		if got := clipAt(k, w, up); math.Abs(got-a.WindUp) > 1e-9 {
+		if got := k.ClipAt(w.timing(), up); math.Abs(got-a.WindUp) > 1e-9 {
 			t.Errorf("%s's clip is at %v as it hits, not at %v", a.Name, got, a.WindUp)
 		}
 		if got, want := a.Forward(a.Clock(up, w.shift), 0), a.Forward(a.WindUp, 0); math.Abs(got-want) > 1e-9 {
 			t.Errorf("%s has gone %v as it hits, not %v", a.Name, got, want)
 		}
 		for s := 0.0; s < a.RecoverEnd; s += 0.05 {
-			if a.Clock(s, 0) != s || a.Clock(s, 0.5) != s {
+			late := s // a later hit leaves its own times be, or waits raised for it (#635)
+			if a.Hold > 0 {
+				late = min(s, max(a.Hold, s-0.5))
+			}
+			if a.Clock(s, 0) != s || a.Clock(s, 0.5) != late {
 				t.Errorf("%s's own clock is changed at %v", a.Name, s)
 			}
 		}

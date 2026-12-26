@@ -151,14 +151,17 @@ func (s *Server) thingStates(t *thing) (out []proto.Event) {
 	if t.grudge() {
 		out = append(out, proto.Status{Thing: t.id, What: proto.StatusGrudge, Amount: 1, At: s.now})
 	}
-	if b := t.brain; b != nil && manners[t.kind].antics != nil {
-		if b.attack != nil && s.now < b.recoverAt() {
+	if b := t.brain; b != nil && s.now < b.course.roar {
+		out = append(out, proto.Status{Thing: t.id, What: proto.StatusRoar, Until: b.course.roar, At: s.now})
+	}
+	if b := t.brain; b != nil && (manners[t.kind].antics != nil || movesOf[t.kind] != nil) {
+		if b.attack != nil && s.now < b.recoverAt(t) {
 			out = append(out, t.windUpEvent(b.area))
 			for _, area := range b.more {
 				out = append(out, t.windUpEvent(area))
 			}
-			if b.landed && s.now < b.openAt() {
-				out = append(out, proto.Opened{ID: t.id, At: b.hitAt(), Until: b.openAt()})
+			if b.landed && b.last() && s.now < b.openAt(t) {
+				out = append(out, proto.Opened{ID: t.id, At: max(b.hitAt(), b.course.openedFrom), Until: b.openAt(t)})
 			}
 		}
 		if m := b.mood; m != nil && m.what != 0 && s.now < m.until {

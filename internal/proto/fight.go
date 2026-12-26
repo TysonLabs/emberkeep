@@ -132,7 +132,10 @@ const (
 	StatusAlert   = 23
 	StatusEvading = 24 // of a creature: it gave up, and nothing hurts it until it is home and whole
 	StatusDrinks  = 25 // of a keeper: they drank a potion, and its slow part heals until Until
-	Statuses      = 26
+	// StatusRoar is of a boss at half its health, once a fight (#635): it
+	// roars until Until, attacks nobody, and fights another way after that.
+	StatusRoar = 26
+	Statuses   = 27
 )
 
 // Status says that a keeper or a creature is in a state until Until, or

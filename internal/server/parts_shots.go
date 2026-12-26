@@ -451,7 +451,7 @@ func (s *Server) lobMet(t *thing, i int, pos [3]float64, at float64, c catcher) 
 		}
 	}
 	if left == 1 {
-		s.giveUp(t, at, b.recoverAt()+t.cooldown(b.attack))
+		s.giveUp(t, at, b.recoverAt(t)+t.cooldown(b.attack))
 	} else {
 		// A keeper it would have hit did not dodge it.
 		b.in = keepIf(b.in, func(p *player) bool { return !s.inside(p.in, *area, p.pos, physics.HalfWidth) })

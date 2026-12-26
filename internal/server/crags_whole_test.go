@@ -198,7 +198,8 @@ func TestSunriseFillsACragsPack(t *testing.T) {
 
 // Every creature of a pack, a troll and the boss keep the rule for specials
 // where they live: never first, never two in a row, never before the
-// special's own cooldown, and only with the target in its reach.
+// special's own cooldown, and only with the target in its reach. A troll's
+// special is the end of its combo (#635), and may start stepSlack out of it.
 func TestTheCragsPacksKeepTheRuleForSpecials(t *testing.T) {
 	t.Parallel()
 	s := wholeCrags(t)
@@ -247,8 +248,12 @@ func TestTheCragsPacksKeepTheRuleForSpecials(t *testing.T) {
 					t.Errorf("%s: kind %d makes its special again after %v s", pk.ID, k, w.Start-at)
 				}
 				ended[id] = w.Start
+				reach := m.special.Range + 0.01
+				if movesOf[k] != nil {
+					reach += stepSlack
+				}
 				for _, sl := range pk.slots {
-					if c := sl.thing; c != nil && uint32(c.id) == id && flat(c.brain.from, p.pos) > m.special.Range+0.01 {
+					if c := sl.thing; c != nil && uint32(c.id) == id && flat(c.brain.from, p.pos) > reach {
 						t.Errorf("%s: kind %d makes its special from %v away", pk.ID, k, flat(c.brain.from, p.pos))
 					}
 				}

@@ -90,6 +90,8 @@ func (b *brain) thrown(at float64) bool {
 func (s *Server) interrupt(t *thing, at float64) {
 	if b := t.brain; b.winding() && !b.thrown(at) {
 		s.giveUp(t, at, at+t.cooldown(b.attack))
+	} else if b != nil {
+		s.unchain(t) // #635
 	}
 }
 
@@ -99,7 +101,7 @@ func (s *Server) giveUp(t *thing, at, ready float64) {
 	b := t.brain
 	s.tellThing(t, proto.Cancelled{ID: t.id, At: at})
 	s.telegraphCancelled(t, at)
-	b.attack, b.in, b.more, b.ready = nil, nil, nil, max(b.ready, ready)
+	b.attack, b.in, b.more, b.course.move, b.ready = nil, nil, nil, nil, max(b.ready, ready)
 }
 
 // moved does what a skill does to a creature its hit reached and did not

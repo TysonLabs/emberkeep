@@ -1,0 +1,22 @@
+{
+  "$schema_version": 2,
+  "id": "old_rootmother",
+  "name": "Old Rootmother",
+  "do": "Fight the Old Rootmother. Roll when her raised roots come down, not before.",
+  "ask": ["Was her rest long enough to hit back?", "Did you learn her blows, or was it too much at once?"],
+  "level": 8,
+  "weapons": [
+    {"id": "sword_shield", "level": 8, "twists": [1, 1, 1, 0]},
+    {"id": "bow", "level": 1},
+    {"id": "fire_staff", "level": 1},
+    {"id": "ember_censer", "level": 1},
+    {"id": "herb_satchel", "level": 1},
+    {"id": "frost_staff", "level": 2},
+    {"id": "great_axe", "level": 2},
+    {"id": "war_drum", "level": 2},
+    {"id": "sling", "level": 2}
+  ],
+  "essence": 306,
+  "materials": {"root_fibre": 50},
+  "place": {"dungeon": "old_tree_hollow", "last_room": true}
+}

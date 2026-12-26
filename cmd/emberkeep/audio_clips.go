@@ -87,7 +87,7 @@ func (d *director) clipSounds(g *game, name string, s *beastSound, b *beast, now
 		s.clipOf, s.attack = w, nil
 		if _, clip := b.kind.Played(w.attack); clip != nil {
 			windup, strike := attackSounds(name, w)
-			s.attack = newClipSound(clip, func(at float64) float64 { return w.start + min(sinceAt(b.kind, w, at), w.end()) },
+			s.attack = newClipSound(clip, func(at float64) float64 { return w.start + min(b.kind.SinceAt(w.timing(), at), w.end()) },
 				windup, strike, name+"_splat")
 			s.attack.goesOn(d, g, s.at, now)
 		}

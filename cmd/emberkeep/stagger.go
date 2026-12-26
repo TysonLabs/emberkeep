@@ -59,13 +59,12 @@ func (r *reeling) hears(e proto.Status, until float64) {
 	r.starAt = e.Until - slumpEnds
 }
 
-// moves eases the body into the stagger and out of it, over dt seconds.
-func (r *reeling) moves(left, dt float64) {
+// moves eases the body into the stagger and out of it, over dt seconds. A
+// boss spent after its combo (rest seconds more) hangs the same way, without
+// the light of a break (#635).
+func (r *reeling) moves(left, rest, dt float64) {
 	r.left = left
-	want := 0.0
-	if left > 0 {
-		want = math.Min(1, left/slumpEnds)
-	}
+	want := math.Max(0, math.Min(1, math.Max(left, rest)/slumpEnds))
 	r.slump += math.Max(-slumpRate*dt, math.Min(slumpRate*dt, want-r.slump))
 }
 

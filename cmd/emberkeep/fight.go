@@ -708,6 +708,7 @@ func (g *game) sees(e proto.Thing) {
 		if t.beast == nil {
 			k := kindOf(e.Kind)
 			t.beast = &beast{kind: k, shown: e.Pos, turned: e.Yaw, anim: creature.Animator{Kind: k, Seed: uint64(e.ID)}}
+			t.beast.anim.Eases = t.beast.hasMoves()
 		}
 		t.beast.since = e.Since
 		t.beast.fading = false // seen again: not gone after all

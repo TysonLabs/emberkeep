@@ -117,6 +117,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/knockback` | How far hits push creatures, what each creature resists, and the poise of the strong ones (#639): reads `data/knockback/knockback.json` strictly (`Read`, `Built`). The server's side is `internal/server/knockback.go`. It imports `internal/combat` for the names of the skills. No graphics library dependency. See "Pushes and poise" |
 | `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are the server's loot on the ground ([below](#loot-on-the-ground-604)). It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
+| `internal/combos` | What each boss does in a fight (#635): its single blows and combos, its rests and its change at half health. It reads `data/world/combos.json` strictly (`Read`, `Built`). No graphics library dependency. See "[Boss combos and half health](#boss-combos-and-half-health-635)" |
 | `internal/heroic` | The Heroic challenges' numbers and bosses (#635): reads `data/world/heroic.json` strictly (`Read`, `Built`), and gives how long a Heroic warning is ([below](#heroic-challenges-and-best-times-635)) |
 | `internal/homekeep` | The Home Keep's rebuild stages (#549, [The Home Keep's stages](home-keep.md)): reads `data/world/home_keep.json` strictly (`Read`, `Built`), gives a world's stage from its keepers' deeds (`Reached`) and what is open at it (`Opens`, `At`) |
 | `internal/rack` | The Starter Weapon Rack's weapons (#609): reads `data/rack/rack.json` strictly (`Read`), and gives those that are in the game (`Built`, `Has`) |
@@ -2328,7 +2329,7 @@ shell.
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
-| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash`; #575 adds 36 to 45 (`ScrapSlash`, `SpinLeap`, `BombLob`, `BigBomb`, `CrystalBolt`, `CrystalHex`, `ClubChop`, `CragSlam`, `MaulChop`, `CrystalSlam`); #576 adds 46 to 55 (`CapBash`, `SporeFlash`, `ScytheSweep`, `HarvestWhirl`, `EmberSpark`, `LureFlash`, `BranchHaymaker`, `RootQuake`, `ClawCombo`, `WingGust`); #578 adds 56 to 67, each creature's attack and then its special: `SwordChop`, `ShieldBash`, `EmberBolt`, `LavaRing`, `PhantomReach`, `ChillPulse`, `DreadCleave`, `DreadSlam`, `CinderBite`, `SparkBreath`, `ObsidianRake`, `StoneSlam`. A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp`. #567 adds the attacks 15 to 18 (`BounceSplat`, `StaffBolt`, `ClawSwipe`, `TripleBite`) and the specials 19 to 22 (`BlobSpit`, `BogHex`, `BogSlam`, `SlimeLob`); #570 adds 23 to 35, the attacks and specials of the Mossy Meadowlands, from `HopLunge` to `SpinLash`; #575 adds 36 to 45 (`ScrapSlash`, `SpinLeap`, `BombLob`, `BigBomb`, `CrystalBolt`, `CrystalHex`, `ClubChop`, `CragSlam`, `MaulChop`, `CrystalSlam`); #576 adds 46 to 55 (`CapBash`, `SporeFlash`, `ScytheSweep`, `HarvestWhirl`, `EmberSpark`, `LureFlash`, `BranchHaymaker`, `RootQuake`, `ClawCombo`, `WingGust`); #578 adds 56 to 67, each creature's attack and then its special: `SwordChop`, `ShieldBash`, `EmberBolt`, `LavaRing`, `PhantomReach`, `ChillPulse`, `DreadCleave`, `DreadSlam`, `CinderBite`, `SparkBreath`, `ObsidianRake`, `StoneSlam`; #635 adds 70 and 71, made for combos (`SecondSwipe`, `BloomBurst`). A strip that stops short of its target (`Attack.Short`) has how far away the target stood as its `Radius`; for any other strip it is 0 |
 | 29 | `Landed{ID, At}` | the hit |
 | 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
 | 31 | `Closed{ID, At}` | the open time is over |
@@ -2367,6 +2368,7 @@ The new states of `Status` go to everyone in the world, and to who comes later:
 | `StatusAlert` 23 | a creature | it has seen a keeper and stands for its beat, until `Until`. `Amount` is 1 for the one of its pack that barks, and who comes later is told 0. `Until` at the time it is sent ends it: the keeper left | in use |
 | `StatusEvading` 24 | a creature | it gave up, and nothing hurts it until it is home and whole. `Until` is the latest that can be; it is told again as it gets home, and once more, with `Until` at that time, as it is over | in use |
 | `StatusDrinks` 25 | a keeper | they drank, and the slow part heals until `Until`. This is all that others see of a drink | potions |
+| `StatusRoar` 26 | a boss | it is at half its health and roars until `Until`: it hits nobody, and then makes other moves (#635). `Until` at the time it is sent ends it: the fight was reset | in use |
 
 `StatusSpots` stays the Acorn Slinger's own notice, with his own clip.
 
@@ -2382,7 +2384,7 @@ How these features use older messages.
 | Health of a potion or an orb | `Mended` with `By` 0 for each part that heals, for the +n; `Vitals` where no +n is to show |
 | Regeneration out of combat | `Vitals`. The keeper's game sees its health rise with the same `Most`, no `Mended`, and no slow part of a potion under way (`Potions.Until`): that is regeneration, and its bar shimmers |
 | A boss's bar on the land, its phase and its reset | `Boss`. The notches are 75, 50 and 25 % of the thing's `Most`. `Phase` is `PhaseWhole` or `PhaseHalf`, or -1 for a boss with no phases. The Nature Elemental alone has `PhaseRoots` to `PhaseBlossom` with the same numbers: the `Kind` tells which. A reset is a `Boss` with full `Health` and `PhaseWhole`, and an `Arena` with its `Until`. On the land a `Boss` goes to the keepers in the fight, and one with `Health` 0 says that they are in it no more: their bar goes |
-| Several blows in one attack | Each blow will have its own attack number and a `WindUp` when it starts. Only `WindUp` carries `Attack`. `Landed` gives the creature's `ID` and hit time `At`. A delayed blow will have a longer wind-up. Only the last blow will be followed by `Opened` |
+| Several blows in one attack | In use ([Boss combos](#boss-combos-and-half-health-635)). Each blow has its own `WindUp` when it starts, with its attack's number. Only `WindUp` carries `Attack`. `Landed` gives the creature's `ID` and hit time `At`. A delayed blow has a longer wind-up. Only the last blow is followed by `Opened` |
 | The time to punish | `Opened` starts it and says when it ends; `Closed` ends it |
 | A retry after a wipe | `Up`, with the `Pos` of the fog gate outside the arena: the server puts a keeper wherever it says. In a dungeon `DungeonAgain` asks for it, as before |
 | Whether a keeper sprints, for the shorter notice | In use. `Moved` reports position without a sprint flag, so the server measures the speed over half a second, and two such in a row count (`gait`). Base forward speeds are 9 blocks a second walking and 14 sprinting. Haste, slows, attacks, guarding and water can change those speeds |
@@ -3780,6 +3782,69 @@ round of an elite), or of one dungeon room. Each has a mind of its own for it
   sound), and on the way home a cool white shimmer with a few motes. None of it is
   orange or red. `-skill-fx parts-alert` shows them.
 
+#### Boss combos and half health (#635)
+
+Twelve bosses fight by `data/world/combos.json` ([its fields](tooling.md#worldcombosjson)):
+`internal/combos` reads it, `internal/server/combos.go` plays it, and
+`internal/server/phases.go` has the half health. The Nature Elemental has his own
+phases. Every other creature attacks as before.
+
+- **A move** is a single blow or a combo of two or three. A boss makes its moves
+  in their fixed order: a single blow, the combo, and again.
+- **Each blow of a combo** has its own `WindUp` and `Landed`, so each can be rolled
+  through, blocked and, if it is of the body, parried. `Opened` comes once, after
+  the last hit.
+- **The next blow starts** only where a normal attack could: its target is alive,
+  known, in the arena and in reach, and the way of a leap is free. Its reach
+  counts for 2 blocks more. A step with `aim` turns to its target first; one
+  without goes the way of the blow before. If a check fails, the combo ends there
+  with the boss's ordinary short recovery.
+- **A combo also ends** with a poise break, a held state, a reset, a target that
+  is lost and the boss's defeat. Nothing of it is left over (`newCourse`).
+- **A delayed blow** (`delay_s`) waits with its blow raised (`creature.Attack.Hold`)
+  and comes down in its usual time. Its shape on the ground fills over the whole
+  longer warning, so it is full at the hit.
+- **The rest** after a move is at least 1.2 s from its last hit to the next wind-up.
+  The boss hangs spent under its stars, and a cream glint shows 0.4 s before it is
+  over. See "Creature cues" in [ui.md](ui.md).
+- **At half health,** once in a fight, a boss roars for 1.5 s when its move under way
+  is over: `Status` with `StatusRoar`. It hits nobody then and can be hit. After it, it
+  makes the moves of `half`, with shorter rests. A reset makes it whole again.
+  In an arena its bar is told with the roar: `Boss` with `PhaseHalf` (`phaseIs`).
+  The game draws nothing for that yet: it shows the roar and the `damaged` look.
+- **A shut edge** (#670) stops a combo as it stops all else. A keeper who is put outside
+  gets no next blow. A leap starts only if the boss's whole body has room where it ends,
+  a lunge stops where he touches the edge, and a lobbed or thrown circle that would
+  come down past it comes down at it.
+- **Heroic:** the warning is shorter as always, never under 0.7 s; `delay_s` is added
+  to that. A rest is 0.8 as long and never under 1.2 s.
+- **Harm.** A combo multiplies the harm of each of its blows, so that a boss does
+  about as much harm in the same time as with its single blows before: up to 3% less or 2% more
+  while whole, and 7 to 13% more after half health (`TestCombosHurtAsMuchAsBefore`).
+
+Each blow has its own warning in seconds; **+** is its delay. The time after the hit
+before is the "after". The number in brackets multiplies the harm. The rests are the same for
+all: 2.6 s after the single blow and 3.2 s after the combo, and from half
+health 2.3 s and 2.8 s.
+
+| Boss | Single blow | Combo while whole | Combo from half health | `damaged` look |
+|---|---|---|---|---|
+| Mossy Ruin Golem | Stone-Fist Sweep 0.85 | Stone-Fist Sweep 0.85, then after 0.45: Ground-Stomp 1.3 **+0.5** (x0.45) | Stone-Fist Sweep 0.85, then after 0.4: Stone-Fist Sweep 0.85, then after 0.45: Ground-Stomp 1.3 **+0.6** (x0.45) | yes |
+| Swamp Bear | Heavy Claw Swipe 0.75 | Heavy Claw Swipe 0.75, then after 0.4: Bog Slam 1.15 **+0.5** (x0.55) | Heavy Claw Swipe 0.75, then after 0.4: Heavy Claw Swipe 0.75, then after 0.4: Bog Slam 1.15 **+0.6** (x0.45) | yes |
+| Three-Headed Barf Hound | Triple-Bite 0.7 | Triple-Bite 0.7, then after 0.4: Triple-Bite 0.7, then after 0.4: Slime-Lob 1.5 **+0.4** (x0.45) | Slime-Lob 1.5, then after 0.4: Triple-Bite 0.7, then after 0.4: Slime-Lob 1.5 **+0.6** (x0.55) | yes |
+| Crystal Troll | Maul Chop 1 | Maul Chop 1, then after 0.5: Crystal Slam 1.5 **+0.5** (x0.5) | Maul Chop 1, then after 0.45: Maul Chop 1, then after 0.5: Crystal Slam 1.5 **+0.7** (x0.5) | yes |
+| Amber Treant | Branch Haymaker 1.15 | Branch Haymaker 1.15, then after 0.45: Root Slam 1.55 **+0.4** (x0.55) | Branch Haymaker 1.15, then after 0.45: Branch Haymaker 1.15, then after 0.45: Root Slam 1.55 **+0.6** (x0.5) | yes |
+| Elder Owlbear | Claw Combo 0.95 | Claw Combo 0.95, then after 0.3: Second Swipe 0.7, then after 0.4: Wing Gust 1.5 **+0.4** (x0.45) | Wing Gust 1.5, then after 0.4: Claw Combo 0.95, then after 0.3: Second Swipe 0.7 (x0.45) | none yet |
+| Ashen Dread Knight | Dread Cleave 0.9 | Dread Cleave 0.9, then after 0.4: Dread Cleave 0.9, then after 0.4: Dread Slam 1.3 **+0.5** (x0.4) | Dread Cleave 0.9, then after 0.4: Dread Slam 1.3 **+0.6**, then after 0.5: Dread Cleave 0.9 (x0.45) | yes |
+| Crag Troll | Club Chop 0.85 | Club Chop 0.85, then after 0.45: Crag Slam 1.3 **+0.5** (x0.55) | Club Chop 0.85, then after 0.4: Club Chop 0.85, then after 0.45: Crag Slam 1.3 **+0.6** (x0.5) | none yet |
+| Obsidian Gargoyle | Obsidian Rake 0.75 | Obsidian Rake 0.75, then after 0.4: Stone Slam 1.9 **+0.4** (x0.6) | Obsidian Rake 0.75, then after 0.4: Obsidian Rake 0.75, then after 0.4: Stone Slam 1.9 **+0.6** (x0.5) | none yet |
+| Drowned Gardener | Watering Can Splash 1.5 | Watering Can Splash 1.5, then after 0.6: Watering Can Splash 1.5 (in the gaps) (x0.55) | Watering Can Splash 1.5, then after 0.6: Watering Can Splash 1.5 (in the gaps), then after 0.6: Watering Can Splash 1.5 (x0.55) | none yet |
+| Bloomwarden | Thorn Ring 1 | Thorn Ring 1, then after 0.5: Bloom Burst 1 **+0.4** (x0.65) | Thorn Ring 1, then after 0.5: Bloom Burst 1 **+0.4**, then after 0.5: Thorn Ring 1 (x0.55) | none yet |
+| Old Rootmother | Root Sweep 1.2 | Root Sweep 1.2, then after 0.5: Root Slam 1.2 **+0.4** (x0.65) | Root Sweep 1.2, then after 0.5: Root Sweep 1.2, then after 0.5: Root Slam 1.2 **+0.5** (x0.6) | none yet |
+
+The Drowned Gardener has no delayed blow: his second splash falls into the gaps of the
+first. The Elder Owlbear opens with his long gust from half health, at its own time.
+
 #### Heroic challenges and best times (#635)
 
 A keeper turns a boss's challenge on or off at its banner
@@ -3864,7 +3929,7 @@ A tick has 50 ms, so creatures need not be sent by distance yet (#595).
 - **`bossReset`** is the one way back to a whole boss. It runs when nobody in the
   fight is up, nobody is left, or `idle_s` went by with no harm. For `calm_s` after
   it he takes no harm and begins no fight (`resting`). It clears the
-  phase (`arena.phase`), the attack, poise, stagger and states, the notches, the counters of parries, burns, taunts, axes stuck in him and
+  phase (`arena.phase`), the combo under way (`newCourse`), the attack, poise, stagger and states, the notches, the counters of parries, burns, taunts, axes stuck in him and
   Heroic mode, puts him in his place and opens the edge. What a boss gets more
   is to be cleared there too. A Heroic banner stays on, so the next try is
   Heroic, with a new clock.

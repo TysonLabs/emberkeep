@@ -26,6 +26,10 @@ and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0
   cream "!" shows over those that saw you, one calls out, and they come a moment later. Do you see it in time to step back?
   Then run away. They must turn round, shimmer white, run home and be whole. Do they give up too soon, or too late?
   Sneak up behind a wall, sprint past at a distance, and shoot one with a bow: do only those near it come?
+- **Bosses fight in combos (#635).** `make playtest SCENE="mossy_ruin_golem"`, then `ashen_dread_knight` and
+  `old_rootmother`. Watch without hitting first. Can a child say what comes next? Does the slam that waits catch a roll
+  that came too early, and is that fair? Is it plain when to hit back, and when to stop? At half its health the boss
+  roars: did you see that the fight changed?
 - **A boss's arena shuts (#670).** `make playtest SCENE="crystal_troll"`: walk to him. A low white mist closes round the
   ring as he sees you, and his bar shows at the top. Do you see that you cannot walk out? Try to roll and leap over it.
   Then lose. You must be up just outside after 3 seconds, and he must be whole. Is that quick enough to try again at once?

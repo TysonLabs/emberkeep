@@ -577,6 +577,23 @@ is sand unless `-ground` names another.
 ./bin/playground -telegraphs telegraphs-stone.png -ground stone -at 0,400,700,800,900
 ```
 
+### Previewing a boss's combos
+
+`-combos FILE` saves a strip of a boss's combos (#635) to a PNG file, by
+`data/world/combos.json`: the combo it makes from the start of a fight, then
+the one from half health. Each picture is one moment, with its time: a blow
+raised, a hit, the start of the next blow, the rest with its stars, and the
+glint before the rest is over. The camera is the game's, turned to the side so
+that the keeper does not hide the boss.
+
+```sh
+./bin/playground -combos golem.png -model mossy_ruin_golem
+```
+
+Look for a body that jumps between two pictures, a blow that is not held up
+while the ground fills, and a rest that looks like standing. The strip shows
+only one of the Drowned Gardener's three circles. In the game he lays three.
+
 ### Working with a voxel editor
 
 1. Start the window on your models folder: `./bin/playground -models models`.
@@ -677,6 +694,7 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 | `-cam NAME` | none | The camera: `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`. See "Reviewing effects" |
 | `-telegraph` | off | With a creature's attack (`-model Cinderhound -motion attack`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph". With the hit preview (`-vfx slam`): lay a Cinderhound's telegraph across the hit. See "Previewing a hit" |
 | `-telegraphs FILE` | none | Save a sheet of every designed telegraph from above to this PNG file and exit. Goes only with `-ground` and `-at` (times in ms) |
+| `-combos FILE` | none | Save a strip of a boss's combos to this PNG file and exit. Goes only with `-model`. See "Previewing a boss's combos" |
 | `-reduced` | off | With `-effects`: Reduced motion, as M does. The ability effects calm down too: fewer motes, less flicker, sway and spin |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-tune-group TEXT` | none | With `-tune`: open the panel on the first group that starts with TEXT, such as `emitters: moves.slam` or `marks: scorch`. See "Tuning the effects" |

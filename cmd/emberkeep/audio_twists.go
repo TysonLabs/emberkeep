@@ -343,6 +343,12 @@ func (d *director) stateComes(g *game, e proto.Status) {
 		if t.beast != nil {
 			at = up(t.beast.shown, max(t.beast.top, 1)/2)
 		}
+		if e.What == proto.StatusRoar {
+			if !freshRoar(e) || now-e.At > breakFresh {
+				return // it roared before this game saw it
+			}
+			event = "creatures." + voiceOf(t.kind) + "_windup" // in its own voice (#635)
+		}
 		if n := "creatures." + voiceOf(t.kind) + "_idle"; (e.What == proto.StatusWander || moodClips[e.What] != "" && !d.out.Has("creatures."+voiceOf(t.kind)+"_"+moodWords[e.What])) && d.out.Has(n) {
 			event = n // it giggles, in its own voice
 		} else if e.What == proto.StatusAlert && e.Amount > 0 && d.out.Has(n) {

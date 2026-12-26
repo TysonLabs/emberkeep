@@ -35,7 +35,8 @@ func attacksOf(t *testing.T, kind int) string {
 
 // The creatures from before the specials (#567) start the same attacks at
 // the same ticks as they did then: this table was written by the code of
-// commit 726a6d28. One of them changes only when it is retuned on purpose.
+// commit 726a6d28. One of them changes only when it is retuned on purpose, as
+// the three dungeon bosses at its end were for their combos (#635).
 func TestCreaturesWithoutASpecialAttackAsBefore(t *testing.T) {
 	t.Parallel()
 	want := map[int]string{
@@ -44,9 +45,9 @@ func TestCreaturesWithoutASpecialAttackAsBefore(t *testing.T) {
 		proto.Brambleback:     "3@11 3@141 3@271 3@401 3@531 3@662 3@793",
 		proto.MireNewt:        "4@11 4@99 4@187 4@279 4@371 4@455 4@543 4@636 4@720",
 		proto.BloomSpitter:    "5@11 5@93 5@175 5@262 5@350 5@429 5@512 5@600 5@679 5@758",
-		proto.DrownedGardener: "6@11 6@109 6@212 6@319 6@414 6@512 6@615 6@710",
-		proto.Bloomwarden:     "7@11 7@98 7@184 7@270 7@356 7@442 7@528 7@615 7@702 7@789",
-		proto.OldRootmother:   "8@11 8@100 8@188 8@276 8@364 8@452 8@540 8@629 8@718",
+		proto.DrownedGardener: "6@11 6@87 6@123 6@213 6@300 6@336 6@426 6@508 6@555 6@655 6@731 6@773",
+		proto.Bloomwarden:     "7@11 7@84 71@115 7@236 7@308 71@338 7@430 7@502 71@532 7@625 7@698 71@729",
+		proto.OldRootmother:   "8@11 8@88 9@122 9@218 8@306 8@382 9@416 8@512 8@588 9@623 8@720 8@797",
 	}
 	var kinds []int
 	for kind := range want {
