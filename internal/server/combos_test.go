@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/combos"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/heroic"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -198,6 +199,102 @@ func TestAComboGoesOnOnlyWhereAnAttackMayStart(t *testing.T) {
 	if s.goesOn(foe, creature.StoneSlam) {
 		t.Error("it goes on against a keeper it lost")
 	}
+}
+
+// A Heroic boss warns sooner before each blow of a combo, but never under
+// what heroic.json allows, holds a delayed one as long, and rests at least
+// combos.LeastRest.
+func TestAHeroicCombosBlowsKeepTheirFloors(t *testing.T) {
+	t.Parallel()
+	s, pk, banner, cs := trollServer(t, "Ann")
+	turn(s, cs[0], banner, true)
+	foe := meetBoss(t, s, cs[0], pk)
+	if !foe.isHeroic() {
+		t.Fatal("the fight is not Heroic")
+	}
+	b, h := foe.brain, heroic.Built()
+	for _, half := range []bool{false, true} {
+		for i := range movesOf[foe.kind].Moves(half) {
+			m := &movesOf[foe.kind].Moves(half)[i]
+			for j, step := range m.Steps {
+				b.course.move, b.course.step = m, j
+				s.strikes(foe, s.players[cs[0].who-1].pos)
+				a := step.Blow()
+				if warn := b.hitAt() - b.start; math.Abs(warn-h.WindUp(a.WindUp)-step.Delay) > 1e-9 || warn < h.Least {
+					t.Errorf("half %v, move %d: %s warns for %v s", half, i, a.Name, warn)
+				}
+			}
+			if rest := b.recoverAt(foe) - b.hitAt(); math.Abs(rest-max(combos.LeastRest, m.Rest*h.Wait)) > 1e-9 {
+				t.Errorf("half %v, move %d: it rests for %v s", half, i, rest)
+			}
+		}
+	}
+}
+
+// A boss's combos hurt about as much as its attacks did one by one over the
+// same time: up to a tenth more, and a fifth more after its roar.
+func TestCombosHurtAsMuchAsBefore(t *testing.T) {
+	t.Parallel()
+	flies := func(a *creature.Attack) float64 { // a lob's flight, from where it stands to throw
+		if a.Lob == 0 {
+			return 0
+		}
+		return a.Flight(manners[proto.DrownedGardener].stand)
+	}
+	for kind, boss := range movesOf {
+		m := manners[kind]
+		// Before: its attack and its special in turn, the special when it is
+		// ready, and its cooldown after each.
+		var secs, harm, ready float64
+		special := false
+		for range 200 {
+			a := m.attack
+			if special && m.special != nil && secs >= ready {
+				a = m.special
+				ready = secs + a.RecoverEnd + a.Cooldown
+				special = false
+			} else {
+				special = true
+			}
+			secs, harm = secs+a.RecoverEnd+flies(a)+m.attack.Cooldown, harm+float64(a.Harm)
+		}
+		before := harm / secs
+		for half, most := range map[bool]float64{false: 1.1, true: 1.2} {
+			secs, harm = 0, 0
+			for _, mv := range boss.Moves(half) {
+				for _, step := range mv.Steps {
+					secs, harm = secs+step.After+step.Blow().WindUp+flies(step.Blow())+step.Delay, harm+float64(mv.HarmOf(step.Blow()))
+				}
+				secs += mv.Rest
+			}
+			if now := harm / secs / before; now > most || now < 0.85 {
+				t.Errorf("%s (half %v) hurts %.2f times as much as before", boss.Creature, half, now)
+			}
+		}
+	}
+}
+
+// A roar that a reset cuts short is told to be over.
+func TestAResetEndsARoar(t *testing.T) {
+	t.Parallel()
+	s, who, foe := bogFoe(t, proto.CragTroll, manners[proto.CragTroll].attack.Range*0.9)
+	foe.health = foe.most / 2
+	for range 100 {
+		if s.Tick(0.05); s.now < foe.brain.course.roar {
+			break
+		}
+	}
+	if s.now >= foe.brain.course.roar {
+		t.Fatal("it does not roar")
+	}
+	s.Events(who)
+	s.steadied(foe)
+	for _, e := range s.Events(who) {
+		if e, ok := e.(proto.Status); ok && e.Thing == foe.id && e.What == proto.StatusRoar && e.Until <= s.now {
+			return
+		}
+	}
+	t.Error("the end of the roar is not told")
 }
 
 // A boss made whole starts its fight anew.
