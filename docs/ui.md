@@ -1608,6 +1608,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   - The server decides ([Fast travel](server.md#fast-travel)). In a fight, by a danger mark or down it says
     "Finish the fight first!". From a dungeon, a workshop, the training grounds or a quest's scene there is no Map, and
     a request is refused.
+  - A friend's card has **Warp** in the same place ([Warp to a friend](#warp-to-a-friend)).
   - The pillar is a placeholder until Design's `waystone.vox`. One can walk through it.
 
 | Mark | What it is | Filter |
@@ -1644,7 +1645,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   fade at once. The way to another world closes it. A drag ends when the window
   loses the pointer, and one let go over a button does not press it.
 - **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
-  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
+  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, `map-friend` (the card of one in the party, with Warp), and `map-no-quests`, `-family`, `-secrets` or `-danger`
   with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. Nor is `-menu waystone`: the swirl of fast travel by the Hearth Waystone (`-x 899.5 -z 916.5 -face 891,907`). `-menu map-zones -map-zones <folder>` draws the zones of
   `world/zones.json` in that folder in place of the game's:
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
@@ -3081,6 +3082,22 @@ Built from #609. Code: `cmd/emberkeep/pings.go`; the server's side is "Pings" in
 - **Colour** is never the only signal: the shapes and the words differ too. Ember and orange stay the enemies'.
 - **Placeholders** until Design decides: the comma key, the 3 and 6 seconds and the 160 blocks a Look here! may be away.
 - **Pictures:** `-menu pings` and `-menu ping-wheel`, with `-third`.
+
+### Warp to a friend
+
+Built from #609. Code: `cmd/emberkeep/partywarp.go`; the server's side is [Fast travel](server.md#fast-travel).
+
+- **On the Map** the card of a friend in the keeper's party has **Warp** (Primary) over Set Waypoint. The Map closes and
+  the keeper is beside them at once, facing them. A keeper who is not in the party has no Warp.
+- **Warp to Party.** With every friend of the party on the land 120 blocks away or more, as for one who joins late, a gold
+  edged box under the party's bars says **Backspace** Warp to Party for 20 seconds. The key works after that too, while all
+  are far. It goes to the first friend of the party who is up, or to the first when all are down. Alone, with a friend near,
+  down, in a menu or away from the land there is none.
+- **What shows:** fast travel's swirl at both ends and its chime, for friends who see it as well.
+- **Refused:** "Finish the fight first!", "They are not in your party now", or "You cannot warp to Bo right now" when Bo is in a
+  dungeon, a workshop or a place with no room beside them.
+- **Placeholders** until Design decides: the Backspace key, the 120 blocks and the 20 seconds.
+- **Pictures:** `-menu map-friend` and `-menu party-warp`.
 
 ### The Elemental's Garden
 

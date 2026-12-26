@@ -190,7 +190,7 @@ are the same, and the meadow's too but for a `leash` of 10.
 | `above_band` | Optional: less XP for a keeper above the zone's levels. `free` levels above the highest cost nothing (1), `each` level more takes this share off (0.25), and `least` is always left (0.25). It counts for each keeper alone: a friend within the levels has all of theirs. The Amberwood and the mountain have none, for no keeper is so far above them |
 | `on_return` | What a keeper who comes back within `clear_reach` does to that time: `pause` it, or `reset` it to the start (`pause`) |
 | `most_awake` | The most creatures out in the whole zone (60; the mountain's 50). 1 to 160. A site that would pass it waits. The zones may ask for more than 160 together, but no more than 160 creatures are ever out in all of them: see below |
-| `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site as the fight starts (`[1, 1.5, 2, 2.5]`). In the Home layout, a keeper who is safe at home is not counted |
+| `party_health` | Their health with 1, 2, 3 and 4 or more keepers at the site (`[1, 1.5, 2, 2.5]`). It follows who comes and goes in the fight ([Strength](architecture.md#encounter-pockets)). In the Home layout, a keeper who is safe at home is not counted |
 | `night_speed` | Their speed by night, times that by day (0.9) |
 | `stroll` | With nobody to fight: `speed`, a share of their own, and `rest_s`, how long one that roams stands between two walks |
 | `pocket`, `roam`, `arena`, `conservatory`, `stream`, `bridge`, `vent`, `wall`, `court` | The creatures of a site of that role. Leave out a role the zone's land has no site of; an empty list is a mistake. Only the meadow has `conservatory` and `stream`, and only the mountain the last four |
@@ -371,7 +371,7 @@ and the dungeons (the folder's `spring.json`, or the game's).
 | `rest_after_s` | How long after leaving every ward a keeper's health is whole again (1 to 600) |
 | `spawn_clear_blocks` | No creature comes out with a keeper nearer its spawn point than this (0 to 32) |
 | `revive_s`, `bubble_s` | The Hearth-Bubble (#609), in the wards and at the encounter sites: how long a friend stands by to help a keeper up (0.5 to 30), and how long after the fall the bubble opens by itself (at least `revive_s`, at most 60). A dungeon's own time is `party.revive` in its file |
-| `party_health` | How many times its kind's health a creature has for one to four keepers in its ward: the first is 1, then never less, at most 4 |
+| `party_health` | How many times its kind's health a creature has for one to four keepers in its ward, also as they come and go in the fight: the first is 1, then never less, at most 4 |
 | `hearthyard` | The Hearthyard: `points`, its outline (at least 3, each on the Crag), and `y`. No ward may overlap it |
 | `wards[]` | Each ward: `name` (unique); `points` and `y` as the Hearthyard's; `levels`, its creatures' levels, lowest first (1 to 10); `creatures`, each a `kind` (an enemy of the dungeons' file), a `count` (at least 1; at most `most_in_ward` in all), an optional `level` within the ward's (else the ward's are spread over its creatures, lowest first) and an optional `loot` (`enemy`, the default, or `strong_enemy`: a strong one's drop, `strong_drop` in `loot.json`); `spawns`, one point for each creature, in order, inside the ward and at least `spawn_clear_blocks` plus `wake_reach_blocks` from the Hearthyard. No two wards overlap (their outlines and their `y`) |
 
