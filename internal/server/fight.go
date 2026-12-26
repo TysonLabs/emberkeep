@@ -61,6 +61,7 @@ type thing struct {
 	shovedAt float64    // when the perk Big Shove may push it again (#604)
 	pushedAt float64    // when a basic attack may push it again (#639)
 	poise    poise      // #639, knockback.go
+	owed     float64    // the part of its health that is only rounding (#609, partyscale.go)
 }
 
 // hits gives the harm of one of a creature's hits.

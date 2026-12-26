@@ -224,6 +224,9 @@ func (g *game) partyRoom() ui.Rect {
 	if len(g.party.Invites) > 0 && g.dungeon == nil {
 		r.H += inviteTall
 	}
+	if g.partyWarpShown() {
+		r.H += partyWarpTall
+	}
 	return r
 }
 
@@ -265,10 +268,11 @@ next:
 // --- Pictures ---
 
 // demoPings sets up a picture of the party on the HUD (-menu): party-hud,
-// three friends of whom one is down, one away and one hurt; pings, each of
+// three friends of whom one is down, one away and one hurt; party-warp, the
+// same with all of them far away; pings, each of
 // the signs in the world and at the edge; ping-wheel, the wheel over it.
 func demoPings(g *game, what string) bool {
-	if what != "party-hud" && what != "pings" && what != "ping-wheel" {
+	if what != "party-hud" && what != "party-warp" && what != "pings" && what != "ping-wheel" {
 		return false
 	}
 	g.mode = fighting // show the HUD even without -demo or -fight
@@ -284,13 +288,17 @@ func demoPings(g *game, what string) bool {
 	for i, name := range []string{"Bo", "Cat", "Maximiliana"} {
 		who := me + 1 + i
 		party.Members = append(party.Members, proto.PartyKeeper{Who: who, Name: name})
-		if at := put([]float64{9, -8, 6}[i], []float64{-3, -14, 40}[i]); i < 2 || what != "party-hud" {
+		at := put([]float64{9, -8, 6}[i], []float64{-3, -14, 40}[i])
+		if what == "party-warp" {
+			at = put(partyWarpFar+30*float64(i+1), 40*float64(i))
+		}
+		if i < 2 || what != "party-hud" {
 			events = append(events, proto.Player{Who: who, Name: name, Pos: at, Yaw: math.Atan2(-az, -ax)})
 		}
 	}
 	events = append(events, party,
 		proto.Vitals{Who: me + 1, Health: 64, Most: 110}, proto.Vitals{Who: me + 2, Health: 0, Most: 100}, proto.Vitals{Who: me + 3, Health: 120, Most: 120})
-	if what != "party-hud" {
+	if what == "pings" || what == "ping-wheel" {
 		until := g.sclock.server(g.now()) + proto.PingShown
 		events = append(events,
 			proto.Pinged{Who: me + 1, What: proto.PingFollow, Until: until},
@@ -299,6 +307,9 @@ func demoPings(g *game, what string) bool {
 	}
 	g.hear(events)
 	g.pings.wheel, g.pings.pick = what == "ping-wheel", proto.PingLook
+	if what == "party-warp" {
+		g.warp = partyWarp{far: true, since: g.now()}
+	}
 	return true
 }
 

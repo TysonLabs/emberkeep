@@ -3535,7 +3535,16 @@ zone with hexagons and a creature the game does not have.
   to fight and is whole. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
-  pack, not changed in the fight.
+  pack.
+- **Who comes and goes** (#609, `partyscale.go`). In the fight health follows
+  the keepers within the leash and `join_reach` who are not safe at home. It
+  grows at once, and falls only 10 s after one goes, so that nobody makes a
+  boss weak by a step out and in. It changes by 0.6 of the creature's own
+  health a second, in steps of a quarter of a second, and each creature keeps the exact share it has left:
+  coming and going never heals or beats one, and its bar does not jump. Harm,
+  XP, drops and the number of creatures stay. The Keep's wards of an old land do the
+  same. Dungeons, sparring and a quest's foes do not. The 0.6 and the 10 s
+  are placeholders.
 - **XP and drops.** Each keeper at the site as a creature falls earns its
   `xp_share` of the enemy XP, less for one above the zone's levels
   (`Tuning.XPFor`). One creature is worth less than one XP, so the server adds it

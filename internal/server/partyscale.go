@@ -1,0 +1,128 @@
+package server
+
+import (
+	"math"
+
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
+)
+
+// Creatures of the open land are as strong as the keepers who are there
+// (#609, docs/onboarding_and_coop.md 4.1): party_health gives how many times
+// their own health they have for 1 to 4. While a fight goes on, keepers come
+// and go, and the creatures' health eases after them, each keeping the share
+// of it that it has left. So coming and going never heals one, beats one or
+// makes its bar jump. It grows as soon as a keeper comes into reach, but
+// falls only scaleHold after one goes, so that nobody makes a boss weak by
+// stepping out for a moment. Their harm stays as it is, and so do XP and loot.
+//
+// It is for the encounter sites and, in an old world, the Keep's wards. A
+// dungeon run keeps the strength it began with, and so do a sparring run and
+// a quest's foes.
+
+const (
+	scaleRate = 0.6  // times their own health a second: from one keeper to four in 2.5 s
+	scaleStep = 0.25 // seconds between two steps on the way
+	scaleHold = 10.0 // seconds a keeper who left still counts
+)
+
+// partyScale is how strong the creatures of one place are for the keepers
+// there, in times their own health. The zero one has no fight.
+type partyScale struct {
+	on        bool
+	now, goal float64
+	heldTo    float64 // goal falls no sooner
+	next      float64 // when now may take its next step
+}
+
+// follow moves it on to now with a strength of want for the keepers who are
+// there. It says whether the creatures' health is to change, and whether the
+// fight has only just begun.
+func (c *partyScale) follow(now, want float64) (changed, began bool) {
+	if !c.on {
+		*c = partyScale{on: true, now: want, goal: want, heldTo: now + scaleHold, next: now + scaleStep}
+		return true, true
+	}
+	if want >= c.goal || now >= c.heldTo {
+		c.goal, c.heldTo = want, now+scaleHold
+	}
+	if c.now == c.goal || now < c.next {
+		return false, false
+	}
+	c.next = now + scaleStep
+	const step = scaleRate * scaleStep
+	c.now += max(-step, min(step, c.goal-c.now))
+	return true, false
+}
+
+// weigh gives a creature another whole health, with the share it had left.
+// Health is a whole number, so what it has too much of is owed: the next time
+// counts from the true share, and many times add up to no change.
+func (t *thing) weigh(most int) (changed bool) {
+	if t.health <= 0 || most == t.most {
+		return false
+	}
+	left := max(0, float64(t.health)-t.owed) * float64(most) / float64(t.most)
+	t.health = max(1, min(most, int(math.Ceil(left-1e-9))))
+	t.owed, t.most = max(0, float64(t.health)-left), most
+	return true
+}
+
+// pocketScale has the health of a site's creatures follow the keepers there
+// while they fight. As the fight begins pocketFight has made them whole with
+// the same strength.
+func (s *Server) pocketScale(pk *pocket) {
+	if !pk.fought {
+		pk.scale = partyScale{}
+		return
+	}
+	n := 0
+	for _, p := range s.packs.ward.run.players {
+		if pk.joined(p.pos) && (pk.home == nil || !pk.home(p.pos)) { // as pocketFight counts them
+			n++
+		}
+	}
+	changed, began := pk.scale.follow(s.now, pk.zone.tune.Party(max(n, s.scene.Party)))
+	if !changed {
+		return
+	}
+	for _, sl := range pk.slots {
+		if sl.thing != nil {
+			s.reweigh(sl.thing, sl.den.most(pk.scale.now), began)
+		}
+	}
+}
+
+// wardScale is pocketScale for a ward of the Keep. One that nobody stands in
+// stays as strong as it is until its creatures are whole again.
+func (s *Server) wardScale(kw *keepWard, rules *keepplan.Wards) {
+	if kw.whole {
+		kw.scale = partyScale{}
+		return
+	}
+	n := len(kw.run.players)
+	if n == 0 {
+		return
+	}
+	changed, began := kw.scale.follow(s.now, rules.PartyHealth[min(n, len(rules.PartyHealth))-1])
+	if !changed {
+		return
+	}
+	for _, t := range kw.run.foes {
+		s.reweigh(t, t.slot.most(kw.scale.now), began)
+	}
+}
+
+// most gives the whole health of a ward's creature, so many times its own.
+func (sl *wardSlot) most(party float64) int {
+	return max(1, int(math.Round(float64(sl.enemy.Health)*sl.health*party)))
+}
+
+// reweigh gives a creature another whole health and tells those who see it.
+func (s *Server) reweigh(t *thing, most int, began bool) {
+	if began {
+		t.owed = 0
+	}
+	if t.weigh(most) {
+		s.tellThing(t, t.said())
+	}
+}
