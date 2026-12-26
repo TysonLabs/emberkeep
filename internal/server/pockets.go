@@ -841,15 +841,14 @@ func (s *Server) pocketFight(pk *pocket) {
 		}
 	case pk.roused && s.now >= pk.lastIn+tune.GiveUp:
 		pk.roused = false // they go home, and must notice a keeper anew
-		if !pk.fought {
-			s.fightEnds(pk) // the one who struck was gone at once
-		}
 		for _, sl := range pk.slots {
 			if t := sl.thing; t != nil && t.brain != nil && sl.den.kind.Notice == 0 {
 				t.brain.target, t.brain.taunt, t.brain.tauntUntil = nil, nil, 0 // also of one with an attack under way
 			}
 		}
-	case pk.fought && s.now >= pk.lastIn+tune.HealAfter:
+	case (pk.fought || pk.challenge.begun) && s.now >= pk.lastIn+tune.HealAfter:
+		// A ranged opener can leave before the first tick of pursuit.
+		// Keep the mode and clock until the damage is healed.
 		pk.fought = false
 		s.fightEnds(pk)
 		s.pocketWhole(pk, 1, true)

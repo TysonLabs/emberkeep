@@ -480,3 +480,46 @@ func TestHeroicWinsDropMoreEpicAndLegendary(t *testing.T) {
 		}
 	}
 }
+
+func rangedOpenerLeaves(t *testing.T) (*Server, *pocket, [3]float64, *client, *thing) {
+	t.Helper()
+	s, pk, banner, cs := trollServer(t, "Ann", "Bob")
+	ann, bob := cs[0], cs[1]
+	approach(t, s, ann, pk)
+	pass(s, sparCue)
+	stepTo(s, ann, offEdge(s, pk, 6))
+	s.Tick(0.05)
+	boss, p := first(pk), s.at(ann.who)
+	if pk.fought || !s.mayHurt(p, boss, s.now) {
+		t.Fatal("expected a ranged opener before notice")
+	}
+	s.hurt(p, boss, 10, s.now)
+	s.Leave(ann.who)
+	return s, pk, banner, bob, boss
+}
+
+func TestTheFirstBlowLocksTheBannerUntilHealing(t *testing.T) {
+	t.Parallel()
+	s, pk, banner, bob, boss := rangedOpenerLeaves(t)
+	putWarp(s, bob, banner)
+	pass(s, pk.zone.tune.GiveUp+0.1)
+	turn(s, bob, banner, true)
+	if pk.challenge.on || !pk.challenge.hit || boss.health == boss.most {
+		t.Errorf("before healing: %+v, health %d/%d", pk.challenge, boss.health, boss.most)
+	}
+	pass(s, pk.zone.tune.HealAfter)
+	if pk.challenge.begun || boss.health != boss.most {
+		t.Errorf("after healing: %+v, health %d/%d", pk.challenge, boss.health, boss.most)
+	}
+}
+
+func TestTheFirstBlowCountsTheKeeperWhoLeft(t *testing.T) {
+	t.Parallel()
+	s, pk, _, bob, boss := rangedOpenerLeaves(t)
+	stepTo(s, bob, offEdge(s, pk, 1))
+	s.Tick(0.05)
+	strikeDown(s, bob, boss, 5)
+	if len(s.bests) != 1 || !s.bests[0].Party || !slices.Equal(s.bests[0].Names, []string{"Ann", "Bob"}) {
+		t.Errorf("kept %+v", s.bests)
+	}
+}

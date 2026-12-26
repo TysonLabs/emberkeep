@@ -163,6 +163,7 @@ func (s *Server) bossOpens(t *thing) {
 		return
 	}
 	s.fightBegins(d.pocket)
+	s.fightCounts(d.pocket) // the opener may leave before the next tick
 	if most := d.most(1); d.pocket.challenge.heroic && t.most < most {
 		t.health, t.most = t.health+most-t.most, most
 		s.tellThing(t, t.said())
