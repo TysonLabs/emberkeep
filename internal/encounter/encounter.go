@@ -95,7 +95,13 @@ type Tuning struct {
 	// its survivors are whole again.
 	SleepAfter float64 `json:"sleep_after_s"`
 	HealAfter  float64 `json:"heal_after_s"`
-	// Leash is how far past a site's edge its creatures go and see.
+	// Notice is how near one of a site's creatures, in blocks, a keeper must
+	// come for the site to go for them, all its creatures together. A hit on
+	// one does it too. From then on the leash counts, until no keeper has
+	// been within it for GiveUp seconds: then they go home.
+	Notice float64 `json:"notice"`
+	GiveUp float64 `json:"give_up_s"`
+	// Leash is how far past a site's edge its creatures go after a keeper.
 	// JoinReach is how far past that a player counts as being there.
 	Leash     float64 `json:"leash"`
 	JoinReach float64 `json:"join_reach"`
@@ -177,7 +183,8 @@ type Creature struct {
 	// is always.
 	LootChance *float64 `json:"loot_chance,omitempty"`
 	// Notice is how near, in blocks, a keeper must come before it stops
-	// waiting in its place (#578). 0, or left out, is as far as the leash.
+	// waiting in its place (#578), alone: it is no part of the site's own
+	// Notice. 0, or left out, is with the site's others.
 	Notice float64 `json:"notice,omitempty"`
 	// Share is a name for those of a list with one count between them (#576):
 	// the count is rolled once, and each one of it is any of them, all as
@@ -310,6 +317,8 @@ func (t *Tuning) check(name string) (errs []error) {
 	if !idForm.MatchString(t.Zone) {
 		bad("zone %q: want small letters, digits and _, a letter first", t.Zone)
 	}
+	within("notice", t.Notice, 1, 64)
+	within("give_up_s", t.GiveUp, 0, 60)
 	within("leash", t.Leash, 0, 64)
 	within("join_reach", t.JoinReach, 0, 64)
 	within("wake_reach", t.WakeReach, 0, MaxReach)

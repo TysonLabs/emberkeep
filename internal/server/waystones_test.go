@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"math"
 	"slices"
 	"testing"
 
@@ -188,5 +189,39 @@ func TestWarpAvoidsRaisedPillar(t *testing.T) {
 	s.raiseSolid(s.at(bob.who), blow{skill: k, n: upYouGo, family: progress.StoneWand, point: at, lands: s.now})
 	if n := warpAnswer(s, ann, proto.Warp{}); n >= 0 || flat(s.at(ann.who).pos, at) < k.Raise.Radius+0.5 {
 		t.Fatalf("warp answered %d, arrived at %v by pillar at %v", n, s.at(ann.who).pos, at)
+	}
+}
+
+// No pack fights at a waystone within its leash, and it does one step off the
+// quiet ground there.
+func TestAWaystoneIsQuietGround(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 2)
+	near := 0
+	for _, w := range s.land.Waystones() {
+		for _, pk := range s.packs.pockets {
+			if !pk.holds(w.Arrive, pk.zone.tune.Leash) {
+				continue
+			}
+			near++
+			if pk.fights(w.Arrive) || pk.fights(w.Pos) {
+				t.Errorf("%s fights by the waystone of %q", pk.ID, w.Zone)
+			}
+			way := [2]float64{pk.X - w.Arrive[0], pk.Z - w.Arrive[2]}
+			far := math.Hypot(way[0], way[1])
+			at := func(d float64) [3]float64 {
+				p := w.Arrive
+				p[0] += way[0] / far * d
+				p[2] += way[1] / far * d
+				p[1] = float64(s.land.Ground(int(math.Floor(p[0])), int(math.Floor(p[2]))))
+				return p
+			}
+			if off := at(waystoneQuiet + 0.5); s.wild(int(math.Floor(off[0])), int(math.Floor(off[2]))) && pk.holds(off, pk.zone.tune.Leash) && !pk.fights(off) {
+				t.Errorf("%s does not fight off the quiet ground of %q", pk.ID, w.Zone)
+			}
+		}
+	}
+	if near == 0 {
+		t.Fatal("no pack is near a waystone")
 	}
 }

@@ -320,6 +320,10 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
 		s.perksHit(p, t, raw, harm, at, cause)
 	}
+	if harm > 0 {
+		s.alarm(t)
+		s.fumbles(p, t, at)
+	}
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
 	if foe && harm > 0 {
 		s.lanternWorks(p) // #485

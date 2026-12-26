@@ -720,6 +720,9 @@ func (g *game) hurts(e proto.Hurt) {
 	if t.beast != nil {
 		local := g.now()
 		t.beast.struck(e.Harm, local, g.settings.ReducedMotion || t.beast.inWindUp(g.sclock.server(local)))
+		if t.kind == proto.AcornSlinger && e.Harm > 0 {
+			g.spill(t.beast.shown, e.Health <= 0)
+		}
 	}
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]

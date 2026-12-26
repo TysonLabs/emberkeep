@@ -3,6 +3,7 @@ package server
 import (
 	"cmp"
 	"math"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -64,6 +65,8 @@ type manner struct {
 	// recovery until the creature may start another. The wait before the
 	// creature's next attack is the same after it as after attack.
 	special *creature.Attack
+	// tricks are more attacks, each with a clip of its own (creature.Kind.Tricks).
+	tricks []foeTrick
 	// flee is how far from its target it slithers while its attack waits, in
 	// blocks (#570): the Meadow Snake's hit and run. 0 stays near.
 	flee float64
@@ -79,8 +82,9 @@ var manners = map[int]manner{
 	proto.Cinderhound: {attack: creature.EmberLunge, speed: 5, circle: true},
 	proto.Brambleback: {attack: creature.BrambleRoll, speed: 3},
 	// The Mossy Meadowlands' (#570).
-	proto.MeadowSproutling:  {attack: creature.HopLunge, special: creature.PollenPop, speed: 3.5},
-	proto.AcornSlinger:      {attack: creature.AcornLob, special: creature.AcornScatter, speed: 6.5, stand: 8, antics: slinger},
+	proto.MeadowSproutling: {attack: creature.HopLunge, special: creature.PollenPop, speed: 3.5},
+	proto.AcornSlinger: {attack: creature.AcornLob, special: creature.AcornScatter, speed: 6.5, stand: 8, antics: slinger,
+		tricks: []foeTrick{{creature.AcornBazooka, 9}, {creature.AcornBomb, 5}}},
 	proto.MeadowBrambleback: {attack: creature.HornCharge, special: creature.ThornShake, speed: 3},
 	proto.MossyRuinGolem:    {attack: creature.StoneSweep, special: creature.RuinStomp, speed: 2, stand: 3, big: true},
 	proto.MeadowSnake:       {attack: creature.CoilStrike, speed: 5, flee: 6},
@@ -141,9 +145,10 @@ type brain struct {
 	// attack since its last one (pickSpecial).
 	specialAt float64
 	attacked  bool
-	barks     float64 // how long one of a quest's stands and barks first (quest.Foe.Barks)
-	barkTo    float64 // until when, as it is
-	turn      float64 // the way it circles: 1 or -1
+	tricked   map[*creature.Attack]float64 // when each of its tricks may start again
+	barks     float64                      // how long one of a quest's stands and barks first (quest.Foe.Barks)
+	barkTo    float64                      // until when, as it is
+	turn      float64                      // the way it circles: 1 or -1
 
 	// The attack under way, if one is.
 	attack *creature.Attack
@@ -191,7 +196,7 @@ func (t *thing) cooldown(a *creature.Attack) float64 {
 	if t.brain.wait > 0 {
 		return t.brain.wait
 	}
-	if m := manners[t.kind]; a == m.special {
+	if m := manners[t.kind]; a == m.special || m.trick(a) {
 		a = m.attack
 	}
 	return a.Cooldown
@@ -347,6 +352,9 @@ func (s *Server) follow(t *thing) {
 			s.moveTo(t, to, t.yaw)
 		}
 	}
+	if a.Throw > 0 && s.sentBack(t) {
+		return
+	}
 	if !b.landed && s.now >= b.hitAt() {
 		s.landAttack(t, b.hitAt())
 	}
@@ -377,6 +385,11 @@ func (s *Server) landAttack(t *thing, at float64) {
 	b := t.brain
 	b.landed = true
 	s.tellThing(t, proto.Landed{ID: t.id, At: at})
+	if b.attack.Speed > 0 {
+		s.fires(t, at)
+		s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
+		return
+	}
 	hit := false
 	bat := s.batted(t, at)
 	if bat != nil {
@@ -447,7 +460,7 @@ func (s *Server) roam(t *thing) {
 		s.stroll(t) // a pocket's creature goes home (#567)
 		return
 	}
-	if p == nil || !sameFloor(t, p) {
+	if p == nil || !sameFloor(t, p) || t.den() != nil && s.now < t.den().pocket.hush {
 		return
 	}
 	if s.onlyBarks(t, p) { // quest_turns.go
@@ -455,8 +468,8 @@ func (s *Server) roam(t *thing) {
 	}
 	d := flat(p.pos, t.pos)
 	if s.now >= b.ready {
-		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pick(m, d)} {
-			if a != nil && !(a.Lob > 0 && s.hushed(t)) && !(a == m.special && a.Leap && !s.canLeap(t, p.pos)) {
+		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pickTrick(m, d, s.now), b.pick(m, d)} {
+			if a != nil && !((a.Lob > 0 || a.Throw > 0) && s.hushed(t)) && !(a == m.special && a.Leap && !s.canLeap(t, p.pos)) {
 				s.windUp(t, a, p)
 				return
 			}
@@ -712,6 +725,47 @@ func (b *brain) pickSpecial(m manner, d, now float64) *creature.Attack {
 	return m.special
 }
 
+// foeTrick is an attack a creature makes now and then, on a target at least
+// so far off.
+type foeTrick struct {
+	attack *creature.Attack
+	least  float64
+}
+
+// trickGap is how long after one trick's recovery another may start.
+const trickGap = 5.0
+
+func (m manner) trick(a *creature.Attack) bool {
+	return slices.ContainsFunc(m.tricks, func(t foeTrick) bool { return t.attack == a })
+}
+
+// pickTrick gives the trick a creature starts on a target this far away, or
+// nil: the first of them that may start. As a special, it never opens a
+// fight, and its ordinary attack comes between two.
+func (b *brain) pickTrick(m manner, d, now float64) *creature.Attack {
+	if !b.attacked {
+		return nil
+	}
+	for _, t := range m.tricks {
+		if d >= t.least && d <= t.attack.Range && now >= b.tricked[t.attack] {
+			return t.attack
+		}
+	}
+	return nil
+}
+
+// tricks notes that it starts a trick.
+func (b *brain) tricks(m manner, a *creature.Attack, now float64) {
+	if b.tricked == nil {
+		b.tricked = make(map[*creature.Attack]float64)
+	}
+	b.attacked = false
+	for _, t := range m.tricks {
+		b.tricked[t.attack] = max(b.tricked[t.attack], now+a.RecoverEnd+trickGap)
+	}
+	b.tricked[a] = now + a.RecoverEnd + a.Cooldown
+}
+
 // windUp starts an attack on a target: the ground is where the target
 // stands now, and it never moves. A lob hits when its seed lands, its
 // flight after the throw; the Drowned Gardener's splash is three circles
@@ -729,7 +783,9 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	}
 	if m := manners[t.kind].antics; m != nil {
 		k := t.brain.moodOf(m)
-		k.acorns--
+		if !manners[t.kind].trick(a) { // those are not out of his satchel
+			k.acorns--
+		}
 		k.stands = false
 	}
 	shift := 0.0
@@ -739,6 +795,8 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	// Noted as it starts, so a special that is broken off is used up too.
 	if b := t.brain; a == manners[t.kind].special {
 		b.attacked, b.specialAt = false, s.now+a.RecoverEnd+shift+a.Cooldown
+	} else if m := manners[t.kind]; m.trick(a) {
+		b.tricks(m, a, s.now)
 	} else {
 		b.attacked = true
 	}

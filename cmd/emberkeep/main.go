@@ -643,9 +643,13 @@ type game struct {
 	heardAt   float64
 	day       daytime.Clock // the time of day on the land, as the server said (daylight.go, #400)
 	warnings  []warning
-	wall      func() float64
-	at        travel  // which world the player is in, and the way to another
-	coming    arrival // the fade from black on coming into a world
+	// What the Acorn Slingers have out, and the bits of it (slinger_tricks.go).
+	trickThings  []trickThing
+	trickBits    []trickBit
+	trickFlashes []trickFlash
+	wall         func() float64
+	at           travel  // which world the player is in, and the way to another
+	coming       arrival // the fade from black on coming into a world
 	// entered counts the worlds the player has come into, so the small
 	// map starts again in each.
 	entered int
@@ -1262,8 +1266,10 @@ func (g *game) move(in physics.Input, dt float64) {
 func (g *game) tick(in physics.Input) {
 	g.from = g.to
 	before, rolling := g.player.Pos, g.player.Rolling() > 0
+	blowHops := false
 	if g.stepping.On() {
 		in.Hop = g.stepping.Hop() // a move that goes up (#480)
+		blowHops = in.Hop > 0
 		in.Push[0], in.Push[1] = g.stepping.Advance(physics.Tick)
 		in.PushDrop = fluidity.Tuned().Step.MaxDropBlocks
 	}
@@ -1274,9 +1280,13 @@ func (g *game) tick(in physics.Input) {
 	if g.player.OnGround && !rolling && (in.Jump || rollReady) && before != g.reported {
 		g.report(reportEvery)
 	}
+	jumps := g.player.OnGround && (in.Jump || in.Hop > 0) && !blowHops
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
+	if jumps && !g.player.OnGround && g.player.Vel[1] > 0 {
+		g.tell(proto.Motion{What: proto.MotionJump}) // a quest counts them (#473)
+	}
 	if !rolling && g.player.Rolling() > 0 {
 		g.stats.rolls++
 		g.dodged(true)
@@ -2720,6 +2730,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.warned(append(g.telegraphs(now), g.questDangers()...)), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
+		sc.trickThings, sc.trickBits, sc.trickFlashes = g.trickThings, g.trickBits, g.trickFlashes
 		sc.hearth = g.hearthPropsNow()
 		sc.regrowNow = now
 		sc.popsNow = now

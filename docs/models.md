@@ -562,6 +562,8 @@ Two creatures of a kind do not move together: `Animator.Seed` sets the moments. 
   the server does not say so yet (#639). A creature without it has a mark
   over its head then (#635). A creature without a look by that name keeps its
   own parts. No creature has either yet.
+- `grudge` is worn by an Acorn Slinger who got away before and is back: his
+  head with a bandage (`grudgeLook` in `cmd/emberkeep/moods.go`).
 - Any other name is read and checked, and the game does not wear it.
 
 ### What is checked

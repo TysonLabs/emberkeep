@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -47,7 +48,8 @@ func TestEveryMeadowCreatureUsesItsAttacks(t *testing.T) {
 			t.Errorf("%s made the attacks %v; want both %d and %d", c.id, got, c.attack, c.special)
 		}
 		for i, w := range ws {
-			if w.Attack != c.attack && w.Attack != c.special {
+			trick := c.kind == proto.AcornSlinger && (w.Attack == proto.AcornBomb || w.Attack == proto.AcornBazooka)
+			if w.Attack != c.attack && w.Attack != c.special && !trick {
 				t.Errorf("%s made attack %d", c.id, w.Attack)
 			}
 			if i > 0 && w.Attack == c.special && got[i-1] == c.special {
@@ -134,7 +136,7 @@ func TestTheOldSproutlingAndBramblebackAreAsTheyWere(t *testing.T) {
 		{"brambleback", 4, creature.BrambleRoll, 3, 40, 0.8},
 	} {
 		m := manners[c.kind]
-		if kindNumbers[c.id] != c.kind || m.attack != c.attack || m != (manner{attack: c.attack, speed: c.speed}) {
+		if kindNumbers[c.id] != c.kind || m.attack != c.attack || !reflect.DeepEqual(m, manner{attack: c.attack, speed: c.speed}) {
 			t.Errorf("the %s of a run is kind %d, %+v", c.id, kindNumbers[c.id], m)
 		}
 		if f := foes[c.kind]; f.health != c.health || f.girth != c.girth {

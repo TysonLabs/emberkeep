@@ -1078,6 +1078,8 @@ const (
 	SparkBreath  = 65 // the Cinder Hatchling's breath down a strip
 	ObsidianRake = 66 // the Obsidian Gargoyle's claws: a strip
 	StoneSlam    = 67 // the Obsidian Gargoyle leaps onto a circle
+	AcornBomb    = 68 // the Acorn Slinger's giant acorn: it lies on its circle with its fuse burning
+	AcornBazooka = 69 // its bazooka: a rocket of an acorn down a long strip
 )
 
 // The forms of the ground an attack covers, in WindUp. They are the same
