@@ -245,10 +245,17 @@ creature, change its files in the source and build again.
   `design/ui-pass-1`. Each has the clips `attack` and `special`. Their
   clips keep the order of fields Design wrote them in, which the
   playground would change when it saves them.
-- The Goblin Crags' five are Design's own files too, from commit
-  `3d81a2c9` on `design/ui-pass-1`. The Sapper's and the Shaman's
-  `attack.json` and `special.json` have one event more than Design's: the
-  one that starts the bomb's or the crystal's effect.
+- The Goblin Crags' five have Design's rigs from commit `21e86c4e` on
+  `design/ui-pass-1` (#627), with changes. Those of the Goblin Scavenger,
+  the Crag Troll and the Crystal Troll Boss are in their weapons and
+  clips (`rest_pitch`, below). The Goblin Sapper (20 bones) and the Goblin
+  Shaman (21) differ from Design's in `attack.json` and `special.json`, and
+  in the Shaman's `staff_tip`, which is at the crystal: their shots leave
+  level, the bomb and the staff point at the target at the hit and stay out
+  of the ground, and each clip ends in the stance it began in
+  (`TestTheGoblinsPointTheirWeaponsAtTheHit`). Neither has a `rest_pitch`:
+  the Sapper carries his bomb over his head with both hands, and the Shaman
+  stands his staff upright with its butt at the ground.
 - The Whispering Amberwood's five are Design's own files too, from commit
   `735c9d16`. Five of their clips have one event more than Design's, which
   starts the clip's effect: `special.json` of the Lantern-Cap Myconid, the
