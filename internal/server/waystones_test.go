@@ -1,0 +1,154 @@
+package server
+
+import (
+	"bytes"
+	"slices"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/meadow"
+	"github.com/TysonLabs/emberkeep/internal/mountain"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// putWarp stands a keeper at a place and forgets what they heard.
+func putWarp(s *Server, c *client, at [3]float64) *player {
+	p := s.at(c.who)
+	p.pos, p.prev, p.settling, p.loadsUntil = at, at, false, 0
+	s.Events(c.who)
+	return p
+}
+
+// warpAnswer asks for a Warp and gives the note, or -1 for none.
+func warpAnswer(s *Server, c *client, r proto.Warp) int {
+	s.Events(c.who)
+	s.Handle(c.who, r)
+	for _, e := range s.Events(c.who) {
+		if n, ok := e.(proto.WarpNote); ok {
+			return n.Note
+		}
+	}
+	return -1
+}
+
+// Coming near lights a waystone for everyone, once, and it is saved.
+func TestAWaystoneIsLitForAll(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	w, ok := s.waystone(meadow.ZoneID)
+	if !ok {
+		t.Fatal("the meadow has no waystone")
+	}
+	if n := warpAnswer(s, ann, proto.Warp{Waystone: meadow.ZoneID}); n != proto.WarpUnlit {
+		t.Errorf("an unlit one answers %d", n)
+	}
+	putWarp(s, ann, w.Pos)
+	s.Events(bob.who)
+	s.dirty = false
+	s.Tick(0.05)
+	if !s.Changed() {
+		t.Error("nothing to save")
+	}
+	heard := 0
+	for _, e := range s.Events(bob.who) {
+		if e, ok := e.(proto.Waystones); ok {
+			heard++
+			if e.New != meadow.ZoneID || e.Who != ann.who || !slices.Contains(e.Lit, meadow.ZoneID) {
+				t.Errorf("Bob heard %+v", e)
+			}
+		}
+	}
+	if heard != 1 {
+		t.Errorf("Bob heard of it %d times", heard)
+	}
+	s.dirty = false
+	s.Tick(0.05)
+	if slices.ContainsFunc(s.Events(bob.who), func(e proto.Event) bool { _, ok := e.(proto.Waystones); return ok }) {
+		t.Error("it was lit twice")
+	}
+	var file bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&file); err != nil {
+		t.Fatal(err)
+	}
+	back, err := Load(&file, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !back.lit(meadow.ZoneID) || back.lit(mountain.ZoneID) {
+		t.Errorf("loaded with %v lit", back.waystones)
+	}
+}
+
+// Travel puts each keeper on free ground by the waystone, and two never in
+// one place.
+func TestWarpingToEachWaystone(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	for _, w := range s.land.Waystones() {
+		if w.Zone != "" {
+			s.waystones = append(slices.Clone(s.waystones), w.Zone)
+		}
+	}
+	for _, w := range s.land.Waystones() {
+		for _, c := range []*client{ann, bob} {
+			if n := warpAnswer(s, c, proto.Warp{Waystone: w.Zone}); n >= 0 {
+				t.Fatalf("%q answers %d", w.Zone, n)
+			}
+			p := s.at(c.who)
+			if flat(p.pos, w.Arrive) > 3 || !s.freeAt(p, p.pos) || !p.settling || p.safeUntil <= s.now {
+				t.Errorf("%q: arrived at %v, not by %v", w.Zone, p.pos, w.Arrive)
+			}
+		}
+		for _, of := range homeZones(s) {
+			for _, pk := range of {
+				if pk.fights(w.Arrive) {
+					t.Errorf("%q: the creatures of %s reach one who arrives", w.Zone, pk.ID)
+				}
+			}
+		}
+	}
+	// What was heard on the way there is not heeded after.
+	s.Handle(ann.who, proto.Moved{Pos: s.land.Waystones()[0].Pos})
+	if flat(s.at(ann.who).pos, s.land.Waystones()[0].Pos) < 20 {
+		t.Error("an old place took Ann back")
+	}
+}
+
+func TestWarpIsRefused(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	home := s.land.Waystones()[0]
+	p := putWarp(s, ann, s.at(ann.who).pos)
+	was := p.pos
+	foe := &thing{in: proto.Land, pos: [3]float64{was[0] + 3, was[1], was[2]}, brain: &brain{target: p}}
+	for name, c := range map[string]struct {
+		set, undo func()
+		ask       proto.Warp
+		note      int
+	}{
+		"a friend":            {func() {}, func() {}, proto.Warp{Who: bob.who}, proto.WarpNobody},
+		"nobody":              {func() {}, func() {}, proto.Warp{Who: -1 << 40}, proto.WarpNobody},
+		"no such zone":        {func() {}, func() {}, proto.Warp{Waystone: "nowhere"}, proto.WarpUnlit},
+		"a zone not here":     {func() { s.waystones = []string{"nowhere"} }, func() { s.waystones = nil }, proto.Warp{Waystone: "nowhere"}, proto.WarpNoPlace},
+		"a creature after":    {func() { s.things = append(s.things, foe) }, func() { s.things = s.things[:len(s.things)-1] }, proto.Warp{}, proto.WarpDanger},
+		"down":                {func() { p.down = true }, func() { p.down = false }, proto.Warp{}, proto.WarpDanger},
+		"the grounds":         {func() { p.in = proto.Grounds }, func() { p.in = proto.Land }, proto.Warp{}, proto.WarpNoPlace},
+		"a workshop":          {func() { p.in = workshopIn(p.number) }, func() { p.in = proto.Land }, proto.Warp{}, proto.WarpNoPlace},
+		"a dungeon":           {func() { p.in = dungeonIn(1) }, func() { p.in = proto.Land }, proto.Warp{}, proto.WarpNoPlace},
+		"a blow of their own": {func() { p.blows = make([]blow, 1) }, func() { p.blows = nil }, proto.Warp{}, proto.WarpDanger},
+	} {
+		c.set()
+		s.dirty = false
+		if n := warpAnswer(s, ann, c.ask); n != c.note || p.pos != was || s.Changed() {
+			t.Errorf("%s: answered %d, not %d, at %v", name, n, c.note, p.pos)
+		}
+		c.undo()
+	}
+	// A creature where one would arrive: beside it, not in it.
+	s.things = append(s.things, &thing{in: proto.Land, pos: home.Arrive, girth: 1})
+	if n := warpAnswer(s, ann, proto.Warp{}); n >= 0 || flat(p.pos, home.Arrive) < 3 {
+		t.Errorf("answered %d, at %v", n, p.pos)
+	}
+}
