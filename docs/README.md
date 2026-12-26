@@ -37,6 +37,7 @@
 | [Combat storyboards](storyboards/README.md) | Concept art: every weapon's skills in four beats, their Twists and masteries, mixes, the Old Keeper, [Echoes](echoes.md) and the effects language, and the kit that draws them |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |
+| [The creature blueprint](creatures/README.md) | For Design: what a creature can be asked to do, the rules, who decides what, the [form for a spec](creatures/TEMPLATE.md), and the [Acorn Slinger](creatures/acorn_slinger.md) as a finished example |
 | [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character or a creature is made of |
 | [Clip files](animation.md) | Where each action and stance's timing and poses are kept, a person's and a creature's, and the layer masks and crossfades, the effect settings of a hit: the JSON formats, the joints, and what is checked |
 | [Movement and combat fluidity](movement.md) | The 1-2-3 combo and shield finisher of #243, and the input buffer, late-recovery cancels, forward step, upper-body aim and leans of #235, and the slower walk while attacking of #339: every key of `data/movement/fluidity.json`, its unit, its range and what it controls |

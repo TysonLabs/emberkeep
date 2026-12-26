@@ -83,6 +83,7 @@
     "creatures.acorn_slinger_spawn": {"recipe": "creatures.acorn_slinger_spawn", "group": "effects", "variations": 3, "gain": 0.43, "distance": {"near": 3, "far": 32}, "most": 3, "priority": 60},
     "creatures.acorn_slinger_idle": {"recipe": "creatures.acorn_slinger_idle", "group": "effects", "variations": 6, "gain": 0.14, "distance": {"near": 3, "far": 24}, "most": 2, "priority": 25, "gap_ms": 400},
     "creatures.acorn_slinger_move": {"recipe": "creatures.acorn_slinger_move", "group": "effects", "variations": 6, "gain": 0.24, "distance": {"near": 3, "far": 18}, "most": 4, "priority": 30},
+    "creatures.acorn_slinger_boast": {"recipe": "creatures.acorn_slinger_boast", "group": "effects", "variations": 4, "gain": 0.55, "distance": {"near": 5, "far": 34}, "most": 2, "priority": 90},
     "creatures.acorn_slinger_notice": {"recipe": "creatures.acorn_slinger_notice", "group": "effects", "variations": 4, "gain": 0.55, "distance": {"near": 5, "far": 34}, "most": 2, "priority": 90},
     "creatures.acorn_slinger_windup": {"recipe": "creatures.acorn_slinger_windup", "group": "effects", "variations": 4, "gain": 0.4, "distance": {"near": 5, "far": 32}, "most": 4, "priority": 100, "duck": 0.2},
     "creatures.acorn_slinger_attack": {"recipe": "creatures.acorn_slinger_attack", "group": "effects", "variations": 4, "gain": 0.5, "distance": {"near": 4, "far": 32}, "most": 4, "priority": 80},
@@ -97,7 +98,7 @@
     "creatures.acorn_slinger_puffed": {"recipe": "creatures.acorn_slinger_puffed", "group": "effects", "variations": 4, "gain": 0.36, "distance": {"near": 3, "far": 28}, "most": 2, "priority": 60},
     "creatures.acorn_slinger_bomb": {"recipe": "creatures.acorn_slinger_bomb", "group": "effects", "variations": 3, "gain": 0.5, "distance": {"near": 6, "far": 38}, "most": 2, "priority": 100, "duck": 0.25},
     "creatures.acorn_slinger_fuse": {"recipe": "creatures.acorn_slinger_fuse", "group": "effects", "variations": 3, "gain": 0.34, "distance": {"near": 5, "far": 34}, "most": 2, "priority": 100, "duck": 0.2},
-    "creatures.acorn_slinger_bang": {"recipe": "creatures.acorn_slinger_bang", "group": "effects", "variations": 4, "gain": 0.48, "distance": {"near": 6, "far": 44}, "most": 3, "priority": 95, "duck": 0.3},
+    "creatures.acorn_slinger_bang": {"recipe": "creatures.acorn_slinger_bang", "group": "effects", "variations": 4, "gain": 0.5, "distance": {"near": 6, "far": 44}, "most": 3, "priority": 95, "duck": 0.3},
     "creatures.acorn_slinger_load": {"recipe": "creatures.acorn_slinger_load", "group": "effects", "variations": 3, "gain": 0.5, "distance": {"near": 6, "far": 40}, "most": 2, "priority": 100, "duck": 0.25},
     "creatures.acorn_slinger_fwoomp": {"recipe": "creatures.acorn_slinger_fwoomp", "group": "effects", "variations": 4, "gain": 0.42, "distance": {"near": 6, "far": 44}, "most": 2, "priority": 95, "duck": 0.3}
   }

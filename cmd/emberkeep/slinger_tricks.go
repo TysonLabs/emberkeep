@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -30,6 +31,7 @@ type trickBit struct {
 	size, life   float64
 	ink          rl.Color
 	floats, glow bool
+	nut          bool // an acorn, with its cap
 	floor        float64
 }
 
@@ -174,7 +176,7 @@ func (g *game) bazookaNow(w *attacking, f *figure.Figure, since, dt float64) {
 	}
 	far := 1 + fly*a.Speed
 	at := ahead(w.from, far, rocketHigh-0.3*math.Min(1, far/a.Length))
-	if far >= a.Length || g.rocketMeets(at) {
+	if far >= a.Length || g.rocketMeets(w, far) {
 		w.burst = true
 		if fly < a.Length/a.Speed+0.3 {
 			g.trickBang(at, 1.1)
@@ -190,10 +192,14 @@ func (g *game) bazookaNow(w *attacking, f *figure.Figure, since, dt float64) {
 	g.trickSparks(ahead(at, -0.5, 0), 120, dt)
 }
 
-// rocketMeets says whether a keeper stands where the rocket is.
-func (g *game) rocketMeets(at [3]float64) bool {
+// rocketMeets says whether a keeper stands where the rocket is, so far along
+// its strip: anywhere across it, as the server has it.
+func (g *game) rocketMeets(w *attacking, far float64) bool {
+	sin, cos := math.Sincos(w.facing)
 	near := func(p [3]float64) bool {
-		return math.Hypot(p[0]-at[0], p[2]-at[2]) < 0.9 && math.Abs(p[1]+0.9-at[1]) < 1.6
+		x, z := p[0]-w.from[0], p[2]-w.from[2]
+		along, side := x*cos+z*sin, z*cos-x*sin
+		return along > far-1.2 && along < far+0.3 && math.Abs(side) < w.attack.Width/2+physics.HalfWidth && math.Abs(p[1]-w.from[1]) < 2
 	}
 	if near(g.player.Pos) {
 		return true
@@ -258,6 +264,23 @@ func (g *game) trickSparks(at [3]float64, perSecond, dt float64) {
 		}
 		g.trickBit(trickBit{at: at, v: [3]float64{rand.NormFloat64() * 0.9, 1 + 1.6*rand.Float64(), rand.NormFloat64() * 0.9}, size: 0.05,
 			life: 0.12 + 0.2*rand.Float64(), ink: rl.NewColor(255, uint8(180+rand.IntN(70)), 90, 255), floor: at[1] - 3})
+	}
+}
+
+// spill throws acorns out of his satchel as he is hit, and all that is in it
+// with the last blow.
+func (g *game) spill(at [3]float64, last bool) {
+	n := 2 + rand.IntN(2)
+	if last {
+		n = 11
+	}
+	if g.settings.ReducedMotion {
+		n = (n + 1) / 2
+	}
+	for range n {
+		w, v := rand.Float64()*2*math.Pi, 1+2*rand.Float64()
+		g.trickBit(trickBit{at: [3]float64{at[0], at[1] + 0.7, at[2]}, v: [3]float64{v * math.Cos(w), 2.5 + 2.5*rand.Float64(), v * math.Sin(w)},
+			size: 0.13, life: 1.6 + 1.2*rand.Float64(), ink: rl.NewColor(196, 122, 44, 255), nut: true, floor: at[1]})
 	}
 }
 
@@ -338,6 +361,11 @@ func drawTricks(things []trickThing, bits []trickBit, flashes []trickFlash) {
 			q.ink = rl.NewColor(150, 132, 116, 255)
 		}
 		rl.DrawCube(v3(q.at), e, e, e, q.ink)
+		if q.nut {
+			cap := v3(q.at)
+			cap.Y += e * 0.6
+			rl.DrawCube(cap, e*1.25, e*0.5, e*1.25, rl.NewColor(83, 50, 28, 255))
+		}
 	}
 	for _, f := range flashes {
 		if s := f.age / 0.16; s < 1 {

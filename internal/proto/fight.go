@@ -119,7 +119,12 @@ const (
 	StatusDigs   = 17 // he digs for acorns
 	StatusPuffed = 18 // he has run too much, and pants
 	StatusDazed  = 19 // his own acorn hit him, and he sits
-	Statuses     = 20
+	StatusSpots  = 20 // he has just seen a keeper: he freezes, then squeals to wake his pack
+	StatusBoasts = 21 // the same of one who got away before: he shows his bandage and shakes his fist
+	// StatusGrudge is no mood: he got away before, and wears his bandage.
+	// Amount is 1, and Until is always 0.
+	StatusGrudge = 22
+	Statuses     = 23
 )
 
 // Status says that a keeper or a creature is in a state until Until, or

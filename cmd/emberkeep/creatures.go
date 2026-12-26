@@ -189,6 +189,8 @@ type beast struct {
 	wind *attacking // the attack under way, or nil
 	home batted     // his acorn on its way back to him
 	mood mood       // what it is up to besides (moods.go)
+	// grudge says it got away before, and is back.
+	grudge bool
 
 	// open says it is open after an attack, from openAt to closeAt, in
 	// server seconds: the stars show.
@@ -383,6 +385,9 @@ func (g *game) vanish(e proto.Vanished) {
 	// improve after the event; converting here would leave the fade tied
 	// to the older estimate while every other cue moves to the new one.
 	t.beast.fading, t.beast.fadeAt = true, e.At
+	if h := &t.beast.home; h.big && e.At < h.lands()-0.02 {
+		*h = batted{} // he was beaten before his acorn came back to him
+	}
 	g.falls(t.beast, impact.HitSeed(int64(g.at.realm), -int64(e.ID), defeatSeed, int64(math.Round(e.At*1000))))
 	// Vanished is terminal. In particular, an open creature defeated by a
 	// player's blow must stop advertising that it can still be hit.
@@ -629,7 +634,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 					Scale: float32(size), Squash: float32(squash),
 					Sun:   1,
 					Flash: float32(b.flash(local)),
-					Look:  b.kind.LookOf(b.staggered, t.health, t.most),
+					Look:  b.look(t.health, t.most),
 				}
 				bodies = append(bodies, body)
 				if t.kind == proto.AcornSlinger {

@@ -198,6 +198,7 @@ var borrowedVoices = map[int]string{
 var moodWords = map[int]string{
 	proto.StatusGloats: "gloat", proto.StatusEmpty: "empty", proto.StatusPanics: "panic",
 	proto.StatusDigs: "dig", proto.StatusPuffed: "puffed", proto.StatusDazed: "dizzy",
+	proto.StatusSpots: "notice", proto.StatusBoasts: "boast",
 }
 
 // voiceOf gives the folder a creature's sounds are named after

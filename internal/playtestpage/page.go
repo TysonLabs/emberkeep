@@ -257,6 +257,8 @@ func endOf(end string) string {
 		return "won"
 	case journal.EndFell:
 		return "fell"
+	case journal.EndAway:
+		return "one got away"
 	}
 	return "broken off"
 }
