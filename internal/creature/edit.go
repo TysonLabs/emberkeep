@@ -114,6 +114,11 @@ func (k *Kind) rearm(c *Clip) error {
 	case k.WildClip:
 		return k.armWild(k.Wild, c)
 	}
+	for _, t := range k.Tricks {
+		if t.Clip == c {
+			return k.armTrick(t.Attack, c)
+		}
+	}
 	return nil
 }
 

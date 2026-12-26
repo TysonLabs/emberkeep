@@ -2279,7 +2279,21 @@ bring them out:
   | Bolts | a keeper within 3.5 blocks, 2.2 in company | `StatusPanics` 0.55 s at 12 blocks a second; then he shoots at once. After two, `StatusPuffed` 2.4 s, open. Rested, he strikes once before he bolts again, and that near it may be his scatter: he never walks up for it |
   | Batted | the nearest keeper his Acorn Lob would hit faces it within 60 degrees, with a shield up, or a blow that swings something and lands from 0.12 s before to 0.18 s after | nobody from that keeper on is hurt. `LobStopped` with `Back`, and as the acorn is back (18 blocks a second) 4 harm to him and `StatusDazed` 2.6 s, open |
   | In company | another of his pack is about | he stands 1.7 blocks behind the nearest that is no slinger, no nearer than 6 to his target |
-  | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared |
+  | The last | he had company at a site of the open land and has none now | `StatusPanics` for 7 s at 10.5 blocks a second: a sprint catches him. Caught, he drops once more, for sure. Else he is gone (`slipAway`): no XP and no drop of his, and the site is cleared. The journal's fight ends `away` |
+  | Sees a keeper | his site is roused by a keeper it notices, not by a blow | `StatusSpots` 1.5 s: he freezes, and squeals at 0.7 s. The others of the site wait for that (`pocket.hush`). A blow ends the wait |
+  | Has a grudge | one got away from this site before (`pocket.grudge`, until he is beaten there or the server stops) | `StatusGrudge`, told as he comes out and to whoever comes late: he wears his bandage. As he sees a keeper it is `StatusBoasts` 2.6 s. Beaten, he drops for sure, as a strong creature does |
+
+  His **tricks** (`tricks` in `manners`, `creature.AcornBomb` and `AcornBazooka`) never come first, always have an ordinary attack
+  between them, are 5 s apart at least, and take no acorn from his satchel. A game draws their props in `slinger_tricks.go`.
+
+  | Trick | Ground | From, to | Harm | Hit, and wait |
+  |---|---|---|---|---|
+  | Giant Acorn, 68 | circle, radius 2.4, where its target stood | 5 to 12 blocks | 14 | thrown at 1.65 s, lies from 2.55 s (`Throw`, `Lands`), bursts at 3.95 s; 10 s |
+  | Acorn Bazooka, 69 | strip, 22 by 1.4 | 9 to 22 blocks | 12 | shot at 1.64 s, and reaches a keeper at 30 blocks a second (`Speed`); it stops at the first it hits; 12 s |
+
+  A blow that lands within 2.8 blocks of the giant acorn as it lies sends it back to him. A blow that hurts him from 0.45 s into
+  either, until he lets go, has him drop it. Both ways it bursts on him: 12 harm to him and to those of his pack within 2.4 blocks,
+  and he is dazed. It is told as `Cancelled` and `LobStopped` with `Back`.
 
   His hop shot and spin shot are Acorn Lob with another clip (`life.also`): each game picks the same one from the attack's seed.
 
@@ -3532,18 +3546,27 @@ zone with hexagons and a creature the game does not have.
   site that somebody came to before a sunrise, cleared or not, is filled anew
   once after one or more of them, when nobody is within `clear_reach`. A fight
   begun after the sunrise waits for its own time or the next one.
-- **The leash.** A creature sees, and can be hurt by, only keepers within
-  `leash` of its site and 12 blocks of its height (`thing.minds`), and
-  `pocketKeep` holds it to that circle, off the plots and the Heart, a block
-  up or two down at a step. In the Home layout a keeper on a plot or the Home
-  Hex is out of its fight even within the leash (`pocket.fights`): a blow that
-  lands after they step home misses, but they still get their share if it is
-  beaten just then. With nobody to fight it walks to
-  its place; an elite walks from place to place in its round (`stroll`).
-- **An ambush.** A creature with a `notice` waits in its place until a keeper
-  it can see comes that near to it, or one hurts it (`thing.waiting`). From
-  then on the leash alone counts, as for the others, until it has nobody left
-  to fight and is whole. Only the mountain's gargoyle has one.
+- **Noticing.** A pack leaves a keeper alone until one of its creatures sees
+  them within `notice` blocks of itself, they step into the site, or a blow
+  hurts one of it (`noticed`, `alarm`). Then all of it goes for the keepers at
+  once (`pocket.roused`). The blow that began the fight still counts.
+- **The leash.** From then on a creature goes for, and can be hurt by, any
+  keeper within `leash` of its site's edge and 12 blocks of its height
+  (`thing.minds`), and `pocketKeep` holds it to that circle, off the plots and
+  the Heart, a block up or two down at a step. Two sites are at least two
+  leashes apart, so two packs never meet. In the Home layout a keeper on a plot
+  or the Home Hex, or within 6 blocks of where one arrives at a waystone
+  (`waystoneQuiet`), is out of its fight even within the leash (`pocket.fights`):
+  a blow that lands after they step home misses, but they still get their share
+  if it is beaten just then.
+- **Giving up.** With no keeper within the leash each walks home, at its full
+  speed until it is back in the site (`stroll`). After `give_up_s` the pack
+  must notice a keeper anew, and after `heal_after_s` it is whole again. An
+  elite with nobody to fight walks from place to place in its round.
+- **An ambush.** A creature with a `notice` of its own waits in its place, by
+  itself, until a keeper it can see comes that near to it, or one hurts it
+  (`thing.waiting`). From then on the leash alone counts, until it has nobody
+  left to fight and is whole. Only the mountain's gargoyle has one.
 - **Strength.** Health and harm are the kind's own times the file's, with no
   dungeon band. `party_health` is set as the first keeper comes to a whole
   pack, not changed in the fight.

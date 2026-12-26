@@ -81,7 +81,7 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the Bow** is `bow_shots`: a keeper with the Bow before eight Sproutlings and two Acorn Slingers, near and far. Tap, hold until the gold ring closes, and press 1.
 
-**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, count his shots, and beat him last.
+**The scene for the Acorn Slinger** is `acorn_slinger`: a pocket of the meadow with him and his Sproutlings. Bat an acorn back, hit the giant acorn while its fuse burns, hit him while he loads his log, and beat him last. Let him get away, and he is back in 60 to 90 seconds with a bandage.
 
 With no place, the keeper starts where the quest's step does, or beside their own hearth.
 
