@@ -455,7 +455,7 @@ func TestAPacksXPComesWithItsLastCreature(t *testing.T) {
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, 0))
 	stepTo(s, bob, offEdge(s, pk, 0))
-	stepTo(s, cat, offEdge(s, pk, s.encounters[0].Leash+5))
+	stepTo(s, cat, offEdge(s, pk, pk.leash()+5))
 	pass(s, 0.05)
 	paceGot(s, ann)
 	worth := paceWorth(s, pk)

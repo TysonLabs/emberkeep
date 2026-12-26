@@ -124,13 +124,13 @@ const (
 	// StatusGrudge is no mood: he got away before, and wears his bandage.
 	// Amount is 1, and Until is always 0.
 	StatusGrudge = 22
-	// The states of protocol 37 (#670). Only StatusDrinks is in use yet.
+	// The states of protocol 37 (#670).
 	//
 	// StatusAlert is of a creature that has just seen a keeper: it stands for
 	// the beat before it attacks. Amount is 1 for the one of its pack that
-	// barks, and 0 for the others. The slinger keeps his own, StatusSpots.
+	// barks, and 0 for the others and for who comes later. The slinger keeps his own, StatusSpots.
 	StatusAlert   = 23
-	StatusEvading = 24 // of a creature: it runs home, and nothing hurts it
+	StatusEvading = 24 // of a creature: it gave up, and nothing hurts it until it is home and whole
 	StatusDrinks  = 25 // of a keeper: they drank a potion, and its slow part heals until Until
 	Statuses      = 26
 )

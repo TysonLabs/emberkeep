@@ -649,7 +649,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 					Stance: s, Lift: lift, Hidden: b.anim.Hidden(),
 					Scale: float32(size), Squash: float32(squash),
 					Sun:   1,
-					Flash: float32(b.flash(local)),
+					Flash: float32(max(b.flash(local), g.shimmer(id, now))),
 					Look:  b.look(t.health, t.most),
 				}
 				bodies = append(bodies, body)

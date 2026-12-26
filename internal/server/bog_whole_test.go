@@ -96,11 +96,12 @@ func TestAHealedPackOpensWithItsAttack(t *testing.T) {
 	s.at(ann.who).safeUntil = math.Inf(1)
 	approach(t, s, ann, pk)
 	stepTo(s, ann, offEdge(s, pk, 0))
-	pass(s, 0.1)
 	foe := first(pk)
+	s.alarm(s.at(ann.who), foe)
+	pass(s, 0.1)
 	foe.brain.attacked = true
 	stepTo(s, ann, offEdge(s, pk, s.packs.pockets[0].zone.tune.ClearReach-2))
-	pass(s, s.packs.pockets[0].zone.tune.HealAfter+1)
+	pass(s, pk.zone.tune.Aggro.Sight+pk.zone.tune.HealAfter+20) // and the way home
 	if pk.fought || first(pk) != foe {
 		t.Fatal("the pack did not heal and stay")
 	}

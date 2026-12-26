@@ -84,7 +84,7 @@ func (s *Server) notch(t *thing) {
 		each += n[0] + s.rand().IntN(n[1]-n[0]+1)
 	}
 	for _, p := range t.run.players {
-		if d := t.den(); d != nil && !d.pocket.holds(p.pos, d.pocket.zone.tune.Leash) {
+		if d := t.den(); d != nil && !d.pocket.holds(p.pos, d.pocket.leash()) {
 			continue
 		}
 		s.layOrbs(p, t, each, proto.OrbNotch)
@@ -97,7 +97,7 @@ func (s *Server) orbLand(t *thing) func(x, y, z int) bool {
 	switch d := t.den(); {
 	case d != nil:
 		return func(x, y, z int) bool {
-			return s.wild(x, z) && d.pocket.holds(middle(x, y, z), d.pocket.zone.tune.Leash)
+			return s.wild(x, z) && d.pocket.holds(middle(x, y, z), d.pocket.leash())
 		}
 	case t.run.kw != nil:
 		return func(x, y, z int) bool { return t.run.kw.holds(middle(x, y, z)) }

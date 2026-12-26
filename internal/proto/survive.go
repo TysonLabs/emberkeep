@@ -1,9 +1,9 @@
 package proto
 
 // The messages of protocol 37: potions, health orbs and sealed boss arenas
-// (#670), with the states StatusAlert, StatusEvading and StatusDrinks. The
-// potions, the orbs and StatusDrinks are in use (internal/server/potions.go and
-// orbs.go); until its feature is built a server sends none of the rest. docs/architecture.md says who sends each and when, and
+// (#670), with the state StatusDrinks. The potions and the orbs are in use
+// (internal/server/potions.go and orbs.go); until its feature is built a server
+// sends no Arena. docs/architecture.md says who sends each and when, and
 // which older messages carry the rest: a held block, regeneration, a boss's
 // bar on the land and a boss's chain of blows.
 //

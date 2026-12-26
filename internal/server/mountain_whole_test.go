@@ -150,10 +150,11 @@ func TestEverySiteOfTheMountainComesBack(t *testing.T) {
 			stepTo(s, ann, mountainToward(s, next, pk.X, pk.Z, -0.5))
 			pass(s, 0.1)
 			for n := 0.0; pk.cleared && n < pk.respawn+1; n++ {
+				s.alarm(p, first(next)) // she goes on hitting one
+				pass(s, 1)
 				if !next.awake || !next.fought {
 					t.Fatalf("seed %d: the fight at %s ended", seed, next.ID)
 				}
-				pass(s, 1)
 			}
 			if pk.cleared || pk.fills != fills+1 {
 				t.Errorf("seed %d: %s did not come back with a keeper at %s, %.1f blocks from it", seed, pk.ID, next.ID, gap)
@@ -213,17 +214,18 @@ func TestTheGargoyleWaitsForAKeeperToComeNear(t *testing.T) {
 		stepTo(s, ann, off)
 		s.Events(ann.who)
 		pass(s, 6)
-		if !pk.fought || foe.brain.target != nil || foe.pos != at || foe.yaw != yaw || len(events[proto.WindUp](s, ann.who)) > 0 {
+		if foe.brain.target != nil || foe.pos != at || foe.yaw != yaw || len(events[proto.WindUp](s, ann.who)) > 0 {
 			t.Fatalf("%s: with a keeper %v from it, it did not wait: %v, target %v", when, flat(off, foe.pos), foe.pos, foe.brain.target != nil)
 		}
 	}
 	waits("at first")
 	stepTo(s, ann, near)
 	s.Events(ann.who)
-	pass(s, 0.1)
+	pass(s, lookEach+0.05)
 	if foe.brain.target != p {
 		t.Fatal("it did not wake")
 	}
+	pass(s, pk.zone.tune.Aggro.Alert)
 	stepTo(s, ann, off) // too late
 	pass(s, 6)
 	hits := events[proto.WindUp](s, ann.who)
@@ -231,7 +233,7 @@ func TestTheGargoyleWaitsForAKeeperToComeNear(t *testing.T) {
 		t.Fatalf("awake, it made %v", hits)
 	}
 	rest := func() {
-		stepTo(s, ann, offEdge(s, pk, pk.zone.tune.Leash+2))
+		stepTo(s, ann, offEdge(s, pk, pk.leash()+2))
 		pass(s, 4) // an attack under way ends first
 		if foe.brain.target != nil {
 			t.Fatal("it goes after a keeper past its leash")
@@ -244,6 +246,7 @@ func TestTheGargoyleWaitsForAKeeperToComeNear(t *testing.T) {
 	rest()
 	waits("whole again")
 	foe.health--
+	s.alarm(p, foe)
 	pass(s, 0.1)
 	if foe.brain.target != p {
 		t.Error("hurt from afar, it did not wake")
@@ -274,7 +277,7 @@ func TestTheMountainsPacksFightWhereTheyLive(t *testing.T) {
 			step := 0
 			for n := range 90 * 20 {
 				if n%60 == 0 { // every 3 s she stands somewhere else
-					a, d := float64(step)*2.4, []float64{0, pk.Radius, pk.Radius - 3, pk.Radius + pk.zone.tune.Leash - 1}[step%4]
+					a, d := float64(step)*2.4, []float64{0, pk.Radius, pk.Radius - 3, pk.Radius + pk.leash() - 1}[step%4]
 					for ; ; d -= 0.5 {
 						at := onGround(s, pk.X+math.Cos(a)*d, pk.Z+math.Sin(a)*d)
 						if d <= 0 || math.Abs(at[1]-pk.y) <= 6 && s.standable(int(math.Floor(at[0])), int(at[1]), int(math.Floor(at[2]))) {
@@ -288,7 +291,7 @@ func TestTheMountainsPacksFightWhereTheyLive(t *testing.T) {
 				for _, sl := range pk.slots {
 					c := sl.thing
 					x, y, z := int(math.Floor(c.pos[0])), int(math.Round(c.pos[1])), int(math.Floor(c.pos[2]))
-					if !s.standable(x, y, z) || math.Abs(c.pos[1]-float64(y)) > 1e-6 || pk.away(c.pos) > pk.zone.tune.Leash+1e-6 {
+					if !s.standable(x, y, z) || math.Abs(c.pos[1]-float64(y)) > 1e-6 || pk.away(c.pos) > pk.leash()+leashSlip+1e-6 {
 						t.Fatalf("seed %d, %s: a %s is at %v", seed, pk.ID, sl.kindID, c.pos)
 					}
 					if pk.Role == encounter.Bridge && c.pos[1] < pk.y-8 {
@@ -346,6 +349,9 @@ func TestTheWarriorsStandInFrontOfTheMages(t *testing.T) {
 		pk := mountainSite(s, encounter.Bridge)
 		ann, p := mountainGuest(t, s, pk)
 		stepTo(s, ann, onGround(s, pk.X, pk.Z+pk.Radius)) // from the way in
+		for _, t := range pk.things() {
+			s.alarm(p, t)
+		}
 		pass(s, 8)
 		sum, n := map[int]float64{}, map[int]float64{}
 		for range 200 {
@@ -429,7 +435,7 @@ func TestGargoyleNoticeRequiresAVisibleKeeper(t *testing.T) {
 	if foe.brain.target != nil || foe.pos != pk.slots[0].at {
 		t.Fatal("a hidden keeper woke the gargoyle for a distant friend")
 	}
-	pass(s, 2.1)
+	pass(s, 2.1+lookEach)
 	if foe.brain.target != p {
 		t.Fatal("the gargoyle did not notice Ann when the smoke cleared")
 	}

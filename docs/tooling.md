@@ -225,7 +225,7 @@ is the land's, not this file's. Lengths are in blocks (0.5 m), across the ground
 a site's circle; times are in seconds. Every key of an entry but `note`,
 `first_pockets`, `boss_respawn_s`, `above_band` and the roles is required, and every number is a first value
 for Design. The numbers in the table are the bog's. The crags' and the Amberwood's
-are the same, and the meadow's too but for a `leash` of 10.
+are the same, and the meadow's too but for a `notice` of 12.
 
 | Key | What it is |
 |---|---|
@@ -233,8 +233,10 @@ are the same, and the meadow's too but for a `leash` of 10.
 | `clear_reach` | Creatures come out, a cleared site's time passes and sunrise fills a site only while every keeper is further than this (28). With `leash` and `join_reach` it must let a keeper in one site be out of the next one's: the bog's are 48 blocks apart, middle to middle, the meadow's 30 or more from edge to edge, the crags' 37 or more, and the Amberwood's 41 or more. The mountain is small, its nearest two 26.1 apart, so its own is 24 |
 | `wake_reach` | A site wakes for a keeper this near (40; the mountain's 36), at least 8 more than `clear_reach` |
 | `sleep_after_s` | A site sleeps this long after the last keeper left its wake reach (10) |
-| `leash` | How far its creatures go from it, and from where they can be hurt (12; the mountain's 10) |
-| `join_reach` | A keeper this much further out than the leash is told where they are, and can be helped up (16; the mountain's 14) |
+| `leash` | How far the creatures of an arena or a court go from it, and from where they can be hurt (18; the mountain's 18). A pack goes by `aggro` |
+| `join_reach` | A keeper this much further out than the leash is told where they are, and can be helped up (10; the mountain's 6) |
+| `aggro` | Optional: how the zone's packs, all but its arena and court, notice keepers and give them up (#670, "Packs notice, chase and give up" in [Architecture](architecture.md)). Left out, they go by `leash` and `give_up_s`. Its keys are below |
+| `notice`, `give_up_s` | How near a creature notices a keeper (14; the meadow's 12), and for an arena or a court how long after the last keeper left the leash it must notice one anew (3) |
 | `heal_after_s` | With no keeper within the leash this long, its creatures are whole again (10) |
 | `piece_share` | Optional, 0 to 1. The share of the pieces of `gear/catalogue.json` that the zone's leaders and bosses drop; 0 or left out is all of them. Less where they are beaten often: [Balance](balance.md#the-new-loot-604) |
 | `respawn_s` | A cleared site is empty for a time between these two (`[60, 90]`). The pace of the game hangs on it, with `xp_share` and `loot_chance`: [Balance](balance.md#the-zones-pace-549) |
@@ -277,7 +279,20 @@ together as its last creature falls, so a share may be worth less than one XP: 0
 half of one. A creature with loot may have a `loot_chance`, 0.01 to 1: how often it drops
 any. Left out, it always does. It may have a
 `notice` too, 1 to 64 blocks: it waits still until a keeper is that near to it, or
-hurts it. Left out, it goes for a keeper anywhere within the leash.
+hurts it. Left out, it notices keepers with its pack.
+
+`aggro` has these keys, all required. A dungeon in `dungeons/spring.json` may have the same
+object, with a `notice` in it too (12).
+
+| Key | What it is |
+|---|---|
+| `fast_notice`, `fast_speed` | A keeper who goes at `fast_speed` blocks a second or faster (11.5: a walk is 9, a sprint 14) is noticed only within `fast_notice` blocks (10), not the zone's `notice` |
+| `ledge` | From more than this many blocks higher or lower a creature needs a clear view of all of a keeper (4) |
+| `call` | One that notices, or is hit, calls those of its own pack this near to itself (8) |
+| `alert_s` | They turn to the keeper this long before they come (0.6; never under 0.4) |
+| `leash` | One this far from its home gives up (27; the mountain's 24; a dungeon's 40). In a zone at most `leash` and `join_reach` together, so that `clear_reach` still holds |
+| `lose_sight_s` | One that sees no keeper it goes for in this time gives up (6) |
+| `home_speed`, `reset_heal_s` | It runs home at so many times its speed (1.5), and is whole there after so long (1.5) |
 
 Creatures of one list may have the same `share`, a short name: they have one count
 between them. It is rolled once, and each one of that number is any of those creatures,

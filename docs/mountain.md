@@ -140,7 +140,8 @@ a first value for Design. A world with no mountain has none of these creatures.
   When it has nobody left to fight and is whole, it waits again.
 - **Smaller reaches.** The sites are nearer together than in the other zones. A site wakes
   for a keeper 36 blocks from its edge, and comes out and comes back only with every keeper
-  more than 24 away. Its creatures go 10 blocks past its edge.
+  more than 24 away. Its packs run home when they are 24 blocks from their places (27 elsewhere), and
+  the courtyard's go 18 blocks past its edge.
 - **Coming back.** A cleared site is full again after 60 to 90 seconds, and the courtyard after 3 to 5 minutes, also while a keeper
   fights at the next one. Sunrise fills every site that was fought in.
 - **On the bridge** no creature leaves the deck: they go a block up or two down at a step,

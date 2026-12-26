@@ -229,7 +229,9 @@ func TestTheStoneSlamKeepsOutOfWalls(t *testing.T) {
 		p := s.at(ann.who)
 		p.pos = [3]float64{foe.pos[0] + 5, float64(y + c.tall), foe.pos[2]}
 		p.prev, p.safeUntil = p.pos, math.Inf(1)
-		foe.brain.target, s.packs.ward.run.players = p, []*player{p}
+		s.packs.ward.run.players = []*player{p}
+		s.alarm(p, foe)
+		foe.brain.alert = 0 // it has stared
 		if got := s.canLeap(foe, p.pos); got != c.lands {
 			t.Errorf("%s: it may leap: %v", name, got)
 		}

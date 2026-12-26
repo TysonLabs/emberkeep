@@ -225,7 +225,7 @@ func TestHeroicWarningsAreToldAndKept(t *testing.T) {
 			at := boss.pos
 			at[0] += 2
 			p := putWarp(s, ann, at)
-			s.Tick(0.05)
+			pass(s, lookEach+0.05) // he looks round, and notices her
 			m := manners[boss.kind]
 			for _, a := range []*creature.Attack{m.attack, m.special} {
 				p.health, p.down = 1<<20, false

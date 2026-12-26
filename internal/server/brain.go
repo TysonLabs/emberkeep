@@ -135,6 +135,8 @@ const splashGap = 5.4
 type brain struct {
 	at     float64 // when it last moved on
 	target *player
+	wits   *wits   // how it notices keepers and gives them up, or nil (aggro.go, #670)
+	alert  float64 // it only turns to who it noticed until then
 	// taunt is the keeper whose Shield Bang made it come after them, until
 	// tauntUntil (#371 S3): it keeps them as its target till then.
 	taunt      *player
@@ -236,11 +238,19 @@ func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 func (s *Server) look(t *thing) {
 	b, r := t.brain, t.run
 	canSee := func(p *player) bool { return s.sees(r, p) && sameFloor(t, p) && t.minds(p) }
+	w := b.wits
 	if p := s.taunted(t); p != nil && canSee(p) {
+		if w != nil && !w.up {
+			s.rouse(t, p, true)
+		}
 		b.target = p // Shield Bang (#371 S3)
 		return
 	}
-	if t.waiting(r, canSee) {
+	if w == nil && t.waiting(r, canSee) {
+		return
+	}
+	if w != nil && !w.up {
+		b.target = nil
 		return
 	}
 	if b.target != nil && canSee(b.target) && s.now < b.looked+recheck {
@@ -262,7 +272,13 @@ func (s *Server) look(t *thing) {
 	}
 	var best *player
 	for _, p := range r.players {
-		if canSee(p) && (best == nil || far(p) < far(best)) {
+		if !canSee(p) {
+			continue
+		}
+		if w != nil && p != b.target && !s.spies(t, p, w.tune.Ledge) {
+			continue // another keeper takes its eye only if it sees them
+		}
+		if best == nil || far(p) < far(best) {
 			best = p
 		}
 	}
@@ -313,6 +329,10 @@ func (s *Server) thinkRun(r *run) {
 		b := t.brain
 		if b.at < t.since+sparCue {
 			b.at = t.since + sparCue
+		}
+		if s.goesHome(t) { // #670
+			b.at = s.now
+			continue
 		}
 		if s.muddled(t) { // in the air, asleep or wandering (#480)
 			b.at = s.now
@@ -451,9 +471,16 @@ func (s *Server) roam(t *thing) {
 		return
 	}
 	s.look(t)
+	if s.stares(t) {
+		return
+	}
 	p := b.target
 	m := manners[t.kind]
 	if m.antics != nil && s.antic(t, m.antics, p) {
+		return
+	}
+	if b.wits != nil && b.wits.up && (p == nil || p == b.wits.lost) {
+		s.hunts(t)
 		return
 	}
 	if p == nil && t.den() != nil {
@@ -560,11 +587,15 @@ func (s *Server) stride(t *thing, wx, wz, step, most float64) {
 
 // pace gives how fast a creature walks now, in blocks a second.
 func (s *Server) pace(t *thing) float64 {
-	speed := manners[t.kind].speed
+	return t.walks() * s.slowAt(t) * s.nightPace(t) // what holds it
+}
+
+// walks gives how fast a creature walks with nothing to slow it.
+func (t *thing) walks() float64 {
 	if t.brain.speed > 0 {
-		speed = t.brain.speed
+		return t.brain.speed
 	}
-	return speed * s.slowAt(t) * s.nightPace(t) // what holds it
+	return manners[t.kind].speed
 }
 
 // room gives where a creature that wants to go to a place may stand: apart

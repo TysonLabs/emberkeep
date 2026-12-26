@@ -255,8 +255,9 @@ func meadowSnake(t *testing.T, x, z float64) (*Server, *client, *pocket, *thing)
 // On the open land it never leaves its leash, and is not stuck at its end.
 func TestTheMeadowSnakeKeepsToItsLeash(t *testing.T) {
 	t.Parallel()
-	leash := bogTune().Leash
+	leash := bogTune().Aggro.Leash
 	s, ann, pk, foe := meadowSnake(t, 12+leash-0.5, 0)
+	foe.brain.wits.home = foe.pos // only the site's ground ends here
 	p := s.at(ann.who)
 	n := 0
 	for range 800 {
@@ -266,7 +267,7 @@ func TestTheMeadowSnakeKeepsToItsLeash(t *testing.T) {
 		if foe.brain.attack != nil && was == nil {
 			n++
 		}
-		if away := pk.away(foe.pos); away > leash+1e-9 {
+		if away := pk.away(foe.pos); away > leash+leashSlip+1e-9 {
 			t.Fatalf("it is %v from its site, past its leash of %v", away, leash)
 		}
 	}
