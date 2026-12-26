@@ -9,7 +9,7 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-The newest release is 2.10.0. It opens the worlds of 2.6.0 to 2.9.0. Only a world
+The newest release is 2.11.0. It opens the worlds of 2.6.0 to 2.10.0. Only a world
 made in 2.8.0 or later has the new land with its five zones. A world made in 1.0.0 does not open in it. One to four players on a family's own server can:
 
 - **Build** on their own land with half-metre blocks, down to pieces of 3 cm.
@@ -128,10 +128,10 @@ and your hexagon, and cross ponds on plank bridges.
 |---|---|
 | W S | Walk forward and back |
 | A D | Run to the side. With the mouse free: turn |
-| Q E | Run to the side |
+| Q E | In build mode: run to the side |
 | Space | Jump. In water, swim up. When someone talks to you, and at the end of a quest: go on (Enter does it too) |
 | Left Shift | Dodge roll |
-| R | In fighting mode: drink a Health Potion |
+| Q | In fighting mode: drink a Health Potion |
 | Left Ctrl | Sprint |
 | Hold G | When the party's lantern is full: call the Old Keeper |
 | F | Use what is near: talk, open a chest, pull a lever, take, open the Hearth beside your hearth, enter a dungeon arch. The hint above the action bar names it (**F Open chest**). Hold it where the hint says "(hold)". With nothing near, F does nothing. F also closes the page it opened |
@@ -203,10 +203,10 @@ one. The start and the end of the roll are open.
 
 ### Health Potions and health orbs
 
-In fighting mode R drinks a Health Potion: it heals a third of your health at once and some
+In fighting mode Q drinks a Health Potion: it heals a third of your health at once and some
 more over 3 seconds. You have 4. Your first dungeon cleared gives you a 5th, and
 the Spring Ember in your hearth a 6th. They fill up again at a lit waystone, at
-home, and when you get up again after a knockout. With full health a press spends nothing.
+home, and when you get up by yourself after a knockout, but not when a friend helps you up in the middle of a dungeon fight. With full health a press spends nothing.
 
 Creatures sometimes leave a health orb, a glowing blue drop. Walk near it and you
 get a potion back, or some health when your potions are full. Each keeper has their

@@ -202,7 +202,7 @@ func TestAParryIsFelt(t *testing.T) {
 	}
 }
 
-// R drinks behind the shield, and the shield stays up (#670).
+// Q drinks behind the shield, and the shield stays up (#670).
 func TestADrinkLeavesTheBlockUp(t *testing.T) {
 	g, asked := comboGame(t)
 	setNow(g, 100)

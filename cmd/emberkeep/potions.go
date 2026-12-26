@@ -17,9 +17,9 @@ import (
 // server decides all of it (internal/server/potions.go and orbs.go): a press
 // only asks. See "Health Potions" in docs/ui.md.
 
-// potionKey drinks a Health Potion in fighting mode. In build mode R sets the
-// brush, or turns what is in hand.
-const potionKey = rl.KeyR
+// potionKey drinks a Health Potion in fighting mode. In build mode Q runs to
+// the side (controls).
+const potionKey = rl.KeyQ
 
 // potionSeen is what this game knows of the player's potions and orbs. Times
 // are on this game's clock.
@@ -326,7 +326,7 @@ func (s *scene) drawPotion(g *game) {
 		box.X += float32(3 * math.Sin(2*math.Pi*2*age/refuseShows) * (1 - age/refuseShows))
 	}
 	empty := p.told.Charges == 0
-	a := ui.Action{Key: "R", Still: still, Pressed: rl.IsKeyDown(potionKey) && !g.inMenu() && !empty}
+	a := ui.Action{Key: "Q", Still: still, Pressed: rl.IsKeyDown(potionKey) && !g.inMenu() && !empty}
 	if wait := survival.Built().Potion.Wait; p.readyAt > now && wait > 0 {
 		a.Wait = float32(min(1, (p.readyAt-now)/wait))
 	}

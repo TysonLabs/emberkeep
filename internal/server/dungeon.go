@@ -507,6 +507,12 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 		s.lootFor(r, p, t.loot)
 		s.bossDrops(r, p, t) // #604
 	}
+	if a := r.delve.arena; a != nil && a.boss == t {
+		// Beaten, so its room opens and is not reset any more: a reset would
+		// bring the boss out again, with its XP and its loot.
+		s.arenaOpens(a)
+		r.delve.arena = nil
+	}
 	if len(r.foes) > 0 || r.phase != proto.DungeonFight {
 		return
 	}

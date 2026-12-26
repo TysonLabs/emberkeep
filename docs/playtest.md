@@ -17,9 +17,9 @@ How playtesters report what they see, and what to try in the current build.
   2.8.0): the game keeps a picture and your note on your computer. See
   [the playtest journal](playtest-journal.md).
 
-## What to try in the next build
+## What to try in 2.11.0
 
-The next build is protocol 37 and save form 25: it does not play with 2.10.0. Every game
+2.11.0 is protocol 37 and save form 25: it does not play with 2.10.0. Every game
 and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0 after.
 
 - **Packs notice you, and give up (#670).** `make playtest SCENE="loot"` starts beside a goblin pack. Walk up to it: a
@@ -34,6 +34,16 @@ and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0
   ring as he sees you, and his bar shows at the top. Do you see that you cannot walk out? Try to roll and leap over it.
   Then lose. You must be up just outside after 3 seconds, and he must be whole. Is that quick enough to try again at once?
   With a friend: let one walk in late, and let one stay outside and shoot. Is it clear that the arrow does nothing?
+- **Block and parry (#635).** `make playtest SCENE="crystal_troll"` with the Sword & Shield. Hold the right mouse
+  button: is half the harm worth the slow walk? Raise the shield just before a claw lands: can a child do it in a few
+  tries, and is it clear that it worked? Tap fast: does it feel fair that only the first tap parries?
+- **Health Potions (#670).** `make playtest SCENE="health_potions"`: press Q to drink. Is Q easy to find in a fight, and
+  do you miss it for running to the side? Do you see the blue drops?
+  In `crystal_troll`: does he leave some at each mark of his bar?
+- **One view (#641).** First person is gone. Stand with your back to a wall, go into a dungeon and run through a
+  door: does the picture stay calm? Up against a
+  wall your keeper fades: is that right?
+- **A broken guard (#639).** Hit a big creature again and again. Is it plain when it stands dazed, and when that ends?
 
 ## What to try in 2.10.0
 
@@ -56,9 +66,6 @@ in it does not open in 2.9.0 again. Try a copy of a world.
   back? Run or roll the moment you arrive: do your friends still see you move?
 - **Friendly duels (#635).** On the sand of the training grounds, press Tab, Sparring, and ask a friend. Is the round of
   90 seconds right, and does nobody get hurt outside the duel?
-- **Block and parry (#635).** `make playtest SCENE="crystal_troll"` with the Sword & Shield. Hold the right mouse
-  button: is half the harm worth the slow walk? Raise the shield just before a claw lands: can a child do it in a few
-  tries, and is it clear that it worked? Tap fast: does it feel fair that only the first tap parries?
 - **A Heroic boss (#635).** `make playtest SCENE="heroic_crystal_troll"` starts before the banner. Is it a dare, or unfair?
 - **New moves (#606).** Hold the Bow for a power shot, and use Volley. Click with the Fire Staff, then press 1 for Arcane
   Nova. Is your bar as you chose it?

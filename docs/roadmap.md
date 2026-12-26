@@ -18,6 +18,7 @@ As of 26 December 2026:
 - **Released:** 2.9.0, on 25 December, with loot and gear (#604). Worlds of 2.6.0 to 2.8.1 open
   in it, and their gear is changed to the new kind.
 - **Released:** 2.10.0, on 26 December. Worlds of 2.6.0 to 2.9.0 open in it.
+- **Released:** 2.11.0, on 26 December. Worlds of 2.6.0 to 2.10.0 open in it.
 
 | Release | What is in it |
 |---|---|
@@ -32,6 +33,7 @@ As of 26 December 2026:
 | 2.8 | New worlds have a new land (#549): the Home Hex with a Home Keep to rebuild ([home-keep.md](home-keep.md)), and five zones with their creatures: the [meadow](meadow.md), the [crags](crags.md), the [bog](bog.md), the [Amberwood](amberwood.md) and the [mountain](mountain.md). Also the full Map (#546), My Blocks on a turntable (#537) and answers read aloud (#560) |
 | 2.9 | Loot on the ground, ten places for gear, making and salvage, perks and armour stands (#604, [Loot and gear](loot_and_gear.md)) |
 | 2.10 | Waystones and a waypoint of your own (#633), the Build Library in tabs (#637), party bars, signs and warp to a friend (#609), friendly duels and Heroic bosses (#635), new moves for the Bow and the Fire Staff (#606), the Acorn Slinger's ways, and sounds for the five zones (#607) |
+| 2.11 | Third person only (#641), Health Potions, health orbs and rest, packs that notice and give up, boss arenas that shut (#670), poise and staggers (#639), the held block, the Perfect Parry and boss combos (#635) |
 
 - **Balanced by robots:** the weapons, the parties and the quests' XP
   ([Balance](balance.md)).

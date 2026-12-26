@@ -299,6 +299,7 @@ func (s *Server) bossReset(a *arena) {
 		dv.boss = nil
 		s.spawnRoom(r, dv.room, s.now)
 		dv.arena.calm = a.calm
+		r.calm = max(r.calm, a.calm) // nobody can hurt them before that, so they hurt nobody
 		return
 	}
 	pk := a.pocket
