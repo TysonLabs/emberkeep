@@ -133,14 +133,14 @@ func TestABossIsWholeWithNobodyLeftToFight(t *testing.T) {
 			boss.poise.from, boss.poise.until = s.now, s.now+60
 			boss.parts.sleepFrom, boss.parts.sleepUntil = s.now, s.now+60
 			s.burns = append(s.burns, &burn{t: boss})
-			a.phase = proto.PhaseHalf
+			a.phase, boss.notches = proto.PhaseHalf, 2
 			s.Events(cs[1].who)
 			end(s, a, cs[0])
 			pass(s, 0.05)
 			if a.on || len(a.inside) != 0 || a.pocket.fought {
 				t.Fatalf("it is still shut: %v, %d inside", a.on, len(a.inside))
 			}
-			if boss.health != boss.most || a.phase != proto.PhaseWhole || flat(boss.pos, home) > 0.01 || boss.staggered(s.now) || boss.parts.sleepUntil > s.now || len(s.burns) != 0 {
+			if boss.notches != 0 || boss.health != boss.most || a.phase != proto.PhaseWhole || flat(boss.pos, home) > 0.01 || boss.staggered(s.now) || boss.parts.sleepUntil > s.now || len(s.burns) != 0 {
 				t.Errorf("%d of %d health, phase %d, %v from home, %d burns", boss.health, boss.most, a.phase, flat(boss.pos, home), len(s.burns))
 			}
 			if e, ok := last[proto.Arena](s.Events(cs[1].who)); !ok || e.Until == 0 {
@@ -299,6 +299,10 @@ func TestAMiniBossesRoomIsShut(t *testing.T) {
 	p.safeUntil, q.safeUntil = 0, 0
 	if s.harm(q, boss, 5, 0) || !s.harm(p, boss, 5, 0) {
 		t.Error("harm goes in over the edge, or not inside it")
+	}
+	hurtTo(s, p, boss, 0.7) // past a notch
+	if len(p.orbs) == 0 || len(q.orbs) != 0 {
+		t.Errorf("%d orbs for Ann in the fight, %d for Bob outside", len(p.orbs), len(q.orbs))
 	}
 	p.safeUntil, q.safeUntil = math.Inf(1), math.Inf(1)
 	if at := walkTo(s, ann, [3]float64{p.pos[0], p.pos[1], room.Lo[1] - 3}); at[2] < room.Lo[1] {
