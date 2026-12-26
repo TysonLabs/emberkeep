@@ -311,6 +311,7 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 	}
 	if harm > 0 {
 		s.alarm(t)
+		s.fumbles(p, t, at)
 	}
 	t.wake(at) // a hit ends a Lullaby's sleep (#480)
 	if foe && harm > 0 {

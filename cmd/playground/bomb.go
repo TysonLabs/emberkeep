@@ -33,8 +33,8 @@ const (
 	bombVoxel  = 1.0 / 32
 	bombWide   = 12.0 // half its width, in voxels
 	bombFar    = 6.0  // blocks it is thrown
-	bombFlight = 0.95 // seconds
-	bombFuse   = 0.45 // seconds it lies there, as his clip waits for it
+	bombFlight = 0.9  // seconds
+	bombFuse   = 1.4  // seconds it lies there, as his clip waits for it
 	bombLow    = 0.36 // its middle above the ground as it lies
 )
 

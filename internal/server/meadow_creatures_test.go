@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -134,7 +135,7 @@ func TestTheOldSproutlingAndBramblebackAreAsTheyWere(t *testing.T) {
 		{"brambleback", 4, creature.BrambleRoll, 3, 40, 0.8},
 	} {
 		m := manners[c.kind]
-		if kindNumbers[c.id] != c.kind || m.attack != c.attack || m != (manner{attack: c.attack, speed: c.speed}) {
+		if kindNumbers[c.id] != c.kind || m.attack != c.attack || !reflect.DeepEqual(m, manner{attack: c.attack, speed: c.speed}) {
 			t.Errorf("the %s of a run is kind %d, %+v", c.id, kindNumbers[c.id], m)
 		}
 		if f := foes[c.kind]; f.health != c.health || f.girth != c.girth {

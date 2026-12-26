@@ -108,6 +108,15 @@ type Kind struct {
 	// same attack everywhere (#570). Set both with armWild.
 	Wild     *Attack
 	WildClip *Clip
+	// Tricks are the attacks it has beside those, each with a clip of its
+	// own. The server says when it makes one. Add each with armTrick.
+	Tricks []Trick
+}
+
+// Trick is an attack of a kind and the clip it is played from.
+type Trick struct {
+	Attack *Attack
+	Clip   *Clip
 }
 
 // Played gives the attack and the clip that one of the creature's attacks
@@ -119,6 +128,11 @@ func (k *Kind) Played(a *Attack) (*Attack, *Clip) {
 	}
 	if a != nil && a == k.Wild {
 		return k.Wild, k.WildClip
+	}
+	for _, t := range k.Tricks {
+		if a != nil && a == t.Attack {
+			return t.Attack, t.Clip
+		}
 	}
 	return k.Attack, k.AttackClip
 }
@@ -139,6 +153,22 @@ func (k *Kind) armWild(a *Attack, c *Clip) error {
 		return err
 	}
 	k.Wild, k.WildClip = a, c
+	return nil
+}
+
+// armTrick gives a kind one more attack, played from one of its clips, or
+// that attack's clip again.
+func (k *Kind) armTrick(a *Attack, c *Clip) error {
+	if err := a.fromClip(k, c); err != nil {
+		return err
+	}
+	for i := range k.Tricks {
+		if k.Tricks[i].Attack == a {
+			k.Tricks[i].Clip = c
+			return nil
+		}
+	}
+	k.Tricks = append(k.Tricks, Trick{a, c})
 	return nil
 }
 
@@ -232,6 +262,17 @@ func (k *Kind) Check() error {
 	}
 	if k.Wild != nil && (k.Wild == k.Special || k.WildClip == k.SpecialClip) {
 		return fmt.Errorf("creature %q: its wild attack is its special", k.Name)
+	}
+	for i, t := range k.Tricks {
+		if t.Attack == nil {
+			return fmt.Errorf("creature %q: trick %d has no attack", k.Name, i+1)
+		}
+		if err := k.checkOwn("trick", "armTrick", t.Attack, t.Clip); err != nil {
+			return err
+		}
+		if t.Attack == k.Special || t.Clip == k.SpecialClip || t.Attack == k.Wild || t.Clip == k.WildClip {
+			return fmt.Errorf("creature %q: its trick %q is another of its attacks", k.Name, t.Attack.Name)
+		}
 	}
 	return nil
 }
@@ -376,17 +417,20 @@ func (a *Animator) AttackAt(since, toArea float64) {
 }
 
 // PlayAttackAt is AttackAt for whichever of its attacks the creature makes:
-// its special and its wild attack play their own clips, and every other its
+// its special, its wild attack and its tricks play their own clips, and every other its
 // attack's. since is in
 // that clip's own time.
 func (a *Animator) PlayAttackAt(which *Attack, since, toArea float64) {
 	a.AttackAt(since, toArea)
-	if a.Kind == nil || which == nil || which != a.Kind.Special && which != a.Kind.Wild {
+	if a.Kind == nil || which == nil || which == a.Kind.Attack {
+		return
+	}
+	own, clip := a.Kind.Played(which)
+	if own != which {
 		return
 	}
 	a.attacking = since >= 0 && since < which.RecoverEnd
 	if a.attacking {
-		_, clip := a.Kind.Played(which)
 		a.attackAt, a.playing = since, clip
 	}
 }

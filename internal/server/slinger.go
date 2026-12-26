@@ -1,10 +1,12 @@
 package server
 
 import (
+	"cmp"
 	"math"
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/footing"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -288,6 +290,123 @@ func (s *Server) batBack(t *thing, p *player, at float64) {
 		k.gloats = false
 		s.feels(t, proto.StatusDazed, hits, dazeFor)
 	}})
+}
+
+const (
+	bombReach   = 2.8  // how near the giant acorn a keeper's blow sends it back
+	fumbleAfter = 0.45 // how long into a trick he has something to drop
+	backfire    = 12   // the harm of his own bomb or bazooka to him and his pack
+)
+
+// sentBack says whether a keeper sends the giant acorn back as it lies with
+// its fuse burning: with a blow that swings something, facing it.
+func (s *Server) sentBack(t *thing) bool {
+	b := t.brain
+	if b.landed || s.now < b.start+b.attack.Lands || s.now >= b.hitAt() {
+		return false
+	}
+	at := b.area.At
+	for _, p := range t.run.players {
+		if t.run.up(p) && sameFloor(t, p) && p.swings(s.now) && flat(p.pos, at) <= bombReach && offWay(p, at) <= batArc/2 {
+			s.backfires(t, p, at, s.now)
+			return true
+		}
+	}
+	return false
+}
+
+// fumbles has him drop what he is getting ready when a keeper's blow hurts
+// him: it goes off at his own feet.
+func (s *Server) fumbles(p *player, t *thing, at float64) {
+	b := t.brain
+	if b == nil || t.health <= 0 || !b.winding() || !manners[t.kind].trick(b.attack) {
+		return
+	}
+	lets := b.start + b.attack.WindUp
+	if b.attack.Throw > 0 {
+		lets = b.start + b.attack.Throw
+	}
+	if at >= b.start+fumbleAfter && at < lets {
+		s.backfires(t, p, t.pos, at)
+	}
+}
+
+// backfires ends his trick on himself: what he threw or dropped comes to him
+// from a place, wherever he runs, bursts, and hurts him and those of his pack
+// about him.
+func (s *Server) backfires(t *thing, p *player, from [3]float64, at float64) {
+	b := t.brain
+	hits := at + creature.BombHome(flat(from, t.pos))
+	s.tellThing(t, proto.LobStopped{Thing: t.id, By: p.number, Back: true, Pos: chest(from), At: at, Ground: b.area.At})
+	s.giveUp(t, at, hits)
+	k := b.moodOf(manners[t.kind].antics)
+	if !k.last {
+		k.gloats, k.why = false, runBolts
+		s.feels(t, proto.StatusPanics, at, hits-at+0.1)
+	}
+	s.parts.dues = append(s.parts.dues, due{by: p, at: hits, do: func() {
+		if t.run == nil || !slices.Contains(t.run.foes, t) {
+			return
+		}
+		for _, o := range slices.Clone(t.run.foes) {
+			if o != t && flat(o.pos, t.pos) <= creature.BombBlast && s.mayHurt(p, o, hits) && s.hurtBy(p, o, backfire, hits, proto.CauseBlow) {
+				s.defeat(o, hits)
+			}
+		}
+		if !s.mayHurt(p, t, hits) {
+			return
+		}
+		if s.hurtBy(p, t, backfire, hits, proto.CauseBlow) {
+			s.defeat(t, hits)
+			return
+		}
+		if !k.last {
+			s.feels(t, proto.StatusDazed, hits, dazeFor)
+		}
+	}})
+}
+
+// fires is the hit of an attack that shoots along its strip: what it shoots
+// reaches each keeper in its own time, and bursts on the first it hits.
+func (s *Server) fires(t *thing, at float64) {
+	b := t.brain
+	a, area, land, in := b.attack, b.area, b.land, slices.Clone(b.in)
+	harm := a.Harm
+	if b.harm > 0 {
+		harm = b.harm
+	}
+	ps := slices.Clone(t.run.players)
+	slices.SortFunc(ps, func(p, q *player) int { return cmp.Compare(flat(p.pos, t.pos), flat(q.pos, t.pos)) })
+	spent := false
+	for i, p := range ps {
+		lands := at + flat(p.pos, t.pos)/a.Speed
+		s.parts.dues = append(s.parts.dues, due{by: p, at: lands, do: func() {
+			if t.run == nil || !slices.Contains(t.run.foes, t) {
+				return
+			}
+			hit := false
+			home := t.den() != nil && t.den().pocket.home != nil && t.den().pocket.home(p.pos)
+			switch {
+			case spent || home || !t.run.up(p) || !sameFloor(t, p):
+			case footing.Inside(land, area, p.pos, physics.HalfWidth) && footing.Inside(land, area, p.prev, physics.HalfWidth):
+				spent = true
+				hit = !s.covered(t, p) && s.harm(p, t, t.hits(harm), lands)
+			case slices.Contains(in, p):
+				p.dodges++
+				s.diaryDodge(p, t)
+				s.lanternAdds(p, lanternDodge)
+				s.tellThing(t, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: lands})
+				s.echoDodged(p, t, lands)
+				s.questDodged(p, t)
+			}
+			if hit && t.brain.mood != nil {
+				t.brain.mood.gloats = true
+			}
+			if hit || i == len(ps)-1 && !spent {
+				s.diaryAttack(t, hit)
+			}
+		}})
+	}
 }
 
 // slipAway takes away those who got away from the keepers: no XP and no

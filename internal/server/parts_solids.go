@@ -130,7 +130,7 @@ func (s *Server) barred(t *thing, to [3]float64) [3]float64 {
 // stopped in its flight or not at all, and what comes from a rooted
 // creature or the end boss comes out of the ground.
 func (s *Server) covered(t *thing, p *player) bool {
-	if len(s.parts.solids) == 0 || t.steady() || t.brain.attack.Lob > 0 {
+	if len(s.parts.solids) == 0 || t.steady() || t.brain.attack != nil && t.brain.attack.Lob > 0 {
 		return false
 	}
 	n := int(math.Ceil(flat(t.pos, p.pos) / solidStep))

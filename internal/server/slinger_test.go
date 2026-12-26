@@ -52,6 +52,7 @@ func TestTheSlingerRunsOutOfAcorns(t *testing.T) {
 	t.Parallel()
 	s, who, p, foe := slingerAt(t, 5)
 	p.safeUntil = 1e9 // nobody is hit, so he does not gloat
+	foe.brain.tricked = map[*creature.Attack]float64{creature.AcornBomb: 1e9, creature.AcornBazooka: 1e9}
 	got := slingerDid(s, who, foe, 32, nil)
 	lob := proto.AcornLob
 	want := []int{lob, lob, lob, -proto.StatusEmpty, -proto.StatusPanics, -proto.StatusDigs, lob, lob, lob, -proto.StatusEmpty}
@@ -399,5 +400,134 @@ func TestTheSlingerHidesFarEnough(t *testing.T) {
 	foe.pos = [3]float64{p.pos[0] + slinger.back - 0.2, foe.pos[1], p.pos[2]}
 	if _, _, far, ok := s.hides(foe, slinger, p); !ok || math.Abs(far-0.2) > 1e-6 {
 		t.Errorf("he goes %v back, %v; want 0.2", far, ok)
+	}
+}
+
+// From afar he fires his bazooka, and nearer he throws his giant acorn: never
+// first, never two in a row, and each only after its wait.
+func TestTheSlingerDoesHisTricks(t *testing.T) {
+	t.Parallel()
+	for away, want := range map[float64]int{7: proto.AcornBomb, 12: proto.AcornBazooka} {
+		s, who, p, foe := slingerAt(t, away)
+		p.safeUntil = 1e9
+		var last, tricks int
+		at := -1e9
+		for end := s.now + 45; s.now < end; {
+			p.pos = [3]float64{foe.pos[0] - away, foe.pos[1], foe.pos[2]}
+			p.prev = p.pos
+			for _, a := range slingerDid(s, who, foe, 0.05, nil) {
+				if a <= 0 {
+					continue
+				}
+				if a == proto.AcornBomb || a == proto.AcornBazooka {
+					if last != proto.AcornLob {
+						t.Errorf("from %v: %d came after %d", away, a, last)
+					}
+					if s.now-at < 10 && a == want {
+						t.Errorf("from %v: again after %.1f s", away, s.now-at)
+					}
+					if a == want {
+						at = s.now
+						tricks++
+					}
+				}
+				last = a
+			}
+		}
+		if tricks < 2 {
+			t.Errorf("from %v he did %d of trick %d in 45 s", away, tricks, want)
+		}
+	}
+}
+
+// The giant acorn hurts who stays, and goes back to him from who hits it as
+// it lies there, but not from who hits too early, too far off or facing away.
+func TestTheGiantAcornGoesBack(t *testing.T) {
+	t.Parallel()
+	a := creature.AcornBomb
+	for _, c := range []struct {
+		name     string
+		at, away float64
+		faces    float64
+		back     bool
+	}{
+		{"nothing", -1, 0, math.Pi, false},
+		{"a swing as it lies", a.Lands + 0.6, 1.5, math.Pi, true},
+		{"a swing before it lands", a.Lands - 0.5, 1.5, math.Pi, false},
+		{"a swing from too far", a.Lands + 0.6, 4, math.Pi, false},
+		{"a swing the other way", a.Lands + 0.6, 1.5, 0, false},
+	} {
+		s, who, foe, w := bogStart(t, proto.AcornSlinger, a, 8)
+		p := s.players[who-1]
+		foe.health, foe.most = 500, 500
+		p.pos[0] += c.away
+		p.prev, p.yaw = p.pos, c.faces
+		was := p.health
+		var sent, stars bool
+		for s.now < w.Start+w.WindUp+0.3 {
+			if c.at > 0 && s.now >= w.Start+c.at && p.swungAt == 0 {
+				p.swungAt = s.now
+			}
+			s.Tick(0.05)
+			for _, e := range s.Events(who) {
+				switch e := e.(type) {
+				case proto.LobStopped:
+					sent = sent || e.Back
+				case proto.Status:
+					stars = stars || e.What == proto.StatusDazed
+				}
+			}
+		}
+		near := c.away < a.Radius
+		if sent != c.back || stars != c.back || (foe.health < 500) != c.back || (p.health < was) != (near && !c.back) {
+			t.Errorf("%s: sent back %v, stars %v, his health %d, keeper %d of %d", c.name, sent, stars, foe.health, p.health, was)
+		}
+	}
+}
+
+// Hit as he gets a trick ready, he drops it at his own feet.
+func TestTheSlingerFumbles(t *testing.T) {
+	t.Parallel()
+	for _, a := range []*creature.Attack{creature.AcornBomb, creature.AcornBazooka} {
+		for after, drops := range map[float64]bool{0.2: false, 1: true} {
+			s, who, foe, w := bogStart(t, proto.AcornSlinger, a, 10)
+			p := s.players[who-1]
+			foe.health, foe.most = 500, 500
+			for s.now < w.Start+after {
+				s.Tick(0.05)
+			}
+			s.hurtBy(p, foe, 1, s.now, proto.CauseBlow)
+			for end := s.now + 0.6; s.now < end; {
+				s.Tick(0.05)
+			}
+			if got := foe.health < 499-5; got != drops {
+				t.Errorf("%s, hit after %v s: health %d", a.Name, after, foe.health)
+			}
+		}
+	}
+}
+
+// The rocket comes later to who is farther off; who has stepped aside by then
+// has dodged it.
+func TestTheRocketTakesItsTime(t *testing.T) {
+	t.Parallel()
+	a := creature.AcornBazooka
+	for _, steps := range []bool{false, true} {
+		s, who, _, w := bogStart(t, proto.AcornSlinger, a, 15)
+		p := s.players[who-1]
+		was, hurt := p.health, 0.0
+		for s.now < w.Start+a.WindUp+1 {
+			if steps && s.now > w.Start+a.WindUp+0.1 {
+				p.pos[2] += 0.7
+			}
+			p.prev = p.pos
+			s.Tick(0.05)
+			if p.health < was && hurt == 0 {
+				hurt = s.now - w.Start - a.WindUp
+			}
+		}
+		if steps && (hurt != 0 || p.dodges != 1) || !steps && (hurt < 0.45 || hurt > 0.6) {
+			t.Errorf("stepped aside %v: hurt after %.2f s, %d dodges", steps, hurt, p.dodges)
+		}
 	}
 }
