@@ -42,11 +42,16 @@ var movesOf = func() map[int]*combos.Boss {
 }()
 
 // newCourse begins a boss's fight anew. Whatever makes a creature whole again
-// calls it, through steadied.
-func (t *thing) newCourse() {
-	if t.brain != nil {
-		t.brain.course = course{}
+// calls it, through steadied. A roar under way is told to be over.
+func (s *Server) newCourse(t *thing) {
+	b := t.brain
+	if b == nil {
+		return
 	}
+	if s.now < b.course.roar {
+		s.thingStatus(t, proto.StatusRoar, 0, 0, s.now)
+	}
+	b.course = course{}
 }
 
 // last says whether no blow follows the one under way.
@@ -107,7 +112,7 @@ func (s *Server) strikes(t *thing, aim [3]float64) {
 	if a.Lob > 0 {
 		shift += a.Flight(flat(areas[0].At, t.pos))
 	}
-	s.startAttack(t, a, facing, areas, shift, max(1, int(math.Round(float64(a.Harm)*b.course.move.Share()))))
+	s.startAttack(t, a, facing, areas, shift, b.course.move.HarmOf(a))
 }
 
 // splashes gives the Drowned Gardener's circles in a row across the way it
@@ -122,8 +127,30 @@ func splashes(middle combat.Area, facing float64, at ...float64) (out []combat.A
 	return out
 }
 
+// stepSlack is how far out of a combo's next blow, in blocks, its target may
+// be for the boss to make it all the same: who only just rolled out is warned
+// again, and who left is not.
+const stepSlack = 2.0
+
+// goesOn says whether a boss may start its combo's next blow on its target. It
+// is what roam and begins ask before any attack, but for its reach: its target
+// is up, seen, on its floor and in its leash, and a leap has room all the way.
+func (s *Server) goesOn(t *thing, a *creature.Attack) bool {
+	b := t.brain
+	p := b.target
+	switch d := t.den(); {
+	case p == nil || !s.knows(t, p) || s.now < t.run.calm || b.wits != nil && p == b.wits.lost:
+		return false
+	case d != nil && s.now < d.pocket.hush:
+		return false
+	case flat(p.pos, t.pos) > a.Range+stepSlack || a.Lob > 0 && s.hushed(t):
+		return false
+	}
+	return !a.Leap || s.canLeap(t, p.pos)
+}
+
 // chains starts the next blow of a combo when it is due, and says whether it
-// did. With its target gone, or no room to leap, the combo is over.
+// did. If the boss may not make it, the combo is over.
 func (s *Server) chains(t *thing) bool {
 	b := t.brain
 	if b.last() || !b.landed {
@@ -134,7 +161,7 @@ func (s *Server) chains(t *thing) bool {
 		return false
 	}
 	p, a := b.target, step.Blow()
-	if p == nil || !t.run.up(p) || !s.sees(t.run, p) || !sameFloor(t, p) || a.Lob > 0 && s.hushed(t) {
+	if !s.goesOn(t, a) {
 		s.unchain(t)
 		return false
 	}
@@ -150,10 +177,6 @@ func (s *Server) chains(t *thing) bool {
 		far = min(flat(b.area.At, t.pos), a.Range) // between the splashes before it
 	}
 	aim[0], aim[2] = aim[0]+way[0]*far, aim[2]+way[1]*far
-	if a.Leap && !s.canLeap(t, aim) {
-		s.unchain(t)
-		return false
-	}
 	b.course.step++
 	s.strikes(t, aim)
 	return true

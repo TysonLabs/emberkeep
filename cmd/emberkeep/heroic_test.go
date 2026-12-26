@@ -165,7 +165,11 @@ func TestAHeroicAttackIsShownFaster(t *testing.T) {
 			t.Errorf("%s has gone %v as it hits, not %v", a.Name, got, want)
 		}
 		for s := 0.0; s < a.RecoverEnd; s += 0.05 {
-			if a.Clock(s, 0) != s || a.Clock(s, 0.5) != s {
+			late := s // a later hit leaves its own times be, or waits raised for it (#635)
+			if a.Hold > 0 {
+				late = min(s, max(a.Hold, s-0.5))
+			}
+			if a.Clock(s, 0) != s || a.Clock(s, 0.5) != late {
 				t.Errorf("%s's own clock is changed at %v", a.Name, s)
 			}
 		}

@@ -4,6 +4,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/aggro"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/combos"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -139,6 +141,62 @@ func TestWhatEndsACombo(t *testing.T) {
 				t.Errorf("%s (after a hit: %v): the combo is still under way", name, after)
 			}
 		}
+	}
+}
+
+// The next blow of a combo starts only where any attack may: its target is
+// near enough, seen, on its floor, in its leash and not lost, and a leap has
+// room all the way. If not, the blow that hit opens it, and it goes on to its
+// next move as after a single one.
+func TestAComboGoesOnOnlyWhereAnAttackMayStart(t *testing.T) {
+	t.Parallel()
+	away := func(s *Server, who int, foe *thing, d float64) {
+		p := s.players[who-1]
+		p.pos = [3]float64{foe.pos[0] + d, foe.pos[1], foe.pos[2]}
+		p.prev = p.pos
+	}
+	reach := creature.StoneSlam.Range + stepSlack
+	for name, c := range map[string]struct {
+		change func(s *Server, who int, foe *thing)
+		goes   bool
+	}{
+		"as it is":                {func(*Server, int, *thing) {}, true},
+		"just out of reach":       {func(s *Server, who int, foe *thing) { away(s, who, foe, reach-0.1) }, true},
+		"far out of reach":        {func(s *Server, who int, foe *thing) { away(s, who, foe, reach+0.1) }, false},
+		"a target who is hidden":  {func(s *Server, who int, _ *thing) { s.players[who-1].parts.hiddenUntil = s.now + 9 }, false},
+		"a fight that is waiting": {func(s *Server, _ int, foe *thing) { foe.run.calm = s.now + 9 }, false},
+		"a wall in the leap's way": {func(s *Server, who int, foe *thing) {
+			away(s, who, foe, 4)
+			at := [3]float64{foe.pos[0] + 2.5, foe.pos[1], foe.pos[2]}
+			s.parts.solids = append(s.parts.solids, &solid{in: foe.in, until: s.now + 9, area: combat.Area{Form: combat.Circle, At: at, Radius: 0.5}})
+		}, false},
+	} {
+		s, who, foe := comboAt(t, proto.ObsidianGargoyle, 0)
+		step := foe.brain.course.move.Steps[1]
+		bossWatched(s, who, foe, foe.brain.hitAt()+step.After-s.now-0.05)
+		c.change(s, who, foe)
+		got := bossWatched(s, who, foe, 0.1)
+		if goes := len(got.ups) == 1 && got.ups[0].Attack == creature.StoneSlam.ID; goes != c.goes {
+			t.Errorf("%s: the combo goes on: %v", name, goes)
+		}
+		if !c.goes && (foe.brain.course.move != nil || foe.brain.recoverAt(foe) > foe.brain.start+foe.brain.attack.RecoverEnd+1e-9) {
+			t.Errorf("%s: it does not recover as after a single blow", name)
+		}
+	}
+	// A keeper past the leash of a boss's site.
+	s, who, foe := comboAt(t, proto.ObsidianGargoyle, 0)
+	foe.brain.wits = &wits{tune: &aggro.Tuning{Leash: 20}, home: foe.pos, up: true}
+	if !s.goesOn(foe, creature.StoneSlam) {
+		t.Fatal("within its leash it does not go on")
+	}
+	foe.brain.wits.home[0] -= foe.brain.wits.tune.Leash + 5
+	if s.goesOn(foe, creature.StoneSlam) {
+		t.Error("it goes on against a keeper past its leash")
+	}
+	foe.brain.wits.home = foe.pos
+	foe.brain.wits.lost = s.players[who-1]
+	if s.goesOn(foe, creature.StoneSlam) {
+		t.Error("it goes on against a keeper it lost")
 	}
 }
 

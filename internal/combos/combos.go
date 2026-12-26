@@ -6,6 +6,7 @@ package combos
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"sync"
 
@@ -88,12 +89,12 @@ func (t *Tuning) Of(id string) *Boss {
 	return nil
 }
 
-// Share gives what a move multiplies the harm of its blows by.
-func (m *Move) Share() float64 {
+// HarmOf gives the harm of one of the move's blows, before its boss's power.
+func (m *Move) HarmOf(a *creature.Attack) int {
 	if m.Harm == 0 {
-		return 1
+		return a.Harm
 	}
-	return m.Harm
+	return max(1, int(math.Round(float64(a.Harm)*m.Harm)))
 }
 
 // Read reads the file strictly.
