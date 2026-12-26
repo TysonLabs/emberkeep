@@ -7,12 +7,24 @@
     "family": "Support",
     "length_blocks": 1.0,
     "basic": {
-      "name": "Ember Wave",
-      "note": "Send a wave of warm embers ahead!",
-      "clip": "censer-swing",
-      "harm": 9,
+      "name": "Hearth-Mend",
+      "note": "Send a light to a hurt friend. It finds them by itself!",
+      "clip": "censer-mend",
+      "harm": 7,
       "wait_s": 0,
-      "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}
+      "shot": {"speed_blocks_s": 30, "range_blocks": 16, "width_blocks": 1.5, "assist_deg": 0},
+      "own": {"hearth_mend": {"heal": 12, "aim_deg": 90, "past_blocks": 8}}
+    },
+    "signature": {
+      "id": "sanctuary_pulse",
+      "name": "Sanctuary Pulse",
+      "note": "A ring of light heals you and your friends!",
+      "clip": "censer-pulse",
+      "self": true,
+      "around": {"radius_blocks": 6},
+      "harm": 0,
+      "wait_s": 12,
+      "own": {"sanctuary_pulse": {"heal": 20, "down_share": 0.5}}
     },
     "skills": [{
       "id": "ring_of_embers",

@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
@@ -398,26 +399,29 @@ func TestBurningGroundStartsAtTheEndOfItsCast(t *testing.T) {
 	}
 }
 
-// Ember Wave (#343) is a wave of embers that travels ahead: it hits each
+// A shot that pierces (#343; the Bow's Piercing Arrow since #606) hits each
 // enemy in its path once, going on through them, as far as its range and
 // no further; and it hits through Server.hurt, so the end boss's glow
 // still doubles it (#340).
-func TestTheEmberWaveTravelsThroughWhatItHits(t *testing.T) {
+func TestAPiercingShotTravelsThroughWhatItHits(t *testing.T) {
 	t.Parallel()
-	wave := combat.Of(progress.EmberCenser).Basic
+	w := combat.Of(progress.Bow)
+	n := 1 + slices.IndexFunc(w.Skills, func(k combat.Skill) bool { return k.ID == "piercing_arrow" })
+	wave := w.Pick(n)
 	sh := wave.Shot
 	if sh == nil || !sh.Pierce {
-		t.Fatalf("ember wave is not a piercing shot: %+v", wave)
+		t.Fatalf("piercing arrow is not a piercing shot: %+v", wave)
 	}
 	flight := wave.Act.HitTime() + sh.Range/sh.Speed + 0.1
 
 	// Two dummies in a line, at 4 and 9 blocks: both are hit, once each.
-	s, ann, bob, near := armed(t, progress.EmberCenser, 4, 0)
+	s, ann, bob, near := armed(t, progress.Bow, 4, 0)
 	far := *near
 	far.id = near.id + 1000
 	far.pos[0] += 5
 	s.things = append(s.things, &far)
-	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	knows(s, ann.who, n)
+	s.Handle(ann.who, proto.Strike{Skill: n, Yaw: 0})
 	pass(s, flight)
 	hurt := map[int]int{}
 	var ended []proto.ShotEnded
@@ -441,8 +445,9 @@ func TestTheEmberWaveTravelsThroughWhatItHits(t *testing.T) {
 
 	// Past its range, with the dummy's girth and the wave's half width:
 	// not hit.
-	s, ann, bob, dummy := armed(t, progress.EmberCenser, sh.Range+dummyGirth(t)+sh.Width/2+0.5, 0)
-	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	s, ann, bob, dummy := armed(t, progress.Bow, sh.Range+dummyGirth(t)+sh.Width/2+0.5, 0)
+	knows(s, ann.who, n)
+	s.Handle(ann.who, proto.Strike{Skill: n, Yaw: 0})
 	pass(s, flight)
 	if got := events[proto.Hurt](s, bob.who); len(got) != 0 || dummy.health != dummy.most {
 		t.Errorf("a dummy past the wave's range was hit: %+v", got)
@@ -452,11 +457,13 @@ func TestTheEmberWaveTravelsThroughWhatItHits(t *testing.T) {
 // A solid block wins when an enemy's widened collision circle begins
 // exactly on the block's face. Another enemy overlapping that flight step
 // must not make the piercing path count the one behind the wall too.
-func TestTheEmberWaveDoesNotHitThroughAWall(t *testing.T) {
+func TestAPiercingShotDoesNotHitThroughAWall(t *testing.T) {
 	t.Parallel()
-	wave := combat.Of(progress.EmberCenser).Basic
+	w := combat.Of(progress.Bow)
+	n := 1 + slices.IndexFunc(w.Skills, func(k combat.Skill) bool { return k.ID == "piercing_arrow" })
+	wave := w.Pick(n)
 	sh := wave.Shot
-	s, ann, bob, near := armed(t, progress.EmberCenser, 0.5, 0)
+	s, ann, bob, near := armed(t, progress.Bow, 0.5, 0)
 	p := s.at(ann.who)
 	wallX := int(math.Ceil(p.pos[0] + 2))
 	wallY := int(math.Floor(p.pos[1] + shotRise))
@@ -468,7 +475,8 @@ func TestTheEmberWaveDoesNotHitThroughAWall(t *testing.T) {
 	far.pos[0] = float64(wallX) + far.girth + sh.Width/2
 	s.things = append(s.things, &far)
 
-	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	knows(s, ann.who, n)
+	s.Handle(ann.who, proto.Strike{Skill: n, Yaw: 0})
 	pass(s, wave.Act.HitTime()+sh.Range/sh.Speed+0.1)
 	hurt := map[int]int{}
 	for _, e := range events[proto.Hurt](s, bob.who) {
@@ -477,6 +485,16 @@ func TestTheEmberWaveDoesNotHitThroughAWall(t *testing.T) {
 	if hurt[near.id] != 1 || hurt[far.id] != 0 {
 		t.Errorf("hits %v, want the near dummy once and the one behind the wall never", hurt)
 	}
+}
+
+// knows puts a weapon skill of any level in a player's hand.
+func knows(s *Server, who, n int) {
+	c := &s.at(who).char
+	c.Weapons[c.Hand].Level = progress.MaxLevel
+	c.Loadout[c.Hand] = combat.Of(c.Hand).Loadout([progress.BarSlots]int{n})
+	tune := *s.tuning()
+	tune.Power.WeaponHarm = 0
+	s.progress = &tune
 }
 
 // dummyGirth gives the training dummy's girth.

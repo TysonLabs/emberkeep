@@ -343,7 +343,7 @@ type wholeFile struct {
 var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash, "slam": pose.Slam, "block": pose.Block,
 	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast, "censer-swing": pose.CenserSwing, "blessing": pose.Blessing,
 	"spin": pose.Spin, "shield-bang": pose.ShieldBang, "shield-charge": pose.ShieldCharge, "bow-leap": pose.BowLeap,
-	"censer-hug": pose.CenserHug, "censer-spin": pose.CenserSpin, "censer-blow": pose.CenserBlow, "censer-set": pose.CenserSet,
+	"censer-hug": pose.CenserHug, "censer-spin": pose.CenserSpin, "censer-blow": pose.CenserBlow, "censer-set": pose.CenserSet, "censer-mend": pose.CenserMend, "censer-pulse": pose.CenserPulse,
 	"bow-triple": pose.BowTriple, "bow-pierce": pose.BowPierce, "bow-snare": pose.BowSnare, "bow-volley": pose.BowVolley}
 
 // clipOf gives the clip of a name, or nil.
