@@ -88,6 +88,7 @@ func (s *Server) tryAgain(r *run) {
 	for _, p := range r.players {
 		s.dropBlows(p)
 		p.resetVitals()
+		s.refill(p) // #670
 		p.pos, p.yaw = place.Entry, dv.lay.StartYaw
 		p.prev, p.settling, p.safeUntil = p.pos, true, s.now+s.revive().Safe
 		s.tellIn(r.in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
@@ -146,6 +147,9 @@ func (s *Server) delveUp(r *run, p *player) {
 	p.safeUntil = p.upAt + rv.Safe
 	p.settling = true
 	p.revive, p.helped = 0, false
+	if p.wind || r.quest != nil || r.delve != nil && r.phase != proto.DungeonFight {
+		s.refill(p) // #670: not for a friend's help in the middle of a fight
+	}
 	s.tellUp(r, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.wind {
 		p.wind = false

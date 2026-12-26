@@ -956,7 +956,9 @@ func (s *Server) pocketWhole(pk *pocket, party float64, healed bool) {
 		t.brain.attacked = false // its next fight opens with its attack, not its special
 		most := sl.den.most(party)
 		health := most
-		if !healed {
+		if healed {
+			t.notches = 0 // #670
+		} else {
 			health = max(1, most-(t.most-t.health))
 		}
 		if t.most != most || t.health != health {
@@ -1012,6 +1014,7 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 		}
 	}
 	if beaten {
+		s.orbFrom(t, there.players)       // #670
 		s.echoWon(there, echoCreature(t)) // #486
 		s.countZoneDefeat(there.players, d.pocket.zone.tune.Zone, sl.kindID)
 		s.bossBeaten(d.pocket, sl.kindID) // #635

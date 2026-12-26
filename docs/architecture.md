@@ -2347,10 +2347,10 @@ of another protocol is.
 ## Potions, orbs and sealed arenas (protocol 37, #670)
 
 These are the messages for the potions, orbs, alert beat and leash of #670 and
-for the bosses of #639 and #635 (`internal/proto/survive.go`). **Only
-`StatusAlert` and `StatusEvading` are in use** ([Packs](#packs-notice-chase-and-give-up-670)):
-the server ignores a `Drink` and sends none of the rest, and the game shows
-nothing of them. Nothing here is saved: the save form stays 25.
+for the bosses of #639 and #635 (`internal/proto/survive.go`). The potions, the
+orbs and `StatusDrinks` are in use (below), and so are `StatusAlert` and
+`StatusEvading` ([Packs](#packs-notice-chase-and-give-up-670)). `Arena` is **not
+in use yet**: the server sends none. Nothing here is saved: the save form stays 25.
 
 | Tag | Message | Who sends it, to whom | When | Used first by |
 |---|---|---|---|---|
@@ -2374,8 +2374,7 @@ The new states of `Status` go to everyone in the world, and to who comes later:
 room is a box (`Radius` 0, and `Half` to each side of `At`). The fog edge and
 the stop of a game's own body both come from it.
 
-How the planned features will use older messages. The game does not yet
-show a shimmer for regeneration.
+How these features use older messages.
 
 | What | Carried by |
 |---|---|
@@ -2393,6 +2392,44 @@ list under protocol 37 with no new version, until a build that speaks 37 is
 published: no released game speaks it. After that a new number needs a new
 version, as an older game drops an attack it does not know. The same holds for
 new states of `Status`.
+
+### Health Potions, health orbs and rest (#670)
+
+The server decides all of it: `internal/server/potions.go` and `orbs.go`, with
+the numbers of `data/world/survival.json`
+([its keys](tooling.md#worldsurvivaljson)), read by `internal/survival`. The
+game shows it (`cmd/emberkeep/potions.go`, [the look](ui.md#health-potions)).
+
+- **A drink** (`Drink`, on R) spends a charge and heals 35% of the most health
+  at once and 15% over 3 s. The next one is a second later. The slow parts
+  of two drinks run side by side, each to its own end. It is refused, and spends nothing, in
+  this order: `DrinkCannot` (down, in a duel or on a quest's film), `DrinkFull`,
+  `DrinkEmpty`, `DrinkSoon`. It stops no movement and protects from nothing.
+- **Charges** are 4. The first dungeon cleared gives a 5th and the Spring Ember
+  in the keeper's hearth a 6th, read from the deeds already saved. A new charge
+  comes full. Nothing of the potions is saved: they are full when a keeper
+  joins.
+- **They are filled** at a lit waystone, at home (the Home Hex, or the
+  Hearthyard of an older world), as a keeper gets up after a knockout or a
+  second wind alone, at Try again, and when a run ends. In a fight a waystone fills them only as the keeper
+  arrives. A friend's helping hand in a fight does not fill them.
+  Sparring costs no potions: they are full again after it.
+- **An orb** belongs to one keeper, and only they are told of it. A defeated
+  creature rolls once: 15%, or 35% for a pack's leader, a strong foe or a boss, doubled while a
+  keeper there is under 60% health. Then each keeper who took part gets a copy.
+  Seedlings, quest foes, Sparring, duels and friendly things give none. It lies on ground that a
+  keeper can reach, for 30 s, at most 12 for a keeper: the oldest makes room. Within 2.5 blocks
+  it gives one charge, or 15% health when the charges are full. With both full
+  it stays.
+- **Notches:** as a boss's health passes 75, 50 and 25%, each keeper there gets 2
+  or 3 orbs near it, clear of any marked attack. A blow past two gives both, and the last
+  blow gives what is left. Each comes once in a fight: a boss that heals does not renew
+  them, and one that is reset does. A boss is what an arena, a court or a Heroic
+  banner has, a dungeon's boss or mini-boss, and a ward's. The Obsidian Gargoyle has none.
+- **Rest:** 5 s after the last harm taken or done, 8% of the most health a
+  second in two parts a second, until whole or until any harm. The burn of a keeper's own blow counts as harm
+  done. There is none in Sparring, in a duel or while down. It took the place of
+  the wards' old rule (whole again after 10 s outside).
 
 **Who comes later.** The change that first sends a state or an `Arena` also
 tells it to a keeper who comes into the world or sees the creature only then:
@@ -3539,9 +3576,8 @@ open world" in [The Keep](keep.md).
   may have walked out of the ward's reach since, and the game forgets a
   friend's fall and revive ring on `Gone`.
   In a dungeon and in Sparring none of this holds: `UpAt` is
-  0 in the one, and the revive takes `party.revive.seconds`. Out of every ward for `rest_after_s` (10 s), a keeper's
-  health is whole again (`Vitals`), also in a world with no Keep, where it is
-  the packs they leave.
+  0 in the one, and the revive takes `party.revive.seconds`. A keeper rests by one rule
+  wherever they are ("Potions, orbs and sealed arenas", #670).
 - **XP and drops.** A creature beaten gives every keeper in its ward the
   enemy XP (`awards.enemy`) and their own drop for its level (part K10,
   below).

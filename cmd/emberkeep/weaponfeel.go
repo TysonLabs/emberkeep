@@ -151,7 +151,7 @@ func (g *game) feelAs(f impact.Feel) {
 // healFelt feels a heal of the player's: Ring of Embers' (the only
 // healing skill, #343), soft by feel.json.
 func (g *game) healFelt(e proto.Mended) {
-	if e.Who != me || e.Heal <= 0 {
+	if e.Who != me || e.By == 0 || e.Heal <= 0 { // a potion and an orb have their own look (#670)
 		return
 	}
 	if f, ok := impact.FeelOf(progress.EmberCenser.ID(), impact.SkillHit); ok {

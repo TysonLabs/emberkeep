@@ -77,6 +77,7 @@ func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 		p.pos, p.yaw, hearth = physics.Spawn(s.world, x, z).Pos, -math.Pi/2, true // facing north, to the hearth
 	}
 	p.resetVitals()
+	s.refill(p) // #670
 	p.prev, p.settling, p.safeUntil = p.pos, true, s.now+s.revive().Safe
 	s.tellUp(kw.run, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 	if p.pos != fell {

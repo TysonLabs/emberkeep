@@ -510,6 +510,8 @@ tooltip, and Dodge is a small pill after them.
   18 high, `capFill`, 1 px `border`, the key in `small` strong `text`.
 - **Dodge pill:** the roll glyph, 22 wide, and "Shift". Its edge is gold when a
   roll is ready; its wait is a shade that draws back to the left.
+- **Potion slot** (#670): its own tile, in a place that does not move. See
+  "Health Potions".
 - **Mode pill:** 30 above the tiles, 22 high, fully round, `panel`:
   a copper dot, "Fighting mode", `[B]` and "Build mode". While a
   skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
@@ -568,7 +570,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   in `hud.go`), 16 from the edge and 70 from the bottom. A slim bar 22 high and
   at most 280 wide, less where the action bar comes near, with "n / most" in it. After
   it stands the "Lv 6" pill, and under it a gold line 2 high, the Keeper XP.
-  Green (`good`); below 25% it turns `danger` and pulses from full to 70%
+  The Potion slot stands right of them. Green (`good`); below 25% it turns `danger` and pulses from full to 70%
   opacity and back each second. It keeps a `trail` of what was lost, as
   the health over a target does. Only Sparring and dungeons hurt the player: there
   the server's `PlayerHurt`, `Up` and `Vitals` set it. Elsewhere the bar
@@ -578,6 +580,29 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   used, and in gold what a friend's skill gave the player (#480): "Fast 3" and
   "Hidden 2" with the seconds left, "Caught 2" with the shots kept. "Slow 2" is
   a creature's chill (#578).
+- **Health Potions** (#670, `cmd/emberkeep/potions.go`): <a id="health-potions"></a>a
+  tile of the action bar's own look, 16 left of where the longest bar begins.
+  Its key is R, and it shows a round flask of sky `#5CC8FF` with a gold cork. Over it stands a
+  pip for each charge: sky with a cream `#FFF4DC` edge, or hollow. Nothing of healing is ever red or
+  orange. Engineering drew the look, for design to review.
+  - *Waiting:* the dark sweep of a skill, for the second between drinks.
+  - *Healing:* a sky edge for the 3 s, and on the health bar the health still to come in
+    pale sky, with a soft sky light that goes along the bar. The rest has that
+    light alone. With reduced motion the light stands still.
+  - *Empty:* a grey, empty flask.
+  - *Refused:* it shakes, with a cream edge for 0.25 s and the sound of a refusal. With no charges
+    or full health a line says why. Reduced motion has only the edge.
+  - *Charges come:* the full pips are cream for 0.6 s.
+  - *A drink on the body:* a soft sky flash of 0.45 s and small cream motes that
+    rise for the 3 s. Everybody sees it. Reduced motion has no motes.
+- **Health orbs** (#670, `cmd/internal/impact/orbs_draw.go`): a sky droplet with a cream core and a gold
+  rim, 0.6 blocks high, that bobs a little over a small pool of light. In its last 5 s it dims to 40%
+  and back once a second. One taken flies to its keeper in 0.25 s. They are drawn see-through
+  and under every danger mark, so none is hidden.
+- **Notches of a boss's bar** (#670): at 75, 50 and 25% a sky line with a
+  droplet's dot under it, dim once the health is past. The Obsidian Gargoyle has none.
+- `-potion-demo orbs`, `drink`, `empty`, `refused` or `rest` with `-screenshot`
+  shows each of these.
 - **The dodge,** in fighting mode: the small pill after the fighting bar's tiles.
   Its look is in "Action bar".
 - **The reticule,** in both modes: the light cross with a dark edge at

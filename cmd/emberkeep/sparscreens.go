@@ -544,6 +544,7 @@ func (g *game) sparVitals(e proto.Vitals) {
 		return
 	}
 	before := g.vitals.health
+	g.potions.restHeals(before, e, g.now())
 	g.vitals.most = e.Most
 	g.vitals.health = max(0, min(e.Health, e.Most))
 	if g.vitals.health < before {
