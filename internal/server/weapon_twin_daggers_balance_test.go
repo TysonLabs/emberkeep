@@ -43,7 +43,7 @@ func setBar(p *player, f progress.Type, w *combat.Weapon, bar []int) {
 // when the keeper is free again.
 type closeHand struct {
 	bar   []int
-	ready [6]float64
+	ready [combat.MaxSkills + 2]float64
 	busy  float64
 	again float64 // when the second press comes, and of which skill
 	press int

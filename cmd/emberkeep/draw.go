@@ -15,8 +15,9 @@ import (
 // (pose.Animator.Hold). The server is told of the shot only as it is let
 // go, with how long it was drawn (Strike.Draw), and gives the arrow its
 // power from that (combat.Drawn). Letting go always shoots, a quick tap
-// too. A dodge roll, putting the weapon away and going down give the draw
-// up: nothing is shot, and the server was told nothing.
+// too: before Draw.Starts it is the quick shot, after it a power shot
+// (#606). A right click, Esc, a dodge roll, putting the weapon away and going
+// down give the draw up: nothing is shot, and the server was told nothing.
 
 // glintTime is how long the full draw's glint shows, in seconds.
 const glintTime = 0.35
@@ -72,7 +73,7 @@ func (g *game) drawWork(down bool, dt float64) {
 		g.fulls++                // and its sparkle at the nock (bow_draw)
 	}
 	g.draw.glint = math.Max(0, g.draw.glint-dt)
-	g.anim.Hold(share * act.WindUp)
+	g.anim.Hold(g.draw.skill.Draw.Pull(g.draw.held*1000) * act.WindUp)
 }
 
 // loose lets the draw go: the body goes on from the full draw into the
@@ -109,8 +110,19 @@ func (g *game) looseForMenu() {
 // full draw as it lets go, in seconds: a tap snaps the string back.
 const looseFade = 0.06
 
-// dropDraw gives the draw up with nothing shot: a dodge roll, the weapon
-// put away, or going down.
+// dropClick gives the draw up for a right click (#606), and says whether
+// there was one: that click does nothing else.
+func (g *game) dropClick(captured bool) bool {
+	if !g.draw.on || !captured || !g.clicks[1] {
+		return false
+	}
+	g.dropDraw()
+	g.clicks[1] = false
+	return true
+}
+
+// dropDraw gives the draw up with nothing shot: a right click, Esc, a dodge
+// roll, the weapon put away, or going down.
 func (g *game) dropDraw() {
 	if !g.draw.on {
 		return

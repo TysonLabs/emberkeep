@@ -1,8 +1,6 @@
 package main
 
 import (
-	"strings"
-
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/hints"
@@ -146,7 +144,7 @@ func halfWord(h codex.Half, seen bool) string {
 	case !seen || k == nil:
 		return "???"
 	case len(h.Skills) > 1:
-		return "Any " + strings.ToLower(k.Name) // any arrow of the Bow
+		return "Any arrow" // only the Bow has a half of several skills
 	}
 	return k.Name
 }

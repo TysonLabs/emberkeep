@@ -46,8 +46,8 @@
           "rise_blocks_s2": 0,
           "drag_s": 0,
           "life_ms": [
-            200,
-            200
+            150,
+            150
           ],
           "size_blocks": [
             0.07,
@@ -4443,6 +4443,116 @@
         }
       ]
     },
+    "power_shot": {
+      "emitters": [
+        {
+          "kind": "ribbon",
+          "beat": "release",
+          "glow_size": 3,
+          "glow_share": 0.35,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 60,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            240,
+            240
+          ],
+          "size_blocks": [
+            0.13,
+            0.08,
+            0
+          ],
+          "alpha": [
+            0.95,
+            0.5,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#FFF4DC",
+            "#F6D98A"
+          ]
+        },
+        {
+          "kind": "spark",
+          "beat": "hit",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 7,
+          "jitter_blocks": 0.05,
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            2.5,
+            5
+          ],
+          "rise_blocks_s2": -4,
+          "drag_s": 3,
+          "life_ms": [
+            160,
+            300
+          ],
+          "size_blocks": [
+            0.06,
+            0.02
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "beat": "hit",
+          "glow_size": 2,
+          "glow_share": 0.3,
+          "attach": "projectile",
+          "when": "hit",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            260,
+            260
+          ],
+          "size_blocks": [
+            0.2,
+            0.5,
+            0
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ]
+        }
+      ]
+    },
     "rain_of_arrows": {
       "weapon": "bow",
       "ground": {
@@ -6530,6 +6640,197 @@
             0.12,
             0.08,
             0.02
+          ],
+          "alpha": [
+            1,
+            0.6,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A",
+            "#E6B84C"
+          ]
+        },
+        {
+          "kind": "mote",
+          "beat": "hit",
+          "flash": true,
+          "sprite": "star",
+          "glow_size": 1.7,
+          "glow_share": 0.25,
+          "attach": "projectile",
+          "when": "hit",
+          "count": 1,
+          "jitter_blocks": 0,
+          "back_blocks": [
+            0.35,
+            0.35
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            220,
+            220
+          ],
+          "size_blocks": [
+            0.4,
+            1.1,
+            0.6
+          ],
+          "alpha": [
+            1,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ]
+        },
+        {
+          "kind": "spark",
+          "beat": "hit",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 6,
+          "jitter_blocks": 0.05,
+          "aim": "around",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            2.5,
+            5
+          ],
+          "rise_blocks_s2": -4,
+          "drag_s": 3,
+          "life_ms": [
+            160,
+            300
+          ],
+          "size_blocks": [
+            0.07,
+            0.023333333333333334
+          ],
+          "alpha": [
+            1,
+            0
+          ],
+          "colour": [
+            "#FFFDF5",
+            "#F6D98A"
+          ],
+          "stretch": 5
+        },
+        {
+          "kind": "sparkle",
+          "beat": "leave",
+          "attach": "projectile",
+          "when": "hit",
+          "count": 2,
+          "jitter_blocks": 0.5,
+          "lift_blocks": [
+            0.5,
+            0.9
+          ],
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0.3,
+            0.6
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            450,
+            700
+          ],
+          "size_blocks": [
+            0.12,
+            0.26,
+            0
+          ],
+          "alpha": [
+            0,
+            1,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F6D98A"
+          ],
+          "spin_turns_s": 0.8
+        }
+      ]
+    },
+    "volley": {
+      "weapon": "bow",
+      "emitters": [
+        {
+          "kind": "mote",
+          "beat": "release",
+          "sprite": "ring",
+          "glow_size": 1.5,
+          "glow_share": 0.2,
+          "attach": "projectile",
+          "when": "cast_start",
+          "count": 1,
+          "jitter_blocks": 0,
+          "aim": "up",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            200,
+            200
+          ],
+          "size_blocks": [
+            0.25,
+            0.8
+          ],
+          "alpha": [
+            0.6,
+            0
+          ],
+          "colour": [
+            "#FFF4DC",
+            "#F5C451"
+          ]
+        },
+        {
+          "kind": "ribbon",
+          "beat": "release",
+          "glow_size": 3,
+          "glow_share": 0.35,
+          "attach": "projectile",
+          "when": "loop",
+          "rate_s": 60,
+          "jitter_blocks": 0,
+          "aim": "facing",
+          "spread_degrees": 0,
+          "speed_blocks_s": [
+            0,
+            0
+          ],
+          "rise_blocks_s2": 0,
+          "drag_s": 0,
+          "life_ms": [
+            260,
+            260
+          ],
+          "size_blocks": [
+            0.1,
+            0.06,
+            0.01
           ],
           "alpha": [
             1,

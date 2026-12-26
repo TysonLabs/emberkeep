@@ -36,13 +36,20 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 		t.Error("a family that is not one has another weapon than the sword")
 	}
 	bow := Of(progress.Bow)
-	if s := bow.Basic.Shot; s == nil || s.Speed != 30 || math.Abs(s.Assist-12*math.Pi/180) > 1e-12 {
+	if s := bow.Basic.Shot; s == nil || s.Speed != 30 || s.Width != 1.25 || math.Abs(s.Assist-6*math.Pi/180) > 1e-12 {
 		t.Errorf("the arrow: %+v", s)
 	}
 	// The arrow is drawn (#341): held 0.6 to 0.8 s for a full draw. A tap
 	// shoots at 20 to 35% power, and a full draw has a bonus (#366).
 	if d := bow.Basic.Draw; d == nil || d.Full < 0.6 || d.Full > 0.8 || d.TapPower < 0.2 || d.TapPower > 0.35 || d.FullBonus <= 1 || bow.Basic.Act != pose.BowShot {
 		t.Errorf("the arrow's draw: %+v, clip %v", d, bow.Basic.Act.Name)
+	}
+	// Volley (#606): the Bow's signature, open from level 1, after the skills
+	// that were there before it.
+	if v := bow.Pick(bow.Signature); bow.Signature != 6 || v.ID != "volley" || v.Level != 1 || v.Wait != 6 || v.Act != pose.BowVolley || v.Act.HitTime() != 0.22 {
+		t.Errorf("volley, at %d: %+v", bow.Signature, v)
+	} else if sh := v.Shot; sh == nil || sh.Count != 3 || math.Abs(sh.Spread-15*math.Pi/180) > 1e-12 || math.Abs(sh.Assist-6*math.Pi/180) > 1e-12 || sh.Range != 16 || sh.Width != 1.25 {
+		t.Errorf("volley's shot: %+v", sh)
 	}
 	// The Fire Staff (#342): Fire Bolt points the staff; Burning Ground
 	// raises it over a cast bar of 0.6 to 0.8 s, and lands at its end.
@@ -118,7 +125,7 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 	}
 	for name, c := range map[string]struct{ from, to, want string }{
 		"slow arrow":   {`"speed_blocks_s": 30, "range_blocks": 24`, `"speed_blocks_s": 0, "range_blocks": 24`, "speed_blocks_s"},
-		"thin arrow":   {`"range_blocks": 24, "width_blocks": 1.0`, `"range_blocks": 24, "width_blocks": 0.5`, "rule 4"},
+		"thin arrow":   {`"range_blocks": 24, "width_blocks": 1.25`, `"range_blocks": 24, "width_blocks": 0.5`, "rule 4"},
 		"small circle": {`"radius_blocks": 2.5, "seconds": 2`, `"radius_blocks": 1, "seconds": 2`, "rule 4"},
 		"heal and harm": {`"harm": 0,
       "wait_s": 12`, `"harm": 3,
@@ -126,12 +133,19 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"unknown clip":   {`"clip": "censer-swing"`, `"clip": "dance"`, "clip \"dance\""},
 		"another's file": {`"id": "bow"`, `"id": "fire_staff"`, `want "bow"`},
 		"no such weapon": {`"id": "bow"`, `"id": "spoon"`, "is not a weapon type"},
-		"placed basic": {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
-      "draw": {"full_s": 0.7, "tap_power": 0.25, "tap_speed": 0.7, "full_bonus": 1.25}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
+		"placed basic": {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.25, "assist_deg": 6},
+      "draw": {"starts_s": 0.2, "full_s": 0.8, "tap_power": 0.25, "tap_speed": 0.95, "full_bonus": 1.25, "full_through": 2, "through_share": 0.2}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
 		// The Bow's draw (#341).
-		"drawn spot": {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
-		"slow draw":  {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
+		"drawn spot": {`"assist_deg": 6},`, `"assist_deg": 6}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
+		"slow draw":  {`"full_s": 0.8`, `"full_s": 3`, "full_s 3"},
 		"weak tap":   {`"tap_power": 0.25`, `"tap_power": 0.1`, "tap_power 0.1"},
+		"late start": {`"starts_s": 0.2`, `"starts_s": 0.75`, "starts_s 0.75"},
+		"endless":    {`"full_through": 2`, `"full_through": 9`, "full_through 9"},
+		"no share":   {`, "through_share": 0.2`, ``, "through_share 0"},
+		// The signature (#606).
+		"late signature":  {`"id": "volley",`, `"id": "volley", "level": 2,`, "leave level out"},
+		"drawn signature": {`"id": "volley",`, `"id": "volley", "draw": {"full_s": 0.7, "tap_power": 0.5, "tap_speed": 0.7},`, "only a basic attack is drawn"},
+		"signature twice": {`"id": "volley",`, `"id": "leap_back",`, "used twice"},
 		// A full draw's bonus (#366).
 		"big bonus":   {`"full_bonus": 1.25`, `"full_bonus": 3`, "full_bonus 3"},
 		"less bonus":  {`"full_bonus": 1.25`, `"full_bonus": 0.5`, "full_bonus 0.5"},
@@ -151,8 +165,8 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"skill no id":    {`"id": "piercing_arrow",`, ``, "id \"\" is not 3 to 32"},
 		"sword basic":    {`"length_blocks": 1.5,`, `"length_blocks": 1.5, "basic": {"name": "Swing", "note": "Swing!", "clip": "slash", "harm": 10, "wait_s": 0},`, "basic attack is in code"},
 		"no basic": {`"basic": {
-      "name": "Arrow",`, `"other": {
-      "name": "Arrow",`, "unknown field"},
+      "name": "Quick Shot",`, `"other": {
+      "name": "Quick Shot",`, "unknown field"},
 		"basic with id": {`"name": "Fire Bolt",`, `"name": "Fire Bolt", "id": "fire_bolt",`, "no id and no level"},
 		"no skills": {`"skills": [
       {

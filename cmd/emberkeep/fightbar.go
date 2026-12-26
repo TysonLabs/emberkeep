@@ -55,14 +55,24 @@ func fightRow(w *combat.Weapon, bar [progress.BarSlots]int) []fightSlot {
 // skillBar gives the skills on the fighting bar of the weapon in hand, by slot:
 // from the keeper's loadout and weapon level, as the server has them
 // (#371). Before the server has told the progress, the level is 1: the
-// signature skill is on the bar.
+// signature skill is on the bar. A skill that the quest's step asks for is on
+// key 1 for as long (#606): its giver says "press one".
 func (g *game) skillBar() [progress.BarSlots]int {
 	w := g.fight.Weapon()
 	if w == nil {
 		return [progress.BarSlots]int{}
 	}
 	c := g.progress.Character
-	return w.Bar(max(1, c.Weapons[w.Kind].Level), c.Loadout[w.Kind])
+	level := max(1, c.Weapons[w.Kind].Level)
+	bar := w.Bar(level, c.Loadout[w.Kind])
+	if o, ok := g.objective(); ok {
+		for _, s := range g.openSteps(o) {
+			if n := s.AsksSkill(w.Kind.ID()); n != 0 && w.Unlocked(n, level) {
+				return combat.ToKeyOne(bar, n)
+			}
+		}
+	}
+	return bar
 }
 
 // row gives the slots of the fighting bar now.

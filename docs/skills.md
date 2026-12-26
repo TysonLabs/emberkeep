@@ -40,7 +40,8 @@ the data shape, the code each one needs, and the build order.
   - **Shot**: speed, range, width, aim assist, an optional burn, an
     optional pierce (`combat.Shot`, `families.go:33`; flown by the server in
     `internal/server/weapons.go:132` and `:221`).
-  - **Draw**: a held shot (`internal/combat/draw.go`), the Bow's Arrow.
+  - **Draw**: a held shot (`internal/combat/draw.go`), the Bow's Quick Shot
+    and power shot.
   - **Cast**: a cast bar over the clip's wind-up (`Skill.Cast`,
     `combat.go:38`), cancelled by a roll.
   - **Spot**: a circle at the reticule that harms enemies or heals friends
@@ -138,7 +139,17 @@ rooted creature turns to the keeper but does not walk.
 
 ### Bow: long, precise shots
 
-Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
+**Built (#606):** a tap is a **Quick Shot**, and a button held longer than
+0.2 s draws a power shot, full at 0.8 s, that goes on through two more
+enemies. Those after the first take a fifth of its harm (`through_share`), so a crowd
+does not make it the only move worth using. Key 1 is
+**Volley** (`volley`), the bow's `signature` in its file ("The signature on
+key 1" below): three arrows, 15° apart, harm 7 each, range 16, width 1.25, out
+220 ms after the press, ready again after 600 ms, wait 6 s, clip
+`bow-volley`. Quick Shot, the power shot and Volley's middle arrow lean at
+most 6° toward an enemy (`assist_deg`), never behind and never through a wall.
+
+First skill: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 (24), wait 8 s (value 3.0/s, area).
 
 | Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip | VFX | New code |
@@ -832,9 +843,23 @@ An example, the Bow's level-8 skill:
   gets the default, the first four skills it has unlocked (the
   signature, then levels 2, 4 and 6); a new skill goes into the first
   empty slot by itself; and a keeper at level 8 or more finds the
-  level-8 skill off the bar until they put it on.
+  level-8 skill off the bar until they put it on (with a `signature`, below,
+  the level-6 skill too).
+- **The signature on key 1** (#606). A weapon's file may have a `signature`
+  beside its `skills`: one more skill, written like them but with no `level`.
+  It is open from the start. `combat.Weapon.Signature` is its place, always
+  the last, so the places of the others do not move. A loadout names it 10
+  (`combat.SignatureNumber`), a level that no skill has. `Bar` puts it on key
+  1 for a keeper who never chose, and the others fill keys 2 to 4 in level
+  order: Rain of Arrows moves to key 2 of the Bow, then come Leap Back and
+  Triple Shot, and Piercing Arrow (level 6) waits in ABILITIES. A keeper who
+  chose a bar keeps it as it is, and finds the signature in ABILITIES. While
+  a quest's step asks for a skill, that skill is on key 1
+  (`quest.Step.AsksSkill`, `combat.ToKeyOne`, `Server.onBar`).
+  To give another weapon its moves, write a `signature`, and for a held
+  attack a `draw` on its `basic`. No message and no save changes for it.
 - **Protocol 16:** `proto.Strike.Skill` keeps meaning the skill's place in
-  the weapon (1 to 5, file order), not the bar slot. The server refuses a strike of a skill
+  the weapon (from 1, file order), not the bar slot. The server refuses a strike of a skill
   that is locked (weapon level below its `level`) or not on the keeper's
   bar (`Server.onBar`). A new message `PickLoadout {Family, Slots
   [4]uint8}`, slots by skill level as saved, sets a loadout under
@@ -908,6 +933,9 @@ and red are the enemies' danger colours. The game picks them in
 | Spin Slash | `spin_slash` | Four bars of light turn like a mill round the body, sparks fly off the edge; then four small stars over the hat | The circle round the body, at the hit |
 | Shield Charge | `shield_charge` | A plate of light runs ahead of the shield, streaks and dust behind; at the end three plates stack, with a star | Rides with the keeper for the dash |
 | Leap Back | `leap_back` | Dust and cubes where the heels kick off, a cream arc behind the body, a small skid where it lands | Rides with the keeper for the dash |
+| Quick Shot | `arrow` | A thin cream trail with a gold glow, gone in 150 ms | The shot |
+| Power shot | `power_shot` | The same, a little thicker | The shot, when it flies faster than a tap's |
+| Volley | `volley` | Three such trails, and a small gold ring at the bow as they leave | Each shot (`Shot.Skill`) |
 | Triple Shot | `triple_shot` | Three gold lines that open like a hand, a star where each lands | Each shot (`Shot.Skill`) |
 | Piercing Arrow | `piercing_arrow` | One bright line with gold rings along it; it hangs in the air as a thread for 0.9 s and fades | The shot (`Shot.Skill`) |
 | Snare Arrow | `snare` | The arrow, then pale green vines curl up out of a dark ring round the held enemy's feet | The held enemy (`Pinned`) |

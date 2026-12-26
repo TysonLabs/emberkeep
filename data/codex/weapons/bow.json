@@ -9,8 +9,8 @@
         "Ranged",
         "Weapon"
       ],
-      "summary": "Arrows that fly far. Hold to draw, let go to shoot.",
-      "body": "Hold to draw, let go to shoot! A long draw flies faster and hits harder. Stay back, and let your friends with shields stand in front.",
+      "summary": "Arrows that fly far. Tap for a quick one, hold for a mighty one.",
+      "body": "Tap to shoot a quick arrow! Hold, and a gold ring closes. When it is whole, let go: a mighty arrow flies through three enemies in a row. Right click or a dodge puts the arrow back. Press 1 for three arrows at once. Stay back, and let your friends with shields stand in front.",
       "facts": [
         {
           "label": "Family",
@@ -21,8 +21,12 @@
           "value": "Far shots"
         },
         {
-          "label": "Arrow",
-          "value": "12 harm"
+          "label": "Quick Shot",
+          "value": "3 harm, 15 when the ring is whole"
+        },
+        {
+          "label": "Volley",
+          "value": "Three arrows, 7 harm each, waits 6 s"
         },
         {
           "label": "Rain of Arrows",
@@ -31,8 +35,8 @@
       ],
       "skills": [
         {
-          "name": "Arrow",
-          "note": "Hold to draw, let go to shoot!",
+          "name": "Quick Shot",
+          "note": "Tap for a quick arrow. Hold for a mighty one!",
           "icon": "target"
         }
       ],

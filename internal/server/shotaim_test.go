@@ -28,7 +28,7 @@ func aimRun(t *testing.T, f progress.Type, twists ...uint8) *partRun {
 func (r *partRun) aims(n int, at [3]float64) []proto.Shot {
 	r.t.Helper()
 	if f := r.ann.char.Hand; n > 0 && !r.onBar(r.ann, n) {
-		r.ann.char.Loadout[f] = [progress.BarSlots]uint8{uint8(r.skills[n-1].Level)}
+		r.ann.char.Loadout[f] = r.held(r.ann).Loadout([progress.BarSlots]int{n})
 	}
 	yaw := math.Atan2(at[2]-r.ann.pos[2], at[0]-r.ann.pos[0])
 	r.Handle(r.ann.number, proto.Strike{Skill: n, Yaw: yaw, Target: at, Point: r.ann.pos, Draw: 5000})

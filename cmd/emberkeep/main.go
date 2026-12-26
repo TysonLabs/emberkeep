@@ -2836,8 +2836,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			} else if g.mode == fighting {
 				sc.drawTracker(g) // #503, at the top right
 				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
-				if c, ok := g.chargeNow(); ok {
-					sc.drawCharge(c) // the Bow's draw (#341)
+				if c, ok := g.castNow(); ok {
+					sc.drawCharge(c) // a cast (#342)
+				}
+				if c, ok := g.ringNow(); ok {
+					x, y := sc.ringAt(&seen, who)
+					sc.drawRing(c, x, y, g.settings.ReducedMotion) // a power shot (#606)
 				}
 				sc.drawFightBar(g)
 				sc.drawStrip(g) // #337: Keeper Level and the weapon in hand

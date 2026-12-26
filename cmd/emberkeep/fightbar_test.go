@@ -134,7 +134,11 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 	var row []fightSlot
 	for _, f := range progress.AllBuilt() {
 		w := combat.Of(f)
-		if len(w.Skills) != 5 {
+		if n := w.Signature; n != 0 { // #606
+			if len(w.Skills) != 6 || n != 6 || len(iconArt[w.Pick(n).Name]) == 0 {
+				t.Fatalf("%s has %d skills, the signature at %d", w.Name, len(w.Skills), n)
+			}
+		} else if len(w.Skills) != 5 {
 			t.Fatalf("%s has %d skills, want 5", w.Name, len(w.Skills))
 		}
 		row = append(row, fightRow(w, [progress.BarSlots]int{1, 2, 3, 4})...)
@@ -202,7 +206,7 @@ func TestTheFightingBarFollowsTheLoadout(t *testing.T) {
 	}
 	c := &g.progress.Character
 	c.Weapons[progress.Bow].Level = 1
-	if row := g.row(); len(row) != 3 || row[1].name != "Rain of Arrows" {
+	if row := g.row(); len(row) != 4 || row[0].name != "Quick Shot" || row[1].name != "Volley" || row[2].name != "Rain of Arrows" {
 		t.Fatalf("at level 1 the bar is %+v", row)
 	}
 	c.Weapons[progress.Bow].Level = 6

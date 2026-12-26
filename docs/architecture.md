@@ -2681,12 +2681,18 @@ The game side (`cmd/emberkeep`):
   pressing starts the clip and holds it (`Animator.Hold`) while the
   button is down, moving it through the wind-up with the draw; letting
   go goes on from the end of the wind-up (`Animator.Let`, `Continue`)
-  and sends the `Strike` with `Draw`, the ms held. A Dodge drops the
-  draw; a menu lets the arrow go. The server copies the skill with the
-  harm and speed of that draw (`combat.Drawn`: a tap is `tap_power`
-  and `tap_speed` of the full one, growing to the whole at `full_s`;
+  and sends the `Strike` with `Draw`, the ms held. A Dodge, a right click
+  or Esc drops the draw (`game.dropDraw`, `dropClick`, #606); a menu that
+  opens by itself lets the arrow go. The server copies the skill with the
+  harm and speed of that draw (`combat.Drawn`: let go before `starts_s`
+  it is a tap, the quick shot, `tap_power` and `tap_speed` of the full
+  one; from there it is a power shot, growing to the whole at `full_s`;
   the harm grows with the square of the draw, and a full draw is
-  `full_bonus` times the whole, #366)
+  `full_bonus` times the whole, #366). A full one goes on through
+  `full_through` enemies and stops on the next, and a half drawn one
+  through half as many; those after the first take `through_share` of the
+  harm (`Server.flyShot`, `shotHurts`). No message says that a shot is a
+  power shot: its speed does (`powerShot` in `cmd/emberkeep/spots.go`)
   and the arrow leaves `combat.LooseIn` after the Strike. Other games
   play the blow from the end of the wind-up.
 - A placed skill sends `Strike.Point` from `placedAt` at the skill's
@@ -2713,7 +2719,10 @@ one-family-per-party check (#326), `length_blocks` (what the weapon adds
 to a melee reach), a `basic` (all but the Sword & Shield, whose basic
 attack is in code; it must leave `basic` out) and `skills`: 1 to 5, the
 signature first at `level` 1, then one at each later `level` in order,
-2 to 10. A skill has an `id` (snake case, 3 to 32 of `a`-`z` and `_`,
+2 to 10. Beside `basic` and `skills` a weapon may have a `signature`: a
+skill with no `level`, open from the start, that is on key 1 until the
+keeper chooses otherwise (#606; [Weapon skills](skills.md), "The signature
+on key 1"). A skill has an `id` (snake case, 3 to 32 of `a`-`z` and `_`,
 unique in the weapon), its `level`, a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
 (`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
@@ -2722,7 +2731,7 @@ unique in the weapon), its `level`, a `name` and a
 `staff-ring`, `staff-line`, `staff-fireball` or `staff-meteor`, or the
 Ember Censer's of #478: `censer-hug`, `censer-spin`, `censer-blow` or
 `censer-set`, or the Bow's of #478: `bow-triple`, `bow-pierce` or
-`bow-snare`: its timing,
+`bow-snare`, and its `bow-volley` of #606: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
 held to draw and let go to shoot. A skill with a shot or a spot may be
@@ -2767,10 +2776,12 @@ holds every number to the skill-shot rules:
 | `move` | Optional (#371 S4): `blocks`, `seconds`, `back`: a dash; not with a shot, spot, around, guard or cast. Forward: aimed, harm, a clip with a width. Back: self, no harm | 2 to 10, 0.2 to 0.6 |
 | `shot.burst` | Optional (#371 S4): `radius_blocks` of the circle a ball bursts in; not with `pierce` or a `count` | 1.5 to 6 |
 | `spot.revive` | Optional (#371 S4): downed friends inside in a dungeon run get up, then take the heal; a friend spot (rule 9) | bool |
+| `draw.starts_s` | Optional (#606): a button let go before this is a tap; the draw grows from here to `full_s`. Left out, it grows from the press | 0 to under `full_s` |
 | `draw.full_s` | Seconds to a full draw: the whole harm and speed. Its clip must have a wind-up | 0.2 to 2 |
 | `cast` | A cast bar (#342): its clip's hit must be 0.3 to 1.5 s; not on a drawn shot | `true` or left out |
 | `draw.tap_power`, `draw.tap_speed` | The share of the harm and of the speed for a tap; a draw grows them to the whole by `full_s` | 0.2 to 1 |
 | `draw.full_bonus` | The harm of a full draw, times the whole (#366); left out is 1 | 1 to 2 |
+| `draw.full_through`, `draw.through_share` | Optional (#606), together: how many enemies a full draw goes on through (half as many at half the draw), and the share of the harm that those after the first take | 0 to 5, above 0 to 1 |
 
 A basic attack is never a spot, and a melee skill's clip must hit
 something. The starting numbers are in the file's note and are to tune

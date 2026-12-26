@@ -86,7 +86,7 @@ type wholeBot struct {
 	stand float64
 	angle float64 // where round its foe it stands
 
-	ready [6]float64
+	ready [combat.MaxSkills + 2]float64
 	busy  float64
 	step  int
 	t0    float64

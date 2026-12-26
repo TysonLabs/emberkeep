@@ -782,6 +782,7 @@ func (g *game) fightWork(sc *scene, captured bool, dt float32) {
 		skillDown = g.held1.n > 0 && g.held1.n <= len(down) && down[g.held1.n-1]
 	}
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
+	g.dropClick(captured)
 	g.drawWork(down[0] || fxHold, float64(dt)) // the Bow's draw, held or let go (#341)
 	g.holdWork(down[0] || skillDown || fxHold) // a held skill (#469)
 	hit, away := g.fightButtons(captured, g.clicks, down, func() int {

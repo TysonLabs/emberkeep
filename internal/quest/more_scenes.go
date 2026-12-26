@@ -201,3 +201,20 @@ func (s *Stage) checkMore(f *faults) {
 		}
 	}
 }
+
+// AsksSkill gives the place of the skill that a step asks for with a weapon,
+// or 0 for none: that skill is on the fighting bar for as long (#606).
+func (s *Step) AsksSkill(weapon string) int {
+	var h *Hit
+	switch {
+	case s == nil:
+	case s.Use != nil:
+		h = s.Use.Hit
+	case s.Scene != nil:
+		h = s.Scene.Hit
+	}
+	if h == nil || h.Skill == nil || h.Weapon != "" && h.Weapon != weapon {
+		return 0
+	}
+	return *h.Skill
+}

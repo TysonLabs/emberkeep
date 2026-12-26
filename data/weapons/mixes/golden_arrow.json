@@ -6,7 +6,7 @@
     "name": "Golden Arrow",
     "line": "Shoot through the fire!",
     "first": {"weapon": "fire_staff", "skills": ["burning_ground"]},
-    "second": {"weapon": "bow", "skills": ["basic", "triple_shot", "piercing_arrow", "snare_arrow"]},
+    "second": {"weapon": "bow", "skills": ["basic", "triple_shot", "piercing_arrow", "snare_arrow", "volley"]},
     "burn": {"harm": 2, "ticks": 3, "every_seconds": 0.5}
   }
 }

@@ -162,7 +162,7 @@ type shotLook struct {
 	at, dir [3]float64
 	family  progress.Type
 	gone    float64 // how far it has flown, in blocks, for its trail
-	full    bool    // a fully drawn arrow (#341): its trail is brighter
+	power   bool    // an arrow drawn further than a tap (#606): its trail is thicker
 	stopped float64 // seconds since it stopped where it hit; below 0 still flying
 	width   float64 // how wide it is, in blocks: an Ember Wave's crescent (#343)
 	id      int     // the server's number, for its embers' flicker
@@ -287,8 +287,7 @@ func (g *game) volleyAt(now float64) volley {
 			continue
 		}
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
-		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
-		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
+		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, power: powerShot(f.shot),
 			stopped: f.stoppedFor(now), id: f.shot.ID, width: shotWide(f.shot), skill: f.shot.Skill, mends: f.shot.Mends,
 			twist: emberTwistID(f.shot.Family, f.shot.Twist), little: f.shot.Speed < littleSpeed, look: twistID(f.shot.Family, f.shot.Twist), mix: f.shot.Mix,
 			friend: g.mixFaint(f.shot.Mix, f.shot.Who, f.shot.At), level: g.weaponLevel(f.shot.Who, f.shot.Family)})
@@ -581,6 +580,7 @@ func waveWide(f progress.Type) float64 {
 // (#353), by the name the file gives them.
 const (
 	arrow         = "arrow"
+	powerArrow    = "power_shot"
 	rainOfArrows  = "rain_of_arrows"
 	fireBolt      = "fire_bolt"
 	burningGround = "burning_ground"
@@ -646,6 +646,14 @@ func shotAbility(f progress.Type, skill int) string {
 	return ""
 }
 
+// powerShot says whether a shot is a power shot (#606): an arrow of the Bow's
+// basic attack that flies faster than a tap's, which only a draw gives
+// (combat.Drawn).
+func powerShot(e proto.Shot) bool {
+	b := &combat.Of(progress.Bow).Basic
+	return e.Family == progress.Bow && e.Skill == 0 && b.Draw != nil && e.Speed > b.Shot.Speed*b.Draw.TapSpeed+1e-6
+}
+
 // trackAbilities tells the ability effects where each shot is now, and
 // which hit; those no longer shown end (#353). Every game is told of the
 // same shots by the server, so every keeper sees the same effect.
@@ -656,6 +664,9 @@ func (g *game) trackAbilities(v volley) {
 	slices.SortFunc(v.shots, func(a, b shotLook) int { return cmp.Compare(a.id, b.id) })
 	for _, s := range v.shots {
 		name := shotAbility(s.family, s.skill)
+		if s.power {
+			name = powerArrow
+		}
 		if s.stuck || s.mends || name == "" || !impact.HasAbility(name) {
 			continue
 		}
