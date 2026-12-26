@@ -363,12 +363,12 @@ func TestTheFileIsCheckedAgainstTheClipsInUse(t *testing.T) {
 	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), "combo.split_ms is 410: it is from 0 to where the clips part: the combo and the slash are the same up to 332 ms") {
 		t.Errorf("got %v, want the split refused after where the clips part", err)
 	}
-	// A hit of the combo is a key of its clip, in both views.
+	// A hit of the combo is a key of its clip.
 	for _, path := range [][]string{{"combo", "slash_back_hit_ms"}, {"combo", "finisher_hit_ms"}} {
 		tuned[ComboClip] = c[ComboClip]
 		v := 833.0
 		if path[1] == "finisher_hit_ms" {
-			v = 1470 // a third-person key, but not a first-person one
+			v = 1471 // 1 ms after a key
 		}
 		_, err := Read(File, edit(t, v, path...), tuned)
 		if err == nil || !strings.Contains(err.Error(), strings.Join(path, ".")+" is ") || !strings.Contains(err.Error(), "the moment of a key") {

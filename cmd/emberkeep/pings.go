@@ -303,10 +303,10 @@ func (s *scene) drawPings(g *game, cam *flycam.Camera) {
 		switch {
 		case o != nil:
 			feet = o.shown
-		case m.Who == me && over && g.third:
+		case m.Who == me && over:
 			feet = g.player.Pos
 		default:
-			continue // elsewhere, or the player's own eyes
+			continue // elsewhere
 		}
 		pin := s.pinOf(cam, up(feet, friendMiddle))
 		if pin.edge {

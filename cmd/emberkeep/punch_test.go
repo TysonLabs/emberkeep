@@ -93,8 +93,8 @@ func TestTheKeysPassOverAGreyedScreenShake(t *testing.T) {
 		t.Fatal("Enter did not turn reduced motion on")
 	}
 	g.press(menuKeys{down: true})
-	if g.menu.set.row != setCameraView {
-		t.Errorf("Down went to row %d, want Camera view past the greyed Screen shake", g.menu.set.row)
+	if g.menu.set.row != setEffects {
+		t.Errorf("Down went to row %d, want Effects past the greyed Screen shake", g.menu.set.row)
 	}
 	g.press(menuKeys{up: true})
 	if g.menu.set.row != setReducedMotion {
@@ -108,7 +108,7 @@ func TestScreenShakeIsKeptAndAnOlderFileGivesItOn(t *testing.T) {
 	g.keepAt = path
 	g.setScreenShake(false)
 	b, err := os.ReadFile(path)
-	if err != nil || string(b) != `{"reduced_motion":false,"screen_shake_off":true,"third_person":false,"seen_sparring_card":false}` {
+	if err != nil || string(b) != `{"reduced_motion":false,"screen_shake_off":true,"seen_sparring_card":false}` {
 		t.Errorf("the file holds %q, %v", b, err)
 	}
 	if got := loadSettings(path); !got.NoShake {
@@ -119,7 +119,7 @@ func TestScreenShakeIsKeptAndAnOlderFileGivesItOn(t *testing.T) {
 	if err := os.WriteFile(path, []byte(`{"reduced_motion":false,"third_person":true,"seen_sparring_card":true}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if got := loadSettings(path); got.NoShake || !got.ThirdPerson || !got.SeenSparringCard {
+	if got := loadSettings(path); got.NoShake || !got.SeenSparringCard {
 		t.Errorf("an older file gives %+v", got)
 	}
 }

@@ -15,12 +15,15 @@
 //	DIR/effects/*.json     the effect settings: each file impact.Files
 //	                       names (impact.json, vfx.json, and those later
 //	                       lanes add)
-//	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
 //	DIR/blending/blending.json    the layer masks and crossfade times
 //	DIR/movement/fluidity.json    the combo, buffer, cancel, step, aim and
 //	                              lean values (#235)
 //	DIR/checks/checks.json        the playground's check limits (#220;
 //	                              ignored by the game)
+//
+// A folder from before the game was third-person only may still hold
+// viewmodel/viewmodel.json, which placed the first-person arms. It is not
+// read: whatever is in it, the folder is as good as without it.
 //
 // A part that is not in the folder comes from the program; so do the clips
 // of a creature with no folder of its own. Nothing is put
@@ -43,7 +46,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/animcheck"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -56,20 +58,18 @@ const Every = 0.3
 const (
 	animationDir = "animation"
 	effectsDir   = "effects"
-	viewFile     = "viewmodel/viewmodel.json"
 	blendFile    = pose.BlendingFile
 	fluidFile    = fluidity.File
 )
 
 // dataFiles are the game's data files read one by one, besides the clips'
-// folder: every effect file, the first-person placement, blending and
-// the movement values. The playground adds its checks file in files.
+// folder: every effect file, blending and the movement values. The playground adds its checks file in files.
 var dataFiles = func() []string {
 	var out []string
 	for _, f := range impact.Files {
 		out = append(out, effectsDir+"/"+f.Name)
 	}
-	return append(out, viewFile, blendFile, fluidFile)
+	return append(out, blendFile, fluidFile)
 }()
 
 // Dir is a data folder in use.
@@ -91,17 +91,16 @@ func Open(path string) (*Dir, error) {
 }
 
 // Set is what a data folder holds that a tool compares: the clips and
-// their versions, the first-person placement and the blending.
+// their versions, and the blending.
 type Set struct {
 	Clips    map[string]*pose.Action
 	Versions map[string]*pose.Action
-	View     viewmodel.Settings
 	Blending *pose.Blending
 }
 
-// Read reads a data folder's clips, versions, placement and blending,
-// checked as Open checks them, without putting anything in use (#220: the
-// playground's compare view).
+// Read reads a data folder's clips, versions and blending, checked as Open
+// checks them, without putting anything in use (#220: the playground's
+// compare view).
 func Read(path string) (*Set, error) {
 	info, err := os.Stat(path)
 	if err != nil {
@@ -119,15 +118,11 @@ func Read(path string) (*Set, error) {
 	if err != nil {
 		return nil, err
 	}
-	view, err := d.viewmodel()
-	if err != nil {
-		return nil, err
-	}
 	blend, err := d.blending(clips)
 	if err != nil {
 		return nil, err
 	}
-	return &Set{Clips: clips, Versions: versions, View: view, Blending: blend}, nil
+	return &Set{Clips: clips, Versions: versions, Blending: blend}, nil
 }
 
 // OpenPlayground reads a data folder for the playground, including its
@@ -197,10 +192,6 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
-	view, err := d.viewmodel()
-	if err != nil {
-		return err
-	}
 	blend, err := d.blending(clips)
 	if err != nil {
 		return err
@@ -238,7 +229,6 @@ func (d *Dir) load() error {
 	for _, use := range effects {
 		use()
 	}
-	viewmodel.Use(view)
 	if d.withChecks {
 		animcheck.Use(checks)
 		if err := pose.UseVersions(versions); err != nil {
@@ -267,18 +257,6 @@ func (d *Dir) checks() (animcheck.Settings, error) {
 		return animcheck.Settings{}, err
 	}
 	return animcheck.Read(path, b)
-}
-
-func (d *Dir) viewmodel() (viewmodel.Settings, error) {
-	path := filepath.Join(d.path, filepath.FromSlash(viewFile))
-	b, err := os.ReadFile(path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return viewmodel.BuiltIn()
-	}
-	if err != nil {
-		return viewmodel.Settings{}, err
-	}
-	return viewmodel.Read(path, b)
 }
 
 // blending reads the blending file, against the clips being put in use: a

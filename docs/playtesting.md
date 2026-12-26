@@ -51,5 +51,5 @@ Most are made in code from the game's lists (`internal/playtest/catalogue`): a n
 its scenes at once. For one with its own words or questions, write `data/playtest/ID.json`. Begin with
 `go run ./cmd/playtest -print troll level=4`. A file replaces the generated scene with its id.
 A replacement with weapons and no gear gets the usual keeper for its first weapon.
-A new id uses the keeper as written. Flags for the game go behind `--`: `go run ./cmd/playtest troll -- -third`.
+A new id uses the keeper as written. Flags for the game go behind `--`: `go run ./cmd/playtest troll -- -hour 12`.
 The game takes an id too: `emberkeep -scene bow_dummy_5`.

@@ -464,14 +464,13 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 			return fmt.Errorf("%s is %v: it is %s", ch.field, ch.v, ch.explain)
 		}
 	}
-	// A hit of the combo is the moment of a key of its clip, in third
-	// person and in first person: the hit's pose is authored there.
+	// A hit of the combo is the moment of a key of its clip: the hit's pose is authored there.
 	for _, h := range []struct {
 		field string
 		v     float64
 	}{{"combo.slash_back_hit_ms", c.SlashBackHitMS}, {"combo.finisher_hit_ms", c.FinisherHitMS}} {
 		if !pose.KeyedAt(clips[ComboClip], h.v/1000) {
-			return fmt.Errorf("%s is %v: it is the moment of a key of the combo's clip (%s.json), in third person and in first person", h.field, h.v, ComboClip)
+			return fmt.Errorf("%s is %v: it is the moment of a key of the combo's clip (%s.json)", h.field, h.v, ComboClip)
 		}
 	}
 	// The curve's handles: x inside the step's time, so the curve is a

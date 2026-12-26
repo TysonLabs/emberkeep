@@ -281,12 +281,7 @@ func TestHowAThingIsCarried(t *testing.T) {
 	if g, b := held("one_boot", "moving_day", "small_one"); len(b) != 1 || b[0].at[1] >= g.player.Pos[1]+headHigh || g.carriedTitle() != "In your arms" {
 		t.Errorf("in the arms: %+v", b)
 	}
-	g, b := held("one_boot", "hop_home", "giant_boot")
-	if len(b) != 0 {
-		t.Errorf("a keeper's own boot is before their eyes: %+v", b)
-	}
-	g.third = true
-	if _, b, _ := g.questParts(g.quests.props[questThing{"one_boot", "giant_boot", 1}]); len(b) != 1 || b[0].name != "quest_boot_hop" {
+	if _, b := held("one_boot", "hop_home", "giant_boot"); len(b) != 1 || b[0].name != "quest_boot_hop" {
 		t.Errorf("from behind they wear %+v", b)
 	}
 	if g, b := held("until_a_spoon", "big_iron", "big_iron"); len(b) != 2 || b[1].name != "quest_order_slip" || math.Abs(g.player.Pos[0]-b[0].at[0]-ropeLong) > 0.1 {

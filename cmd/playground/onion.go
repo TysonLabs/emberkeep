@@ -2,24 +2,19 @@ package main
 
 import (
 	"fmt"
-
 	"math"
 	"strconv"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/animcheck"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
-	"github.com/TysonLabs/emberkeep/internal/pose"
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// Onion skinning (N), for the arcs and the spacing of an action, in the
-// third-person view: the poses at the key before and after the moment
+// Onion skinning (N), for the arcs and the spacing of an action: the poses at the key before and after the moment
 // shown as ghost skeletons; or the paths the weapon's tip, the weapon
 // fist and the shield trace through one playing, with a short tick for
-// the blade's edge every frame and a ghost at each key. The first-person
-// view shows the same paths and ticks as the viewmodel moves. See "Onion
+// the blade's edge every frame and a ghost at each key. See "Onion
 // skinning" in docs/playground.md.
 
 const (
@@ -127,15 +122,12 @@ type onion struct {
 	// 1 the start is set.
 	span    onionRange
 	setting int
-	// edge and edgeFirst are the edge against the path at the moment
-	// shown, in third person and in first person, while paths show.
-	edge, edgeFirst edgeAngle
-	for_            onionKey
+	// edge is the edge against the path at the moment shown, while paths
+	// show.
+	edge edgeAngle
+	for_ onionKey
 	paths
 	keys []float64 // the clock's times of the keys in that playing
-	// fp are the paths as the first-person view shows them.
-	fpFor onionKey
-	fp    paths
 }
 
 // paths are what a playing traces.
@@ -307,15 +299,12 @@ func (p *paths) draw() {
 // onionKey is what the paths were worked out for. A change to a clip, or
 // its undo, lays the movement out again as a new clip.
 type onionKey struct {
-	c          *clip
-	start      float64
-	model      *figure.Model
-	main, off  *figure.Item
-	fp         bool
-	reduced    bool
-	yaw, pitch float64
-	span       onionRange
-	limit      float64 // the checks file's edge limit, which colours the ticks
+	c         *clip
+	start     float64
+	model     *figure.Model
+	main, off *figure.Item
+	span      onionRange
+	limit     float64 // the checks file's edge limit, which colours the ticks
 }
 
 // playing gives the clock's times of one playing of the movement shown:
@@ -374,9 +363,8 @@ func (v *viewer) traced() (from, to float64, ok bool) {
 	return v.onion.span.clip(start, end)
 }
 
-// thirdTracer gives where a playing's points are at each time, in third
-// person.
-func (v *viewer) thirdTracer(who *figure.Figure) tracer {
+// tracer gives where a playing's points are at each time.
+func (v *viewer) tracer(who *figure.Figure) tracer {
 	return func(t float64) (tip, edge, off, fist [3]float64, ok bool) {
 		g := v.ghostAt(who, t)
 		tip, edge, ok = g.Blade()
@@ -398,14 +386,14 @@ func (v *viewer) ghostAt(who *figure.Figure, t float64) figure.Figure {
 }
 
 // onionKeys gives the clock's times of the keys of the clip shown, in
-// the playing at the time shown: the track posed (Tab), or the clip's own.
+// the playing at the time shown.
 func (v *viewer) onionKeys() []float64 {
 	a := v.clip.edited()
 	if a == nil {
 		return nil
 	}
 	var out []float64
-	for _, k := range a.Track(v.posed.on && v.posed.fp).Keys() {
+	for _, k := range a.Keys {
 		out = append(out, v.clockAt(k.At))
 	}
 	return out
@@ -428,7 +416,7 @@ func keysAround(keys []float64, now float64) (before, after float64, hasBefore, 
 func (v *viewer) tracePaths(who *figure.Figure) {
 	start, _ := v.playing()
 	from, to, ok := v.traced()
-	key := onionKey{c: v.clip, start: start, model: who.Model, main: who.Main, off: who.Off, fp: v.posed.on && v.posed.fp, span: v.onion.span, limit: animcheck.Current().EdgeLimit}
+	key := onionKey{c: v.clip, start: start, model: who.Model, main: who.Main, off: who.Off, span: v.onion.span, limit: animcheck.Current().EdgeLimit}
 	if key == v.onion.for_ && v.onion.main != nil {
 		return
 	}
@@ -438,7 +426,7 @@ func (v *viewer) tracePaths(who *figure.Figure) {
 		v.onion.keys = nil
 		return
 	}
-	v.onion.paths.trace(from, to, v.thirdTracer(who))
+	v.onion.paths.trace(from, to, v.tracer(who))
 	v.onion.paths.traceBody(from, to, v.clip)
 	v.onion.keys = nil
 	for _, k := range v.onionKeys() {
@@ -448,95 +436,16 @@ func (v *viewer) tracePaths(who *figure.Figure) {
 	}
 }
 
-// edgeNow gives the edge against the path at the moment shown, in third
-// person; ok is false outside the playing or with no blade.
+// edgeNow gives the edge against the path at the moment shown; ok is false outside the playing or with no blade.
 func (v *viewer) edgeNow(who *figure.Figure) edgeAngle {
 	from, to := v.playing()
 	if v.clock < from-nearly || v.clock > to+nearly {
 		return edgeAngle{}
 	}
-	return edgeAt(v.thirdTracer(who), v.clock, from, to)
+	return edgeAt(v.tracer(who), v.clock, from, to)
 }
 
-// traceFirst works out the paths as the first-person view shows them,
-// when what they trace has changed: the viewmodel at each time, as
-// firstAt places it, with the bob and the sway of that time.
-func (v *viewer) traceFirst(who *figure.Figure, firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) {
-	start, _ := v.playing()
-	from, to, ok := v.traced()
-	camera := firstAt(pose.Pose{}, pose.NoOffsets, pose.Gait{})
-	key := onionKey{
-		c: v.clip, start: start, model: who.Model, main: who.Main, off: who.Off,
-		fp: true, reduced: v.fx.reduced, yaw: camera.Yaw, pitch: camera.Pitch,
-		span: v.onion.span, limit: animcheck.Current().EdgeLimit,
-	}
-	if key == v.onion.fpFor && v.onion.fp.main != nil {
-		return
-	}
-	v.onion.fpFor = key
-	if !ok {
-		v.onion.fp.reset()
-		return
-	}
-	v.onion.fp.trace(from, to, v.firstTracer(firstAt))
-}
-
-// firstTracer gives where a playing's points are at each time, as the
-// first-person view shows them: the viewmodel at each time, as firstAt
-// places it, with the bob and the sway of that time.
-func (v *viewer) firstTracer(firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) tracer {
-	return func(t float64) (tip, edge, off, fist [3]float64, ok bool) {
-		mo := v.clip.at(t)
-		p, o := mo.anim.FirstPerson()
-		if v.fx.reduced {
-			p, o = mo.anim.FirstPersonTravel(viewmodel.Tuned().Motion.ReducedTravel)
-		}
-		fp := firstAt(p, o, mo.anim.Gait())
-		tip, edge, ok = fp.Blade()
-		if !ok {
-			tip = fp.Fist(figure.MainHand)
-		}
-		if c, held := fp.ItemCorners(figure.OffHand); held {
-			for _, k := range c {
-				for i := range off {
-					off[i] += k[i] / 8
-				}
-			}
-		} else {
-			off = fp.Fist(figure.OffHand)
-		}
-		return tip, edge, off, fp.Fist(figure.MainHand), ok
-	}
-}
-
-// edgeNowFirst gives the edge against the path at the moment shown, as
-// the first-person view shows it.
-func (v *viewer) edgeNowFirst(firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) edgeAngle {
-	from, to := v.playing()
-	if v.clock < from-nearly || v.clock > to+nearly {
-		return edgeAngle{}
-	}
-	return edgeAt(v.firstTracer(firstAt), v.clock, from, to)
-}
-
-// drawFirstOnion draws the paths over the first-person view, inside its
-// 3D mode, while the onion skin shows paths. The keys' ghosts are drawn
-// in third person only.
-func (v *viewer) drawFirstOnion(who *figure.Figure, firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) {
-	if v.onion.mode != onionPath || v.clip == nil || who.Model.Kind != nil {
-		v.onion.edgeFirst = edgeAngle{}
-		return
-	}
-	v.traceFirst(who, firstAt)
-	v.onion.edgeFirst = v.edgeNowFirst(firstAt)
-	rl.DrawRenderBatchActive()
-	rl.DisableDepthTest()
-	v.onion.fp.draw()
-	rl.DrawRenderBatchActive()
-	rl.EnableDepthTest()
-}
-
-// drawOnion draws the onion skin over the third-person view.
+// drawOnion draws the onion skin over the scene.
 func (v *viewer) drawOnion(who *figure.Figure, lens rl.Camera3D) {
 	if v.onion.mode != onionOff && who.Model.Kind != nil && v.beastClip() != nil {
 		v.drawBeastOnion(who, lens)

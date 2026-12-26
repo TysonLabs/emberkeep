@@ -20,8 +20,7 @@ import (
 
 // settings are the player's choices, kept between games.
 type settings struct {
-	// ReducedMotion reduces the first-person arms' motion and turns off the
-	// screen shake, the hit-stop, the menu fade and the dodge sweep.
+	// ReducedMotion turns off the screen shake, the hit-stop, the menu fade and the dodge sweep.
 	ReducedMotion bool `json:"reduced_motion"`
 	// Windowed is the game in a window. It is kept as "windowed" so that a
 	// file without it gives the default, full screen without a border. The
@@ -31,10 +30,6 @@ type settings struct {
 	// the view, and the hit-stop stays (#205). It is kept as "off" so that
 	// a file from before the setting, without it, gives the default, On.
 	NoShake bool `json:"screen_shake_off"`
-	// ThirdPerson is the Camera view: false is first person. V changes it
-	// too, so the next game starts in the view the player last used and
-	// the Settings pane always shows the view they are in (#131).
-	ThirdPerson bool `json:"third_person"`
 	// SeenSparringCard says the player has seen the Sparring teaching
 	// card: "Ready to spar?" then starts wave 1 at once and offers "How to
 	// play". It is kept on this computer, for every world and server.
@@ -129,15 +124,13 @@ func (s settings) quality() impact.Quality {
 	return q
 }
 
-const cameraViewDescription = "The view you play in. V switches it too, and the next game starts in the view you used last."
-
 const screenShakeDescription = "Shakes the view a little when big hits land."
 
 const effectsDescription = "How much dust, debris and sparks the hits throw up. Low or Off can help a slow computer."
 
 const uiSizeDescription = "How large the menus and the HUD are. A small window has no room to make them larger."
 
-const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
+const reducedMotionDescription = "Turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
 // settingsFile is the file the settings are kept in, beside the window's.
 const settingsFile = prefs.File
@@ -190,7 +183,6 @@ func saveSettings(path string, s settings) error {
 const (
 	setReducedMotion = iota
 	setScreenShake
-	setCameraView
 	setEffects
 	setDetail
 	setUISize
@@ -310,25 +302,6 @@ func (g *game) usable(row int) bool {
 	return true
 }
 
-// setCameraView picks the view games start in, and keeps the choice. The
-// game being played switches to it too; an attack under way carries on.
-func (g *game) setCameraView(third bool) {
-	if g.third != third && !g.flying {
-		g.toggleThird()
-	}
-	if g.settings.ThirdPerson == third {
-		return
-	}
-	g.settings.ThirdPerson = third
-	if err := saveSettings(g.keepAt, g.settings); err != nil {
-		glog.Printf("could not keep the settings: %v", err)
-	}
-}
-
-// pressV switches between first person and third person, and keeps the
-// view as the Camera view setting.
-func (g *game) pressV() { g.setCameraView(!g.third) }
-
 // setEffects picks the effects quality, puts it in use at once and keeps
 // the choice.
 func (g *game) setEffects(q impact.Quality) {
@@ -360,8 +333,6 @@ func (g *game) setUISize(z uiSize) {
 // choices gives the buttons of a row, left to right.
 func choices(row int) []string {
 	switch row {
-	case setCameraView:
-		return []string{"First person", "Third person"}
 	case setEffects:
 		return []string{"High", "Low", "Off"}
 	case setDetail:
@@ -376,8 +347,7 @@ func choices(row int) []string {
 	return []string{"Off", "On"}
 }
 
-// pick sets the setting on a row with two buttons: second is On, or
-// Third person.
+// pick sets the setting on a row with two buttons: second is On.
 func (g *game) pick(row int, second bool) {
 	i := 0
 	if second {
@@ -389,8 +359,6 @@ func (g *game) pick(row int, second bool) {
 // pickChoice sets the setting on the row to its button i, from the left.
 func (g *game) pickChoice(row, i int) {
 	switch row {
-	case setCameraView:
-		g.setCameraView(i == 1)
 	case setScreenShake:
 		g.setScreenShake(i == 1)
 	case setEffects:
@@ -414,16 +382,13 @@ func (g *game) pickChoice(row, i int) {
 	}
 }
 
-// picked gives the setting on a row with two buttons: true is On, or
-// Third person. Screen shake shows Off while reduced motion is on.
+// picked gives the setting on a row with two buttons: true is On. Screen shake shows Off while reduced motion is on.
 func (g *game) picked(row int) bool { return g.chosen(row) == 1 }
 
 // chosen gives the button of the row that is chosen, from the left.
 func (g *game) chosen(row int) int {
 	on := false
 	switch row {
-	case setCameraView:
-		on = g.settings.ThirdPerson
 	case setScreenShake:
 		on = g.shakes()
 	case setEffects:
@@ -502,7 +467,6 @@ const (
 	settingWide   = 640
 	settingTall   = 72
 	settingButton = 96
-	viewButton    = 150 // "First person" and "Third person"
 	// settingColumnGap is the space between the two columns of settings.
 	settingColumnGap = 32
 	// settingTallUnder is the height of a row whose buttons go on a line
@@ -558,7 +522,6 @@ type settingRow struct {
 var settingList = []settingRow{
 	{"MOTION", setReducedMotion, "Reduced motion", settingButton, reducedMotionDescription},
 	{"", setScreenShake, "Screen shake", settingButton, screenShakeDescription},
-	{"CAMERA", setCameraView, "Camera view", viewButton, cameraViewDescription},
 	{"GRAPHICS", setEffects, "Effects", settingButton, effectsDescription},
 	{"", setDetail, "Detail", settingButton, detailDescription},
 	{"", setUISize, "UI size", settingButton, uiSizeDescription},

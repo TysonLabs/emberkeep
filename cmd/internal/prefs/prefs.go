@@ -62,9 +62,8 @@ type Prefs struct {
 	// Windowed is the game in a window. If not it is full screen without
 	// a border, which is where it starts.
 	Windowed      bool
-	Detail        int  // a place in DetailWords
-	Effects       int  // a place in EffectsWords
-	ThirdPerson   bool // the view the game starts in
+	Detail        int // a place in DetailWords
+	Effects       int // a place in EffectsWords
 	ReducedMotion bool
 	// Playtest is Playtest marks (#622), which only the game changes: a
 	// world the launcher starts then keeps a journal.
@@ -88,7 +87,6 @@ func Load(path string) Prefs {
 	p.Detail = place(all["detail"], DetailWords, p.Detail)
 	p.Effects = place(all["effects"], EffectsWords, p.Effects)
 	p.Windowed = isOn(all["windowed"])
-	p.ThirdPerson = isOn(all["third_person"])
 	p.ReducedMotion = isOn(all["reduced_motion"])
 	p.Playtest = isOn(all["playtest"])
 	var sound struct {
@@ -126,9 +124,6 @@ func isOn(raw json.RawMessage) bool {
 
 // SetWindowed keeps whether the game is in a window or full screen.
 func SetWindowed(path string, on bool) error { return set(path, "windowed", on) }
-
-// SetThirdPerson keeps the view the game starts in.
-func SetThirdPerson(path string, on bool) error { return set(path, "third_person", on) }
 
 // SetReducedMotion keeps whether the game moves the view less.
 func SetReducedMotion(path string, on bool) error { return set(path, "reduced_motion", on) }

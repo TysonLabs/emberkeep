@@ -315,78 +315,6 @@ func TestABlowPlaysFromReady(t *testing.T) {
 	}
 }
 
-// First person is as it was (#270 leaves it): the first-person pose and
-// the placement of the arms are the same with the relaxed rest as with
-// the guard, through idle, run, a blow and the mode switch.
-func TestTheRelaxedRestLeavesFirstPerson(t *testing.T) {
-	useRelaxed(t, shippedRelaxed)
-	useLeans(t, shippedLeans)
-	var r, g Animator
-	script := []struct {
-		in    Input
-		secs  float64
-		start *Action
-	}{
-		{buildStanding, 1, nil}, {fightStanding, 1, nil}, {fightRunning, 1, Slash},
-		{fightStanding, 1, Combo}, {fightSprint, 0.5, nil}, {buildStanding, 0.5, nil},
-	}
-	for _, s := range script {
-		guard := s.in
-		guard.Rest = RestGuard
-		if s.start != nil {
-			r.Start(s.start)
-			g.Start(s.start)
-		}
-		for t0 := 0.0; t0 < s.secs; t0 += frame {
-			r.Advance(s.in, frame)
-			g.Advance(guard, frame)
-			pr, or := r.FirstPerson()
-			pg, og := g.FirstPerson()
-			a, b := jointsOf(&pr), jointsOf(&pg)
-			for j := range a {
-				if a[j] != b[j] {
-					t.Fatalf("first person differs at %v", j)
-				}
-			}
-			if or != og {
-				t.Fatalf("the first-person placement differs")
-			}
-			if r.Gait() != g.Gait() {
-				t.Fatalf("the first-person bob differs")
-			}
-		}
-	}
-}
-
-// FirstPerson and FirstPersonTravel return the same complete values for a
-// relaxed input as for RestGuard. In particular the third-person breath
-// period and pose metadata must not leak into the viewmodel.
-func TestFirstPersonValuesAreExactlyUnchanged(t *testing.T) {
-	useRelaxed(t, shippedRelaxed)
-	var r, g Animator
-	for _, in := range []Input{buildStanding, fightStanding, fightRunning, fightSprint, buildStanding} {
-		guard := in
-		guard.Rest = RestGuard
-		for i := 0; i < 30; i++ {
-			r.Advance(in, frame)
-			g.Advance(guard, frame)
-			pr, or := r.FirstPerson()
-			pg, og := g.FirstPerson()
-			if pr != pg || or != og {
-				t.Fatalf("first person differs:\nrelaxed: %+v, %+v\nguard:   %+v, %+v", pr, or, pg, og)
-			}
-			tr, tor := r.FirstPersonTravel(0.5)
-			tg, tog := g.FirstPersonTravel(0.5)
-			if tr != tg || tor != tog {
-				t.Fatalf("reduced-travel first person differs:\nrelaxed: %+v, %+v\nguard:   %+v, %+v", tr, tor, tg, tog)
-			}
-			if r.Gait() != g.Gait() {
-				t.Fatal("the first-person gait differs")
-			}
-		}
-	}
-}
-
 // A tool asks the pose whether the hands are empty: a relaxed body out of
 // fighting mode holds nothing; the guard rest's body holds as before.
 func TestEmptyHanded(t *testing.T) {
@@ -437,9 +365,6 @@ func TestTheBuildSwingKeepsTheRelaxedRest(t *testing.T) {
 			}
 			if p.Hip != q.Hip || p.HipOut != q.HipOut || p.Knee != q.Knee || p.Hips != q.Hips {
 				t.Fatalf("%s: the swing moved the legs %v s in", c.name, at)
-			}
-			if g := a.Gait(); g.Settled != 1 {
-				t.Fatalf("%s: the bob and the sway settled to %v %v s into the swing", c.name, g.Settled, at)
 			}
 		}
 	}

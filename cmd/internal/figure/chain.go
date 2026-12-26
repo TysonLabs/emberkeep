@@ -133,7 +133,7 @@ func straightChain() pose.Chain {
 // it. grip is where the fist's grip is in the world, and body the frame
 // the chain's points are in: the ground under the body, facing its way.
 // With no chain in the pose the lantern hangs straight down.
-func hang(it *Item, c pose.Chain, grip, body rig.Mat, size float64) *Item {
+func hang(it *Item, c pose.Chain, grip, body rig.Mat) *Item {
 	if it == nil || it.hung == nil {
 		return it
 	}
@@ -151,10 +151,6 @@ func hang(it *Item, c pose.Chain, grip, body rig.Mat, size float64) *Item {
 		d[k] = (foot[k] - drawn[k]) * c.Held * (1 - c.Stood)
 	}
 	move := rig.Shift(d[0], d[1], d[2]).Then(body)
-	if size != 1 { // about the hand, as first person draws the arm
-		s, h := rig.Scaled(size, size, size), c.At[pose.ChainFoot]
-		move = move.Then(rig.Shift(h[0], h[1], h[2])).Then(s).Then(rig.Shift(-h[0], -h[1], -h[2]))
-	}
 	out.hung = placeHung(it.hung, &c)
 	for i := range out.hung {
 		out.hung[i].at = move.Then(out.hung[i].at)
@@ -219,21 +215,5 @@ func (it *Item) upload(g *grid) {
 // hanging gives what the right hand holds, its chain placed.
 func (f *Figure) hanging(placed []rig.Mat) *Item {
 	body := rig.Shift(float64(f.X), float64(f.Y), float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
-	return hang(f.main(), f.Pose.Chain, placed[MainHand.bone()], body, 1)
-}
-
-// hanging gives what the right hand holds in first person. The lantern
-// swings as in third person, from the hand the view shows. While it stands
-// on the ground it is below the view, and the hand is empty.
-func (f *FirstPerson) hanging(placed []rig.Mat) *Item {
-	it := f.main()
-	if it == nil || it.hung == nil {
-		return it
-	}
-	c := f.Pose.Chain
-	if c.Stood > 0.5 || c.On && c.Held < 0.5 {
-		return nil
-	}
-	c.Stood, c.Held = 0, 1
-	return hang(it, c, placed[MainHand.bone()], rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: f.Yaw}), f.View.Side(false).Scale)
+	return hang(f.main(), f.Pose.Chain, placed[MainHand.bone()], body)
 }

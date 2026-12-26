@@ -164,8 +164,8 @@ func TestTheOnionRangeLimitsThePaths(t *testing.T) {
 }
 
 // A command-line range may be wholly after a short movement. It has no
-// intersection with that playing, so neither view draws a point sampled
-// after the movement as though it belonged to the requested range.
+// intersection with that playing, so no point sampled after the
+// movement is drawn as though it belonged to the requested range.
 func TestAnOnionRangeOutsideTheMovementDrawsNoPath(t *testing.T) {
 	v := posingSlash(t, 0.15)
 	useIronbound(t, v)
@@ -173,20 +173,12 @@ func TestAnOnionRangeOutsideTheMovementDrawsNoPath(t *testing.T) {
 	v.onion.span = onionRange{on: true, from: 10, to: 11}
 	v.tracePaths(who)
 	if len(v.onion.main) != 0 || len(v.onion.ticks) != 0 || len(v.onion.keys) != 0 {
-		t.Fatalf("third-person paths outside the movement: %d points, %d ticks, %d keys", len(v.onion.main), len(v.onion.ticks), len(v.onion.keys))
-	}
-	_, yaw, pitch := eyeLens(0, 0)
-	firstAt := func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson {
-		return viewmodelOf(who, p, off, g, v.fx.reduced, yaw, pitch)
-	}
-	v.traceFirst(who, firstAt)
-	if len(v.onion.fp.main) != 0 || len(v.onion.fp.ticks) != 0 {
-		t.Fatalf("first-person paths outside the movement: %d points, %d ticks", len(v.onion.fp.main), len(v.onion.fp.ticks))
+		t.Fatalf("paths outside the movement: %d points, %d ticks, %d keys", len(v.onion.main), len(v.onion.ticks), len(v.onion.keys))
 	}
 }
 
-// The edge against the path at the moment shown follows the moment, in
-// both views, and is what the paths' tick at that frame says.
+// The edge against the path at the moment shown follows the moment,
+// and is what the paths' tick at that frame says.
 func TestTheEdgeNowFollowsTheMoment(t *testing.T) {
 	v := posingSlash(t, 0.15)
 	v.posed.on = false
@@ -223,7 +215,7 @@ func TestTheEdgePathFollowsATurningBase(t *testing.T) {
 	useIronbound(t, v)
 	who := v.personNow()
 	const sampled = 0.2
-	got, _, _, _, ok := v.thirdTracer(who)(sampled)
+	got, _, _, _, ok := v.tracer(who)(sampled)
 	if !ok {
 		t.Fatal("the tracer found no blade")
 	}
@@ -235,99 +227,6 @@ func TestTheEdgePathFollowsATurningBase(t *testing.T) {
 	want, _, _ := wantFigure.Blade()
 	if d := math.Sqrt((got[0]-want[0])*(got[0]-want[0]) + (got[1]-want[1])*(got[1]-want[1]) + (got[2]-want[2])*(got[2]-want[2])); d > 1e-6 {
 		t.Errorf("the tracer's turning-base tip is %v, want %v (gap %v)", got, want, d)
-	}
-}
-
-// fpClip reads a clip whose first-person keys leave the chest to the
-// third-person keys, which turn it, or set it themselves.
-func fpClip(t *testing.T, fpJoints string) *pose.Action {
-	t.Helper()
-	src := `{"$schema_version": 1, "action": "edge", "layer": "upper",
-  "keys": [
-    {"ms": 0, "ease": "linear", "joints": {}},
-    {"ms": 100, "name": "turn", "ease": "linear", "joints": {"ChestTwist": -8, "ArmR": 40}},
-    {"ms": 200, "joints": {}}
-  ],
-  "first_person": {"keys": [
-    {"ms": 0, "ease": "linear", "joints": {` + fpJoints + `}},
-    {"ms": 200, "joints": {` + fpJoints + `}}
-  ]}}`
-	a, err := pose.ReadClip("edge.json", []byte(src))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return a
-}
-
-// A first-person key that leaves the chest to a third-person key that
-// turns it is warned about, naming the joint and the key; one that sets
-// the chest is not; a joint keyed in first person is its own.
-func TestFirstPersonKeysThatFollowTheBodyAreWarned(t *testing.T) {
-	a := fpClip(t, `"ArmR": 60`)
-	w := a.FPBodyWarnings(0.1)
-	if len(w) != 1 || !strings.Contains(w[0], "ChestTwist -8") || !strings.Contains(w[0], "key 2 (turn)") {
-		t.Errorf("warnings %q", w)
-	}
-	if s := a.FPSource(pose.JointNamed("ArmR"), 0.1); !s.Own {
-		t.Errorf("ArmR is set by the first-person keys: %+v", s)
-	}
-	if s := a.FPSource(pose.JointNamed("ChestTwist"), 0.1); !s.Third || s.Key != 1 || s.Value != -8 {
-		t.Errorf("ChestTwist: %+v", s)
-	}
-	if s := a.FPSource(pose.JointNamed("NeckNod"), 0.1); s.Own || s.Third {
-		t.Errorf("NeckNod follows what is under: %+v", s)
-	}
-	set := fpClip(t, `"ArmR": 60, "ChestTwist": 0`)
-	if w := set.FPBodyWarnings(0.1); len(w) != 0 {
-		t.Errorf("a clip that sets the chest: %q", w)
-	}
-	// The shipped slash keeps design's known warnings (#232): its first
-	// person follows the third person's chest at the hit, on purpose. The
-	// slam sets the chest and the shoulder blades in every key.
-	if w := pose.Slash.FPBodyWarnings(0.332); len(w) != 2 || !strings.Contains(w[0], "ChestTwist -8 from key 5") || !strings.Contains(w[1], "ChestLean 4 from key 5") {
-		t.Errorf("the shipped slash: %q", w)
-	}
-	for _, at := range pose.Slam.Moments(49) {
-		if w := pose.Slam.FPBodyWarnings(at); len(w) != 0 {
-			t.Errorf("the shipped slam at %v s: %q", at, w)
-		}
-	}
-}
-
-// While the first-person keys are posed (Tab), the panel tags each joint
-// they leave with where it comes from: the third-person key, or under.
-func TestThePanelNamesWhereAFirstPersonJointComesFrom(t *testing.T) {
-	v := posingSlash(t, 0.332)
-	chest := row{j: pose.JointNamed("ChestTwist")}
-	joints[chest.j].set(&v.posed.pose, -8)
-	v.keyPose()
-	if v.ed.noteBad {
-		t.Fatal(v.ed.note)
-	}
-	if tag := v.fpTag(chest); tag != "" {
-		t.Errorf("the clip's own keys are posed: tag %q", tag)
-	}
-	v.toggleTrack()
-	hit := pose.Slash.KeyAt(0.332)
-	if tag := v.fpTag(chest); tag != "3P key "+itoa(hit+1) {
-		t.Errorf("ChestTwist's tag %q, want 3P key %d", tag, hit+1)
-	}
-	if from := v.fpFrom(chest); !strings.Contains(from, "from third-person key") || !strings.Contains(from, "-8") {
-		t.Errorf("ChestTwist from %q", from)
-	}
-	if tag := v.fpTag(row{j: pose.JointNamed("ElbowR")}); tag != "" {
-		t.Errorf("ElbowR, keyed in first person, is tagged %q", tag)
-	}
-	if tag := v.fpTag(row{j: pose.JointNamed("NeckNod")}); tag != "under" {
-		t.Errorf("NeckNod's tag %q", tag)
-	}
-	v.view = firstView
-	found := false
-	for _, w := range v.windowWarnings() {
-		found = found || strings.Contains(w, "ChestTwist")
-	}
-	if !found {
-		t.Errorf("no warning in the window: %q", v.windowWarnings())
 	}
 }
 
@@ -360,20 +259,19 @@ func TestAMissingShieldOrSwordIsWarned(t *testing.T) {
 	if len(w) != 1 || !strings.Contains(w[0], "Wayfarer holds no shield") || !strings.Contains(w[0], "-model Ironbound") {
 		t.Errorf("the slam on Wayfarer: %q", w)
 	}
-	v.view = firstView
 	v.clip.m = pose.Motions["slash"]
 	w = v.gearWarnings()
-	if len(w) != 2 || !strings.Contains(w[0], "no sword") || !strings.Contains(w[1], "first-person shield") {
-		t.Errorf("the slash in first person on Wayfarer: %q", w)
+	if len(w) != 1 || !strings.Contains(w[0], "no sword") {
+		t.Errorf("the slash on Wayfarer: %q", w)
 	}
 	v.model = 1
 	if w := v.gearWarnings(); len(w) != 0 {
 		t.Errorf("Ironbound: %q", w)
 	}
-	v.model, v.view = 0, thirdView
+	v.model = 0
 	v.clip.m = pose.Motions["stand"]
 	if w := v.gearWarnings(); len(w) != 0 {
-		t.Errorf("standing in third person: %q", w)
+		t.Errorf("standing: %q", w)
 	}
 	v.onion.mode = onionPath
 	if w := v.gearWarnings(); len(w) != 1 || !strings.Contains(w[0], "edge ticks") {
@@ -417,84 +315,75 @@ func TestACurveHandleStopsAtTheLimits(t *testing.T) {
 
 // Dragging a handle changes the key's curve at once, so the action plays
 // with it; Ctrl Z takes the drag back and Ctrl Y does it again; Ctrl S
-// writes the new curve, which the strict reader reads. The same goes for
-// a first-person key.
+// writes the new curve, which the strict reader reads.
 func TestDraggingACurveHandleEditsAndSaves(t *testing.T) {
-	for _, fp := range []bool{false, true} {
-		v := posingSlash(t, 0.25)
-		dir := t.TempDir()
-		b, _ := fs.ReadFile(data.Effects, "effects/impact.json")
-		if err := os.MkdirAll(filepath.Join(dir, "effects"), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(dir, "effects", "impact.json"), b, 0o644); err != nil {
-			t.Fatal(err)
-		}
-		d, err := datadir.Open(dir)
-		if err != nil {
-			t.Fatal(err)
-		}
-		devData = d
-		t.Cleanup(func() { devData = nil })
-		if fp {
-			v.toggleTrack()
-		}
-		a, tm, _ := v.editing()
-		tr := v.track(a)
-		seg, ok := segmentAt(tr.Keys(), tm)
-		if !ok {
-			t.Fatal("no segment")
-		}
-		if err := tr.SetEase(seg.index, pose.Curve); err != nil {
-			t.Fatal(err)
-		}
-		mo := v.clip.at(v.clock)
-		playedBefore := mo.anim.Pose()
-		snap := snapshot{act: a, clip: a.State(), posed: v.posed.pose, posedOff: v.posed.off, posedFP: v.posed.fp}
-		v.curveBefore = &snap
-		undos := len(v.ed.undo)
-		want := [4]float64{0.05, 1.6, 0.3, 1}
-		v.setHandles(a, tr, seg.index, want)
-		if got := tr.Keys()[seg.index].Handles; got != want {
-			t.Fatalf("fp %v: handles %v", fp, got)
-		}
-		if len(v.ed.undo) != undos+1 || v.curveBefore != nil {
-			t.Errorf("fp %v: one drag is not one change to undo", fp)
-		}
-		if !fp {
-			mo := v.clip.at(v.clock)
-			if played := mo.anim.Pose(); played == playedBefore {
-				t.Error("the action does not play the new curve")
-			}
-		}
-		v.setHandles(a, tr, seg.index, [4]float64{0.05, 1.7, 0.3, 1}) // the same drag goes on
-		if len(v.ed.undo) != undos+1 {
-			t.Errorf("fp %v: the drag's second move is a change of its own", fp)
-		}
-		v.undoOrRedo(false)
-		if got := v.track(a).Keys()[seg.index].Handles; got == want || got[1] == 1.7 {
-			t.Errorf("fp %v: undone, the handles are %v", fp, got)
-		}
-		v.undoOrRedo(true)
-		v.save()
-		if v.ed.noteBad {
-			t.Fatalf("fp %v: not saved: %s", fp, v.ed.note)
-		}
-		file, err := os.ReadFile(filepath.Join(dir, "animation", "slash.json"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		saved, err := pose.ReadClip("slash.json", file)
-		if err != nil {
-			t.Fatalf("fp %v: the strict reader refuses the saved file: %v", fp, err)
-		}
-		got := saved.Track(fp).Keys()[seg.index]
-		if got.Ease != pose.Curve || got.Handles != [4]float64{0.05, 1.7, 0.3, 1} {
-			t.Errorf("fp %v: saved %v %v", fp, got.Ease, got.Handles)
-		}
-		if !bytes.Contains(file, []byte(`"curve": [0.05, 1.7, 0.3, 1]`)) {
-			t.Errorf("fp %v: the file does not hold the curve", fp)
-		}
+	v := posingSlash(t, 0.25)
+	dir := t.TempDir()
+	b, _ := fs.ReadFile(data.Effects, "effects/impact.json")
+	if err := os.MkdirAll(filepath.Join(dir, "effects"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "effects", "impact.json"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := datadir.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	devData = d
+	t.Cleanup(func() { devData = nil })
+	a, tm, _ := v.editing()
+	seg, ok := segmentAt(a.Keys, tm)
+	if !ok {
+		t.Fatal("no segment")
+	}
+	if err := a.SetEase(seg.index, pose.Curve); err != nil {
+		t.Fatal(err)
+	}
+	mo := v.clip.at(v.clock)
+	playedBefore := mo.anim.Pose()
+	snap := snapshot{act: a, clip: a.State(), posed: v.posed.pose}
+	v.curveBefore = &snap
+	undos := len(v.ed.undo)
+	want := [4]float64{0.05, 1.6, 0.3, 1}
+	v.setHandles(a, seg.index, want)
+	if got := a.Keys[seg.index].Handles; got != want {
+		t.Fatalf("handles %v", got)
+	}
+	if len(v.ed.undo) != undos+1 || v.curveBefore != nil {
+		t.Errorf("one drag is not one change to undo")
+	}
+	mo = v.clip.at(v.clock)
+	if played := mo.anim.Pose(); played == playedBefore {
+		t.Error("the action does not play the new curve")
+	}
+	v.setHandles(a, seg.index, [4]float64{0.05, 1.7, 0.3, 1}) // the same drag goes on
+	if len(v.ed.undo) != undos+1 {
+		t.Errorf("the drag's second move is a change of its own")
+	}
+	v.undoOrRedo(false)
+	if got := a.Keys[seg.index].Handles; got == want || got[1] == 1.7 {
+		t.Errorf("undone, the handles are %v", got)
+	}
+	v.undoOrRedo(true)
+	v.save()
+	if v.ed.noteBad {
+		t.Fatalf("not saved: %s", v.ed.note)
+	}
+	file, err := os.ReadFile(filepath.Join(dir, "animation", "slash.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved, err := pose.ReadClip("slash.json", file)
+	if err != nil {
+		t.Fatalf("the strict reader refuses the saved file: %v", err)
+	}
+	got := saved.Keys[seg.index]
+	if got.Ease != pose.Curve || got.Handles != [4]float64{0.05, 1.7, 0.3, 1} {
+		t.Errorf("saved %v %v", got.Ease, got.Handles)
+	}
+	if !bytes.Contains(file, []byte(`"curve": [0.05, 1.7, 0.3, 1]`)) {
+		t.Errorf("the file does not hold the curve")
 	}
 }
 
@@ -512,19 +401,18 @@ func TestADataReloadCancelsAnUncommittedCurveDrag(t *testing.T) {
 }
 
 // -check writes the same JSON every time, at each -at moment or every
-// frame, with the window's numbers: the time, the part, HIT, the edge in
-// each view, the shield and the fist, the feet and the warnings.
+// frame, with the window's numbers: the time, the part, HIT, the edge,
+// the feet and the warnings.
 func TestTheChecksFileIsTheSameEachTime(t *testing.T) {
 	v := posingIn(t, "slam", 0.1)
 	v.posed.on = false
 	m := &v.models[v.model]
 	m.Rig = pose.Standard.Rig()
-	v.view = bothView
 	dir := t.TempDir()
 	var files [][]byte
 	for i := range 2 {
 		path := filepath.Join(dir, itoa(i)+".json")
-		if err := v.writeCheck(path, nil, windowW, windowH); err != nil {
+		if err := v.writeCheck(path, nil); err != nil {
 			t.Fatal(err)
 		}
 		b, err := os.ReadFile(path)
@@ -548,11 +436,8 @@ func TestTheChecksFileIsTheSameEachTime(t *testing.T) {
 		if f.Hit {
 			hits++
 		}
-		if f.Third == nil || f.First == nil {
-			t.Fatalf("%v ms: a view is missing with -view both", f.MS)
-		}
-		if f.First.Shield != "none" || f.First.ShieldPct != nil {
-			t.Errorf("%v ms: Wayfarer's shield %q", f.MS, f.First.Shield)
+		if f.Third.Edge != nil {
+			t.Errorf("%v ms: Wayfarer holds no blade, its edge is %v", f.MS, *f.Third.Edge)
 		}
 	}
 	if hits != 1 {
@@ -563,7 +448,7 @@ func TestTheChecksFileIsTheSameEachTime(t *testing.T) {
 	}
 	useIronbound(t, v)
 	path := filepath.Join(dir, "iron.json")
-	if err := v.writeCheck(path, []string{"hit"}, windowW, windowH); err != nil {
+	if err := v.writeCheck(path, []string{"hit"}); err != nil {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(path)
@@ -571,11 +456,11 @@ func TestTheChecksFileIsTheSameEachTime(t *testing.T) {
 	if err := json.Unmarshal(b, &c); err != nil {
 		t.Fatal(err)
 	}
-	if f := c.Frames[0].First; len(c.Warnings) != 0 || f.Shield != "on screen" || f.ShieldPct == nil || f.FistHidden == nil || f.FistTried == 0 || f.Edge == nil {
+	if f := c.Frames[0].Third; len(c.Warnings) != 0 || f.Edge == nil || f.Words == "" {
 		t.Errorf("Ironbound at the hit: %q %+v", c.Warnings, f)
 	}
 	path = filepath.Join(dir, "at.json")
-	if err := v.writeCheck(path, []string{"hit", "500"}, windowW, windowH); err != nil {
+	if err := v.writeCheck(path, []string{"hit", "500"}); err != nil {
 		t.Fatal(err)
 	}
 	b, _ = os.ReadFile(path)
@@ -589,7 +474,7 @@ func TestTheChecksFileIsTheSameEachTime(t *testing.T) {
 }
 
 // -check goes with a movement and not with the options that make
-// pictures; -out -cam first makes a sheet at the -frames moments.
+// pictures.
 func TestCheckOptions(t *testing.T) {
 	has := func(names ...string) func(string) bool {
 		return func(n string) bool {
@@ -601,7 +486,7 @@ func TestCheckOptions(t *testing.T) {
 			return false
 		}
 	}
-	if err := checkCheckOptions("a.json", "slam", has("check", "view")); err != nil {
+	if err := checkCheckOptions("a.json", "slam", has("check", "at")); err != nil {
 		t.Error(err)
 	}
 	if err := checkCheckOptions("a.json", "", has("check")); err == nil {
@@ -611,9 +496,6 @@ func TestCheckOptions(t *testing.T) {
 		if err := checkCheckOptions("a.json", "slam", has("check", o)); err == nil || !strings.Contains(err.Error(), "-"+o) {
 			t.Errorf("-check with -%s: %v", o, err)
 		}
-	}
-	if got := sheetMoments(4, 0.05); got != "0,50,100,150" {
-		t.Errorf("sheet moments %q", got)
 	}
 }
 

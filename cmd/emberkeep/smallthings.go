@@ -104,7 +104,7 @@ func (g *game) smallFirst() (s smallSeen, ok bool) {
 		return p
 	}
 	start := 0.0
-	if g.third && !g.flying {
+	if !g.flying {
 		// The camera is behind the player: what is between them is not
 		// pointed at.
 		for a := range dir {

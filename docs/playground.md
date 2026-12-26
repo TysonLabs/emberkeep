@@ -62,10 +62,8 @@ that can be asked for.
 | G | With E: the next ground block, for the colour of the debris and the floor |
 | Q | With E: the effects quality, High, Low, Off and round again (see `-quality`). The hit is thrown again |
 | X | With E: the effect counts against their caps, and the lights (see `-counts`) |
-| M | With E, or in first person: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel |
-| V | First person, first and third person side by side, then third person again. See "The first-person view" |
-| O | In first person: show the HUD's safe areas, and the arms' pixels in each |
-| F1 | Show or hide the keys' help (hidden in first person) |
+| M | With E: Reduced motion, as in the game's Settings: no hold and no shake |
+| F1 | Show or hide the keys' help. A `-snap` never shows it |
 | R | Read the models folder again now |
 | Escape | Close the window |
 
@@ -169,7 +167,6 @@ sets, and a grey value a joint it leaves to the movement under the action.
 
 | Key | What it does |
 |---|---|
-| Tab | Pose the clip's first-person keys, or its own keys again. See "Editing the first-person keys" |
 | K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks. A new key between two keys that turn a fist or the chest sets all three joints of that turn. If the turn there needs a joint past its limit (the short way between two keys can), the key is refused with a message: key nearer to one of the two keys instead |
 | U | Leave the chosen joint to the movement, in the key here |
 | Delete | Delete the key here. The first and the last keys stay |
@@ -206,6 +203,9 @@ Cmd works in place of Ctrl on a Mac.
 - Save writes each changed clip whole, as the game reads it, after
   checking it reads back. A `-data` folder with no `animation` folder gets
   one with every clip, as the folder is read whole.
+- A clip from before #641 may hold a `first_person` block. It is retired:
+  nothing here shows it or changes it, and Save keeps it as it is (see "A
+  clip" in [Clip files](animation.md)).
 - What an action hits (its reach and its shape) is not in a clip, and is
   not changed here.
 
@@ -216,19 +216,16 @@ joints move between the key before the moment shown and the next key.
 Along is the share of the time between them, up the share of the way. A
 red dot marks the moment shown. Above the graph are the key's number and
 its easing. A key with `"ease": "curve"` shows its two handles as gold
-dots, with their numbers. The graph follows the first-person keys after
-Tab.
+dots, with their numbers.
 
 To change a curve, drag a gold handle with the mouse (#202):
 
-- The action plays with the new curve at once, in both views.
+- The action plays with the new curve at once.
 - A handle stops at the file's limits: along from 0 to 1, up from −1
   to 2.
 - One drag is one change: Ctrl Z takes it back, Ctrl Y does it again.
 - Ctrl S writes the key's `"curve"` to the `-data` folder, as for any
   change; the file reads back with the game's strict reader.
-- It works the same on the clip's own keys and on its first-person keys
-  (Tab).
 
 Changing a curve's handles in the clip file also works: with `-data`, the
 window reads the saved file and the graph changes at once.
@@ -239,7 +236,7 @@ A clip file in the `-data` folder's `animation` folder with a name of its
 own is a new movement: an emote, a hit reaction, a death, a combo's next
 swing (see "Adding a new movement" in [Clip files](animation.md)). It is
 in the list of movements (Up, Down), and is played, stepped, posed, keyed
-and saved as any action is, in third person, first person and sheets.
+and saved as any action is, in the window and in sheets.
 
 To make one from nothing:
 
@@ -317,54 +314,6 @@ clips" in [Clip files](animation.md).
 - A clip that hits nothing may move the creature sideways (`root.side`);
   the playground draws it there.
 
-#### Editing the first-person keys
-
-Press **Tab** while posing to work on the clip's `first_person` block
-(see "The `first_person` block" in [Clip files](animation.md)) instead of
-its own keys. Tab again goes back. A pose set by hand and not keyed must
-be keyed (K) or dropped (Shift Backspace) first.
-
-- The view goes to first and third person side by side, if it was third
-  person alone. The first-person view shows the pose and placement being
-  set.
-- The joints' panel lists the joints first person shows (not the legs),
-  then the placement of each arm: `R forward` to `R scale`, then the same
-  for the left. Placement values are offsets from
-  `viewmodel/viewmodel.json` (blocks and degrees), and the scale a
-  multiple of the file's. Set them as joints are set: Up and Down to
-  choose, Left and Right, the slider, or Enter to type.
-- K keys what was set by hand into the first-person key at the moment
-  shown, and makes one when there is none. A clip with no block gets one
-  on its first K: a start key and an end key that set nothing, and the
-  key at the moment shown.
-- U, Delete, I and Alt Left or Right work on the first-person keys.
-  Ctrl H and Ctrl 1, 2, 3 change the clip's timing, shared by both views.
-- The bar shows the first-person keys as blue diamonds above the clip's
-  gold ones; the keys being posed are the larger. `]` and `[` stop on
-  both.
-- Undo, redo and Save take the block with the clip.
-- A joint the first-person keys leave is shown with where it comes from
-  (#220). Its row has a blue tag at the right: `3P key N` when the
-  clip's own key N sets it, `under` when the stance or the movement under
-  the clip sets it. With the joint chosen, the line under the panel's
-  title says the key, its name and the value, for example *from
-  third-person key 5 (hit: wrist snaps): -8*.
-- A first-person key that leaves `ChestTwist`, `ChestLean`, `ChestRoll`,
-  `ShoulderUpR`, `ShoulderUpL`, `ShoulderFwdR`, `ShoulderFwdL` or `Lean`
-  to a third-person key that sets it gets a warning at the top left:
-  *warning: first person follows third-person ChestTwist -8 from key 5
-  (hit: wrist snaps): set it in the first_person keys*. These joints move
-  the first-person arms but are keyed for the third-person body, so a
-  third-person change moves the viewmodel. Set the joint in the
-  first-person keys (0 holds it still) to clear the warning. The warning
-  shows while the first-person view is on or the first-person keys are
-  posed, and in `-check`. The shipped slash gets 17 (ChestTwist,
-  ChestLean, ShoulderUpR and ShoulderFwdR from its third-person keys 2–7).
-  Design keeps them on purpose (#232): clearing them changed the approved
-  wind-up and recovery. Ready v2 gets one, standing still: its first
-  person follows the third person's `ChestTwist` (0 to 1.5) from key 2.
-  No other shipped clip gets one.
-
 ### Tuning the effects
 
 Press **T**, or start with `-tune`, to open the effect settings beside the
@@ -385,7 +334,7 @@ the panel on a group.
 | Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` (or `ground` for an emitter's colour). An on/off is typed as 1 or 0 |
 | Backspace | Put the setting back where it was when the panel opened. With Shift, every setting |
 | Ctrl Z, Ctrl Y | Undo, redo (shared with the clip editor) |
-| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, `effects/vfx.json` for the rows marked "(vfx)", `effects/emitters.json` and `effects/marks.json` for the rows of their groups, and `viewmodel/viewmodel.json` for the first-person rows), with any clips changed. A file is written only when its settings changed |
+| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, `effects/vfx.json` for the rows marked "(vfx)", and `effects/emitters.json` and `effects/marks.json` for the rows of their groups), with any clips changed. A file is written only when its settings changed |
 | T | Close the panel |
 
 - A value that changed since the panel opened shows in red.
@@ -404,9 +353,7 @@ the panel on a group.
   the flash and the marks lie, and Build Mode's place pop (`build pop
   (vfx)`: its start scale and grow time; see it with `-vfx build-place`).
   A break's bits are the group `emitters: moves.build_break` and its
-  emitter (`-vfx build-break`). The group `first person: build hand` places
-  Build Mode's empty hand in first person (`-motion build-swing -cam
-  first`) (see "Effect settings" in [Clip
+  emitter (`-vfx build-break`) (see "Effect settings" in [Clip
   files](animation.md)).
 - The rows of `emitters.json` and `marks.json` follow the rows above,
   in the order of the files. Each group is one object of the file,
@@ -436,8 +383,7 @@ the panel on a group.
 ### Onion skinning
 
 Press **N**, or start with `-onion keys` or `-onion paths`, to check an
-action's spacing and arcs in the third-person view. The second line at
-the top left says which.
+action's spacing and arcs. The second line at the top left says which.
 
 - **keys**: the poses at the key before the moment shown (blue) and the
   key after (orange), as skeletons over the character. On a key, they are
@@ -469,89 +415,27 @@ the top left says which.
   - Both numbers are in `data/checks/checks.json` (default 15° and 0.5
     blocks a second). A `-data` folder can hold its own
     `checks/checks.json`; it is read again on a save, as the clips are.
-  - The first-person view has its own readout, under the shield and fist
-    lines, measured on the viewmodel's paths.
 - **A part of the action** (#220): `-onion-range 220,410` traces the
   paths and shows the keys only from 220 ms to 410 ms of the action. In
   the window, Shift N at one moment and Shift N at a later moment set
   the range; a third Shift N clears it. The second line says the range,
   for example *onion: paths 220-410 ms*.
-- In the first-person view (`-view first` or `both`), the paths mode
-  draws the same paths, the fist and the edge ticks there too, as the
-  viewmodel traces them. There is no skeleton in first person.
-- The keys are those of the clip posed: its own, or its first-person keys
-  while those are posed (Tab). They sit where the bar lays them out,
-  later by the hold after the hit.
+- The keys sit where the bar lays them out, later by the hold after the
+  hit.
 - The paths are worked out again when the clip changes (a key, an undo),
   or the character or what it holds.
 - A creature's clip has keys and ghosts at every key, but no paths: see
   "A creature's clips".
 
-### The first-person view
+### Missing gear
 
-Press **V**, or start with `-view first` or `-view both`, to see the
-movement as the player sees it in the game: from the character's eye,
-with the game's 70° field of view, and the arms and what they hold drawn
-by the game's own viewmodel. **V** goes through first person, first and
-third person side by side, and third person again. Both views play the
-same moment: play, stop, step, the bar, slow motion, the hit preview (E)
-with its hit-stop and shake, and Reduced motion (M) all work in each.
-
-The view is laid out at 16:9, as the game's at 1280x720, with the
-crosshair in the middle. It plays each clip's `first_person` block (see
-"The `first_person` block" in [Clip files](animation.md)); posing by hand
-(P) shows the pose held, with the placement as the file has it. As in
-the game, the upper arms are not drawn while `hide_upper_arms` in
-`viewmodel/viewmodel.json` is on, as it ships (#275). At its top left,
-clear of the arms:
-
-- **Shield on screen**: how much of the shield's box is in the view, and
-  how much of its height from the top, for the rule that a medium shield
-  shows about its top 30% in Ready.
-- **The fist**: whether the left fist pokes out of the shield's outward
-  face, seen from the enemy's side, for design's rule (#131, as #275
-  restates it, 18 December 2026): the fist never pokes through the
-  shield's outward face. Seeing the hand on the shield's back from the
-  eye is natural and does not count. It reads *fist hidden from the
-  enemy*, or *FIST SHOWS TO THE ENEMY: n of m points*: the fist is the
-  box round the left hand's part (see "The hand" in
-  [models.md](models.md)), the enemy's eye is 4 blocks (2 m) out from
-  the middle of the shield's outward face, along it (see "Which face is
-  outward" in [Clip files](animation.md)), points are spread over the
-  fist's faces turned toward that eye, and a point counts when the line
-  from that eye to it misses the shield's box. The arm and the sword do
-  not count as cover. Until #275 the readout looked from the player's
-  eye and counted only points on the screen.
-- With the safe areas shown (**O**, or `-overlay`): the safe centre, the
-  centre third, the fighting bar and the Guide prompt (Tab Guide), outlined
-  over the view, and the viewmodel's pixels inside each, counted as at
-  1280x720, as in the #124 mask check. The fighting bar and the prompt are
-  laid out by the game's own code (`ui.FightBand`, `ui.PromptAbove`):
-  the fighting bar is its row of slots, from the mode pill to the names.
-
-The keys' help is hidden in first person, so it does not lie over the
-arms: **F1** shows it. It is hidden in a `-snap` too, in every view.
-
-**Missing gear** (#220): when the character holds no sword or no shield
-that a readout needs, a warning at the top left says so and names a
-character that has one, for example *warning: Wayfarer holds no shield
-(needed by the slam): try -model Ironbound*. The edge ticks and the edge
-readout need a sword; the slam, the block and the first-person shield
-readouts need a shield. The warning shows in the window, in `-snap`, in
-`-frames-out` and in `-check`. The playground never changes the
-character by itself.
-
-To move the arms, open the effect settings (**T**): the rows "first
-person: right" and "first person: left" are the numbers of
-`viewmodel/viewmodel.json` (see "The first-person view" in
-[Clip files](animation.md)), with the same sliders, typing, undo and Save.
-The rows "first person: shield grip" move and turn the shield on the
-left hand (`out`, `up`, `side`, then `yaw`, `pitch`, `roll` about the
-grip), in first person only (see "The shield grip" in [Clip
-files](animation.md)). The rows "first person: motion" are its bob, sway and Reduced motion
-numbers; watch them with `ready run`, `ready sprint` or `ready`, and M.
-Posing (P) holds the arms still.
-Saving the placement alone writes only `viewmodel/viewmodel.json`.
+When the character holds no sword or no shield that the movement needs
+(#220), a warning at the top left says so and names a character that has
+one, for example *warning: Wayfarer holds no shield (needed by the slam):
+try -model Ironbound*. An armed action, the edge ticks and the edge readout
+need a sword; the slam and the block need a shield. The warning shows in the
+window, in `-snap`, in `-frames-out` and in `-check`. The playground never
+changes the character by itself.
 
 ### Previewing a hit
 
@@ -774,8 +658,6 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 | `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
 | `-feet` | off | With no `-out`: open the window with the planted feet marked, and how far each foot slides in a frame (J) |
 | `-aim DEG` | none | With no `-out`: turn the upper body toward an aim this many degrees to the right of the body's first facing, in fighting mode (A and D move it). See "The aim twist" |
-| `-view NAME` | `third` | With no `-out`: the window's view: `third`, `first` (the game's first-person view, with the arms the player sees) or `both`, side by side. See "The first-person view" |
-| `-overlay` | off | With no `-out`: show the HUD's safe areas over the first-person view, as O does |
 | `-onion NAME` | none | With no `-out`: onion skin the movement, as N does: `keys` or `paths` |
 | `-onion-range A,B` | none | With `-onion paths`: trace only from A ms to B ms of the action, as Shift N does. See "Onion skinning" |
 | `-check FILE` | none | With `-motion`: write the window's readouts as JSON to FILE, at each `-at` moment or every frame (1/60 s), and exit. No window shows. Not with `-out`, `-snap` or `-frames-out`. See "Checks as JSON" |
@@ -783,7 +665,7 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
 | `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `power-shot`, `volley`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `arcane-nova`, `burning-ground`, `ember-wave`, `ring-of-embers`, `weak-glow`, `double-spark` or `level-up`. Not with `-motion`. See "Reviewing effects" |
-| `-vfx-sheet FILE` | none | Save a review sheet of every ability effect of `abilities.json`, each in third and then first person at its clearest moment, to this PNG file and exit. Goes with `-quality`, `-reduced`, `-material` and `-data`. See "Reviewing effects" |
+| `-vfx-sheet FILE` | none | Save a review sheet of every ability effect of `abilities.json`, each at its clearest moment, to this PNG file and exit. Goes with `-quality`, `-reduced`, `-material` and `-data`. See "Reviewing effects" |
 | `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
 | `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
 | `-protected` | off | With `-carved`: protect the dummy's place and colour the blocks that never carve |
@@ -792,10 +674,10 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 | `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Particle caps are in `emitters.json`, trail/ripple/ember caps in `marks.json`, ability-effect caps in `abilities.json`, and light caps in `impact.json` |
 | `-noshake` | off | With the hit preview: no shake; the hold stays |
 | `-counts` | off | With the hit preview in the window or a `-snap`: show the effect counts against their caps and the lights, as X does |
-| `-cam NAME` | none | The camera: `first`, `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`. `-cam first -out` makes a first-person sheet of a movement; `first` does not go with a sheet of views or a line-up. See "Reviewing effects" |
+| `-cam NAME` | none | The camera: `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`. See "Reviewing effects" |
 | `-telegraph` | off | With a creature's attack (`-model Cinderhound -motion attack`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph". With the hit preview (`-vfx slam`): lay a Cinderhound's telegraph across the hit. See "Previewing a hit" |
 | `-telegraphs FILE` | none | Save a sheet of every designed telegraph from above to this PNG file and exit. Goes only with `-ground` and `-at` (times in ms) |
-| `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does. The ability effects calm down too: fewer motes, less flicker, sway and spin |
+| `-reduced` | off | With `-effects`: Reduced motion, as M does. The ability effects calm down too: fewer motes, less flicker, sway and spin |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-tune-group TEXT` | none | With `-tune`: open the panel on the first group that starts with TEXT, such as `emitters: moves.slam` or `marks: scorch`. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files, effect settings and movement values (`movement/fluidity.json`, see [Movement and combat fluidity](movement.md)) in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. With `-creature-dir`, only the creature's clips and `effects/abilities.json` are read from it. See "Trying changes without building the game" in [Clip files](animation.md) |
@@ -822,8 +704,7 @@ when it cannot reach. Reduced motion stops cape sway while keeping the lift from
 The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
 `swim` and `tread`. `ready` holds the fighting stance, and `ready run` and
-`ready sprint` move with it held, as in fighting mode: for the
-first-person bob. On the move the body holds Ready's first key, so
+`ready sprint` move with it held, as in fighting mode. On the move the body holds Ready's first key, so
 `ready` shows the loop's tilt and `ready run` does not (#232). The actions are movements too: `slash`, `chop`,
 `thrust`, `block`, `slam` and `cast`. Each new movement in a `-data`
 folder is one too, by its file's name (see "New movements"). The
@@ -844,13 +725,13 @@ window.
 
 ```sh
 ./bin/playground -vfx slam -material stone -at 300,362,450,600 -seed 7 -out slam.png
-./bin/playground -vfx slam -cam first -at windup,hit,400,600 -snap slam-first.png
+./bin/playground -vfx slam -cam low -at windup,hit,400,600 -snap slam-low.png
 ./bin/playground -vfx swing -cam top -quality low -at hit,400 -out swing-top.png
 ./bin/playground -vfx lunge -at 0,700,800,1200 -out lunge.png
 ./bin/playground -vfx defeat -frames 6 -every 0.08 -out defeat.png
 ./bin/playground -vfx slam -cam side -frames-out /tmp/slam -fps 30 -slow 4
 ./bin/playground -data ~/emberkeep-data -vfx slam -material sand -tune
-./bin/playground -vfx fire-bolt -cam first -at 340,380,420 -snap bolt.png
+./bin/playground -vfx fire-bolt -at 340,380,420 -snap bolt.png
 ./bin/playground -vfx rain-of-arrows -quality low -reduced -frames-out /tmp/rain -slow 4
 ./bin/playground -data ~/emberkeep-data -vfx burning-ground
 ./bin/playground -vfx-sheet abilities.png
@@ -915,9 +796,8 @@ window.
   - `-vfx` picks the movement, so `-motion` does not go with it. `-model`
     may pick another character for `swing` and `slam`; a creature's
     effect picks its creature.
-- **`-vfx-sheet FILE`** saves one sheet of every ability effect, each in
-  third person and then first person at its clearest moment, titled with
-  the effects quality. Give `-quality` and `-reduced` to review those.
+- **`-vfx-sheet FILE`** saves one sheet of every ability effect, each at
+  its clearest moment, titled with the effects quality. Give `-quality` and `-reduced` to review those.
 - **`-move NAME`** shows a movement by the design's name, with no effect:
   `swing` (`slash`), `slam`, `dodge` (the dodge roll) or `lunge` (the
   Cinderhound's attack). With `-vfx` it must name the same movement.
@@ -944,11 +824,6 @@ window.
   keeps the hold, with no shake, as the game's Screen shake Off does, for
   every kind of hit.
 - **`-cam`** places the camera:
-  - `first`: the game's first-person view, as `-view first`. With
-    `-motion`, `-out FILE -cam first` makes a first-person sheet: the
-    window's pictures at the `-at` moments (or `-frames` moments
-    `-every` apart), as `-snap` makes them. A sheet of views or a line-up
-    draws from outside and does not take `first`.
   - `third`: the window's start camera, a little above and to the side.
   - `top`: from above, 80° down, the character facing right.
   - `low`: low, just under the middle of the body.
@@ -960,8 +835,7 @@ window.
     camera back. `-cam` does not go with `-angle`. In a sheet of views,
     each side keeps its own angle and takes `-cam`'s height and distance.
 - **Capture** at real speed and slowed: see "Exporting a movement"
-  (`-frames-out`, `-fps`, `-slow`, `-frame-labels`). First person works
-  (`-cam first`): the effects draw in it as in the game.
+  (`-frames-out`, `-fps`, `-slow`, `-frame-labels`).
 - The effect numbers are read again from a `-data` folder within a second
   of a save (see "Trying changes without building the game" in [Clip
   files](animation.md)). A mistake shows in red at the top of the window,
@@ -1015,9 +889,9 @@ point lights.
 **Ctrl P** saves the window as it is drawn: the character, the overlays,
 the readouts and any panel open. Each file is named for what it shows,
 so a folder of them sorts and reads without opening them: the
-character, the movement (with "posing" while posing), the view and the
-time through the movement, for example
-`ironbound-mid-game-gear-plate-over-mail-sword-and-shield-slash-first-person-332ms.png`.
+character, the movement (with "posing" while posing) and the time through
+the movement, for example
+`ironbound-mid-game-gear-plate-over-mail-sword-and-shield-slash-332ms.png`.
 A name already taken gets `-2`, `-3` and so on: a picture is never
 written over. The note at the bottom of the window says where it went.
 
@@ -1026,10 +900,8 @@ hit), then press Ctrl P.
 
 **Pictures without the window's keys.** `-snap FILE -at LIST` opens the
 window, takes its picture at each moment, saves and closes. It shows
-whatever the window shows, so it works in **first person** and **side by
-side** (`-view`), with the hit preview (`-effects`, `-ground`,
-`-reduced`), the safe areas (`-overlay`) and onion skins. The moments
-are the ones `-at` takes for a sheet: `start`, `windup`, `hit`,
+whatever the window shows, so it works with the hit preview (`-effects`,
+`-ground`, `-reduced`) and onion skins. The moments are the ones `-at` takes for a sheet: `start`, `windup`, `hit`,
 `strike`, `end` or a time in ms.
 
 - One moment saves the window's picture as it is.
@@ -1038,13 +910,11 @@ are the ones `-at` takes for a sheet: `start`, `windup`, `hit`,
   as action sheets are.
 
 ```
-go run ./cmd/playground -model 2 -motion slam -view first -effects -at windup,hit,450 -snap slam-first.png
+go run ./cmd/playground -model 2 -motion slam -effects -at windup,hit,450 -snap slam.png
 ```
 
 A sheet made with `-out` draws the character alone, from outside, with
-no window; use it for third-person moments from several sides. With
-`-cam first` it is the first-person view's sheet, made as `-snap` makes
-one.
+no window; use it for moments from several sides.
 
 ## Notes while you watch
 
@@ -1064,8 +934,8 @@ Each note is one JSON line in `notes.jsonl` in the `-notes` folder
 (`playground-notes` unless given, which git ignores), with the window's
 picture beside it. The line has the words (`text`), the character or
 creature (`model`, `creature_dir`, `data`), the movement and the time into
-it (`motion`, `ms`, `phase`), the clip's key there (`key`), and the view
-and camera (`view`, `cam`). The note is not in the picture, and nothing is
+it (`motion`, `ms`, `phase`), the clip's key there (`key`), and the
+camera (`cam`). The note is not in the picture, and nothing is
 sent anywhere: it all stays on this computer. `/` does the same as F9, for
 a keyboard whose F9 is a media key; it does nothing while a number is
 typed.
@@ -1086,16 +956,15 @@ reviewer to read, and exits (#220). No window shows, and the same
 command writes the same file every time.
 
 ```
-go run ./cmd/playground -model Ironbound -motion slam -view first -check slam.json -at 362
-go run ./cmd/playground -model Ironbound -motion slash -view both -data mydata -check slash.json
+go run ./cmd/playground -model Ironbound -motion slam -check slam.json -at 362
+go run ./cmd/playground -model Ironbound -motion slash -data mydata -check slash.json
 ```
 
 - With `-at`, there is one entry for each moment. With no `-at`, there
   is one for each frame (1/60 s) from the start to the end of the action.
-- It goes with `-view`, `-data`, `-model`, `-hold`, `-base` and the other
-  window options. The view chooses the readouts: `third` gives the
-  third-person ones, `first` the first-person ones, `both` both.
-- At the top: the character, the movement, the view, what the character
+- It goes with `-data`, `-model`, `-hold`, `-base` and the other window
+  options.
+- At the top: the character, the movement, what the character
   holds, the edge limit in use and the warnings (missing gear).
 - Each entry has:
 
@@ -1104,15 +973,9 @@ go run ./cmd/playground -model Ironbound -motion slash -view both -data mydata -
 | `ms` | The time from the start of the movement |
 | `phase` | `wind-up`, `strike`, `recovery` or `rest`, as the top right says |
 | `hit` | True at the hit's frame, as HIT shows |
-| `third_person`, `first_person` | The readouts of each view in use |
+| `third_person` | The readouts of the edge, below. It is always there |
 | `edge_vs_path_deg`, `edge_still`, `edge_over_limit`, `edge_words` | The edge against the path, as the readout says it. No angle when the blade is still or there is no sword |
-| `shield`, `shield_on_screen_pct`, `shield_height_from_top_pct`, `shield_words` | First person: the shield readout. `shield` is `on screen`, `off screen` or `none` |
-| `fist_hidden`, `fist_points_shown`, `fist_points_tried`, `fist_words` | First person: the fist readout |
 | `feet` | Each foot: planted or not, and how far it slid in the frame, in blocks (as J shows) |
-| `first_person_follows` | The warnings for first-person keys that follow third-person body joints. See "Editing the first-person keys" |
-
-The values are the window's own: for example the shipped slam at 362 ms
-reads *fist hidden from the enemy* and 46% shield on screen in both.
 
 F12 is raylib's own key: it saves `screenshot000.png` and so on in the
 folder the playground runs in, with no name for what it shows. Use
@@ -1162,26 +1025,24 @@ with paths on its edge against the path.
 
 ```
 go run ./cmd/playground -model Ironbound -motion slash -data review -compare slash_v2
-go run ./cmd/playground -model Ironbound -motion slash -compare-data ~/emberkeep-data -view first
+go run ./cmd/playground -model Ironbound -motion slash -compare-data ~/emberkeep-data
 go run ./cmd/playground -model Ironbound -motion slash -compare slash_v2 -compare-mode overlay -onion paths -at 290,332,360 -snap compare.png
 go run ./cmd/playground -model Ironbound -motion slash -compare slash_v2 -frames-out /tmp/compare
 ```
 
 - **Side by side** (`-compare-mode side`, the default): A has the left
-  half and B the right. With both views (`-view both`) A has the top half
-  and B the bottom, each in third and first person.
+  half and B the right.
 - **Overlaid** (`-compare-mode overlay`): B is laid at half strength over
-  A, in each view. Where the two match the picture is solid; where they
+  A. Where the two match the picture is solid; where they
   differ, each shows faint.
 - Shift C changes between the two.
 - Both play the same time in ms from the start. The time bar, the marks
   and `-at` follow A.
-- It works with `-view`, `-snap`, `-frames-out`, `-onion` (each has its
+- It works with `-snap`, `-frames-out`, `-onion` (each has its
   own paths and ticks), `-effects` and `-base`, which lays both over the
   same movement.
 - Posing and editing work on A; B shows its own moment.
-- `-compare-data` reads the folder's clips, first-person placement and
-  blending once, at the start; the effect settings come from A. A new
+- `-compare-data` reads the folder's clips and blending once, at the start; the effect settings come from A. A new
   movement only A has plays as A's.
 - The skeleton (B) and the planted feet (J) are not drawn while
   comparing. It does not go with `-out` or `-check`, and a creature has
@@ -1195,7 +1056,7 @@ reviews:
 ```
 go run ./cmd/playground -data review -set-key slash@332 WristBend=-30
 go run ./cmd/playground -data review -add-key slash@380 -move-key slash@380=390 -ease slash@390=curve -curve slash@390=0.1,0.9,0.2,1
-go run ./cmd/playground -data review -set-key fp:slash@332 ElbowR=20,R_forward=0.05
+go run ./cmd/playground -data review -set-key slash@332 ElbowR=20,WristBend=-30
 go run ./cmd/playground -data review -delete-key slash_v2@410
 ```
 
@@ -1209,10 +1070,8 @@ go run ./cmd/playground -data review -delete-key slash_v2@410
 | `-curve CLIP@MS=X1,Y1,X2,Y2` | The curve handles of the key at MS, and its easing to `curve`. x from 0 to 1, y from −1 to 2 |
 
 - CLIP is a clip, a version (`slash_v2`) or a new movement; MS is a time in
-  ms from its start, as the window's top right shows it. `fp:CLIP@MS`
-  changes the clip's first-person keys.
-- A joint is named as the joints' panel names it. A placement row, such
-  as `R forward`, is written `R_forward`.
+  ms from its start, as the window's top right shows it.
+- A joint is named as the joints' panel names it.
 - The changes run in the order given, through the window's own editor,
   on the `-model` character's body. They are checked as the window checks
   them, with the same words.
@@ -1232,13 +1091,13 @@ go run ./cmd/playground -data review -delete-key slash_v2@410
 `data/blending/blending.json` (issue #202, "Layers and crossfades" in
 [animation.md](animation.md)). Each makes a movement of its own, named
 after its parts, so the window, a sheet (`-out`) and `-frames-out` show it
-as any other, in third person and in first person (`-cam first`).
+as any other.
 
 ```sh
 go run ./cmd/playground -motion slash -base walk
 go run ./cmd/playground -motion slam -base sprint -out /tmp/slam-sprint.png
 go run ./cmd/playground -motion slash -base dodge -cam side -frames-out /tmp/roll -fps 30 -slow 4
-go run ./cmd/playground -motion slash -then slash -blend 150 -cam first -frames-out /tmp/again
+go run ./cmd/playground -motion slash -then slash -blend 150 -frames-out /tmp/again
 go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
 ```
 
@@ -1269,8 +1128,7 @@ go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
   labels each `HIT`. The ground shows the sword's sweep, then from
   1000 ms the finisher's rectangle, bright for 80 ms from each hit.
   The phase names (wind-up, strike, recovery) are slash down's. The body takes each step's forward step, and
-  `-onion paths` draws the whole path. `-view first` shows the clip's
-  first-person block, as the game plays it.
+  `-onion paths` draws the whole path.
 - With `-data`, a save of `blending/blending.json` plays at once, as a
   clip does.
 - `-then` does not go with `-effects`: the hold at the hit would move the
@@ -1284,8 +1142,7 @@ fluidity](movement.md)). Each asks the body for speeds part after part,
 and the body's speed changes toward them as the game's movement changes
 it, tick by tick. They are ordinary movements for `-motion`: the window,
 a sheet (`-out`, with `-at` or `-frames` and `-every`), `-snap` and
-`-frames-out` show them, in third person and in first person (`-view
-first`, `-view both` or `-cam first`).
+`-frames-out` show them.
 
 | Movement | What the body does | Shows |
 |---|---|---|
@@ -1300,14 +1157,11 @@ One playing is the whole script; then it starts again.
 
 ```sh
 ./bin/playground -model Ironbound -motion start -angle 90 -at 380,450,520,600,720 -out start.png
-./bin/playground -model Ironbound -motion "roll exit" -view both -frames-out /tmp/roll-exit -fps 30
-./bin/playground -model Ironbound -motion "combat run" -cam first -frames-out /tmp/combat-first
+./bin/playground -model Ironbound -motion "roll exit" -frames-out /tmp/roll-exit -fps 30
+./bin/playground -model Ironbound -motion "combat run" -cam side -frames-out /tmp/combat-run
 ./bin/playground -data ~/emberkeep-data -motion stop -angle 90
 ```
 
-- In first person the view shows no lean or tilt: the first-person pose
-  and its bob are the same with the leans as without them. Landing and
-  the roll's exit there use only the viewmodel's own bob.
 - With `-data`, a save of `movement/fluidity.json` plays at once. To see
   a movement without its leans, set them to 0 in the file (see "Turning
   the features off" in [Movement and combat fluidity](movement.md)).
@@ -1317,7 +1171,7 @@ One playing is the whole script; then it starts again.
 
 ## The relaxed idle and run
 
-The game's third-person body rests relaxed on the open world and in the
+The game's body rests relaxed on the open world and in the
 training grounds (#270): see "The relaxed idle and run" in [Clip
 files](animation.md), and the `relaxed` block in [Movement and combat
 fluidity](movement.md). These movements show it. In Build Mode the
@@ -1360,23 +1214,16 @@ Fighting Mode over the base, so it starts from the relaxed fighting run.
 ./bin/playground -model Emberforged -motion "fight idle" -cam side -at 900 -out greatsword.png
 ```
 
-- First person does not change: `-cam first` and `-view first` show the
-  same pictures for `fight idle` and `fight run` as for `ready` and
-  `ready run`. The Build Mode movements show Build Mode's first person:
-  the empty right hand alone (#280).
-
 **Build Mode's swing** (#280). `-motion build-swing` plays the short
 swing of the right arm the game plays on each place and break, from the
 Build Mode stand; `-base "build run"` plays it over the run, to see that
-the legs go on. With `-cam first` it shows the empty hand swinging, placed
-by `build_hand` in the viewmodel file. The bits of a break and the pop of
+the legs go on. The bits of a break and the pop of
 a place are `-vfx build-break` and `-vfx build-place` (see "Reviewing
 effects").
 
 ```sh
 ./bin/playground -motion build-swing -cam side -at 0,60,120,170,220 -out build-swing.png
 ./bin/playground -motion build-swing -base "build run" -cam 70,10,8 -at 0,60,120,170 -snap swing-run.png
-./bin/playground -motion build-swing -cam first -at 0,60,120,170 -snap swing-first.png
 ./bin/playground -vfx build-break -material planks -cam 120,30,8 -at 0,60,120,350 -snap break.png
 ./bin/playground -vfx build-place -material stone -cam 150,20,9 -frames-out /tmp/place
 ```
@@ -1398,13 +1245,13 @@ body is in fighting mode while it aims, as in the game.
   it, with the planted feet stepping round (`-feet` or J marks them).
 - In the window, A and D move the aim 15° left and right, and turn it on
   without `-aim`. The words at the top show the aim.
-- It works with `-snap`, `-at` and `-frames-out`, in third person and in
-  first person. First person shows no twist. It does not go with `-out`.
+- It works with `-snap`, `-at` and `-frames-out`. It does not go with
+  `-out`.
 - With `-data`, a save of `movement/fluidity.json` plays at once.
 
 ```sh
 ./bin/playground -model Ironbound -motion ready -aim 90 -feet -cam top -at 0,100,300,1500 -snap stand.png
-./bin/playground -model Ironbound -motion "ready run" -aim 120 -view both
+./bin/playground -model Ironbound -motion "ready run" -aim 120
 ./bin/playground -model Ironbound -motion slash -aim 60 -frames-out /tmp/slash-aim -fps 20
 ```
 
@@ -1417,7 +1264,7 @@ of them (#131, "Clip export"), and an MP4 when ffmpeg is installed. The window o
 
 ```sh
 go run ./cmd/playground -motion slash -frames-out /tmp/slash
-go run ./cmd/playground -model 2 -motion slam -view both -effects -frames-out /tmp/slam -frame-labels
+go run ./cmd/playground -model 2 -motion slam -effects -frames-out /tmp/slam -frame-labels
 go run ./cmd/playground -model Cinderhound -motion attack -telegraph -frames-out /tmp/lunge -fps 30
 go run ./cmd/playground -vfx slam -cam side -frames-out /tmp/slam-slow -fps 30 -slow 4
 ```
@@ -1434,8 +1281,7 @@ go run ./cmd/playground -vfx slam -cam side -frames-out /tmp/slam-slow -fps 30 -
   that does not (a run, a creature's walk) for one second. At most 3600
   frames.
 - **What is in a frame.** What the window shows, without its words, keys
-  and bar: the view (`-view first`, `-view both`), the hit preview
-  (`-effects`, `-ground`, `-reduced`), the safe areas (`-overlay`), the
+  and bar: the hit preview (`-effects`, `-ground`, `-reduced`), the
   telegraph and onion skins. `-frame-labels` adds the window's words, the
   time, the part (wind-up, strike, recovery) and HIT, at the top right,
   and the time bar.
@@ -1713,7 +1559,6 @@ SILHOUETTES_OUT=/tmp/shapes go test -run TestSilhouetteSheet ./cmd/internal/figu
   shot and the hit for the rest; the row under it is 0.1 s after the hit.
 - `bow-clips.png`, `sword-shield-clips.png`: a row for each skill, nine
   moments of its clip in colour.
-- `bow-first.png`, `sword-shield-first.png`: the same in first person.
 
 The folder must exist. The sheet draws the built-in clips.
 

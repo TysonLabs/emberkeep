@@ -47,10 +47,6 @@ type Model struct {
 	// halos are where a creature's glowing voxels have a halo (halo.go).
 	halos []boneSpot
 	looks map[string]*lookParts // a creature's other looks, by name (looks.go)
-	// fistLo and fistHi are the corners of the box of the left hand's
-	// part, in blocks, in the frame of the hand bone: the fist that
-	// FistSight looks at.
-	fistLo, fistHi [3]float64
 
 	// Room that is used again each time the character is placed.
 	stance rig.Stance
@@ -63,7 +59,6 @@ func newModel(name, note string, c *sculpt, upload bool) Model {
 	m := Model{Name: name, Note: note, Body: voxBody, Rig: voxBody.Rig(), sculpt: c}
 	if c != nil {
 		m.Weapon, m.Shield = c.items(upload)
-		m.fistLo, m.fistHi = boxOf(c.parts()[pose.BoneHandL])
 		if upload {
 			m.vox = c.upload()
 		}
@@ -129,7 +124,6 @@ func (m *Model) WearHands(from *Model) error {
 	}
 	m.sculpt = &c
 	parts := c.parts()
-	m.fistLo, m.fistHi = boxOf(parts[pose.BoneHandL])
 	if m.vox != nil {
 		for _, b := range [...]int{pose.BoneForearmR, pose.BoneHandR, pose.BoneForearmL, pose.BoneHandL} {
 			gpumesh.Free(&m.vox.bones[b])

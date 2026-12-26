@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -61,10 +60,8 @@ func TestTheOutfitsLoadInEveryLook(t *testing.T) {
 }
 
 // Each outfit's resting and held stances load, loop, and are written as
-// the playground saves them, so they can move to data/animation. The held
-// one has its own arms in first person, with the weapon in the picture.
+// the playground saves them, so they can move to data/animation.
 func TestTheOutfitsStances(t *testing.T) {
-	models := Shapes()
 	for _, row := range outfitsInEveryLook() {
 		o := row[0]
 		stances := []string{"-idle", "-ready"}
@@ -83,23 +80,9 @@ func TestTheOutfitsStances(t *testing.T) {
 			if !bytes.Equal(pose.WriteClip(clip), file) {
 				t.Errorf("%s%s.json does not write back the same", o.Rest, end)
 			}
-			if clip.FP == nil && end == "-ready" {
-				t.Errorf("%s%s has no arms of its own in first person", o.Rest, end)
-			}
 			if !clip.Loop || clip.Length() <= 0 {
 				t.Errorf("%s%s: loops %v, %v long", o.Rest, end, clip.Loop, clip.Length())
 			}
-		}
-		_, first, off := outfitPose(t, o.Rest+"-ready", models[0].Body, 0)
-		f := &FirstPerson{Model: &models[0], Pose: first, Main: o.Main, View: viewmodel.Tuned().Moved(off)}
-		// The whole of the weapon above the hand is in the window: its
-		// middle is within the 70 degrees up and down.
-		fist, tip := f.Fist(MainHand), [3]float64{}
-		_, tip, _ = f.BladeLine()
-		mid := [3]float64{(fist[0] + tip[0]) / 2, (fist[1] + tip[1]) / 2, (fist[2] + tip[2]) / 2}
-		up := math.Tan(35 * math.Pi / 180)
-		if mid[0] <= 0 || math.Abs(mid[1]) > mid[0]*up || math.Abs(mid[2]) > mid[0]*up*16/9 {
-			t.Errorf("%s: in first person its middle is at %.2f, out of the picture", o.Name, mid)
 		}
 	}
 }
@@ -109,13 +92,13 @@ func TestTheOutfitsStances(t *testing.T) {
 func TestTheOutfitsAreHeldWhereTheyShouldBe(t *testing.T) {
 	models := Shapes()
 	for i := range models {
-		third, _, _ := outfitPose(t, "frost-staff-idle", models[i].Body, 0)
+		third := outfitPose(t, "frost-staff-idle", models[i].Body, 0)
 		f := &Figure{Model: &models[i], Pose: third, Main: FrostStaff(GrownPlain, false).Main}
 		if foot, _, _ := f.BladeLine(); math.Abs(foot[1]) > 0.15 {
 			t.Errorf("model %d: the staff's foot is %.2f off the ground", i, foot[1])
 		}
 		for _, stance := range []string{"great-axe-idle", "great-axe-ready"} {
-			third, _, _ := outfitPose(t, stance, models[i].Body, 0)
+			third := outfitPose(t, stance, models[i].Body, 0)
 			f := &Figure{Model: &models[i], Pose: third, Main: GreatAxe(GrownPlain, false).Main}
 			lo, tip, _ := f.BladeLine()
 			if d := fromLine(f.Fist(OffHand), lo, tip); d > 0.2 {

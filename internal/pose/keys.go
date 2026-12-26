@@ -137,9 +137,6 @@ type Key struct {
 	Handles [4]float64
 	vals    [jointCount]float64
 	has     [jointCount]bool
-	// The first-person block's keys only: the arms' placement in the view.
-	place    [2][placeCount]float64
-	placeHas [2][placeCount]bool
 }
 
 // Value gives a joint the key sets, in degrees or blocks, by its place in
@@ -180,11 +177,8 @@ func (k *Key) setsAny(names ...string) bool {
 }
 
 // lay lays keys over a pose at a time from the start of the action. full
-// is the clip's layer: in an upper layer the legs add to the pose. fp says
-// the keys are a first-person block's, where every joint is put in place:
-// Lean there replaces the body's lean rather than adding to it (#131), so
-// the third-person clip's lean does not tip the first-person arms.
-func lay(keys []Key, t float64, p *Pose, full, fp bool) { layFrom(keys, t, t, p, full, fp) }
+// is the clip's layer: in an upper layer the legs add to the pose.
+func lay(keys []Key, t float64, p *Pose, full bool) { layFrom(keys, t, t, p, full) }
 
 // layFrom is lay for a clip that a blend has taken since the time since,
 // in seconds from its start (#243). A joint that wraps (Joint.Wraps), keyed
@@ -192,7 +186,7 @@ func lay(keys []Key, t float64, p *Pose, full, fp bool) { layFrom(keys, t, t, p,
 // is laid as +180 and on to +181, not back to -180. A blend from since
 // on then turns the same way all through, and never back the long way.
 // With since at t it is lay: the keys as written.
-func layFrom(keys []Key, t, since float64, p *Pose, full, fp bool) {
+func layFrom(keys []Key, t, since float64, p *Pose, full bool) {
 	if len(keys) < 2 || t < keys[0].At || t >= keys[len(keys)-1].At {
 		return
 	}
@@ -209,7 +203,7 @@ func layFrom(keys []Key, t, since float64, p *Pose, full, fp bool) {
 		switch {
 		case !key.has[j]:
 			return base
-		case joint.adds(full) && !fp:
+		case joint.adds(full):
 			return base + key.vals[j]
 		}
 		return key.vals[j]
@@ -274,7 +268,7 @@ func wrapAt(keys []Key, j, w int) float64 {
 	return turn * math.Round(d/turn)
 }
 
-func layKey(k *Key, p *Pose, full, fp bool) {
+func layKey(k *Key, p *Pose, full bool) {
 	under := *p
 	for j := range Joints {
 		if !k.has[j] {
@@ -282,7 +276,7 @@ func layKey(k *Key, p *Pose, full, fp bool) {
 		}
 		joint := &Joints[j]
 		v := k.vals[j]
-		if joint.adds(full) && !fp {
+		if joint.adds(full) {
 			v += *joint.Field(&under)
 		}
 		*joint.Field(p) = v

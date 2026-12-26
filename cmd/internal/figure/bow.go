@@ -43,10 +43,9 @@ type bow struct {
 	length float64            // half the string, in blocks
 
 	// How it is drawn now: drawn gives a copy of the item with these set.
-	nock  [3]float64 // where the string is held, in the bow's frame
-	held  float64    // how much of the way there the string is, 0 to 1
-	fan   float64    // the angle between the arrows, in radians
-	thick float64    // how thick the string is drawn, in blocks
+	nock [3]float64 // where the string is held, in the bow's frame
+	held float64    // how much of the way there the string is, 0 to 1
+	fan  float64    // the angle between the arrows, in radians
 }
 
 // bowPiece is one of the bow's shapes where it is, in the bow's frame.
@@ -61,7 +60,7 @@ const bowPieces = 2*limbParts + 2 + 3
 
 // newBow sculpts the pieces.
 func newBow() *bow {
-	b := &bow{thick: stringThird}
+	b := &bow{}
 	band := rgb(106, 67, 38)
 	for i := range limbParts {
 		// One row reaches down into the piece below, so the wood shows no
@@ -192,7 +191,7 @@ func (b *bow) pieces(buf *[bowPieces]bowPiece) []bowPiece {
 		out = append(out, bowPiece{i, m}, bowPiece{i, over.Then(m)})
 	}
 	for _, end := range [2][3]float64{tip, over.Apply(tip)} {
-		out = append(out, bowPiece{bowString, between(end, nock).Then(rig.Scaled(b.thick/bowVoxel, apart(end, nock)/bowVoxel, b.thick/bowVoxel))})
+		out = append(out, bowPiece{bowString, between(end, nock).Then(rig.Scaled(stringThick/bowVoxel, apart(end, nock)/bowVoxel, stringThick/bowVoxel))})
 	}
 	// The arrow is on the string from when the hand takes it until it is
 	// let go, and points over the grip.
@@ -236,12 +235,12 @@ func (b *bow) upload() {
 // drawnBow gives what the off hand holds as the pose draws it: a bow with
 // its string at the hand that holds it, or the thing itself. fist is the
 // grip of the string hand and grip the bow's, both in the world.
-func drawnBow(it *Item, grip, fist rig.Mat, held, fan, thick float64) *Item {
+func drawnBow(it *Item, grip, fist rig.Mat, held, fan float64) *Item {
 	if it == nil || it.bow == nil {
 		return it
 	}
 	c, b := *it, *it.bow // the same meshes; only how it is drawn changes
-	b.held, b.fan, b.thick = math.Max(0, math.Min(1, held)), fan, thick
+	b.held, b.fan = math.Max(0, math.Min(1, held)), fan
 	if b.held > 0 {
 		b.nock = localIn(grip.Then(it.at), fist.Origin())
 		b.nock[0] += 0.1 // the fingers hold it, not the palm
@@ -250,12 +249,8 @@ func drawnBow(it *Item, grip, fist rig.Mat, held, fan, thick float64) *Item {
 	return &c
 }
 
-// The string's thickness, in blocks: in third person, and in first, where
-// it is close to the eye.
-const (
-	stringThird = 0.03
-	stringFirst = 0.012
-)
+// stringThick is the string's thickness, in blocks.
+const stringThick = 0.03
 
 // nockOf gives where a bow's string is held as it is drawn (drawnBow),
 // carried on a grip.
@@ -265,12 +260,7 @@ func nockOf(grip rig.Mat, it *Item) [3]float64 {
 
 // off gives what the left hand holds, as the pose draws it.
 func (f *Figure) off(placed []rig.Mat) *Item {
-	return drawnBow(f.Off, placed[OffHand.bone()], placed[MainHand.bone()], f.Pose.StringDraw, f.Pose.ArrowFan, stringThird)
-}
-
-// off is Figure.off as first person shows it.
-func (f *FirstPerson) off(placed []rig.Mat) *Item {
-	return drawnBow(f.gripped(), placed[OffHand.bone()], placed[MainHand.bone()], f.Pose.StringDraw, f.Pose.ArrowFan, stringFirst)
+	return drawnBow(f.Off, placed[OffHand.bone()], placed[MainHand.bone()], f.Pose.StringDraw, f.Pose.ArrowFan)
 }
 
 // BowNock gives where in the world the string of the bow in the off hand
@@ -278,15 +268,6 @@ func (f *FirstPerson) off(placed []rig.Mat) *Item {
 // holding no bow.
 func (f *Figure) BowNock() (at [3]float64, ok bool) {
 	if f.Off == nil || f.Off.bow == nil || f.Model.Kind != nil {
-		return at, false
-	}
-	placed := f.place()
-	return nockOf(placed[OffHand.bone()], f.off(placed)), true
-}
-
-// BowNock is Figure.BowNock as first person shows it.
-func (f *FirstPerson) BowNock() (at [3]float64, ok bool) {
-	if f.Off == nil || f.Off.bow == nil || f.Build {
 		return at, false
 	}
 	placed := f.place()

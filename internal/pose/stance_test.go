@@ -199,19 +199,15 @@ func TestReadyGivesWayInTheWaterAndInARoll(t *testing.T) {
 
 // Ready's tilt of the blade plays only while the body stands still
 // (#232). On foot (a walk, a run or a sprint) the body holds the loop's
-// first key, the still Ready, in third and first person alike. The change
+// first key, the still Ready. The change
 // takes the blending file's crossfade between Ready and walking, a frame
 // at a time with no jump, and standing still again plays the loop from
 // its first key.
 func TestReadyTiltsOnlyStandingStill(t *testing.T) {
-	first := func(fp bool, name string) float64 {
-		keys := Ready.Keys
-		if fp {
-			keys = Ready.FP
-		}
-		v, ok := keys[0].Value(JointNamed(name))
+	first := func(name string) float64 {
+		v, ok := Ready.Keys[0].Value(JointNamed(name))
 		if !ok {
-			t.Fatalf("Ready's first key does not set %s (first person %v)", name, fp)
+			t.Fatalf("Ready's first key does not set %s", name)
 		}
 		return v
 	}
@@ -220,11 +216,8 @@ func TestReadyTiltsOnlyStandingStill(t *testing.T) {
 	// Standing, the loop plays: half way round the blade is tilted in.
 	var a Animator
 	settle(&a, fight, Ready.Length()/2)
-	if p := a.Pose(); math.Abs(deg(p, "WristBend")-first(false, "WristBend")) < 3 {
+	if p := a.Pose(); math.Abs(deg(p, "WristBend")-first("WristBend")) < 3 {
 		t.Fatalf("standing half way round the loop, WristBend is %v: the loop does not play", deg(p, "WristBend"))
-	}
-	if fp, _ := a.FirstPerson(); math.Abs(deg(fp, "WristBend")-first(true, "WristBend")) < 3 {
-		t.Fatalf("first person standing half way round the loop, WristBend is %v", deg(fp, "WristBend"))
 	}
 	for _, speed := range []float64{3, 9, 14} { // walk, run, sprint
 		b := a
@@ -243,15 +236,9 @@ func TestReadyTiltsOnlyStandingStill(t *testing.T) {
 		for _, after := range []float64{0, 0.4, 1.1, 1.9} {
 			settle(&b, on, after)
 			p := b.Pose()
-			fp, _ := b.FirstPerson()
 			for _, j := range tilt {
-				if got, want := deg(p, j), first(false, j); math.Abs(got-want) > 1e-6 {
+				if got, want := deg(p, j), first(j); math.Abs(got-want) > 1e-6 {
 					t.Errorf("speed %v, %v s later: %s is %v, want the still Ready's %v", speed, after, j, got, want)
-				}
-			}
-			for _, j := range []string{"WristBend", "WristRoll"} {
-				if got, want := deg(fp, j), first(true, j); math.Abs(got-want) > 1e-6 {
-					t.Errorf("speed %v, %v s later, first person: %s is %v, want %v", speed, after, j, got, want)
 				}
 			}
 		}
@@ -278,17 +265,15 @@ func TestReadyTiltsOnlyStandingStill(t *testing.T) {
 // shield up flat like a lid and drives its edge into the ground.
 func TestTheShieldHandHasNoWrist(t *testing.T) {
 	for _, a := range []*Action{Slash, Ready} {
-		for _, keys := range [][]Key{a.Keys, a.FP} {
-			for i := range keys {
-				for _, j := range []string{"WristBendL", "WristSideL", "WristRollL", "ForearmRollL"} {
-					if v, ok := keys[i].Value(JointNamed(j)); ok {
-						t.Errorf("%s key %d at %v s sets %s to %v", a.Name, i+1, keys[i].At, j, v)
-					}
+		for i := range a.Keys {
+			for _, j := range []string{"WristBendL", "WristSideL", "WristRollL", "ForearmRollL"} {
+				if v, ok := a.Keys[i].Value(JointNamed(j)); ok {
+					t.Errorf("%s key %d at %v s sets %s to %v", a.Name, i+1, a.Keys[i].At, j, v)
 				}
 			}
 		}
 	}
-	// And the pose's left wrist stays at 0 through each, in both views.
+	// And the pose's left wrist stays at 0 through it.
 	for _, a := range []*Action{Slash} {
 		var an Animator
 		in := Input{Ground: true, Ready: true}
@@ -296,12 +281,8 @@ func TestTheShieldHandHasNoWrist(t *testing.T) {
 		an.Start(a)
 		for range int(a.Length()/StrikeFrame) + 1 {
 			an.Advance(in, StrikeFrame)
-			p := an.Pose()
-			fp, _ := an.FirstPerson()
-			for _, q := range []Pose{p, fp} {
-				if q.WristBend[Left] != 0 || q.WristSide[Left] != 0 || q.WristRoll[Left] != 0 || q.ForearmRoll[Left] != 0 {
-					t.Fatalf("%s: the left wrist turns: %v %v %v %v", a.Name, q.WristBend[Left], q.WristSide[Left], q.WristRoll[Left], q.ForearmRoll[Left])
-				}
+			if q := an.Pose(); q.WristBend[Left] != 0 || q.WristSide[Left] != 0 || q.WristRoll[Left] != 0 || q.ForearmRoll[Left] != 0 {
+				t.Fatalf("%s: the left wrist turns: %v %v %v %v", a.Name, q.WristBend[Left], q.WristSide[Left], q.WristRoll[Left], q.ForearmRoll[Left])
 			}
 		}
 	}

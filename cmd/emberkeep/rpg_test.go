@@ -129,7 +129,7 @@ func TestTheMenuKeysLeaveChippingAlone(t *testing.T) {
 	}
 	// Keys the game already reads for something else (main.go, fight.go).
 	taken := []int32{rl.KeyC, rl.KeyW, rl.KeyA, rl.KeyS, rl.KeyD, rl.KeyQ, rl.KeyE, rl.KeyR, rl.KeyT, rl.KeyG,
-		rl.KeyZ, rl.KeyY, rl.KeyL, rl.KeyX, rl.KeyF, rl.KeyV, rl.KeyH, rl.KeyB, rl.KeyTab, rl.KeySpace}
+		rl.KeyZ, rl.KeyY, rl.KeyL, rl.KeyX, rl.KeyF, rl.KeyH, rl.KeyB, rl.KeyTab, rl.KeySpace}
 	for _, rk := range rpgKeys {
 		if want[rk.key] != rk.pane {
 			t.Errorf("key %d opens %d", rk.key, rk.pane)

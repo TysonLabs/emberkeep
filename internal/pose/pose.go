@@ -154,8 +154,8 @@ type Input struct {
 	LookUp  float64 // where the eyes look, above level
 	Roll    float64 // how far through a dodge roll: 0 for none, up to 1
 	Ready   bool    // in fighting mode: the body takes the Ready stance
-	// Rest is what the body rests in between blows in fighting mode, in
-	// third person, and how it stands in Build Mode (relaxed.go, #270):
+	// Rest is what the body rests in between blows in fighting mode, and
+	// how it stands in Build Mode (relaxed.go, #270):
 	// RestGuard, the zero value, holds the Ready guard as tools show the
 	// clips; the game gives RestFor the weapon held.
 	Rest Rest
@@ -164,7 +164,7 @@ type Input struct {
 	// on the ground (ik.go).
 	Facing float64
 	// Aim is where the upper body aims, in radians to the right of the way
-	// the body faces, while Aiming: in fighting mode in third person, the
+	// the body faces, while Aiming: in fighting mode, the
 	// chest and the head turn toward it within the aim limits (aim.go).
 	Aim    float64
 	Aiming bool
@@ -210,19 +210,10 @@ type Animator struct {
 	// Body is the body being animated. The zero value means Standard.
 	Body Body
 
-	// fp, while FirstPerson works out a pose, takes the first-person
-	// blocks' placement offsets; nil otherwise, and they are not laid.
-	fp *Offsets
-	// fpSkip is a clip whose first-person block is not laid: the one
-	// being keyed, for UnderFirstPerson.
-	fpSkip *Action
 	// loop is the stance Input.Ready takes the body into, when it is not
 	// Ready: a new movement's loop, shown by a tool (Settle).
-	loop *Action
-	// travel, while FirstPerson works out a pose with Reduced motion, is
-	// how much of an action's movement is laid: 0 means all of it.
-	travel float64
-	clock  float64 // seconds the animator has run, for the idle sway
+	loop  *Action
+	clock float64 // seconds the animator has run, for the idle sway
 
 	phase  float64 // radians through the stride
 	stroke float64 // radians through the swimming stroke
@@ -267,7 +258,7 @@ type Animator struct {
 	readyW float64 // 0 to 1: how far the body has gone into the Ready stance
 	// The relaxed rest (relaxed.go): the rest asked for, the values it
 	// was last advanced with, how far the body has gone into Fighting Mode,
-	// how far the third-person body has gone into the Ready guard for a
+	// how far the body has gone into the Ready guard for a
 	// blow, 0 to 1, and how much longer the guard holds after one, in
 	// seconds. armedW stays in Fighting Mode through a dodge roll; readyW
 	// leaves the stance for the roll as before.
@@ -304,7 +295,7 @@ type Animator struct {
 	faced   bool    // facing is set
 	turnFor float64 // seconds the feet stay planted for the last turn
 	plantW  float64 // 0 to 1: how far the feet are planted
-	// plantShown is how far the third-person legs reach for the planted
+	// plantShown is how far the legs reach for the planted
 	// feet: plantW, eased in for the relaxed rest (#270); plantIn is its
 	// value last frame.
 	plantShown, plantIn float64
@@ -406,9 +397,8 @@ func (a *Animator) Advance(in Input, dt float64) {
 	// faster body takes longer strides.
 	a.phase = math.Mod(a.phase+speed*dt/((strideBase+strideGain*speed)*a.body().scale())*2*math.Pi, 2*math.Pi)
 	a.stroke = math.Mod(a.stroke+(0.55+0.09*speed)*dt*2*math.Pi, 2*math.Pi)
-	// Keep the original breath clock for Pose and first person. The relaxed
-	// rest has a clock of its own, so its tunable period cannot leak into
-	// FirstPerson or a RestGuard pose.
+	// Keep the original breath clock for Pose. The relaxed rest has a clock
+	// of its own, so its tunable period cannot leak into a RestGuard pose.
 	a.breath = math.Mod(a.breath+breathRate*dt*2*math.Pi, 2*math.Pi)
 	a.calmBreath = math.Mod(a.calmBreath+a.breathStep(dt), 2*math.Pi)
 	if a.moving < 0.02 && speed == 0 {
@@ -649,6 +639,21 @@ func through(v *[8]float64, t float64) float64 {
 // run is how much of the stride is a run, from 0 for a walk to 1.
 func (a *Animator) run() float64 { return ease((a.speed - stroll) / (jog - stroll)) }
 
+// Gait is the stride as the sounds of the feet follow it: how far through
+// it the body is, how much the body is striding, and how fast.
+type Gait struct {
+	Phase    float64 // radians through the stride; a step every half turn
+	Moving   float64 // 0 standing, 1 striding; fades to 0 in the air or the water
+	Grounded float64 // 1 on the ground, 0 in the air or the water
+	Speed    float64 // blocks a second over the ground
+}
+
+// Gait gives the stride now.
+func (a *Animator) Gait() Gait {
+	grounded := (1 - a.air) * (1 - a.swim)
+	return Gait{Phase: a.phase, Moving: a.moving * grounded, Grounded: grounded, Speed: a.speed}
+}
+
 // gait returns the stride for the speed the body is going at.
 func (a *Animator) gait() gait {
 	if a.speed <= jog {
@@ -757,16 +762,10 @@ func (a *Animator) Pose() Pose {
 func (a *Animator) poseFK() Pose {
 	l := a.stride()
 
-	// Grounded movement is drawn in third person only (leans.go): the
-	// first-person pose is as it was before it.
-	third := a.fp == nil
 	// A landing crouch: the thighs come forward and the knees fold, so the
-	// feet stay under the body. Third person comes up out of it over the
-	// landing settle.
-	crouch := a.crouch
-	if third {
-		crouch = a.grounded.shown
-	}
+	// feet stay under the body. It comes up out of it over the landing
+	// settle.
+	crouch := a.grounded.shown
 	if crouch > 0 {
 		for side := range l.hip {
 			l.hip[side] += 0.75 * crouch
@@ -776,9 +775,7 @@ func (a *Animator) poseFK() Pose {
 		}
 		l.lean += 0.3 * crouch
 	}
-	if third {
-		a.groundedLegs(&l, a.leans)
-	}
+	a.groundedLegs(&l, a.leans)
 	air, swim := ease(a.air), ease(a.swim)
 	if air > 0 {
 		f := a.flight()
@@ -791,7 +788,7 @@ func (a *Animator) poseFK() Pose {
 
 	b := a.body()
 	breath := 0.5 - 0.5*math.Cos(a.breath)
-	if third && a.relaxed() {
+	if a.relaxed() {
 		breath = 0.5 - 0.5*math.Cos(a.calmBreath)
 	}
 	p := Pose{
@@ -801,7 +798,7 @@ func (a *Animator) poseFK() Pose {
 		Hip: l.hip, HipOut: l.hipOut, Knee: l.knee, Arm: l.arm, ArmOut: l.armOut, Elbow: l.elbow,
 		Breath:  breath,
 		Armed:   ease(a.armedW),
-		Relaxed: third && a.relaxed(),
+		Relaxed: a.relaxed(),
 		Blended: [3]float64{a.moving, air, swim},
 	}
 	for side := range p.Knee {
@@ -841,14 +838,9 @@ func (a *Animator) poseFK() Pose {
 	a.stance(&p, move)
 	a.overlay(&p, move)
 	a.ground(&p, move) // a clip's own legs (ground.go)
-	if third {
-		a.groundedLean(&p, a.leans)
-		a.aimTwist(&p) // the aim twist is drawn in third person only
-	}
-
-	if third {
-		a.standOnFeet(&p, move)
-	}
+	a.groundedLean(&p, a.leans)
+	a.aimTwist(&p)
+	a.standOnFeet(&p, move)
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends

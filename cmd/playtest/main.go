@@ -8,7 +8,7 @@
 // docs/playtest-journal.md).
 //
 // With -print it only writes the scene, as a file for data/playtest. What
-// follows "--" goes to the game, for example -- -third. See docs/playtesting.md.
+// follows "--" goes to the game, for example -- -hour 12. See docs/playtesting.md.
 package main
 
 import (

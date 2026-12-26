@@ -50,7 +50,6 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `effects/abilities.json` | 1 | `cmd/internal/impact` (`abilities.go`) | "Ability effects" in [Clip files](animation.md) |
 | `effects/beats.json` | 1 | `cmd/internal/impact` (`beats.go`) | "The four beats" in [Clip files](animation.md) |
 | `effects/loot.json` | 1 | `cmd/internal/impact` (`loot.go`) | "Loot on the ground" in [ui.md](ui.md#loot-on-the-ground) |
-| `viewmodel/viewmodel.json` | 1 | `cmd/internal/viewmodel` | "The first-person view" in [Clip files](animation.md) |
 | `checks/checks.json` (the playground only) | 1 | `cmd/internal/animcheck` | "Checks as JSON" in [the playground](playground.md), and "Trying changes without building the game" in [Clip files](animation.md) |
 | `codex/*.json`, and `codex/weapons/<id>.json` and `codex/mixes/<id>.json` with only `entries` | 1 | `internal/codex` | [The Codex](codex.md) |
 | `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
@@ -654,6 +653,7 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
   A field inside a section that is left out is not named again. A
   misspelt or unknown field, or a value of the wrong type, is named
   first and alone: a misspelling is often the cause of a field left out.
+- `viewmodel/viewmodel.json`, from before #641, is ignored, whatever is in it.
 - `keep/keep.json` is checked with the Keep's reader (#383).
 - `pieces/*.json` are checked with the pieces' reader (#459), each file
   on its own.

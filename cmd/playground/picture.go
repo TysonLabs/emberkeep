@@ -13,8 +13,8 @@ import (
 
 // Ctrl+P saves the window's picture, as it is drawn, for design reviews.
 // The file is named for what it shows, so a folder of them sorts and reads
-// without opening them: the character, the movement, the view and the
-// time, such as "ironbound-slash-first-person-332ms.png". A name already
+// without opening them: the character, the movement and the time,
+// such as "ironbound-slash-332ms.png". A name already
 // taken gets "-2", "-3" and so on: a picture is never written over.
 
 // savePicture saves the frame just drawn, and gives the file it saved.
@@ -38,14 +38,11 @@ func (v *viewer) savePicture() (string, error) {
 }
 
 // pictureWords are the parts of a picture's name: the character, the
-// movement, the view, and the time through the movement if it has one.
+// movement, and the time through the movement if it has one.
 func (v *viewer) pictureWords() []string {
 	words := []string{v.models[v.model].Name, v.motions[v.motion]}
 	if v.posed.on {
 		words[1] += " posing"
-	}
-	if v.beast.Kind == nil {
-		words = append(words, viewNames[v.view])
 	}
 	if v.clip != nil && v.beast.Kind == nil {
 		_, into := v.clip.cycle(v.clock)

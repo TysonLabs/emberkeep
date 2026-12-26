@@ -156,17 +156,13 @@ func TestAnAbilityEffectIsTheSameHoweverItsMomentIsReached(t *testing.T) {
 	}
 }
 
-func TestTheVFXSheetShowsEveryAbilityInBothViews(t *testing.T) {
+func TestTheVFXSheetShowsEveryAbility(t *testing.T) {
 	shots := vfxSheetShots()
-	if len(shots) != 2*len(abilityShows) {
+	if len(shots) != len(abilityShows) {
 		t.Fatalf("%d pictures for %d effects", len(shots), len(abilityShows))
 	}
 	for i, s := range shots {
-		want := thirdView
-		if i%2 == 1 {
-			want = firstView
-		}
-		if s.view != want || s.ability != abilityShows[i/2].ability || s.t <= 0 {
+		if s.ability != abilityShows[i].ability || s.t <= 0 {
 			t.Errorf("picture %d: %+v", i, s)
 		}
 	}

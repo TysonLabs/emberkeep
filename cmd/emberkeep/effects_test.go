@@ -404,7 +404,7 @@ func TestASwingThrowsFromTheBladesTipAndLaysItsTrail(t *testing.T) {
 			ds = append(ds, g.thrown.Pieces()...)
 			_, tip, _ = g.ownBody().BladeLine()
 		}
-		g.followTrails(1.0/60, nil, g.ownBody())
+		g.followTrails(1.0/60, g.ownBody())
 		laid = max(laid, g.trail.Pieces())
 	}
 	if len(ds) == 0 {
@@ -423,7 +423,7 @@ func TestASwingThrowsFromTheBladesTipAndLaysItsTrail(t *testing.T) {
 	}
 	for t0 := 0.0; t0 < 0.5; t0 += 1.0 / 60 {
 		g.animate(1.0 / 60)
-		g.followTrails(1.0/60, nil, g.ownBody())
+		g.followTrails(1.0/60, g.ownBody())
 	}
 	if n := g.trail.Pieces(); n != 0 {
 		t.Errorf("%d pieces of trail long after the swing", n)
@@ -447,7 +447,7 @@ func TestARollStopsTheSwingsTrailAndChip(t *testing.T) {
 	laid := 0
 	for t0 := 0.0; t0 < pose.Slash.HitTime()+0.02; t0 += 1.0 / 60 {
 		g.animate(1.0 / 60)
-		g.followTrails(1.0/60, nil, g.ownBody())
+		g.followTrails(1.0/60, g.ownBody())
 		laid = max(laid, g.trail.Pieces())
 	}
 	if act, _, _, _ := g.anim.Acting(); act != pose.Slash || !g.anim.Tucked() {

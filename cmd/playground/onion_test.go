@@ -39,7 +39,7 @@ func TestTheKeysAroundAMoment(t *testing.T) {
 }
 
 // The ghosts follow the keys as the bar lays them out: later by the hold
-// after the hit; and the first-person keys while those are posed.
+// after the hit.
 func TestOnionKeysAreTheTrackPosedOnTheClock(t *testing.T) {
 	v := posingSlash(t, 0.15)
 	keys := v.onionKeys()
@@ -53,25 +53,6 @@ func TestOnionKeysAreTheTrackPosedOnTheClock(t *testing.T) {
 		}
 		if keys[i] < start-1e-9 {
 			t.Errorf("key %d before the playing", i)
-		}
-	}
-	v.toggleTrack()
-	if got := len(v.onionKeys()); got != len(pose.Slash.FP) {
-		t.Errorf("posing first person: %d ghost keys, want %d", got, len(pose.Slash.FP))
-	}
-}
-
-func TestOnionKeysReturnToTheOwnTrackAfterPosing(t *testing.T) {
-	v := posingSlash(t, 0.15)
-	v.toggleTrack()
-	v.togglePose()
-	keys := v.onionKeys()
-	if len(keys) != len(pose.Slash.Keys) {
-		t.Fatalf("after posing: %d ghost keys, want %d", len(keys), len(pose.Slash.Keys))
-	}
-	for i, k := range pose.Slash.Keys {
-		if want := v.clockAt(k.At); math.Abs(keys[i]-want) > 1e-9 {
-			t.Errorf("after posing, key %d at %v, want own-track key at %v", i, keys[i], want)
 		}
 	}
 }
@@ -125,65 +106,22 @@ func TestOnionPathsTickTheEdgeEveryFrame(t *testing.T) {
 	}
 }
 
-// The first-person paths follow the viewmodel: the last point of the
-// weapon fist's path is where the viewmodel at the end of the playing
-// puts the fist.
-func TestFirstPersonOnionPathsFollowTheViewmodel(t *testing.T) {
+// The paths run over the whole playing: the last points are where the
+// figure at its end has the tip and the fist.
+func TestThePathsEndWhereTheFigureDoes(t *testing.T) {
 	v := posingSlash(t, 0.15)
-	v.models[v.model].Rig = pose.Standard.Rig()
-	who := &figure.Figure{Model: &v.models[v.model], Pose: v.anim.Pose()}
-	const yaw, pitch = 0.3, -0.1
-	firstAt := func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson {
-		return viewmodelOf(who, p, off, g, false, yaw, pitch)
-	}
-	v.traceFirst(who, firstAt)
-	from, to := v.playing()
-	if want := int(math.Ceil((to-from)/pathStep-nearly)) + 1; len(v.onion.fp.fist) != want {
-		t.Fatalf("%d first-person points, want %d", len(v.onion.fp.fist), want)
-	}
-	mo := v.clip.at(to)
-	p, off := mo.anim.FirstPerson()
-	want := firstAt(p, off, mo.anim.Gait()).Fist(figure.MainHand)
-	got := v.onion.fp.fist[len(v.onion.fp.fist)-1]
-	for i, c := range []float32{got.X, got.Y, got.Z} {
-		if math.Abs(float64(c)-want[i]) > 1e-5 {
-			t.Errorf("the last first-person fist point[%d] is %v, want %v", i, c, want[i])
-		}
-	}
-	// The third-person fist path is not the first-person one.
+	useIronbound(t, v)
+	who := v.personNow()
 	v.tracePaths(who)
-	if len(v.onion.fist) == 0 || v.onion.fist[0] == v.onion.fp.fist[0] {
-		t.Error("the third-person fist path is missing or is the first-person one")
+	from, to := v.playing()
+	if want := int(math.Ceil((to-from)/pathStep-nearly)) + 1; len(v.onion.main) != want || len(v.onion.fist) != want {
+		t.Fatalf("%d and %d points, want %d", len(v.onion.main), len(v.onion.fist), want)
 	}
-}
-
-// A hit shakes the first-person camera after the paths have first been
-// traced. The cached paths must turn with it, as the viewmodel does.
-func TestFirstPersonOnionPathsFollowCameraShake(t *testing.T) {
-	v := posingSlash(t, 0.15)
-	v.models[v.model].Rig = pose.Standard.Rig()
-	who := &figure.Figure{Model: &v.models[v.model], Pose: v.anim.Pose()}
-	firstAt := func(yaw, pitch float64) func(pose.Pose, pose.Offsets, pose.Gait) *figure.FirstPerson {
-		return func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson {
-			return viewmodelOf(who, p, off, g, false, yaw, pitch)
+	g := v.ghostAt(who, to)
+	last := v.onion.main[len(v.onion.main)-1]
+	for i, c := range []float32{last.X, last.Y, last.Z} {
+		if want := g.Tip(figure.MainHand)[i]; math.Abs(float64(c)-want) > 1e-5 {
+			t.Errorf("the tip's path ends at %v on axis %d, want %v", c, i, want)
 		}
-	}
-	v.traceFirst(who, firstAt(0, 0))
-	before := v.onion.fp.fist[0]
-
-	const yaw, pitch = 0.2, -0.1
-	v.traceFirst(who, firstAt(yaw, pitch))
-	got := v.onion.fp.fist[0]
-	from, _ := v.playing()
-	mo := v.clip.at(from)
-	p, off := mo.anim.FirstPerson()
-	want := viewmodelOf(who, p, off, mo.anim.Gait(), false, yaw, pitch).Fist(figure.MainHand)
-	for i, c := range []float32{got.X, got.Y, got.Z} {
-		if math.Abs(float64(c)-want[i]) > 1e-5 {
-			t.Errorf("the shaken first-person fist point[%d] is %v, want %v", i, c, want[i])
-		}
-	}
-	if got == before {
-		t.Error("the first-person paths stayed at the unshaken camera angle")
 	}
 }

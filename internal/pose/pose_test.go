@@ -574,3 +574,26 @@ func TestADodgeRollKeepsTheSolesAboveTheGround(t *testing.T) {
 		}
 	}
 }
+
+// The stride the footsteps follow: none for a body that stands, the speed
+// and the phase of one that walks, and none in the air.
+func TestTheGaitFollowsTheStride(t *testing.T) {
+	var a Animator
+	settle(&a, Input{Ground: true}, 1)
+	if g := a.Gait(); g.Moving != 0 || g.Grounded != 1 {
+		t.Errorf("standing: %+v", g)
+	}
+	settle(&a, Input{Ground: true, Forward: 4.3}, 1)
+	walk := a.Gait()
+	if walk.Moving < 0.9 || walk.Grounded != 1 || math.Abs(walk.Speed-4.3) > 0.3 {
+		t.Errorf("walking: %+v", walk)
+	}
+	settle(&a, Input{Ground: true, Forward: 4.3}, 0.1)
+	if g := a.Gait(); g.Phase == walk.Phase {
+		t.Error("the phase stands still in a walk")
+	}
+	settle(&a, Input{Forward: 4.3}, 1)
+	if g := a.Gait(); g.Moving > 0.1 || g.Grounded > 0.1 {
+		t.Errorf("in the air: %+v", g)
+	}
+}

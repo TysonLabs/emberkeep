@@ -56,8 +56,7 @@ func NewProp(kind PropKind, upload bool) *Prop {
 // HidesWeapon says the prop is held in place of what the right hand has.
 func (p *Prop) HidesWeapon() bool { return p != nil && p.Kind != BeaterProp }
 
-// at gives where a prop is, from the placed bones of a body or of a pair of
-// first-person arms.
+// at gives where a prop is, from the placed bones of a body.
 func (p *Prop) at(placed []rig.Mat) rig.Mat {
 	right, left := placed[pose.BoneGripR], placed[pose.BoneGripL]
 	switch p.Kind {

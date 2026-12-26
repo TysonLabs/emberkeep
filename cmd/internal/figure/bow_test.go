@@ -48,7 +48,7 @@ func TestTheBowBendsAsItsStringIsDrawn(t *testing.T) {
 	restLong := long(&rest)
 	for _, pull := range []float64{0.5, 0.7, 0.9} {
 		fist := rig.Shift(-pull, 0, 0)
-		b := drawnBow(it, rig.Shift(0, 0, 0), fist, 1, 0, stringThird).bow
+		b := drawnBow(it, rig.Shift(0, 0, 0), fist, 1, 0).bow
 		at := b.string()
 		if apart(at, [3]float64{-pull + 0.1, 0, 0}) > 1e-9 {
 			t.Errorf("drawn %v, the string is at %v", pull, at)
@@ -75,7 +75,7 @@ func TestTheArrowsOnTheString(t *testing.T) {
 		held, fan float64
 		want      int
 	}{{0, 0, 0}, {1, 0, 1}, {1, 12, 3}, {0, 12, 0}} {
-		b := drawnBow(it, rig.Shift(0, 0, 0), rig.Shift(-0.8, 0, 0), c.held, c.fan, stringThird).bow
+		b := drawnBow(it, rig.Shift(0, 0, 0), rig.Shift(-0.8, 0, 0), c.held, c.fan).bow
 		if got := countPieces(bowPiecesOf(b), bowArrow); got != c.want {
 			t.Errorf("held %v, fan %v: %d arrows, want %d", c.held, c.fan, got, c.want)
 		}
@@ -83,27 +83,17 @@ func TestTheArrowsOnTheString(t *testing.T) {
 }
 
 // Every shot of the Bow draws the string to the hand by its full draw and
-// lets it go at the loose, in both views.
+// lets it go at the loose.
 func TestEveryShotDrawsTheStringAndLetsItGo(t *testing.T) {
 	for _, s := range silhouetteSkills(progress.Bow) {
 		if s.Shot == nil && s.Act.Name != "volley" {
 			continue
 		}
-		for _, first := range []bool{false, true} {
-			at := func(sec float64) float64 {
-				a := playedTo(s.Act, sec)
-				p := a.Pose()
-				if first {
-					p, _ = a.FirstPerson()
-				}
-				return p.StringDraw
-			}
-			if v := at(s.Act.WindUp); v < 0.99 {
-				t.Errorf("%s, first person %v: at the full draw the string is %.2f in the hand", s.Name, first, v)
-			}
-			if v := at(s.Act.HitTime() + 0.001); v > 0.01 {
-				t.Errorf("%s, first person %v: after the loose the string is still %.2f in the hand", s.Name, first, v)
-			}
+		if v := poseAt(s.Act, s.Act.WindUp).StringDraw; v < 0.99 {
+			t.Errorf("%s: at the full draw the string is %.2f in the hand", s.Name, v)
+		}
+		if v := poseAt(s.Act, s.Act.HitTime()+0.001).StringDraw; v > 0.01 {
+			t.Errorf("%s: after the loose the string is still %.2f in the hand", s.Name, v)
 		}
 	}
 }

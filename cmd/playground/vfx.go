@@ -240,12 +240,10 @@ func pickGround(material, ground string, materialGiven, groundGiven bool) (world
 	return b, nil
 }
 
-// camSpec is what -cam asks for: the first-person view, or where the
-// third-person camera stands.
+// camSpec is where -cam puts the camera, and its preset's name.
 type camSpec struct {
-	name  string
-	first bool
-	cam   camera
+	name string
+	cam  camera
 }
 
 // The camera presets' heights, in degrees above level.
@@ -255,7 +253,7 @@ const (
 	minPitch = -10.0
 )
 
-// camPresets are the cameras -cam names, besides first.
+// camPresets are the cameras -cam names.
 var camPresets = []camSpec{
 	{name: "third", cam: homeCamera},
 	{name: "top", cam: pitched(90, topPitch, homeCamera.zoom)},
@@ -272,7 +270,7 @@ func pitched(angle, pitch, zoom float64) camera {
 
 // camNames lists what -cam takes.
 func camNames() string {
-	n := []string{"first"}
+	var n []string
 	for _, c := range camPresets {
 		n = append(n, c.name)
 	}
@@ -283,9 +281,6 @@ func camNames() string {
 // the character (0 in front, 90 on its right), degrees above level, and
 // blocks from the middle of what it looks at.
 func parseCam(s string) (camSpec, error) {
-	if strings.EqualFold(s, "first") {
-		return camSpec{name: "first", first: true}, nil
-	}
 	for _, c := range camPresets {
 		if strings.EqualFold(c.name, s) {
 			return c, nil
@@ -318,18 +313,10 @@ func parseCam(s string) (camSpec, error) {
 	return camSpec{name: s, cam: camera{angle: yaw, rise: math.Tan(p), zoom: 1, dist: dist}}, nil
 }
 
-// checkCam checks -cam against -view and -angle, which also say where the
-// camera is, and against a sheet, which has no first-person view.
-func checkCam(c camSpec, given func(string) bool, view string, sheet bool) error {
-	switch {
-	case given("angle"):
+// checkCam checks -cam against -angle, which also says where the camera is.
+func checkCam(given func(string) bool) error {
+	if given("angle") {
 		return errors.New("-cam and -angle both say where the camera stands: give one")
-	case c.first && sheet:
-		return errors.New("-cam first: a sheet of views or a line-up (-out with no -motion) draws from outside; with -motion, -out -cam first makes a first-person sheet")
-	case c.first && given("view") && view != "first":
-		return fmt.Errorf("-cam first and -view %s say different views: give one", view)
-	case !c.first && given("view") && view == "first":
-		return fmt.Errorf("-cam %s places the third-person camera, and -view first shows none", c.name)
 	}
 	return nil
 }

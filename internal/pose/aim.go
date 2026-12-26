@@ -6,10 +6,9 @@ import (
 )
 
 // The upper body aims apart from the legs (#235, section 4): in fighting
-// mode in third person the hips and legs face the way the body moves,
+// mode the hips and legs face the way the body moves,
 // and the chest and torso turn toward the aim, the neck and head a
-// little more. It is drawn in third person only: the first-person pose
-// is as it was before.
+// little more.
 
 // AimLimits are the values of the aim twist, from the aim block of
 // data/movement/fluidity.json (internal/fluidity gives them). Angles are

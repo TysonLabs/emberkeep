@@ -20,7 +20,7 @@ import (
 // of a window is met exactly.
 const comboFrame = 0.001
 
-// comboGame is a fighter in fighting mode, third person, on the ground,
+// comboGame is a fighter in fighting mode, on the ground,
 // that keeps what it tells the server.
 func comboGame(t *testing.T) (*game, *[]proto.Request) {
 	t.Helper()
@@ -31,7 +31,6 @@ func comboGame(t *testing.T) (*game, *[]proto.Request) {
 	asked := &[]proto.Request{}
 	g.link = linkFunc(func(r proto.Request) { *asked = append(*asked, r) })
 	g.mode = fighting
-	g.third = true
 	g.tick(physics.Input{}) // on the ground
 	return g, asked
 }
@@ -329,20 +328,6 @@ func TestTheGameLandsEachStepsHit(t *testing.T) {
 		if math.Abs(hits[i]-want[i]) > 1 { // frames add up to a ms off
 			t.Errorf("the hits came at %v ms, want %v", hits, want)
 		}
-	}
-}
-
-// First person plays the combo as third person does (#243): the same
-// clips, the same steps.
-func TestFirstPersonPlaysTheCombo(t *testing.T) {
-	g, asked := comboGame(t)
-	g.third = false
-	g.click()
-	g.play(300)
-	g.click()
-	g.play(361)
-	if got := stepsTold(*asked); !slices.Equal(got, [][2]int{{0, 0}, {1, 500}}) || acting(g) != pose.ComboBroken {
-		t.Errorf("strikes %v, body does %v", got, actName(g))
 	}
 }
 

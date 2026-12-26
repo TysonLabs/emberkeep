@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -120,21 +119,6 @@ func TestSnapPicksAnAttacksMoments(t *testing.T) {
 	}
 }
 
-// A creature is forced to third person even when -view asks for another
-// view, so the saved sheet's title must describe the picture it contains.
-func TestCreatureSnapTitleUsesItsActualView(t *testing.T) {
-	v := viewer{
-		models:  []figure.Model{{Name: "Cinderhound", Kind: creature.Cinderhound}},
-		motions: []string{"attack"},
-		beast:   creature.Animator{Kind: creature.Cinderhound},
-		view:    firstView,
-	}
-	got := v.shotTitleFor([]string{"hit"})
-	if !strings.Contains(got, "third person") || strings.Contains(got, "first person") {
-		t.Errorf("the forced third-person creature picture is titled %q", got)
-	}
-}
-
 // The sheet of telegraphs shows the design's moments, or times in ms.
 func TestTheTelegraphSheetsMoments(t *testing.T) {
 	cols, err := telegraphColumns(nil)
@@ -161,7 +145,7 @@ func TestTheTelegraphSheetRejectsOtherOptions(t *testing.T) {
 	if err := checkTelegraphSheetOptions([]string{"at", "ground", "telegraphs"}); err != nil {
 		t.Errorf("the sheet's own options were rejected: %v", err)
 	}
-	for _, name := range []string{"cell", "data", "frames", "hold", "light", "models", "pictures", "pose", "reduced", "tune", "view"} {
+	for _, name := range []string{"cell", "data", "frames", "hold", "light", "models", "pictures", "pose", "reduced", "tune"} {
 		if err := checkTelegraphSheetOptions([]string{"telegraphs", name}); err == nil || !strings.Contains(err.Error(), "-"+name) {
 			t.Errorf("-%s with -telegraphs gave %v", name, err)
 		}

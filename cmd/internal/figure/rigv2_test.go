@@ -252,8 +252,7 @@ func testModels(t *testing.T) (names []string, sculpts []*sculpt) {
 
 // Every voxel of every character, and every held item, is where it was
 // before rig v2, in every pose a shipped clip or movement takes (recorded
-// on main before rig v2: internal/pose proves the poses are the same), in
-// third person and in first person.
+// on main before rig v2: internal/pose proves the poses are the same).
 func TestOldPosesDrawTheSameVoxels(t *testing.T) {
 	names, poses := v1Poses(t)
 	modelNames, sculpts := testModels(t)
@@ -421,56 +420,37 @@ func TestTheWristLineIsTheFistOnEveryCharacter(t *testing.T) {
 	}
 }
 
-// The fist rule's readout (FistSight) looks at the fist where it is: the
-// same points as before rig v2 while the wrist is straight, and with the
-// wrist bent, the bent fist.
-func TestFistSightFollowsTheFist(t *testing.T) {
-	f := firstPerson(t)
-	placed := f.place()
-	fore, hand := placed[pose.BoneForearmL], placed[pose.BoneHandL]
-	for _, corner := range [][2][3]float64{{{-2, -8, -2}, fistLo}, {{2, -5, 2}, fistHi}} {
-		old, now := corner[0], corner[1]
-		for k := range 3 {
-			old[k], now[k] = old[k]*vox, now[k]*vox
-		}
-		if d := dist(fore.Apply(old), hand.Apply(now)); d > 1e-9 {
-			t.Errorf("a corner of the fist is %v blocks from where it was", d)
-		}
-	}
-	// A shield too small to hide anything, so every point tried is seen.
-	small := *f.Off
-	small.Lo, small.Hi = [3]float64{}, [3]float64{1e-6, 1e-6, 1e-6}
-	f.Off = &small
-	seen, tried, ok := f.FistSight()
-	if !ok || tried == 0 || len(seen) != tried {
-		t.Fatalf("%d points seen of %d", len(seen), tried)
-	}
-	f.Pose.WristBend[pose.Left] = 50 * math.Pi / 180
-	bent, triedBent, _ := f.FistSight()
-	if fmt.Sprint(seen, tried) == fmt.Sprint(bent, triedBent) {
-		t.Error("the readout did not change with the wrist bent")
-	}
-	// Each point seen lies on the bent fist's box, in the hand's frame.
-	hand = f.place()[pose.BoneHandL]
-	inv := func(w [3]float64) (q [3]float64) { // the hand's frame has no scale here
-		o := hand.Origin()
-		for k := range 3 {
-			var e [3]float64
-			e[k] = 1
-			ax := hand.Apply(e)
-			for m := range 3 {
-				q[k] += (w[m] - o[m]) * (ax[m] - o[m])
+// fistLo and fistHi are the corners of a bare or gloved left fist, in voxels
+// of 1/16 block, in the frame of the hand that carries it: the wrist, the
+// hand's joint, is the top of the fist, pose.WristUp above the end. The
+// Emberforged's knuckle spikes stand out of it.
+var fistLo, fistHi = [3]float64{-2, -pose.WristUp / vox, -2}, [3]float64{2, 0, 2}
+
+// The hand hangs from the forearm where the fist was before rig v2 while
+// the wrist is straight, and bends away from it with the wrist.
+func TestTheHandFollowsTheWrist(t *testing.T) {
+	m := newModel("test", "", gearSets[1].sculpt(), false)
+	var a pose.Animator
+	a.Settle(pose.Motions["stand"])
+	f := &Figure{Model: &m, Pose: a.Pose()}
+	apart := func() (most float64) {
+		placed := f.place()
+		fore, hand := placed[pose.BoneForearmL], placed[pose.BoneHandL]
+		for _, corner := range [][2][3]float64{{{-2, -8, -2}, fistLo}, {{2, -5, 2}, fistHi}} {
+			old, now := corner[0], corner[1]
+			for k := range 3 {
+				old[k], now[k] = old[k]*vox, now[k]*vox
 			}
+			most = max(most, dist(fore.Apply(old), hand.Apply(now)))
 		}
-		return q
+		return most
 	}
-	for _, w := range bent {
-		q := inv(w)
-		for k := range 3 {
-			if q[k] < fistLo[k]*vox-1e-9 || q[k] > fistHi[k]*vox+1e-9 {
-				t.Fatalf("a point seen, %v in the hand's frame, is off the fist", q)
-			}
-		}
+	if d := apart(); d > 1e-9 {
+		t.Errorf("a corner of the fist is %v blocks from where it was", d)
+	}
+	f.Pose.WristBend[pose.Left] += 50 * math.Pi / 180
+	if d := apart(); d < 0.05 {
+		t.Errorf("with the wrist bent the fist moved only %v blocks", d)
 	}
 }
 
@@ -553,8 +533,10 @@ func TestWearingAnothersHands(t *testing.T) {
 		t.Fatal("the hand is not the other's, or the forearm changed")
 	}
 	// The spikes stand out of the left fist on its outer side, -z.
-	if way.fistLo[2] >= fistLo[2]*vox || ember.fistLo != way.fistLo || ember.fistHi != way.fistHi {
-		t.Errorf("the fist box %v..%v is not the spiked hand's %v..%v", way.fistLo, way.fistHi, ember.fistLo, ember.fistHi)
+	wayLo, wayHi := boxOf(way.sculpt.parts()[pose.BoneHandL])
+	emberLo, emberHi := boxOf(ember.sculpt.parts()[pose.BoneHandL])
+	if wayLo[2] >= fistLo[2]*vox || emberLo != wayLo || emberHi != wayHi {
+		t.Errorf("the fist box %v..%v is not the spiked hand's %v..%v", wayLo, wayHi, emberLo, emberHi)
 	}
 	// A creature has no hands to give or to wear.
 	creature := Model{Name: "beast"}
@@ -576,13 +558,13 @@ func TestWearingAnothersHands(t *testing.T) {
 	sameGrid(t, "the forearm under a worn hand", legacy.sculpt.forearm, gearSets[1].sculpt().forearm)
 }
 
-// The fist FistSight looks at is the box of the hand part: for a bare or
-// gloved hand the box it always was.
+// The hand part of a bare or gloved left hand is the box it always was.
 func TestTheFistIsTheHandsBox(t *testing.T) {
 	for _, m := range Shapes()[:2] {
+		lo, hi := boxOf(m.sculpt.parts()[pose.BoneHandL])
 		for k := range 3 {
-			if math.Abs(m.fistLo[k]-fistLo[k]*vox) > 1e-9 || math.Abs(m.fistHi[k]-fistHi[k]*vox) > 1e-9 {
-				t.Errorf("%s: the fist is %v..%v, want %v..%v voxels", m.Name, m.fistLo, m.fistHi, fistLo, fistHi)
+			if math.Abs(lo[k]-fistLo[k]*vox) > 1e-9 || math.Abs(hi[k]-fistHi[k]*vox) > 1e-9 {
+				t.Errorf("%s: the fist is %v..%v, want %v..%v voxels", m.Name, lo, hi, fistLo, fistHi)
 			}
 		}
 	}

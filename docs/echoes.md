@@ -11,7 +11,7 @@ nobody, and gives nothing. The pictures and the ideas behind each are on the
 - A **clean dodge** is the server's own rule (`Dodged`): you were in the
   shape as it appeared and out of it as it hit. A step, a roll or a hop.
 - Each clean dodge of a kind of creature lights one of **three leaves**, over
-  your head or, in first person, at the top of the view. Only you see yours.
+  your head. Only you see yours.
   An attack is one leaf, however many places it hits.
 - The leaves last for the **whole run**: all waves of the training grounds,
   all rooms of a dungeon, or as long as you stay in a ward of the Keep. So a
@@ -39,8 +39,7 @@ in the Codex and which key does it. It has one sound, and each leaf has a note
   the left and right arrow keys and Enter. Y or Esc closes it.
 - **Do it now**, on a learned Echo's page of the [Codex](codex.md), closes the
   Codex and asks for it like a tile of the wheel.
-- An Echo lasts 2.6 to 3.6 seconds. In first person the view goes outside
-  for it and comes back. What you hold is put away until it ends.
+- An Echo lasts 2.6 to 3.6 seconds. What you hold is put away until it ends.
 - Walking, a roll, a blow, a guard, or being hit stops it.
 - There is none in a fight: not in a wave, in a dungeon room that is not
   beaten, or with creatures after you in a ward. The game says so.

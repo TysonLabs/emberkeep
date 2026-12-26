@@ -506,7 +506,7 @@ const (
 // not change, and with Reduced motion nothing moves.
 func (g *game) giantCamera(cam flycam.Camera) flycam.Camera {
 	e := g.giant.said
-	if e == nil || e.Alone || e.Low || g.settings.ReducedMotion || !g.third || g.flying {
+	if e == nil || e.Alone || e.Low || g.settings.ReducedMotion || g.flying {
 		return cam
 	}
 	now := g.sclock.server(g.now())

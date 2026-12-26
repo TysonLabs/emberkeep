@@ -51,8 +51,8 @@ func (g *game) reticle(far float64, friends bool) [3]float64 {
 	on := func(at [3]float64, d float64) [3]float64 {
 		return [3]float64{at[0] + dir[0]*d, at[1] + dir[1]*d, at[2] + dir[2]*d}
 	}
-	// The line starts beside the body, or in first person at the eyes.
-	if past := dot3(minus(chest, from), dir); past > 0 && (g.third || g.flying) {
+	// The line starts beside the body.
+	if past := dot3(minus(chest, from), dir); past > 0 {
 		from = on(from, past)
 	}
 	end := on(from, far)

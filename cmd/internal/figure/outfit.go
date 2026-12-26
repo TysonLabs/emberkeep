@@ -40,9 +40,6 @@ type WornItem struct {
 	// Hangs says it hangs straight down from the hips, whichever way the
 	// back leans: a bag does, a drum on two straps does not.
 	Hangs bool
-	// View is where it shows in first person, in the camera's frame (+X
-	// ahead, +Y up, +Z right), or nil for a thing the eye does not see.
-	View *rig.Mat
 
 	bone int
 	at   rig.Mat // from the bone's frame to its own
@@ -111,31 +108,6 @@ func (f *Figure) wornAt(w *WornItem, placed []rig.Mat) rig.Mat {
 	}
 	o := placed[w.bone].Origin()
 	return rig.Shift(o[0], o[1], o[2]).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)})).Then(w.at)
-}
-
-// DrawWorn draws the worn things the eye sees in first person. Call it
-// after Draw, inside the same 3D view.
-func (f *FirstPerson) DrawWorn(o *Outfit) {
-	if o == nil || f.Build {
-		return
-	}
-	lightFigure(f.Sun)
-	cam := f.Camera()
-	for _, w := range o.Worn {
-		if w.View != nil {
-			part(w.mesh, cam.Then(*w.View))
-		}
-	}
-}
-
-// inView places a worn thing in the camera's frame, tipped and sized.
-func inView(ahead, up, right, yaw, tip, size float64) *rig.Mat {
-	const deg = math.Pi / 180
-	m := rig.Shift(ahead, up, right).
-		Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: yaw * deg})).
-		Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: tip * deg})).
-		Then(rig.Scaled(size, size, size))
-	return &m
 }
 
 // sculpture is a thing being sculpted with no edges to its block: its
