@@ -19,31 +19,31 @@ see "The relaxed idle and run".
 | `slash.json` | The sword's sweep: the basic attack of the sword and shield. Slash v2 (#232): a diagonal forehand cut, hips first. Wind-up 220 ms, strike 140 ms, recovery 300 ms; the hit at 332 ms, back to Ready at 660 ms |
 | `chop.json` | An overhead chop |
 | `thrust.json` | A thrust straight ahead |
-| `block.json` | Raise Shield. A `full` clip from the storyboards (#478): the shield a wall in front of the chest and the body sunk in behind it, the sword out behind. Wind-up 120 ms, strike 500 ms, recovery 200 ms; the hit at 120 ms. The guard lasts longer (2.5 s) than the clip (820 ms), so the game holds the body at the end of the strike until the guard ends, or a blow or a roll takes over (`holdGuard`). In first person the shield stands well up in the view, at the left |
-| `combo.json` | The sword and shield's 1-2-3 combo (#243), all three blows on one clock: slash down (hit 332 ms), slash up (hit 832 ms), a clockwise spin and the shield finisher (hit 1410 ms), back to Ready at 1880 ms. Design's approved `combo_123_slash_slashup_finisher.json`, copied byte for byte with only its `"action"` changed to `combo`. It has a `first_person` block. Its `hit_ms` is slash down's; the later hits are in `movement/fluidity.json` (see [Movement and combat fluidity](movement.md)) |
+| `block.json` | Raise Shield. A `full` clip from the storyboards (#478): the shield a wall in front of the chest and the body sunk in behind it, the sword out behind. Wind-up 120 ms, strike 500 ms, recovery 200 ms; the hit at 120 ms. The guard lasts longer (2.5 s) than the clip (820 ms), so the game holds the body at the end of the strike until the guard ends, or a blow or a roll takes over (`holdGuard`). |
+| `combo.json` | The sword and shield's 1-2-3 combo (#243), all three blows on one clock: slash down (hit 332 ms), slash up (hit 832 ms), a clockwise spin and the shield finisher (hit 1410 ms), back to Ready at 1880 ms. Design's approved `combo_123_slash_slashup_finisher.json`, copied byte for byte with only its `"action"` changed to `combo`. Its `hit_ms` is slash down's; the later hits are in `movement/fluidity.json` (see [Movement and combat fluidity](movement.md)) |
 | `combo-broken.json` | The combo broken after hit 2 (#243): the same as `combo.json` up to 910 ms, then a recovery to Ready at 1160 ms. Design's approved clip, copied the same way with its `"action"` changed to `combo-broken`. The game plays it when no click comes after slash up |
-| `slam.json` | Shield Slam. A `full` clip from the storyboards (#478): the shield goes up over the hat like a lid, slowly, then its edge is driven into the ground and the body stops dead over it. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms. Its `first_person` block does the same: the shield high in the view, then driven down across it |
+| `slam.json` | Shield Slam. A `full` clip from the storyboards (#478): the shield goes up over the hat like a lid, slowly, then its edge is driven into the ground and the body stops dead over it. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms. |
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
-| `bow-shot.json` | The Bow's basic attack (#341): the archer turns side-on and tall, nocks, draws the string to the cheek, and looses, the string hand flying back past the cheek. An `upper` clip: the feet stay where they are. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block, and keys `StringDraw` (see "The bow's string") |
-| `volley.json` | Rain of Arrows (#341). A `full` clip from the storyboards (#478): a dip with the bow low, then the whole back bends and the arrow goes at the sky; the back stays bent after it. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised at the left of the view |
-| `bow-triple.json` | Triple Shot. A `full` clip from the storyboards (#478): a small hop to a wide, low stand, the bow laid flat with three arrows on the string; only the arms move at the loose. The timing of `bow-shot.json`. It has a `first_person` block |
-| `bow-volley.json` | Volley (#606). The body of `bow-triple.json`, quicker: wind-up 200 ms, strike 60 ms, recovery 340 ms; the hit (the loose) at 220 ms. A stand-in until Design's own clip. It has a `first_person` block |
-| `bow-pierce.json` | Piercing Arrow. A `full` clip from the storyboards (#478): a long stand that sinks onto the back leg over the draw, then all the weight goes to the front leg at the loose and the empty hand flies out behind and stays there. The timing of `bow-shot.json`. It has a `first_person` block |
-| `bow-snare.json` | Snare Arrow. A `full` clip from the storyboards (#478): down on one knee before the string moves, the eye along an arrow aimed a little down, the head still through the loose. The timing of `bow-shot.json`. It has a `first_person` block |
+| `bow-shot.json` | The Bow's basic attack (#341): the archer turns side-on and tall, nocks, draws the string to the cheek, and looses, the string hand flying back past the cheek. An `upper` clip: the feet stay where they are. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It keys `StringDraw` (see "The bow's string") |
+| `volley.json` | Rain of Arrows (#341). A `full` clip from the storyboards (#478): a dip with the bow low, then the whole back bends and the arrow goes at the sky; the back stays bent after it. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. |
+| `bow-triple.json` | Triple Shot. A `full` clip from the storyboards (#478): a small hop to a wide, low stand, the bow laid flat with three arrows on the string; only the arms move at the loose. The timing of `bow-shot.json`. |
+| `bow-volley.json` | Volley (#606). The body of `bow-triple.json`, quicker: wind-up 200 ms, strike 60 ms, recovery 340 ms; the hit (the loose) at 220 ms. A stand-in until Design's own clip. |
+| `bow-pierce.json` | Piercing Arrow. A `full` clip from the storyboards (#478): a long stand that sinks onto the back leg over the draw, then all the weight goes to the front leg at the loose and the empty hand flies out behind and stays there. The timing of `bow-shot.json`. |
+| `bow-snare.json` | Snare Arrow. A `full` clip from the storyboards (#478): down on one knee before the string moves, the eye along an arrow aimed a little down, the head still through the loose. The timing of `bow-shot.json`. |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
-| `staff-bolt.json` | Lantern Bolt (#342, #478, quicker since #606), a push: the staff drawn back level at the hip, then driven ahead with both hands in a long step. Wind-up 140 ms, strike 80 ms, recovery 300 ms; the hit at 180 ms. This clip and the six below are full layers that move the feet (see "Planted feet"), and each has a `first_person` block, with the staff in the right hand alone |
+| `staff-bolt.json` | Lantern Bolt (#342, #478, quicker since #606), a push: the staff drawn back level at the hip, then driven ahead with both hands in a long step. Wind-up 140 ms, strike 80 ms, recovery 300 ms; the hit at 180 ms. This clip and the six below are full layers that move the feet (see "Planted feet") |
 | `staff-cast.json` | Burning Ground (#342, #478), a lift: a deep squat with both hands under the staff, slow to 430 ms, then up over the head on the hit. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms |
 | `staff-ring.json` | Fire Ring (#478), a stamp: up on tiptoe with the staff high until 380 ms, then down into a deep squat on the hit and held for 160 ms. Its phases and hit are `cast.json`'s |
-| `staff-nova.json` | Arcane Nova (#606). The body of `staff-ring.json`, quicker: wind-up 260 ms, strike 90 ms, recovery 400 ms; the hit at 300 ms. A stand-in until Design's own clip. It has a `first_person` block |
+| `staff-nova.json` | Arcane Nova (#606). The body of `staff-ring.json`, quicker: wind-up 260 ms, strike 90 ms, recovery 400 ms; the hit at 300 ms. A stand-in until Design's own clip. |
 | `staff-line.json` | Flame Line (#478), a scratch: the staff's head dragged behind, scraped past the feet from 240 ms like a match, then a long low lunge on the hit. One hand holds the staff. Its phases and hit are `cast.json`'s |
 | `staff-fireball.json` | Fireball (#478), a throw: leaned back on one leg with the staff behind the head, flung over on the hit, then on one leg with the other up behind and a wobble. Its phases and hit are `cast.json`'s |
 | `staff-meteor.json` | Meteor (#478), a pull: a star hooked on tiptoe, 200 ms of leaning back that does not give, then it gives on the hit and the keeper sits down with a bump and gets up. Its phases and hit are `staff-cast.json`'s |
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
-| `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
-| `censer-swing.json` | Ember Wave (#343, #478): the lantern swung back behind, then low and through on a long lunge. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. Full layer, with a `first_person` and a `chain` block |
-| `blessing.json` | Ring of Embers (#343, #478): the lantern swung back low, then whirled once overhead, the other hand pointing at the spot from the start. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. Full layer, with a `first_person` and a `chain` block |
+| `staff-ready.json` | The Fire Staff's Ready (#342), for after a blow |
+| `censer-swing.json` | Ember Wave (#343, #478): the lantern swung back behind, then low and through on a long lunge. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. Full layer, with a `chain` block |
+| `blessing.json` | Ring of Embers (#343, #478): the lantern swung back low, then whirled once overhead, the other hand pointing at the spot from the start. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. Full layer, with a `chain` block |
 | `censer-hug.json` | Warm Glow (#478): the lantern up to the chin, the knees bend and both arms close round it. Timings and blocks as `blessing.json` |
 | `censer-spin.json` | Ember Shield (#478): wound up tight, one spin on one toe, the arms wide open at the hit and for 200 ms after. Timings and blocks as `blessing.json` |
 | `censer-blow.json` | Drowsy Smoke (#478): a huge breath in, then a deep lunge that blows over the lantern. Timings and blocks as `censer-swing.json` |
@@ -53,20 +53,18 @@ see "The relaxed idle and run".
 | `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
 | `spin.json` | Spin Slash (#371 S5). A `full` clip from the storyboards (#478): the body winds up tight, then turns a whole way round on one toe with the other knee up and both arms out (`HipTwist` and `Twist` wrap at 240 ms, as the combo's spin), and ends in a wobble. Wind-up 160 ms, strike 240 ms, recovery 320 ms; the hit at 300 ms. It hits nothing itself: Spin Slash's circle round the body is the skill's `around` |
 | `shield-bang.json` | Shield Bang (#371 S5). A `full` clip from the storyboards (#478): the arms go as wide as they can, then sword and shield meet crossed above the hat. Wind-up 180 ms, strike 120 ms, recovery 300 ms; the hit at 240 ms. It hits nothing itself: the circle is the skill's `around` |
-| `shield-charge.json` | Shield Charge (#371 S5). A `full` clip from the storyboards (#478): down like the start of a race, the shield leaves first, and at the hit the body and the back leg are one line behind it; then a long skid. Wind-up 150 ms, strike 250 ms, recovery 300 ms; the hit at 360 ms, near the dash's end (0.4 s). Its shape is the slam's strip, 6 blocks by 3: the dash's width. In first person the shield is held ahead, low in the middle of the view, for the whole dash |
+| `shield-charge.json` | Shield Charge (#371 S5). A `full` clip from the storyboards (#478): down like the start of a race, the shield leaves first, and at the hit the body and the back leg are one line behind it; then a long skid. Wind-up 150 ms, strike 250 ms, recovery 300 ms; the hit at 360 ms, near the dash's end (0.4 s). Its shape is the slam's strip, 6 blocks by 3: the dash's width. |
 | `bow-leap.json` | Leap Back (#371 S5). A `full` clip from the storyboards (#478): a squash with both knees folded, the heels kick off, and at the top the toes are up and the bow is overhead, about 1.1 blocks off the ground; then a skidding landing. Wind-up 60 ms, strike 290 ms, recovery 250 ms; the hit at 200 ms, the top of the hop. The move is the skill's (`move`), so the body is not lifted for the physics |
-| `censer-ready.json` | The Ember Censer's Ready (#343): its `first_person` block holds the censer up at the right of the view, the hand high enough that the hanging censer shows (#356) |
-| `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot. Its `first_person` block holds the bow upright at the left of the view |
+| `censer-ready.json` | The Ember Censer's Ready (#343), for after a blow |
+| `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot |
 
-**The contact key (#356).** Every attack clip of the four starter
-weapons has a key on the moment the server lands its hit (the contact),
-a key before it (the anticipation) and a key between it and the end (the
-follow-through), in its own keys and in its `first_person` block, which
-every attack clip of theirs has. The
-server's moment is the clip's `hit_ms` (for the combo's later blows,
-their moments in `movement/fluidity.json`; for a drawn arrow, the end of
-the draw and then the loose), so moving `hit_ms` without moving the
-contact key fails `TestAttackClipContactIsTheServerHit`
+**The contact key (#356).** Every attack clip of the four starter weapons
+has a key on the moment the server lands its hit (the contact), a key before
+it (the anticipation) and a key between it and the end (the follow-through).
+The server's moment is the clip's `hit_ms` (for the combo's later blows,
+their moments in `movement/fluidity.json`; for a drawn arrow, the end of the
+draw and then the loose), so moving `hit_ms` without moving the contact key
+fails `TestAttackClipContactIsTheServerHit`
 (`internal/server/contact_test.go`), which reads the shipped clips.
 
 There is one file for each of these actions and stances. The game will not
@@ -80,15 +78,14 @@ same. In these two clips the left hand has no wrist joint: the shield
 stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
 
-The ten `echo-*.json` are the bodies of the [Echoes](echoes.md) (#486): emotes
-on the whole body. The other new movement is `build-swing.json`, Build Mode's
-short swing of the right arm on each place and break (#280). It plays on
-the upper body and does not hit (no `phases`, no `hit_ms`): 0 to 60 ms
-the arm rises, to 120 ms it strikes down, back to rest at 220 ms. Its
-`first_person` block swings the empty hand in first person. The blending
-file restarts it over 60 ms (`build-swing` to `build-swing`), so a quick
-second place or break blends instead of snapping. The game swings only the
-player's own body: another player's edit reaches the game as changed
+The ten `echo-*.json` are the bodies of the [Echoes](echoes.md) (#486):
+emotes on the whole body. The other new movement is `build-swing.json`,
+Build Mode's short swing of the right arm on each place and break (#280). It
+plays on the upper body and does not hit (no `phases`, no `hit_ms`): 0 to 60
+ms the arm rises, to 120 ms it strikes down, back to rest at 220 ms. The
+blending file restarts it over 60 ms (`build-swing` to `build-swing`), so a
+quick second place or break blends instead of snapping. The game swings only
+the player's own body: another player's edit reaches the game as changed
 chunks, with no player named. A folder made before #280 that has an
 `animation` folder and no `blending/blending.json` needs `build-swing.json`
 copied in, as the built-in blending names it. Without the file the game
@@ -157,6 +154,14 @@ Each key has:
 | `curve` | Only with `"ease": "curve"`, and then required: the curve's two handles, `[x1, y1, x2, y2]` (see "Curves") |
 | `joints` | The joints the key sets. Write `{}` for a key that sets none |
 
+**The retired `first_person` block.** The game had a first-person view
+until #641. A clip from that time may hold a `first_person` block after its
+`keys`, and most shipped clips still do. The block is retired. The reader
+still takes it, and it changes nothing: the clip plays as it does without
+it. The clip editor keeps the block as it is when it saves the clip. Do not
+write one in a new clip. The block must be good JSON, as the rest of the
+file must: a broken one is refused.
+
 ## Joints
 
 Joints have the names, the signs and the units of the playground's pose
@@ -178,7 +183,7 @@ copied from the editor goes straight into a key.
 | `WristSide`, `WristSideL` | −25 | 25 | upper or full |
 | `WristRoll`, `WristRollL` | −90 | 90 | upper or full |
 | `AutoBendOff` | 0 | 1 (a share, not degrees) | upper or full |
-| `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run. In a `first_person` block it replaces the lean instead (see there) |
+| `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run. |
 | `ArmOutR`, `ArmOutL` | −90 | 180 | upper or full. Below 0 the arm crosses in front of the body, as in the slash's follow-through. Only a key sets it there: the walk never does |
 | `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
 | `HipTwist`, `HipR`, `HipL` | −180 | 180 | full; in upper, a shift of −180 to 180 |
@@ -228,7 +233,6 @@ two handles: `[x1, y1, x2, y2]`.
   key's value and comes back (an overshoot); below 0 it first moves back.
 - `[0.42, 0, 0.58, 1]` is near `in-out`. The editor gives a key these
   handles when the I key first turns its easing to `curve`.
-- A `first_person` key takes `curve` the same way.
 - A creature's clip has no `curve`: its keys take the other easings.
 
 ### Turning past half a turn
@@ -291,9 +295,8 @@ pose draws it:
   bow, and points over the grip. With `ArrowFan` above 0 there are three,
   that many degrees apart.
 - A shot keys `StringDraw` 1 where the arrow is nocked, 1 at the full draw
-  and 0 at the loose, in its own keys and in its `first_person` block. So
-  every view, every other player's archer and the playground show the same
-  draw, and the game has no drawing of its own for it.
+  and 0 at the loose. So every other player's archer and the playground show
+  the same draw, and the game has no drawing of its own for it.
 
 ### Planted feet
 
@@ -393,8 +396,6 @@ What + does, as the pose panel says it:
   over on the way. Every other joint moves on its own, as before. A key
   that sets only some joints of a group uses the movement under the
   action for the others.
-- **First person** can set every new joint in its `first_person` block,
-  as it can the arms. `FistSight` follows the fist on its own block.
 
 ### The blade's edge
 
@@ -406,40 +407,34 @@ it to bring the edge in line with the path of a cut.
 - Range: −180 to 180 degrees. **+ turns the edge out**, to the arm's own
   side: with the arm hanging and the blade pointing ahead, the edge faces
   down, `BladeEdgeR: 90` turns it to face right, and `-90` left.
-- It is keyed as any joint: in a clip's keys, in its `first_person` block,
-  in the pose panel and in the clip editor. It is read again from a
-  `-data` folder at a save.
+- It is keyed as any joint: in a clip's keys, in the pose panel and in the
+  clip editor. It is read again from a `-data` folder at a save.
 - A clip that does not set it plays exactly as before: tests check every
-  shipped clip and movement, at every frame in both views, and every
-  character. The slash sets it since #232 (third person −20° at the hit,
-  first person −60°).
+  shipped clip and movement, at every frame, and every character. The slash
+  sets it since #232 (−20° at the hit).
 - In `-onion paths` the tip path does not change when only `BladeEdgeR`
   changes; the red edge ticks turn.
 - There is no `BladeEdgeL`. The left hand holds a shield, which
   `GripTwistL` turns about its length already.
 
-**Which axis each wrist joint turns about.** The joints turn the same
-axis of the arm in third person and in the first-person viewmodel: the
-viewmodel only places the arm in the camera's view, it does not change
-the joints. The table says which line of the arm each joint turns about,
-where that line points while the character stands (third person, the
-character facing ahead) and at rest in first person (on the screen), and
-what the sword does. The numbers are for Ironbound's sword, turned 20°
-from the stand; a test measures them (`TestTheWristAxesTable` in
-`cmd/internal/figure`) in both views, at the stand and at 360 ms in the
-slash with the wrist straight. With the wrist bent (`WristBend` or
-`WristSide` not 0), `ForearmRoll` and `WristRoll` move the fist a
-little too, as the fist is then off the forearm's line.
+**Which axis each wrist joint turns about.** The table says which line of
+the arm each joint turns about, where that line points while the character
+stands facing ahead, and what the sword does. The numbers are for
+Ironbound's sword, turned 20° from the stand; a test measures them
+(`TestTheWristAxesTable` in `cmd/internal/figure`) at the stand and at 360
+ms in the slash with the wrist straight. With the wrist bent (`WristBend` or
+`WristSide` not 0), `ForearmRoll` and `WristRoll` move the fist a little
+too, as the fist is then off the forearm's line.
 
-| Joint | Turns about | Third person, standing | First person, at rest | The blade |
-|---|---|---|---|---|
-| `ForearmRoll` | the forearm's length, elbow to wrist | up and down | up and down: the forearm stands nearly upright on the screen | **re-aims**: the tip swings round the arm (17.5° for 20°); the edge turns 10°; the fist stays |
-| `WristRoll` | the forearm's length, at the wrist | up and down | up and down | **re-aims**, as `ForearmRoll` |
-| `WristBend` | the knuckle line, across the fist | left and right | left and right, a little into the screen | **re-aims**: the tip rises or drops by the full turn; the fist moves a little (0.03 of a block), as it turns at the wrist |
-| `WristSide` | the line from the wrist out through the front of the fist | ahead and back | into and out of the screen | **re-aims** partly: at the stand the line is about 30° off Ironbound's blade (`Wrist` changes that), so the blade spins and swings (10° for 20°); the fist moves a little |
-| `Wrist` | the knuckle line, at the grip | left and right | left and right, a little into the screen | **re-aims**: the tip rises or drops by the full turn; the fist stays |
-| `GripTwistR` | the grip's length: the forearm's length, tipped by `Wrist` | up and down (with `Wrist` at 0) | up and down (with `Wrist` at 0) | **re-aims**, as `WristRoll` |
-| `BladeEdgeR` | the blade's own length | along the blade | along the blade | **spins only**: the tip and the fist stay; the edge turns by the full value |
+| Joint | Turns about | Standing | The blade |
+|---|---|---|---|
+| `ForearmRoll` | the forearm's length, elbow to wrist | up and down | **re-aims**: the tip swings round the arm (17.5° for 20°); the edge turns 10°; the fist stays |
+| `WristRoll` | the forearm's length, at the wrist | up and down | **re-aims**, as `ForearmRoll` |
+| `WristBend` | the knuckle line, across the fist | left and right | **re-aims**: the tip rises or drops by the full turn; the fist moves a little (0.03 of a block), as it turns at the wrist |
+| `WristSide` | the line from the wrist out through the front of the fist | ahead and back | **re-aims** partly: at the stand the line is about 30° off Ironbound's blade (`Wrist` changes that), so the blade spins and swings (10° for 20°); the fist moves a little |
+| `Wrist` | the knuckle line, at the grip | left and right | **re-aims**: the tip rises or drops by the full turn; the fist stays |
+| `GripTwistR` | the grip's length: the forearm's length, tipped by `Wrist` | up and down (with `Wrist` at 0) | **re-aims**, as `WristRoll` |
+| `BladeEdgeR` | the blade's own length | along the blade | **spins only**: the tip and the fist stay; the edge turns by the full value |
 
 A weapon sculpted at another raise (`weapon_raise` in a character file)
 is at another angle to the forearm, so the numbers of the re-aiming
@@ -459,13 +454,11 @@ gives the legs and the hips back to the stride, as for every clip.
 The lantern hangs from the handle on three links that bend
 (`internal/pose/chain.go`, #478). The chain is worked out from the hand's
 own movement in small fixed steps, for any body that rests as the censer's
-does: it hangs, trails a swing by two or three frames, swings on about
-once, keeps off the legs, and lies slack over the lantern while that
-stands on the ground. It is drawn only; no hit reads it. First person shows
-the same swing from its own hand, and hides the lantern while it stands on
-the ground.
+does: it hangs, trails a swing by two or three frames, swings on about once,
+keeps off the legs, and lies slack over the lantern while that stands on the
+ground. It is drawn only; no hit reads it.
 
-A clip guides it with an optional `chain` block after `first_person`:
+A clip guides it with an optional `chain` block after `keys`:
 
 ```json
 "chain": {"keys": [
@@ -492,13 +485,13 @@ does not edit it.
 
 ## The Ready stance
 
-`ready.json` is the fighting stance: the sword up and the shield in
-front. The body takes it in fighting mode (the weapon out), standing or
-walking, and leaves it in the water, in the air and in a dodge roll. Other
-players' bodies take it when their weapon is out. Since #270 the game's
-third-person body takes it only around a blow: between blows it rests in
-the relaxed idle and run (see "The relaxed idle and run"). First person,
-and every playground movement but the relaxed ones, show Ready as before.
+`ready.json` is the fighting stance: the sword up and the shield in front.
+The body takes it in fighting mode (the weapon out), standing or walking,
+and leaves it in the water, in the air and in a dodge roll. Other players'
+bodies take it when their weapon is out. Since #270 the body takes it only
+around a blow: between blows it rests in the relaxed idle and run (see "The
+relaxed idle and run"). Every playground movement but the relaxed ones shows
+Ready as before.
 
 **The loop plays only while the body stands still** (#232). While the body
 walks, runs or sprints, it holds the loop's first key, the still Ready,
@@ -539,9 +532,8 @@ key is the still Ready.
 
 ## The relaxed idle and run
 
-On the open world and in the training grounds (#270), the third-person
-body rests relaxed in both modes, for the player's own character and for
-other players:
+On the open world and in the training grounds (#270), the body rests relaxed
+in both modes, for the player's own character and for other players:
 
 | State | What the body does |
 |---|---|
@@ -591,8 +583,7 @@ and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
   hang of the sword. It loops on the stance's own clock.
 - **Run**: the carry while it runs, blended in with the stride. Without
   a run file the idle's first key is held through the run.
-- **Ready**: the guard after a blow, and the first-person hold (its
-  `first_person` block), in place of `ready.json`.
+- **Ready**: the guard after a blow, in place of `ready.json`.
 
 A weapon with no file for a part uses the relaxed rest or `ready.json`
 for it. The Bow has `bow-idle.json` and `bow-ready.json`; the Fire Staff
@@ -602,28 +593,26 @@ the same two.
 
 ## Grounded leans and settles
 
-Under every clip, third person draws the leans and settles of grounded
-movement (#235): the body leans into a change of speed, leans forward in
-the combat run, comes up out of the landing crouch over a set time, and
-rises out of a dodge roll. They are values, not clips:
-`locomotion` in `data/movement/fluidity.json` (see [Movement and combat
-fluidity](movement.md)). They are added to the movement's `Lean` and
-`Roll`, and the knees and thighs, before the hips find the ground, so the
-feet stay on it. A clip that plays owns the upper body: the leans give
-way to it over its crossfades. First person draws none of them. The
-combat run's bent knees are a placeholder until design authors the
-posture. The relaxed rest (#270) has no combat run: its lean and knee
-bend show only while the Ready guard is up for a blow.
+Under every clip, the body shows the leans and settles of grounded movement
+(#235): the body leans into a change of speed, leans forward in the combat
+run, comes up out of the landing crouch over a set time, and rises out of a
+dodge roll. They are values, not clips: `locomotion` in
+`data/movement/fluidity.json` (see [Movement and combat
+fluidity](movement.md)). They are added to the movement's `Lean` and `Roll`,
+and the knees and thighs, before the hips find the ground, so the feet stay
+on it. A clip that plays owns the upper body: the leans give way to it over
+its crossfades. The combat run's bent knees are a placeholder until design
+authors the posture. The relaxed rest (#270) has no combat run: its lean and
+knee bend show only while the Ready guard is up for a blow.
 
 ## The aim twist
 
-In fighting mode in third person the upper body turns toward the aim
-apart from the legs (#235): the chest up to 60° and the neck and head up
-to 30° more, never past 90°. The twist is added to the pose's `Twist`
-and `NeckTwist` after the clip, so the hips and the feet keep the
-movement's way. A clip that plays owns the upper body: the twist gives
-way to it over its crossfades. First person draws none of it. The values
-are `aim` in `data/movement/fluidity.json` (see [Movement and combat
+In fighting mode the upper body turns toward the aim apart from the legs
+(#235): the chest up to 60° and the neck and head up to 30° more, never past
+90°. The twist is added to the pose's `Twist` and `NeckTwist` after the
+clip, so the hips and the feet keep the movement's way. A clip that plays
+owns the upper body: the twist gives way to it over its crossfades. The
+values are `aim` in `data/movement/fluidity.json` (see [Movement and combat
 fluidity](movement.md)).
 
 ## Layers and crossfades
@@ -660,7 +649,7 @@ keyed. 0 is the movement under it.
   full speed (2 blocks a second and more).
 - **Standing still, every bone takes the whole clip, whatever the mask
   says.** So every clip looks the same standing as it did before masks.
-  A test checks this for every shipped clip, in third and first person.
+  A test checks this for every shipped clip.
 - The shipped default gives the legs, the pelvis and the root 0, and the
   rest 1. So an attack plays on the chest, the arms and the head, and the
   legs keep the stride. The leg shifts of an upper layer (the swing's
@@ -676,17 +665,15 @@ keyed. 0 is the movement under it.
   pelvis and the legs (#478): the skill itself moves the body, so its legs
   are the clip's and not the stride's. Every other clip takes the default
   mask.
-- A dodge roll takes the whole body, arms included (#202). An action
-  that is playing when a roll starts crossfades into the roll over the
-  `roll` crossfade (80 ms), and is not seen again: after the roll the
-  body shows the stance until the action ends. A roll that starts
-  before the attack's hit **cancels the hit**: it lands nothing (see
-  "Fighting" in [design.md](design.md)). A roll after the hit changes
-  nothing that landed. The swing's trail stops when the roll takes it
-  over. In first person the arms leave the attack in the
-  same 80 ms and tuck as they do in a roll with no attack. Walking,
-  running, sprinting and jumping are unchanged: the attack plays on the
-  upper body and the legs keep the stride.
+- A dodge roll takes the whole body, arms included (#202). An action that is
+  playing when a roll starts crossfades into the roll over the `roll`
+  crossfade (80 ms), and is not seen again: after the roll the body shows
+  the stance until the action ends. A roll that starts before the attack's
+  hit **cancels the hit**: it lands nothing (see "Fighting" in
+  [design.md](design.md)). A roll after the hit changes nothing that landed.
+  The swing's trail stops when the roll takes it over. Walking, running,
+  sprinting and jumping are unchanged: the attack plays on the upper body
+  and the legs keep the stride.
 - The mask is laid on the Ready stance too.
 - `"default"` names every bone. A mask named after a clip changes only
   the bones it names, for that clip.
@@ -724,11 +711,10 @@ name only the clips of the same data folder.
 A clip file in `data/animation/` (or in a `-data` folder's `animation/`)
 whose name no built-in action or stance has is a **new movement**:
 `wave.json` is the movement `wave`. No code is needed to make one. The
-playground lists it with the other movements, plays it, scrubs and steps
-it, and edits it with every tool of the clip editor: keys, easing, undo,
-Ctrl S, the onion skin, sheets and first person. `playground -data DIR
--new wave` makes its first file (see "Editing a clip" in [the
-playground](playground.md)).
+playground lists it with the other movements, plays it, scrubs and steps it,
+and edits it with every tool of the clip editor: keys, easing, undo, Ctrl S,
+the onion skin and sheets. `playground -data DIR -new wave` makes its first
+file (see "Editing a clip" in [the playground](playground.md)).
 
 A new movement is any clip this format allows:
 
@@ -1541,209 +1527,6 @@ and tests check that they hold the numbers the code held before (for
 `vfx.json`, `TestVFXIsTheCodeAsItWas` checks each moved number gives the
 same output as the code did).
 
-## The first-person view
-
-In first person, while the weapon is out, the player sees the character's
-own arms and what they hold: the viewmodel. It is drawn from the real arm,
-hand, sword and shield parts, not stand-ins.
-
-**How the arms are placed.** Each arm is bent by the body's pose, as in
-third person: the same clip files, so an attack's keys move it. The arm
-hangs from its shoulder, and the shoulder is put where the view needs it,
-in the camera's frame, by `data/viewmodel/viewmodel.json`. So placing the
-arms for first person never changes the third-person pose, and an
-attack's arm joints keep their whole travel.
-
-```json
-{
-  "$schema_version": 1,
-  "right": { "forward": 0.55, "up": -0.52, "out": 0.95, "yaw": 15, "pitch": 0, "roll": 0, "scale": 0.75 },
-  "left":  { "forward": 0.988, "up": -0.71, "out": 1.3, "yaw": 70.3, "pitch": 19, "roll": 10.5, "scale": 0.8 }
-}
-```
-
-| Field | Least | Most | What it is |
-|---|---|---|---|
-| `forward` | −1 | 3 | Blocks from the eye along the view to the shoulder |
-| `up` | −3 | 3 | Blocks up (below 0, down) |
-| `out` | −2 | 3 | Blocks out to the arm's own side: the right arm to the right |
-| `yaw` | −180 | 180 | Degrees, about the shoulder: turns the arm in toward the middle of the view |
-| `pitch` | −180 | 180 | Degrees: tips the arm down |
-| `roll` | −180 | 180 | Degrees: rolls the arm's top out to its own side |
-| `scale` | 0.25 | 3 | The arm and what it holds, bigger or smaller |
-
-**The shield grip.** An optional `shield_grip` block moves and turns the
-shield on the hand that carries it, in first person only. Third person
-keeps the shield where it was. A file without the block moves and turns
-nothing.
-
-```json
-"shield_grip": { "out": 0, "up": 0, "side": 0, "yaw": 0, "pitch": 0, "roll": 0 }
-```
-
-| Field | Least | Most | What it is |
-|---|---|---|---|
-| `out` | −8 | 8 | Voxels (1/16 block, times the arm's `scale`) along the shield's +z, the face the fist grips (its back): toward the fist and past it. Above about 4 the shield is in front of the fist and the fist pokes out of the outward face |
-| `up` | −8 | 8 | Voxels along the shield's face, up the shield as it was sculpted |
-| `side` | −8 | 8 | Voxels across the shield's face |
-| `yaw` | −180 | 180 | Degrees about the shield's own up, through the grip in the fist: 180 turns the outward face the other way. May be left out (0) |
-| `pitch` | −180 | 180 | Degrees about the line across the shield's face, through the grip: tips the face up or down. May be left out (0) |
-| `roll` | −180 | 180 | Degrees about the line out of the shield's face, through the grip: spins it in its own plane. May be left out (0) |
-
-The moves come first, then the turns: roll, then pitch, then yaw, each
-about the shield's own axes as the turns before it left them. The
-turns move only the shield, about the grip: the fist, the arm and the
-sword stay where they are (#275).
-
-**Which face is outward.** The shield's outward face, the one the enemy
-sees, is the face away from the fist as third person holds it. For the
-Keep shield that is −z, the side of its boss. Its gold cross is painted
-through the one-voxel plate, so the cross shows on both faces: the boss
-and the hand on the back tell the faces apart. The shipped grip (all 0)
-holds the shield as third person does, so in every first-person movement
-the outward face points away from the player and the player sees the
-back, with the hand on it. Until #275 the grip was `out` 7, `up` −5
-(#131, #161): that moved the shield in front of the fist, so the camera
-saw no fist, but the fist was on the outward side, in the enemy's view,
-and the shield looked as if it faced the player.
-
-**The upper arms.** `hide_upper_arms` (`true` or `false`) leaves the upper
-arms, shoulder to elbow, out of the first-person view, so no shoulder
-piece shows at the screen's edges (#275). The forearms, the fists and
-what they hold are still drawn. A file without the field hides them;
-third person always draws them.
-
-```json
-"hide_upper_arms": true
-```
-
-**Build Mode's hand.** In Build Mode first person shows the empty right
-hand alone, with no left arm and nothing held (#280). Its shoulder is
-placed by the optional `build_hand` block, with the fields and limits of
-`right`; a file without it gets the numbers below. The upper arm is
-hidden by `hide_upper_arms` as in Fighting Mode. The hand swings on each
-place and break by `build-swing.json`'s `first_person` block. Its pose is
-the hand's own: it stands still, so the stride's arm swing does not move
-it, and the bob and the sway place it as they place the arms. Fighting
-Mode's first person does not change.
-
-```json
-"build_hand": { "forward": 0.5, "up": -0.68, "out": 0.95, "yaw": 30, "pitch": -100, "roll": -20, "scale": 0.75 }
-```
-
-Moving the shield toward the camera makes it bigger on screen, so set the
-grip together with the left arm's place: the "shield on screen" readout
-shows the result, and the fist readout says whether the fist pokes out of
-the outward face, seen from the enemy's side (see "The first-person
-view" in [the playground's guide](playground.md)).
-
-The turns are mirrored for the left arm, so the same numbers on both arms
-are a mirror image. The camera is the game's: at the eye, 2.69 blocks above
-the feet, with a 70° field of view up and down.
-
-The shipped numbers put the sword and the shield on the boxes measured on
-the #124 first-person sheet at 1280x720 (shield x 213 to 370, sword x 925
-to 1210), with the first-person Ready joints of `ready.json`'s
-`first_person` block: the blade's tip up and to the right, the shield's
-back, with the hand on it, to the camera (#275). They are a start for design to tune in the playground
-(see "The first-person view" in [the playground's guide](playground.md)).
-
-### The `first_person` block
-
-A clip can have a `first_person` block: keys that change only how the
-arms look in first person. Both views share the clip's timing and its hit;
-a first-person key can sit at a time of its own, so the viewmodel can have
-its own in-between moments without moving the hit.
-
-```json
-"first_person": {
-  "keys": [
-    {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
-    {"ms": 220, "name": "wind-up ends", "ease": "in", "joints": {"ArmR": 10, "ArmOutR": 40, "ElbowR": 30, "Wrist": 70}},
-    {"ms": 332, "name": "hit", "ease": "out", "joints": {"Wrist": -80}, "right": {"yaw": 15}},
-    {"ms": 660, "name": "end", "joints": {}}
-  ]
-}
-```
-
-- It comes after `keys`. Its keys are written as the clip's keys are:
-  `ms`, an optional `name`, `ease` (not on the last key) and `joints`. The
-  first key is at 0 and the last at the clip's end (for a stance, its
-  loop's end), and each key is after the one before.
-- `joints` sets arm and body joints, as in an upper layer. Not the legs:
-  the legs are not seen in first person.
-- Every joint a first-person key sets is put in place, **`Lean` too**: a
-  first-person `Lean` replaces the lean under it rather than adding to
-  it (design, #131). So `"Lean": 0` holds the arms level through an
-  attack whose third-person body leans 22°; no counter-lean is needed. A
-  key that leaves `Lean` out follows the third-person lean.
-- `right` and `left` move that arm's placement from
-  `viewmodel/viewmodel.json`: `forward`, `up`, `out`, `yaw`, `pitch` and
-  `roll` are added to the file's numbers (−3 to 3 blocks, −180 to 180
-  degrees), and `scale` multiplies the file's scale (0.25 to 3; 1 leaves
-  it).
-- What a key leaves out follows what is under it: the third-person keys
-  of the same clip, and under an action, Ready's own first-person block.
-  So `"joints": {}` on a start and an end key means "as the third-person
-  clip has it", and an attack goes from first-person Ready and back to it.
-- The chest and shoulder joints (`ChestTwist`, `ChestLean`, `ChestRoll`,
-  `ShoulderUp*`, `ShoulderFwd*`) and `Lean` move the first-person arms
-  too. A first-person key that leaves one of them to a third-person key
-  that sets it gets a warning in the playground and in `-check` (see
-  "Editing the first-person keys" in [the playground](playground.md)).
-  Set it in the first-person keys, 0 to hold it, to keep the viewmodel
-  apart from third-person changes. The shipped clips get no warning.
-- Ready's block fades in and out with Ready, as its third-person keys do.
-- Changing a clip's length in the editor moves its block's last key with
-  it. The clip cannot end before the block's last key but one.
-
-The shipped clips are design's signed-off sword-and-shield set (#131,
-from `design/ui-pass-1`): Ready, Slash, Chop, Thrust and Slam, in both
-views, with the Ready layout in `viewmodel.json` (the shield 30% on
-screen, clear of the centre third and the fighting bar) and the shield
-grip (`out` 7, `up` −5) that hid the fist from the camera (#131, 6cfaf40); #275 replaced
-that grip with the third-person hold (see "Which face is outward" above). Design keyed the first-person `Lean` before it replaced the body's
-lean, as counter-leans; on import each was turned into the lean design saw
-at that key: the counter-lean plus the body's lean there, under the
-third-person clips design posed over (the converted ones, before the
-third-person re-poses). Between keys the two leans eased differently, so
-the arms can differ from design's view by a few degrees for a frame or
-two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit showed 40% of the
-shield with the #131 grip, and 46% with the #275 grip. The playground plays the
-blocks in its first-person view, and edits them: press Tab while posing
-(see "Editing the first-person keys" in [the playground's
-guide](playground.md)).
-
-### Bob, sway and Reduced motion
-
-The arms also move on their own in first person, by the `motion` block of
-`viewmodel/viewmodel.json` (#124, 3.4 and 3.5). Movements are in pixels at
-1280x720, as the sheet measures them; the game turns a pixel into blocks
-at each arm's own distance. A file with no `motion` block gets the
-numbers below.
-
-```json
-"motion": {"sway_x_px": 4, "sway_y_px": 3, "sway_period_ms": 4000, "bob_x_px": 4, "bob_y_px": 6, "sprint_bob": 1.5, "reduced_bob_px": 2, "reduced_travel": 0.6, "reduced_growth": 0.1}
-```
-
-| Field | Least | Most | What it is |
-|---|---|---|---|
-| `sway_x_px`, `sway_y_px` | 0 | 20 | The idle sway at most, side to side and up and down: a slow figure-eight while standing |
-| `sway_period_ms` | 500 | 20000 | Once round the figure-eight |
-| `bob_x_px`, `bob_y_px` | 0 | 20 | The bob on foot at most: out to each arm's side once a stride, down once a step |
-| `sprint_bob` | 1 | 3 | The bob at a sprint (14 blocks a second), times the bob on foot (9); between, in proportion. Never 10 px or more |
-| `reduced_bob_px` | 0 | 20 | With Reduced motion: the bob at most, each way. There is no sway |
-| `reduced_travel` | 0.1 | 1 | With Reduced motion: the share of an action's travel in first person, joints and placement |
-| `reduced_growth` | 0 | 1 | With Reduced motion: the most a first-person key makes an arm bigger, as a share (the slam's shield: 18%, kept to 10%) |
-
-- The two arms mirror each other: both move out, and both dip.
-- The bob fades with the stride, and in the air and the water. An action
-  stops the bob and the sway through its wind-up and strike, and lets
-  them back in over its recovery. A clip that does not hit, such as
-  Build Mode's swing, stops neither.
-- Reduced motion is the game's setting. The third-person body is not
-  changed by it.
-
 ## Trying changes without building the game
 
 Copy the source's `data` folder (or work in it), then start the game or
@@ -1755,13 +1538,11 @@ the playground with `-data` and the folder:
 ```
 
 - Both play the clip files in `animation/`, the effect settings in
-  `effects/` (`impact.json`, `vfx.json`) and the first-person placement in
-  `viewmodel/viewmodel.json`, the layer masks and crossfades in
-  `blending/blending.json` and the combo, step, cancel, aim and lean
-  values in `movement/fluidity.json` (see [Movement and combat
-  fluidity](movement.md)) of that folder. A part the folder does not
-  have comes from the program, so a folder can hold only the effect
-  settings.
+  `effects/` (`impact.json`, `vfx.json`), the layer masks and crossfades in
+  `blending/blending.json` and the combo, step, cancel, aim and lean values
+  in `movement/fluidity.json` (see [Movement and combat
+  fluidity](movement.md)) of that folder. A part the folder does not have
+  comes from the program, so a folder can hold only the effect settings.
 - `animation/` holds a file for every action, as `data/animation` does,
   or none: a folder of versions alone (below) plays the built-in clips.
 - A **version** of a clip is a file named after it with a tag, holding
@@ -1791,6 +1572,9 @@ the playground with `-data` and the folder:
 - An action under way when its file is read again carries on with the new
   keys.
 
+- `viewmodel/viewmodel.json` placed the arms of the first-person view, which
+  is gone (#641). A folder may still hold the file. The game, the playground
+  and `-validate` ignore it, whatever is in it.
 - `checks/checks.json` holds the playground's check limits:
   `edge_vs_path_limit_deg` (0 to 180, default 15), past which the edge
   against the path is marked, and `still_blocks_per_second` (0 to 10,
@@ -1814,6 +1598,6 @@ in [the playground](playground.md)). A test
 (`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each
 file still plays exactly as the code did before clip files. It compares
 only the files that are still as they were converted (a fingerprint of
-each, without its `first_person` block); a re-posed clip is design's now
+each, without its retired `first_person` block); a re-posed clip is design's now
 and is left out by itself, with a note in the test's log. `-update` never
 writes over one.

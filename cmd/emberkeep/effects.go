@@ -167,35 +167,26 @@ func (g *game) swinging(a *pose.Animator, held progress.Type) bool {
 }
 
 // followTrails moves the swings' trails on by dt seconds: the player's
-// own, from the arms in first person or the body in third, and the
-// other players', from their bodies.
-func (g *game) followTrails(dt float64, arms *figure.FirstPerson, body *figure.Figure) {
+// own and the other players', from their bodies.
+func (g *game) followTrails(dt float64, body *figure.Figure) {
 	laying := g.swinging(&g.anim, g.inHand())
 	var low, tip [3]float64
 	ok := false
-	switch {
-	case arms != nil:
-		low, tip, ok = arms.BladeLine()
-	case body != nil:
+	if body != nil {
 		low, tip, ok = body.BladeLine()
 	}
 	g.trail.Follow(dt, laying && ok, low, tip)
-	if !ok { // a bow: where its string is held
-		switch {
-		case arms != nil:
-			tip, ok = arms.BowNock()
-		case body != nil:
-			tip, ok = body.BowNock()
-		}
+	if !ok && body != nil { // a bow: where its string is held
+		tip, ok = body.BowNock()
 	}
 	g.tipAt(me, tip, ok)
 }
 
 // trails gives the trails to draw in the world: the player's own when
 // the body shows, and the other players'.
-func (g *game) trails(firstPerson bool) []*impact.Trail {
+func (g *game) trails(own bool) []*impact.Trail {
 	var out []*impact.Trail
-	if !firstPerson {
+	if own {
 		out = append(out, &g.trail)
 	}
 	for _, o := range g.others {

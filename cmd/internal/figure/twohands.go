@@ -12,6 +12,25 @@ import (
 // the pose is placed: the shoulder and the elbow turn until the fist is on
 // it. An item with no haft leaves the arm as the pose has it.
 
+// armBones are the bones of the right arm and of the left, from the
+// shoulder out: the fist, and the grip inside it.
+var armBones = [2][4]int{
+	{pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneHandR, pose.BoneGripR},
+	{pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHandL, pose.BoneGripL},
+}
+
+// isArm reports whether a bone is a bone of an arm.
+func isArm(bone int) bool {
+	for _, bones := range armBones {
+		for _, b := range bones {
+			if b == bone {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // letGo is how far out of the arm's reach the haft may be, in blocks, before
 // the left hand has let go of it.
 const letGo = 0.35

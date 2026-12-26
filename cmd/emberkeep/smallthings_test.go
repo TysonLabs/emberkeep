@@ -206,8 +206,7 @@ func TestTheDoorABodyStandsInIsNotPointedAt(t *testing.T) {
 	if s, ok := g.smallFirst(); !ok || s.f.ID != testLantern {
 		t.Errorf("past the one it is in, %+v is pointed at: %v", s, ok)
 	}
-	// In third person, one between the camera and the body is not.
-	g.third = true
+	// One between the camera and the body is not.
 	g.eye = atf(floor, -0.1, 2, 0.5)
 	g.point(atf(floor, -8, 3, 0.5), atf(floor, 1, 2.5, 0.5))
 	g.eye = atf(floor, 0.99, 2, 0.5)

@@ -17,7 +17,7 @@ func TestTheWeaponTipIsCurrentBeforeAbilityEffectsAreTracked(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := string(b)
-	tip := strings.Index(src, "g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)")
+	tip := strings.Index(src, "g.followTrails(float64(rl.GetFrameTime()), who)")
 	track := strings.Index(src, "sc.volley = g.volleyNow(")
 	if tip < 0 || track < 0 || tip > track {
 		t.Fatal("the frame tracks gathers before updating the weapon tip they follow")
@@ -137,7 +137,7 @@ func TestFourCastersKeepUnderTheCapsOnLow(t *testing.T) {
 }
 
 // A bow has no tip in the right hand: its gather is where the string is
-// held, in third person and in first.
+// held.
 func TestABowGathersWhereItsStringIsHeld(t *testing.T) {
 	was, had := models, starters
 	models, starters = figure.Shapes(), figure.StarterItems(false)
@@ -145,18 +145,10 @@ func TestABowGathersWhereItsStringIsHeld(t *testing.T) {
 	g := fighter()
 	g.mode = fighting
 	g.wield(progress.Bow)
-	arms, body := g.viewmodel(g.cam), g.ownBody()
-	if arms == nil {
-		t.Fatal("no arms in first person")
-	}
-	g.followTrails(1.0/60, nil, body)
+	body := g.ownBody()
+	g.followTrails(1.0/60, body)
 	want, ok := body.BowNock()
 	if got, kept := g.tips[me]; !ok || !kept || got != want {
-		t.Errorf("third person: the tip is %v (%v), want the nock %v (%v)", got, kept, want, ok)
-	}
-	g.followTrails(1.0/60, arms, nil)
-	want, ok = arms.BowNock()
-	if got, kept := g.tips[me]; !ok || !kept || got != want {
-		t.Errorf("first person: the tip is %v (%v), want the nock %v (%v)", got, kept, want, ok)
+		t.Errorf("the tip is %v (%v), want the nock %v (%v)", got, kept, want, ok)
 	}
 }

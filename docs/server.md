@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.0.0, protocol 36
+emberkeep-server 0.0.0, protocol 37
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -136,7 +136,10 @@ last word: the ring is free. The numbers are in
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 36: the messages for blocking and parrying (`Block`, `Parried`), duels
+version is protocol 37: the messages for potions (`Drink`, `Potions`), health orbs (`Orb`, `OrbGone`) and
+sealed boss arenas (`Arena`), and three states (`StatusAlert`, `StatusEvading`, `StatusDrinks`), for #670.
+**No feature uses them yet**: this server ignores a `Drink` and sends none of the events
+([what each is for](architecture.md#potions-orbs-and-sealed-arenas-protocol-37-670)). Protocol 36: the messages for blocking and parrying (`Block`, `Parried`), duels
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
 (`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
@@ -250,7 +253,7 @@ clock. The server still judges a blow from where the player stands at
 the hit, facing the yaw of its `Strike`. 0.5.4 needs every game and
 server to update. Protocol 6 (#235) added the combo step to `Strike`
 and `Blow`, and the aim to `Moved` and `Player`: the server stores the
-aim and passes it on. In fighting mode in third person it is the way
+aim and passes it on. In fighting mode it is the way
 the player's camera looks (#284), and otherwise the way the body faces; other
 games turn that player's upper body toward it. Protocol 5 added the seed that makes every game show the
 same debris from a blow, and the carving of the training grounds' floor

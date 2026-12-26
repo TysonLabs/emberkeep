@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
@@ -377,37 +376,40 @@ func TestOtherFilesAreNotWatched(t *testing.T) {
 	}
 }
 
-func TestTheViewmodelFileIsReadAndWatched(t *testing.T) {
-	t.Cleanup(func() {
-		s, _ := viewmodel.BuiltIn()
-		viewmodel.Use(s)
-	})
-	dir := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(dir, "viewmodel"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	s, _ := viewmodel.BuiltIn()
-	s.Right.Scale = 1.5
-	path := filepath.Join(dir, "viewmodel", "viewmodel.json")
-	if err := os.WriteFile(path, viewmodel.Write(s), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	d, err := Open(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := viewmodel.Tuned().Right.Scale; got != 1.5 {
-		t.Fatalf("right scale %v after Open, want 1.5", got)
-	}
-	s.Right.Scale = 2
-	if err := os.WriteFile(path, viewmodel.Write(s), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if read, err := settle(t, d); !read || err != nil {
-		t.Fatalf("not read: %v %v", read, err)
-	}
-	if got := viewmodel.Tuned().Right.Scale; got != 2 {
-		t.Errorf("right scale %v after a change, want 2", got)
+// A folder from before the game was third-person only may still hold
+// viewmodel/viewmodel.json. It is not read, whatever is in it, by the game,
+// by the playground or by the compare view, and it is not watched.
+func TestAnOldViewmodelFileIsIgnored(t *testing.T) {
+	builtIn(t)
+	for name, old := range map[string]string{
+		"as it shipped": `{"$schema_version": 1, "right": {"forward": 0.1, "up": -0.3, "out": 0.4, "scale": 1}}`,
+		"broken":        `{"right": `,
+	} {
+		dir := copyData(t)
+		path := filepath.Join(dir, "viewmodel", "viewmodel.json")
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(old), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Read(dir); err != nil {
+			t.Errorf("%s: the compare view refuses the folder: %v", name, err)
+		}
+		if _, err := OpenPlayground(dir, nil); err != nil {
+			t.Errorf("%s: the playground refuses the folder: %v", name, err)
+		}
+		d, err := Open(dir)
+		if err != nil {
+			t.Fatalf("%s: the game refuses the folder: %v", name, err)
+		}
+		if err := os.WriteFile(path, []byte(old+" "), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		d.Poll(Every)
+		if read, err := d.Poll(Every); read || err != nil {
+			t.Errorf("%s: a save of the file made the folder be read again: %v %v", name, read, err)
+		}
 	}
 }
 
@@ -444,9 +446,8 @@ func TestRigV2JointsAreReadAgain(t *testing.T) {
 	}
 }
 
-// BladeEdgeR (#220) is read again at a save, in the clip's keys and in
-// its first-person block, and a value past its range keeps the last good
-// clip with a mistake naming the joint.
+// BladeEdgeR (#220) is read again at a save, and a value past its range
+// keeps the last good clip with a mistake naming the joint.
 func TestTheBladeEdgeIsReadAgain(t *testing.T) {
 	builtIn(t)
 	dir := copyData(t)
@@ -454,24 +455,14 @@ func TestTheBladeEdgeIsReadAgain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The second key, third person, and the second first-person key.
+	// The second key.
 	changeTrack(t, dir, `"Wrist": 0,`, `"Wrist": 0, "BladeEdgeR": -150,`)
-	changeTrack(t, dir, `"Wrist": -25,`, `"Wrist": -25, "BladeEdgeR": 70,`)
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read: %v %v", read, err)
 	}
 	j := pose.JointNamed("BladeEdgeR")
 	if v, ok := pose.Slash.Keys[1].Value(j); !ok || math.Abs(v+150) > 1e-9 {
 		t.Errorf("BladeEdgeR is %v, %v; want -150", v, ok)
-	}
-	found := false
-	for _, k := range pose.Slash.FP {
-		if v, ok := k.Value(j); ok && math.Abs(v-70) < 1e-9 {
-			found = true
-		}
-	}
-	if !found {
-		t.Error("the first-person BladeEdgeR was not read")
 	}
 	change(t, dir, "animation/slash.json", `"BladeEdgeR": -150`, `"BladeEdgeR": -181`)
 	read, err := settle(t, d)

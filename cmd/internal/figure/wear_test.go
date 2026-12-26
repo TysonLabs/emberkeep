@@ -11,7 +11,6 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -155,7 +154,7 @@ func TestEveryPieceOfTheCatalogueCanBeWorn(t *testing.T) {
 }
 
 // A keeper who came with a shield and wears one from loot has only the worn
-// one, in third and in first person, also when the game gives them the sword
+// one, also when the game gives them the sword
 // and the shield of their weapon type (Hands).
 func TestAWornShieldReplacesTheKeepersOwn(t *testing.T) {
 	own := func(slot Slot, name string) *Item { return newItem(name, slot, newGrid(1, 1, 1, 0, 0, 0), 0) }
@@ -173,12 +172,6 @@ func TestAWornShieldReplacesTheKeepersOwn(t *testing.T) {
 		}
 		if id != "" && off != m.Shield {
 			t.Errorf("%s: the hands hold %q, and the look %q", id, off.Name, m.Shield.Name)
-		}
-		// Both views have one place for a shield, and show what it is given.
-		third := Figure{Model: &m, Main: main, Off: off}
-		first := FirstPerson{Model: &m, Main: main, Off: off, View: viewmodel.Tuned()}
-		if got := first.gripped(); third.Off != off || got == nil || got.shape != off.shape {
-			t.Errorf("%q: first person does not hold the same shield", id)
 		}
 	}
 	// A bow is in the off hand, and a weapon for both hands leaves no room.
@@ -525,20 +518,40 @@ func TestReachableHaft(t *testing.T) {
 		if f.Pose.EmptyHanded() {
 			return
 		}
-		check := func(view string, p []rig.Mat) {
-			a, b := haftAt(p, m.Weapon)
-			sh, el, fi := p[pose.BoneUpperArmL].Origin(), p[pose.BoneForearmL].Origin(), p[pose.BoneGripL].Origin()
-			upper, lower := away(sh, el), away(el, fi)
-			if away(sh, nearestOn(a, b, sh)) > upper+lower || max(away(sh, a), away(sh, b)) < math.Abs(upper-lower) {
-				return
-			}
-			if gap := away(fi, nearestOn(a, b, fi)); !(gap < 1e-4) {
-				t.Fatalf("%s %s: fist %v from reachable haft", name, view, gap)
-			}
+		p := f.place()
+		a, b := haftAt(p, m.Weapon)
+		sh, el, fi := p[pose.BoneUpperArmL].Origin(), p[pose.BoneForearmL].Origin(), p[pose.BoneGripL].Origin()
+		upper, lower := away(sh, el), away(el, fi)
+		if away(sh, nearestOn(a, b, sh)) > upper+lower || max(away(sh, a), away(sh, b)) < math.Abs(upper-lower) {
+			return
 		}
-		check("third", f.place())
-		p, off := anim.FirstPerson()
-		fp := FirstPerson{Model: m, Main: m.Weapon, Pose: p, View: viewmodel.Tuned().Placed(off, anim.Gait(), false)}
-		check("first", fp.place())
+		if gap := away(fi, nearestOn(a, b, fi)); !(gap < 1e-4) {
+			t.Fatalf("%s: fist %v from reachable haft", name, gap)
+		}
 	})
+}
+
+// The Keep shield's outward face is -z, its boss's side: the hand holds it
+// with the fist on its +z side, the face to the body.
+func TestTheKeepShieldFacesOutAwayFromTheBody(t *testing.T) {
+	m := newModel("test", "", gearSets[1].sculpt(), false)
+	if got := m.Shield.Outward(); got != -1 {
+		t.Fatalf("the Keep shield faces out along %v z, want -1", got)
+	}
+	for _, motion := range []string{"stand", "ready", "block"} {
+		var a pose.Animator
+		a.Settle(pose.Motions[motion])
+		f := &Figure{Model: &m, Pose: a.Pose(), Main: m.Weapon, Off: m.Shield}
+		placed := f.place()
+		at := placed[OffHand.bone()].Then(f.Off.at)
+		o, out := at.Origin(), at.Apply([3]float64{0, 0, m.Shield.Outward()})
+		chest := placed[pose.BoneChest].Origin()
+		var w, toChest [3]float64
+		for k := range 3 {
+			w[k], toChest[k] = out[k]-o[k], chest[k]-o[k]
+		}
+		if !(dot(w, toChest) < 0) {
+			t.Errorf("%s: the outward face turns to the chest", motion)
+		}
+	}
 }

@@ -181,11 +181,8 @@ func TestZFliesOnlyAsADebugTool(t *testing.T) {
 	if g.pressFly(false, false); g.flying {
 		t.Error("Z does not land with no debug text")
 	}
-	for _, third := range []bool{false, true} {
-		g.third = third
-		if h := g.controlHelp(); !strings.Contains(h, "F use") || !strings.Contains(h, "Z fly") {
-			t.Errorf("the debug text says %q", h)
-		}
+	if h := g.controlHelp(); !strings.Contains(h, "F use") || !strings.Contains(h, "Z fly") {
+		t.Errorf("the debug text says %q", h)
 	}
 	for e, words := range guideText {
 		if strings.Contains(strings.ToLower(words), "flying") {

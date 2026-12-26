@@ -464,7 +464,7 @@ A keeper who arrives is told all that stands: spots and waves, raised
 things, shots in flight and stuck, and the states of keepers and
 creatures. A keeper who leaves takes their own parts with them.
 
-`-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
+`-screenshot … -fight -grounds -hour 12 -skill-fx` with
 `parts-raised`, `parts-waves`, `parts-ground`, `parts-states`,
 `parts-stagger`, `parts-shots` or `parts-danger` takes a picture of each.
 
@@ -569,7 +569,7 @@ Twists that help friends run (Hurrah, Light Path), which bots make little of.
 
 Each shape is drawn in `cmd/emberkeep/steeldraw.go`, over the skill's own
 effect, and holds one pose with reduced motion. `-screenshot … -fight
--grounds -third -hour 12 -skill-fx twist-<id with dashes>` takes a picture,
+-grounds -hour 12 -skill-fx twist-<id with dashes>` takes a picture,
 for example `twist-the-whole-keep`.
 
 ### The Fire Staff and the Ember Censer (#482)
@@ -618,7 +618,7 @@ After a change to one of these numbers, or to a creature, run it with
 it prints each kind of fight too. Two things it does not measure: going up
 with Rocket (its worth is the ring's alone), and how well a child aims.
 
-To see one: `-screenshot … -fight -third -grounds -hour 12 -skill-fx twist-<id>`,
+To see one: `-screenshot … -fight -grounds -hour 12 -skill-fx twist-<id>`,
 with dashes, for example `twist-late-bloom`.
 
 ## Mixes (#484)
@@ -711,7 +711,7 @@ itself, as the asker's, so that one player can find every mix. It is seen as a
 friend's skill is: its half of the mix's hint in the Codex gets its colour. An arrow
 takes one for a hurt friend, and so does a lid with a cup. The Lullaby one rings its bell over the dummy, which nods. They stand aside in a Sparring run.
 
-To see them: `-screenshot … -fight -grounds -third -hour 12 -skill-fx` with
+To see them: `-screenshot … -fight -grounds -hour 12 -skill-fx` with
 `mix-` and the id with dashes (`mix-fire-whirl`), or `mix-straws`.
 
 **In the effects language** ([Effects](#effects-s5-built)): a mix the player
@@ -1016,7 +1016,7 @@ each leaving an arrow of light that stands about a second. A shot that
 passes through an enemy tells the game nothing until it stops, so Piercing
 Arrow's rings lie evenly along its line, not at each enemy.
 
-To check them: `-screenshot … -fight -third -skill-fx <skill>` with the
+To check them: `-screenshot … -fight -skill-fx <skill>` with the
 skill's id in dashes (for example `spin-slash`, and `meteor-cast` for
 Meteor's cast) in the game; `-vfx <name>` and `-vfx-sheet` in the
 playground (docs/playground.md). `-bench S -bench-skills` measures the

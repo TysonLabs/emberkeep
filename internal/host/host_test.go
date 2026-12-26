@@ -309,23 +309,23 @@ func closed(t *testing.T, conn net.Conn) any {
 	}
 }
 
-// A game of protocol 35 and a server of 36 say so in plain words, whichever of
+// A game of protocol 36 and a server of 37 say so in plain words, whichever of
 // the two is older, before anything else is sent.
-func TestAGameOfProtocolThirtyFiveIsRefused(t *testing.T) {
+func TestAGameOfProtocolThirtySixIsRefused(t *testing.T) {
 	s := newServer(t, 2)
 	h := start(t, s, host.Options{})
 	id := newID(t)
 	conn, c := raw(t, h.addr)
-	if c.Version != 36 {
+	if c.Version != 37 {
 		t.Errorf("the server says protocol %d", c.Version)
 	}
-	wire.Write(conn, wire.Join{Version: 35, Name: "Ann", Key: id.Key(), Sig: id.Sign(c.Nonce)})
+	wire.Write(conn, wire.Join{Version: 36, Name: "Ann", Key: id.Key(), Sig: id.Sign(c.Nonce)})
 	got := closed(t, conn)
 	if got != (wire.Refused{Reason: wire.Version}) || !strings.Contains(wire.Version.String(), "different versions: update both") {
-		t.Errorf("a game of protocol 35 was told %#v", got)
+		t.Errorf("a game of protocol 36 was told %#v", got)
 	}
 
-	// A server of protocol 35.
+	// A server of protocol 36.
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -333,12 +333,12 @@ func TestAGameOfProtocolThirtyFiveIsRefused(t *testing.T) {
 	defer l.Close()
 	go func() {
 		if conn, err := l.Accept(); err == nil {
-			wire.Write(conn, wire.Challenge{Version: 35})
+			wire.Write(conn, wire.Challenge{Version: 36})
 			conn.Close()
 		}
 	}()
 	if _, err := client.Dial(context.Background(), l.Addr().String(), id, "Ann", ""); err == nil || !strings.Contains(err.Error(), "the server is older than this game") {
-		t.Errorf("a server of protocol 35: %v", err)
+		t.Errorf("a server of protocol 36: %v", err)
 	}
 }
 

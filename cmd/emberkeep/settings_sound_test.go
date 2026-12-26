@@ -136,11 +136,11 @@ func TestTheSoundSettingsFile(t *testing.T) {
 		t.Errorf("read back as %+v, want %+v", got, s)
 	}
 	// Numbers no slider can have, and null.
-	if err := os.WriteFile(path, []byte(`{"third_person":true,"sound":{"overall":900,"effects":-3,"voices":null,"places":42.4}}`), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(`{"reduced_motion":true,"sound":{"overall":900,"effects":-3,"voices":null,"places":42.4}}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	got := loadSettings(path)
-	if snd := got.Sound; !got.ThirdPerson || snd.Overall.percent != 100 || snd.Effects != (loudness{true, 0}) || snd.Voices.moved || snd.Places.percent != 42 {
+	if snd := got.Sound; !got.ReducedMotion || snd.Overall.percent != 100 || snd.Effects != (loudness{true, 0}) || snd.Voices.moved || snd.Places.percent != 42 {
 		t.Errorf("odd numbers read as %+v", got)
 	}
 }

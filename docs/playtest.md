@@ -5,8 +5,8 @@ How playtesters report what they see, and what to try in the current build.
 ## Reporting
 
 - Open a new issue on GitHub and choose **Playtest report**. The form asks
-  for the version (at the bottom of the launcher), the kind of thing, the
-  camera view, the computer and whether Reduced motion is on.
+  for the version (at the bottom of the launcher), the kind of thing,
+  the computer and whether Reduced motion is on.
 - One thing per report. A picture or a short video helps most; a phone
   photo of the screen is fine.
 - When the game stopped or misbehaved, attach the log too: see "Where the logs
@@ -16,6 +16,14 @@ How playtesters report what they see, and what to try in the current build.
 - To catch a moment as you play, turn on Playtest marks in Settings and press F9 (after
   2.8.0): the game keeps a picture and your note on your computer. See
   [the playtest journal](playtest-journal.md).
+
+## What to try in the next build
+
+The next build is protocol 37 and save form 25: it does not play with 2.10.0. Every game
+and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0 after.
+
+- **Nothing to see yet (#670).** The game and the server only learned the messages for potions, health orbs,
+  a creature's alert beat and sealed boss arenas. Play a fight and a dungeon: is all as it was in 2.10.0?
 
 ## What to try in 2.10.0
 
@@ -158,7 +166,7 @@ their lists below are part of what to try. Where a list names an older key or
 place, this one is right.
 
 - **Shots go to the reticule (#505).** Shoot up at something on a tower, down
-  from a wall, and level, in first and in third person. Try each weapon that
+  from a wall, and level. Try each weapon that
   shoots. Does the shot go where you looked? Does the small help toward an enemy
   still help a young player, and does it ever pull a shot off what you aimed at?
 - **Shapes lie on the ground (#506).** Aim a skill over a step, up a hill and at
@@ -308,8 +316,7 @@ a world that 2.2.0 has saved, so the server keeps the file as it was beside it
   and every third one a longer one. Each wave starts and ends with a sound.
 - **Watch a friend's skills.** Each skill of the four weapons has its own body
   movement and its own effect. Let a friend use them one by one. Can you
-  name each skill with no words on the screen? Then try them in your own
-  first-person view.
+  name each skill with no words on the screen? Then try them yourself.
 - **Raise Shield.** The shield stays up for as long as it protects you.
 
 ## What to try in 2.0.0
@@ -555,8 +562,7 @@ and grinding feels worth it, with your keeper level and weapon.
   rises from it, small. A clear's XP rises in the middle of the screen,
   and the gold XP line at the bottom left fills while you watch.
   Report a +XP you could not read, or one that got in the way of a fight.
-- **Level up.** At a new level, gold light bursts round your keeper (in
-  first person, the screen's edges glow gold) with the banner. There is no
+- **Level up.** At a new level, gold light bursts round your keeper with the banner. There is no
   sound yet.
 - **Power.** Press P: the first stat is Power, one number for how strong
   you are. It grows with your Keeper Level, your weapon's level and
@@ -663,7 +669,6 @@ and whether each effect shows what its skill did.
 - **Four new moves.** Spin Slash turns you a whole way round with the
   sword out. Shield Bang bangs the sword on the shield. Shield Charge
   leans in behind the shield as you dash. Leap Back is a real hop back.
-  Check each in third person (V).
 - **Every skill's own effect.** Use each skill of each weapon, in the
   day and at night (`-hour 21` on your plot). Spin Slash leaves a steel
   and gold ring; Shield Bang rings out in gold; a raised shield glints;
@@ -683,10 +688,10 @@ and whether each effect shows what its skill did.
   of the ground and show its own shape of light. The circle stays as big.
 - **Grounds.** Try a skill on sand, stone, grass and planks: each throws
   cubes of its own colour in its own way.
-- **Frames.** `emberkeep -bench 30 -bench-skills -fight -third` fires
+- **Frames.** `emberkeep -bench 30 -bench-skills -fight` fires
   every skill's effect round you at once and prints the frame times.
   Report the "slow 1%" line with your machine. `emberkeep -bench 30
-  -fight -third -casters 4 -effects low -detail off` measures four
+  -fight -casters 4 -effects low -detail off` measures four
   players casting at the lowest settings (#479).
 
 Day and night (#400).
@@ -715,6 +720,10 @@ Day and night (#400).
   embers. Check that it lights the ground round it at night.
 - **For a host:** `-day-minutes 40` makes a day 40 minutes long.
 
+The lists from here down are kept as they were. Some speak of a
+first-person view and the V key: the game has had only the third-person view
+since 25 December 2026 (#641), so skip those lines.
+
 ## What to try in 0.8.6
 
 0.8.6 is protocol 13, as 0.8.5: it plays with 0.8.5.
@@ -723,11 +732,10 @@ Combat feel (#358): every skill's look and every attack's timing.
 Report any effect that is hard to see, or hides an enemy's danger ring.
 
 - **Attacks that land on time** (#356). With each weapon, watch your
-  arms in first person and your keeper in third: each attack winds up,
+  keeper: each attack winds up,
   meets its hit on the moment it lands, and follows through. An arrow's
   hit feels crisp, a Lantern Bolt a little heavier, and Burning Ground's
-  and Rain of Arrows' ticks barely at all. With the Ember Censer in
-  first person, the censer now shows at the right of the view.
+  and Rain of Arrows' ticks barely at all.
 - **Friends' swings** (#356). Play with a friend who holds the Sword &
   Shield while you hold another weapon: their swing should leave its
   gold trail.

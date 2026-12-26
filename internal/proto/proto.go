@@ -132,7 +132,10 @@ import (
 // StatusCounter; and a fitting in a chunk or a Cell may be an open door
 // (world.Fitting.Open), which an older game cannot read. A BarSlot and a Stamp
 // may name the Keep's free pieces, and a BarSlot the blocks of #637.
-const Version = 36
+//
+// Version 37 is the shared base of #670 and of the boss fights of #639 and #635:
+// the messages of survive.go, and StatusAlert, StatusEvading and StatusDrinks.
+const Version = 37
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -1580,14 +1583,26 @@ const (
 	PhaseBlossom = 2
 )
 
+// The phases of any other boss that has them, in Boss (protocol 37). Its Kind
+// tells these numbers from the end boss's.
+const (
+	PhaseWhole = 0
+	PhaseHalf  = 1 // it was at half its health once: only a reset takes it back
+)
+
 // Boss tells the keepers in a run about a boss or a mini-boss, for the
 // health bar at the top of the screen (#325): when it comes out, and when
 // its phase, its health from mending, its weak spot or its mending
 // changes. A mini-boss has only a name, and its Phase is -1.
+//
+// From protocol 37 it may tell of a boss on the land too (#670). Its bar has
+// notches at 75, 50 and 25 % of the thing's Most: a game works them out. A
+// reset is a Boss with full Health and PhaseWhole again. No server sends
+// one on the land yet, and a game ignores it there.
 type Boss struct {
 	ID     int // the thing
 	Kind   int // its kind, for its name on the bar
-	Phase  int // PhaseRoots, PhaseThorns or PhaseBlossom; -1 for a mini-boss
+	Phase  int // PhaseRoots, PhaseThorns or PhaseBlossom; PhaseWhole or PhaseHalf; -1 for a boss with none
 	Health int
 	// Weak is when its gold weak spot glows, from and until, in server
 	// seconds: a hit on it while it glows takes more. 0, 0 for none.

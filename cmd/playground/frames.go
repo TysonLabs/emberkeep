@@ -23,9 +23,8 @@ import (
 // -frames-out DIR with -motion saves the window's picture at each frame of
 // the movement, from its start to its end, one PNG a frame, and an
 // animated GIF of them (issue #131, "Clip export"). The pictures are taken
-// as -snap -at takes its moments, so every view the window shows works:
-// third person, first person and side by side, the hit preview and a
-// creature's clips. See "Exporting a movement" in docs/playground.md.
+// as -snap -at takes its moments, so what the window shows works: the
+// compare view, the hit preview and a creature's clips. See "Exporting a movement" in docs/playground.md.
 
 // frameOptions are what -frames-out, -fps, -slow and -frame-labels ask
 // for.

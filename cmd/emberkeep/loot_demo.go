@@ -115,7 +115,7 @@ func (g *game) demoDrops(at float64, seed uint32, bench bool) []lootdrop.Drop {
 	}
 	switch lootAsked.what {
 	case demoFountain:
-		from := spot(8, 3.5) // beside the keeper, who else hides it in third person
+		from := spot(8, 3.5) // beside the keeper, who else hides it
 		from[1] += 0.5
 		n := 9
 		if bench {

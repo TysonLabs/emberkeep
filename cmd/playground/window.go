@@ -146,12 +146,10 @@ type viewer struct {
 	looked  float64 // seconds since the last look at the folder
 	trouble string  // what the last read of the folder reported
 
-	ed     editor // the clip editor
-	tune   tuning // the effect settings' panel
-	view   int    // third person, first person, or both side by side (V)
-	noHelp bool   // the keys are hidden (F1); first person starts so
-	fp     firstPerson
-	side   figure.Canvas // the third-person view, beside the first
+	ed     editor        // the clip editor
+	tune   tuning        // the effect settings' panel
+	noHelp bool          // the keys are hidden (F1)
+	side   figure.Canvas // what a side of a compare view is drawn through
 	// telegraph shows a creature's bite as the game's ground telegraph
 	// (-telegraph), in place of the red mark of its reach.
 	telegraph bool
@@ -366,15 +364,8 @@ func (v *viewer) keys() {
 	if !mod && rl.IsKeyPressed(rl.KeyT) {
 		v.toggleTune()
 	}
-	if !mod && rl.IsKeyPressed(rl.KeyV) && v.beast.Kind == nil {
-		v.view = (v.view + 1) % viewCount
-		v.noHelp = v.view != thirdView // the keys would lie over the arms
-	}
 	if rl.IsKeyPressed(rl.KeyF1) {
 		v.noHelp = !v.noHelp
-	}
-	if !mod && rl.IsKeyPressed(rl.KeyO) {
-		v.fp.overlay = !v.fp.overlay
 	}
 	if rl.IsKeyPressed(rl.KeyE) && v.beast.Kind != nil {
 		// A creature's hit is previewed as the game's ground telegraph.
@@ -401,7 +392,7 @@ func (v *viewer) keys() {
 	if !mod && rl.IsKeyPressed(rl.KeyX) && v.fx.on {
 		v.counts = !v.counts
 	}
-	if rl.IsKeyPressed(rl.KeyM) && (v.fx.on || v.view != thirdView) { // reduced motion changes the hit and first person
+	if rl.IsKeyPressed(rl.KeyM) && v.fx.on { // reduced motion changes the hit
 		fx := v.fx
 		fx.reduced = !fx.reduced
 		v.preview(fx)
@@ -819,7 +810,7 @@ func (v *viewer) words() {
 	for i, l := range lines {
 		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
 	}
-	if w := v.onion.edge.words(); w != "" && v.onion.mode == onionPath && v.view != firstView && m.Kind == nil {
+	if w := v.onion.edge.words(); w != "" && v.onion.mode == onionPath && m.Kind == nil {
 		c := ink
 		if v.onion.edge.over() {
 			c = edgeOverDark
@@ -900,8 +891,6 @@ var helpColumns = [2][]string{{
 	"M  reduced motion, with E",
 	"Q  effects quality: high, low, off, with E",
 	"X  effect counts against their caps, with E",
-	"V  first person, side by side, third",
-	"O  the safe areas, in first person",
 }}
 
 // tuneHelp takes the place of the second column while tuning the effects.
@@ -946,12 +935,12 @@ type windowExtras struct {
 	span    onionRange
 	anim    bool   // the movement is named as -anim names it
 	check   string // -check: write the checks to this file, draw nothing, and end
-	// vfxSheet takes -vfx-sheet's pictures: every ability effect, in
-	// third and first person (abilityfx.go).
+	// vfxSheet takes -vfx-sheet's pictures: every ability effect
+	// (abilityfx.go).
 	vfxSheet bool
 }
 
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures, notes string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions, extra windowExtras) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures, notes string, skeleton, feet, tune bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions, extra windowExtras) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -976,10 +965,10 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		v.bones = 2
 	}
 	v.feet = feet
-	v.view, v.fp.overlay, v.onion.mode, v.onion.span = view, overlay, onion, extra.span
-	// The keys' help would lie over the arms in first person, and over the
-	// character in a picture taken for review (#220); F1 shows it.
-	v.noHelp = view != thirdView || snap != "" || len(snapAt) > 0
+	v.onion.mode, v.onion.span = onion, extra.span
+	// The keys' help would lie over the character in a picture taken for
+	// review (#220); F1 shows it.
+	v.noHelp = snap != "" || len(snapAt) > 0
 	v.load()
 	defer func() { figure.Unload(v.models) }()
 	defer v.endNote()
@@ -1056,7 +1045,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	}
 	defer v.unloadCompare()
 	if extra.check != "" {
-		return v.writeCheck(extra.check, snapAt, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight()))
+		return v.writeCheck(extra.check, snapAt)
 	}
 	shots, err := v.snapShots(snapAt)
 	if err != nil {
@@ -1107,8 +1096,6 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		}
 		defer carved.unload()
 	}
-	defer v.fp.world.Unload()
-	defer v.fp.arms.Unload()
 	defer v.side.Unload()
 	for frame := 0; !rl.WindowShouldClose(); frame++ {
 		dt := float64(rl.GetFrameTime())
@@ -1119,7 +1106,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				taken = saving.next
 			}
 			if taken < len(shots) && shotJump(frame, taken) {
-				v.jumpForShot(shots[taken], frame)
+				v.jumpForShot(shots[taken])
 			}
 		} else {
 			v.keys()
@@ -1130,7 +1117,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 
 		rl.BeginDrawing()
 		rl.ClearBackground(sky)
-		if err := v.drawScenes(st, carved, frame); err != nil {
+		if err := v.drawScenes(st, carved); err != nil {
 			rl.EndDrawing()
 			return err
 		}
@@ -1235,10 +1222,9 @@ func (v *viewer) bladed(fx preview) preview {
 	return fx
 }
 
-// drawWorld draws the character and its world, as the view shows them,
-// into a part of the window: the whole of it, or one side of a compare
+// drawWorld draws the character and its world into a part of the window: the whole of it, or one side of a compare
 // view (#220). A ghost is drawn at half strength over what is there.
-func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl.Rectangle, ghost bool) error {
+func (v *viewer) drawWorld(st *stage, carved *carvedGround, region rl.Rectangle, ghost bool) error {
 	m := &v.models[v.model]
 	who := &figure.Figure{Model: m, Sun: v.sun}
 	var f focus
@@ -1317,55 +1303,29 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		s.ground = func() { carved.drawGround(clock, v.sun) }
 		s.shimmer = func() { carved.drawShimmer(clock) }
 	}
-	// The first-person view shakes as the game's does.
-	var swayX, swayY float32
-	if fx && v.fx.shakes() {
-		swayX, swayY = v.mo.felt.Sway(eyeFieldOfView)
-	}
-	view := v.view
-	if m.Kind != nil {
-		view = thirdView // a creature has no eyes to see through yet
-	}
 	sw, sh := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
 	whole := region == rl.NewRectangle(0, 0, sw, sh) && !ghost
-	// thirdIn draws the third-person view in a box, through a canvas: half
-	// strength for a ghost.
-	thirdIn := func(box rl.Rectangle) {
-		st.light(s)
-		v.side.Begin(int32(box.Width), int32(box.Height))
+	st.light(s)
+	if !whole {
+		// Through a canvas: half strength for a ghost.
+		v.side.Begin(int32(region.Width), int32(region.Height))
 		rl.ClearBackground(sky)
 		st.scene(s, from, at)
 		v.drawOnion(who, lens(from, at))
 		v.side.End()
-		v.side.LayTint(box, ghostTint(ghost))
-	}
-	switch view {
-	case firstView:
-		v.drawFirst(st, s, who, swayX, swayY, fpBox(region.X, region.Y, region.Width, region.Height), frame, ghost)
-	case bothView:
-		box := fpBox(region.X+region.Width/2, region.Y, region.Width/2, region.Height)
-		v.drawFirst(st, s, who, swayX, swayY, box, frame, ghost)
-		thirdIn(rl.NewRectangle(region.X, box.Y, region.Width/2, box.Height))
-	default:
-		if !whole {
-			thirdIn(region)
-			break
-		}
-		st.light(s)
-		st.scene(s, from, at)
-		v.drawOnion(who, lens(from, at))
-	}
-	if !whole {
+		v.side.LayTint(region, ghostTint(ghost))
 		return nil // the skeleton and the feet are drawn over the whole window only
 	}
-	if (v.bones > 0 || v.posed.on) && view == thirdView {
+	st.scene(s, from, at)
+	v.drawOnion(who, lens(from, at))
+	if v.bones > 0 || v.posed.on {
 		mark := ""
 		if v.posed.on {
 			mark = v.posed.row().bone()
 		}
 		drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 	}
-	if v.feet && !v.posed.on && m.Kind == nil && view == thirdView {
+	if v.feet && !v.posed.on && m.Kind == nil {
 		drawFeet(who, v.anim.Feet(), lens(from, at))
 	}
 	return nil

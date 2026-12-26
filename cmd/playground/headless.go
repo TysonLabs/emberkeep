@@ -15,7 +15,7 @@ import (
 
 // Headless authoring (#220): the clip editor's changes from the command
 // line, with no window. Each change names a clip and a time in ms into
-// it, as CLIP@MS, or fp:CLIP@MS for its first-person keys:
+// it, as CLIP@MS:
 //
 //	-set-key slash@332 WristBend=-30,ElbowR=10   set joints in the key there (K)
 //	-add-key slash@360            a key that holds the pose as it is (K)
@@ -34,7 +34,6 @@ import (
 type keyEdit struct {
 	op   string // the option: set-key, add-key, move-key, delete-key, ease, curve
 	clip string
-	fp   bool
 	ms   float64
 	arg  string // what comes after "=" (or, for set-key, after the space)
 	text string // as given, for messages
@@ -59,7 +58,7 @@ func (k keyEdits) Set(s string) error {
 
 // editOps are the headless options, with their help.
 var editOps = []struct{ name, usage string }{
-	{"set-key", "CLIP@MS JOINT=V[,JOINT=V]: set joints in the key at MS ms of a clip, as K does, making the key when there is none; fp:CLIP@MS for its first-person keys. Needs -data, and saves into it"},
+	{"set-key", "CLIP@MS JOINT=V[,JOINT=V]: set joints in the key at MS ms of a clip, as K does, making the key when there is none. Needs -data, and saves into it"},
 	{"add-key", "CLIP@MS: add a key that holds the pose as it is, as K does with nothing set. Needs -data"},
 	{"move-key", "CLIP@MS=TO: move the key at MS to TO ms. Needs -data"},
 	{"delete-key", "CLIP@MS: delete the key at MS. Needs -data"},
@@ -75,7 +74,7 @@ func addEditFlags(fs *flag.FlagSet, list *[]keyEdit) {
 	}
 }
 
-// readKeyEdit reads one change: [fp:]CLIP@MS, then =ARG, or for set-key
+// readKeyEdit reads one change: CLIP@MS, then =ARG, or for set-key
 // a space and the joints (they may come as the next words too).
 func readKeyEdit(op, s string) (keyEdit, error) {
 	e := keyEdit{op: op, text: "-" + op + " " + s}
@@ -86,12 +85,11 @@ func readKeyEdit(op, s string) (keyEdit, error) {
 	} else if t, a, ok := strings.Cut(s, "="); ok {
 		target, rest = t, a
 	}
-	e.clip, e.arg = target, rest
-	e.clip, e.fp = strings.CutPrefix(e.clip, "fp:")
-	clip, ms, ok := strings.Cut(e.clip, "@")
+	e.arg = rest
+	clip, ms, ok := strings.Cut(target, "@")
 	v, err := strconv.ParseFloat(ms, 64)
 	if !ok || clip == "" || err != nil || math.IsInf(v, 0) || math.IsNaN(v) || v < 0 {
-		return e, fmt.Errorf("%s: say the clip and the time in ms into it, for example slash@332, or fp:slash@332 for its first-person keys", e.text)
+		return e, fmt.Errorf("%s: say the clip and the time in ms into it, for example slash@332", e.text)
 	}
 	e.clip, e.ms = clip, v
 	switch op {
@@ -214,12 +212,6 @@ func (v *viewer) runEdit(e keyEdit) (string, error) {
 	}
 	v.jump(v.clockAt(shownAt))
 	v.togglePose()
-	if e.fp {
-		v.toggleTrack()
-		if v.ed.noteBad {
-			return "", errors.New(v.ed.note)
-		}
-	}
 	a, at, ok := v.editing()
 	if !ok || math.Abs(at-t) > 0.0005 {
 		return "", fmt.Errorf("%v ms is not a time of the clip: it runs from 0 to %v ms", e.ms, math.Round(clipLength(m)*1000))
@@ -232,7 +224,7 @@ func (v *viewer) runEdit(e keyEdit) (string, error) {
 		}
 		v.keyPose()
 	case "add-key":
-		if i := v.track(a).KeyAt(at); i >= 0 {
+		if i := a.KeyAt(at); i >= 0 {
 			return "", fmt.Errorf("a key is already at %v ms: -set-key changes it", e.ms)
 		}
 		v.keyPose()
@@ -241,41 +233,41 @@ func (v *viewer) runEdit(e keyEdit) (string, error) {
 		if !ok {
 			return "", fmt.Errorf("move it to %q: say a time in ms", e.arg)
 		}
-		if _, err := keyHere(v.track(a), at); err != nil {
+		if _, err := keyHere(a, at); err != nil {
 			return "", err
 		}
 		v.moveKey(to/1000 - at)
 	case "delete-key":
-		v.change("key deleted", func(tr pose.Track, t float64, _ beneath) error {
-			i, err := keyHere(tr, t)
+		v.change("key deleted", func(a *pose.Action, t float64, _ pose.Pose) error {
+			i, err := keyHere(a, t)
 			if err != nil {
 				return err
 			}
-			return tr.DeleteKey(i)
+			return a.DeleteKey(i)
 		})
 	case "ease":
 		ease, ok := pose.KeyEaseNamed(e.arg)
 		if !ok {
 			return "", fmt.Errorf("the easing %q: it is in-out, linear, in, out, hold or curve", e.arg)
 		}
-		v.change("easing changed to "+e.arg, func(tr pose.Track, t float64, _ beneath) error {
-			i, err := keyHere(tr, t)
+		v.change("easing changed to "+e.arg, func(a *pose.Action, t float64, _ pose.Pose) error {
+			i, err := keyHere(a, t)
 			if err != nil {
 				return err
 			}
-			return tr.SetEase(i, ease)
+			return a.SetEase(i, ease)
 		})
 	case "curve":
 		h, err := readHandles(e.arg)
 		if err != nil {
 			return "", err
 		}
-		v.change("curve handles set", func(tr pose.Track, t float64, _ beneath) error {
-			i, err := keyHere(tr, t)
+		v.change("curve handles set", func(a *pose.Action, t float64, _ pose.Pose) error {
+			i, err := keyHere(a, t)
 			if err != nil {
 				return err
 			}
-			return tr.SetHandles(i, h)
+			return a.SetHandles(i, h)
 		})
 	}
 	if v.ed.noteBad {
@@ -294,8 +286,7 @@ func clipLength(m pose.Motion) float64 {
 
 // setTyped sets joints as typing them in the panel does: JOINT=V, split by
 // commas, each value read as the panel reads it. A row of the panel is
-// named as it shows (a placement row such as "R forward" may be written
-// R_forward). A value past the row's limits is refused, not cut.
+// named as it shows. A value past the row's limits is refused, not cut.
 func (v *viewer) setTyped(list string) error {
 	if strings.TrimSpace(list) == "" {
 		return errors.New("say the joints to set, for example WristBend=-30")
@@ -303,12 +294,11 @@ func (v *viewer) setTyped(list string) error {
 	rows := v.posed.rows()
 	for _, item := range strings.Split(list, ",") {
 		name, value, ok := strings.Cut(strings.TrimSpace(item), "=")
-		name = strings.ReplaceAll(name, "_", " ")
 		i := slices.IndexFunc(rows, func(r row) bool { return r.name() == name })
 		if !ok || i < 0 {
 			var names []string
 			for _, r := range rows {
-				names = append(names, strings.ReplaceAll(r.name(), " ", "_"))
+				names = append(names, r.name())
 			}
 			return fmt.Errorf("%q: set a joint as NAME=VALUE; the joints here are %s", item, strings.Join(names, ", "))
 		}

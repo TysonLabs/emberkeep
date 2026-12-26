@@ -34,8 +34,7 @@ func v2Fields(p *Pose) []float64 {
 
 // v1Samples gives the poses of every movement and clip at the moments
 // testdata/rig_v1_poses.json was recorded at, from main before rig v2
-// (d3f003a), by the same steps: each named as the file names it. A
-// first-person sample has the placement offsets after its fields.
+// (d3f003a), by the same steps: each named as the file names it.
 func v1Samples() map[string]Pose {
 	out := map[string]Pose{}
 	for _, name := range MotionNames() {
@@ -43,22 +42,10 @@ func v1Samples() map[string]Pose {
 			continue
 		}
 		m := Motions[name]
-		clipped := m.Act != nil || m.Stance != nil || m.Then.Ready
 		var a Animator
 		a.Watch(m, 6, 0.1, func(i int, p Pose) {
 			out[fmt.Sprintf("%s watch %d", name, i)] = p
-			under := a.UnderStance()
-			for _, n := range []string{"", " fp", " fp travel"} {
-				unders[fmt.Sprintf("%s watch %d%s", name, i, n)] = under
-			}
-			if clipped {
-				fp, off := a.FirstPerson()
-				fpOffsets[fmt.Sprintf("%s watch %d fp", name, i)] = off
-				out[fmt.Sprintf("%s watch %d fp", name, i)] = fp
-				fr, offr := a.FirstPersonTravel(0.5)
-				fpOffsets[fmt.Sprintf("%s watch %d fp travel", name, i)] = offr
-				out[fmt.Sprintf("%s watch %d fp travel", name, i)] = fr
-			}
+			unders[fmt.Sprintf("%s watch %d", name, i)] = a.UnderStance()
 		})
 		var c Animator
 		c.Settle(m)
@@ -89,10 +76,6 @@ func v1Samples() map[string]Pose {
 	}
 	return out
 }
-
-// fpOffsets are the first-person samples' placement offsets, filled by
-// v1Samples.
-var fpOffsets = map[string]Offsets{}
 
 // unders are the samples' poses with neither the stance nor an action,
 // filled by v1Samples.
@@ -168,7 +151,7 @@ func v1Poses(t testing.TB) map[string][]float64 {
 }
 
 // Old clips, which key none of rig v2's joints, play exactly as they did:
-// every movement, clip and first-person block, at every moment recorded
+// every movement and clip, at every moment recorded
 // before rig v2, gives the same pose, and the new joints stay at 0. A body
 // that moves on foot with a clip laid over it has the stride's own legs
 // since the layer mask (#202), and the rest as before.
@@ -192,7 +175,7 @@ func TestOldClipsPlayAsBeforeRigV2(t *testing.T) {
 			delete(got, name)
 		}
 	}
-	if len(got) != len(want) || len(got) < 250 {
+	if len(got) != len(want) || len(got) < 200 {
 		t.Fatalf("%d samples, the file has %d", len(got), len(want))
 	}
 	for name, w := range want {
@@ -202,9 +185,6 @@ func TestOldClipsPlayAsBeforeRigV2(t *testing.T) {
 			continue
 		}
 		g := v1Fields(&p)
-		if off, fp := fpOffsets[name]; fp {
-			g = append(g, append(off[0][:], off[1][:]...)...)
-		}
 		if len(g) != len(w) {
 			t.Fatalf("%s: %d numbers, the file has %d", name, len(g), len(w))
 		}
@@ -327,7 +307,7 @@ func TestKeysTurnTheFistAsOneTurn(t *testing.T) {
 	}
 	g := groupOf[JointNamed("WristRoll")]
 	p := Pose{Body: Standard}
-	lay(a.Keys, 0.03, &p, false, false)
+	lay(a.Keys, 0.03, &p, false)
 	want := g.blend(g.values(&Pose{WristRoll: [2]float64{math.Pi / 2}, WristBend: [2]float64{math.Pi / 3}, WristSide: [2]float64{math.Pi / 9}}),
 		g.values(&Pose{WristRoll: [2]float64{-math.Pi / 2}, WristBend: [2]float64{math.Pi / 3}, WristSide: [2]float64{-math.Pi / 9}}), 0.3)
 	if got := g.values(&p); dist3(got, want) > 1e-12 {
@@ -340,7 +320,7 @@ func TestKeysTurnTheFistAsOneTurn(t *testing.T) {
 		t.Fatal(err)
 	}
 	p = Pose{Body: Standard, ChestLean: 0.2}
-	lay(b.Keys, 0.05, &p, false, false)
+	lay(b.Keys, 0.05, &p, false)
 	if math.Abs(p.ChestLean-0.2) > 1e-9 || math.Abs(p.ChestTwist-15*math.Pi/180) > 1e-9 || math.Abs(p.ChestRoll) > 1e-9 {
 		t.Errorf("half way to a twist the chest is lean %v, roll %v, twist %v", p.ChestLean, p.ChestRoll, p.ChestTwist)
 	}
@@ -404,9 +384,8 @@ func TestEachRigV2JointTurnsItsBone(t *testing.T) {
 	}
 }
 
-// A clip file keys every joint of rig v2, in its third-person keys and in
-// its first-person block, writes them back the same, and refuses a value
-// outside a joint's range.
+// A clip file keys every joint of rig v2, writes them back the same, and
+// refuses a value outside a joint's range.
 func TestClipFilesKeyTheRigV2Joints(t *testing.T) {
 	src := `{
   "$schema_version": 1,
@@ -439,13 +418,7 @@ func TestClipFilesKeyTheRigV2Joints(t *testing.T) {
       "ms": 200,
       "joints": {}
     }
-  ],
-  "first_person": {
-    "keys": [
-      {"ms": 0, "ease": "linear", "joints": {"ForearmRoll": 30, "WristRoll": -45, "WristBend": 10}},
-      {"ms": 200, "joints": {}}
-    ]
-  }
+  ]
 }
 `
 	a, err := ReadClip("turnover.json", []byte(src))
@@ -466,9 +439,6 @@ func TestClipFilesKeyTheRigV2Joints(t *testing.T) {
 		if v, ok := b.Keys[0].Value(JointNamed(j)); !ok || v == 0 {
 			t.Errorf("%s reads back as %v, %v", j, v, ok)
 		}
-	}
-	if v, ok := b.FP[0].Value(JointNamed("WristRoll")); !ok || v != -45 {
-		t.Errorf("the first-person WristRoll reads back as %v, %v", v, ok)
 	}
 	for _, bad := range []string{`"ChestTwist": 36`, `"WristBend": -71`, `"WristSideL": 26`, `"WristRoll": 91`, `"ForearmRollL": -61`, `"ShoulderUpR": 21`, `"ShoulderFwdL": -16`, `"AutoBendOff": 1.5`} {
 		file := fmt.Sprintf(`{"$schema_version": 1, "action": "turnover", "layer": "upper", "keys": [{"ms": 0, "ease": "linear", "joints": {%s}}, {"ms": 200, "joints": {}}]}`, bad)

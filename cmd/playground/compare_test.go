@@ -236,20 +236,15 @@ func TestComparingADataFolderPlaysItsVersionForBAlone(t *testing.T) {
 	}
 }
 
-// Side by side, A has the left half and B the right, or with both views
-// the top and the bottom; overlaid, both have the whole window and B is a
+// Side by side, A has the left half and B the right; overlaid, both have the whole window and B is a
 // ghost at half strength.
 func TestTheCompareRegions(t *testing.T) {
 	whole := rl.NewRectangle(0, 0, 1000, 600)
-	a, b := compareRegions(whole, thirdView, compareSide)
+	a, b := compareRegions(whole, compareSide)
 	if a != rl.NewRectangle(0, 0, 500, 600) || b != rl.NewRectangle(500, 0, 500, 600) {
 		t.Errorf("side by side: %v %v", a, b)
 	}
-	a, b = compareRegions(whole, bothView, compareSide)
-	if a != rl.NewRectangle(0, 0, 1000, 300) || b != rl.NewRectangle(0, 300, 1000, 300) {
-		t.Errorf("both views: %v %v", a, b)
-	}
-	a, b = compareRegions(whole, firstView, compareOverlay)
+	a, b = compareRegions(whole, compareOverlay)
 	if a != whole || b != whole {
 		t.Errorf("overlaid: %v %v", a, b)
 	}
@@ -340,7 +335,7 @@ func readSaved(t *testing.T, dir string) *pose.Action {
 
 // The headless changes go through the window's editor and are saved:
 // joints set in a key, a key added that holds the pose, moved, eased with
-// a curve, deleted; the first-person keys too.
+// a curve, deleted.
 func TestHeadlessChangesAreSaved(t *testing.T) {
 	dir := headlessData(t)
 	hit := pose.Slash.KeyAt(0.332)
@@ -363,7 +358,6 @@ func TestHeadlessChangesAreSaved(t *testing.T) {
 		{op: "move-key", clip: "slash", ms: 380, arg: "390"},
 		{op: "ease", clip: "slash", ms: 390, arg: "curve"},
 		{op: "curve", clip: "slash", ms: 390, arg: "0.1,0.9,0.2,1"},
-		{op: "set-key", clip: "slash", fp: true, ms: 332, arg: "ElbowR=20,R_forward=0.05"},
 	}
 	said, err := runEdits(edits, "1")
 	if err != nil {
@@ -383,10 +377,6 @@ func TestHeadlessChangesAreSaved(t *testing.T) {
 	i := a.KeyAt(0.39)
 	if i < 0 || a.Keys[i].Ease != pose.Curve || a.Keys[i].Handles != [4]float64{0.1, 0.9, 0.2, 1} || a.KeyAt(0.38) >= 0 {
 		t.Fatalf("the added key: %d", i)
-	}
-	fp := a.Track(true).Keys()[a.Track(true).KeyAt(0.332)]
-	if v, _ := fp.Value(pose.JointNamed("ElbowR")); v != 20 {
-		t.Errorf("first-person ElbowR %v", v)
 	}
 }
 
@@ -432,7 +422,7 @@ func TestARefusedHeadlessChangeSavesNothing(t *testing.T) {
 		{keyEdit{op: "ease", clip: "slash", ms: 332, arg: "wobbly"}, "in-out, linear"},
 		{keyEdit{op: "set-key", clip: "slash", ms: 9000, arg: "ElbowR=1"}, "not a time of the clip"},
 		{keyEdit{op: "add-key", clip: "nothing", ms: 10}, "no clip called"},
-		{keyEdit{op: "set-key", clip: "slash", fp: true, ms: 332, arg: "KneeR=10"}, "the joints here are"},
+		{keyEdit{op: "set-key", clip: "fp:slash", ms: 332, arg: "ElbowR=10"}, "no clip called"},
 	} {
 		// A good change first: it is not saved either.
 		_, err := runEdits([]keyEdit{{op: "set-key", clip: "slash", ms: 332, arg: "ElbowR=11"}, c.e}, "1")
@@ -452,10 +442,10 @@ func TestReadingHeadlessOptions(t *testing.T) {
 	fs := flag.NewFlagSet("playground", flag.ContinueOnError)
 	data := fs.String("data", "", "")
 	addEditFlags(fs, &edits)
-	if err := parseWithJoints(fs, []string{"-set-key", "fp:slash@332", "WristBend=-30", "ElbowR=4", "-data", "d", "-move-key", "slash@360=370"}, &edits); err != nil {
+	if err := parseWithJoints(fs, []string{"-set-key", "slash@332", "WristBend=-30", "ElbowR=4", "-data", "d", "-move-key", "slash@360=370"}, &edits); err != nil {
 		t.Fatal(err)
 	}
-	if *data != "d" || len(edits) != 2 || !edits[0].fp || edits[0].ms != 332 || edits[0].arg != "WristBend=-30,ElbowR=4" || edits[1].arg != "370" {
+	if *data != "d" || len(edits) != 2 || edits[0].clip != "slash" || edits[0].ms != 332 || edits[0].arg != "WristBend=-30,ElbowR=4" || edits[1].arg != "370" {
 		t.Fatalf("%+v", edits)
 	}
 	for _, bad := range [][2]string{{"add-key", "slash"}, {"add-key", "slash@-3"}, {"move-key", "slash@3"}, {"delete-key", "slash@3=4"}} {

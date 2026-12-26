@@ -107,12 +107,6 @@ func TestTheAimOffLeavesTheBlowAsBefore(t *testing.T) {
 	if g.bodyAim != 0 {
 		t.Errorf("standing, the hips turned to %v°", g.bodyAim/deg)
 	}
-	// First person: the aim is the facing.
-	g, _ = aimGame(t, true, 90*deg)
-	g.third = false
-	if got := g.aimYaw(); got != g.turned {
-		t.Errorf("in first person the aim is %v°, want the facing", got/deg)
-	}
 }
 
 // Standing still in fighting mode the hips turn toward the aim past 45°,
@@ -205,7 +199,7 @@ func TestTheBlowStepsTowardTheAim(t *testing.T) {
 	}
 }
 
-// The aim is the camera's way in third-person fighting mode (#284): what
+// The aim is the camera's way in fighting mode (#284): what
 // the reticle in the middle of the screen points along. update takes it
 // every frame, with the mouse captured or freed by Tab, so a blow goes
 // where the camera looks.
@@ -277,9 +271,9 @@ func TestStandingTheBodyFollowsTheCameraByTheHipTurn(t *testing.T) {
 	}
 }
 
-// Out of fighting mode, and in first person, the aim is the way the body
+// Out of fighting mode the aim is the way the body
 // faces.
-func TestTheCameraAimIsOnlyForFightingInThirdPerson(t *testing.T) {
+func TestTheCameraAimIsOnlyForFighting(t *testing.T) {
 	g, _ := aimGame(t, true, 0)
 	g.turned = 1
 	g.cam.Yaw = float32(90 * deg)
@@ -287,9 +281,5 @@ func TestTheCameraAimIsOnlyForFightingInThirdPerson(t *testing.T) {
 	g.mode = building
 	if got := g.aimYaw(); got != g.turned {
 		t.Errorf("building: the aim is %v°, want the body's %v°", got/deg, g.turned/deg)
-	}
-	g.mode, g.third = fighting, false
-	if got := g.aimYaw(); got != g.turned {
-		t.Errorf("first person: the aim is %v°, want the body's %v°", got/deg, g.turned/deg)
 	}
 }

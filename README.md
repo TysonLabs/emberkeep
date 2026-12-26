@@ -29,7 +29,7 @@ Seasons and the dragon are still to come. See the
 
 ![Standing at the hearth on the dirt road, looking towards the heart](docs/images/milestone-3a.png)
 
-![Third person: the character on the road, seen from behind](docs/images/third-person.png)
+![The character on the road, seen from behind](docs/images/third-person.png)
 
 ## Run it
 
@@ -64,7 +64,6 @@ and your hexagon, and cross ponds on plank bridges.
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and north edges of the world (default beside your hearth). The world is 1792 blocks each way, with the Heart's middle at 896, 896, where the Keep stands (#383) |
 | `-pitch N` | Tilt the start view up by this many degrees (down below 0), for example `-pitch 28` to take in the top of the Keep. 0, the default, looks along the road |
-| `-third` | Start in the third-person view, whatever the Camera view setting says. It does not change the setting |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
@@ -73,7 +72,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-demo-wall house` | With `-demo`: build the wall as a timber frame with plaster and a course of roof tile, whole, to check their fine detail |
 | `-detail off`, `low`, `medium`, `high` or `ultra` | How finely the world is drawn in this run, whatever Settings says: for a picture or with `-bench`. `off` gives the picture from before fine detail |
 | `-brush N`, `-point X,Y` | With `-demo`: the brush size in blocks (1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
-| `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
+| `-pointer X,Y` | With `-screenshot`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-dungeon ID` | Start a run of a Spring dungeon as soon as the land is drawn: `root_cellar`, `glasshouse`, `old_tree_hollow` or `elementals_garden` (the game's own server opens it for the picture) |
@@ -107,7 +106,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-password WORD` | With `-join`: the server's password, if it has one. The environment variable `EMBERKEEP_PASSWORD` does the same |
 | `-key FILE` | With `-join`: the file that holds your player's key. Default: `player.key` in the `Emberkeep` folder. It is made if it is not there |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
-| `-bench-skills` | With `-bench`: stay with the player instead of flying, and fire every weapon skill's effect round them, many at once, every 0.5 s (#415). Use it with `-fight -third` to measure frames in a busy fight |
+| `-bench-skills` | With `-bench`: stay with the player instead of flying, and fire every weapon skill's effect round them, many at once, every 0.5 s (#415). Use it with `-fight` to measure frames in a busy fight |
 | `-bench-parts` | With `-bench`: also print the processor's time a frame in each part of the drawing of a fight |
 | `-bench-skip A,B` | With `-bench`: leave these parts out, by the names `-bench-parts` prints. The difference is what they cost in all, the graphics card with it |
 | `-bench-cpu FILE` | With `-bench`: write a processor profile of the measured frames, for `go tool pprof` |
@@ -119,33 +118,35 @@ and your hexagon, and cross ponds on plank bridges.
 | `-stand-demo NAME` | Show armour stands with gear on before the start, in this game's own copy only (#604): `row` (one for each tier), `hall` (20, for `-bench`) or `screen` (the screen that dresses one, for `-screenshot`). Not with `-join` |
 | `-loot-demo NAME` | Show loot on the ground before the start, in this game's own copy only (#604): `fountain`, `beams` (one piece of each rarity) or `card`. In play the fountain comes again every 6 s, with its chimes. With `-screenshot`, `fountain,SECONDS` is that long after the pop. With `-bench`, fountain and beams show 20 pieces. Not with `-join` |
 | `-log FILE` | Keep the log of this run in `FILE`, or `none` for no log. Default: `logs/game.log` in the Emberkeep folder. See [Logs](docs/logs.md) |
-| `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, the first-person hold of the weapon in hand |
+| `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, with the weapon in hand |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
-### First-person controls
+### Controls
 
 | Key | What it does |
 |---|---|
-| W A S D | Walk |
+| W S | Walk forward and back |
+| A D | Run to the side. With the mouse free: turn |
+| Q E | Run to the side |
 | Space | Jump. In water, swim up. When someone talks to you, and at the end of a quest: go on (Enter does it too) |
 | Left Shift | Dodge roll |
 | Left Ctrl | Sprint |
-| V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it |
+| Hold G | When the party's lantern is full: call the Old Keeper |
 | F | Use what is near: talk, open a chest, pull a lever, take, open the Hearth beside your hearth, enter a dungeon arch. The hint above the action bar names it (**F Open chest**). Hold it where the hint says "(hold)". With nothing near, F does nothing. F also closes the page it opened |
-| Mouse | Look |
+| Mouse | Turn your character and the camera together |
 | Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed |
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks |
 | Middle mouse button | Pick the block you aim at: a building block, one of your own blocks or a small thing. Of a block of several materials it takes the one you point at. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot |
 | 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks, a blueprint or a small thing. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once |
-| Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) |
+| Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode). The click breaks and places nothing. In fighting mode a click on a skill aims it, as its number key does |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks |
 | X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same |
 | G, J | With a blueprint or a small thing in hand: turn it a quarter turn (G), or flip it like a mirror (J). R turns a small thing too |
 | Arrow keys, Page Up, Page Down | With a blueprint in hand: move it one block. With a small thing in hand: move it 3 cm |
 | Hold N | Paint: while N is held, the right mouse button changes what you point at to the block in your hand. The shape stays |
 | Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again, on your land and in your workshop |
-| B | Change between build mode and fighting mode |
+| B | Change between build mode and fighting mode. Going into either mode captures the mouse |
 | Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. In Character and Inventory, Tab moves focus and Enter chooses. The Guide stays closed during a Sparring run |
 | P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its Twists |
 | U | Open or close **Weapons**: every weapon you have found, its level, its basic attack and what is on keys 1 to 4 with your Twists, its mastery, and the shapes of those that quests will give you; **Equip Weapon** changes the weapon in your hand |
@@ -163,17 +164,15 @@ and your hexagon, and cross ponds on plank bridges.
 | F6 | Put on the next built-in gear set |
 | F9 | Mark this moment, when Playtest marks is on in Settings, and always in a playtest scene (`-scene`): it keeps a picture and how things stand, and asks for a note after the fight. Enter saves the note, Esc keeps the mark with no note. It stays on your computer: see [the playtest journal](docs/playtest-journal.md) |
 | F11, or Alt+Enter | Full screen, and back. The game starts in full screen, or the way you left it. The window can also be resized and maximised; the HUD grows with it |
-| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger; its Sound page sets how loud everything, effects, voices, music and places are, turns the sound off, and keeps the game quiet while you use another window; its Pip page sets how often Pip tells a joke: Lots, Some or Off; its Playtest page turns on the marks of F9), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits |
+| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger; its Sound page sets how loud everything, effects, voices, music and places are, turns the sound off, and keeps the game quiet while you use another window; its Pip page sets how often Pip tells a joke: Lots, Some or Off; its Playtest page turns on the marks of F9), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits |
 
-By default, the game starts in first person; the Camera view setting changes
-the starting view. In third person the camera follows behind your character
-and moves closer when a wall or a tree is in the way. A
-reticule marks the middle of the screen. In first person that is where you
-aim.
+The camera follows behind your character, the game's only view. It moves
+closer smoothly when a wall or a tree is in the way, and back out when there
+is room. Very close, your character fades so that you see past them.
 
-### Third-person controls
+### Aiming
 
-Third person aims as first person does, in build mode and in fighting
+You aim the same way in build mode and in fighting
 mode: the mouse is captured, a reticule marks the middle of the screen,
 and that is where you aim. Moving the mouse turns your character and the
 camera together. In build mode the left button breaks and the right
@@ -184,37 +183,12 @@ and D run to the side. Hold Left Alt to free the mouse, for example to
 click a slot of the build bar or the fighting bar; with the mouse free,
 nothing in the world is aimed at. Let go of Alt to capture it again.
 
-| Input | Action |
-|---|---|
-| Mouse | Turn your character and the camera together |
-| W S | Walk forward and back |
-| A D | Run to the side. With the mouse free: turn |
-| Q E | Run to the side |
-| Left Shift | Dodge roll |
-| Hold G | When the party's lantern is full: call the Old Keeper |
-| Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
-| Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once |
-| Click a slot of the build bar | With the mouse free (hold Left Alt): pick that slot. The click breaks and places nothing |
-| Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
-| R, T | Make the brush bigger (R) or smaller (T) |
-| X | Open or close the Build Library |
-| G, J | With a blueprint or a small thing in hand: turn it (G) or flip it (J) |
-| Hold N | Paint with the right mouse button: change a block and keep its shape |
-| Ctrl+Z, Ctrl+Y | Undo your last building step, and do it again |
-| Hold C | Chip instead of breaking whole blocks |
-| Hold Left Alt | Free the mouse. Let go to capture it again |
-| B | Change between build mode and fighting mode. Going into either mode captures the mouse |
-| F | Use what is near, as on foot in first person |
-| Tab | Open or close the Game Guide |
-| Space, Left Ctrl, V, Esc | As on foot in first person |
-
 Standing still in fighting mode, a small turn of the mouse turns only your
 character's chest and head toward the reticule. Past 45° the hips turn
 round after it.
 
-Movement is quick, in the style of an action game. In third
-person your character turns to the way you move and runs there at full
+Movement is quick, in the style of an action game. Your
+character turns to the way you move and runs there at full
 speed: S turns it round and runs towards the camera, and it never steps
 backwards. It walks, jogs and sprints with a human stride, swings its arms, jumps, lands with
 a crouch, and swims, and its head follows where you look.
@@ -224,9 +198,6 @@ your character looks when you stand still. You cannot steer or jump during
 it, and the next roll is ready 1.3 s after the last one started. In the
 middle of a roll no creature's attack touches you, so you can roll through
 one. The start and the end of the roll are open.
-
-In first person, backwards is slower than forwards and you can only sprint
-forwards.
 
 ### The character and its gear
 
@@ -238,7 +209,7 @@ on it as they do on the world, and it casts a shadow of its own shape. Armour an
 because finding better-looking gear is a large part of the game.
 
 The armour you wear ([Fighting](#fighting), Gear) does not show on your
-character yet; the weapon in your hand does. Press M in third person to see the same character in three sets of gear:
+character yet; the weapon in your hand does. Press F6 to see the same character in three sets of gear:
 a starter tunic and hat, mid-game iron, and end-game ember-forged plate.
 
 ![One voxel character in a starter tunic and hat, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
@@ -365,7 +336,7 @@ The sun moves: a day and a night take 20 minutes.
 
 ### Building
 
-- You aim with the middle of the screen, in first and third person.
+- You aim with the middle of the screen.
 - A preview shows what the next edit changes. A frame shows the blocks a
   break takes, and a faint ghost in the colour of the chosen block shows the
   blocks a place fills. What would be refused, because it is in someone's
@@ -565,8 +536,7 @@ Other players see your sword and shield in fighting mode, and see your
 blows. The server works out what a blow lands on. [Balance](docs/balance.md)
 says how the 16 weapons compare.
 
-Limits for now: in first person you do not see your own character, only the
-shapes on the ground. A game and a server of different versions cannot
+Limits for now: a game and a server of different versions cannot
 play together: update both.
 
 ### The Game Guide

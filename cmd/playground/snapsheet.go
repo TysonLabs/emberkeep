@@ -13,21 +13,17 @@ import (
 )
 
 // -snap with -at takes the window's picture at chosen moments of the
-// movement, in whatever view the window shows: first person, side by side
-// or third person, with the hit preview and the overlays. One moment saves
-// one picture; more save a sheet of them, each labelled as an action sheet
-// labels its cells. This is how first-person moments are pictured without
-// driving the window by hand.
+// movement as the window shows it, with the hit preview and the overlays.
+// One moment saves one picture; more save a sheet of them, each labelled as
+// an action sheet labels its cells.
 
 // shot is one moment -snap -at pictures.
 type shot struct {
 	t     float64 // seconds into the first playing
 	label string
 	hit   bool
-	// ability and view, for -vfx-sheet: the ability effect the stage
-	// plays and the view it is pictured in.
+	// ability, for -vfx-sheet, is the ability effect the stage plays.
 	ability string
-	view    int
 }
 
 // The frames a -snap -at takes: the first picture at snapAfter, then one
@@ -109,22 +105,17 @@ func clipShots(c *creature.Clip, at []string) ([]shot, error) {
 func shotJump(frame, k int) bool { return frame == snapAfter+k*shotEvery-shotSettle }
 func shotTake(frame, k int) bool { return frame == snapAfter+k*shotEvery }
 
-// jumpForShot selects a picture's moment and makes the first-person safe-area
-// counts refresh while that moment is drawn. Shots are closer together than
-// the counts' ordinary refresh interval, so leaving the old count current
-// would label later pictures with an earlier moment's pixels.
-func (v *viewer) jumpForShot(s shot, frame int) {
+// jumpForShot selects a picture's moment.
+func (v *viewer) jumpForShot(s shot) {
 	if s.ability != "" {
 		fx := v.fx
 		fx.ability = s.ability
 		v.preview(fx)
-		v.view = s.view
 	}
 	v.jump(s.t)
 	if s.hit {
 		v.landed = v.clock // HIT shows on a frame that crossed the hit too
 	}
-	v.fp.countedAt = frame + 1 // drawFirst treats a future count as stale
 }
 
 // The sizes of a sheet of window pictures, in pixels.
@@ -175,14 +166,10 @@ func saveShots(path, title string, shots []shot, pics []*rl.Image) error {
 	return nil
 }
 
-// shotTitleFor is a sheet's title: the character, the movement, the view
-// and the moments.
+// shotTitleFor is a sheet's title: the character, the movement and
+// the moments.
 func (v *viewer) shotTitleFor(at []string) string {
-	view := v.view
-	if v.beast.Kind != nil {
-		view = thirdView // creatures are always drawn in third person
-	}
-	title := fmt.Sprintf("%s: %s, %s, at %s", v.models[v.model].Name, v.motions[v.motion], viewNames[view], strings.Join(at, ", "))
+	title := fmt.Sprintf("%s: %s, at %s", v.models[v.model].Name, v.motions[v.motion], strings.Join(at, ", "))
 	if v.telegraph && v.beast.Kind != nil {
 		title += ", the telegraph on " + strings.ToLower(v.fx.block.String())
 	}

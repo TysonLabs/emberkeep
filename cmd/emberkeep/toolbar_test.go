@@ -63,10 +63,10 @@ func TestAClickOnTheToolbarUsesItsButton(t *testing.T) {
 	}
 }
 
-func TestTheToolbarPointerIsFreeInFirstPerson(t *testing.T) {
+func TestTheToolbarPointerIsFree(t *testing.T) {
 	g := &game{}
 	if !g.toolbarPointerFree(false) {
-		t.Error("a released first-person pointer cannot use the toolbar")
+		t.Error("a released pointer cannot use the toolbar")
 	}
 	if g.toolbarPointerFree(true) {
 		t.Error("a captured pointer can use the toolbar")

@@ -246,8 +246,7 @@ var Motions = map[string]Motion{
 	"turn in place": {Lead: Input{Ground: true}, Then: Input{Ground: true}, Still: 30, Spin: math.Pi},
 
 	"ready": {Lead: readyStanding, Then: readyStanding, Still: 30, Stance: Ready},
-	// On foot and sprinting in fighting mode: Ready held, for the
-	// first-person bob.
+	// On foot and sprinting in fighting mode: Ready held.
 	"ready run":    {Lead: Input{Forward: 9, Ground: true, Ready: true}, Then: Input{Forward: 9, Ground: true, Ready: true}, Still: 30},
 	"ready sprint": {Lead: Input{Forward: 14, Ground: true, Ready: true}, Then: Input{Forward: 14, Ground: true, Ready: true}, Still: 30},
 	"slash":        {Lead: readyStanding, Then: readyStanding, Act: Slash},

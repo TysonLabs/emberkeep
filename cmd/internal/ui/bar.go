@@ -1,8 +1,6 @@
 package ui
 
-// The action bars' layout, shared by the game, which draws the bars, and
-// the playground, which shows where they fall over the first-person view
-// (see "Action bar" in docs/ui.md).
+// The action bars' layout (see "Action bar" in docs/ui.md).
 const (
 	BarPad    = 3 * Grid
 	BarGap    = 2 * Grid

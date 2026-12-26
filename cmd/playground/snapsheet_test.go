@@ -26,16 +26,11 @@ func TestEachMomentIsJumpedToBeforeItsPicture(t *testing.T) {
 	}
 }
 
-func TestJumpingToAShotRefreshesTheOverlayCounts(t *testing.T) {
+func TestJumpingToAShotStopsAtItsMoment(t *testing.T) {
 	v := viewer{clip: newClip(pose.Motions["slash"], pose.Standard)}
-	frame := snapAfter + shotEvery - shotSettle
-	v.fp.countedAt = frame
-	v.jumpForShot(shot{t: pose.Slash.HitTime()}, frame)
+	v.jumpForShot(shot{t: pose.Slash.HitTime()})
 	if v.clock != pose.Slash.HitTime() || !v.paused {
 		t.Fatalf("jumped to %v, paused %v", v.clock, v.paused)
-	}
-	if frame >= v.fp.countedAt {
-		t.Errorf("the overlay count from frame %d still looks current at frame %d", v.fp.countedAt, frame)
 	}
 }
 

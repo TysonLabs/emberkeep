@@ -645,14 +645,8 @@ type scene struct {
 	pops       *buildfx.Pops
 	popsNow    float64
 	popOverlay carving.Overlay
-	// arms are the player's own arms, and what they hold, in first person
-	// this frame, or nil; armsLayer is the picture they are drawn into.
-	arms *figure.FirstPerson
-	// trails are the swings' trails drawn in the world; armsTrail is the
-	// player's own in first person, drawn with the arms.
-	trails    []*impact.Trail
-	armsTrail *impact.Trail
-	armsLayer figure.Canvas
+	// trails are the swings' trails drawn in the world.
+	trails []*impact.Trail
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen      // what is in the world besides players
 	dprops map[int]proto.Prop // a dungeon's props (#324)
@@ -920,7 +914,6 @@ func (s *scene) unload() {
 	s.popOverlay.Unload()
 	s.menuLayer.unload()
 	s.sparLayer.unload()
-	s.armsLayer.Unload()
 	s.whole.unload()
 	s.mapLayer.unload()
 	s.hints.unload()
@@ -1546,21 +1539,6 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.drawBeacons(lens)
 	}
 	rl.EndMode3D()
-	if s.arms != nil {
-		// The arms are drawn with their own depth and laid over the world,
-		// so a wall close by never cuts them.
-		w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
-		s.armsLayer.Begin(w, h)
-		rl.ClearBackground(rl.Blank)
-		rl.BeginMode3D(lens)
-		s.arms.Draw()
-		if s.armsTrail != nil {
-			s.armsTrail.Draw()
-		}
-		rl.EndMode3D()
-		s.armsLayer.End()
-		s.armsLayer.Lay(rl.NewRectangle(0, 0, float32(w), float32(h)))
-	}
 	if underwater {
 		rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), rl.NewColor(20, 70, 130, 70))
 	}

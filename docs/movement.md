@@ -1,6 +1,6 @@
 # Movement and combat fluidity
 
-Issue #235 makes third-person movement and combat feel fluid: a
+Issue #235 makes movement and combat feel fluid: a
 one-button combo, a short input buffer, late-recovery cancels, a small
 forward step on each blow, the upper body aiming apart from the legs, and
 leans and settles when the body starts, stops and lands. Issue #243
@@ -105,7 +105,6 @@ the split: `combo` and `slash` up to 410 ms, and `combo` and
 - Only one click is kept; more do nothing. A roll, going down, leaving
   fighting mode and a late-recovery move cancel drop it. The shield slam
   does not chain.
-- First person plays the same clips at the same moments.
 - The game tells the server each step and where the combo's clock is as
   the step starts (protocol 7). The server lands the hit at the step's
   moment. Other games learn of a step only when it starts, after the
@@ -166,7 +165,7 @@ as walking:
 - It happens only on the ground: not in water, in the air or during a
   roll, nor wading in shallow water. A roll, going down and leaving fighting mode stop it where the
   body is. A roll that cancels the blow before the hit stops it too.
-- First person: no camera motion is added. The view moves only as the
+- No camera motion is added. The view moves only as the
   body does.
 - The playground's body takes the step too, and `-onion paths` draws its
   path on the ground (green). See [playground.md](playground.md).
@@ -217,18 +216,17 @@ A press during a roll is dropped.
 
 ### `aim`: the upper body aiming apart from the legs
 
-In fighting mode in third person, the legs follow the movement and the
+In fighting mode the legs follow the movement and the
 upper body turns toward the aim. Angles are yaw from the hips' facing.
 
 - **The aim.** It is the way the camera looks: where the reticule in the
-  middle of the screen points (#284). In third-person fighting mode the
+  middle of the screen points (#284). In fighting mode the
   mouse is captured, as in build mode, and turns the character and the
   camera together; with the mouse free (Left Alt held), A and D turn them. The aim
   is taken from the camera every frame, after the mouse and the keys have
   turned it and before the body is steered, so it is never older than the
   view on the screen and nothing snaps back after a turn (#271's
-  guarantee). In first person the aim is the middle of the screen too, the
-  way the body faces, and the view shows no twist.
+  guarantee).
 - **The twist.** The chest turns toward the aim up to `chest_max_deg`,
   and the neck and head up to `neck_max_deg` more. Never more than 90° in
   all. An aim past the limit, or behind the body, holds the upper body at
@@ -252,7 +250,7 @@ upper body turns toward the aim. Angles are yaw from the hips' facing.
 - **Other players.** `Moved` carries the aim's yaw (protocol 6), and
   every game draws another player's twist from it, with the same limits
   and rates. Out of fighting mode the aim is the way the body faces.
-- Out of fighting mode, in first person and in flight nothing changes.
+- Out of fighting mode and in flight nothing changes.
 
 The playground shows it with `-aim DEG` and the keys A and D (see "The
 aim twist" in [The playground](playground.md)).
@@ -271,10 +269,7 @@ aim twist" in [The playground](playground.md)).
 ### `locomotion`: leans and settles
 
 Pose only: these never change where the body is, and the feet stay on
-the ground. They are drawn in third person only. First person has no
-camera lean or tilt from them, and its pose and bob are as before:
-landing and coming out of a roll there use only the viewmodel's own bob,
-and Reduced motion keeps it as before.
+the ground. The camera does not lean or tilt with them.
 
 - **The leans follow the change of speed.** The body leans into it:
   forward as it speeds up ahead, back as it slows down, and to the side
@@ -365,13 +360,13 @@ keeps full speed. The build swing does not hit and is not slowed.
 ## The relaxed idle and run
 
 The `relaxed` block (#270). On the open world and in the training
-grounds the third-person body rests relaxed in both modes: arms at the
+grounds the body rests relaxed in both modes: arms at the
 sides with a slow breath standing, and the stride's runner arm swing
 running. In Build Mode the hands are empty. In Fighting Mode the sword
 hangs from the right hand and the shield from the left, and a blow comes
 up into the Ready guard its clip starts from and goes back down after.
 The B switch between modes crossfades over Ready's `blend_ms` (150 ms,
-in `data/animation/ready.json`). First person does not change. The arm
+in `data/animation/ready.json`). The arm
 swing and the elbow bend of the run are the stride's own (code,
 `internal/pose/pose.go`), unchanged. See "The relaxed idle and run" in
 [Clip files](animation.md) for what each state shows.

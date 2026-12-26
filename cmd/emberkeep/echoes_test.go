@@ -106,11 +106,9 @@ func TestAStoppedEchoBlendsOut(t *testing.T) {
 	}
 }
 
-// The player sees their own Echo from outside, and has their view back
-// after it. Walking away ends it at once.
-func TestTheViewShowsThePlayersOwnEcho(t *testing.T) {
+// The player's own Echo plays out by itself, and walking away ends it at once.
+func TestThePlayersOwnEchoEnds(t *testing.T) {
 	g, _, asked, now := echoGame(t)
-	g.third = false
 	g.hear([]proto.Event{proto.Codex{Known: codex.Known{Found: []string{"ptoo"}}}})
 	if g.doEcho("sprout_hop") || !g.doEcho("ptoo") {
 		t.Fatal("it asks for what is not learned, or not for what is")
@@ -122,19 +120,19 @@ func TestTheViewShowsThePlayersOwnEcho(t *testing.T) {
 	var charms charmsShown
 	start()
 	g.passEchoes(&charms)
-	if !g.third {
-		t.Error("the player cannot see it")
+	if !g.echoing(me) {
+		t.Error("the player does no Echo")
 	}
 	*now += 5
 	g.passEchoes(&charms)
-	if g.third || g.said != "" {
-		t.Errorf("the view stays, or it says %q", g.said)
+	if g.echoing(me) || g.said != "" {
+		t.Errorf("it goes on, or it says %q", g.said)
 	}
 	start()
 	g.passEchoes(&charms)
 	g.player.Vel[0] = 4
 	g.passEchoes(&charms)
-	if got := emotes(*asked); g.echoing(me) || g.third || got[len(got)-1] != (proto.Emote{}) {
+	if got := emotes(*asked); g.echoing(me) || got[len(got)-1] != (proto.Emote{}) {
 		t.Error("it goes on as the player walks")
 	}
 }

@@ -422,7 +422,7 @@ func slotAt(slots []ui.Rect, x, y float32) int {
 
 // pointerFree says whether the pointer is the player's to point with: the
 // mouse is not turning the view (Left Alt is held) and no menu is open. It
-// is the same in every view: first person, third person and flying (#318).
+// is the same on foot and flying (#318).
 func (g *game) pointerFree(captured bool) bool {
 	return !captured && !g.inMenu()
 }

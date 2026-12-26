@@ -9,8 +9,7 @@ import "math"
 // against a clip's keys.
 
 // SameUntil gives how long two clips are the same from their start, in
-// seconds: until the first key that differs in its moment or its pose, in
-// third person or in first person, or until a key whose ease differs (the
+// seconds: until the first key that differs in its moment or its pose, or until a key whose ease differs (the
 // curve after it differs). A clip that ends first ends what they share.
 // Clips laid differently (Full) or hitting at different moments share
 // nothing.
@@ -18,11 +17,7 @@ func SameUntil(a, b *Action) float64 {
 	if a == nil || b == nil || a.Full != b.Full || a.HitTime() != b.HitTime() {
 		return 0
 	}
-	until := keysSameUntil(a.Keys, b.Keys)
-	if len(a.FP) > 0 || len(b.FP) > 0 {
-		until = math.Min(until, keysSameUntil(a.FP, b.FP))
-	}
-	return until
+	return keysSameUntil(a.Keys, b.Keys)
 }
 
 // keysSameUntil is SameUntil for two lists of keys.
@@ -45,25 +40,20 @@ func keysSameUntil(a, b []Key) float64 {
 	return a[n-1].At
 }
 
-// samePose says two keys set the same joints and placement to the same
-// values. Their names, which are only for design, do not count.
+// samePose says two keys set the same joints to the same values. Their names, which are only for design, do not count.
 func samePose(a, b *Key) bool {
-	return a.vals == b.vals && a.has == b.has && a.place == b.place && a.placeHas == b.placeHas
+	return a.vals == b.vals && a.has == b.has
 }
 
-// KeyedAt says a clip has a key at a moment, in seconds from its start,
-// in third person, and in first person when it has a first-person block.
+// KeyedAt says a clip has a key at a moment, in seconds from its start.
 func KeyedAt(a *Action, at float64) bool {
 	if a == nil {
 		return false
 	}
-	keyed := func(keys []Key) bool {
-		for i := range keys {
-			if math.Abs(keys[i].At-at) < 1e-6 {
-				return true
-			}
+	for i := range a.Keys {
+		if math.Abs(a.Keys[i].At-at) < 1e-6 {
+			return true
 		}
-		return false
 	}
-	return keyed(a.Keys) && (len(a.FP) == 0 || keyed(a.FP))
+	return false
 }

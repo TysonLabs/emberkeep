@@ -787,7 +787,7 @@ func (g *game) ageThings(dt float64) {
 //
 // The mouse is captured in fighting mode in every view, until Tab frees it
 // (#284). A press acts at once, also one let go again before the frame
-// (takeClicks). With the mouse free in third person, a click on a skill's
+// (takeClicks). With the mouse free, a click on a skill's
 // slot of the fighting bar aims that skill, and a click on the world does
 // nothing.
 func (g *game) fightWork(sc *scene, captured bool, dt float32) {
@@ -937,7 +937,7 @@ func held(own *figure.Model, fighting bool, f progress.Type) (main, off *figure.
 	return arms(own, f)
 }
 
-// restOf gives what a character rests in, in third person (#270): the
+// restOf gives what a character rests in, with no blow going (#270): the
 // idle and run of the weapon family in hand (pose.RestFor), each its own
 // (#341–#343); the relaxed rest with nothing in hand.
 func restOf(own *figure.Model, fighting bool, f progress.Type) pose.Rest {

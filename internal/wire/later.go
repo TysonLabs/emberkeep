@@ -106,6 +106,13 @@ const (
 	tWarpNote   = 195
 	tPinged     = 196
 	tArrival    = 197
+
+	// The messages of protocol 37.
+	tDrink   = 198
+	tPotions = 199
+	tOrb     = 200
+	tOrbGone = 201
+	tArena   = 202
 )
 
 var later = kinds(
@@ -260,6 +267,18 @@ var later = kinds(
 	kind(tWarpNote, func(c *codec, m *proto.WarpNote) { c.int(&m.Note).id(&m.Waystone).int(&m.Who) }),
 	kind(tPinged, func(c *codec, m *proto.Pinged) { c.int(&m.Who, &m.What).place(&m.At).real(&m.Until) }),
 	kind(tArrival, func(c *codec, m *proto.Arrival) { c.small((*uint8)(&m.Phase)).flag(&m.Lit).real(&m.From, &m.Until) }),
+	kind(tDrink, func(*codec, *proto.Drink) {}),
+	kind(tPotions, func(c *codec, m *proto.Potions) {
+		c.int(&m.Charges, &m.Most).real(&m.Next, &m.From, &m.Until).int(&m.Refused)
+	}),
+	kind(tOrb, func(c *codec, m *proto.Orb) {
+		c.int(&m.ID, &m.Source, &m.Thing).place(&m.Pos).real(&m.From, &m.Until)
+	}),
+	kind(tOrbGone, func(c *codec, m *proto.OrbGone) { c.int(&m.ID, &m.Why).real(&m.At) }),
+	kind(tArena, func(c *codec, m *proto.Arena) {
+		c.int(&m.Boss).place(&m.At).real(&m.Radius, &m.Half[0], &m.Half[1], &m.From, &m.Until)
+		list(c, &m.Inside, proto.MaxKeepers, 1, func(v *int) { c.int(v) })
+	}),
 )
 
 // message is how one kind is written and read.

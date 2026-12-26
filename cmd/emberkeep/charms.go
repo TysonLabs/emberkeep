@@ -202,20 +202,19 @@ type charmsShown struct {
 
 // keeperSeen is a keeper as this frame draws them.
 type keeperSeen struct {
-	who  int
-	at   [3]float64
-	yaw  float64
-	body bool // the body is drawn: not the player's own in first person
+	who int
+	at  [3]float64
+	yaw float64
 }
 
 // keepersSeen gives every keeper in the world, the player first.
 func (g *game) keepersSeen() []keeperSeen {
-	out := []keeperSeen{{who: me, at: g.player.Pos, yaw: g.turned, body: g.third}}
+	out := []keeperSeen{{who: me, at: g.player.Pos, yaw: g.turned}}
 	if g.flying {
 		out = out[:0] // the free camera is nobody
 	}
 	for who, o := range g.others {
-		out = append(out, keeperSeen{who, o.shown, o.turned, true})
+		out = append(out, keeperSeen{who, o.shown, o.turned})
 	}
 	return out
 }
@@ -238,7 +237,7 @@ func (g *game) passCharms(dt float64) charmsShown {
 			if e, ok := k.Effect(gear.EffectLook, "flowers"); ok {
 				g.growFlowers(who, e.Seconds)
 			}
-			if _, ok := k.Effect(gear.EffectLook, "warmth"); ok && who.body {
+			if _, ok := k.Effect(gear.EffectLook, "warmth"); ok {
 				out.looks = append(out.looks, charmLook{show: "warmth", at: who.at})
 			}
 		}
@@ -247,7 +246,7 @@ func (g *game) passCharms(dt float64) charmsShown {
 			continue
 		}
 		from := g.now() - g.sclock.local(u.From)
-		if _, ok := k.Effect(gear.EffectLook, "ghost"); ok && who.body {
+		if _, ok := k.Effect(gear.EffectLook, "ghost"); ok {
 			out.looks = append(out.looks, charmLook{show: "ghost", at: who.at, yaw: who.yaw, roll: g.charmRoll(who.who), from: from})
 		}
 		if _, ok := k.Effect(gear.EffectLook, "mark"); ok {

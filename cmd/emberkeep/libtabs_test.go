@@ -221,10 +221,7 @@ func TestLibraryDirectionsForSmallThings(t *testing.T) {
 
 func TestSmallThingDebugHelpNamesTurnKey(t *testing.T) {
 	g, _, _ := smallGame(t, testLantern)
-	for _, third := range []bool{false, true} {
-		g.third = third
-		if help := g.buildToolHelp(); !strings.Contains(help, "R/G turn") || strings.Contains(help, "R/T brush") {
-			t.Errorf("wrong controls with a lantern in hand: %s", help)
-		}
+	if help := g.buildToolHelp(); !strings.Contains(help, "R/G turn") || strings.Contains(help, "R/T brush") {
+		t.Errorf("wrong controls with a lantern in hand: %s", help)
 	}
 }

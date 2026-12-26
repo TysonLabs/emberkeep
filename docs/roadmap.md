@@ -173,27 +173,24 @@ The valley of this milestone has since been replaced by land in hexagons
 
 Done (3a, walking):
 
-- You start on foot, in first person, on the south shore.
+- You start on foot on the south shore.
 - Gravity, jumping, and collision with blocks.
 - Half-metre steps are walked up without a jump.
 - Swimming, and climbing out of the water onto a bank.
 - Sprinting, and a dodge roll on Left Shift.
 - A key switches between walking and the fly camera (F then; Z now, only with
   the F3 debug text, #507).
-- The V key switches between first person and third person. A human
-  character sculpted from small voxels is shown in third person, in one of
+- A human character sculpted from small voxels is shown from behind, in one of
   three sets of gear. It turns to the way you
   move and runs there with a bounce, rolls, jumps, lands and swims, and
   turns its head to where you look. There is an aiming
-  reticule. The right mouse button turns the character, the left looks round
-  it, and both together run forward.
+  reticule. The first-person view of that time is gone (#641).
 - Distance fog, and an underwater view.
 - Taller trees with headroom under every canopy.
 
 Done (3b, building):
 
-- A frame shows the blocks you aim at: with the middle of the screen in first
-  person, and with the cursor in third person.
+- A frame shows the blocks you aim at: with the middle of the screen.
 - Break blocks, and place blocks against them.
 - A brush of 2 × 2 × 2 blocks, which R changes to 4 × 4 × 4 or a single block.
 - Only the chunks that changed are meshed again.

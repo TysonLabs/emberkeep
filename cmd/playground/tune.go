@@ -15,7 +15,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
-	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 )
 
 // Tuning the effects (issue #131): T opens a panel of every number of the
@@ -205,25 +204,6 @@ func tuneRows(s *tunables) []setting {
 	f("decals (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.Decals.LiftBlocks })
 	f("build pop (vfx)", "start scale", 1, func(s *tunables) *float64 { return &s.VFX.BuildPop.StartScale })
 	f("build pop (vfx)", "grow ms", 200, func(s *tunables) *float64 { return &s.VFX.BuildPop.GrowMS })
-	for _, side := range []string{"right", "left"} {
-		left := side == "left"
-		for _, fl := range viewmodel.Fields {
-			rows = append(rows, setting{group: "first person: " + side, name: fl.Name, lo: fl.Lo, hi: fl.Hi,
-				num: func(s *tunables) *float64 { return fl.Of(s.View.Side(left)) }})
-		}
-	}
-	for _, fl := range viewmodel.Fields {
-		rows = append(rows, setting{group: "first person: build hand", name: fl.Name, lo: fl.Lo, hi: fl.Hi,
-			num: func(s *tunables) *float64 { return fl.Of(&s.View.BuildHand) }})
-	}
-	for _, fl := range viewmodel.GripFields {
-		rows = append(rows, setting{group: "first person: shield grip", name: fl.Name, lo: fl.Lo, hi: fl.Hi,
-			num: func(s *tunables) *float64 { return fl.Of(&s.View.ShieldGrip) }})
-	}
-	for _, fl := range viewmodel.MotionFields {
-		rows = append(rows, setting{group: "first person: motion", name: fl.Name, lo: fl.Lo, hi: fl.Hi,
-			num: func(s *tunables) *float64 { return fl.Of(&s.View.Motion) }})
-	}
 	for _, f := range tuneFiles {
 		rows = append(rows, fileRows(f, s)...)
 	}
@@ -326,12 +306,10 @@ func (v *viewer) retune(done string, change func(s *tunables)) {
 	v.ed.say(done, false)
 }
 
-// tunables are what the tuning panel tunes: the effect settings, and
-// where the first-person arms are placed.
+// tunables are what the tuning panel tunes: the effect settings.
 type tunables struct {
 	FX    impact.Settings
 	VFX   impact.VFX
-	View  viewmodel.Settings
 	Emit  impact.EmittersFile
 	Marks impact.MarksFile
 }
@@ -339,7 +317,7 @@ type tunables struct {
 // tunedNow gives what is in use. Its maps and lists are those in use:
 // copy it with cloneTunables before changing it.
 func tunedNow() tunables {
-	return tunables{FX: impact.Tuned(), VFX: impact.TunedVFX(), View: viewmodel.Tuned(),
+	return tunables{FX: impact.Tuned(), VFX: impact.TunedVFX(),
 		Emit: impact.TunedEmitters(), Marks: impact.TunedMarks()}
 }
 
@@ -361,10 +339,6 @@ func checkTunables(t tunables) (tunables, error) {
 	if err != nil {
 		return tunables{}, err
 	}
-	view, err := viewmodel.Read("viewmodel.json", viewmodel.Write(t.View))
-	if err != nil {
-		return tunables{}, err
-	}
 	emit, err := impact.ReadEmitters("emitters.json", impact.WriteEmitters(t.Emit))
 	if err != nil {
 		return tunables{}, err
@@ -373,7 +347,7 @@ func checkTunables(t tunables) (tunables, error) {
 	if err != nil {
 		return tunables{}, err
 	}
-	return tunables{FX: fx, VFX: vfx, View: view, Emit: emit, Marks: marks}, nil
+	return tunables{FX: fx, VFX: vfx, Emit: emit, Marks: marks}, nil
 }
 
 // sameTunables compares the files as their writers do. In particular, an
@@ -382,7 +356,6 @@ func checkTunables(t tunables) (tunables, error) {
 func sameTunables(a, b tunables) bool {
 	return bytes.Equal(impact.WriteSettings(a.FX), impact.WriteSettings(b.FX)) &&
 		bytes.Equal(impact.WriteVFX(a.VFX), impact.WriteVFX(b.VFX)) &&
-		bytes.Equal(viewmodel.Write(a.View), viewmodel.Write(b.View)) &&
 		bytes.Equal(impact.WriteEmitters(a.Emit), impact.WriteEmitters(b.Emit)) &&
 		bytes.Equal(impact.WriteMarks(a.Marks), impact.WriteMarks(b.Marks))
 }
@@ -391,7 +364,6 @@ func sameTunables(a, b tunables) bool {
 func (t tunables) use() {
 	impact.Use(t.FX)
 	impact.UseVFX(t.VFX)
-	viewmodel.Use(t.View)
 	impact.UseEmitters(t.Emit)
 	impact.UseMarks(t.Marks)
 }
@@ -718,12 +690,6 @@ func saveSettings() ([]string, error) {
 			func(p string, b []byte) ([]byte, error) {
 				s, err := impact.ReadMarks(p, b)
 				return impact.WriteMarks(s), err
-			}},
-		{"viewmodel/viewmodel.json", viewmodel.Write(now.View),
-			func() ([]byte, error) { s, err := viewmodel.BuiltIn(); return viewmodel.Write(s), err },
-			func(p string, b []byte) ([]byte, error) {
-				s, err := viewmodel.Read(p, b)
-				return viewmodel.Write(s), err
 			}},
 	}
 	type write struct {

@@ -155,8 +155,7 @@ The nine-slice frame with gold corner brackets of #88 and #168 is gone (#542).
 | `hoverScale` | up to 1.04 |
 | `fade` | 120 ms for a panel opening or closing |
 
-"Reduced motion" in Settings reduces the first-person arms' bob and action
-travel, removes their sway, and turns off the camera shake, the hit-stop,
+"Reduced motion" in Settings turns off the camera shake, the hit-stop,
 the game menu's 120 ms fade and the dodge's sweep (issues #88 and #124).
 "Screen shake" in Settings turns off the camera shake alone, and keeps
 the hit-stop (#205).
@@ -333,13 +332,10 @@ Build order, as given:
   ease is not built.
 - **A place and a break show** (#280, the feedback part). On each place
   and each break of the player's own:
-  - The right arm swings, short and on the upper body only, in third
-    person over the relaxed rest with empty hands (`build-swing.json`).
+  - The right arm swings, short and on the upper body only,
+    over the relaxed rest with empty hands (`build-swing.json`).
     Walking and running go on under it. Other players' bodies do not
     swing: their edits come with no player named.
-  - In first person the empty right hand shows, alone, at the bottom
-    right, and swings with it (`build_hand` in the viewmodel file).
-    Fighting Mode's first person is not changed.
   - A break throws up 8 small bits of the broken block's colour from the
     bottom of what broke (`build_break` in `emitters.json`). Effects Off
     shows none; Low keeps the cap of each hit.
@@ -376,13 +372,13 @@ Build order, as given:
 on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
 `edit`), `buildinput.go`, `preview.go`, `internal/build/brush.go`.
 
-- **Build mode aims from the middle of the screen in every view.** In
-  third person the mouse is captured, as in first person: it turns the
+- **Build mode aims from the middle of the screen.** The
+  mouse is captured: it turns the
   character and the camera together, and A and D run to the side.
   Fighting mode does the same since #284 ("Fighting mode aim"). B into
   build mode captures the mouse; holding Left Alt frees it, and letting
   go captures it again; a menu frees it.
-- **The reticule** is the first-person one at the middle of the screen: a
+- **The reticule** is at the middle of the screen: a
   light cross with a dark edge and a gap in the middle.
 - **A press acts at once**, and a held button acts again every 0.2 s (5 a
   second), for breaking and placing alike. The rate is the same at any
@@ -438,13 +434,12 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
 `cmd/emberkeep/fight.go` (`fightWork`, `fightButtons`, `skillKeys`),
 `aim.go`, `main.go` (`wantsMouse`, `update`).
 
-- **Fighting mode aims from the middle of the screen in every view.** In
-  third person, on the land and in the training grounds, the mouse is
+- **Fighting mode aims from the middle of the screen.** On the land and in the training grounds, the mouse is
   captured as in build mode: it turns the character and the camera
   together, and A and D run to the side. Every skill is aimed the way the
   camera looks. There is no left-drag camera, right-drag turn or tap rule
   any more.
-- **The reticule** is the same mark as in build mode and first person.
+- **The reticule** is the same mark as in build mode.
   Whether fighting mode should have a mark of its own is open for design
   (#284).
 - **The attack button acts toward the reticule.** Most basic attacks start
@@ -453,8 +448,7 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   combo, its windows and buffers, the forward step and the cancels are as
   before (#235, #243).
 - **A shot goes to what the reticule is on** (#505): up at something on a
-  tower, down from a wall, or level, in first and third person. In third
-  person what stands between the camera and the keeper does not count. A
+  tower, down from a wall, or level. What stands between the camera and the keeper does not count. A
   small lean helps toward the enemy nearest the reticule's line.
 - **Skills.** A skill's key, or a click on its slot with the mouse free,
   aims it. The attack button fires it; so does letting go of its key after
@@ -467,7 +461,7 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   the world does nothing. Letting go of Alt captures it again. (Tab freed
   the mouse before the Game Guide; since 18 December 2026 Tab opens the
   Guide.) Menus, Sparring screens and travel
-  free the mouse as before. B into fighting mode in third person captures
+  free the mouse as before. B into fighting mode captures
   it. Keys 1 to 8 work either way.
 - **A placed shape** (none yet) lands on the ground under the reticule,
   held to the skill's maximum range from the middle of the body. Aimed
@@ -588,7 +582,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   Its look is in "Action bar".
 - **The reticule,** in both modes: the light cross with a dark edge at
   the middle of the screen, where the camera looks. It is what the player
-  aims with in third and first person (#280, #284; see "Fighting mode
+  aims with (#280, #284; see "Fighting mode
   aim").
 - **Sparring** (HearthKeeper's playtest slice, #162) adds two parts to
   the bottom right, over the bar of buttons, and end where it ends
@@ -730,8 +724,7 @@ centred on the screen.
   a sit, tipped 10° back with the arms down; while down it sways ±3° on a
   1.6 s loop; getting up is the reverse over 300 ms (then the server's
   1.5 s of safety). It is laid over the animator's pose, for the player's
-  own body and for other players the server says are down. In first
-  person the view lowers 0.4 blocks with the body. Reduced motion keeps
+  own body and for other players the server says are down. Reduced motion keeps
   the sit and drops the sway.
 - **A friend who is down:** over their head, a 32 px `cream` heart with a
   `ground` edge and their name below it (18 px `cream`, 2 px `ground`
@@ -797,7 +790,7 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 
 - **Every shape has a double edge:** a dark line (`#14110F`) just outside
   its border and a pale line (`#FFF4DC`) just inside, each 0.03 block
-  wide (about 2 px at the usual third-person distance). The fill alone
+  wide (about 2 px at the usual distance). The fill alone
   could not be seen on sand.
 - **Friendly** (the player's aim and the player's own blows): gold
   `#D9A441`, solid edge, plain fill. The fill is 35% while a skill is
@@ -944,7 +937,7 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   cancels the cast.
 - **The charge ring** (#606, `cmd/emberkeep/chargering.go`): while a power
   shot is drawn, a thin soft gold ring (`#F5C451`) closes round the
-  crosshair in first person, and round the hand on the string in third. A
+  hand on the string. A
   tap (under 0.2 s) shows none. As the ring closes, at 0.8 s, one small
   cream pulse (`#FFF4DC`) and a soft chime say that the shot is ready, and
   the ring holds, with no flashing. With reduced motion the pulse stays in
@@ -962,12 +955,11 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     on the aim: 6 blocks long and 3 wide. That is 12 × 6 squares, with
     straight edges. It reads clearly apart from the swing.
   - Both shapes face the aim (#235, #284): the way the camera looks, at
-    the reticule in the middle of the screen, in third and first person.
+    the reticule in the middle of the screen.
     The aimed slam's strip turns as the mouse turns the camera. A blow
     under way keeps the way it faced as it began.
-- In first person the near part of a shape is below the view or behind
-  the action bar. A low wall of light on the edge is the next step if
-  that proves too hard to read.
+- Shapes are read from the third-person camera, the game's only view
+  ([design.md](design.md), open question 5, 25 December 2026).
 - `cmd/playground` still shows the reach of an action in red: it is a
   tool for checking animations, not part of the game.
 
@@ -1452,8 +1444,7 @@ from `data/effects/marks.json` (`marks.go`).
   tip, is `#D9A441` at 50%; its inner edge, 0.18 blocks along the blade
   towards the hand, is `#FFF4DC` at 85%. Low draws half the pieces, Off
   none. It writes no depth and shows from both sides. The player's own
-  trail is drawn with the arms in first person, and with the body in
-  third person; other players' trails with their bodies. Whether a body
+  trail is drawn with the body, as other players' trails are. Whether a body
   lays one goes by the weapon in that body's hand: another keeper's
   sword swing lays its trail while the player holds a Bow (#356). The
   slam, and the shots of the Bow, the Fire Staff and the Ember Censer,
@@ -1883,11 +1874,9 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   keeper or weapon level, gold light bursts round the keeper for 1.4 s
   (`level_up` in `data/effects/abilities.json`: a flash at the chest, a
   gold ring at the feet, gold motes rising round them and a few
-  sparkles). In first person, where the keeper cannot see their feet,
-  the screen's edges glow gold for as long (22% of the height in from
-  each edge, 55% at most, fading); light, so Reduced motion keeps it.
+  sparkles).
   It sounds as `progress.level_up`, from the server's event. `-screenshot … -fight -menu
-  levelup` (with `-third` for the burst) takes a picture of the moment.
+  levelup` takes a picture of the moment.
 - **Level-up banners:** a panel at the top middle, gold edge and words,
   for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
   [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
@@ -2138,8 +2127,7 @@ were placeholders. The game shows the ten slots and five rarities of
   with "Press Y to do it."
 - **The leaves** (`drawEchoLeaves`), which stay lit for the whole run: for 3.5 s after a leaf lights, a small
   dark panel with three leaves, the lit ones gold with a cream vein, and "One
-  more dodge!" or "Now win!". Over the keeper's head in third person, at the
-  top of the view in first. The new leaf pops; not with Reduced motion.
+  more dodge!" or "Now win!". Over the keeper's head. The new leaf pops; not with Reduced motion.
   While a quest step is followed the leaves have no words, outside Sparring and dungeons: the objective says what to do.
 - **Join in**: while a friend near has just started an Echo, a notice under
   the middle of the view: "Bo does Mud Pie! [Y] Join in". An Echo's word
@@ -3032,7 +3020,7 @@ The Old Keeper's lantern and visit (#485). Code: `cmd/emberkeep/giant.go` and
 - **Camera**: with a party it tips up 15° and draws back 6 blocks as he comes.
   With reduced motion it stays.
 - Pictures: `-dungeon elementals_garden -arena -dungeon-screen fight -fight
-  -third -skill-fx keeper-aims` (or `keeper-lantern`, `-key`, `-comes`,
+  -skill-fx keeper-aims` (or `keeper-lantern`, `-key`, `-comes`,
   `-faint`, `-hits`, `-bye`, `-bang`, `-shield`, `-twang`, `-thump`, `-light`,
   `-low`, `-danger`).
 
@@ -3097,7 +3085,7 @@ never "wipe".
 - **The Hearth-Bubble** (#609; `hearthbubble.go`): on the open land (the
   Keep's wards and the encounter sites) each keeper who is down is in a
   see-through sky-blue `#5CC8FF` bubble, 3.8 blocks across, with a small
-  shine; from inside, in first person, only its rings show. A thin ring low round it runs out until it opens by itself; a
+  shine. A thin ring low round it runs out until it opens by itself; a
   thick ring round its middle fills while a friend helps (2 s), and the
   revive chime plays as they get up. It grows in over 0.35 s; with reduced
   motion it is there at once. It lies under every danger mark. The keeper's
@@ -3152,12 +3140,11 @@ Built from #609. Code: `cmd/emberkeep/pings.go`; the server's side is "Pings" in
   at once; the arrow keys and Enter do too. The keeper stands still while it is open, as with the Echo wheel. A keeper
   who is down may use it. Alone the key says "Join a party to call your friends!".
 - **In the world:** a dark disc 38 wide with the shape, a point down and "Name: words" over it, for 6 seconds. It is
-  seen through walls. A keeper sees their own sign over themselves only in third person; the sound comes to them in
-  both. Out of view it is an arrow at the edge with the sign in it, and it is on the friend's bar as well.
+  seen through walls. A keeper sees their own sign over themselves too, and hears its sound. Out of view it is an arrow at the edge with the sign in it, and it is on the friend's bar as well.
 - **The wait** is 3 seconds, and the server keeps it. Before that the key says "Wait a moment!".
 - **Colour** is never the only signal: the shapes and the words differ too. Ember and orange stay the enemies'.
 - **Placeholders** until Design decides: the comma key, the 3 and 6 seconds and the 160 blocks a Look here! may be away.
-- **Pictures:** `-menu pings` and `-menu ping-wheel`, with `-third`.
+- **Pictures:** `-menu pings` and `-menu ping-wheel`.
 
 ### Warp to a friend
 
@@ -3295,7 +3282,7 @@ in which the key is pressed, with the HUD, before anything opens.
 ### Settings
 
 **Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
-of the game menu, with five pages: **Game**, with six settings (Detail is
+of the game menu, with five pages: **Game**, with five settings (Detail is
 #459), **Sound** (below, "The Sound page"), **Reading** (below, "The Reading page"), **Pip** and **Playtest**. Code:
 `cmd/emberkeep/settings.go` and `settings_sound.go`.
 
@@ -3304,8 +3291,8 @@ of the game menu, with five pages: **Game**, with six settings (Detail is
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
   a group that would not fit above the pane's foot starts the next
-  column. MOTION and CAMERA are in the first, GRAPHICS in the second.
-- A row's buttons are 96 wide (150 for the camera view) beside its name,
+  column. MOTION is in the first, GRAPHICS in the second.
+- A row's buttons are 96 wide beside its name,
   at the right. When they do not fit there, they shrink to their words
   (with 12 at each side, at least 72 wide); when even that does not fit,
   they go on a line of their own under the name, in a row 112 tall (96
@@ -3320,21 +3307,19 @@ of the game menu, with five pages: **Game**, with six settings (Detail is
 - The same frame as the other panes, titled SETTINGS. Under the heading
   MOTION are two rows. The first is **Reduced motion**, with two buttons,
   Off and On. The chosen one is gold. It is off by default.
-- A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
+- A dim line under the row says what it does: "Turns off screen shake, hit pauses, menu fades and dodge sweeps."
 - The second is **Screen shake**, Off and On, on by default. Its dim
   line: "Shakes the view a little when big hits land." Off takes away
   every shake at once and keeps the hit-stop. While Reduced motion is
   on, Screen shake shows Off, greyed: its name and buttons are dim, the
   pointer cannot use them, and the keys pass over the row. Its own
   choice comes back when Reduced motion goes off.
-- Under the heading CAMERA is one row: **Camera view**, with two buttons,
-  First person and Third person (150 wide). First person is the default.
-  Its dim line: "The view you play in. V switches it too, and the next
-  game starts in the view you used last." Picking it switches the view
-  now, keeping an attack under way at the same moment; while flying the
-  view does not change. **V changes the setting too** (design, #131), so
-  the pane always shows the view the player is in. `-third` starts in
-  third person whatever the setting says, and does not change it.
+- **Decided, 25 December 2026 (Tyson):** the game is third-person only
+  ([design.md](design.md), open question 5), so the CAMERA heading and its
+  **Camera view** row (First person / Third person) are removed, and the V
+  key no longer switches views: it does nothing. No controls or help text
+  mentions a camera view. A `third_person` value left in an old
+  `settings.json` is ignored, and the other settings in it are kept.
 - Under the heading GRAPHICS is one row: **Effects**, with three
   buttons, High, Low and Off. High is the default. Its dim line: "How
   much dust, debris and sparks the hits throw up. Low or Off can help a
@@ -3377,13 +3362,12 @@ of the game menu, with five pages: **Game**, with six settings (Detail is
   that pick the page: they are above the first setting, so Up from it (or
   Down from the last) goes there. Left and Right then turn the page, as
   Enter and Space do. On a setting, Left and Right step
-  to the button before or after the chosen one (Off and On, First person
-  and Third person, High, Low and Off, Ultra to Off, Small to Extra large), and Enter or Space changes the
+  to the button before or after the chosen one (Off and On, High, Low and Off, Ultra to Off, Small to Extra large), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
   Esc or Back goes back to the hub, on the Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
   beside `window.json` in the game's folder, for example
-  `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"seen_sparring_card":false,"effects":"low","ui_size":"large"}`.
+  `{"reduced_motion":true,"screen_shake_off":false,"seen_sparring_card":false,"effects":"low","ui_size":"large"}`.
   Screen shake is kept as `screen_shake_off`, so a file from before the
   setting, without it, gives the default, On. Effects is kept as
   `effects`: `high`, `low` or `off`. It is left out until the player
@@ -3605,7 +3589,7 @@ by `cmd/internal/prefs`.
 
 - **For you:** Your keeper, Your name, Volume, Text size, one row each.
   The sidebar always opens this tab.
-- **Game:** Display, Detail, Effects, Camera view, Reduced motion, one row
+- **Game:** Display, Detail, Effects, Reduced motion, one row
   each (`gameChoices`): what a player sets before the first start. Five
   rows is the most that fits 1024 by 600; a finer setting goes in the game.
 - **Grown-ups:** THE GAME'S FILES (OPEN FOLDER, CHANGE FOLDER…), UPDATES
@@ -3690,7 +3674,7 @@ Not chosen: see "Open decisions".
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, slider, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
-| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
+| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Effects, Detail and UI size, and the Sound page, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go`, `settings_sound.go` |
 | Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons at the bottom right and the levels at the bottom left (#337, from My Gear of #323 and Skills & Perks of #322). The Map (M, #542) is a full screen with zones, quests and filters (#546). | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `lootpane*.go`, `keeperloot.go`, `worldmap.go`, `map_*.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 

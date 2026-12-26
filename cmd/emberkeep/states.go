@@ -196,7 +196,7 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		out = append(out, spotLook{at: at, radius: guardRadius, yaw: yaw, arc: gs.arc / 2, patch: true,
-			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise, look: g.guardLook(who), own: who == me && !g.third,
+			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise, look: g.guardLook(who),
 			friend: g.faint(who), faint: g.faint(who), level: g.weaponLevel(who, progress.SwordShield)})
 	}
 	for who, w := range g.wards {

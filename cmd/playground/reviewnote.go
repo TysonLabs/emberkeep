@@ -43,7 +43,6 @@ type reviewNote struct {
 	Phase   string    `json:"phase,omitempty"`
 	Key     string    `json:"key,omitempty"` // a creature's clip: the key here, or the two it is between
 	Posing  bool      `json:"posing,omitempty"`
-	View    string    `json:"view"`
 	Cam     string    `json:"cam"`     // as -cam takes it: yaw,pitch,dist
 	Picture string    `json:"picture"` // the file beside this one
 }
@@ -86,7 +85,7 @@ func (v *viewer) noteNow(at time.Time) reviewNote {
 	id := journal.MarkID(at)
 	n := reviewNote{
 		ID: id, At: at, Model: v.models[v.model].Name, Motion: v.motions[v.motion],
-		Posing: v.posed.on, View: viewNames[v.view], Picture: "note-" + id + ".png",
+		Posing: v.posed.on, Picture: "note-" + id + ".png",
 		Cam: fmt.Sprintf("%.1f,%.1f,%.2f", v.cam.angle, math.Atan(v.cam.rise)*180/math.Pi, v.eyeAway),
 	}
 	if devData != nil {
@@ -94,7 +93,6 @@ func (v *viewer) noteNow(at time.Time) reviewNote {
 	}
 	into := v.clock
 	if k := v.beast.Kind; k != nil {
-		n.View = viewNames[thirdView]
 		if isExternal(k) {
 			n.Folder = absolute(outside.dir)
 			if outside.data != "" {

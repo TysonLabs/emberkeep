@@ -11,8 +11,7 @@ import (
 // to a sit, tipped 10° back with the arms down; while down it sways ±3°
 // on a 1.6 s loop; getting up is the reverse over 300 ms. Reduced motion
 // keeps the sit and drops the sway. It is laid over whatever the body's
-// animator gives, so nothing in internal/pose changes. In first person the
-// view lowers with the body. See "Sparring" in docs/ui.md.
+// animator gives, so nothing in internal/pose changes. See "Sparring" in docs/ui.md.
 const (
 	downIn   = 0.25 // seconds to sit
 	downOut  = 0.3  // seconds to get up
@@ -138,13 +137,6 @@ func (g *game) ownPose(p pose.Pose) pose.Pose {
 	p = g.echoPose(me, g.charmPose(me, p)) // #466, #486
 	share, sway := g.ownDown()
 	return downPose(p, share, sway)
-}
-
-// downDrop gives how far the first-person view is lowered: as far as the
-// hips, while the player is down.
-func (g *game) downDrop() float64 {
-	share, _ := g.ownDown()
-	return downDrop * share
 }
 
 // otherPose gives the pose of another player's body: the animator's, with

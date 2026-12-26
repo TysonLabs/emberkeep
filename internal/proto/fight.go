@@ -124,7 +124,15 @@ const (
 	// StatusGrudge is no mood: he got away before, and wears his bandage.
 	// Amount is 1, and Until is always 0.
 	StatusGrudge = 22
-	Statuses     = 23
+	// The states of protocol 37 (#670). No server sends them yet.
+	//
+	// StatusAlert is of a creature that has just seen a keeper: it stands for
+	// the beat before it attacks. Amount is 1 for the one of its pack that
+	// barks, and 0 for the others. The slinger keeps his own, StatusSpots.
+	StatusAlert   = 23
+	StatusEvading = 24 // of a creature: it runs home, and nothing hurts it
+	StatusDrinks  = 25 // of a keeper: they drank a potion, and its slow part heals until Until
+	Statuses      = 26
 )
 
 // Status says that a keeper or a creature is in a state until Until, or

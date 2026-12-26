@@ -36,12 +36,6 @@ var Blending embed.FS
 //go:embed effects
 var Effects embed.FS
 
-// Viewmodel holds where the first-person arms are placed in the view.
-// See "The first-person view" in docs/animation.md.
-//
-//go:embed viewmodel/*.json
-var Viewmodel embed.FS
-
 // Checks holds the limits of the playground's animation checks: how far
 // the blade's edge may turn off its path before a frame is marked.
 // See "Checks" in docs/playground.md.
