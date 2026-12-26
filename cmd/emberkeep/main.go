@@ -647,6 +647,7 @@ type game struct {
 	day       daytime.Clock // the time of day on the land, as the server said (daylight.go, #400)
 	warnings  []warning
 	// What the Acorn Slingers have out, and the bits of it (slinger_tricks.go).
+	weak         []glow.Halo // the light on the weak spots of staggered creatures (stagger.go)
 	trickThings  []trickThing
 	trickBits    []trickBit
 	trickFlashes []trickFlash
@@ -2742,6 +2743,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.cast.tend(g, loading.done(), float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.warned(append(g.telegraphs(now), g.questDangers()...)), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
+		sc.weak = g.weak
 		sc.trickThings, sc.trickBits, sc.trickFlashes = g.trickThings, g.trickBits, g.trickFlashes
 		sc.hearth = g.hearthPropsNow()
 		sc.regrowNow = now

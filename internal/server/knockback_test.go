@@ -4,8 +4,10 @@ import (
 	"maps"
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/knockback"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -221,36 +223,122 @@ func TestABasicAttackInAFightPushes(t *testing.T) {
 	}
 }
 
-// The combo and the slam of the Sword & Shield are locked (#606).
-func TestTheSwordAndShieldPushesAndDrainsNothing(t *testing.T) {
+// The combo and the slam of the Sword & Shield are locked (#606): they do not
+// push. They drain poise as every weapon does.
+func TestTheSwordAndShieldPushesNothing(t *testing.T) {
 	t.Parallel()
-	if w := knockback.Built().Weapons[progress.SwordShield.ID()]; w != (knockback.Weapon{}) {
-		t.Errorf("it does %+v", w)
+	if w := knockback.Built().Weapons[progress.SwordShield.ID()]; w.Push != 0 || w.Poise == 0 {
+		t.Errorf("it pushes %v and drains %v", w.Push, w.Poise)
 	}
 }
 
-// As shipped, poise is off, and no hit does anything more than its harm.
-func TestPoiseIsOffAsShipped(t *testing.T) {
+// Each skill with a drain of its own takes it in a real fight, once, on top of
+// what its weapon's hit drains.
+func TestAHeavySkillDrainsMore(t *testing.T) {
 	t.Parallel()
-	s, who, foe := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ})
-	foe.kind, foe.loot, foe.health, foe.most = proto.CrystalTrollBoss, gear.FromStrongEnemy, 100000, 100000
-	untilWindUp(t, s, who[0], foe.id)
-	p := s.at(who[0])
-	p.char.Hand = progress.GreatAxe
-	for range 200 {
-		was := foe.health
-		s.hurtBy(p, foe, 10, s.now, proto.CauseBlow)
-		if was-foe.health != 10 {
-			t.Fatalf("a hit of 10 took %d", was-foe.health)
+	for _, f := range combatTypes() {
+		w := knockback.Built().Weapons[f.ID()]
+		for name, more := range w.Heavy {
+			if name == knockback.Finisher {
+				continue
+			}
+			n := 1 + slices.IndexFunc(combat.Of(f).Skills, func(k combat.Skill) bool { return k.ID == name })
+			r := playWeapon(t, f)
+			r.foe.loot = gear.FromStrongEnemy
+			tune := poiseOn(r.Server)
+			tune.Ranks.Strong.Poise = 1e6
+			plain := w
+			plain.Poise = 0
+			tune.Weapons[f.ID()] = plain
+			r.foe.pos = r.by(2, 0)
+			r.use(n, r.foe.pos)
+			pass(r.Server, 3)
+			if hits := r.foe.poise.drained / more; hits < 1 || hits != math.Trunc(hits) {
+				t.Errorf("%s's %s drained %v more, want a whole number of times %v", f.ID(), name, r.foe.poise.drained, more)
+			}
 		}
 	}
-	if s.drainPoise(foe, 1e9, s.now) || foe.poise != (poise{}) || !foe.brain.winding() {
-		t.Error("poise was drained, or the attack stopped")
+}
+
+// The last blow of a combo drains more than the ones before it.
+func TestTheFinisherDrainsMore(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.SwordShield)
+	r.foe.loot = gear.FromStrongEnemy
+	n := poiseOn(r.Server)
+	n.Ranks.Strong.Poise = 1e6
+	n.Weapons[progress.SwordShield.ID()] = knockback.Weapon{Heavy: map[string]float64{knockback.Finisher: 7}}
+	for step, want := range []float64{0, 0, 7} {
+		r.foe.pos = r.by(1.5, 0)
+		r.Handle(r.ann.number, proto.Strike{Combo: step, Yaw: 0})
+		was := hurtBy(r.foe)
+		pass(r.Server, 1.5)
+		if hurtBy(r.foe) == was {
+			t.Fatalf("blow %d hit nothing", step+1)
+		}
+		if got := r.foe.poise.drained; got != want {
+			t.Errorf("after blow %d %v is drained, want %v", step+1, got, want)
+		}
 	}
-	for _, e := range s.Events(who[0]) {
-		switch e.(type) {
-		case proto.Cancelled, proto.Status:
-			t.Errorf("the game was told %+v", e)
+}
+
+// combatTypes gives the weapon types there are.
+func combatTypes() (out []progress.Type) {
+	for f := range progress.Types {
+		if progress.Type(f).Built() {
+			out = append(out, progress.Type(f))
+		}
+	}
+	return
+}
+
+// As shipped, a boss breaks under blows, and a common creature never does.
+func TestPoiseIsOnAsShipped(t *testing.T) {
+	t.Parallel()
+	for kind, breaks := range map[int]bool{proto.CrystalTrollBoss: true, proto.AcornSlinger: false} {
+		s, who, foe := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ})
+		foe.kind, foe.loot, foe.health, foe.most = kind, gear.FromEnemy, 100000, 100000
+		p := s.at(who[0])
+		p.char.Hand = progress.GreatAxe
+		for range 50 {
+			s.hurtBy(p, foe, 10, s.now, proto.CauseBlow)
+		}
+		if foe.staggered(s.now) != breaks {
+			t.Errorf("%s: staggered %v, want %v", kindNames[kind], !breaks, breaks)
+		}
+	}
+}
+
+// A ward that heals ends a stagger that is on, for the games too. A longer hold from something else stands.
+func TestAResetEndsAStagger(t *testing.T) {
+	t.Parallel()
+	for _, held := range []float64{0, 1, 60} {
+		s, who, foe := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ})
+		foe.kind = proto.CrystalTrollBoss
+		if held > 0 {
+			foe.parts.stopUntil = s.now + held
+		}
+		if !s.drainPoise(foe, 1e6, s.now) {
+			t.Fatal("no stagger")
+		}
+		s.Events(who[0])
+		s.now += .1
+		s.healWard(&keepWard{run: &run{foes: []*thing{foe}}})
+		if foe.poise != (poise{}) {
+			t.Errorf("its poise is %+v", foe.poise)
+		}
+		until := map[int]float64{}
+		for _, e := range s.Events(who[0]) {
+			if e, ok := e.(proto.Status); ok {
+				until[e.What] = e.Until
+			}
+		}
+		want := map[int]float64{proto.StatusStaggered: s.now, proto.StatusOpen: s.now, proto.StatusHeld: max(s.now, foe.parts.stopUntil)}
+		if held == 60 {
+			delete(want, proto.StatusHeld)
+		}
+		if !maps.Equal(until, want) {
+			t.Errorf("held %v: told %v, want %v", held, until, want)
 		}
 	}
 }
@@ -261,6 +349,7 @@ func TestABreakAndTheReset(t *testing.T) {
 	n := poiseOn(s)
 	foe.kind, foe.health, foe.most = proto.CrystalTrollBoss, 100000, 100000
 	full := s.stands(foe).Poise
+	n.Weapons[progress.SwordShield.ID()] = knockback.Weapon{}
 	untilWindUp(t, s, who[0], foe.id)
 	p := s.at(who[0])
 	hit := func() int {
@@ -276,18 +365,19 @@ func TestABreakAndTheReset(t *testing.T) {
 	if !s.drainPoise(foe, 1, s.now) || foe.brain.attack != nil {
 		t.Fatal("its poise did not break, or its attack goes on")
 	}
-	var cancelled, held, open bool
+	var cancelled, held, open, staggered bool
 	for _, e := range s.Events(who[0]) {
 		switch e := e.(type) {
 		case proto.Cancelled:
 			cancelled = e.ID == foe.id
 		case proto.Status:
+			staggered = staggered || e.What == proto.StatusStaggered && e.Until == broke+n.Poise.Window
 			held = held || e.What == proto.StatusHeld && e.Until == broke+n.Poise.Window
 			open = open || e.What == proto.StatusOpen && e.Until == broke+n.Poise.Window && e.Amount == n.Poise.Harm
 		}
 	}
-	if !cancelled || !held || !open {
-		t.Errorf("told: cancelled %v, held %v, open %v", cancelled, held, open)
+	if !cancelled || !held || !open || !staggered {
+		t.Errorf("told: cancelled %v, held %v, open %v, staggered %v", cancelled, held, open, staggered)
 	}
 	if got := hit(); got != int(math.Round(100*n.Poise.Harm)) {
 		t.Errorf("a hit of 100 in the window took %d", got)
@@ -417,7 +507,7 @@ func TestALateKeeperIsToldOfAStagger(t *testing.T) {
 	for _, e := range s.thingStates(foe) {
 		what[e.(proto.Status).What]++
 	}
-	if !maps.Equal(what, map[int]int{proto.StatusHeld: 1, proto.StatusOpen: 1}) {
+	if !maps.Equal(what, map[int]int{proto.StatusHeld: 1, proto.StatusOpen: 1, proto.StatusStaggered: 1}) {
 		t.Errorf("told %v", what)
 	}
 }
@@ -458,5 +548,56 @@ func TestBasicAttackSecondCutPushes(t *testing.T) {
 	}
 	if d := flat(was, r.foe.pos); math.Abs(d-.1) > .001 {
 		t.Fatalf("second cut pushed %g blocks", d)
+	}
+}
+
+// Every creature that has poise loses the attack it winds up, with its ground,
+// as its poise breaks, and attacks again after. Nothing is left stuck: neither
+// its wind-up, nor its special, nor what comes after.
+func TestEveryCreatureGoesOnAfterAStagger(t *testing.T) {
+	t.Parallel()
+	for name := range knockback.Built().Creatures {
+		kind := kindNumbers[name]
+		for _, after := range []int{1, 3} { // the attack that is broken
+			s, who, foe := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ})
+			foe.kind, foe.girth, foe.loot = kind, foes[kind].girth, gear.FromStrongEnemy
+			foe.health, foe.most = 100000, 100000
+			p := s.at(who[0])
+			begins := func() bool {
+				last := foe.brain.start
+				was := foe.brain.attack
+				for end := s.now + 30; s.now < end; {
+					s.Tick(0.05)
+					p.health, p.down = p.most(), false
+					if b := foe.brain; b.attack != nil && (was == nil || b.start != last) && b.winding() && !b.thrown(s.now) {
+						return true
+					} else if b.attack == nil {
+						was = nil
+					}
+				}
+				return false
+			}
+			for range after {
+				if !begins() {
+					t.Fatalf("%s never attacked", kindNames[kind])
+				}
+			}
+			s.Events(who[0])
+			if !s.drainPoise(foe, 1e6, s.now) {
+				t.Fatalf("%s has no poise", kindNames[kind])
+			}
+			until, told := foe.poise.until, false
+			for _, e := range s.Events(who[0]) {
+				if c, ok := e.(proto.Cancelled); ok && c.ID == foe.id {
+					told = true
+				}
+			}
+			if !told || foe.brain.attack != nil {
+				t.Errorf("%s, attack %d: told that its ground is gone: %v, and its attack is %v", kindNames[kind], after, told, foe.brain.attack != nil)
+			}
+			if !begins() || s.now < until || s.now > until+8 {
+				t.Errorf("%s, attack %d: it attacked again %.1f s after its stagger", kindNames[kind], after, s.now-until)
+			}
+		}
 	}
 }

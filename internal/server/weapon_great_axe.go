@@ -65,6 +65,7 @@ func (s *Server) axeGround(p *player, b blow) bool {
 			beaten = append(beaten, t)
 			continue
 		}
+		s.heavyPoise(t, b.family, b.n, false, b.lands) // #639
 		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {

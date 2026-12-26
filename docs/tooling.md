@@ -140,7 +140,7 @@ Friendly duels (#635). **Every number is a placeholder.**
 
 ### knockback/knockback.json
 
-Pushes and poise (#639). **Every number is a placeholder.** What the game does with them is in
+Pushes and poise (#639). **Every number is a first guess** for Design and the playtest. What the game does with them is in
 [Pushes and poise](architecture.md#pushes-and-poise-639).
 
 | Key | Range | What it is |
@@ -149,7 +149,8 @@ Pushes and poise (#639). **Every number is a placeholder.** What the game does w
 | `basic_rest_s` | 0.25 to 10 | How long after a basic attack's push the same creature is not pushed by another one |
 | `weapons.<id>.push_blocks` | 0 to 2 | How far a hit of the weapon's basic attack pushes (all 0 as shipped, to keep the balance). A skill's push is its own `knock_blocks`. Every weapon type is named |
 | `weapons.<id>.poise` | 0 to 100 | What each hit with the weapon drains |
-| `poise.on` | true or false | Whether poise does anything. It is false until the games show a stagger |
+| `weapons.<id>.heavy` | 0 to 100 each | Optional. What a heavy blow drains on top: `finisher` for the end of the weapon's combo, or a skill of the weapon by its ID |
+| `poise.on` | true or false | Whether poise does anything |
 | `poise.window_s` | 1.8 to 2.5 | How long a stagger lasts |
 | `poise.harm_factor` | 1 to 2 | Times the harm of a hit on a staggered creature |
 | `poise.immune_s` | 3 to 60 | How long after a stagger nothing drains poise. Then it is full |

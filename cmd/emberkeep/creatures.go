@@ -564,6 +564,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 	now := g.sclock.server(local)
 	g.crossFolk = g.crossFolk[:0]
 	g.trickThings = g.trickThings[:0]
+	g.weak = g.weak[:0]
 	var bodies []*figure.Figure
 	var cues []cue
 	var marks []boneBurst
@@ -591,8 +592,9 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		}
 		frameMarks := b.marksNow(id, now, dt)
 		b.move(t, now, dt)
-		b.react(local, now)
 		b.staggered = g.reels(id, now)
+		b.reel.moves(g.reelsFor(id, now), dt)
+		b.react(local, now)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {
 			size = 1
@@ -638,6 +640,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 					Look:  b.look(t.health, t.most),
 				}
 				bodies = append(bodies, body)
+				g.showBreak(id, b, body, now)
 				if t.kind == proto.AcornSlinger {
 					g.trickNow(b, body, now, dt)
 				}
@@ -735,6 +738,7 @@ func (s *scene) drawHalos(lens rl.Camera3D) {
 	for _, b := range s.beasts {
 		s.halos = b.Halos(s.halos)
 	}
+	s.halos = append(s.halos, s.weak...)
 	impact.DrawHalos(lens, &s.frames, s.halos)
 }
 

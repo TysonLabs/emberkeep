@@ -114,7 +114,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
 | `internal/duel` | How hard keepers hit each other in a friendly duel (#635): reads `data/duel/duel.json` strictly (`Read`, `Built`). The rules are `internal/server/duel.go`. No graphics |
-| `internal/knockback` | How far hits push creatures, what each creature resists, and the poise of the strong ones (#639): reads `data/knockback/knockback.json` strictly (`Read`, `Built`). The server's side is `internal/server/knockback.go`. No graphics library dependency. See "Pushes and poise" |
+| `internal/knockback` | How far hits push creatures, what each creature resists, and the poise of the strong ones (#639): reads `data/knockback/knockback.json` strictly (`Read`, `Built`). The server's side is `internal/server/knockback.go`. It imports `internal/combat` for the names of the skills. No graphics library dependency. See "Pushes and poise" |
 | `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are the server's loot on the ground ([below](#loot-on-the-ground-604)). It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
 | `internal/heroic` | The Heroic challenges' numbers and bosses (#635): reads `data/world/heroic.json` strictly (`Read`, `Built`), and gives how long a Heroic warning is ([below](#heroic-challenges-and-best-times-635)) |
@@ -2832,12 +2832,16 @@ placeholder for Design and the playtest.
   weapons were balanced so. Every other push moves that start along.
 - `Server.putOut` is not a hit: it moves a creature off the ground a wall
   comes up on, whatever it resists. It goes through nothing either.
-- **Poise is off** (`poise.on` is false), so nothing of what follows happens
-  in the game. It waits for the games to show a stagger.
+- **Poise** is what a strong creature or a boss has against being staggered
+  (`poise.on` turns it all on or off). A common creature has none (0) and is
+  never staggered, nor is the Acorn Slinger.
 - `Server.drainPoise(t, points, at)` is the one way to drain poise. Each hit
-  drains what its weapon does (`hitPoise`); a perfect parry and a heavy
-  finisher are to call it with their own points. A creature with poise 0 is
-  never staggered.
+  drains what its weapon does (`hitPoise`). A combo's finisher and the skills
+  named in the weapon's `heavy` drain their own points on top (`heavyPoise`).
+  A perfect parry is to call it with its own points.
+- **How often** (`TestHowOftenAFightStaggers`): two to four breaks in 45 s of
+  a solo fight with every weapon, and always fewer than its attacks. A weapon
+  that hits seldom drains more with each hit.
 - **A break** gives up the attack the creature winds up. A shot already in the
   air, and an attack that has hit, run their course. For `window_s` it stands
   and starts nothing, and a hit does `harm_factor` times its harm. A glow (the
@@ -2846,10 +2850,13 @@ placeholder for Design and the playtest.
 - **No lock.** While staggered and for `immune_s` after, nothing drains
   poise, and then it is full again. It is also full after `refills_after_s`
   without a drain, and when a ward is made whole.
-- The games are told with the messages they know: `Cancelled`, `Status` held
-  and `Status` open, a keeper who arrives too. `StatusStaggered` (protocol
-  36) is not sent yet: the change that turns poise on sends it. The game
-  shows it already (#635): see "Creature cues" in [ui.md](ui.md).
+- **What the games are told:** `Cancelled`, which takes the attack's ground
+  away too, then `Status` staggered, held and open, all until the end of the
+  window. A keeper who arrives is told of the three as well. A creature that
+  its ward heals in a stagger is steady at once (`steadied`): the same three
+  with an end of now. A camp out of the doors heals only 10 s after the last
+  hit, when no stagger is on. One that is defeated is gone
+  with its states. See "Creature cues" in [ui.md](ui.md).
 
 ## Season 1 gear (protocol 12, #323)
 

@@ -9,7 +9,7 @@ import (
 
 // The shared skill parts' pictures (#480) for -skill-fx: each puts some of
 // them round the player as a server would tell of them.
-var partsFXNames = []string{"parts-raised", "parts-waves", "parts-ground", "parts-states", "parts-shots", "parts-danger"}
+var partsFXNames = []string{"parts-raised", "parts-waves", "parts-ground", "parts-states", "parts-stagger", "parts-shots", "parts-danger"}
 
 // showParts stages a picture of the shared parts, and says whether the name
 // is one.
@@ -82,6 +82,16 @@ func showParts(g *game, name string, now float64) bool {
 			proto.Status{Thing: reels, What: proto.StatusHeld, Until: now + 2, At: now},
 			proto.Status{Thing: reels, What: proto.StatusStaggered, Until: now + 2, At: now},
 		})
+	case "parts-stagger":
+		// Two strong creatures whose poise just broke, one with a hurt clip and
+		// one without (#639).
+		for n, kind := range []int{proto.CrystalTrollBoss, proto.MossyRuinGolem} {
+			g.sees(proto.Thing{ID: id + n, Kind: kind, Pos: at(11, -5+10*float64(n)), Yaw: yaw + math.Pi, Health: 300, Most: 400})
+			g.hear([]proto.Event{proto.Status{Thing: id + n, What: proto.StatusStaggered, Until: now + 2.1, At: now}})
+			g.things[id+n].beast.reel.slump = 1
+		}
+		g.herd(g.now(), 0) // the burst starts here,
+		g.thrown.Pass(0.1) // and is a moment old in the picture
 	case "parts-shots":
 		t := thing(1, 8, 2)
 		shot := func(n int, f progress.Type, right float64, mends bool) proto.Shot {

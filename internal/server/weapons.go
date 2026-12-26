@@ -256,6 +256,7 @@ func (s *Server) around(p *player, b blow) {
 			s.knock(p, t, b.skill.Knock) // Fire Ring's push (#371 S3)
 		}
 		s.basicPush(t, b.family, b.n, p.pos, b.lands) // #639
+		s.heavyPoise(t, b.family, b.n, false, b.lands)
 		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {
@@ -544,6 +545,7 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 		s.shove(t, [3]float64{t.pos[0] - f.dir[0], t.pos[1], t.pos[2] - f.dir[2]}, f.skill.Knock)
 	}
 	s.basicPush(t, f.family, f.n, [3]float64{t.pos[0] - f.dir[0], t.pos[1], t.pos[2] - f.dir[2]}, when) // #639
+	s.heavyPoise(t, f.family, f.n, false, when)
 	s.touches(f.by, t, f.skill, when)
 	s.mixHits(f, t, when) // #484
 }

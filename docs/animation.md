@@ -1038,6 +1038,7 @@ A creature's clip may start an effect or a cue at one of its bones
   | `acorn_scatter` | three acorns that fly off on different sides | Acorn Slinger's special, at the sling's tip |
   | `ruin_stomp` | stone chips, moss, dust and pale gold sparkles all round | Mossy Ruin Golem's special, at both forearms |
   | `pollen_pop` | a ring of gold and green pollen | Sproutling's special, at the body |
+  | `poise_break` | a cream star, sparks, and gold sparkles that fall | A strong creature's poise breaks (#639), at its weak spot |
   | `bramble_burst` | leaves and dry thorns all round | Brambleback's special, at the body |
   | `prism_dart` | a small glowing pastel orb with a trail | Glasswing Moth's attack, at the head |
   | `prism_dust` | a ring of pastel glass panes and sparkles | Glasswing Moth's special, at the body |

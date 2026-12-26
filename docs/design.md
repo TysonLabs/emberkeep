@@ -981,8 +981,9 @@ and 578 ms apart. The body is back in Ready at 1880 ms.
 - After the finisher, and after a break, the next attack is slash down.
 - Slash up has the slash's 10 harm, 4.5 blocks and 130°. The shield
   finisher does 10 harm in a rectangle 3 blocks long and 3 wide in front
-  of the player, as the Shield slam's shape. It has no wait, no
-  knockback and no stagger, and it carves nothing yet. The Shield slam
+  of the player, as the Shield slam's shape. It has no wait and no
+  knockback, and it carves nothing yet. It drains more poise than a slash
+  ([Pushes and poise](architecture.md#pushes-and-poise-639)). The Shield slam
   does not change and does not chain.
 - Any other blow press in the last 140 ms before the next blow is
   allowed is kept, and starts the blow as soon as it is allowed.

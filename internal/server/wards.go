@@ -480,7 +480,7 @@ func (s *Server) healWard(kw *keepWard) {
 	for _, t := range kw.run.foes {
 		b := t.brain
 		b.target, b.taunt, b.tauntUntil = nil, nil, 0
-		t.poise = poise{}
+		s.steadied(t) // #639
 		if t.health < t.most {
 			t.health = t.most
 			s.tellOf(kw.run, t.said())

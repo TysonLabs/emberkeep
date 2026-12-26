@@ -556,12 +556,26 @@ Two creatures of a kind do not move together: `Animator.Seed` sets the moments. 
 - `hide` hides parts that are shown.
 - `show` shows parts that are `hidden`, such as a glowing weak point.
 - A boss has one skeleton: a look changes only its parts.
-- The game knows two names (#639, `creature.Kind.LookOf`). `damaged` is
+- The game knows three names (#639, `creature.Kind.LookOf`). `damaged` is
   worn below half its health, and taken off when it is healed to half or
-  more. `staggered` is worn while its poise is broken, over `damaged`:
-  the server does not say so yet (#639). A creature without it has a mark
-  over its head then (#635). A creature without a look by that name keeps its
-  own parts. No creature has either yet.
+  more. `staggered` is worn while its poise is broken, in place of
+  `damaged`. A creature without it has a mark over its head then (#635).
+  `damaged_staggered` is for one that is both, so that a part lost at half
+  health stays lost; without it, `staggered` is worn. A creature without a
+  look by a name keeps its own parts.
+- **The looks there are** (#639). The colours of the light are changed in the
+  palette of a copy of the part, and nothing else is: draw a part anew, and
+  make its copies again.
+
+  | Creature | `damaged` | `staggered` |
+  |---|---|---|
+  | `crystal_troll_boss` | has lost the crystals of one shoulder and of the head, and the moss | every crystal shines gold and cream |
+  | `ashen_dread_knight` | has lost the cape | the embers in the armour shine gold and cream |
+  | `barf_hound`, `swamp_bear` | the slime's light is dim | the slime's light is gold and cream |
+  | `mossy_ruin_golem`, `amber_treant` | the runes, the amber: dim | none: their light is gold already, so they keep the mark |
+
+  `elder_owlbear` has none: only its eyes give light, and it has no part to
+  lose. It needs new art.
 - `grudge` is worn by an Acorn Slinger who got away before and is back: his
   head with a bandage (`grudgeLook` in `cmd/emberkeep/moods.go`).
 - Any other name is read and checked, and the game does not wear it.

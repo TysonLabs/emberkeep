@@ -332,6 +332,7 @@ type Animator struct {
 	// (react.go).
 	flinching bool
 	flinchAt  float64
+	slump     float64 // how much of a held stagger shows (Slump)
 	// Room that is used again each time a clip is laid.
 	vals, first, now []float64
 	touched          []bool
