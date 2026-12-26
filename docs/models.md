@@ -312,6 +312,7 @@ data/animation/cinderhound/
 | `bones` | Its skeleton, at most 64 bones (below) |
 | `gait` | Optional. How it walks by its legs (below). A creature with no `gait` stands still, and moves only by its clips |
 | `layers` | Optional. Sets of bones a clip can move alone, by name: `"layers": {"wings": ["wing_r", "wing_l"]}`. `full` is every bone, and is not written |
+| `life` | Optional. Small movement of its own between attacks (below) |
 | `looks` | Optional. Looks, such as a boss's phases, by name (below) |
 
 ### Bones
@@ -461,6 +462,24 @@ with the numbers.
 The gait also rocks the `body`, turns the `head`, opens the `jaw` and
 sways the `tail`, about the axes those bones have. The Sproutling has a
 gait with no legs: it bobs along.
+
+### Life
+
+`life` keeps a creature alive between its attacks (`internal/creature/life.go`). It is drawn only: the server knows nothing of
+it. It fades out under a clip that turns the same joints, and comes back as the clip ends. The Acorn Slinger has all of it.
+Each turn needs its axis in the bone's `turns`, and stays inside that limit.
+
+| Field | Meaning |
+|---|---|
+| `breathe` | How much the whole body swells with a breath, a share of its height, from 0 to 0.1 |
+| `waves` | Bones that turn to and fro with the breath: `bone`, `axis`, `degrees`, and `lag`, how many breaths behind |
+| `twitches` | Bones that turn for a moment now and then: `bones`, `axis`, `degrees`, how long in `ms`, and `every` so many seconds. `shape` is `flick` (`times` of them), `hold` or `snap`. `either` picks a side by chance, and `standing` leaves it out on the move |
+| `move` | How it steps along with no `gait`: `trot` and `stride` as the gait has them, and a `walk` and a `run`, each with its `hops` in a stride, their `height` in blocks, its `squash` and its `swings` (as `waves`, with `lag` in strides). `keeps` says how much of its step a bone keeps under an attack made on the move, from 0 to 1. `steady` bones face the way it goes while the body twists |
+| `acts` | Clips it plays by itself while it stands: one of `clips` in each `every` seconds |
+| `trails` | Bones on a spring, dragged behind: they lean `run` degrees at a full stride and `turn` degrees for each radian a second of turning. `follow` is how stiff the spring is, from 1 to 40 |
+
+Two creatures of a kind do not move together: `Animator.Seed` sets the moments. Watch it all with the
+[reel](playground.md#a-creatures-reel).
 
 ### Looks
 
