@@ -31,9 +31,10 @@ ovens, kettles, bees and the giants' clock, by their pieces (`keep.grounds`).
 
 ### The five leveling zones
 
-**Made, but not played yet** (#607). The recipes and events are in `zones.json`. The director gives a zone's id from `data/world/zones.json`
-on its hexagons, after a cave and a hearth and before the shore, as soon as `audio.Zones` lists it. That list has none of the five yet, and
-so no place holds these sounds: a zone still sounds like `land`, or like `shore` by open water.
+**Made, but not played yet** (#607). The recipes are in `recipes/zones.json`. The director gives a zone's id from `data/world/zones.json` on
+its hexagons, after a cave and a hearth and before the shore, as soon as `audio.Zones` lists it. That list has none of the five yet. So
+there are no events and no places for these sounds, which would only take memory: a zone still sounds like `land`, or like `shore` by open
+water.
 
 | Zone | Bed | Now and then |
 |---|---|---|
@@ -43,8 +44,8 @@ so no place holds these sounds: a zone still sounds like `land`, or like `shore`
 | `whispering_amberwood` | `zones.amber_wind`: wind in dry leaves | `zones.lantern_chime`, `zones.leaf_fall`, `zones.wisp_shimmer`, an owl at night |
 | `dragons_mountain_keep` | `zones.mountain_rumble`: low, under a thin high wind | `zones.ember_crackle`, `zones.falling_stones`, `zones.far_dragon` |
 
-Each bed is to be played at -30 to -29 LUFS, as the land's by day is (-29.2), and the crickets of the bog at -39. No call has a priority, so a
-warning, a voice or a ping always goes before it.
+Each bed is to be played at -30 to -29 LUFS, as the land's by day is (-29.2), and the crickets of the bog at -39. No call is to have a priority, so
+that a warning, a voice or a ping always goes before it.
 
 ## Events that code asks for
 
