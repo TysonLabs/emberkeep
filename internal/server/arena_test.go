@@ -530,6 +530,7 @@ func TestABeatenMiniBossDoesNotComeBack(t *testing.T) {
 		t.Fatal("the boss is alone in its room")
 	}
 	s.hurt(ann, boss, boss.health, s.now)
+	s.defeat(boss, s.now)
 	pass(s, 0.05)
 	if slices.Contains(r.foes, boss) || len(r.foes) != others {
 		t.Fatalf("%d foes are left, want %d", len(r.foes), others)
