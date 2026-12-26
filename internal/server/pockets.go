@@ -76,7 +76,7 @@ type pocket struct {
 	encounter.Site
 	zone *packZone
 	y    float64                   // the ground's height in its middle
-	home func(pos [3]float64) bool // whether a place is a home, where no pack fights; nil in the Old layout
+	home func(pos [3]float64) bool // whether a place is a home or by a waystone, where no pack fights; nil in the Old layout
 	kind []pocketKind
 	own  []pocketKind // kind, but while a playtest scene has others there (scene.go)
 	hash uint64
@@ -92,6 +92,9 @@ type pocket struct {
 	awake   bool
 	left    float64 // when the last keeper went out of its wake reach, 0 with one in it
 	again   float64 // when it may next look for ground
+	roused  bool    // its creatures go for the keepers within their leash
+	hush    float64 // until when they wait for the squeal of the one who saw the keeper
+	grudge  bool    // one of them got away the last time, and comes back with a grudge; it is not saved
 	fought  bool    // a keeper came to its creatures since they were last whole
 	touched bool    // fought in since this fill, even after healing or sleeping
 	lastIn  float64 // when a keeper was last at them
@@ -112,6 +115,7 @@ type pocketKind struct {
 
 // den is what a creature's slot has more in a pocket.
 type den struct {
+	grudge bool // it is the one that got away (pocket.bears)
 	pocket *pocket
 	kind   *pocketKind
 	yaw    float64
@@ -156,8 +160,15 @@ func (s *Server) makePockets() {
 			}
 			pk := &pocket{Site: site, zone: z, kind: kinds, own: kinds, dawns: s.dawns}
 			if s.land.Layout == hexgrid.Home {
+				var quiet [][3]float64 // where one arrives at the waystones within its leash
+				for _, w := range s.land.Waystones() {
+					if pk.away(w.Arrive) <= tune.Leash+waystoneQuiet {
+						quiet = append(quiet, w.Arrive)
+					}
+				}
 				pk.home = func(pos [3]float64) bool {
-					return !s.wild(int(math.Floor(pos[0])), int(math.Floor(pos[2])))
+					return !s.wild(int(math.Floor(pos[0])), int(math.Floor(pos[2]))) ||
+						slices.ContainsFunc(quiet, func(at [3]float64) bool { return flat(at, pos) <= waystoneQuiet })
 				}
 			}
 			h := fnv.New64a()
@@ -306,19 +317,27 @@ func (t *thing) minds(p *player) bool {
 	return d == nil || d.pocket.fights(p.pos)
 }
 
+// waystoneQuiet is how far round the place where one arrives at a waystone no
+// pack fights, in blocks: the waystone and everyone who arrives are in it.
+const waystoneQuiet = 6.0
+
 // fights says whether a site's creatures fight a keeper at a place: within
-// their leash and, in the Home layout, not on a plot or the Home Hex. Neither
-// harms the other there.
+// their leash and, in the Home layout, not on a plot, the Home Hex or the
+// quiet ground of a waystone. Neither harms the other there.
 func (pk *pocket) fights(pos [3]float64) bool {
 	return pk.holds(pos, pk.zone.tune.Leash) && (pk.home == nil || !pk.home(pos))
 }
 
-// waiting says whether a creature waits still in its place (#578): one with a
+// waiting says whether a creature goes for nobody: one of a site that is not
+// roused, or one that waits still in its place (#578). That is one with a
 // notice of its own that nobody has hurt, and after nobody, while no keeper it
 // could go for is that near.
 func (t *thing) waiting(r *run, canSee func(*player) bool) bool {
 	d := t.den()
-	return d != nil && d.kind.Notice > 0 && t.brain.target == nil && t.health == t.most &&
+	if d != nil && d.kind.Notice == 0 {
+		return t.brain.target == nil && !d.pocket.roused
+	}
+	return d != nil && t.brain.target == nil && t.health == t.most &&
 		!slices.ContainsFunc(r.players, func(p *player) bool { return flat(p.pos, t.pos) <= d.kind.Notice && canSee(p) })
 }
 
@@ -522,7 +541,7 @@ func (s *Server) pocketEmpty(pk *pocket) {
 // pocketSleep takes a site's creatures in. Those not beaten are whole and
 // in their places when it wakes.
 func (s *Server) pocketSleep(pk *pocket) {
-	pk.awake, pk.left, pk.fought = false, 0, false
+	pk.awake, pk.left, pk.fought, pk.roused = false, 0, false, false
 	r := s.packs.ward.run
 	for _, sl := range pk.slots {
 		t := sl.thing
@@ -609,6 +628,7 @@ func (s *Server) pocketWake(pk *pocket) full {
 		b.ward.run = r
 	}
 	pk.awake = true
+	pk.bears()
 	for i, sl := range pk.slots {
 		if sl.den.beaten {
 			continue
@@ -626,6 +646,9 @@ func (s *Server) pocketWake(pk *pocket) full {
 		s.things = append(s.things, t)
 		r.foes = append(r.foes, t)
 		s.tellOf(r, t.said())
+		if t.grudge() {
+			s.tellOf(r, proto.Status{Thing: t.id, What: proto.StatusGrudge, Amount: 1, At: s.now})
+		}
 	}
 	return notFull
 }
@@ -784,9 +807,14 @@ func (s *Server) wild(x, z int) bool {
 // there for a while they are whole again.
 func (s *Server) pocketFight(pk *pocket) {
 	r, tune := s.packs.ward.run, pk.zone.tune
-	at, there := false, 0
+	at, there, seen := false, 0, false
 	for _, p := range r.players {
-		at = at || pk.fights(p.pos)
+		if pk.fights(p.pos) {
+			if !pk.roused && s.noticed(pk, p) {
+				pk.roused, seen = true, true
+			}
+			at = at || pk.roused
+		}
 		// One who is safe at home makes the pack no harder for the others.
 		if pk.holds(p.pos, tune.Leash+tune.JoinReach) && (pk.home == nil || !pk.home(p.pos)) {
 			there++
@@ -800,17 +828,53 @@ func (s *Server) pocketFight(pk *pocket) {
 			if !slices.ContainsFunc(pk.slots, func(sl *wardSlot) bool { return sl.den.beaten }) {
 				pk.dawn = false // a whole pack's fight starts after that sunrise
 			}
-			s.pocketWhole(pk, tune.Party(max(there, s.scene.Party)))
+			s.pocketWhole(pk, tune.Party(max(there, s.scene.Party)), false)
+		}
+		if seen {
+			s.spotted(pk)
+		}
+	case pk.roused && s.now >= pk.lastIn+tune.GiveUp:
+		pk.roused = false // they go home, and must notice a keeper anew
+		for _, sl := range pk.slots {
+			if t := sl.thing; t != nil && t.brain != nil && sl.den.kind.Notice == 0 {
+				t.brain.target, t.brain.taunt, t.brain.tauntUntil = nil, nil, 0 // also of one with an attack under way
+			}
 		}
 	case pk.fought && s.now >= pk.lastIn+tune.HealAfter:
 		pk.fought = false
-		s.pocketWhole(pk, 1)
+		s.pocketWhole(pk, 1, true)
+	}
+}
+
+// noticed says whether a site's creatures notice a keeper within their leash:
+// one of them can see them, and is near enough or they are in the site itself.
+// Those that wait for a keeper by
+// themselves are no part of it, and a site of only those counts as roused.
+func (s *Server) noticed(pk *pocket, p *player) bool {
+	alone, inside := true, pk.away(p.pos) <= 0
+	for _, sl := range pk.slots {
+		if sl.den.kind.Notice > 0 {
+			continue
+		}
+		alone = false
+		if t := sl.thing; t != nil && (inside || flat(p.pos, t.pos) <= pk.zone.tune.Notice) && s.sees(t.run, p) && sameFloor(t, p) {
+			return true
+		}
+	}
+	return alone
+}
+
+// alarm rouses a site, as one of its creatures was hurt.
+func (s *Server) alarm(t *thing) {
+	if d := t.den(); d != nil {
+		d.pocket.roused, d.pocket.lastIn, d.pocket.hush = true, s.now, 0
 	}
 }
 
 // pocketWhole makes a site's creatures whole, so many times as healthy as
-// their own, with nobody in mind, and tells those near.
-func (s *Server) pocketWhole(pk *pocket, party float64) {
+// their own, with nobody in mind, and tells those near. With healed false they
+// keep what they have lost: the blow that began the fight.
+func (s *Server) pocketWhole(pk *pocket, party float64, healed bool) {
 	for _, sl := range pk.slots {
 		t := sl.thing
 		if t == nil {
@@ -825,8 +889,13 @@ func (s *Server) pocketWhole(pk *pocket, party float64) {
 			t.brain.moodOf(m).pack = true
 		}
 		t.brain.attacked = false // its next fight opens with its attack, not its special
-		if most := sl.den.most(party); t.most != most || t.health != most {
-			t.health, t.most = most, most
+		most := sl.den.most(party)
+		health := most
+		if !healed {
+			health = max(1, most-(t.most-t.health))
+		}
+		if t.most != most || t.health != health {
+			t.health, t.most = health, most
 			s.tellOf(s.packs.ward.run, t.said())
 		}
 	}
@@ -853,6 +922,14 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 		}
 	}
 	caught := beaten && t.brain != nil && t.brain.mood != nil && t.brain.mood.last
+	grudge := t.grudge()
+	switch {
+	case !beaten:
+		d.pocket.grudge = true
+	case grudge:
+		d.grudge, d.pocket.grudge = false, false
+		t.loot = gear.FromStrongEnemy // what he has gathered since: a boss's drop, for sure
+	}
 	for _, p := range there.players {
 		if !beaten {
 			break
@@ -862,7 +939,7 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 			p.packXP = make(map[*pocket]float64)
 		}
 		p.packXP[d.pocket] += float64(s.tuning().Awards.Enemy) * d.kind.XPShare * zone.tune.XPFor(p.char.Level, zone.levels[1])
-		if d.kind.Loot != encounter.LootNone && (d.kind.LootChance == nil || s.rand().Float64() < *d.kind.LootChance) {
+		if d.kind.Loot != encounter.LootNone && (grudge || d.kind.LootChance == nil || s.rand().Float64() < *d.kind.LootChance) {
 			s.wardDrop(p, t)
 		}
 		if caught && d.kind.Loot != encounter.LootNone {
@@ -963,7 +1040,10 @@ func (s *Server) stroll(t *thing) {
 		}
 		return
 	}
-	speed := s.pace(t) * tune.Stroll.Speed
+	speed := s.pace(t)
+	if d.pocket.away(t.pos) <= 0 { // from outside its site it hurries home
+		speed *= tune.Stroll.Speed
+	}
 	s.stride(t, (d.goal[0]-t.pos[0])/far, (d.goal[2]-t.pos[2])/far, min(far, speed*dt), speed*dt)
 	if far-flat(d.goal, t.pos) < speed*dt/4 {
 		d.held += dt

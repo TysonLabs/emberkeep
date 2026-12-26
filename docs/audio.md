@@ -91,13 +91,16 @@ file needs no code: the readers read every file there.
   `attack`, `hurt`, `dizzy` or `defeat`: `creatures.sproutling_windup`. The two that lob a seed also have `splat`, for when it lands.
   The Bubbling Bog's four (#567) have no sounds of their own yet and borrow another's: the Barf Blob the Mire Newt's, the Bog Goblin
   Mage the Bloom Spitter's, the Swamp Bear the Brambleback's, the Barf Hound the Cinderhound's (`borrowedVoices` in `audio_fight.go`).
-  So do five of the Mossy Meadowlands' (#570): the Acorn Slinger the Sproutling's, the Mossy Ruin Golem the Old Rootmother's, the
+  So do four of the Mossy Meadowlands' (#570): the Mossy Ruin Golem the Old Rootmother's, the
   Meadow Snake the Mire Newt's, the Glasswing Moth the Bloomwarden's, the Vine Lash the Bloom Spitter's. The ducks make no sound yet.
   So do the Goblin Crags' five (#575): the Goblin Scavenger the Sproutling's, the Sapper the Mire Newt's, the Shaman the Bloom
   Spitter's, the Crag Troll the Brambleback's, the Crystal Troll Boss the Old Rootmother's.
   So do the Whispering Amberwood's five (#576): the Lantern-Cap Myconid the Sproutling's, the Hollow-Gourd Scarecrow the
   Drowned Gardener's, the Shrine-Bound Will-o'-Wisp the Bloom Spitter's, the Amber Treant the Old Rootmother's, the Elder
   Owlbear the Brambleback's. The wisp floats and has no footsteps.
+  The Acorn Slinger has a voice of his own, and more moments: `notice`, `boast`, `gloat`, `empty`, `panic`, `dig` and `puffed`
+  for his moods (`moodWords` in `audio_fight.go`), `bomb`, `fuse` and `bang` for the giant acorn, and `load` and `fwoomp` for the
+  bazooka. Hear them all with `go run ./cmd/soundtool listen -data data 'creatures.acorn_slinger_*'`.
   So do the mountain's six (#578): the Skeleton Warrior the Sproutling's, the Skeleton Mage the Bloom Spitter's, the Keep Phantom the
   Bloomwarden's, the Ashen Dread-Knight the Old Rootmother's, the Cinder-Scale Hatchling the Cinderhound's, the Obsidian Gargoyle the
   Brambleback's. The Keep Phantom floats and has no footsteps.

@@ -1068,6 +1068,12 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
   end of the open time (`Closed.At`, or `Opened.Until` before it comes).
   With Reduced motion they stay in place and only fade.
+- **Staggered** (#635). While its poise is broken (`Status`,
+  `StatusStaggered`) a creature wears its `staggered` look, if it has one.
+  One with none has a gold shield (`#F5C451`) with a cream crack over its
+  head, that rocks from side to side. It stands in place of the marks of a
+  creature that is held. The server does not send this yet: poise is off
+  (#639). `-skill-fx parts-states` takes its picture.
 - **Defeat** (#204, #639). `Vanished` with `Fade` ends the creature. One
   with a `death` clip falls first, from the moment of the defeat, at the
   clip's own speed (1 to 2.1 s), and lies still at its end. It can be
@@ -1496,8 +1502,10 @@ gold kept for critical blows.
   (about 49 px), with the same outline, shadow and motion, for every
   keeper's blow and every weapon. A gold spark bursts on the boss's body
   for 350 ms. The server says which blows these are (`Hurt.Weak`).
-- **Not built:** critical blows (gold, 44 px). Nothing in the game makes
-  them yet.
+- **A critical blow** (#635) shows its harm as `-n!` in a bright gold
+  (`#F5C451`), 44 px, and 34 px for another player's, with the same
+  outline, shadow and motion. A melee hit in the fall of a jump is one
+  (`Hurt.Crit`). In the end boss's glow the `×2!` is shown instead.
 
 ### Character pane
 

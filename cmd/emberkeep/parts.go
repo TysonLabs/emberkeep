@@ -132,6 +132,7 @@ func (g *game) learnStatus(e proto.Status) {
 		s = statesOf(&g.parts.things, e.Thing)
 		if b := g.things[e.Thing].beast; b != nil {
 			b.mood.hear(e)
+			b.grudge = b.grudge || e.What == proto.StatusGrudge
 		}
 	}
 	s.until[e.What], s.amount[e.What] = e.Until, e.Amount
@@ -145,6 +146,12 @@ func (g *game) keeperIs(who, what int, now float64) (amount, left float64, on bo
 		return 0, 0, false
 	}
 	return s.amount[what], s.until[what] - now, true
+}
+
+// reels says whether a creature's poise is broken at a server time (#635).
+func (g *game) reels(id int, now float64) bool {
+	s := g.parts.things[id]
+	return s != nil && now < s.until[proto.StatusStaggered]
 }
 
 // keeps gives how many caught shots a keeper keeps.
@@ -417,6 +424,9 @@ func (g *game) learnLobStopped(e proto.LobStopped) {
 	}
 	if t := g.things[e.Thing]; e.Back && t != nil && t.beast != nil && t.kind == proto.AcornSlinger {
 		t.beast.home = batted{from: e.Pos, at: e.At}
+		if w := t.beast.wind; w != nil && (w.attack.ID == proto.AcornBomb || w.attack.ID == proto.AcornBazooka) {
+			t.beast.home.big, t.beast.home.to = true, t.pos
+		}
 	}
 }
 

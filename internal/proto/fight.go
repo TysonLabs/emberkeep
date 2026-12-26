@@ -119,7 +119,12 @@ const (
 	StatusDigs   = 17 // he digs for acorns
 	StatusPuffed = 18 // he has run too much, and pants
 	StatusDazed  = 19 // his own acorn hit him, and he sits
-	Statuses     = 20
+	StatusSpots  = 20 // he has just seen a keeper: he freezes, then squeals to wake his pack
+	StatusBoasts = 21 // the same of one who got away before: he shows his bandage and shakes his fist
+	// StatusGrudge is no mood: he got away before, and wears his bandage.
+	// Amount is 1, and Until is always 0.
+	StatusGrudge = 22
+	Statuses     = 23
 )
 
 // Status says that a keeper or a creature is in a state until Until, or
@@ -316,7 +321,9 @@ func (Lantern) event()   {}
 func (KeyHeld) event()   {}
 func (OldKeeper) event() {}
 
-// What only a sound needs (../audio's plan). It changes nothing.
+// What a keeper's body does. It is for the others' sounds (../audio's plan),
+// and the server takes two of them for more: a quest's jumps, and the
+// untouchable middle of a dodge roll (#635).
 
 // The motions of Motion.
 const (
@@ -326,8 +333,8 @@ const (
 	Motions    = 3
 )
 
-// Motion says that the player jumped or landed. A roll is Roll, of which
-// the server tells the others by itself.
+// Motion says that the player jumped, landed or started a dodge roll. Roll
+// is another word: that a blow is given up for it.
 type Motion struct {
 	What  int
 	Force float64 // how hard a landing was, 0 to 1

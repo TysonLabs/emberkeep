@@ -1068,6 +1068,283 @@
       "peak": 0.8,
       "fade_out_ms": 300,
       "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_spawn": {
+      "about": "The Acorn Slinger pops out of the leaves and tells everybody off",
+      "seed": 57001,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 260, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 91.0}}, "gain": 1.1},
+        {"voice": {"say": "wip", "hz": 880, "semitones": 8, "rate": 2.3, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 120, "gain": 0.62, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 1300], [55, 1000]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 300},
+        {"tone": {"hz": {"points": [[0, 1378], [55, 1060]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 400},
+        {"tone": {"hz": {"points": [[0, 1248], [55, 960]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 490}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_idle": {
+      "about": "He mutters to himself: tut-tut, over his acorns",
+      "seed": 57038,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 1300], [55, 1000]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.45, "vary": {"semitones": 2, "at_ms": 14}},
+        {"tone": {"hz": {"points": [[0, 1378], [55, 1060]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.45, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 120},
+        {"tone": {"hz": {"points": [[0, 1222], [55, 940]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.4, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 330},
+        {"voice": {"say": "nya mu", "hz": 760, "semitones": 4, "rate": 2.1, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 430, "gain": 0.3, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_move": {
+      "about": "Small claws on leaves",
+      "seed": 57075,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1400, "high_hz": 5200, "grain_ms": 7}, "length_ms": 90, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 31.5}}, "gain": 0.7},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1400, "high_hz": 5200, "grain_ms": 7}, "length_ms": 60, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 21.0}}, "gain": 0.45, "at_ms": 45},
+        {"tone": {"hz": {"points": [[0, 190]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 70, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 16}}, "gain": 0.2}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_boast": {
+      "about": "The one who got away sees the keeper again: a gulp, a huff, and a long string of bragging",
+      "seed": 57112,
+      "layers": [
+        {"voice": {"say": "up", "hz": 700, "semitones": 3, "rate": 2.6, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "gain": 0.45, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "ah", "hz": 620, "semitones": 2, "rate": 1.4, "tract": 1.75, "breath": 0.1, "rough": 0.8, "wobble": 2}, "at_ms": 330, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "iyii", "hz": 1100, "semitones": 3, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 640, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "uu", "hz": 760, "semitones": 3, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 900, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "ah", "hz": 900, "semitones": 3, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 1120, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "iyii", "hz": 1240, "semitones": 3, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 1330, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "ah", "hz": 840, "semitones": 3, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 1620, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "uu", "hz": 700, "semitones": 3, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 1830, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "iyii", "hz": 1300, "semitones": 3, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 2050, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 1170], [55, 900]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 1500},
+        {"tone": {"hz": {"points": [[0, 1274], [55, 980]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 1570}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_notice": {
+      "about": "He sees a keeper: a gulp, and a squeal that wakes his friends",
+      "seed": 57149,
+      "layers": [
+        {"voice": {"say": "up", "hz": 700, "semitones": 3, "rate": 2.6, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 900], [1, 1900]], "share": true, "ratio": true, "waves": [{"hz": 28, "depth": 0.05}]}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 260, "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.4, "at_ms": 170},
+        {"voice": {"say": "iyii", "hz": 1150, "semitones": 9, "rate": 2.1, "tract": 1.75, "breath": 0.1, "rough": 1.2, "wobble": 2}, "at_ms": 170, "gain": 0.62, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 1625], [55, 1250]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 480},
+        {"tone": {"hz": {"points": [[0, 1690], [55, 1300]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.5, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 560},
+        {"tone": {"hz": {"points": [[0, 1586], [55, 1220]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.45, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 640}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_windup": {
+      "about": "He whirls his sling: a hum that goes round faster, and a sly little giggle",
+      "seed": 57186,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 520, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [1, 1500]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.85, "sharp": 1}}, "gain": 0.5},
+        {"tone": {"hz": {"points": [[0, 210], [1, 420]], "share": true, "ratio": true, "waves": [{"hz": 9, "depth": 0.16}]}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 520, "envelope": {"swell": {"top": 0.85, "sharp": 1}}, "gain": 0.16},
+        {"voice": {"say": "hi hi", "hz": 900, "semitones": 6, "rate": 2.6, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 60, "gain": 0.34, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_attack": {
+      "about": "The sling snaps, and the acorn is off",
+      "seed": 57223,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 300, "low_hz": 2500, "high_hz": 9000, "grain_ms": 7}, "length_ms": 60, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 21.0}}, "gain": 0.7},
+        {"tone": {"hz": {"points": [[0, 1500], [1, 600]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 150, "envelope": {"swell": {"top": 0.1, "sharp": 1}}, "gain": 0.2},
+        {"noise": {"colour": "pink"}, "length_ms": 170, "filters": [{"pass": "band", "hz": {"points": [[0, 2200], [1, 700]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.15, "sharp": 1}}, "gain": 0.6},
+        {"voice": {"say": "ya", "hz": 980, "semitones": 7, "rate": 2.8, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "gain": 0.38, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_splat": {
+      "about": "An acorn cracks on the ground",
+      "seed": 57260,
+      "layers": [
+        {"struck": {"material": "wood", "hz": 620}, "gain": 0.6},
+        {"grains": {"of": "noise", "per_second": 200, "low_hz": 1200, "high_hz": 6000, "grain_ms": 7}, "length_ms": 110, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 38.5}}, "gain": 0.8},
+        {"tone": {"hz": {"points": [[0, 170]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 88, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 22}}, "gain": 0.35}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_hurt": {
+      "about": "He is hit: a yelp, and acorns spill",
+      "seed": 57297,
+      "layers": [
+        {"voice": {"say": "yip", "hz": 1080, "semitones": 10, "rate": 2.6, "tract": 1.75, "breath": 0.1, "rough": 1, "wobble": 2}, "gain": 0.7, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 140]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 112, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 28}}, "gain": 0.35},
+        {"struck": {"material": "wood", "hz": 760}, "gain": 0.16, "at_ms": 90},
+        {"struck": {"material": "wood", "hz": 900}, "gain": 0.12, "at_ms": 170},
+        {"struck": {"material": "wood", "hz": 820}, "gain": 0.1, "at_ms": 235}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_dizzy": {
+      "about": "He sees stars",
+      "seed": 57334,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 700], [1, 480]], "share": true, "ratio": true, "waves": [{"hz": 5.5, "depth": 0.13}]}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 950, "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.3},
+        {"voice": {"say": "wowa wo", "hz": 640, "semitones": 8, "rate": 1.3, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 60, "gain": 0.4, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "fade_out_ms": 250,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_defeat": {
+      "about": "He is beaten, and makes a great show of it: a long wail that dies away, one last tut, and a pop into leaves",
+      "seed": 57371,
+      "layers": [
+        {"voice": {"say": "oyoyoy", "hz": 900, "semitones": 10, "rate": 1.15, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 4}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 1300], [1, 420]], "share": true, "ratio": true, "waves": [{"hz": 7, "depth": 0.06}]}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 820, "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.2},
+        {"tone": {"hz": {"points": [[0, 1170], [55, 900]], "ratio": true}, "harmonics": [0.8, 1, 0.5, 0.3]}, "length_ms": 60, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.4, "vary": {"semitones": 2, "at_ms": 14}, "at_ms": 1010},
+        {"tone": {"hz": {"points": [[0, 380], [1, 1300]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 110, "envelope": {"swell": {"top": 0.1, "sharp": 1}}, "gain": 0.5, "at_ms": 1230},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 420, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 147.0}}, "gain": 1.1, "at_ms": 1230}
+      ],
+      "length_ms": 1800,
+      "fade_out_ms": 250,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_gloat": {
+      "about": "He got you: he giggles and cannot stop",
+      "seed": 57408,
+      "layers": [
+        {"voice": {"say": "hi hi hi", "hz": 980, "semitones": 5, "rate": 2.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "hi hi hi", "hz": 1080, "semitones": 6, "rate": 2.9, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 560, "gain": 0.6, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "hya", "hz": 1200, "semitones": 9, "rate": 2.2, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 1120, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_empty": {
+      "about": "He puts his paw in an empty satchel: a pat, a pat, and a sad squeak",
+      "seed": 57445,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 80, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 28.0}}, "gain": 0.5},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 80, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 28.0}}, "gain": 0.5, "at_ms": 170},
+        {"voice": {"say": "uu", "hz": 760, "semitones": 0, "rate": 1.1, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 4}, "at_ms": 330, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 980], [1, 560]], "share": true, "ratio": true, "waves": [{"hz": 6, "depth": 0.05}]}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 520, "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.25, "at_ms": 330}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_panic": {
+      "about": "He runs for it: a shriek and claws",
+      "seed": 57482,
+      "layers": [
+        {"voice": {"say": "aiaia", "hz": 1180, "semitones": 7, "rate": 2.4, "tract": 1.75, "breath": 0.1, "rough": 1.6, "wobble": 5}, "gain": 0.66, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 1400, "high_hz": 5200, "grain_ms": 7}, "length_ms": 420, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 147.0}}, "gain": 0.6}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_dig": {
+      "about": "He digs for acorns, and finds one",
+      "seed": 57519,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 400, "high_hz": 2400, "grain_ms": 7}, "length_ms": 300, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 105.0}}, "gain": 1},
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 400, "high_hz": 2400, "grain_ms": 7}, "length_ms": 300, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 105.0}}, "gain": 1, "at_ms": 420},
+        {"grains": {"of": "noise", "per_second": 70, "low_hz": 400, "high_hz": 2400, "grain_ms": 7}, "length_ms": 300, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 105.0}}, "gain": 1, "at_ms": 860},
+        {"struck": {"material": "wood", "hz": 700}, "gain": 0.3, "at_ms": 1500},
+        {"voice": {"say": "a ha", "hz": 860, "semitones": 8, "rate": 1.9, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 1620, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_puffed": {
+      "about": "He is out of breath",
+      "seed": 57556,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 230, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [1, 1500]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.5},
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [1, 800]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.45, "at_ms": 270},
+        {"noise": {"colour": "pink"}, "length_ms": 230, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [1, 1500]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.5, "at_ms": 640},
+        {"noise": {"colour": "pink"}, "length_ms": 260, "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [1, 800]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.5, "sharp": 1}}, "gain": 0.45, "at_ms": 910},
+        {"voice": {"say": "hoo", "hz": 560, "semitones": 0, "rate": 1.2, "tract": 1.75, "breath": 0.5, "rough": 0.5, "wobble": 2}, "at_ms": 1330, "gain": 0.4, "vary": {"semitones": 1.5, "gain": 0.1}}
+      ],
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_bomb": {
+      "about": "He heaves out an acorn as big as he is: a grunt, a pop, a wobble, and a long whistle as it flies",
+      "seed": 57593,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 63.0}}, "gain": 0.4},
+        {"voice": {"say": "nngu", "hz": 520, "semitones": 5, "rate": 1.2, "tract": 1.75, "breath": 0.1, "rough": 2.5, "wobble": 2}, "at_ms": 120, "gain": 0.55, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 300], [1, 900]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 110, "envelope": {"swell": {"top": 0.1, "sharp": 1}}, "gain": 0.45, "at_ms": 600},
+        {"voice": {"say": "wowowo", "hz": 700, "semitones": 5, "rate": 1.8, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 5}, "at_ms": 1050, "gain": 0.42, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"voice": {"say": "hya", "hz": 1000, "semitones": 10, "rate": 2, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 1590, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 1500], [1, 520]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 880, "envelope": {"swell": {"top": 0.2, "sharp": 1}}, "gain": 0.26, "at_ms": 1660},
+        {"tone": {"hz": {"points": [[0, 95]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 240, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.7, "at_ms": 2550}
+      ],
+      "length_ms": 2850,
+      "fade_out_ms": 60,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_fuse": {
+      "about": "The giant acorn lies there and fizzes, faster and faster",
+      "seed": 57630,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 220, "low_hz": 3000, "high_hz": 9000, "grain_ms": 5}, "length_ms": 1400, "envelope": {"points": {"points": [[0, 0.35], [0.7, 0.6], [1, 1]], "share": true}}, "gain": 0.8},
+        {"tone": {"hz": {"points": [[0, 500], [1, 1300]], "share": true, "ratio": true, "waves": [{"hz": 14, "depth": 0.05}]}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 1400, "envelope": {"swell": {"top": 0.9, "sharp": 1}}, "gain": 0.14}
+      ],
+      "length_ms": 1400,
+      "fade_out_ms": 30,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_bang": {
+      "about": "The giant acorn goes off: a round, warm boom, bits of shell all over, and a cheer",
+      "seed": 57667,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 62]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 700, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 150}}, "gain": 1},
+        {"noise": {"colour": "pink"}, "length_ms": 520, "filters": [{"pass": "low", "hz": {"points": [[0, 3200], [1, 300]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 3, "decay_ms": 120}}, "gain": 1.1},
+        {"grains": {"of": "noise", "per_second": 90, "low_hz": 900, "high_hz": 5200, "grain_ms": 7}, "length_ms": 700, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 245.0}}, "gain": 1.1, "at_ms": 60},
+        {"struck": {"material": "wood", "hz": 640}, "gain": 0.2, "at_ms": 260},
+        {"struck": {"material": "wood", "hz": 820}, "gain": 0.16, "at_ms": 380},
+        {"struck": {"material": "wood", "hz": 720}, "gain": 0.12, "at_ms": 520}
+      ],
+      "drive": 1.2,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_load": {
+      "about": "He slams down a hollow log, drops an acorn in, and hums as he takes aim",
+      "seed": 57704,
+      "layers": [
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 200, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 70.0}}, "gain": 0.35},
+        {"tone": {"hz": {"points": [[0, 110]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 240, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 60}}, "gain": 0.8, "at_ms": 330},
+        {"struck": {"material": "wood", "hz": 230}, "gain": 0.6, "at_ms": 335},
+        {"struck": {"material": "wood", "hz": 330}, "gain": 0.35, "at_ms": 650},
+        {"struck": {"material": "wood", "hz": 280}, "gain": 0.25, "at_ms": 720},
+        {"voice": {"say": "hnnn", "hz": 540, "semitones": 4, "rate": 1, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 5}, "at_ms": 1080, "gain": 0.36, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 260], [1, 620]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 560, "envelope": {"swell": {"top": 0.9, "sharp": 1}}, "gain": 0.14, "at_ms": 1080}
+      ],
+      "length_ms": 1700,
+      "fade_out_ms": 50,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "creatures.acorn_slinger_fwoomp": {
+      "about": "The log goes off, and the kick sits him down",
+      "seed": 57741,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 82]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 360, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 90}}, "gain": 1},
+        {"noise": {"colour": "pink"}, "length_ms": 420, "filters": [{"pass": "band", "hz": {"points": [[0, 300], [1, 2600]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.12, "sharp": 1}}, "gain": 1.1},
+        {"tone": {"hz": {"points": [[0, 420], [1, 1700]], "share": true, "ratio": true}, "harmonics": [1, 0.3, 0.1]}, "length_ms": 520, "envelope": {"swell": {"top": 0.3, "sharp": 1}}, "gain": 0.22, "at_ms": 20},
+        {"voice": {"say": "waa", "hz": 900, "semitones": 9, "rate": 1.7, "tract": 1.75, "breath": 0.1, "rough": 0.5, "wobble": 2}, "at_ms": 130, "gain": 0.5, "vary": {"semitones": 1.5, "gain": 0.1}},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.7, "ms": 20}}, "harmonics": [1, 0.25]}, "length_ms": 180, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 45}}, "gain": 0.45, "at_ms": 400},
+        {"grains": {"of": "noise", "per_second": 130, "low_hz": 1800, "high_hz": 7000, "grain_ms": 7}, "length_ms": 160, "envelope": {"hit": {"attack_ms": 3, "decay_ms": 56.0}}, "gain": 0.6, "at_ms": 400}
+      ],
+      "drive": 1.4,
+      "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
     }
   }
 }

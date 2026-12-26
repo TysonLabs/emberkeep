@@ -69,6 +69,7 @@ func showParts(g *game, name string, now float64) bool {
 		friend(3, 5, -4)
 		friend(4, 3, -2)
 		wanders, sleeps, drowses := thing(0, 8, -8), thing(1, 9, -1.5), thing(2, 8, 7)
+		reels := thing(3, 6, 1)
 		g.hear([]proto.Event{
 			proto.Status{Who: me, What: proto.StatusHaste, Amount: 1.3, Until: now + 4, At: now},
 			proto.Status{Who: me, What: proto.StatusKeeps, Amount: 2, At: now},
@@ -78,6 +79,8 @@ func showParts(g *game, name string, now float64) bool {
 			proto.Status{Thing: wanders, What: proto.StatusWander, Until: now + 2, At: now},
 			proto.Status{Thing: sleeps, What: proto.StatusAsleep, Until: now + 2, At: now},
 			proto.Status{Thing: drowses, What: proto.StatusDrowsy, Amount: 0.5, Until: now + 2, At: now},
+			proto.Status{Thing: reels, What: proto.StatusHeld, Until: now + 2, At: now},
+			proto.Status{Thing: reels, What: proto.StatusStaggered, Until: now + 2, At: now},
 		})
 	case "parts-shots":
 		t := thing(1, 8, 2)

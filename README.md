@@ -221,7 +221,9 @@ a crouch, and swims, and its head follows where you look.
 
 Left Shift is a dodge roll: a fast tumble the way you are moving, or the way
 your character looks when you stand still. You cannot steer or jump during
-it, and the next roll is ready 1.3 s after the last one started.
+it, and the next roll is ready 1.3 s after the last one started. In the
+middle of a roll no creature's attack touches you, so you can roll through
+one. The start and the end of the roll are open.
 
 In first person, backwards is slower than forwards and you can only sprint
 forwards.
@@ -547,6 +549,8 @@ change. The game starts in build mode.
 - A dodge roll that starts before your blow lands cancels it: it hits
   nothing and digs nothing, and a cancelled shield slam does not count
   down. A roll after the hit changes nothing.
+- Jump, and land a melee hit as you fall: it does a quarter more harm, and
+  its number is gold.
 - While an attack plays (a swing, a shot, a cast or a skill, with any
   weapon) you move at a little under half speed. A dodge roll still rolls
   at full speed, and full speed comes back as soon as the attack ends.

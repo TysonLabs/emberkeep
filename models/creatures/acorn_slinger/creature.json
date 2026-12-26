@@ -31,7 +31,7 @@
       "turns": {
         "pitch": [
           -25,
-          25
+          90
         ],
         "yaw": "spin",
         "roll": [
@@ -609,6 +609,7 @@
       }
     }
   ],
+  "looks": {"grudge": {"parts": {"head": "head_grudge.vox"}}},
   "life": {
     "breathe": 0.012,
     "waves": [
