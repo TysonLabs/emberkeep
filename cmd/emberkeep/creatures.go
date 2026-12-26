@@ -379,6 +379,9 @@ func (g *game) vanish(e proto.Vanished) {
 	// improve after the event; converting here would leave the fade tied
 	// to the older estimate while every other cue moves to the new one.
 	t.beast.fading, t.beast.fadeAt = true, e.At
+	if h := &t.beast.home; h.big && e.At < h.lands()-0.02 {
+		*h = batted{} // he was beaten before his acorn came back to him
+	}
 	g.falls(t.beast, impact.HitSeed(int64(g.at.realm), -int64(e.ID), defeatSeed, int64(math.Round(e.At*1000))))
 	// Vanished is terminal. In particular, an open creature defeated by a
 	// player's blow must stop advertising that it can still be hit.

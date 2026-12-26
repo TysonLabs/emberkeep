@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -175,7 +176,7 @@ func (g *game) bazookaNow(w *attacking, f *figure.Figure, since, dt float64) {
 	}
 	far := 1 + fly*a.Speed
 	at := ahead(w.from, far, rocketHigh-0.3*math.Min(1, far/a.Length))
-	if far >= a.Length || g.rocketMeets(at) {
+	if far >= a.Length || g.rocketMeets(w, far) {
 		w.burst = true
 		if fly < a.Length/a.Speed+0.3 {
 			g.trickBang(at, 1.1)
@@ -191,10 +192,14 @@ func (g *game) bazookaNow(w *attacking, f *figure.Figure, since, dt float64) {
 	g.trickSparks(ahead(at, -0.5, 0), 120, dt)
 }
 
-// rocketMeets says whether a keeper stands where the rocket is.
-func (g *game) rocketMeets(at [3]float64) bool {
+// rocketMeets says whether a keeper stands where the rocket is, so far along
+// its strip: anywhere across it, as the server has it.
+func (g *game) rocketMeets(w *attacking, far float64) bool {
+	sin, cos := math.Sincos(w.facing)
 	near := func(p [3]float64) bool {
-		return math.Hypot(p[0]-at[0], p[2]-at[2]) < 0.9 && math.Abs(p[1]+0.9-at[1]) < 1.6
+		x, z := p[0]-w.from[0], p[2]-w.from[2]
+		along, side := x*cos+z*sin, z*cos-x*sin
+		return along > far-1.2 && along < far+0.3 && math.Abs(side) < w.attack.Width/2+physics.HalfWidth && math.Abs(p[1]-w.from[1]) < 2
 	}
 	if near(g.player.Pos) {
 		return true

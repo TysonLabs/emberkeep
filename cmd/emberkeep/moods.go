@@ -73,6 +73,11 @@ type batted struct {
 	to  [3]float64
 }
 
+// lands gives when his giant acorn is back at him, in server seconds.
+func (b batted) lands() float64 {
+	return b.at + creature.BombHome(math.Hypot(b.from[0]-b.to[0], b.from[2]-b.to[2]))
+}
+
 // flies gives where it is on its way to a place, if it still flies.
 func (b batted) flies(to [3]float64, now float64) ([3]float64, bool) {
 	far := dist(b.from, to)
