@@ -265,6 +265,74 @@ func TestTheOldMusicGoesOnUntilTheNewOneIsMade(t *testing.T) {
 	}
 }
 
+// What a place calls now and then has its own times. They run out while the
+// ears are elsewhere, and must not all be heard as they come back, as one who
+// walks to and fro over a zone's edge does.
+func TestAPlaceComeBackToDoesNotCallAllAtOnce(t *testing.T) {
+	s, m, _ := stage(t)
+	sc := meadow("calm", 7)
+	run(s, m, 40, sc, nil)
+	for range 5 {
+		run(s, m, 60, Scene{Zones: []string{"workshop"}, Hour: 7, Mood: "calm"}, nil)
+		m.plays, m.hs = nil, nil
+		run(s, m, 0.5, sc, nil)
+		calls := 0
+		for _, p := range m.plays {
+			if strings.HasPrefix(p.Event.Name(), "places.") {
+				calls++
+			}
+		}
+		if calls > 1 {
+			t.Errorf("%d calls are heard in the first half second", calls)
+		}
+	}
+}
+
+// Three places meet at a corner. However the ears go round it, their beds
+// together stay within 2 dB of one alone, with no gap; and one is
+// left when they stand still.
+func TestTheBedsDoNotPileUpAtACorner(t *testing.T) {
+	s, m, l := stage(t)
+	tables := *l.t
+	tables.States = nil
+	beds := map[string]string{"a": "places.shore", "b": "places.dusk_wind", "c": "places.night_wind"}
+	tables.Places = map[string]*audio.Place{}
+	for zone, bed := range beds {
+		tables.Places[zone] = &audio.Place{Zones: []string{zone}, Beds: []audio.Bed{{Recipe: bed, Gain: 0.3}}}
+	}
+	s.t = &tables
+	at := func(zone string) Scene { return Scene{Zones: []string{zone}, Hour: 12, Mood: "calm"} }
+	level := func(seconds float64, sc Scene) (low, high float64) {
+		low = math.Inf(1)
+		buf := make([]float32, 2*synth.Rate/50)
+		for range int(seconds * 50) {
+			s.Frame(0.02, sc)
+			m.Mix(buf)
+			v := math.Abs(float64(buf[len(buf)-1]))
+			low, high = min(low, v), max(high, v)
+		}
+		return low, high
+	}
+	level(3, at("a"))
+	_, one := level(1, at("a"))
+	if one <= 0 {
+		t.Fatal("a bed is not heard")
+	}
+	for _, stay := range []float64{0.6, 1, 3} { // the director holds a zone for 0.6 s
+		for range 4 {
+			for _, zone := range []string{"b", "c", "a"} {
+				if low, high := level(stay, at(zone)); high > one*1.25 || low < one*0.8 {
+					t.Errorf("%v s in each: the beds are from %.2f to %.2f of one", stay, low/one, high/one)
+				}
+			}
+		}
+	}
+	level(2.2, at("a"))
+	if n := m.playing("bed "); n != 1 || m.playing("bed "+beds["a"]) != 1 {
+		t.Errorf("%d beds play on", n)
+	}
+}
+
 func TestAnotherWorldIsQuietAtOnce(t *testing.T) {
 	s, m, _ := stage(t)
 	run(s, m, 1, meadow("calm", 7), func() { s.Loop("a", "places.fire", [3]float64{3, 0, 0}, 1) })
