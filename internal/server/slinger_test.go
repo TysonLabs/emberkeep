@@ -293,3 +293,14 @@ func TestTheSlingersMoodIsToldAndForgotten(t *testing.T) {
 		t.Errorf("made whole his mood is %+v", k)
 	}
 }
+
+// Each mood lasts as long as the clip a game plays for it.
+func TestTheSlingersMoodsLastAsTheirClips(t *testing.T) {
+	t.Parallel()
+	k := creature.Named("acorn_slinger")
+	for name, long := range map[string]float64{"cheeky": gloatFor, "empty": emptyFor, "dig": digFor, "puffed": puffFor, "dazed": dazeFor} {
+		if c := k.Clips[name]; c == nil || math.Abs(c.Length()-long) > 0.01 {
+			t.Errorf("%s does not last %v s", name, long)
+		}
+	}
+}

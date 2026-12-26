@@ -181,6 +181,7 @@ type beast struct {
 	stance rig.Stance // room for its pose, used again each frame
 
 	wind *attacking // the attack under way, or nil
+	mood mood       // what it is up to besides (moods.go)
 
 	// open says it is open after an attack, from openAt to closeAt, in
 	// server seconds: the stars show.
@@ -201,10 +202,11 @@ type attacking struct {
 	start  float64    // when the wind-up started, in server seconds
 	from   [3]float64 // where its feet were then
 	facing float64
-	toArea float64    // how far the middle of the ground was from its feet: how far a leap goes; for a strip that stops short, how far its target was
-	ground [3]float64 // the middle of its circle, for the clip's events on the ground
-	landed bool       // Stone Slam has reached its server position
-	ended  bool       // cancelled: the creature was defeated in its wind-up
+	toArea float64        // how far the middle of the ground was from its feet: how far a leap goes; for a strip that stops short, how far its target was
+	ground [3]float64     // the middle of its circle, for the clip's events on the ground
+	vary   *creature.Clip // the clip it plays in place of its attack's, or nil
+	landed bool           // Stone Slam has reached its server position
+	ended  bool           // cancelled: the creature was defeated in its wind-up
 	// shift is how much later than its attack's own times this one hits:
 	// a lob's flight, or the boss's own wind-up (#325).
 	shift float64
@@ -441,7 +443,10 @@ func (g *game) windUp(e proto.WindUp) {
 			lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp})
 		return
 	}
-	b.wind, b.open = w, false
+	b.wind, b.open, b.mood = w, false, mood{}
+	if b.kind != nil {
+		w.vary = b.kind.Vary(a, uint64(attackSeed(g.at.realm, e.ID, a.ID, e.Start)))
+	}
 	if a.ID == proto.EmberLunge {
 		// The scorch burns along the strip behind it as it travels (#204).
 		now := g.sclock.server(g.now())
@@ -612,7 +617,8 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 // along its attack while one goes, and otherwise smoothly to where the
 // server last said it is, as another player is.
 func (b *beast) move(t *seen, now, dt float64) {
-	if w := b.wind; w != nil {
+	clip, into := b.mood.clip(b.kind, now)
+	if w := b.wind; w != nil && clip == nil {
 		since := now - w.start
 		switch {
 		case w.ended || since >= w.end():
@@ -629,11 +635,18 @@ func (b *beast) move(t *seen, now, dt float64) {
 			b.anim.Advance(creature.Input{}, dt)
 			if b.kind != nil {
 				b.anim.PlayAttackAt(w.attack, clipAt(b.kind, w, since), w.toArea)
+				if w.vary != nil {
+					b.anim.PlayClip(w.vary, since)
+				}
 			}
 			return
 		}
 	}
 	b.anim.AttackAt(-1, 0)
+	if clip != nil {
+		b.wind = nil // it ended the attack
+		b.anim.PlayClip(clip, into)
+	}
 	share := math.Min(1, follow*dt)
 	var step [3]float64
 	for i := range step {

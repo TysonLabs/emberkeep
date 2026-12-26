@@ -130,6 +130,9 @@ func (g *game) learnStatus(e proto.Status) {
 			return
 		}
 		s = statesOf(&g.parts.things, e.Thing)
+		if b := g.things[e.Thing].beast; b != nil {
+			b.mood.hear(e)
+		}
 	}
 	s.until[e.What], s.amount[e.What] = e.Until, e.Amount
 }
