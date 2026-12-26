@@ -2365,7 +2365,9 @@ The new states of `Status` go to everyone in the world, and to who comes later:
 room is a box (`Radius` 0, and `Half` to each side of `At`). The fog edge and
 the stop of a game's own body both come from it.
 
-What older messages carry, so that nothing was added:
+How the planned features will use older messages. The server does not yet
+estimate sprint speed for creature notice, and the game does not yet show
+a shimmer for regeneration.
 
 | What | Carried by |
 |---|---|
@@ -2373,10 +2375,10 @@ What older messages carry, so that nothing was added:
 | Health of a potion or an orb | `Mended` with `By` 0 for each part that heals, for the +n; `Vitals` where no +n is to show |
 | Regeneration out of combat | `Vitals`. The keeper's game sees its health rise with the same `Most`, no `Mended`, and no slow part of a potion under way (`Potions.Until`): that is regeneration, and its bar shimmers |
 | A boss's bar on the land, its phase and its reset | `Boss`. The notches are 75, 50 and 25 % of the thing's `Most`. `Phase` is `PhaseWhole` or `PhaseHalf`, or -1 for a boss with no phases. The Nature Elemental alone has `PhaseRoots` to `PhaseBlossom` with the same numbers: the `Kind` tells which. A reset is a `Boss` with full `Health` and `PhaseWhole`, and an `Arena` with its `Until`. Until the bosses' change the game ignores a `Boss` outside a dungeon, and draws the Elemental's marks for every phase but -1 |
-| Several blows in one attack | a `WindUp` and a `Landed` for each, with an `Attack` number of its own; the delayed one has a longer `WindUp`. The server sends each `WindUp` as that blow starts. Only the last blow is followed by `Opened` |
+| Several blows in one attack | Each blow will have its own attack number and a `WindUp` when it starts. Only `WindUp` carries `Attack`. `Landed` gives the creature's `ID` and hit time `At`. A delayed blow will have a longer wind-up. Only the last blow will be followed by `Opened` |
 | The time to punish | `Opened` starts it and says when it ends; `Closed` ends it |
 | A retry after a wipe | `Up`, with the `Pos` of the fog gate outside the arena: the server puts a keeper wherever it says. In a dungeon `DungeonAgain` asks for it, as before |
-| Whether a keeper sprints, for the shorter notice | `Moved`. The server measures the speed over a few of them: a walk is 9 blocks a second and a sprint 14, times a `StatusHaste` or `StatusSlow` it gave |
+| Whether a keeper sprints, for the shorter notice | `Moved` reports position without a sprint flag. The plan is to estimate speed over several reports. Base forward speeds are 9 blocks a second walking and 14 sprinting. Haste, slows, attacks, guarding and water can change those speeds |
 
 **New attack numbers** (`proto.WindUp.Attack`) may be added at the end of their
 list under protocol 37 with no new version, until a build that speaks 37 is
