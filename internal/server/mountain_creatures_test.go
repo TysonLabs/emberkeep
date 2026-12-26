@@ -235,13 +235,18 @@ func TestTheStoneSlamKeepsOutOfWalls(t *testing.T) {
 		if got := s.canLeap(foe, p.pos); got != c.lands {
 			t.Errorf("%s: it may leap: %v", name, got)
 		}
-		// It starts its special by itself only where it can land it.
-		foe.brain.attacked, foe.brain.specialAt, foe.brain.ready, s.packs.ward.run.calm = true, 0, 0, 0
-		s.roam(foe)
+		// Its combo goes on to the slam only where it can land it (#635): the
+		// slam follows its rake, which has just hit.
+		b := foe.brain
+		b.course.move, b.course.step = &movesOf[foe.kind].Moves(false)[1], 0
+		b.attack, b.landed, b.target, s.packs.ward.run.calm = creature.ObsidianRake, true, p, 0
+		b.start = s.now - creature.ObsidianRake.WindUp - b.course.move.Steps[1].After - b.shift
+		s.chains(foe)
 		if got := foe.brain.attack == creature.StoneSlam; got != c.lands {
 			t.Errorf("%s: it started %v", name, foe.brain.attack)
 		}
 		// A wall that comes up after the start still stops it.
+		s.newCourse(foe)
 		s.windUp(foe, creature.StoneSlam, p)
 		at, start := foe.brain.area.At, s.now
 		for s.now < start+creature.StoneSlam.RecoverEnd-0.05 {
