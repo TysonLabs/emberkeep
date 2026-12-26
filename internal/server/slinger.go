@@ -87,7 +87,7 @@ func (s *Server) feels(t *thing, what int, at, long float64) {
 	k := b.mood
 	k.what, k.from, k.until = what, at, at+long
 	if b.attack != nil {
-		b.ready = max(b.ready, b.recoverAt())
+		b.ready = max(b.ready, b.recoverAt(t))
 		b.attack, b.in, b.more = nil, nil, nil
 	}
 	s.thingStatus(t, what, 0, 0, k.until)

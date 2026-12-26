@@ -78,6 +78,14 @@ type Attack struct {
 	// it: the creature plays its kind's attack clip, stretched to the
 	// attack's times (#325: a boss has many attacks and one body).
 	Own bool
+	// Hold is where in its own times the body waits with its blow raised when
+	// the hit comes later than the attack's own (a combo's delayed step,
+	// #635): the ground fills to the true hit. 0 slows the whole wind-up.
+	Hold float64
+	// ClipFrom and ClipHit are the part of the clip an Own attack plays,
+	// when that is not the clip from its start to its hit: where the wind-up
+	// starts, and where the blow lands.
+	ClipFrom, ClipHit float64
 	// Unmarked says that a game shows nothing on the ground for it: the
 	// creature's wind-up, and what it throws, are all the warning. It is
 	// for an ordinary attack, never for a big one.
@@ -115,10 +123,13 @@ func (a *Attack) Flight(toArea float64) float64 {
 // Clock gives the moment of the attack's own times, for Forward, t seconds
 // after the start of a wind-up that is shift seconds longer than the attack's.
 // A shorter one, of a Heroic boss (#635), is played as much faster, so the
-// creature is where its hit is as it hits. A longer one moves at its own times.
+// creature is where its hit is as it hits. A longer one moves at its own times,
+// or waits at its Hold until the rest of it is due (a delayed blow).
 func (a *Attack) Clock(t, shift float64) float64 {
 	up := a.WindUp + shift
 	switch {
+	case a.holds(shift):
+		return min(t, max(a.Hold, t-shift))
 	case shift >= 0 || a.Lob > 0 || up <= 0:
 		return t
 	case t < up:
@@ -230,6 +241,10 @@ func (a *Attack) Check() error {
 		return fmt.Errorf("attack %q: its times are out of order", a.Name)
 	case len(a.Path) == 1 || len(a.Path) > 0 && (a.Path[0].At != a.Travel || a.Path[0].Forward != 0):
 		return fmt.Errorf("attack %q: its path must start at its travel, at 0 blocks", a.Name)
+	case a.Hold != 0 && !(0 < a.Hold && a.Hold < a.WindUp && (len(a.Path) == 0 || a.Hold <= a.Travel)):
+		return fmt.Errorf("attack %q: it holds its blow raised before it travels and hits", a.Name)
+	case a.ClipHit != 0 && !(a.Own && 0 <= a.ClipFrom && a.ClipFrom < a.ClipHit):
+		return fmt.Errorf("attack %q: only an attack with no clip of its own plays a part of one", a.Name)
 	case a.Leap && a.Form != combat.Circle:
 		return fmt.Errorf("attack %q leaps, and only a circle is landed on", a.Name)
 	}
@@ -283,7 +298,8 @@ var (
 	// RootSlam is the Old Rootmother's other attack: a root bursts up in
 	// a circle under where its target stood, the same body as its sweep.
 	RootSlam = &Attack{
-		ID: 9, Name: "Root Slam", Form: combat.Circle, Radius: 2,
+		Hold: 0.8,
+		ID:   9, Name: "Root Slam", Form: combat.Circle, Radius: 2,
 		Range: 10, Harm: 14, Cooldown: 2.0, Own: true, spring: true,
 		WindUp: 1.2, OpenEnd: 1.9, RecoverEnd: 2.4,
 	}
@@ -363,14 +379,16 @@ var (
 	// BogSlam is the Swamp Bear's: a circle round the bear, which reaches
 	// a keeper whose middle is 3.5 away.
 	BogSlam = &Attack{
-		ID: 21, Name: "Bog Slam", Form: combat.Circle, Radius: 3, Around: true,
+		Hold: 1.05,
+		ID:   21, Name: "Bog Slam", Form: combat.Circle, Radius: 3, Around: true,
 		Range: 3.5, Harm: 24, Cooldown: 8,
 		WindUp: 1.15, OpenEnd: 1.8, RecoverEnd: 2.55,
 	}
 	// SlimeLob is the Barf Hound's: the slime leaves its jaws at 950 ms,
 	// and the hit is as it lands.
 	SlimeLob = &Attack{
-		ID: 22, Name: "Slime-Lob", Form: combat.Circle, Radius: 2,
+		Hold: 0.95,
+		ID:   22, Name: "Slime-Lob", Form: combat.Circle, Radius: 2,
 		Range: 6, Harm: 20, Cooldown: 7,
 		WindUp: 1.5, Travel: 0.95, OpenEnd: 1.7, RecoverEnd: 2.3,
 		Path: []Step{{0.95, 0}, {1.05, 0.3}},
@@ -402,13 +420,13 @@ var (
 	// the end of its strip, which is longer than the club reaches.
 	ClubChop = &Attack{ID: 42, Name: "Club Chop", Range: 3.5, Harm: 18, Cooldown: 2.5, Short: 3.05, Parry: true}
 	// CragSlam is its special: a circle round it.
-	CragSlam = &Attack{ID: 43, Name: "Crag Slam", Range: 3.7, Harm: 22, Cooldown: 8, Around: true}
+	CragSlam = &Attack{ID: 43, Name: "Crag Slam", Hold: 1.24, Range: 3.7, Harm: 22, Cooldown: 8, Around: true}
 	// MaulChop is the Crystal Troll Boss's, as ClubChop is the Crag Troll's:
 	// the head of its mace lands 3.4 to 5.3 blocks ahead of where it stood,
 	// and its strip reaches as far.
 	MaulChop = &Attack{ID: 44, Name: "Maul Chop", Range: 4.15, Harm: 22, Cooldown: 2.5, Short: 3.7, Parry: true}
 	// CrystalSlam is its special: a circle round it.
-	CrystalSlam = &Attack{ID: 45, Name: "Crystal Slam", Range: 4.2, Harm: 25, Cooldown: 8, Around: true}
+	CrystalSlam = &Attack{ID: 45, Name: "Crystal Slam", Hold: 1.38, Range: 4.2, Harm: 25, Cooldown: 8, Around: true}
 
 	// The Whispering Amberwood's (#576), for levels 7 to 9: each creature's
 	// attack, attack.json, and its special, special.json. Their ground,
@@ -440,13 +458,13 @@ var (
 	BranchHaymaker = &Attack{ID: 52, Name: "Branch Haymaker", Range: 2.75, Harm: 24, Cooldown: 2.5, Short: 2.4, Parry: true}
 	// RootQuake is its special, the Root Slam: a circle round it. RootSlam
 	// is the Old Rootmother's.
-	RootQuake = &Attack{ID: 53, Name: "Root Slam", Range: 4.2, Harm: 29, Cooldown: 8, Around: true}
+	RootQuake = &Attack{ID: 53, Name: "Root Slam", Hold: 1.45, Range: 4.2, Harm: 29, Cooldown: 8, Around: true}
 	// ClawCombo is the Elder Owlbear's: its claws are at most 1.4 blocks
 	// ahead of its middle as they swipe. It shows two swipes and hits once.
 	ClawCombo = &Attack{ID: 54, Name: "Claw Combo", Range: 2.7, Harm: 26, Cooldown: 2.5, Short: 2.3, Parry: true}
 	// WingGust is its special: a leap onto the middle of its circle, where
 	// its target stood.
-	WingGust = &Attack{ID: 55, Name: "Wing Gust", Range: 3.5, Harm: 31, Cooldown: 8}
+	WingGust = &Attack{ID: 55, Name: "Wing Gust", Hold: 1.05, Range: 3.5, Harm: 31, Cooldown: 8}
 
 	// The mountain's (#578), for levels 9 and 10: each creature's attack,
 	// attack.json, and its special, special.json. Their ground, times and
@@ -474,7 +492,7 @@ var (
 	// 1.27 blocks ahead of its middle at the height of a keeper.
 	DreadCleave = &Attack{ID: 62, Name: "Dread Cleave", Range: 2.95, Harm: 27, Cooldown: 2.8, Short: 1.85, Parry: true}
 	// DreadSlam is its special: a circle round it.
-	DreadSlam = &Attack{ID: 63, Name: "Dread Slam", Range: 3.7, Harm: 32, Cooldown: 8, Around: true}
+	DreadSlam = &Attack{ID: 63, Name: "Dread Slam", Hold: 1.24, Range: 3.7, Harm: 32, Cooldown: 8, Around: true}
 	// CinderBite is the Cinder Hatchling's: its snout is 1.23 blocks ahead
 	// of its middle.
 	CinderBite = &Attack{ID: 64, Name: "Cinder Bite", Range: 2.9, Harm: 11, Cooldown: 2.0, Short: 2.15, Parry: true}
@@ -485,7 +503,7 @@ var (
 	ObsidianRake = &Attack{ID: 66, Name: "Obsidian Rake", Range: 2.95, Harm: 25, Cooldown: 2.6, Short: 1.78, Parry: true}
 	// StoneSlam is its special: a leap onto the middle of its circle, where
 	// its target stood. Its range is its longest leap.
-	StoneSlam = &Attack{ID: 67, Name: "Stone Slam", Range: 5, Harm: 30, Cooldown: 8}
+	StoneSlam = &Attack{ID: 67, Name: "Stone Slam", Hold: 1.12, Range: 5, Harm: 30, Cooldown: 8}
 )
 
 // The Mossy Meadowlands' (#570), for levels 1 to 3. Harm is the harm at the
@@ -508,6 +526,24 @@ var (
 	AcornBomb = &Attack{ID: 68, Name: "Giant Acorn", Range: 12, Harm: 14, Cooldown: 10, Throw: 1.65, Lands: 2.55}
 	// AcornBazooka is the other: an acorn out of a hollow log, far and fast.
 	AcornBazooka = &Attack{ID: 69, Name: "Acorn Bazooka", Range: 22, Harm: 12, Cooldown: 12, Speed: 30}
+
+	// The steps of the bosses' combos that are no attack by themselves
+	// (#635, internal/combos).
+
+	// SecondSwipe is the left claw's backhand that the clip of the Elder
+	// Owlbear's Claw Combo shows after the first.
+	SecondSwipe = &Attack{
+		ID: 70, Name: "Second Swipe", Form: combat.Strip, Length: 2.3, Width: 3,
+		Range: 2.7, Harm: 26, Cooldown: 2.5, Own: true, Parry: true,
+		ClipFrom: 0.95, ClipHit: 1.25, WindUp: 0.7, OpenEnd: 1.2, RecoverEnd: 1.5,
+	}
+	// BloomBurst is the Bloomwarden's second shape: the middle that its
+	// Thorn Ring leaves safe.
+	BloomBurst = &Attack{
+		ID: 71, Name: "Bloom Burst", Form: combat.Circle, Radius: 2.5, Around: true, Hold: 0.7,
+		Range: 5.5, Harm: 14, Cooldown: 2.0, Own: true, spring: true,
+		WindUp: 1, OpenEnd: 1.8, RecoverEnd: 2.3,
+	}
 	// HornCharge is the meadow Brambleback's. It has no shell up: it can be
 	// hit all the way.
 	HornCharge = &Attack{ID: 27, Name: "Horn Charge", Range: 6.5, Harm: 12, Cooldown: 3, Parry: true}
@@ -516,7 +552,7 @@ var (
 	// StoneSweep is the Mossy Ruin Golem's.
 	StoneSweep = &Attack{ID: 29, Name: "Heavy Stone-Fist Sweep", Range: 3.5, Harm: 16, Cooldown: 2.8, Parry: true}
 	// RuinStomp is its special: a burst round it.
-	RuinStomp = &Attack{ID: 30, Name: "Ruin Ground-Stomp", Range: 3.7, Harm: 18, Cooldown: 9, Around: true}
+	RuinStomp = &Attack{ID: 30, Name: "Ruin Ground-Stomp", Hold: 1.18, Range: 3.7, Harm: 18, Cooldown: 9, Around: true}
 	// CoilStrike is the Meadow Snake's, and all it has. In its Cooldown the
 	// snake slithers away (the server's manner.flee).
 	CoilStrike = &Attack{ID: 31, Name: "Coil Strike", Range: 2.8, Harm: 5, Cooldown: 3, Parry: true}
@@ -674,7 +710,11 @@ var Attacks = []*Attack{
 	SwordChop, ShieldBash, EmberBolt, LavaRing, PhantomReach, ChillPulse,
 	DreadCleave, DreadSlam, CinderBite, SparkBreath, ObsidianRake, StoneSlam,
 	AcornBomb, AcornBazooka,
+	SecondSwipe, BloomBurst,
 }
+
+// holds says whether a hit so much later is waited for with the blow raised.
+func (a *Attack) holds(shift float64) bool { return a.Hold > 0 && shift > 0 && a.Lob == 0 }
 
 // AttackNumbered gives the attack with a protocol number, or nil.
 func AttackNumbered(id int) *Attack {

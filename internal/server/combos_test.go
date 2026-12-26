@@ -1,0 +1,233 @@
+package server
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/combos"
+	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// bossDid is what a boss was heard to do, each at its own time.
+type bossDid struct {
+	ups    []proto.WindUp
+	landed []float64
+	opened []proto.Opened
+	broken int
+	roars  []proto.Status
+}
+
+// bossWatched ticks on, with a keeper no blow brings down, and gives what a boss did.
+func bossWatched(s *Server, who int, foe *thing, secs float64) (out bossDid) {
+	for range int(math.Round(secs / 0.05)) {
+		s.players[who-1].health = 1000
+		s.Tick(0.05)
+		for _, e := range s.Events(who) {
+			switch e := e.(type) {
+			case proto.WindUp:
+				if n := len(out.ups); e.ID == foe.id && (n == 0 || out.ups[n-1].Start != e.Start) {
+					out.ups = append(out.ups, e) // a splash's three circles are one blow
+				}
+			case proto.Landed:
+				out.landed = append(out.landed, e.At)
+			case proto.Opened:
+				out.opened = append(out.opened, e)
+			case proto.Cancelled:
+				out.broken++
+			case proto.Status:
+				if e.Thing == foe.id && e.What == proto.StatusRoar {
+					out.roars = append(out.roars, e)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// goes on until a boss's fight comes to a step of its first combo, and gives
+// the server as that step's wind-up has just started.
+func comboAt(t *testing.T, kind, step int) (*Server, int, *thing) {
+	t.Helper()
+	s, who, foe := bogFoe(t, kind, manners[kind].attack.Range*0.9)
+	for range 400 {
+		s.players[who-1].health = 1000
+		s.Tick(0.05)
+		if c := &foe.brain.course; c.move != nil && len(c.move.Steps) > 1 && c.step == step && foe.brain.attack != nil && foe.brain.start == s.now {
+			fightHeard(s, who)
+			return s, who, foe
+		}
+	}
+	t.Fatalf("kind %d never came to step %d of a combo", kind, step)
+	return nil, 0, nil
+}
+
+// Every boss makes its moves in their order. Each blow has its own warning
+// that lasts to its hit, longer by its delay; only the last opens it, for at
+// least 1.2 s, and no wind-up starts before that is over.
+func TestBossesMakeTheirCombos(t *testing.T) {
+	t.Parallel()
+	for kind, boss := range movesOf {
+		for _, half := range []bool{false, true} {
+			s, who, foe := bogFoe(t, kind, manners[kind].attack.Range*0.9)
+			if half {
+				foe.brain.course.half = true
+			}
+			got := bossWatched(s, who, foe, 40)
+			i, opens := 0, 0
+			moves := boss.Moves(half)
+			for n := 0; n < 2*len(moves) && i < len(got.ups) && opens < len(got.opened); n++ {
+				m := moves[n%len(moves)]
+				for j, step := range m.Steps {
+					if i >= len(got.ups) || i >= len(got.landed) {
+						t.Fatalf("%s: only %d blows in 40 s", boss.Creature, i)
+					}
+					w, a := got.ups[i], step.Blow()
+					want := a.WindUp + step.Delay
+					if w.Attack != a.ID || a.Lob == 0 && math.Abs(w.WindUp-want) > 1e-9 || w.WindUp < combos.LeastWarn {
+						t.Errorf("%s: blow %d is %d after %v s; want %s after %v", boss.Creature, i, w.Attack, w.WindUp, a.Name, want)
+					}
+					if hit := got.landed[i]; math.Abs(hit-w.Start-w.WindUp) > 1e-9 {
+						t.Errorf("%s: %s hits %v s into a warning of %v", boss.Creature, a.Name, hit-w.Start, w.WindUp)
+					}
+					if j > 0 {
+						if gap := w.Start - got.landed[i-1]; gap < step.After-1e-9 || gap > step.After+0.051 {
+							t.Errorf("%s: %s follows %v s after the hit before, want %v", boss.Creature, a.Name, gap, step.After)
+						}
+					}
+					i++
+				}
+				o := got.opened[opens]
+				opens++
+				if rest := o.Until - got.landed[i-1]; o.At != got.landed[i-1] || rest < combos.LeastRest || math.Abs(rest-m.Rest) > 1e-9 {
+					t.Errorf("%s: move %d opens it for %v s from %v; it hit at %v", boss.Creature, n, rest, o.At, got.landed[i-1])
+				}
+				if i < len(got.ups) && got.ups[i].Start < o.Until-1e-9 {
+					t.Errorf("%s: it winds up again %v s before its rest is over", boss.Creature, o.Until-got.ups[i].Start)
+				}
+			}
+			if opens < 2*len(moves) {
+				t.Errorf("%s (half %v): %d moves in 40 s, want at least %d", boss.Creature, half, opens, 2*len(moves))
+			}
+		}
+	}
+}
+
+// A combo is over at once when the boss's poise breaks, whether in a wind-up
+// or between two blows, and when its target is gone.
+func TestWhatEndsACombo(t *testing.T) {
+	t.Parallel()
+	for name, end := range map[string]func(s *Server, who int, foe *thing){
+		"a break of its poise": func(s *Server, _ int, foe *thing) { s.wear(foe, 1, s.now) },
+		"a target who is down": func(s *Server, who int, _ *thing) { s.players[who-1].down = true },
+	} {
+		for _, after := range []bool{false, true} {
+			s, who, foe := comboAt(t, proto.AshenDreadKnight, 0)
+			if after {
+				bossWatched(s, who, foe, foe.brain.hitAt()-s.now+0.05)
+			}
+			end(s, who, foe)
+			got := bossWatched(s, who, foe, 1.5)
+			if len(got.ups) != 0 {
+				t.Errorf("%s (after a hit: %v): the combo goes on with %v", name, after, got.ups)
+			}
+			if after && len(got.opened) != 1 {
+				t.Errorf("%s after a hit: it is opened %d times, want once", name, len(got.opened))
+			}
+			if foe.brain.course.move != nil {
+				t.Errorf("%s (after a hit: %v): the combo is still under way", name, after)
+			}
+		}
+	}
+}
+
+// A boss made whole starts its fight anew.
+func TestAResetClearsABossesCourse(t *testing.T) {
+	t.Parallel()
+	s, _, foe := comboAt(t, proto.SwampBear, 1)
+	foe.brain.course.half = true
+	s.giveUp(foe, s.now, s.now)
+	s.steadied(foe)
+	if foe.brain.course != (course{}) {
+		t.Errorf("after a reset its course is %+v", foe.brain.course)
+	}
+}
+
+// At half its health a boss roars once: for as long, it attacks nobody. Then
+// it makes its other moves.
+func TestABossRoarsAtHalfHealth(t *testing.T) {
+	t.Parallel()
+	for kind, boss := range movesOf {
+		s, who, foe := bogFoe(t, kind, manners[kind].attack.Range*0.9)
+		bossWatched(s, who, foe, 1)
+		foe.health = foe.most / 2
+		got := bossWatched(s, who, foe, 30)
+		if len(got.roars) != 1 {
+			t.Fatalf("%s roars %d times", boss.Creature, len(got.roars))
+		}
+		r := got.roars[0]
+		if long := r.Until - r.At; math.Abs(long-combos.Built().Roar) > 1e-9 {
+			t.Errorf("%s roars for %v s", boss.Creature, long)
+		}
+		var after []int
+		for _, w := range got.ups {
+			if hit := w.Start + w.WindUp; w.Start < r.Until-1e-9 && hit > r.At {
+				t.Errorf("%s has an attack from %v to %v in its roar from %v to %v", boss.Creature, w.Start, hit, r.At, r.Until)
+			}
+			if w.Start >= r.Until-1e-9 {
+				after = append(after, w.Attack)
+			}
+		}
+		i := 0
+		for _, m := range boss.Half {
+			for _, step := range m.Steps {
+				if i >= len(after) || after[i] != step.Attack {
+					t.Fatalf("%s makes %v after its roar, want %v", boss.Creature, after, boss.Half)
+				}
+				i++
+			}
+		}
+	}
+}
+
+// A keeper who comes in the middle of a boss's combo is told the blow it
+// winds up.
+func TestALateKeeperIsToldTheBlow(t *testing.T) {
+	t.Parallel()
+	s, _, foe := comboAt(t, proto.CragTroll, 1)
+	for _, e := range s.thingStates(foe) {
+		if w, ok := e.(proto.WindUp); ok && w.Attack == creature.CragSlam.ID && w.Start == foe.brain.start && w.WindUp == creature.CragSlam.WindUp+0.5 {
+			return
+		}
+	}
+	t.Error("a late keeper is not told of the delayed slam")
+}
+
+// Cold Snap that breaks a poise itself says nothing of a hold that is over
+// before the stagger: a game takes the last it is told.
+func TestAColdSnapThatBreaksAPoiseHoldsAsLongAsTheStagger(t *testing.T) {
+	t.Parallel()
+	r := playWeapon(t, progress.FrostStaff)
+	r.foe.kind = proto.AshenDreadKnight
+	r.foe.health, r.foe.most = 1000, 1000
+	r.foe.pos = r.by(0, 3)
+	r.wear(r.foe, 0.99, r.now)
+	r.Events(r.bob.number)
+	r.use(coldSnap, [3]float64{})
+	if !r.foe.staggered(r.now) {
+		t.Fatal("the snap did not break its poise")
+	}
+	held := 0
+	for _, e := range r.Events(r.bob.number) {
+		if e, ok := e.(proto.Status); ok && e.Thing == r.foe.id && e.What == proto.StatusHeld {
+			held++
+			if e.Until < r.foe.poise.until {
+				t.Errorf("it is told as held until %v, and staggers until %v", e.Until, r.foe.poise.until)
+			}
+		}
+	}
+	if held == 0 {
+		t.Error("it is not told as held")
+	}
+}

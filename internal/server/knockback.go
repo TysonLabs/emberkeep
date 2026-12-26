@@ -289,6 +289,7 @@ func (s *Server) steadied(t *thing) {
 		}
 	}
 	t.poise = poise{}
+	t.newCourse()
 }
 
 // heavyPoise is what a heavy blow or shot drains on top of hitPoise: a skill,

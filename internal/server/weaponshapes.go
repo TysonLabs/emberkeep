@@ -195,6 +195,9 @@ func (s *Server) stop(t *thing, by *player, seconds, at float64) {
 		s.interrupt(t, at)
 	}
 	t.parts.stopUntil = at + seconds
+	if t.staggered(at) && t.parts.stopUntil <= t.poise.until {
+		return // the hit that stops it broke its poise too: that holds it longer (#639)
+	}
 	s.thingStatus(t, proto.StatusHeld, by.number, 0, t.parts.stopUntil)
 }
 

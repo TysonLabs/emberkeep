@@ -1,0 +1,91 @@
+{
+  "$schema_version": 1,
+  "note": "What each boss does in a fight (#635). Every number is a first value for the playtest. It makes its moves in their order, again and again: whole from the start, half after its roar at half health. A move is a single blow or a combo of 2 or 3. attack is an attack's number (internal/creature/attack.go). after_s is from the hit before to the start of this blow's wind-up. delay_s is how much longer it waits with its blow raised. aim turns it to its target again. gaps puts a splash into the two gaps of the one before. harm multiplies each blow of the move, so that a combo hurts about as much as the single blows did in the same time. rest_s is how long after its last hit it stands open: no wind-up starts before that. A Heroic boss rests 0.8 as long (world/heroic.json), and never under 1.2 s.",
+  "roar_s": 1.5,
+  "bosses": [
+    {"creature": "mossy_ruin_golem",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 29}]},
+      {"harm": 0.45, "rest_s": 3.2, "steps": [{"attack": 29}, {"attack": 30, "after_s": 0.45, "delay_s": 0.5}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 29}]},
+      {"harm": 0.45, "rest_s": 2.8, "steps": [{"attack": 29}, {"attack": 29, "after_s": 0.4, "aim": true}, {"attack": 30, "after_s": 0.45, "delay_s": 0.6}]}]},
+    {"creature": "swamp_bear",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 17}]},
+      {"harm": 0.55, "rest_s": 3.2, "steps": [{"attack": 17}, {"attack": 21, "after_s": 0.4, "delay_s": 0.5}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 17}]},
+      {"harm": 0.45, "rest_s": 2.8, "steps": [{"attack": 17}, {"attack": 17, "after_s": 0.4, "aim": true}, {"attack": 21, "after_s": 0.4, "delay_s": 0.6}]}]},
+    {"creature": "barf_hound",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 18}]},
+      {"harm": 0.45, "rest_s": 3.2, "steps": [{"attack": 18}, {"attack": 18, "after_s": 0.4, "aim": true}, {"attack": 22, "after_s": 0.4, "delay_s": 0.4, "aim": true}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 18}]},
+      {"harm": 0.55, "rest_s": 2.8, "steps": [{"attack": 22, "aim": true}, {"attack": 18, "after_s": 0.4, "aim": true}, {"attack": 22, "after_s": 0.4, "delay_s": 0.6, "aim": true}]}]},
+    {"creature": "crystal_troll_boss",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 44}]},
+      {"harm": 0.5, "rest_s": 3.2, "steps": [{"attack": 44}, {"attack": 45, "after_s": 0.5, "delay_s": 0.5}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 44}]},
+      {"harm": 0.5, "rest_s": 2.8, "steps": [{"attack": 44}, {"attack": 44, "after_s": 0.45, "aim": true}, {"attack": 45, "after_s": 0.5, "delay_s": 0.7}]}]},
+    {"creature": "amber_treant",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 52}]},
+      {"harm": 0.55, "rest_s": 3.2, "steps": [{"attack": 52}, {"attack": 53, "after_s": 0.45, "delay_s": 0.4}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 52}]},
+      {"harm": 0.5, "rest_s": 2.8, "steps": [{"attack": 52}, {"attack": 52, "after_s": 0.45, "aim": true}, {"attack": 53, "after_s": 0.45, "delay_s": 0.6}]}]},
+    {"creature": "elder_owlbear",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 54}]},
+      {"harm": 0.45, "rest_s": 3.2, "steps": [{"attack": 54}, {"attack": 70, "after_s": 0.3}, {"attack": 55, "after_s": 0.4, "delay_s": 0.4, "aim": true}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 54}]},
+      {"harm": 0.45, "rest_s": 2.8, "steps": [{"attack": 55, "aim": true}, {"attack": 54, "after_s": 0.4, "aim": true}, {"attack": 70, "after_s": 0.3}]}]},
+    {"creature": "ashen_dread_knight",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 62}]},
+      {"harm": 0.4, "rest_s": 3.2, "steps": [{"attack": 62}, {"attack": 62, "after_s": 0.4, "aim": true}, {"attack": 63, "after_s": 0.4, "delay_s": 0.5}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 62}]},
+      {"harm": 0.45, "rest_s": 2.8, "steps": [{"attack": 62}, {"attack": 63, "after_s": 0.4, "delay_s": 0.6}, {"attack": 62, "after_s": 0.5, "aim": true}]}]},
+    {"creature": "crag_troll",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 42}]},
+      {"harm": 0.55, "rest_s": 3.2, "steps": [{"attack": 42}, {"attack": 43, "after_s": 0.45, "delay_s": 0.5}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 42}]},
+      {"harm": 0.5, "rest_s": 2.8, "steps": [{"attack": 42}, {"attack": 42, "after_s": 0.4, "aim": true}, {"attack": 43, "after_s": 0.45, "delay_s": 0.6}]}]},
+    {"creature": "obsidian_gargoyle",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 66}]},
+      {"harm": 0.6, "rest_s": 3.2, "steps": [{"attack": 66}, {"attack": 67, "after_s": 0.4, "delay_s": 0.4, "aim": true}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 66}]},
+      {"harm": 0.5, "rest_s": 2.8, "steps": [{"attack": 66}, {"attack": 66, "after_s": 0.4, "aim": true}, {"attack": 67, "after_s": 0.4, "delay_s": 0.6, "aim": true}]}]},
+    {"creature": "drowned_gardener",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 6}]},
+      {"harm": 0.55, "rest_s": 3.2, "steps": [{"attack": 6}, {"attack": 6, "after_s": 0.6, "gaps": true}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 6}]},
+      {"harm": 0.55, "rest_s": 2.8, "steps": [{"attack": 6}, {"attack": 6, "after_s": 0.6, "gaps": true}, {"attack": 6, "after_s": 0.6, "aim": true}]}]},
+    {"creature": "bloomwarden",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 7}]},
+      {"harm": 0.65, "rest_s": 3.2, "steps": [{"attack": 7}, {"attack": 71, "after_s": 0.5, "delay_s": 0.4}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 7}]},
+      {"harm": 0.55, "rest_s": 2.8, "steps": [{"attack": 7}, {"attack": 71, "after_s": 0.5, "delay_s": 0.4}, {"attack": 7, "after_s": 0.5}]}]},
+    {"creature": "old_rootmother",
+     "whole": [
+      {"rest_s": 2.6, "steps": [{"attack": 8}]},
+      {"harm": 0.65, "rest_s": 3.2, "steps": [{"attack": 8}, {"attack": 9, "after_s": 0.5, "delay_s": 0.4, "aim": true}]}],
+     "half": [
+      {"rest_s": 2.3, "steps": [{"attack": 8}]},
+      {"harm": 0.6, "rest_s": 2.8, "steps": [{"attack": 8}, {"attack": 8, "after_s": 0.5, "aim": true}, {"attack": 9, "after_s": 0.5, "delay_s": 0.5, "aim": true}]}]}
+  ]
+}

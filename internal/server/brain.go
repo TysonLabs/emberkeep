@@ -181,16 +181,27 @@ type brain struct {
 	// rooted never moves: the end boss, which a blow cannot push either.
 	rooted bool
 	// mood is what one with antics is up to; nil until it is up to something.
-	mood *mood
+	mood   *mood
+	course course // a boss's moves (combos.go)
 	// boss is the end boss's fight; nil for any other creature.
 	boss *bossFight
 }
 
 // hitAt, openAt and readyAt are when the attack under way hits, when it
 // stops being open, and when its recovery ends, in server seconds.
-func (b *brain) hitAt() float64     { return b.start + b.attack.WindUp + b.shift }
-func (b *brain) openAt() float64    { return b.start + b.attack.OpenEnd + b.shift }
-func (b *brain) recoverAt() float64 { return b.start + b.attack.RecoverEnd + b.shift }
+func (b *brain) hitAt() float64 { return b.start + b.attack.WindUp + b.shift }
+func (b *brain) openAt(t *thing) float64 {
+	if rest := t.rest(); rest > 0 {
+		return b.hitAt() + rest
+	}
+	return b.start + b.attack.OpenEnd + b.shift
+}
+func (b *brain) recoverAt(t *thing) float64 {
+	if t.rest() > 0 {
+		return b.openAt(t)
+	}
+	return b.start + b.attack.RecoverEnd + b.shift
+}
 
 // cooldown is how long a creature waits after an attack's recovery, before
 // its next attack of any kind.
@@ -386,13 +397,19 @@ func (s *Server) follow(t *thing) {
 			s.carveAttack(t, b.carves, len(times), b.start+times[b.carves-1])
 		}
 	}
-	if b.landed && !b.closed && s.now >= b.openAt() {
-		b.closed = true
-		s.tellThing(t, proto.Closed{ID: t.id, At: b.openAt()})
+	if s.chains(t) || !b.last() {
+		return // a combo goes on (#635)
 	}
-	if s.now >= b.recoverAt() {
-		b.ready = b.recoverAt() + t.cooldown(a)
-		b.attack, b.in, b.more = nil, nil, nil
+	if b.landed && !b.closed && s.now >= b.openAt(t) {
+		b.closed = true
+		s.tellThing(t, proto.Closed{ID: t.id, At: b.openAt(t)})
+	}
+	if s.now >= b.recoverAt(t) {
+		b.ready = b.recoverAt(t)
+		if b.course.move == nil {
+			b.ready += t.cooldown(a)
+		}
+		b.attack, b.in, b.more, b.course.move = nil, nil, nil, nil
 	}
 }
 
@@ -407,7 +424,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 	s.tellThing(t, proto.Landed{ID: t.id, At: at})
 	if b.attack.Speed > 0 {
 		s.fires(t, at)
-		s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
+		s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt(t)})
 		return
 	}
 	hit, turned, rolled := false, false, false
@@ -466,7 +483,9 @@ func (s *Server) landAttack(t *thing, at float64) {
 	if t.run.delve != nil && t.run.phase != proto.DungeonFight {
 		return
 	}
-	s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
+	if b.last() {
+		s.tellThing(t, proto.Opened{ID: t.id, At: at, Until: b.openAt(t)})
+	}
 	// Good timing, once for each blow however many keepers had it (#635).
 	switch {
 	case turned:
@@ -508,7 +527,11 @@ func (s *Server) roam(t *thing) {
 		return
 	}
 	d := flat(p.pos, t.pos)
-	if s.now >= b.ready {
+	if boss := movesOf[t.kind]; boss != nil {
+		if s.roars(t) || s.now >= b.ready && s.begins(t, boss.Moves(b.course.half), p, d) {
+			return
+		}
+	} else if s.now >= b.ready {
 		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pickTrick(m, d, s.now), b.pick(m, d)} {
 			if a != nil && !((a.Lob > 0 || a.Throw > 0) && s.hushed(t)) && !(a == m.special && a.Leap && !s.canLeap(t, p.pos)) {
 				s.windUp(t, a, p)
@@ -819,12 +842,7 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	area, facing := a.Area(t.pos, p.pos)
 	areas := []combat.Area{area}
 	if a == creature.Splash {
-		across := [2]float64{-math.Sin(facing), math.Cos(facing)}
-		for _, k := range []float64{-1, 1} {
-			o := area
-			o.At = [3]float64{area.At[0] + across[0]*k*splashGap, area.At[1], area.At[2] + across[1]*k*splashGap}
-			areas = append(areas, o)
-		}
+		areas = splashes(area, facing, 0, -1, 1)
 	}
 	if m := manners[t.kind].antics; m != nil {
 		k := t.brain.moodOf(m)

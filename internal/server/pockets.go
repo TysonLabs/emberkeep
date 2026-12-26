@@ -954,6 +954,7 @@ func (s *Server) pocketWhole(pk *pocket, party float64, healed bool) {
 			t.brain.moodOf(m).pack = true
 		}
 		t.brain.attacked = false // its next fight opens with its attack, not its special
+		t.newCourse()
 		most := sl.den.most(party)
 		health := most
 		if healed {
