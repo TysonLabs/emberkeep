@@ -666,6 +666,7 @@ type scene struct {
 	loot       []lootShown    // the loot on the ground (loot_drops.go, #604)
 	lootArt    lootArt        // the pictures of the keeper's loot (lootpane_draw.go, #604)
 	quest      questScene     // what the quests draw (#464)
+	rack       rackShown      // the Starter Weapon Rack (rack.go, #609)
 	waystones  waystonesShown // the pillars and the swirls (waystones.go, #633)
 	charms     charmsShown    // the keepsakes' looks (charms.go, #466)
 	hints      hintArt        // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
@@ -1406,6 +1407,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	}
 	if len(s.keepChests) > 0 {
 		drawKeepChests(s.keepChests, s.keepChestT)
+		rl.DrawRenderBatchActive()
+	}
+	if s.rack.on {
+		s.drawRackStand(s.rack)
 		rl.DrawRenderBatchActive()
 	}
 	if len(s.waystones.stones) > 0 {

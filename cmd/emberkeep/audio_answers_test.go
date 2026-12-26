@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/rack"
 )
 
 // asked opens a talk of one line with two answers or more, with a reader
@@ -185,6 +186,15 @@ func TestTheGamesOwnAnswersAreTheOnesRecorded(t *testing.T) {
 		is(markMore, tellMore)
 		if n := len(g.readable()); n != len(all)+1 {
 			t.Errorf("%d pictures are read ahead", n)
+		}
+		g.openWake(wakePick) // the rack's weapons have the recordings of their pictures
+		for i, l := range g.readable() {
+			if want := (spokenLine{reader, quest.ReadID(reader, "lesson", rack.Built()[i].Type.ID())}); l != want || i >= len(all) {
+				t.Errorf("weapon %d of the rack is read as %v", i+1, l)
+			}
+		}
+		if g.answerRead(len(rack.Built())+1) != (spokenLine{}) {
+			t.Error("Not yet has a recording")
 		}
 	}
 	if len(texts) > 0 {

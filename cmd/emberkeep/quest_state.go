@@ -350,6 +350,7 @@ func (g *game) passQuests(dt float64) {
 		q.stepAge += dt
 	}
 	g.passTalk(dt)
+	g.passRack()
 	g.passPeople(dt)
 	g.passWaypoint()
 	g.passTrail(dt)

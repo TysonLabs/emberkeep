@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/TysonLabs/emberkeep/internal/audio"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/rack"
 )
 
 // The answers of a talk, read aloud to a player who cannot read them yet
@@ -124,6 +125,8 @@ func (g *game) readable() (out []spokenLine) {
 	n := len(g.answers())
 	if t.wake && t.talk.ID == wakeWhich {
 		n = len(g.firstLessons()) + 1
+	} else if t.wake && t.talk.ID == wakePick {
+		n = len(rack.Built())
 	}
 	for i := range n {
 		out = append(out, g.answerRead(i+1))
@@ -151,6 +154,12 @@ func (g *game) answerRead(mark int) spokenLine {
 			return spokenLine{who, quest.ReadID(who, "wake", "knows")}
 		}
 		return spokenLine{who, quest.ReadID(who, "lesson", all[mark-1].Rewards.Weapon)}
+	}
+	if t.wake && t.talk.ID == wakePick {
+		if all := rack.Built(); mark <= len(all) {
+			return spokenLine{who, quest.ReadID(who, "lesson", all[mark-1].Type.ID())} // a weapon's name, as on the pictures
+		}
+		return spokenLine{}
 	}
 	answers := g.answers()
 	if mark > len(answers) {

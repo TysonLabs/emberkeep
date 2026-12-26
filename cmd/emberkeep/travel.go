@@ -283,6 +283,9 @@ func (g *game) promptWord() string {
 	if h, ok := g.questHere(); ok {
 		return h.word // F there talks, takes or uses for a quest (#464)
 	}
+	if g.rackHere() {
+		return rackTake // the first weapon (#609)
+	}
 	if d, ok := g.lootHere(); ok && !g.questModal() {
 		return "Pick up " + loot.Built().Name(d.Item) // #604
 	}

@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
 )
@@ -14,7 +15,7 @@ import (
 // marks.
 
 // pointedAt is the quest that waits, and who offers it, where: its giver, or
-// Pip while the giver sleeps.
+// Pip while the giver sleeps. With no quest it is the Starter Weapon Rack.
 type pointedAt struct {
 	quest *quest.Quest
 	who   string
@@ -22,14 +23,19 @@ type pointedAt struct {
 }
 
 // readyOf gives the first quest a keeper may take now that is one of some, or
-// nil. One who knows all the lessons is offered them last.
+// nil. One who knows all the lessons is offered them last, and of the lessons
+// the one of a weapon they have, as from the rack (rack.go), after the others.
 func (g *game) readyOf(some func(*quest.Quest) bool) *quest.Quest {
 	var lesson *quest.Quest
 	for _, l := range g.questLines() {
 		if l.quest == nil || !some(l.quest) || g.standing(l.quest).state != questReady {
 			continue
 		}
-		if !g.quests.journal.KnowsAll || l.quest.Chapter != quest.Chapters[0].ID {
+		first, knows := l.quest.Chapter == quest.Chapters[0].ID, g.quests.journal.KnowsAll
+		if !first && !knows && lesson != nil {
+			break // no other lesson waits
+		}
+		if f, ok := progress.TypeByID(l.quest.Rewards.Weapon); !first || !knows && ok && !g.progress.Character.Has(f) {
 			return l.quest
 		}
 		if lesson == nil {
@@ -50,6 +56,10 @@ func (g *game) pointed() (pointedAt, bool) {
 	}
 	if q.journal.Following != "" || slices.ContainsFunc(q.journal.Quests, func(e quest.Entry) bool { return !e.Done && g.questBook().Quest(e.ID) != nil }) {
 		return pointedAt{}, false
+	}
+	if g.rackFirst() {
+		at, ok := g.land.StarterRack()
+		return pointedAt{at: at}, ok // the first weapon, before any quest (rack.go)
 	}
 	where := func(who string) int {
 		return slices.IndexFunc(g.folk, func(c castSpot) bool { return c.Key == who })
@@ -79,6 +89,9 @@ func (g *game) lineNow() (objective, bool) {
 	p, ok := g.pointed()
 	if !ok || g.hushed() {
 		return objective{}, false
+	}
+	if p.quest == nil {
+		return objective{step: &quest.Step{Objective: rackFind, Icon: "sword_shield", Kind: quest.KindTalk}, of: 1, soft: true}, true
 	}
 	words := g.castName(p.who) + " needs your help."
 	if p.who != p.quest.Giver {

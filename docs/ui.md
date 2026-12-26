@@ -2681,15 +2681,29 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
 
 - **Pip wakes** (`quest_first.go`, #467) for a keeper with no weapon and no
   quest who stands by their hearth, once: a hello with two answers, two more
-  bubbles, then **the four lessons**: Pip's face and "You need something to
+  bubbles, then "First, something to hold!" and the way to [the Starter Weapon
+  Rack](#the-starter-weapon-rack). F by Pip brings **the four lessons** (in a
+  world of the Old layout they come by themselves after the hello): Pip's face and "You need something to
   hold. Which lesson first?" over four large pictures (a click, or 1 to 4),
   each with the weapon's name and the quest's, and **I know all this!**
   (Quiet, or 5) under them. After 25 s Pip says "Pick any picture.", and after
-  50 s the first one glows. Skip goes past the words to the pictures, and Esc
+  50 s the first one glows. Skip goes past the words to what they lead to, and Esc
   leaves those; F by Pip brings them again. A keeper from before the
   lessons, who has weapons and no quest, gets another hello once on this
   computer (`seen_pip` in the settings) and the same pictures. Esc there means
   not now: only the star is left until the next game.
+- <a id="the-starter-weapon-rack"></a>**The Starter Weapon Rack** (`rack.go`, #609) stands by the Hearth in the
+  courtyard, with a weapon in each of its four places. While a keeper has no weapon and no quest, the trail and
+  the pin lead there, and the quest line is "Take your first weapon from the rack." (not in a world of the Old layout).
+  - **The prompt** by it is F, "Choose a weapon". It is there for a keeper with no weapon only.
+  - **The picker** is one of Pip's talks: his face and "Pick the one you like! I can teach you the others.", over a card for
+    each weapon: it turns, with its name and one line of plain words. A click or 1 to 4 takes it, Tab and Enter too, and
+    **Not yet** (Quiet) or Esc leaves. Space takes nothing. Pip reads the name of the card the mouse is on.
+  - One press is enough: the weapon is in the hand, and a toast says "You took the Bow!".
+  - The panel is slate with the gold hairline. Text scale is followed, and with Reduced motion the weapons stand still.
+  - The words are data: `data/rack/rack.json` ([Data tools](tooling.md#rackrackjson)).
+  - **Placeholder:** the rack itself is drawn from plain boxes until Design's model is there.
+  - To look at it: `-screenshot pick.png -menu rack`, and the scene `starter_rack`.
 - **A quest that waits** (`quest_ready.go`): while a keeper is on no quest and
   one is ready, its giver has the gold star, with the
   trail to them, and the quest line is softer, in `textDim`, its dot too:
