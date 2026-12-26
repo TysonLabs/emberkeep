@@ -52,7 +52,9 @@ says so in its table.
   "relaxed": { "breath_ms": 3600, "breath_shoulder_deg": 2.5, "breath_chest_deg": 1.5, "breath_arm_deg": 1.5,
                "blade_drop_deg": 75, "blade_steady": 0.8, "weapon_out_deg": 6, "shield_out_deg": 10,
                "shield_turn_deg": 0, "blow_in_ms": 100, "blow_hold_ms": 250, "blow_out_ms": 200 },
-  "attack": { "move_share": 0.45 }
+  "attack": { "move_share": 0.45 },
+  "roll": { "untouchable_start_ms": 100, "untouchable_ms": 220 },
+  "jump_crit": { "harm_factor": 1.25 }
 }
 ```
 
@@ -406,6 +408,47 @@ plain stand holds it, and a blow snaps into the Ready guard. The tools
 that show the clips (`ready`, `slash` and the others) keep the Ready
 guard whatever the values.
 
+## The dodge roll
+
+A roll takes 420 ms (`pose.RollTime`), and the next may start 1.3 s after
+the last one did (`physics.RollGap`). No attack of a creature touches the
+keeper in its middle (`roll`, #635): from `untouchable_start_ms` for
+`untouchable_ms`. The first and the last 50 ms are always open; the data
+is refused if they are not.
+
+- **It counts at the moment an attack lands.** A keeper who is in the
+  shape then, and in the middle of a roll, dodged it cleanly: it counts as
+  every clean dodge does (Sparring, quests, Echoes).
+- **It is not for ground that lasts.** A roll through it ends, and then
+  the ground is as before. No creature leaves such ground yet.
+- **The server decides** (`internal/server/dodge.go`). The game tells it
+  each roll (`Motion`, `MotionRoll`). A roll told sooner than
+  `physics.RollGap` less 0.2 s after the last that counted gives nothing.
+  It does not pull the keeper back. The 0.2 s are for words that come late.
+- `Roll` is another word: it says that a blow, a channel or a tune is given
+  up. A Leap Back sends it too, and has no untouchable middle.
+
+## The jump strike
+
+A melee hit that lands while the keeper falls from a jump does
+`jump_crit.harm_factor` times the harm, and its number is gold with a `!`
+(#635, `Hurt.Crit` is `CritJump`). It is for the swing, the slam and a
+spin of the blade of the four melee weapons. It is not for shots, for spots
+on the ground, for burns, or for a dash.
+
+The server knows a jump from where the game says the keeper is
+(`internal/server/dodge.go`). All of this must hold:
+
+- They stood on ground of the world, and are off it now. Water, and a thing
+  raised by a skill, start no such jump.
+- They went up by more than a step (`physics.StepHeight`), and their last
+  word took them down. So a step down or a fall off a ledge is none.
+- They are no higher than a jump would be by then (`physics.JumpHeight`),
+  with 0.15 s and 0.1 blocks to spare. So nobody hangs in the air for it.
+
+The server takes the game's word for where a keeper is, as it does for
+every blow. A changed game could still tell a whole jump that nobody made.
+
 ## Turning the features off
 
 These values turn each feature off, and the game then plays as it did
@@ -418,6 +461,7 @@ finisher: every click starts a slash, as in 0.5.3):
   `cancel.finisher_open_ms` 1880 (the blows' ends);
 - `buffer.next_blow_ms` 0;
 - `attack.move_share` 1 (#339);
+- `roll.untouchable_ms` 0 and `jump_crit.harm_factor` 1 (#635);
 - `aim.chest_max_deg` and `aim.neck_max_deg` 0;
 - each `locomotion` lean 0 (`lean_start_deg`, `lean_stop_deg`,
   `lean_side_deg` and `combat_run_lean_deg`), `land_settle_ms` 0 and

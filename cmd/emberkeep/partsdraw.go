@@ -6,6 +6,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -64,6 +65,7 @@ type mindLook struct {
 	over                   [3]float64
 	wander, drowsy, asleep bool
 	stopped                bool // it stands still for a moment (#469)
+	reels                  bool // its poise is broken, and it has no look of its own for it (#635)
 }
 
 type puffLook struct {
@@ -114,7 +116,9 @@ func (g *game) partsAt(now float64) partsLook {
 		}
 		m := mindLook{over: t.pos, wander: now < s.until[proto.StatusWander], drowsy: now < s.until[proto.StatusDrowsy], asleep: now < s.until[proto.StatusAsleep],
 			stopped: now < s.until[proto.StatusHeld]}
-		if !m.stopped && !m.wander && !m.drowsy && !m.asleep {
+		// One with a look for it wears that (creatures.go).
+		m.reels = g.reels(id, now) && (t.beast == nil || !t.beast.kind.HasLook(creature.StaggeredLook))
+		if !m.reels && !m.stopped && !m.wander && !m.drowsy && !m.asleep {
 			continue
 		}
 		tall := physics.Height
@@ -326,6 +330,10 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 		}
 		return
 	}
+	if m.reels {
+		drawReels(at, now)
+		return // it is stopped too
+	}
 	if m.stopped {
 		// Three little stars that go round over its head.
 		for i := range 3 {
@@ -349,6 +357,24 @@ func drawMind(m mindLook, right [3]float64, now float64) {
 			was = p
 		}
 	}
+}
+
+// drawReels draws the mark of a broken poise (#635): a gold shield with a
+// cream crack, that rocks from side to side. at gives a place over the head.
+func drawReels(at func(x, y float64) rl.Vector3, now float64) {
+	sin, cos := math.Sincos(0.16 * math.Sin(now*7))
+	line := func(col rl.Color, thick float32, pts [][2]float64) {
+		for i := 1; i < len(pts); i++ {
+			p := [2]rl.Vector3{}
+			for j, q := range pts[i-1 : i+1] {
+				p[j] = at(q[0]*cos-q[1]*sin, 0.8+q[0]*sin+q[1]*cos)
+			}
+			rod(p[0], p[1], thick, thick, 6, col)
+			orb(p[1], thick, 5, 6, col)
+		}
+	}
+	line(critInk, 0.075, [][2]float64{{0, 0.5}, {0.45, 0.38}, {0.42, -0.1}, {0, -0.55}, {-0.42, -0.1}, {-0.45, 0.38}, {0, 0.5}})
+	line(partCream, 0.06, [][2]float64{{0.08, 0.5}, {-0.12, 0.2}, {0.13, 0.02}, {-0.08, -0.2}, {0, -0.55}})
 }
 
 // drawPlainShot draws a shot with no look of its own: a gold ball with a

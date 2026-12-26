@@ -371,7 +371,8 @@ func (s *Server) follow(t *thing) {
 // landAttack is the hit of an attack. A player is hit if they are in the ground
 // at their last two Moved reports: out of it at either counts as out, which
 // is fair to a game whose last report is late. A player who was in it when
-// the wind-up started and is out of it now dodged it cleanly.
+// the wind-up started and is out of it now, or in the untouchable middle of
+// a dodge roll (#635), dodged it cleanly.
 func (s *Server) landAttack(t *thing, at float64) {
 	b := t.brain
 	b.landed = true
@@ -385,7 +386,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 		if !t.run.up(p) || !sameFloor(t, p) || bat != nil && flat(p.pos, t.pos) >= flat(bat.pos, t.pos) {
 			continue
 		}
-		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) {
+		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) && !p.untouchable(at) {
 			// A keeper can step home during the wind-up and still be in the attack.
 			if d := t.den(); d != nil && d.pocket.home != nil && d.pocket.home(p.pos) {
 				continue

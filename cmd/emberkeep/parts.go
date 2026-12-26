@@ -147,6 +147,12 @@ func (g *game) keeperIs(who, what int, now float64) (amount, left float64, on bo
 	return s.amount[what], s.until[what] - now, true
 }
 
+// reels says whether a creature's poise is broken at a server time (#635).
+func (g *game) reels(id int, now float64) bool {
+	s := g.parts.things[id]
+	return s != nil && now < s.until[proto.StatusStaggered]
+}
+
 // keeps gives how many caught shots a keeper keeps.
 func (g *game) keeps(who int) int {
 	if s := g.parts.keepers[who]; s != nil {

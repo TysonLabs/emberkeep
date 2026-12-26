@@ -501,7 +501,9 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - A dodge roll (`Input.Roll`) is a burst of 9.5 m/s for 0.42 s along the
   ground: the way the body is moving, or else the way it faces. It cannot be
   steered, cut short or jumped out of. The next one may start 1.3 s after the
-  last one started. There is no roll in the air or in deep water.
+  last one started. There is no roll in the air or in deep water. The
+  middle of a roll is untouchable (#635, "The dodge roll" in
+  [movement.md](movement.md)).
   `Player.Rolling` reports how far through it is.
 - A blow's forward step (`Input.Push`, #235) moves the body on the ground
   by a set distance in a tick, sliding along walls like walking but never
@@ -2818,7 +2820,8 @@ placeholder for Design and the playtest.
   without a drain, and when a ward is made whole.
 - The games are told with the messages they know: `Cancelled`, `Status` held
   and `Status` open, a keeper who arrives too. `StatusStaggered` (protocol
-  36) is not sent yet: the change that turns poise on sends it.
+  36) is not sent yet: the change that turns poise on sends it. The game
+  shows it already (#635): see "Creature cues" in [ui.md](ui.md).
 
 ## Season 1 gear (protocol 12, #323)
 

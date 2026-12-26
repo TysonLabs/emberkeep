@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "id": "roll_and_jump",
+  "name": "Roll through it, strike from a jump",
+  "do": "Roll through the treant's slow swings, not away from them. Then jump and strike as you fall: look for the gold number.",
+  "ask": ["Did the roll keep you safe when you thought it should?", "Was the jump strike easy to do on purpose?"],
+  "level": 8,
+  "weapons": [{"id": "sword_shield"}, {"id": "great_axe"}],
+  "place": {"zone": "mossy_meadowlands", "site": "pocket"},
+  "hour": 11,
+  "creatures": [{"id": "amber_treant", "level": 5, "count": 1}]
+}

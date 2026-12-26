@@ -1275,6 +1275,7 @@ func (g *game) tick(in physics.Input) {
 	if !rolling && g.player.Rolling() > 0 {
 		g.stats.rolls++
 		g.dodged(true)
+		g.tell(proto.Motion{What: proto.MotionRoll}) // its middle is untouchable (#635)
 		g.rollCancels()
 	} else if rolling && g.player.Rolling() == 0 {
 		g.dodged(false)

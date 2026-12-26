@@ -499,6 +499,7 @@ file from before them lacks the fields too:
 | `movement/fluidity.json` | 1 | `combo.split_ms`, `step_ms`, `slash_back_hit_ms` and `finisher_hit_ms`; `step.finisher_blocks` and `finisher_start_ms`; `cancel.finisher_open_ms`; the `finisher` section | #243 |
 | `movement/fluidity.json` | 1 | The `relaxed` section | #270 |
 | `movement/fluidity.json` | 1 | The `attack` section (`move_share`) | #339 |
+| `movement/fluidity.json` | 1 | The `roll` section (`untouchable_start_ms`, `untouchable_ms`) and the `jump_crit` section (`harm_factor`) | #635 |
 | `effects/vfx.json` | 3 | The `build_pop` section | #280 |
 | `effects/emitters.json` | 1 | The move `moves.build_break` | #280 |
 | `blending/blending.json` | 1 | The crossfade `build-swing` to `build-swing`, which needs `animation/build-swing.json` | #280 |
