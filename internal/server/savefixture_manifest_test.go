@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
@@ -31,6 +32,9 @@ type fixtureManifest struct {
 	Open []string `json:"open,omitempty"`
 	// Firsts are who found each mix and Echo first (form 19 on).
 	Firsts codex.Firsts `json:"firsts,omitempty"`
+	// Waystones are the lit ones, and Bests the best times (form 25 on).
+	Waystones feats.Waystones `json:"waystones,omitempty"`
+	Bests     feats.Bests     `json:"bests,omitempty"`
 	// Zones are the zones whose land the world has (form 22 on): none in an
 	// older one.
 	Zones []zonefile.Placing `json:"zones,omitempty"`
@@ -85,6 +89,8 @@ type fixturePlayer struct {
 	Journal   *quest.Journal    `json:"journal,omitempty"`
 	Known     *codex.Known      `json:"known,omitempty"`
 	Looks     []byte            `json:"looks,omitempty"`
+	// Form 25 on: how far their arrival is.
+	Arrival feats.Arrival `json:"arrival,omitempty"`
 }
 
 // fixtureWeapon is a keeper's progress with one weapon type.

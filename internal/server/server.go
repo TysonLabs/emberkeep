@@ -25,6 +25,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/flow"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -166,6 +167,7 @@ type player struct {
 	q       questing // what is of the moment of their quests (quest_engine.go, #462)
 	known   codex.Known
 	looks   madelook.Shelf
+	arrival feats.Arrival // how far their first minutes are (#609)
 	// outfitTold is what the others were last told they wear (outfit.go),
 	// and built what they built since the last Tick (heard.go).
 	outfitTold proto.Outfit
@@ -251,6 +253,10 @@ type Server struct {
 	// firsts are who found each mix and Echo first (#483). Never changed in
 	// place.
 	firsts codex.Firsts
+	// waystones are the lit ones (#633), and bests the best times against the
+	// bosses (#635). Never changed in place.
+	waystones feats.Waystones
+	bests     feats.Bests
 	// open is which of the Keep's hidden rooms have their doors open, by
 	// the rooms' ids (secrets.go, #444), and secrets where the Keep's
 	// secrets are in this land, worked out once.
@@ -767,6 +773,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		e.Changed = 1 // pieces of one block
 	case proto.PlaceFitting:
 		if building {
+			r.Fitting.Open = false // a game in the same program can send it
 			e = build.PlaceFittingIf(w, r.Cell, r.Fitting, s.rules(p, w, may, true))
 		}
 		if e.Changed == 0 {

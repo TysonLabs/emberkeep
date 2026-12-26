@@ -109,7 +109,10 @@ const (
 	StatusHaste    = 9 // of a keeper: they walk faster
 	StatusSafe     = 10
 	StatusKeeps    = 11 // of a keeper: Amount caught shots go with their next basic attack; Until is always 0, and Amount 0 is none
-	Statuses       = 12
+	// The states of protocol 36.
+	StatusStaggered = 12 // of a creature: its guard is broken, and it does nothing (#639)
+	StatusCounter   = 13 // of a keeper: their next blow is a CritCounter (#635)
+	Statuses        = 14
 )
 
 // Status says that a keeper or a creature is in a state until Until, or
