@@ -481,5 +481,11 @@ func (s *Server) calmed(t *thing) {
 			s.tellThing(t, proto.Closed{ID: t.id, At: s.now})
 		}
 	}
+	// His companions may fall while he runs home. He is still the last
+	// of that pack when he returns, even though the mood itself ends.
+	hadCompany := b.wits != nil && b.mood.pack
 	b.mood = nil
+	if hadCompany {
+		b.moodOf(manners[t.kind].antics).pack = true
+	}
 }

@@ -546,3 +546,84 @@ func TestADungeonsFoesAreAPackAndItsMiniBossIsNot(t *testing.T) {
 		t.Error("a mini-boss has a leash")
 	}
 }
+
+func TestABlowRousesSlingerOnlyAfterAlert(t *testing.T) {
+	t.Parallel()
+	s, ann, pk, foe, _ := meadowPack(t)
+	forget(s, pk)
+	foe.brain.attack, foe.brain.ready = nil, s.now
+	p := s.at(ann.who)
+	p.pos = foe.pos
+	p.pos[0] += 6
+	s.hurtBy(p, foe, 1, s.now, proto.CauseShot)
+	s.roam(foe)
+	if foe.brain.attack != nil {
+		t.Fatal("the slinger attacked on the opening shot")
+	}
+}
+
+func TestAKeeperWhoRunsOutOfFastNoticeDuringAlert(t *testing.T) {
+	t.Parallel()
+	s, _, p, pk := bogPack(t)
+	foe := onlyOne(s, pk)
+	p.pos = inView(t, s, pk, foe, 9)
+	p.gait.speeds = [2]float64{14, 14}
+	s.rouse(foe, p, false)
+	p.pos = inView(t, s, pk, foe, 11)
+	s.packTick(pk.things())
+	if foe.brain.wits.up {
+		t.Fatal("still after a sprinting keeper outside fast notice")
+	}
+}
+
+func TestAnEvadingCreatureClosesItsOpenWindow(t *testing.T) {
+	t.Parallel()
+	s, ann, p, pk := bogPack(t)
+	foe := onlyOne(s, pk)
+	s.windUp(foe, manners[foe.kind].attack, p)
+	s.now = foe.brain.hitAt()
+	s.landAttack(foe, s.now)
+	s.Events(ann.who)
+	s.evade(foe)
+	for _, e := range events[proto.Closed](s, ann.who) {
+		if e.ID == foe.id && e.At == s.now {
+			return
+		}
+	}
+	t.Fatal("the keeper still sees an opening during evade")
+}
+
+func TestOutOfSightCreatureStopsAtLastKnownPlace(t *testing.T) {
+	t.Parallel()
+	s, _, p, pk := bogPack(t)
+	foe := onlyOne(s, pk)
+	p.pos = foe.pos
+	s.rouse(foe, p, true)
+	p.pos[0] += 6
+	s.now += 1
+	foe.brain.at = s.now - 0.05
+	x, y, z := int(math.Floor(foe.pos[0])), int(foe.pos[1]), int(math.Floor(foe.pos[2]))
+	for dy := range 4 {
+		s.world.Set(x+3, y+dy, z, world.Stone)
+	}
+	at := foe.pos
+	s.packTick(pk.things())
+	s.roam(foe)
+	if foe.pos != at || foe.brain.attack != nil {
+		t.Fatal("it followed the keeper behind a wall past the last known place")
+	}
+}
+
+func TestThePackStaresAndLastSlingerRemembersCompany(t *testing.T) {
+	t.Parallel()
+	s, ann, pk, foe, sprout := meadowPack(t)
+	p := s.at(ann.who)
+	p.safeUntil = 1e9
+	s.pocketWhole(pk, 1, true)
+	s.evade(foe)
+	s.defeat(sprout, s.now)
+	pass(s, pk.zone.tune.Aggro.Heal+spotFor+2)
+	if !foe.lastOne() {
+		t.Fatal("the slinger forgot his pack after returning home")
+	}
+}

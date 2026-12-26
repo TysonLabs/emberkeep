@@ -349,6 +349,9 @@ func TestTheWarriorsStandInFrontOfTheMages(t *testing.T) {
 		pk := mountainSite(s, encounter.Bridge)
 		ann, p := mountainGuest(t, s, pk)
 		stepTo(s, ann, onGround(s, pk.X, pk.Z+pk.Radius)) // from the way in
+		for _, t := range pk.things() {
+			s.alarm(p, t)
+		}
 		pass(s, 8)
 		sum, n := map[int]float64{}, map[int]float64{}
 		for range 200 {

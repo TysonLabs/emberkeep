@@ -245,6 +245,7 @@ func TestAFriendAtHomeMakesNoPackHarder(t *testing.T) {
 		stepTo(s, ben, at)
 		own := most(pk)
 		stepTo(s, ann, pocketSpot(s, at, pk))
+		s.alarm(s.at(ann.who), first(pk))
 		pass(s, 0.1)
 		if !pk.fought {
 			t.Fatalf("%s: no fight has begun", pk.ID)

@@ -53,6 +53,7 @@ type wits struct {
 	up     bool    // it goes for the keepers
 	sure   bool    // it was hit: it comes even if the keeper leaves at once
 	by     *player // who it noticed, or who hit it
+	lost   *player // target hidden since the last look
 	caller *thing  // who of the pack noticed them
 	saw    float64 // when a keeper it goes for was last seen, and where
 	sawAt  [3]float64
@@ -196,14 +197,18 @@ func (s *Server) knows(t *thing, p *player) bool {
 	return s.sees(t.run, p) && sameFloor(t, p) && t.minds(p)
 }
 
-// notices says whether a creature that looks round notices a keeper.
-func (s *Server) notices(t *thing, p *player) bool {
-	w := t.brain.wits
+func (w *wits) reach(p *player) float64 {
 	reach := w.notice
 	if !w.own && p.gait.fast(w.tune.FastSpeed) {
 		reach = min(reach, w.tune.FastNotice)
 	}
-	return flat(t.pos, p.pos) <= reach && s.knows(t, p) && s.spies(t, p, w.tune.Ledge)
+	return reach
+}
+
+// notices says whether a creature that looks round notices a keeper.
+func (s *Server) notices(t *thing, p *player) bool {
+	w := t.brain.wits
+	return flat(t.pos, p.pos) <= w.reach(p) && s.knows(t, p) && s.spies(t, p, w.tune.Ledge)
 }
 
 // packTick has a pack look round, lose sight and turn back.
@@ -218,7 +223,7 @@ func (s *Server) packTick(pack []*thing) {
 			if s.has(w.caller) {
 				from = w.caller
 			}
-			if !s.knows(t, w.by) || flat(from.pos, w.by.pos) > from.brain.wits.notice {
+			if !s.knows(t, w.by) || flat(from.pos, w.by.pos) > from.brain.wits.reach(w.by) {
 				s.calmsDown(t) // they left before it came
 				continue
 			}
@@ -246,9 +251,11 @@ func (s *Server) packTick(pack []*thing) {
 		if p := b.target; p != nil && s.knows(t, p) && (flat(t.pos, p.pos) <= closeBy || s.spies(t, p, w.tune.Ledge)) {
 			for _, o := range pack { // those after the same keeper tell each other
 				if o.brain != nil && o.brain.wits != nil && (o == t || o.brain.target == p) {
-					o.brain.wits.saw, o.brain.wits.sawAt = s.now, p.pos
+					o.brain.wits.saw, o.brain.wits.sawAt, o.brain.wits.lost = s.now, p.pos, nil
 				}
 			}
+		} else if w.saw < s.now {
+			w.lost = p
 		}
 		if s.now >= w.saw+w.tune.Sight {
 			s.packHome(t, pack)
@@ -266,7 +273,7 @@ func (s *Server) rouse(t *thing, p *player, hit bool) {
 	}
 	if w.up {
 		if hit {
-			w.sure, w.saw, w.sawAt = true, s.now, p.pos
+			w.sure, w.saw, w.sawAt, w.lost = true, s.now, p.pos, nil
 		}
 		return
 	}
@@ -337,7 +344,7 @@ func (s *Server) alerts(t *thing, bark bool) {
 // says whether it does.
 func (s *Server) stares(t *thing) bool {
 	b := t.brain
-	if s.now >= b.alert || manners[t.kind].antics != nil {
+	if s.now >= b.alert {
 		return false
 	}
 	p := b.target
@@ -357,7 +364,7 @@ func (s *Server) calmsDown(t *thing) {
 		s.thingStatus(t, proto.StatusAlert, 0, 0, s.now)
 	}
 	b.alert, b.target, b.taunt, b.tauntUntil, b.attacked = 0, nil, nil, 0, false
-	w.up, w.sure, w.by, w.caller = false, false, nil, nil
+	w.up, w.sure, w.by, w.caller, w.lost = false, false, nil, nil, nil
 	s.calmed(t)
 	if d := t.den(); d != nil {
 		d.pocket.hush = 0
@@ -383,6 +390,8 @@ func (s *Server) evade(t *thing) {
 	s.calmsDown(t)
 	if b.winding() {
 		s.giveUp(t, s.now, s.now)
+	} else if b.attack != nil && !b.closed {
+		s.tellThing(t, proto.Closed{ID: t.id, At: s.now})
 	}
 	b.attack, b.in, b.more = nil, nil, nil
 	for _, told := range []struct {

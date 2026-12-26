@@ -3697,7 +3697,7 @@ round of an elite), or of one dungeon room. Each has a mind of its own for it
 - **The beat.** All that were called turn to the keeper for `alert_s` and do not
   move or attack (`stares`). One of them barks. Who gets out of the notice or out
   of the ground in that time is let go, unless they hit one. The Acorn Slinger
-  squeals instead, and has no mark.
+  squeals instead, and has no mark; hit first, he waits out the beat too.
 - **The leash.** A creature more than `leash` blocks from its home, or one that
   has seen no keeper it goes for in `lose_sight_s`, gives up. Its home is its
   place in the site; an elite's is where it stood as it noticed. Until then it goes to

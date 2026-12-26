@@ -272,10 +272,13 @@ func (s *Server) look(t *thing) {
 	}
 	var best *player
 	for _, p := range r.players {
-		if w != nil && p != b.target && p != w.by && !s.spies(t, p, w.tune.Ledge) {
+		if !canSee(p) {
+			continue
+		}
+		if w != nil && p != b.target && !s.spies(t, p, w.tune.Ledge) {
 			continue // another keeper takes its eye only if it sees them
 		}
-		if canSee(p) && (best == nil || far(p) < far(best)) {
+		if best == nil || far(p) < far(best) {
 			best = p
 		}
 	}
@@ -476,7 +479,7 @@ func (s *Server) roam(t *thing) {
 	if m.antics != nil && s.antic(t, m.antics, p) {
 		return
 	}
-	if p == nil && b.wits != nil && b.wits.up {
+	if b.wits != nil && b.wits.up && (p == nil || p == b.wits.lost) {
 		s.hunts(t)
 		return
 	}
