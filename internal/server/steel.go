@@ -113,7 +113,7 @@ func offWay(p *player, at [3]float64) float64 {
 // shelters says whether a player's raised shield is over a friend too
 // (Umbrella): one of the nearest few close behind them.
 func (s *Server) shelters(o, friend *player) bool {
-	if o == friend || o.guard == nil || o.guard.Shelter == nil || !o.here || o.down {
+	if o == friend || !s.mayHelp(o, friend) || o.guard == nil || o.guard.Shelter == nil || !o.here || o.down {
 		return false
 	}
 	sh := o.guard.Shelter
@@ -128,7 +128,7 @@ func (s *Server) shelters(o, friend *player) bool {
 	d := flat(friend.pos, o.pos)
 	for _, q := range s.players {
 		qd := flat(q.pos, o.pos)
-		if q != friend && behind(q) && (qd < d || qd == d && q.number < friend.number) {
+		if q != friend && s.mayHelp(o, q) && behind(q) && (qd < d || qd == d && q.number < friend.number) {
 			nearer++
 		}
 	}
@@ -167,7 +167,7 @@ func (s *Server) springTrap(t *trap) bool {
 	area := combat.Area{Form: combat.Circle, At: t.said.Pos, Radius: t.def.Radius}
 	var first *thing
 	for _, o := range s.things {
-		if o.in == t.in && o.brain != nil && s.mayHurt(t.by, o, s.now) && s.inside(o.in, area, o.pos, o.girth) &&
+		if o.in == t.in && o.fair() && s.mayHurt(t.by, o, s.now) && s.inside(o.in, area, o.pos, o.girth) &&
 			(first == nil || flat(o.pos, area.At) < flat(first.pos, area.At)) {
 			first = o
 		}

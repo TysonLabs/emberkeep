@@ -136,7 +136,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/", "weapons/mixes/", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "daytime/daytime.json", "knockback/knockback.json", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/", "weapons/mixes/", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "daytime/daytime.json", "knockback/knockback.json", "duel/duel.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}

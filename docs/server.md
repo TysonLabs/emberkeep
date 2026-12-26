@@ -92,6 +92,46 @@ The keeper must stand on the land, not down, within 5 blocks of the banner. Ever
 the one who asked alone gets `Heroic` with how it is. One who joins gets a `Heroic` for each banner that is on.
 `BestTimes` has every best time: on joining, and to everyone when one is beaten.
 
+## Friendly duels
+
+Two keepers, or two against two, fight a friendly duel in the sparring ring of
+the training grounds (#635; `internal/server/duel.go`).
+
+- **Who has the ring.** One duel or one Sparring run at a time. A round
+  or its wait for a rematch refuses `SparStart`; a run refuses a challenge. A
+  start of Sparring ends a challenge that not everyone has answered.
+- **Consent.** `DuelAct{DuelAsk}` names another keeper on the sand. For two
+  against two the server takes the nearest others there for the other places.
+  Everyone in the round must accept within 15 s. A keeper asks at most once in
+  10 s. One who did not accept is left alone by them for 60 s.
+- **The round.** Everyone is put in place with full health. After 3 s the fight
+  starts. A keeper with no health is out and takes no more harm. The last side
+  standing wins. After `round_s` the side with the larger share of health wins.
+  Then all have full health again.
+- **Who can hurt whom.** Only `Server.rivals` allows harm between keepers: both
+  are in the round, on different sides, not out, inside the ring, and the fight
+  has begun and not ended. At both ends the server also drops what is in the
+  air or on the ground. Watchers, teammates and pets take nothing. Watchers
+  cannot strike the dummy during a round.
+- **What reaches a rival.** Nothing in the untouchable middle of their dodge roll.
+  Else harm, times `harm_share`; a hit in the fall of a jump counts as against
+  creatures, but no crit shows. A push, stun, freeze, pull
+  or slow becomes one short slow, with a rest before the next. The server has no
+  message that moves a player, so nothing pushes a keeper.
+- **What it costs.** Nothing: no XP, loot, quest, challenge or diary credit, and
+  no down state. Nothing of a duel is saved.
+- **Equal gear.** The server counts both sides as level 1 with nothing worn. The
+  real gear is not touched.
+- **The end.** A step out of the ring puts that keeper out. Leaving, a lost
+  connection or going home ends the round for everyone: the other side wins, if
+  the fight had begun. A waystone's warp is refused during a round.
+- **Rematch.** The ring waits 15 s; all must say yes. Wins and streaks
+  (`DuelScores`) last until the server stops.
+
+`Duel.Phase` 3 (`DuelAsked`) is a challenge. A `DuelOver` with `Until` 0 is the
+last word: the ring is free. The numbers are in
+[duel/duel.json](tooling.md#dueldueljson).
+
 ## Update it
 
 A server and the games that join it must be the same version. The first
@@ -100,9 +140,9 @@ version is protocol 36: the messages for blocking and parrying (`Block`, `Parrie
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
 (`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
-waystones' messages, to travel ([Fast travel](#fast-travel)), and the Heroic fights and best times
-([Heroic challenges](#heroic-challenges)). `Hurt.Crit` says that a blow landed in the
-fall of a jump (`CritJump`, #635). **No feature uses the others yet**: this server ignores
+waystones' messages, to travel ([Fast travel](#fast-travel)), the duels' ([Friendly duels](#friendly-duels)),
+and the Heroic fights and best times ([Heroic challenges](#heroic-challenges)).
+`Hurt.Crit` says that a blow landed in the fall of a jump (`CritJump`, #635). **No feature uses the others yet**: this server ignores
 those requests and sends none of those events (#609, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
 (`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
 `LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of

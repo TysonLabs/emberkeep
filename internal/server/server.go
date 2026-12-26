@@ -23,6 +23,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/duel"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/feats"
@@ -101,6 +102,7 @@ type player struct {
 	number int // from 1; the hexagon of this number is theirs
 	key    [32]byte
 	name   string
+	equal  bool // in a duel with equal gear: what they wear and their level count for nothing (#635)
 	here   bool
 	pos    [3]float64
 	yaw    float64
@@ -321,9 +323,17 @@ type Server struct {
 	// lanterns are the parties' (#485, lantern.go).
 	lanterns []*lantern
 
-	spar      *run // the sparring run of the grounds, or nil
-	runs      int  // how many runs have started: the number of the last
-	sparBonus bool // runs have the bonus wave
+	spar *run // the sparring run of the grounds, or nil
+	// The duel that has the ring or is asked for, the board beside it by
+	// player, and who asked when and is left alone by whom until when (#635,
+	// duel.go). None of it is saved.
+	duel       *bout
+	duelBoard  map[int]duelTally
+	duelAsked  map[*player]float64
+	duelLeft   map[[2]*player]float64
+	duelTuning *duel.Tuning // a test's own numbers, or nil
+	runs       int          // how many runs have started: the number of the last
+	sparBonus  bool         // runs have the bonus wave
 
 	// dungeons are the dungeon runs going on (dungeon.go, #324), each in a
 	// world of its own. dungeonTier is the dungeons, nil for the built-in
@@ -674,6 +684,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		p.prev, p.pos, p.yaw, p.aim, p.rise = p.pos, r.Pos, r.Yaw, r.Aim, r.Rise
 		s.dirty = s.dirty || p.in == proto.Land
 		s.tell(p, p.shown())
+		s.checkRing(p)
 		s.findRooms(p)
 		return 0
 	case proto.Travel:
@@ -706,6 +717,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Hold:
 		s.hold(p, r)
+		return 0
+	case proto.DuelAct: // #635
+		s.duelRequest(p, r)
 		return 0
 	case proto.Spar:
 		s.sparRequest(p, r.Act)

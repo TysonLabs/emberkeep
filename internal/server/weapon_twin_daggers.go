@@ -527,7 +527,7 @@ func (s *Server) tickButtons() {
 func (s *Server) sewUp(g *spot, d combat.Needle) {
 	var on []*thing
 	for _, t := range s.things {
-		if t.brain != nil && s.mayHurt(g.by, t, s.now) && s.inside(t.in, g.area(), t.pos, t.girth) {
+		if t.fair() && s.mayHurt(g.by, t, s.now) && s.inside(t.in, g.area(), t.pos, t.girth) {
 			on = append(on, t)
 		}
 	}

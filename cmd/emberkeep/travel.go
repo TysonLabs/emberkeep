@@ -277,8 +277,14 @@ func (s *scene) noLand() {
 // where the prompt would cover the ground under the player's feet, where
 // telegraphs show.
 func (g *game) promptWord() string {
+	if g.duelWord() != "" {
+		return "" // F answers the duel card before taking a hand.
+	}
 	if w, use := g.weaponUses(); use != nil {
 		return w // in a fight too: a friend holds out a hand (#469)
+	}
+	if g.duel.on && g.at.realm == proto.Grounds && g.duel.side(me) >= 0 {
+		return "" // the duel's card has its keys (#635)
 	}
 	if h, ok := g.questHere(); ok {
 		return h.word // F there talks, takes or uses for a quest (#464)

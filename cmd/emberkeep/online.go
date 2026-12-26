@@ -432,6 +432,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnSpot(e)
 			g.weaponHears(e) // a Ski Jump throws its keeper (#469)
 		case proto.Mended:
+			g.duelHears(e)
 			g.learnMended(e)
 			g.healFelt(e)
 		case proto.Guarded:
@@ -535,6 +536,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.creatureEvent(e)
 		default:
 			if !g.weaponHears(e) && !g.questHears(e) && !g.mixesHear(e) && !g.partsHear(e) && !g.giantHears(e) && !g.partyHears(e) && !g.dungeonHears(e) {
+				g.duelHears(e) // #635
 				g.sparHears(e)
 			}
 		}

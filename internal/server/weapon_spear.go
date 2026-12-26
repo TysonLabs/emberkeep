@@ -104,7 +104,7 @@ func (s *Server) spearStare(p *player, b blow) bool {
 	along := func(t *thing) float64 { return (t.pos[0]-b.from[0])*cos + (t.pos[2]-b.from[2])*sin }
 	var near *thing
 	for _, t := range s.things {
-		if t.brain != nil && s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) && (near == nil || along(t) < along(near)) {
+		if t.fair() && s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) && (near == nil || along(t) < along(near)) {
 			near = t
 		}
 	}
@@ -292,7 +292,7 @@ func (s *Server) spearFences() {
 		def, _ := combat.Own[combat.SpearFence](f.skill)
 		for _, t := range slices.Clone(s.things) {
 			last, was := f.bounced[t]
-			if t.steady() || was && s.now < last+def.Every || !s.mayHurt(f.by, t, s.now) {
+			if t.steady() && t.of == nil || was && s.now < last+def.Every || !s.mayHurt(f.by, t, s.now) {
 				continue
 			}
 			for _, o := range s.parts.solids {

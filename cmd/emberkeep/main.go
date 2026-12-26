@@ -667,6 +667,7 @@ type game struct {
 	// it, or nil outside one. sparUI is what outlives a run: the clock and
 	// the Sparring screen that is open.
 	spar   *sparring
+	duel   duelSeen // the duel in the ring (#635, duel.go)
 	sparUI sparUI
 	brush  int // the brush: its size in small cubes on each side (build.Brushes)
 	// bar is the build bar's 8 slots, as the server keeps them (#311,
@@ -2461,6 +2462,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// Tab opens the Game Guide and closes it (guide.go), and F uses
 			// what is near (usekey.go, #507).
 			if free && !g.sparUI.open() && !g.dungeonModal() && loading.done() {
+				if rl.IsKeyPressed(rl.KeyN) && !g.at.menu {
+					g.duelNo() // #635
+				}
 				if rl.IsKeyPressed(rl.KeyTab) {
 					g.toggleGuide()
 				} else if rl.IsKeyPressed(rl.KeyF) {

@@ -60,7 +60,7 @@ func (g *game) gatherLook(who int, seed uint32, at [3]float64, yaw float64, plac
 	from := g.sclock.server(g.now())
 	hit := s.Act.HitTime()
 	g.blowSpots = append(g.blowSpots, blowSpot{
-		look: spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), ability: "gather_" + f.ID(), fxOnly: true, friend: friend(who), level: g.weaponLevel(who, f)},
+		look: spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), ability: "gather_" + f.ID(), fxOnly: true, friend: g.faint(who), level: g.weaponLevel(who, f)},
 		who:  who, seed: seed, from: from, until: from + hit, follow: true, ride: true, timed: true, began: from, hitAt: hit,
 	})
 }

@@ -99,7 +99,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `volley`, `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
-| `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
+| `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`, `end1`, `end2`, `end3`, or a friendly duel: `duel-page`, `duel-asked`, `duel-count`, `duel-fight`, `duel-out` or `duel-over`. `-spar-at SECONDS` takes the picture that long after the event |
 | `-hits` | With `-screenshot -grounds`: land blows on the dummy just before the picture, to check how a hit looks |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
 | `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |
@@ -847,6 +847,9 @@ on. They are the first place of the game that is not the land.
   **Sparring**, and its **Ready to spar?** button opens "Ready to spar?". Sparring
   needs a server that runs it; see "How to try Sparring" in
   [Playtesting](docs/playtest.md).
+- **Friendly duels:** with a friend on the sand, the same page asks them for a
+  duel, 1 v 1 or 2 v 2. They press **F** to accept or **N** to refuse. A duel
+  costs nothing. See [Friendly duels](docs/server.md#friendly-duels).
 
 ## What makes it different
 

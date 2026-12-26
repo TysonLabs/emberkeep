@@ -282,8 +282,9 @@ func (s *Server) runOf(p *player) *run {
 	return nil
 }
 
-// inRun says whether a player is in a run of either kind.
-func (s *Server) inRun(p *player) bool { return s.runOf(p) != nil }
+// inRun says whether a player is in a run of either kind, or in a round of a
+// duel (#635).
+func (s *Server) inRun(p *player) bool { return s.runOf(p) != nil || s.dueling(p) }
 
 // tellRun queues an event for every player in the run.
 func (s *Server) tellRun(e proto.Event) {
@@ -309,6 +310,9 @@ func (s *Server) sparRequest(p *player, act int) {
 	case proto.SparStart:
 		if s.spar != nil || p.in != proto.Grounds || math.Hypot(p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ) > proto.SparReach {
 			return
+		}
+		if s.duel != nil && s.duel.phase != proto.DuelAsked {
+			return // the ring is taken (#635)
 		}
 		for _, o := range s.players {
 			s.tryOver(o) // Sparring is played with one's own (#469)
@@ -340,6 +344,9 @@ func (s *Server) sparRequest(p *player, act int) {
 // A run that was on the end screen is over, and the carved ground grows
 // back.
 func (s *Server) startRun(players []*player) {
+	if s.duel != nil {
+		s.freeRing() // a challenge nobody took yet does not hold the ring (#635)
+	}
 	s.runs++
 	waves := 3
 	if s.sparBonus {
@@ -398,6 +405,7 @@ func (p *player) vitals() proto.Vitals {
 // player who leaves may leave only downed players, who then get up
 // together.
 func (s *Server) leaveRun(p *player) {
+	s.quitDuel(p) // #635
 	r := s.spar
 	if r == nil || !r.has(p) {
 		return

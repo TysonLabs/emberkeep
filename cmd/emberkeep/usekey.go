@@ -31,6 +31,9 @@ func (g *game) pressUse() {
 		}
 		return
 	}
+	if g.useDuel() {
+		return // #635
+	}
 	if _, use := g.weaponUses(); use != nil {
 		use() // a friend's hand (#469)
 		return

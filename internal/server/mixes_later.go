@@ -305,7 +305,7 @@ func (s *Server) clouds(m *combat.Mix, p *player, b blow) bool {
 		if hide := g.skill.Spot.Hide; hide > 0 {
 			until := g.until + hide
 			s.keepersIn(g.in, g.area(), func(o *player) {
-				if until > o.parts.hiddenUntil {
+				if until > o.parts.hiddenUntil && s.mayHelp(g.by, o) {
 					o.parts.hiddenUntil = until
 					s.status(o, proto.StatusHidden, g.by.number, 0, until)
 				}

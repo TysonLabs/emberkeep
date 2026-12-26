@@ -912,7 +912,9 @@ Examples from issue #120, all melee:
 - Ground shapes are not blocked by walls in v1.
 
 **9. Friendly fire.** There is no friendly fire. Healing shapes affect
-allies only.
+allies only. The one case where keepers hurt each other is a friendly duel
+(#635) that both sides accepted, inside the sparring ring, while its round is
+fought: see "Friendly duels" in [the server](server.md).
 
 **10. Trade-offs**
 

@@ -172,6 +172,9 @@ func (s *Server) mixed(m *combat.Mix, k castKey, g *spot, pos [3]float64, at flo
 	}
 	c.told = append(c.told, m.ID)
 	s.tellIn(k.by.in, nil, proto.Mixed{Mix: m.ID, Who: k.by.number, With: with.number, Pos: pos, At: at})
+	if s.dueling(k.by) {
+		return
+	}
 	s.foundMix(k.by, with, m.ID)
 	s.lanternMixed(k.by, with) // the party's lantern (#485)
 }
@@ -466,7 +469,7 @@ func (s *Server) hurtAhead(f *shot, reach float64) (out [3]float64, ok bool) {
 	best := carryAssist(f.skill.Shot)
 	var hurt [][3]float64
 	for _, o := range s.players {
-		if f.hurtFriend(o) {
+		if f.hurtFriend(o) && s.mayHelp(f.by, o) {
 			hurt = append(hurt, chest(o.pos))
 		}
 	}
