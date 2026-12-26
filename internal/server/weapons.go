@@ -266,7 +266,7 @@ func (s *Server) around(p *player, b blow) {
 // ignite starts a burn on a creature a player's skill hit at a moment;
 // the dummy does not burn. A nil burn is none.
 func (s *Server) ignite(p *player, t *thing, b *combat.Burn, when float64) {
-	if b != nil && t.kind != proto.Dummy {
+	if b != nil && (t.kind != proto.Dummy || t.of != nil) {
 		s.burns = append(s.burns, &burn{t: t, by: p, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
 	}
 }
@@ -278,6 +278,9 @@ func (s *Server) ignite(p *player, t *thing, b *combat.Burn, when float64) {
 func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	if t.in != p.in || t.hidden {
 		return false
+	}
+	if t.of != nil {
+		return s.rivals(p, t.of, at) // #635
 	}
 	if t.kind == proto.Dummy {
 		return true
@@ -303,9 +306,16 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 // hurtHard is hurtBy for a hit that may be a critical one: a proto.CritJump
 // or another (critical). The harm has the crit's share in it already.
 func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit int) bool {
+	if t.of != nil {
+		s.duelStruck(p, t, harm, at) // a rival in a duel, who is never defeated (#635)
+		return false
+	}
 	foe := t.kind != proto.Dummy
 	weak, raw := glowing(t, at), harm
 	harm = s.against(p, t, harm)
+	if foe && harm > 0 && !t.brain.shelled(at) {
+		s.bossOpens(t) // #635
+	}
 	harm = min(weakened(t, harm, at), t.health) // the end boss's glow (#325)
 	if foe && t.brain.shelled(at) {
 		harm = 0 // the blow bounces off the shell
@@ -315,6 +325,7 @@ func (s *Server) hurtHard(p *player, t *thing, harm int, at float64, cause, crit
 	}
 	t.health -= harm
 	if foe && harm > 0 {
+		t.bossHit(at)                    // #635
 		s.diaryHit(p, t, harm)           // #622
 		s.friendHit(p, t, at)            // #469
 		s.ownHurts(p, t, raw, at, cause) // Little Boo, Static Socks
@@ -710,7 +721,7 @@ func (s *Server) spotTick(g *spot, at float64) {
 	if sp.Friendly() {
 		s.mendThings(g, at) // the thirsty flowers of a quest (#468)
 		for _, o := range s.players {
-			if !o.here || o.in != g.in || !s.inside(o.in, area, o.pos, physics.HalfWidth) || g.on != nil && o != g.on {
+			if !o.here || o.in != g.in || !s.inside(o.in, area, o.pos, physics.HalfWidth) || g.on != nil && o != g.on || !s.mayHelp(g.by, o) {
 				continue
 			}
 			if o.down && sp.Revive && g.helps(o) {
@@ -760,7 +771,7 @@ func (s *Server) spotHarm(g *spot, harm int, at float64) {
 func (s *Server) mend(p, by *player, heal int) {
 	most := p.vitals().Most
 	heal = min(heal, most-p.health)
-	if heal <= 0 {
+	if heal <= 0 || !s.mayHelp(by, p) {
 		return
 	}
 	p.health += heal

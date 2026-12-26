@@ -104,7 +104,7 @@ func (g *game) sipLook(who int, seed uint32, at [3]float64, s *combat.Skill) {
 	}
 	from := g.sclock.server(g.now()) + s.Act.HitTime()
 	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: 0.9, id: int(seed), ability: skillLooks[s.ID].around, fxOnly: true,
-		friend: friend(who), faint: friend(who), level: g.weaponLevel(who, g.familyOf(who))},
+		friend: g.faint(who), faint: g.faint(who), level: g.weaponLevel(who, g.familyOf(who))},
 		who: who, seed: seed, from: from, until: from + s.Sip.Seconds, follow: true, ride: true})
 }
 

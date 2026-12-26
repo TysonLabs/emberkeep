@@ -57,9 +57,14 @@ const (
 	DuelFighting = 1
 	DuelOver     = 2
 	DuelPhases   = 3
+	// DuelAsked is a challenge that waits for the answers of those in Teams,
+	// until Until. Only they hear of it. Teams[0][0] asked.
+	DuelAsked = 3
 )
 
-// Duel says how a duel is, when it changes. Only keepers in Teams of the
+// Duel says how a duel is, when it changes. A DuelOver with Until 0 is its
+// last word: the ring is free, or the challenge is off. With an Until the ring
+// waits so long for a DuelRematch of each of them. Only keepers in Teams of the
 // same duel can hurt each other, while it is DuelFighting.
 type Duel struct {
 	Run, Phase  int

@@ -102,7 +102,7 @@ func (b *beast) boneAt(w *attacking, m creature.BoneMark, due, size, dt float64)
 	played, _ := b.kind.Played(w.attack)
 	anim.PlayAttackAt(w.attack, math.Min(m.At, math.Nextafter(played.RecoverEnd, 0)), w.toArea)
 	stance, lift := anim.Stance(nil)
-	f := w.attack.Forward(due, w.toArea)
+	f := w.attack.Forward(w.attack.Clock(due, w.shift), w.toArea)
 	sin, cos := math.Sincos(w.facing)
 	who := figure.Figure{
 		Model: &figure.Model{Kind: b.kind, Rig: b.kind.Rig},

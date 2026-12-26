@@ -369,6 +369,7 @@ func (g *game) sparHears(e proto.Event) bool {
 func (g *game) sparReset() {
 	g.spar = nil
 	g.sparUI = sparUI{}
+	g.duel = duelSeen{equal: g.duel.equal} // #635
 }
 
 // sparState takes where the run is.
@@ -598,7 +599,7 @@ func (g *game) fightRun() *sparring {
 // the player is down. The body stays where it fell until the server puts
 // it on the ring's edge.
 func (g *game) held(in physics.Input) physics.Input {
-	if g.downed() {
+	if g.downed() || g.dueling() && g.duel.said.Phase == proto.DuelCounting {
 		return physics.Input{Yaw: in.Yaw}
 	}
 	return in
@@ -609,6 +610,7 @@ func (g *game) sparPass(dt float64) {
 	if !(dt > 0) {
 		return
 	}
+	g.duelPass() // #635
 	s := g.fightRun()
 	if s == nil {
 		return
@@ -701,6 +703,10 @@ func (g *game) sparBack() {
 // screen, or "Leave sparring" in the game menu. The player stays where
 // they are, in the grounds.
 func (g *game) sparLeave() {
+	if g.dueling() {
+		g.tell(proto.DuelAct{Act: proto.DuelLeave}) // #635
+		return
+	}
 	if g.spar == nil {
 		return
 	}
@@ -892,6 +898,7 @@ func fadedBy(c color.RGBA, share float32) color.RGBA {
 // drawSparOver draws what Sparring shows over the world during a run: the
 // marks over friends who are down, the banner and "Up you get!".
 func (s *scene) drawSparOver(g *game, cam *flycam.Camera) {
+	s.drawDuel(g, cam) // #635
 	sp := g.spar
 	if sp == nil {
 		return
@@ -1187,9 +1194,10 @@ var sparScreens = map[string]float64{
 	"wave1": 1, "wave2": 1, "wave3": 1, "wave4": 1, "clear": 1.4, "won": 1,
 	"dodge": 0.09, "hurt": 0.1, "up": 0.5, "friend": 0.5,
 	"end1": 2, "end2": 2, "end3": 2,
+	"duel-page": 0.5, "duel-asked": 0.5, "duel-count": 0.5, "duel-fight": 0.2, "duel-out": 0.2, "duel-over": 0.5,
 }
 
-const sparScreenNames = "ready, ready-later, teach, wave1 to wave4, clear, won, dodge, hurt, up, friend, end1, end2 or end3"
+const sparScreenNames = "ready, ready-later, teach, wave1 to wave4, clear, won, dodge, hurt, up, friend, end1, end2, end3, or duel-page, duel-asked, duel-count, duel-fight, duel-out or duel-over"
 
 // showSpar puts the game in a Sparring screen as the server's events
 // would, then lets at seconds pass (a negative at: until it is settled).
@@ -1247,6 +1255,8 @@ func showSpar(g *game, name string, at float64) {
 		p := [3]float64{g.player.Pos[0] + cos*6, g.player.Pos[1], g.player.Pos[2] + sin*6}
 		g.hear([]proto.Event{proto.Player{Who: me + 1, Name: "Keeper", Pos: p, Yaw: g.turned + math.Pi}})
 		g.hear([]proto.Event{proto.Downed{Who: me + 1, At: t0, UpAt: t0 + 3}})
+	case "duel-page", "duel-asked", "duel-count", "duel-fight", "duel-out", "duel-over":
+		showDuel(g, name, func(e ...proto.Event) { g.hear(e) }, t0) // #635
 	case "end1", "end2", "end3":
 		dodges := map[string]int{"end1": 2, "end2": 6, "end3": 9}[name]
 		state(proto.SparFight, 3, 3)

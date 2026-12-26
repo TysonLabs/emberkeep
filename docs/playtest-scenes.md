@@ -38,7 +38,7 @@ A line over the fighting bar says what to do. A wrong flag stops the game before
 | `weapons` | The weapon types unlocked, the first one in hand: `id`, and if wanted `level`, `twists`, `mastery`, `bar` |
 | `gear` | Pieces worn, or carried with `pack`: see [Gear in a scene](#gear-in-a-scene) |
 | `essence`, `fragments`, `embers`, `materials` | What the keeper carries. A material is one of `gear.json`, or a tier's: `meadow_copper_ore`, `crag_crystal_shard`, `bog_hide_moss_iron`, `amber_sap`, `ashen_obsidian_ingot`, `heartfire_dragon_scale` |
-| `place` | `zone` and `site` (a role of `encounters.json`) with `nth`; or `dungeon`, with `last_room`; or `spot`: `own_hearth`, `central_hearth`, `training_grounds` |
+| `place` | `zone` and `site` (a role of `encounters.json`) with `nth`, and with `banner` to start before the site's Heroic Challenge banner; or `dungeon`, with `last_room`; or `spot`: `own_hearth`, `central_hearth`, `training_grounds` |
 | `hour` | The hour of the day |
 | `party` | Creatures at the encounter sites have the health for this many keepers. Dungeons keep to those who are there |
 | `creatures`, `no_creatures` | Others at the place's site, any kind in any zone, with `level` and `count`; or none at any site |
@@ -79,7 +79,11 @@ leaders drop. The pack holds pieces to wear and to salvage, and materials to mak
 
 **The scene for the waystones** is `waystones`: a keeper by the Hearth Waystone. They walk to the Meadowlands (about 120 blocks), light its waystone, travel home and back, and try to leave a fight. A waystone that is lit stays lit: play it in a new world to light it again.
 
+**The scene for the Starter Weapon Rack** is `starter_rack`: a keeper with bare hands in the courtyard. Press F by the rack and pick a weapon. F5 empties their hands again, to pick another.
+
 **The scene for the Bow** is `bow_shots`: a keeper with the Bow before eight Sproutlings and two Acorn Slingers, near and far. Tap, hold until the gold ring closes, and press 1.
+
+**The scene for the Heroic challenges** is `heroic_crystal_troll`: a keeper before the Crystal Troll's banner, which is off. Press F at it and fight. Play it again without the banner to compare. A best time stays in that playtest world.
 
 **The scene for the Fire Staff** is `staff_shots`: a keeper with the staff before eight Sproutlings, one Acorn Slinger and one Swamp Bear. Shoot, let them come close, and press 1. The small ones fly back, and the bear hardly moves.
 

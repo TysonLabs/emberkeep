@@ -99,6 +99,8 @@ several seeds and places.
 
 **Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
 
+**A Heroic Challenge banner** for the Swamp Bear, at one of its three sites stands beside a path ([Banners](world_hex_map.md#heroic-challenge-banners)).
+
 ## What it is built of
 
 Fourteen block types, `world.Peat` to `world.LilyPad`, at the end of the list. The

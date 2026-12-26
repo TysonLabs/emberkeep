@@ -156,6 +156,7 @@ func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, y
 	}
 	s.meet(p)
 	if to == proto.Grounds {
+		s.joinDuel(p) // #635
 		s.joinGrounds(p)
 	}
 }

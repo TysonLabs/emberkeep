@@ -94,7 +94,7 @@ func (s *Server) tickFlowers() {
 			return false
 		}
 		for _, t := range s.things {
-			if t.brain == nil || f.held[t] || s.now < t.pinUntil || !s.mayHurt(f.by, t, s.now) ||
+			if !t.fair() || f.held[t] || s.now < t.pinUntil || !s.mayHurt(f.by, t, s.now) ||
 				!slices.ContainsFunc(f.of, func(o *solid) bool { return o.in == t.in && o.area.Inside(t.pos, t.girth+spearNear) }) {
 				continue
 			}
@@ -169,7 +169,7 @@ func (s *Server) guests(p *player, reach float64) (out []guest) {
 		}
 	}
 	for _, o := range s.players {
-		if o != p && o.here && o.in == p.in && !o.down && o.health < o.most() {
+		if o != p && o.here && o.in == p.in && !o.down && s.mayHelp(p, o) && o.health < o.most() {
 			add(guest{o, chest(o.pos), float64(o.health) / float64(o.most())})
 		}
 	}

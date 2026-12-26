@@ -317,7 +317,7 @@ func (s *Server) passOn(g *spot) {
 	}
 	reach := combat.Area{Form: combat.Circle, At: g.at, Radius: d.Reach}
 	hurt := func(o *player) bool {
-		return o.here && o.in == g.in && !o.down && o.health < o.most() && s.inside(o.in, reach, o.pos, physics.HalfWidth)
+		return o.here && o.in == g.in && !o.down && s.mayHelp(g.by, o) && o.health < o.most() && s.inside(o.in, reach, o.pos, physics.HalfWidth)
 	}
 	var to *player
 	share := func(o *player) float64 { return float64(o.health) / float64(o.most()) }
@@ -370,7 +370,7 @@ func (s *Server) holdEmber(o *ember) bool {
 	}
 	var to *player
 	for _, p := range s.players {
-		if p.here && p.in == o.in && !p.down && 2*(p.most()-p.health) >= o.def.Heal && s.inside(p.in, near, p.pos, 0) && (p != o.by || o.apart) &&
+		if p.here && p.in == o.in && !p.down && s.mayHelp(o.by, p) && 2*(p.most()-p.health) >= o.def.Heal && s.inside(p.in, near, p.pos, 0) && (p != o.by || o.apart) &&
 			(to == nil || flat(p.pos, o.said.Pos) < flat(to.pos, o.said.Pos)) {
 			to = p
 		}

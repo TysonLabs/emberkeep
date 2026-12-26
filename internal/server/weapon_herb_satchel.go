@@ -88,7 +88,7 @@ func (s *Server) mostHurt(p *player, within float64) (most *player) {
 	}
 	best := 1.0
 	for _, o := range s.players {
-		if o == p || !o.here || o.in != p.in || o.down || flat(o.pos, p.pos) > within {
+		if o == p || !o.here || o.in != p.in || o.down || !s.mayHelp(p, o) || flat(o.pos, p.pos) > within {
 			continue
 		}
 		if share := float64(o.health) / float64(o.vitals().Most); share < best {
@@ -188,7 +188,7 @@ func (s *Server) tickCups() {
 			return false
 		}
 		for _, p := range s.players {
-			if p.here && p.in == u.in && !p.down && ps.carried[p] == 0 && flat(p.pos, u.said.Pos) <= cupReach && math.Abs(p.pos[1]-u.said.Pos[1]) < physics.Height {
+			if p.here && p.in == u.in && !p.down && s.mayHelp(u.by, p) && ps.carried[p] == 0 && flat(p.pos, u.said.Pos) <= cupReach && math.Abs(p.pos[1]-u.said.Pos[1]) < physics.Height {
 				if ps.carried == nil {
 					ps.carried = map[*player]int{}
 				}

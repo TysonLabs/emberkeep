@@ -59,7 +59,7 @@ func (s *Server) stampOverdue(p *player, b blow) bool {
 	area := combat.Area{Form: combat.Circle, At: b.point, Radius: sp.Radius}
 	var near []*thing
 	for _, t := range s.things {
-		if t.brain != nil && s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) {
+		if t.fair() && s.mayHurt(p, t, b.lands) && s.inside(t.in, area, t.pos, t.girth) {
 			near = append(near, t)
 		}
 	}
@@ -369,7 +369,7 @@ func (s *Server) shakeGlobe(p *player, b blow) bool {
 		}
 		s.showArea(g.in, p, b.family, b.n, twistLook(b.skill), g.area(), b.lands, b.lands+shakeShown)
 		for _, t := range s.things {
-			if t.brain != nil && s.mayHurt(p, t, b.lands) && s.inside(t.in, g.area(), t.pos, t.girth) {
+			if t.fair() && s.mayHurt(p, t, b.lands) && s.inside(t.in, g.area(), t.pos, t.girth) {
 				s.toss(t, d.Toss, b.lands)
 			}
 		}

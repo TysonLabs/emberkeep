@@ -47,6 +47,9 @@ func (p *player) toldGear(act proto.GearAct, piece uint32, why proto.Refusal) {
 
 // gearStats gives what a keeper's worn gear gives them now.
 func (s *Server) gearStats(p *player) gear.Stats {
+	if p.equal {
+		return gear.Stats{} // #635
+	}
 	return s.gearTuning().Stats(p.kit, p.char.Hand)
 }
 
@@ -65,7 +68,12 @@ func (s *Server) might(p *player) gear.Might {
 
 // most gives a keeper's most health: playerMost, and what their keeper
 // level and their gear add.
-func (p *player) most() int { return playerMost + p.extra }
+func (p *player) most() int {
+	if p.equal {
+		return playerMost // #635
+	}
+	return playerMost + p.extra
+}
 
 // refusal gives the Refusal for a gear error.
 func refusal(err error) proto.Refusal {

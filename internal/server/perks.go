@@ -24,7 +24,7 @@ type perkHit struct {
 }
 
 // wears says whether a keeper has a perk now.
-func (p *player) wears(perk string) bool { return p.kit.HasPerk(perk, p.char.Hand) }
+func (p *player) wears(perk string) bool { return !p.equal && p.kit.HasPerk(perk, p.char.Hand) }
 
 // within says whether two places are within so many blocks, along the ground and
 // up and down.

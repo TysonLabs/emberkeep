@@ -60,6 +60,9 @@ func (d *director) hears(g *game, e proto.Event) {
 			d.cue("codex.found", e.Pos) // the chime of fast travel (#633)
 			break
 		}
+		if g.duel.round() {
+			break // both sides are put in their places (#635)
+		}
 		d.cue("hits.revive", e.Pos)
 	case proto.Mended:
 		if at, ok := d.of(g, e.Who); ok && e.Heal > 0 {
@@ -109,6 +112,10 @@ func (d *director) hears(g *game, e proto.Event) {
 		d.found(e.Found)
 	case proto.Party:
 		d.party(g, e)
+	case proto.Duel:
+		if e.Phase == proto.DuelFighting {
+			d.stamped(g, "progress.run_start", d.ears, e.From) // #635: the horn
+		}
 	case proto.SparState:
 		d.sparred(g, e)
 	case proto.Dodged:

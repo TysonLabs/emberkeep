@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "note": "The Heroic challenges (#635). Every number is a first value for the playtest. health, harm, wait and warning multiply the boss's own: its whole health, the harm of its hits, its rest between two attacks and the warning before each hit. No warning is made shorter than least_warning_s, and one that is shorter already stays as it is. What a Heroic boss drops is heroic_leader and heroic_boss in gear/catalogue.json. Each boss has one banner: by the site of its role that a path comes nearest to.",
+  "health": 1.5,
+  "harm": 1.3,
+  "wait": 0.8,
+  "warning": 0.85,
+  "least_warning_s": 0.7,
+  "bosses": [
+    {"creature": "swamp_bear", "name": "Swamp Bear", "zone": "bubbling_bog", "site": "roam"},
+    {"creature": "crystal_troll_boss", "name": "Crystal Troll", "zone": "goblin_crags", "site": "arena"},
+    {"creature": "amber_treant", "name": "Amber Treant", "zone": "whispering_amberwood", "site": "roam"},
+    {"creature": "elder_owlbear", "name": "Elder Owlbear", "zone": "whispering_amberwood", "site": "arena"},
+    {"creature": "ashen_dread_knight", "name": "Ashen Dread Knight", "zone": "dragons_mountain_keep", "site": "court"}
+  ]
+}
