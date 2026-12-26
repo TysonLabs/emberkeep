@@ -342,7 +342,7 @@ func (s *Server) follow(t *thing) {
 	b := t.brain
 	a := b.attack
 	if !t.rooted() {
-		f := a.Forward(s.now-b.start, b.toArea)
+		f := a.Forward(a.Clock(s.now-b.start, b.shift), b.toArea)
 		to := [3]float64{b.from[0] + b.way[0]*f, b.from[1], b.from[2] + b.way[1]*f}
 		if a.Leap && a == manners[t.kind].special {
 			// A tick can cross a whole stair. Walk the same steps as canLeap.
@@ -792,6 +792,7 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	if a.Lob > 0 {
 		shift = a.Flight(flat(area.At, t.pos))
 	}
+	shift += t.heroicShift(a) // #635
 	// Noted as it starts, so a special that is broken off is used up too.
 	if b := t.brain; a == manners[t.kind].special {
 		b.attacked, b.specialAt = false, s.now+a.RecoverEnd+shift+a.Cooldown

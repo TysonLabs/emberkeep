@@ -63,6 +63,12 @@ var Movement embed.FS
 //go:embed knockback/*.json
 var Knockback embed.FS
 
+// Duel holds the numbers of friendly duels: duel/duel.json, read by
+// internal/duel (#635). See "duel/duel.json" in docs/tooling.md.
+//
+//go:embed duel/*.json
+var Duel embed.FS
+
 // Rack holds the weapons of the Starter Weapon Rack: rack/rack.json, read by
 // internal/rack (#609). See "rack/rack.json" in docs/tooling.md.
 //

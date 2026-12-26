@@ -253,3 +253,23 @@ func TestFightBarBowCodexNamesVolley(t *testing.T) {
 		t.Fatalf("the Bow should identify Volley even on a saved bar: %s", body)
 	}
 }
+
+// The staff's own case of it: Pip's bucket asks for Burning Ground (#606). A
+// keeper who chose a bar keeps it, and one who never did has Arcane Nova first.
+func TestFightBarStaffKeepsWhatWasChosen(t *testing.T) {
+	g, _ := comboGame(t)
+	g.wield(progress.FireStaff)
+	w := combat.Of(progress.FireStaff)
+	if got := g.skillBar(); got[0] != w.Signature || got[1] != 1 {
+		t.Errorf("a bar never chosen: %v", got)
+	}
+	g.quests.journal = quest.Journal{Quests: []quest.Entry{{ID: "burn_the_soup", Step: "big_fire"}}}
+	if got := g.skillBar(); got[0] != 1 || got[1] != w.Signature {
+		t.Errorf("while the bucket asks: %v", got)
+	}
+	g.quests.journal = quest.Journal{}
+	mine := [progress.BarSlots]int{1}
+	if got := w.Bar(1, w.Loadout(mine)); got != mine {
+		t.Errorf("a chosen bar became %v", got)
+	}
+}

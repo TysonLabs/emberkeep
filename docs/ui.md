@@ -493,7 +493,7 @@ tooltip, and Dodge is a small pill after them.
   whichever skill the keeper put there.
 - **Each weapon's slots** (#321): the basic attack and the signature
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
-  Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
+  Arrows, Lantern Bolt and Burning Ground, Ember Wave and Ring of Embers.
   Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
   `iconArt` in `icons.go`, #341). The Herb Satchel's six (#468: seeds off
   a trowel, a teapot and a cup, each with a sky plus, a green cloud, the
@@ -762,10 +762,34 @@ centred on the screen.
 - `-screenshot … -grounds -spar-screen NAME` takes a picture of a screen,
   driven by the same events the server sends: `ready`, `ready-later`,
   `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`,
-  `end1`, `end2` or `end3`. `-spar-at SECONDS` takes it that long after
+  `end1`, `end2`, `end3`, or `duel-page`, `duel-asked`, `duel-count`,
+  `duel-fight`, `duel-out` or `duel-over`. `-spar-at SECONDS` takes it that long after
   the event, to check a motion. It sets `-fight`.
 - **Not built:** a drawn downed pose, and hover growing to 1.04 (hover
   never changes size, see "Motion and time").
+
+### Friendly duels
+
+A duel between keepers in the sparring ring (#635). Code:
+`cmd/emberkeep/duel.go`; the rules are in [Friendly duels](server.md#friendly-duels).
+
+- **Asking:** the Guide's Sparring page lists the others on the sand, each with
+  **1 v 1** and **2 v 2** (which needs four on the sand), and an
+  **Equal gear** button.
+- **The card** at the top of the screen says who asks, who fights, the time left
+  and the score. **F** accepts, and after a round asks for a rematch. **N** says
+  no. N does nothing during a round: the game menu's **Leave duel** leaves.
+- **The countdown:** a large 3, 2, 1 with a horn for each, then a longer horn.
+  The player cannot move or strike until then.
+- **In the round:** a name and a health bar stand over each of the others, a
+  rival's in coral (`ui.Danger`). Harm to a rival shows over them. Without
+  health a player reads "You are out!" and may walk.
+- **The board** beside the ring shows this session's wins and streaks: slate
+  `#14161C`, a hairline of muted gold. It hides from those in a round, for it
+  would lie over their rivals.
+- **Effects:** a friend's effects are drawn faint. A rival's are drawn whole
+  during the round (`game.faint`), in the keeper's own colours. Orange stays for
+  creatures. Design has not decided this yet.
 
 ### Ground shapes
 
@@ -880,11 +904,15 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     archer (#478; `docs/animation.md`, "The bow's string"). They are the
     bow's own, not an effect.
 - **The Fire Staff's effects** (#342, #353, #354):
-  - `fire_bolt`: a soft ribbon that narrows and fades to its tail, small
+  - `fire_bolt`, the Lantern Bolt: a soft ribbon of lantern gold (`#F5C451`)
+    that narrows and fades to its tail, small
     pixel-art embers that twinkle and cool from cream to amber gold
     (`#D9A441`) as they rise, and a glowing cream head. Where it hits, a
     soft pop: cream puffs that swell and fade, 14 cream sparks that cool
     to gold as they fly out and fall, pale gold stars and a thin ring.
+  - `arcane_nova` (#606): the lantern flares cool white for 120 ms, a gold
+    ring and a cream one run out from the body to the edge, and cream sparks
+    rise along it. No flames: it is light.
   - `burning_ground`: a circle of gold runes on the ground (below), with
     golden tongues of flame that flicker and lean (cream at the root,
     pale gold, gold, then amber at the tip) and embers that drift up.
@@ -1172,7 +1200,7 @@ with its regrow (#203). The crack decals that stood in for chips (step
   shakes the view (it never holds the body). The swing is light and the
   shield slam is heavy. The Bow, the Fire Staff and the Ember Censer
   feel their own hits (#356, `data/effects/feel.json`): an arrow is crisp
-  (30 ms, 1 px), a Fire Bolt and an Ember Wave a little harder, a tick of
+  (30 ms, 1 px), a Lantern Bolt (50 ms) and an Ember Wave a little harder, a tick of
   a placed circle or a burn soft or still, and a heal not at all.
 - A hit on a target is felt when the server says it landed (`Hurt` with
   the player's number). A slam is felt in the ground at the moment it
@@ -1657,6 +1685,21 @@ out in `cmd/internal/smallmap` (`whole.go`).
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
   `-screenshot`.
 
+### Heroic challenges
+
+`cmd/emberkeep/heroic.go` (#635) has the banners, their prompt and the best times.
+
+- **The banner** is gold and slate, never orange: that is for a boss's warnings. Off, it is slate with a dull gold sign.
+  On, it is gold with a slate sign, and a light glows on its pole. With Reduced motion the cloth is still.
+- **F** within 4 blocks turns it: **Turn Heroic on**, **Turn Heroic off**. While that boss is being fought the game says "Not now! Someone is fighting the …".
+- **Who is told:** those within 48 blocks and those in the party of the one who turned it, at once, with a toast.
+  Everyone else is told as they come within 48 blocks while it is on, once each time.
+- **The plate of best times** shows over the prompt at the banner: normal and Heroic, alone and party, each with the names or "No time yet".
+  The same plate shows within 1.8 blocks of the boss's pedestal in the Trophy & Keepsake Hall, from stage 3 on. A small gold and slate
+  plaque marks each of the five pedestals, in the order of `world/heroic.json`.
+- **A new best time** is a toast for everyone in the world.
+- **Pictures:** `-seed 7 -x 494 -z 834 -face 495.5,830.5 -fight -menu heroic -screenshot …` has every banner on and made-up times. The banner and the plaque are placeholders until Design's models.
+
 ### Game menu
 
 Built from issue #88 (design spec there; pictures in `design/menu/` on
@@ -1862,7 +1905,7 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
   signature skill and the skills of levels 2, 4, 6 and 8 (six for the Bow,
-  with Volley first, #606). An unlocked
+  with Volley first, and for the Fire Staff, with Arcane Nova first, #606). An unlocked
   tile has its picture (none yet for the new skills), "Lv n", its name,
   its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
   or a "Put on bar" button (a skill with a Twist on has a gold star and

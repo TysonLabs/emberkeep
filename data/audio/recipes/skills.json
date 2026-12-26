@@ -523,14 +523,14 @@
       "vary": {"semitones": 1, "gain": 0.1}
     },
     "skills.fire_bolt_start": {
-      "about": "Fire Bolt: a small flame grows at the tip of the staff for 0.45 s and is thrown",
+      "about": "Lantern Bolt: a small light grows at the tip of the staff for 0.18 s and is thrown",
       "seed": 11514,
       "layers": [
-        {"noise": {"colour": "pink"}, "length_ms": 446, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.88, 1500], [1, 260]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.88, "sharp": 1.1}, "waves": [{"hz": 17, "depth": 0.22}, {"hz": 5, "depth": 0.12}]}, "gain": 0.47},
-        {"grains": {"of": "noise", "per_second": 55, "low_hz": 1500, "high_hz": 7000, "grain_ms": 3}, "length_ms": 446, "envelope": {"swell": {"top": 0.85, "sharp": 0.8}}, "gain": 0.706},
-        {"tone": {"hz": {"points": [[0, 240], [1, 520]], "share": true, "ratio": true}, "harmonics": [1, 0.5, 0.3]}, "length_ms": 440, "envelope": {"swell": {"top": 0.88, "sharp": 1.4}}, "gain": 0.141},
-        {"noise": {"colour": "pink"}, "length_ms": 280, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.2, 2400], [1, 500]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.2, "sharp": 1.6}}, "at_ms": 430, "gain": 0.429, "vary": {"semitones": 1.5, "gain": 0.15}},
-        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 140, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 35}}, "at_ms": 446, "gain": 0.324}
+        {"noise": {"colour": "pink"}, "length_ms": 180, "filters": [{"pass": "band", "hz": {"points": [[0, 260], [0.88, 1500], [1, 260]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.88, "sharp": 1.1}, "waves": [{"hz": 17, "depth": 0.22}, {"hz": 5, "depth": 0.12}]}, "gain": 0.47},
+        {"grains": {"of": "noise", "per_second": 55, "low_hz": 1500, "high_hz": 7000, "grain_ms": 3}, "length_ms": 180, "envelope": {"swell": {"top": 0.85, "sharp": 0.8}}, "gain": 0.706},
+        {"tone": {"hz": {"points": [[0, 240], [1, 520]], "share": true, "ratio": true}, "harmonics": [1, 0.5, 0.3]}, "length_ms": 175, "envelope": {"swell": {"top": 0.88, "sharp": 1.4}}, "gain": 0.141},
+        {"noise": {"colour": "pink"}, "length_ms": 280, "filters": [{"pass": "band", "hz": {"points": [[0, 500], [0.2, 2400], [1, 500]], "share": true, "ratio": true}, "q": 1.2}], "envelope": {"swell": {"top": 0.2, "sharp": 1.6}}, "at_ms": 168, "gain": 0.429, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"tone": {"hz": {"points": [[0, 120]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 140, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 35}}, "at_ms": 180, "gain": 0.324}
       ],
       "peak": 0.8,
       "vary": {"semitones": 1, "gain": 0.1}
@@ -615,6 +615,39 @@
         {"grains": {"of": "noise", "per_second": 30, "low_hz": 1300, "high_hz": 6500, "grain_ms": 4}, "length_ms": 800, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 272.0}}, "gain": 0.536}
       ],
       "peak": 0.8,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "skills.arcane_nova_start": {
+      "about": "Arcane Nova: light is drawn in to the staff for 0.3 s",
+      "seed": 6061,
+      "layers": [
+        {"noise": {"colour": "pink"}, "length_ms": 300, "filters": [{"pass": "band", "hz": {"points": [[0, 250], [0.88, 1400], [1, 250]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.88, "sharp": 1.1}, "waves": [{"hz": 17, "depth": 0.22}, {"hz": 5, "depth": 0.12}]}, "gain": 0.442},
+        {"grains": {"of": "noise", "per_second": 60, "low_hz": 1500, "high_hz": 6500, "grain_ms": 3}, "length_ms": 300, "envelope": {"swell": {"top": 0.88, "sharp": 0.8}}, "gain": 0.627},
+        {"struck": {"material": "chime", "ring": 0.35}, "notes": [[69, 0.3, 0], [73, 0.5, 0], [76, 0.6, 0]], "gain": 0.0632, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "length_ms": 1060,
+      "peak": 0.8,
+      "fade_out_ms": 262,
+      "vary": {"semitones": 1, "gain": 0.1}
+    },
+    "skills.arcane_nova_hit": {
+      "about": "Arcane Nova: a round wave of light rolls out and pushes, with two chimes",
+      "seed": 6062,
+      "layers": [
+        {"tone": {"hz": {"points": [[0, 66]], "drop": {"by": 1.6, "ms": 18}}, "harmonics": [1, 0.25]}, "length_ms": 520, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 130}}, "gain": 0.651},
+        {"tone": {"hz": {"points": [[0, 158.4]], "drop": {"by": 1, "ms": 30}}, "harmonics": [1, 0.4, 0.15]}, "length_ms": 390, "envelope": {"hit": {"attack_ms": 2, "decay_ms": 78.0}}, "gain": 0.257},
+        {"noise": {"colour": "pink"}, "length_ms": 600, "filters": [{"pass": "low", "hz": {"points": [[0, 3800], [0.58, 300]], "share": true, "ratio": true}, "q": 0.7}, {"pass": "high", "hz": 55, "q": 0.7}], "envelope": {"hit": {"attack_ms": 4, "decay_ms": 120}}, "gain": 0.308},
+        {"noise": {"colour": "pink"}, "length_ms": 560, "filters": [{"pass": "band", "hz": {"points": [[0, 1500], [0.3, 350], [1, 1500]], "share": true, "ratio": true}, "q": 1}], "envelope": {"swell": {"top": 0.3, "sharp": 1.6}}, "gain": 0.443, "vary": {"semitones": 1.5, "gain": 0.15}},
+        {"noise": {"colour": "pink"}, "length_ms": 520, "filters": [{"pass": "band", "hz": {"points": [[0, 900], [0.25, 450], [1, 900]], "share": true, "ratio": true}, "q": 0.9}], "envelope": {"swell": {"top": 0.25, "sharp": 1.1}, "waves": [{"hz": 17, "depth": 0.22}, {"hz": 5, "depth": 0.12}]}, "at_ms": 30, "gain": 0.304},
+        {"grains": {"of": "noise", "per_second": 80, "low_hz": 1300, "high_hz": 6500, "grain_ms": 4}, "length_ms": 520, "envelope": {"hit": {"attack_ms": 0, "decay_ms": 176.8}}, "at_ms": 30, "gain": 0.646},
+        {"struck": {"material": "chime", "ring": 0.6}, "notes": [[74, 0.0, 0], [81, 0.06, 0]], "gain": 0.11, "vary": {"gain": 0.25, "at_ms": 20}}
+      ],
+      "bpm": 120,
+      "drive": 1.3,
+      "length_ms": 1170,
+      "peak": 0.8,
+      "fade_out_ms": 290,
       "vary": {"semitones": 1, "gain": 0.1}
     },
     "skills.fire_ring_start": {

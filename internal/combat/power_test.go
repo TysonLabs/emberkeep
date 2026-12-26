@@ -24,7 +24,7 @@ func TestWeaponDamageStrengthensTheNewHarm(t *testing.T) {
 func TestLevelledMakesEveryHarmMore(t *testing.T) {
 	bolt := &Of(progress.FireStaff).Basic
 	got := Levelled(bolt, 1.5, 1.2)
-	if got.Harm != int(math.Round(float64(bolt.Harm)*1.5)) || got.Shot.Burn.Harm != bolt.Shot.Burn.Harm*3/2 {
+	if got.Harm != int(math.Round(float64(bolt.Harm)*1.5)) || got.Shot.Burn.Harm != int(math.Round(float64(bolt.Shot.Burn.Harm)*1.5)) {
 		t.Errorf("bolt %d burn %d, from %d and %d", got.Harm, got.Shot.Burn.Harm, bolt.Harm, bolt.Shot.Burn.Harm)
 	}
 	if got.Shot == bolt.Shot || got.Shot.Burn == bolt.Shot.Burn || bolt.Harm != Of(progress.FireStaff).Basic.Harm {

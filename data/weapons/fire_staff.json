@@ -7,12 +7,23 @@
     "family": "Magic",
     "length_blocks": 0,
     "basic": {
-      "name": "Fire Bolt",
-      "note": "Shoot a bolt of fire!",
+      "name": "Lantern Bolt",
+      "note": "Shoot a bolt of golden light!",
       "clip": "staff-bolt",
-      "harm": 9,
+      "harm": 5,
       "wait_s": 0,
-      "shot": {"speed_blocks_s": 30, "range_blocks": 14, "width_blocks": 1.0, "assist_deg": 12, "burn": {"harm": 2, "ticks": 2, "every_seconds": 0.5}}
+      "shot": {"speed_blocks_s": 30, "range_blocks": 22, "width_blocks": 1.5, "assist_deg": 6, "burn": {"harm": 1, "ticks": 2, "every_seconds": 0.5}}
+    },
+    "signature": {
+      "id": "arcane_nova",
+      "name": "Arcane Nova",
+      "note": "Boom! A ring of light pushes small enemies away!",
+      "clip": "staff-nova",
+      "self": true,
+      "around": {"radius_blocks": 4.5},
+      "harm": 12,
+      "knock_blocks": 3,
+      "wait_s": 8
     },
     "skills": [{
       "id": "burning_ground",
@@ -63,7 +74,7 @@
       "cast": true,
       "harm": 3,
       "wait_s": 18,
-      "spot": {"range_blocks": 20, "radius_blocks": 4, "first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 0}
+      "spot": {"range_blocks": 20, "radius_blocks": 4, "first_harm": 35, "seconds": 3, "every_seconds": 0.5, "heal": 0}
     }],
     "twists": [
       [

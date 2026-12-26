@@ -6,12 +6,13 @@
       "name": "Fire Staff",
       "icon": "flame",
       "chips": ["Magic", "Weapon"],
-      "summary": "A staff that tells fire what to do.",
-      "body": "Shoot bolts, draw lines of fire and call down a star! Stay back, and burn many enemies at once.",
+      "summary": "A staff that tells light and fire what to do.",
+      "body": "Shoot quick golden bolts, draw lines of fire and call down a star! Arcane Nova pushes nearby enemies back. Strong ones move less. Bosses stand firm. Stay back, and burn many enemies at once.",
       "facts": [
         {"label": "Family", "value": "Magic"},
         {"label": "Best at", "value": "Many enemies"},
-        {"label": "Fire Bolt", "value": "9 harm, then burns"}
+        {"label": "Lantern Bolt", "value": "5 harm, then burns"},
+        {"label": "Arcane Nova", "value": "12 harm all round you, waits 8 s"}
       ],
       "unlock": {"type": "hold_weapon", "target": "fire_staff"},
       "locked_hint": "A long stick with a warm heart. Do not lean it on the curtains.",

@@ -142,7 +142,7 @@ func (s *Server) pegDown(f *shot, l combat.LacePegs, when float64) {
 	}
 	var near []*thing
 	for _, t := range s.things {
-		if t != f.on && t.brain != nil && s.mayHurt(f.by, t, when) && offBody(f.pos, t) <= l.Reach+t.girth {
+		if t != f.on && t.fair() && s.mayHurt(f.by, t, when) && offBody(f.pos, t) <= l.Reach+t.girth {
 			if _, _, blocked := solidBetween(s.blocksOf(f.in), f.pos, chest(t.pos)); !blocked {
 				near = append(near, t)
 			}

@@ -151,7 +151,7 @@ func (g *game) toggleGuide() {
 		return
 	}
 	g.closeLibrary()
-	if g.busy() || g.at.realm == proto.Grounds && g.spar != nil {
+	if g.busy() || g.at.realm == proto.Grounds && (g.spar != nil || g.dueling()) {
 		return
 	}
 	g.at.menu = true
@@ -334,10 +334,10 @@ func (s *scene) drawGuide(g *game) {
 		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Ready to spar?", ui.Primary, true) {
 			g.sparFromGuide()
 		}
-		s.drawWeaponHint(x, y+ui.ButtonHeight+3*barGap)
+		s.drawDuelPage(g, x, y+ui.ButtonHeight+2*barGap, wide) // #635
 	case e == guideSparring && g.at.realm == proto.Grounds:
 		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
-		s.drawWeaponHint(x, y+48)
+		s.drawDuelPage(g, x, y+48, wide) // #635
 	case e == guideGrounds || e == guideSparring:
 		s.drawWeaponHint(x, y) // from anywhere, as the docs say
 	case e == guideStats:

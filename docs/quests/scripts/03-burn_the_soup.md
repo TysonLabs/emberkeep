@@ -7,7 +7,7 @@
 | Needs | Nothing |
 | Place | The lesson ground (a scene) |
 | Time | 3 minutes |
-| Teaches | Fire Bolt, Burning Ground, choosing where fire goes |
+| Teaches | Lantern Bolt, Burning Ground, choosing where fire goes |
 | Gives | **Fire Staff**, 1 Memory |
 
 **The idea.** Light the fires under the pots. There is one rule on the recipe: do not burn the soup.
@@ -38,7 +38,7 @@ The staff on a rack; three small pots over cold wood; one bucket as big as a car
 
 - **Kind:** `use` · **Icon:** `pot_small` · **Where:** (-6, 3), (0, 5), (6, 3)
 - **Objective:** Shoot fire under 3 small pots.
-- **What happens:** a Fire Bolt lights the wood. Each pot starts to bubble and hum a note. Three pots make a chord.
+- **What happens:** a Lantern Bolt lights the wood. Each pot starts to bubble and hum a note. Three pots make a chord.
 
 > **Pip:** Aim low. Under the pot, not at the pot, and not at me.
 
@@ -49,7 +49,7 @@ The staff on a rack; three small pots over cold wood; one bucket as big as a car
 
 - **Kind:** `protect` · **Icon:** `newt_towel` · **Where:** the pots
 - **Objective:** Keep 3 newts out of the soup.
-- **What happens:** three mire newts arrive with towels. They think it is a bath. A Fire Bolt near a newt makes it hop back and put its towel on again. Each needs two. If one gets in, it sits, says
+- **What happens:** three mire newts arrive with towels. They think it is a bath. A Lantern Bolt near a newt makes it hop back and put its towel on again. Each needs two. If one gets in, it sits, says
   "aah", and gets out. That counts too, and the soup is now newt soup.
 
 > **Pip:** It is not a bath, it is lunch! Put that towel down!

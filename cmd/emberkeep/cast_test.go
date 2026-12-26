@@ -23,7 +23,7 @@ func castGame(t *testing.T) *game {
 }
 
 // Burning Ground's cast bar (#342) fills over the staff's raise, from the
-// click to the moment its flames start, and hides then; Fire Bolt, which
+// click to the moment its flames start, and hides then; Lantern Bolt, which
 // is not cast, shows no bar.
 func TestBurningGroundFillsACastBar(t *testing.T) {
 	g := castGame(t)

@@ -134,6 +134,8 @@ type Place struct {
 	// Nth is which of the sites with that role, from 1, those nearest a way in
 	// first. 0 is 1.
 	Nth int `json:"nth,omitempty"`
+	// Banner starts them before the Heroic Challenge banner of the site.
+	Banner bool `json:"banner,omitempty"`
 
 	Dungeon  string `json:"dungeon,omitempty"`   // a dungeon's id
 	LastRoom bool   `json:"last_room,omitempty"` // with its doors open up to its last
@@ -667,7 +669,7 @@ func (s *Scene) checkPlace(bad func(string, ...any)) {
 		if !slices.Contains(Roles, p.Site) || p.Nth < 0 {
 			bad("place: site %q, number %d: want one of %v, from 1", p.Site, p.Nth, Roles)
 		}
-	} else if p.Site != "" || p.Nth != 0 {
+	} else if p.Site != "" || p.Nth != 0 || p.Banner {
 		bad("place: a site, and no zone")
 	}
 	if p.Dungeon != "" && dungeon.Built().Any(p.Dungeon) == nil {

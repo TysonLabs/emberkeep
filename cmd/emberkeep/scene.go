@@ -668,6 +668,7 @@ type scene struct {
 	quest      questScene     // what the quests draw (#464)
 	rack       rackShown      // the Starter Weapon Rack (rack.go, #609)
 	waystones  waystonesShown // the pillars and the swirls (waystones.go, #633)
+	heroic     heroicShown    // the banners and the plaques (heroic.go, #635)
 	charms     charmsShown    // the keepsakes' looks (charms.go, #466)
 	hints      hintArt        // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
 	echoes     []echoLook     // the Echoes' (echoes.go, #486)
@@ -1417,6 +1418,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		s.drawWaystones(s.waystones)
 		rl.DrawRenderBatchActive()
 	}
+	if len(s.heroic.banners)+len(s.heroic.plaques) > 0 {
+		s.drawHeroic(s.heroic)
+		rl.DrawRenderBatchActive()
+	}
 	if len(s.loot) > 0 {
 		parts.run("loot", func() { s.drawLootPieces(lens) })
 		rl.DrawRenderBatchActive()
@@ -1446,6 +1451,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		parts.run("marks", func() { s.thrown.DrawDecals(&s.frames) })
 	}
 	s.drawWaystoneLights(s.waystones) // under every danger mark
+	s.drawHeroicLights(s.heroic)
 	if s.sparRing {
 		drawRing()
 	}

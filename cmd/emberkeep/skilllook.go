@@ -56,6 +56,7 @@ var skillLooks = map[string]skillLook{
 	"piercing_arrow": {shot: "piercing_arrow"},
 	"snare_arrow":    {pin: snareVines},
 	"fire_ring":      {around: "fire_ring"},
+	"arcane_nova":    {around: "arcane_nova"},
 	"flame_line":     {spot: "flame_line"},
 	"fireball":       {shot: "fireball", burst: fireballBurst},
 	"meteor":         {spot: "meteor", fall: meteorFall},
@@ -130,7 +131,7 @@ func (g *game) dashLook(who int, seed uint32, at [3]float64, yaw float64, s *com
 	}
 	from := g.sclock.server(g.now())
 	look := spotLook{at: at, radius: 1, yaw: yaw, id: int(seed), ability: name, fxOnly: true,
-		friend: friend(who), level: g.weaponLevel(who, g.familyOf(who))}
+		friend: g.faint(who), level: g.weaponLevel(who, g.familyOf(who))}
 	if skillLooks[s.ID].ride {
 		look.family, look.fxOnly, look.patch = laterFamily(s.ID), false, true
 	}

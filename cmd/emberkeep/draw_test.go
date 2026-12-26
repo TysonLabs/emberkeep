@@ -202,6 +202,30 @@ func TestARolledVolleyCostsNoWait(t *testing.T) {
 	}
 }
 
+// A roll before Arcane Nova's ring gives its wait back; one after it does not
+// (#606).
+func TestARolledNovaCostsNoWait(t *testing.T) {
+	for ms, back := range map[int]bool{200: true, 340: false} {
+		g, asked := comboGame(t)
+		g.wield(progress.FireStaff)
+		n := combat.Of(progress.FireStaff).Signature
+		if g.tryAim(n); g.blow != n {
+			t.Fatal("the Nova could not be used")
+		}
+		g.play(ms)
+		if left, _ := g.fight.Waiting(n); left <= 0 {
+			t.Fatal("the Nova has no wait")
+		}
+		g.rollCancels()
+		if left, _ := g.fight.Waiting(n); (left == 0) != back {
+			t.Errorf("a roll after %d ms: %v s of its wait are left", ms, left)
+		}
+		if got := strikes(*asked); len(got) != 1 || got[0].Skill != n {
+			t.Errorf("the server was told %+v", got)
+		}
+	}
+}
+
 // Left Alt frees the pointer: a right click cancels then too.
 func TestPowerShotRightClickWithFreePointer(t *testing.T) {
 	g, asked := comboGame(t)

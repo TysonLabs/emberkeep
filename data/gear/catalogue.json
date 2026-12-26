@@ -118,6 +118,8 @@
     "enemy": {"material_chance": 0.1, "materials": [1, 1], "pieces": 1, "piece_chance": 0.02, "rarities": [70, 25, 5, 0, 0], "unique_chance": 0},
     "pack_leader": {"material_chance": 0.25, "materials": [1, 2], "pieces": 1, "piece_chance": 0.025, "rarities": [45, 35, 17, 3, 0], "unique_chance": 0.002},
     "boss": {"material_chance": 1, "materials": [1, 2], "pieces": 1, "piece_chance": 0.7, "rarities": [0, 45, 42, 13, 0], "unique_chance": 0.1},
-    "raid_boss": {"material_chance": 1, "materials": [15, 20], "pieces": 3, "piece_chance": 1, "rarities": [0, 0, 60, 40, 0], "unique_chance": 1}
+    "raid_boss": {"material_chance": 1, "materials": [15, 20], "pieces": 3, "piece_chance": 1, "rarities": [0, 0, 60, 40, 0], "unique_chance": 1},
+    "heroic_leader": {"material_chance": 0.5, "materials": [1, 2], "pieces": 1, "piece_chance": 0.1, "rarities": [10, 35, 40, 15, 0], "unique_chance": 0.02},
+    "heroic_boss": {"material_chance": 1, "materials": [1, 2], "pieces": 1, "piece_chance": 0.7, "rarities": [0, 25, 45, 30, 0], "unique_chance": 0.2}
   }
 }

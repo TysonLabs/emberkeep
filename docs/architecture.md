@@ -113,9 +113,11 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/amberwood` | The layout of the Whispering Amberwood (#576, [The Whispering Amberwood](amberwood.md)): its encounter sites, paths, hollows, bridges, shrines and trees from the seed and one to three hexagons. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/mountain` | The layout of Dragon's Mountain Keep (#578, [Dragon's Mountain Keep](mountain.md)): its encounter sites, ways, vents and the height of every column from the seed and its hexagon. `internal/worldgen` makes it of blocks. Every new world has it |
 | `internal/zoneplan` | What the layouts of the leveling zones share: a site, a walk that winds, the ways in, and the noise they are made with |
+| `internal/duel` | How hard keepers hit each other in a friendly duel (#635): reads `data/duel/duel.json` strictly (`Read`, `Built`). The rules are `internal/server/duel.go`. No graphics |
 | `internal/knockback` | How far hits push creatures, what each creature resists, and the poise of the strong ones (#639): reads `data/knockback/knockback.json` strictly (`Read`, `Built`). The server's side is `internal/server/knockback.go`. No graphics library dependency. See "Pushes and poise" |
 | `internal/loot` | The rules of the new loot (#604, [Loot and gear](loot_and_gear.md)), used by `internal/gear`: the ten slots, five rarities and six tiers. Its drops (`Roll`) are the server's loot on the ground ([below](#loot-on-the-ground-604)). It reads `data/gear/catalogue.json` strictly (`Read`, `Built`; [Tooling](tooling.md#gearcataloguejson)) and gives a piece (`Piece`, `Unique`, `Name`), what it costs and gives back (`Recipe`, `Salvage`), one keeper's drops for a win (`Roll`), and what comes off when a piece goes on (`Worn`). No graphics library dependency |
 | `internal/zones` | The leveling zones (#549), data for the map: a name, a level band, a tint, an icon and 1 to 3 hexagons each in the Old layout (a new world's are in `worldgen`'s `homeZones`) (`Load`, `Built`, `At`, `Borders`). `internal/zones/zonefile` reads `data/world/zones.json` strictly and is what the tools may import ([Tooling](tooling.md#worldzonesjson)) |
+| `internal/heroic` | The Heroic challenges' numbers and bosses (#635): reads `data/world/heroic.json` strictly (`Read`, `Built`), and gives how long a Heroic warning is ([below](#heroic-challenges-and-best-times-635)) |
 | `internal/homekeep` | The Home Keep's rebuild stages (#549, [The Home Keep's stages](home-keep.md)): reads `data/world/home_keep.json` strictly (`Read`, `Built`), gives a world's stage from its keepers' deeds (`Reached`) and what is open at it (`Opens`, `At`) |
 | `internal/rack` | The Starter Weapon Rack's weapons (#609): reads `data/rack/rack.json` strictly (`Read`), and gives those that are in the game (`Built`, `Has`) |
 | `internal/homehex` | The Home Hex of the Home layout (#549, [The Home Keep](home-keep.md#the-home-hex)): its ground (`NewGround`), and all that stands in it at each stage of the Home Keep (`Stamp`), with the places of the arches, the board and the pedestals. `internal/worldgen` puts it into the land (`homehex.go`) |
@@ -2646,7 +2648,7 @@ shared Dodge roll.
   The server moves it in steps of a quarter block (`Server.flyShots`). It
   stops on a solid block, on the first thing it may hurt, or at its range,
   and the server sends `Shot` when it leaves and `ShotEnded` where it
-  stops; a game moves it in between. A Fire Bolt's `burn` takes harm again
+  stops; a game moves it in between. A Lantern Bolt's `burn` takes harm again
   after the hit (`Server.tickBurns`). A **spot** (`Skill.Spot`) is a circle
   placed at `Strike.Point`, the ground under the reticule, which the
   server holds to the skill's range (`placeAt`). Every `every_seconds` for
@@ -2745,7 +2747,7 @@ unique in the weapon), its `level`, a `name` and a
 (`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
 `staff-cast`, `censer-swing`, `blessing`, or the skills' own of #371 S5: `spin`,
 `shield-bang`, `shield-charge` or `bow-leap`, or the Fire Staff's of #478:
-`staff-ring`, `staff-line`, `staff-fireball` or `staff-meteor`, or the
+`staff-ring`, `staff-nova` (#606), `staff-line`, `staff-fireball` or `staff-meteor`, or the
 Ember Censer's of #478: `censer-hug`, `censer-spin`, `censer-blow` or
 `censer-set`, or the Bow's of #478: `bow-triple`, `bow-pierce` or
 `bow-snare`, and its `bow-volley` of #606: its timing,
@@ -3069,7 +3071,8 @@ What a zone's leaders and bosses and a dungeon's bosses drop of
 
 - **Who rolls.** Each keeper who earned the win has a roll of their own
   (`loot.Catalogue.Roll`), in the zone's tier: a leader or an elite is
-  `pack_leader` at its `loot_chance`, and a zone's boss is `boss`. An ordinary
+  `pack_leader` at its `loot_chance`, and a zone's boss is `boss`. Beaten in its
+  Heroic challenge they are `heroic_leader` and `heroic_boss`. An ordinary
   weapon is of a type the keeper has learned. The tier's material and the
   essence go to the kit at once. Small creatures drop nothing, so `enemy` is not
   rolled, and `raid_boss` waits for the raid. The Keep's wards, chests and
@@ -3593,6 +3596,37 @@ zone with hexagons and a creature the game does not have.
   roll their own drop for its level too, at its `loot_chance`, but never for a key of the Keep. It counts on
   the zone bounties of a Home world (`countZoneDefeat`).
 - **Nothing is saved.** A server that starts has every site full and asleep.
+
+#### Heroic challenges and best times (#635)
+
+A keeper turns a boss's challenge on or off at its banner
+(`Land.Banners`, `internal/server/heroic.go`). The bosses are those of
+`data/world/heroic.json`: the Swamp Bear, the Crystal Troll, the Amber Treant,
+the Elder Owlbear and the Ashen Dread Knight. The Heartfire Dragon waits for #579.
+
+- **The mode is fixed as the fight begins** (`fightBegins`), when the site's
+  creatures notice a keeper, or at the first blow to the boss if that is sooner. The banner cannot be turned until the
+  boss is beaten or the site is whole again. What is rolled for is the fight's
+  mode, not the banner's.
+- **Heroic** changes only the boss: its health (`den.most`), its harm
+  (`thing.power`), its rest (`brain.wait`) and its warnings (`heroicShift`). The
+  `WindUp` event has the shorter time, and `creature.Attack.Clock` moves the boss as much
+  faster through its own way, on the server and in the game, so it is where its
+  hit is. No other creature of the site changes, and a normal fight has none of it.
+- **The banner turns itself off** after a Heroic win, and when no keeper has been within the
+  site's `wake_reach` of it or of the site for `sleep_after`. It stays on after a
+  fight that was lost. It is not saved.
+- **The time** runs from the first harm a keeper does to the boss to the harm that
+  beats it (`bossHit`), by the hits' own server times. It starts again from
+  nothing after a reset (nobody in the leash for `heal_after`), when the site
+  sleeps, and when the server starts.
+- **Alone or a party** is by the rule that makes the pack healthier: a fight that ever had two keepers within the
+  leash and `join_reach` is a party's, whoever leaves. One who leaves the game
+  and comes back in the same fight is one keeper.
+- **What is kept** (`keepBest`): for each boss the fastest of normal and
+  Heroic, alone and party, with the names of up to four who stood in the leash.
+  An equal time does not replace one. It is in the save (`feats.Bests`).
+- For a boss with more than one site, a normal win at any of them counts.
 
 **Measured.** Four keepers, each in a pocket of their own with the most it
 has (25 December 2026, one busy Mac, other creatures in place of the meadow's;

@@ -430,6 +430,10 @@ func showMenu(g *game, what string) {
 		demoWaystone(g) // no menu: fast travel's swirl (#633)
 		return
 	}
+	if what == "heroic" {
+		demoHeroic(g) // no menu: the banners on (#635)
+		return
+	}
 	if what == "perk-warm_spark" {
 		demoSpark(g) // no menu: the perk at work (#604)
 		return

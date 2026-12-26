@@ -662,7 +662,7 @@ func (b *beast) move(t *seen, now, dt float64) {
 		case since >= 0:
 			// The attack's own path, from where the creature stood, so it
 			// lands where the server says it hits.
-			f := w.attack.Forward(since, w.toArea)
+			f := w.attack.Forward(w.attack.Clock(since, w.shift), w.toArea)
 			sin, cos := math.Sincos(w.facing)
 			// Its height is the server's: the way may go up a step (#578).
 			y := b.shown[1] + (t.pos[1]-b.shown[1])*math.Min(1, follow*dt)
@@ -672,7 +672,11 @@ func (b *beast) move(t *seen, now, dt float64) {
 			if b.kind != nil {
 				b.anim.PlayAttackAt(w.attack, clipAt(b.kind, w, since), w.toArea)
 				if w.vary != nil {
-					b.anim.PlayClip(w.vary, since)
+					at := since
+					if w.shift < 0 {
+						at = clipAt(b.kind, w, since) // a Heroic boss's (#635)
+					}
+					b.anim.PlayClip(w.vary, at)
 				}
 			}
 			return

@@ -149,6 +149,12 @@ func (s *Server) placeOf(p *player, k *combat.Skill) int {
 // touches does what a skill leaves on a creature its hit reached and did
 // not beat, however it reached it: it stands still, wanders or is marked.
 func (s *Server) touches(p *player, t *thing, k *combat.Skill, at float64) {
+	if t.of != nil {
+		if k.Stop > 0 || k.Wander > 0 {
+			s.hinder(t, max(k.Stop, k.Wander), at) // #635
+		}
+		return
+	}
 	if t.brain == nil {
 		return // the dummy
 	}
@@ -178,6 +184,10 @@ const tagWider = 0.3
 // loses the attack it winds up and starts none. A steady one is slowed to
 // combat.PinBoss instead, and goes on attacking.
 func (s *Server) stop(t *thing, by *player, seconds, at float64) {
+	if t.of != nil {
+		s.hinder(t, seconds, at) // #635
+		return
+	}
 	if t.brain == nil || at+seconds <= t.parts.stopUntil {
 		return
 	}
@@ -337,7 +347,7 @@ func (s *Server) spotTouches(g *spot, at float64) {
 	}
 	area := g.area()
 	for _, t := range slices.Clone(s.things) {
-		if t.brain == nil || g.touched[t] || !s.mayHurt(g.by, t, at) || !s.inside(t.in, area, t.pos, t.girth) {
+		if !t.fair() || g.touched[t] || !s.mayHurt(g.by, t, at) || !s.inside(t.in, area, t.pos, t.girth) {
 			continue
 		}
 		if g.touched == nil {
@@ -439,7 +449,7 @@ func (s *Server) walkSolids() {
 		}
 		var fresh, all []*thing
 		for _, t := range s.things {
-			if t.in == o.in && !t.steady() && s.mayHurt(w.by, t, s.now) && s.inside(t.in, o.area, t.pos, t.girth) {
+			if t.in == o.in && (!t.steady() || t.of != nil) && s.mayHurt(w.by, t, s.now) && s.inside(t.in, o.area, t.pos, t.girth) {
 				all = append(all, t)
 				if !w.pushed[t] {
 					w.pushed[t] = true

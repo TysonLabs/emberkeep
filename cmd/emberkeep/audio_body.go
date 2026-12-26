@@ -240,7 +240,7 @@ func blowSounds(f progress.Type, n, step int) []swung {
 	case progress.Bow:
 		return []swung{{event: "skills.arrow_start"}}
 	case progress.FireStaff:
-		return []swung{{event: "skills.fire_bolt_start"}, {"weapons.staff_swish", 0.15, true}}
+		return []swung{{event: "skills.fire_bolt_start"}, {"weapons.staff_swish", 0.05, true}}
 	case progress.EmberCenser:
 		return []swung{{event: "skills.ember_wave_start"}, {"weapons.censer_swing", 0.14, true}}
 	}

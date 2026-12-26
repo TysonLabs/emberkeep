@@ -122,6 +122,8 @@ func TestTwoClientsMix(t *testing.T) {
 		ks[0].heard, ks[1].heard = nil, nil
 	}
 	// Golden Arrow: Bob shoots through Ann's fire.
+	// Fireball is not among her bar's first four (#606): she puts it there.
+	ann.send(proto.PickLoadout{Family: progress.FireStaff, Slots: [progress.BarSlots]uint8{1, 2, 6}})
 	ann.send(proto.Moved{Pos: at(-6, -4)}, proto.SetWeapon{Family: progress.FireStaff}, proto.Stance{Fighting: true}, proto.Strike{Skill: 1, Point: at(-4, -8)})
 	bob.send(proto.Moved{Pos: at(-8, -8)}, proto.SetWeapon{Family: progress.Bow}, proto.Stance{Fighting: true})
 	placed(bob, 1)

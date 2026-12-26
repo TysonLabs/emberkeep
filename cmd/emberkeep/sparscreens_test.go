@@ -764,6 +764,14 @@ func TestTheSparScreenPicturesComeFromEvents(t *testing.T) {
 			if !g.downed() {
 				t.Errorf("%s: not down", name)
 			}
+		case "duel-page":
+			if len(g.duelMates()) != 3 || g.duel.on {
+				t.Errorf("%s: %d to ask", name, len(g.duelMates()))
+			}
+		case "duel-asked", "duel-count", "duel-fight", "duel-out", "duel-over":
+			if title, _ := g.duelWords(); title == "" || g.duel.side(me) < 0 || len(g.duel.scores) != 3 {
+				t.Errorf("%s: the card says %q", name, title)
+			}
 		case "friend":
 			if g.spar.fallen[me+1] == nil {
 				t.Errorf("%s: no friend down", name)

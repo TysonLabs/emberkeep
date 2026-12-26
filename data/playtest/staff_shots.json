@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "id": "staff_shots",
+  "name": "The Fire Staff's bolt and ring",
+  "do": "Click for golden bolts, near and far. Let them come close, then press 1.",
+  "ask": ["Did your bolts go where you wanted?", "Did the ring give you room to breathe?"],
+  "level": 3,
+  "weapons": [{"id": "fire_staff"}, {"id": "sword_shield"}],
+  "place": {"zone": "mossy_meadowlands", "site": "pocket"},
+  "creatures": [{"id": "sproutling", "level": 3, "count": 8}, {"id": "acorn_slinger", "level": 3, "count": 1}, {"id": "swamp_bear", "level": 3, "count": 1}],
+  "hour": 11
+}

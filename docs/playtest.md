@@ -574,7 +574,8 @@ Weapon skills, part S1 (#371, #381). Report whether the bar and the
 Talents & Abilities tiles are easy to understand.
 
 - **The skill bar.** The fighting bar has four skill slots, keys 1 to 4.
-  At weapon level 1 the Bow starts with Volley and Rain of Arrows.
+  At weapon level 1 the Bow starts with Volley and Rain of Arrows, and
+  the Fire Staff with Arcane Nova and Burning Ground.
   Other weapons start with their signature skill alone.
 - **Piercing Arrow.** Get the Bow to level 6: the level-up says "New
   skill: Piercing Arrow! Press K to put it on your bar" (Volley, Rain of
@@ -586,7 +587,8 @@ Talents & Abilities tiles are easy to understand.
   says "On bar: 1", Rain of Arrows "On bar: 2", Leap Back "On bar: 3" and
   Triple Shot "On bar: 4". Piercing Arrow and, at level 8, Snare Arrow
   are not on the bar: "Put on bar" swaps one in for one you pick, outside
-  a fight. Every weapon has five skills from level 8, and the Bow six.
+  a fight. Every weapon has five skills from level 8, and the Bow and
+  the Fire Staff six.
 
 Weapon skills, part S2 (#382). The new skills play stand-in moves until
 design draws theirs.
@@ -715,7 +717,7 @@ Report any effect that is hard to see, or hides an enemy's danger ring.
 - **Attacks that land on time** (#356). With each weapon, watch your
   arms in first person and your keeper in third: each attack winds up,
   meets its hit on the moment it lands, and follows through. An arrow's
-  hit feels crisp, a Fire Bolt a little heavier, and Burning Ground's
+  hit feels crisp, a Lantern Bolt a little heavier, and Burning Ground's
   and Rain of Arrows' ticks barely at all. With the Ember Censer in
   first person, the censer now shows at the right of the view.
 - **Friends' swings** (#356). Play with a friend who holds the Sword &
@@ -724,7 +726,7 @@ Report any effect that is hard to see, or hides an enemy's danger ring.
 - **Magic you can see** (#353 to #355). Each weapon's skills now shine in
   their own way. The Bow's arrows trail a thin ribbon of white light, and
   a full draw twinkles at the string. Rain of Arrows falls as streaks of
-  light that puff where they land. The Fire Bolt trails glowing embers.
+  light that puff where they land. The Lantern Bolt trails glowing embers.
   Burning Ground has golden flames over a circle of runes. The Ember Wave
   is a sweeping crescent of gold. Ring of Embers has sky-blue runes and
   rising lights. The Nature Elemental glows gold when it is weak, and a
@@ -771,10 +773,14 @@ feels slow, unclear or hard to find, with your keeper level and weapon.
   key 2 at first, and on the Abilities page (K) it can go on any key.
   Arrows fall from the sky into the gold circle with small cream puffs.
   The bow is in your left hand now, in both views.
-- **The Fire Staff's cast** (#342). Pick the Fire Staff. It stands
-  beside you when you stop, and you carry it forward when you run.
-  Fire Bolt leaves soft gold embers behind it and pops where it hits.
-  Aim Burning Ground (1) and click: you raise the staff while a bar
+- **The Fire Staff's moves** (#342, #606; `-scene staff_shots`). Pick the
+  Fire Staff. It stands beside you when you stop, and you carry it forward
+  when you run. Hold left click for Lantern Bolts, quick and gold, near and
+  far. Let the Sproutlings come close and press 1 for Arcane Nova: a gold
+  ring runs out and they fly back about 3 blocks, the bear less than one. Press 1
+  and roll at once: no ring, and the Nova is ready again. Do it all in both
+  views. Aim Burning Ground and click (it is on key 2 at first, and on the
+  Abilities page (K) it can go on any key): you raise the staff while a bar
   fills, and the gold flames start when it is full. Try a dodge
   (Shift) while the bar fills: the cast stops, and the skill is ready
   again at once.

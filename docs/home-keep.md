@@ -150,4 +150,5 @@ anything.
    family's My Blocks and creations. The workshops are open from the start.
 3. **The Trophy & Keepsake Hall** of stage 3 is a place to show things. Trophies can
    be won before it. All that are earned, and later the bosses', stand on its
-   pedestals.
+   pedestals. Five pedestals have a plaque with the best times against a boss
+   ([Heroic challenges](ui.md#heroic-challenges)).

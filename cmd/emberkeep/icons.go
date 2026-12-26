@@ -63,6 +63,8 @@ var (
 	snareArrowPNG []byte
 	//go:embed art/fire_ring_48.png
 	fireRingPNG []byte
+	//go:embed art/arcane_nova_48.png
+	arcaneNovaPNG []byte
 	//go:embed art/flame_line_48.png
 	flameLinePNG []byte
 	//go:embed art/fireball_48.png
@@ -86,7 +88,7 @@ var iconArt = map[string][]byte{
 	"Quick Shot":     arrowPNG,
 	"Volley":         volleyPNG,
 	"Rain of Arrows": rainOfArrowsPNG,
-	"Fire Bolt":      fireBoltPNG,
+	"Lantern Bolt":   fireBoltPNG,
 	"Burning Ground": burningGroundPNG,
 	"Ember Wave":     emberWavePNG,
 	"Ring of Embers": ringOfEmbersPNG,
@@ -99,6 +101,7 @@ var iconArt = map[string][]byte{
 	"Piercing Arrow": piercingArrowPNG,
 	"Snare Arrow":    snareArrowPNG,
 	"Fire Ring":      fireRingPNG,
+	"Arcane Nova":    arcaneNovaPNG,
 	"Flame Line":     flameLinePNG,
 	"Fireball":       fireballPNG,
 	"Meteor":         meteorPNG,

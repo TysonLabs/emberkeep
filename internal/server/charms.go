@@ -113,9 +113,12 @@ func (p *player) wearing(id string) (gear.Piece, bool) {
 }
 
 // embattled says whether a keeper is in a fight now: the foes of their
-// Sparring wave or dungeon room are out, or a creature of the Keep's ward
+// Sparring wave or dungeon room are out, they duel, or a creature of the Keep's ward
 // they stand in is after them.
 func (s *Server) embattled(p *player) bool {
+	if s.dueling(p) {
+		return true
+	}
 	r := s.runOf(p)
 	switch {
 	case r == nil:
