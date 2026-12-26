@@ -96,7 +96,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-joke any` or a joke's id | Pip tells this joke first, about 2 seconds after it is calm. With `-screenshot -fight` it is in the picture, and `-joke riddle_stick:answer` shows its answer ([Pip's jokes](docs/pip.md)) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another weapon, by its file in `data/weapons`: `bow`, `storm_rod`, `war_drum` and so on. With `-aim 1` the picture shows its skill's aimed circle |
-| `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
+| `-skill-fx NAME` | With `-screenshot -fight`: show a starter weapon's attack or effect just before the picture, with that weapon in hand (#341): `draw` (half drawn), `full-draw`, `arrow` (in flight), `volley`, `rain` (Rain of Arrows), `bolt` (a Fire Bolt in flight), `bolt-hit` (its pop), `cast` (Burning Ground's cast bar half full), `flames` (Burning Ground), `wave` (an Ember Wave in flight), `ring` (Ring of Embers), `swing` (the censer's swing at its hit), `bless` (its blessing), or a weapon skill of levels 2 to 8 by its id with dashes, a moment after its hit, with the weapon at level 10 (#415): `raise-shield`, `shield-bang`, `spin-slash`, `shield-charge`, `leap-back`, `triple-shot`, `piercing-arrow`, `snare-arrow`, `fire-ring`, `flame-line`, `fireball`, `meteor`, `meteor-cast` (its cast half way), `warm-glow`, `ember-shield`, `drowsy-smoke`, `rekindle`. Of the Herb Satchel (#468): `tea-time`, `quick-sip`, `stinky-cloud`, `vine-hug`, `big-bloom`, `seeds`, `tea-cups`, `teapot-walks`, `sip-steam`, `hedge`, `whole-garden`. The effects come from `data/effects/abilities.json`; the playground's `-vfx` and `-vfx-sheet` show each on its own (docs/playground.md) |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
 | `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
@@ -472,10 +472,11 @@ change. The game starts in build mode.
   Hold Left Alt and rest the pointer on a slot to read what it does.
 - **Shots go to the reticule,** up and down too, and lean a little towards an
   enemy close to it.
-- **The Bow:** hold left click to draw an arrow, and let go to shoot it
-  far away. A bar under the middle of the screen fills as you draw; a
-  quick tap shoots a light arrow, and a full draw a harder, faster one.
-  You walk more slowly while you draw. 1 aims Rain of Arrows: a gold
+- **The Bow:** tap left click for a quick arrow. Hold it to draw a mighty
+  one: a gold ring closes, and let go when it is whole. That arrow flies
+  through up to three enemies in a row. Right click, Esc or a dodge puts it
+  back. You walk more slowly while you draw. 1 aims Volley, three arrows in
+  a fan. 2 aims Rain of Arrows until you choose your own keys: a gold
   circle on the ground where the reticule points, up to 16 blocks away.
   Arrows rain from the sky on enemies inside it.
 - **The Fire Staff:** left click shoots a fire bolt that keeps burning

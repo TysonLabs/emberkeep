@@ -52,6 +52,11 @@ type Shot struct {
 	// in its path once, until a solid block or its range (#343: the Ember
 	// Censer's Ember Wave).
 	Pierce bool `json:"pierce,omitempty"`
+	// Through is how many enemies it goes on through before it stops on
+	// the next one (#606: a power shot, Draw.Through). 0 is none.
+	// ThroughShare is the share of the harm that those after the first take.
+	Through      int     `json:"-"`
+	ThroughShare float64 `json:"-"`
 	// Count is how many shots fly at once, in a fan Spread (radians once
 	// read) apart, the middle one the way the blow faces (#371: Triple
 	// Shot). Only a middle one leans with Assist. 0 is one shot.
@@ -316,6 +321,9 @@ type weaponFile struct {
 	// changes of the basic.
 	Combo  []json.RawMessage `json:"combo,omitempty"`
 	Skills []skillFile       `json:"skills"`
+	// Signature is a second skill open from level 1, that key 1 has unless
+	// the keeper chose another (#606, Weapon.Signature).
+	Signature *skillFile `json:"signature,omitempty"`
 	// Twists are the two choices at each of progress's twist_levels, and
 	// Masteries those at its mastery_level (#477, twists.go).
 	Twists    [][2]twistFile `json:"twists,omitempty"`
@@ -336,7 +344,7 @@ var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrus
 	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast, "censer-swing": pose.CenserSwing, "blessing": pose.Blessing,
 	"spin": pose.Spin, "shield-bang": pose.ShieldBang, "shield-charge": pose.ShieldCharge, "bow-leap": pose.BowLeap,
 	"censer-hug": pose.CenserHug, "censer-spin": pose.CenserSpin, "censer-blow": pose.CenserBlow, "censer-set": pose.CenserSet,
-	"bow-triple": pose.BowTriple, "bow-pierce": pose.BowPierce, "bow-snare": pose.BowSnare}
+	"bow-triple": pose.BowTriple, "bow-pierce": pose.BowPierce, "bow-snare": pose.BowSnare, "bow-volley": pose.BowVolley}
 
 // clipOf gives the clip of a name, or nil.
 func clipOf(name string) *pose.Action {
@@ -393,8 +401,9 @@ func ReadWeapon(name string, b []byte) (*Weapon, error) {
 	return w, nil
 }
 
-// MaxSkills is the most skills a weapon has: its signature skill and one
-// at each of the four skill levels (#371).
+// MaxSkills is the most skills in a weapon's "skills": the one of level 1 and
+// one at each of the four skill levels (#371). A weapon may have a "signature"
+// besides (#606).
 const MaxSkills = 5
 
 // skillID is the form of a skill's id: snake case, 3 to 32 letters.
@@ -472,6 +481,27 @@ func readWeapon(b []byte) (*Weapon, error) {
 		}
 		w.Skills = append(w.Skills, skill)
 	}
+	if sf := wf.Signature; sf != nil {
+		sat := at + ".signature"
+		switch {
+		case !skillID.MatchString(sf.ID):
+			return nil, fmt.Errorf("%s: id %q is not 3 to 32 of a to z and _", sat, sf.ID)
+		case ids[sf.ID]:
+			return nil, fmt.Errorf("%s: id %q is used twice", sat, sf.ID)
+		case sf.Level != 0:
+			return nil, fmt.Errorf("%s: it is open from level 1: leave level out", sat)
+		case sf.Draw != nil:
+			return nil, fmt.Errorf("%s: only a basic attack is drawn", sat)
+		}
+		skill, err := sf.skill(sat)
+		if err != nil {
+			return nil, err
+		}
+		skill.Level = 1
+		w.Skills = append(w.Skills, skill)
+		w.Signature = len(w.Skills)
+		wf.Skills = append(wf.Skills, *sf) // for a Twist of it
+	}
 	if err := w.readTwists(wf, at); err != nil {
 		return nil, err
 	}
@@ -512,6 +542,9 @@ func CheckLevels(weapons map[progress.Type]*Weapon, t *progress.Tuning) error {
 			continue
 		}
 		for j, s := range w.Skills[min(1, len(w.Skills)):] {
+			if w.Signature == j+2 {
+				continue // open from level 1
+			}
 			if !slices.Contains(t.SkillLevels[:], s.Level) {
 				return fmt.Errorf("%s skills[%d] %s: level %d is not one of skill_levels %v", f.ID(), j+2, s.ID, s.Level, t.SkillLevels)
 			}
@@ -621,6 +654,12 @@ func (sf skillFile) skill(at string) (Skill, error) {
 			return s, fmt.Errorf("%s.draw: only a shot is drawn", at)
 		case !(d.Full >= 0.2 && d.Full <= 2):
 			return s, fmt.Errorf("%s.draw: full_s %v is not from 0.2 to 2", at, d.Full)
+		case !(d.Starts >= 0 && d.Starts <= d.Full-0.1):
+			return s, fmt.Errorf("%s.draw: starts_s %v is not from 0 to 0.1 before full_s", at, d.Starts)
+		case d.FullThrough < 0 || d.FullThrough > 5:
+			return s, fmt.Errorf("%s.draw: full_through %d is not from 0 to 5", at, d.FullThrough)
+		case (d.FullThrough > 0) != (d.ThroughShare > 0) || !(d.ThroughShare >= 0 && d.ThroughShare <= 1):
+			return s, fmt.Errorf("%s.draw: through_share %v is not above 0 and at most 1 beside a full_through, or left out with it", at, d.ThroughShare)
 		case !(d.TapPower >= 0.2 && d.TapPower <= 1):
 			return s, fmt.Errorf("%s.draw: tap_power %v is not from 0.2 to 1", at, d.TapPower)
 		case !(d.TapSpeed >= 0.2 && d.TapSpeed <= 1):
@@ -814,6 +853,7 @@ func init() {
 	// (the Codex's) still finds it.
 	ss := families[progress.SwordShield]
 	SwordAndShield.Name, SwordAndShield.Family, SwordAndShield.Length, SwordAndShield.Skills = ss.Name, ss.Family, ss.Length, ss.Skills
+	SwordAndShield.Signature = ss.Signature
 	SwordAndShield.Twists, SwordAndShield.Masteries, SwordAndShield.twisted = ss.Twists, ss.Masteries, ss.twisted
 	families[progress.SwordShield] = SwordAndShield
 }

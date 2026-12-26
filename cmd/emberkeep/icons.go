@@ -53,6 +53,8 @@ var (
 	shieldChargePNG []byte
 	//go:embed art/leap_back_48.png
 	leapBackPNG []byte
+	//go:embed art/volley_48.png
+	volleyPNG []byte
 	//go:embed art/triple_shot_48.png
 	tripleShotPNG []byte
 	//go:embed art/piercing_arrow_48.png
@@ -81,7 +83,8 @@ var (
 var iconArt = map[string][]byte{
 	"Swing":          swingPNG,
 	"Shield Slam":    shieldSlamPNG,
-	"Arrow":          arrowPNG,
+	"Quick Shot":     arrowPNG,
+	"Volley":         volleyPNG,
 	"Rain of Arrows": rainOfArrowsPNG,
 	"Fire Bolt":      fireBoltPNG,
 	"Burning Ground": burningGroundPNG,

@@ -142,8 +142,8 @@ unlocked or not on the bar. Protocol 15 added `Level` on
 land lifted onto deep rock (#368), so a game and a server that disagree on
 the world's height cannot play together. Protocol 13 added `Weak` on `Hurt` (#340): a blow in the end
 boss's glow did double harm. It adds `Draw` on `Strike` (#341): how long,
-in ms, the Bow's arrow was drawn; the server sets the arrow's harm and
-speed from it (`combat.Drawn`) and looses it at the end of the clip's
+in ms, the Bow's arrow was drawn; the server sets the arrow's harm,
+speed and how many enemies it goes through from it (`combat.Drawn`) and looses it at the end of the clip's
 wind-up. And it adds `Patch` on `Spot`: a bare circle on the ground, drawn
 with no rain of arrows. Protocol 12 added `Progress`, `PickPerk` and `PickMastery`
 (#322): the server keeps each keeper's Season 1 levels, XP and picks,

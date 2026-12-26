@@ -46,7 +46,7 @@ func TestTheOthersHearAKeeperMove(t *testing.T) {
 func TestAShotSaysWhatItHit(t *testing.T) {
 	t.Parallel()
 	s, ann, bob, dummy := armed(t, progress.Bow, 6, 0)
-	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: 10000})
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0}) // a tap: a power shot goes on (#606)
 	pass(s, 1)
 	var ended []proto.ShotEnded
 	var hurts []proto.Hurt

@@ -449,7 +449,7 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   (#284).
 - **The attack button acts toward the reticule.** Most basic attacks start
   on the press. The Bow instead begins drawing on the press and shoots
-  when it is let go; a press let go within one frame is a quick shot. The
+  when it is let go; a press let go within 0.2 s is a quick shot. The
   combo, its windows and buffers, the forward step and the cancels are as
   before (#235, #243).
 - **A shot goes to what the reticule is on** (#505): up at something on a
@@ -860,13 +860,15 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   shows none. Each, in the playground: `-vfx NAME` ("Reviewing effects"
   in [playground.md](playground.md)).
 - **The Bow's effects** (#341, #355):
-  - `arrow`: a thin ribbon of cool white light (`#F4F8FF` to `#CFE8FF`)
-    trails each arrow, with a few cream and pale gold motes drifting off
-    its feathers. Where it hits, cool white sparks and two or three pale
-    stars.
+  - `arrow`: a thin ribbon of cream and gold light (`#FFF4DC` to
+    `#F6D98A`, gone in 150 ms) trails each arrow, with a few cream and pale gold motes drifting off
+    its feathers. Where it hits, cream sparks and a small gold star.
   - `bow_draw`: at the full draw, a little star of cream light twinkles
-    at the nock, with a few tiny sparks. The draw bar's own glint shows
+    at the nock, with a few tiny sparks. The charge ring's own pulse shows
     too (below).
+  - `power_shot`: an arrow drawn past the tap has a slightly thicker trail.
+  - `volley`: three such trails in a fan, and a small gold ring that puffs
+    at the bow as they leave (#606).
   - `rain_of_arrows`: streaks of cool white light fall at a slant into
     the gold circle, about 20 a second, each from 7 blocks up. Where each
     lands, a soft cream puff, three gold stars that hop out and a thin
@@ -906,17 +908,21 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 - **The boss's glow and spark** (#340, #355): `weak_glow` and
   `double_spark` in `abilities.json`, in gold. See "The Elemental's
   Garden".
-- **The cast bar** (#342): the draw bar below shows also while
-  Burning Ground is cast, filling gold from the click to the moment its
-  flames start (0.7 s, the `staff-cast` clip's hit). It hides when the
-  flames start, or when a dodge cancels the cast.
-- **The draw bar** (#341, `cmd/emberkeep/chargebar.go`): while the Bow's
-  basic attack is drawn, a bar 120 wide and 10 high shows 44 below the
-  middle of the screen, on a dark rounded track. Its fill is gold
-  (`#E6B84C`) and grows with the draw; at the full draw it turns cream
-  (`#FFF4DC`) and a gold spark (`chargeGlint`, 18 across) shows at its
-  right end for 0.35 s. It hides when the arrow is shot, when a Dodge
-  drops the draw, and in a menu (a menu lets the arrow go).
+- **The cast bar** (#342, `cmd/emberkeep/chargebar.go`): while Burning
+  Ground or another cast skill winds up, a bar 120 wide and 10 high shows 44
+  below the middle of the screen, on a dark rounded track. It fills gold
+  (`#E6B84C`) from the click to the moment the skill acts (Burning Ground
+  0.7 s, the `staff-cast` clip's hit). It hides then, or when a dodge
+  cancels the cast.
+- **The charge ring** (#606, `cmd/emberkeep/chargering.go`): while a power
+  shot is drawn, a thin soft gold ring (`#F5C451`) closes round the
+  crosshair in first person, and round the hand on the string in third. A
+  tap (under 0.2 s) shows none. As the ring closes, at 0.8 s, one small
+  cream pulse (`#FFF4DC`) and a soft chime say that the shot is ready, and
+  the ring holds, with no flashing. With reduced motion the pulse stays in
+  its place. The ring goes when the arrow is shot, and when a dodge, a right
+  click or Esc gives the shot up. Esc then does nothing else, and a right
+  click does not put the bow away.
 - The shape is made of squares half a block wide. A square shows when
   the blow reaches its middle. The sector's curved border is stepped, not
   the smooth curve of the design sheet. The squares lie on the ground:
@@ -1855,7 +1861,8 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   waits. ABILITIES
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
   right, #338): five tiles, 120 tall, across the section (#371): the
-  signature skill and the skills of levels 2, 4, 6 and 8. An unlocked
+  signature skill and the skills of levels 2, 4, 6 and 8 (six for the Bow,
+  with Volley first, #606). An unlocked
   tile has its picture (none yet for the new skills), "Lv n", its name,
   its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
   or a "Put on bar" button (a skill with a Twist on has a gold star and

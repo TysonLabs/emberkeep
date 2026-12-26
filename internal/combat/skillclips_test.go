@@ -20,6 +20,7 @@ func TestEachSkillHasItsOwnClipAtTheSameTiming(t *testing.T) {
 		progress.Bow: {
 			{"bow-shot", 700, 80, 380, 730}, {"volley", 380, 120, 420, 420}, {"bow-leap", 60, 290, 250, 200},
 			{"bow-triple", 700, 80, 380, 730}, {"bow-pierce", 700, 80, 380, 730}, {"bow-snare", 700, 80, 380, 730},
+			{"bow-volley", 200, 60, 340, 220},
 		},
 		progress.SwordShield: {
 			{"slash", 220, 140, 300, 332}, {"slam", 260, 120, 420, 362}, {"block", 120, 500, 200, 120},

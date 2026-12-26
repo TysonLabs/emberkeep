@@ -154,12 +154,12 @@ func TestASkillLevelNamesItsSkill(t *testing.T) {
 	was.Weapons[progress.Bow].Twists.Picks = [progress.Perks]uint8{1, 2, 1, 0}
 	now := was
 	now.Weapons[progress.Bow].Level = 6
-	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 6! +6% Damage · New skill: Piercing Arrow!" {
+	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 6! +6% Damage · New skill: Piercing Arrow! Press K to put it on your bar" { // Volley is on it too (#606)
 		t.Errorf("banners %+v", b)
 	}
 	// A bow of five skills: the fifth, at level 8, finds the bar full.
 	bow := *combat.Of(progress.Bow)
-	bow.Skills = nil
+	bow.Skills, bow.Signature = nil, 0
 	for i, l := range []int{1, 2, 4, 6, 8} {
 		sk := combat.Of(progress.Bow).Skills[0]
 		sk.Level, sk.Name = l, fmt.Sprintf("Skill %d", i+1)
@@ -188,18 +188,21 @@ func TestTheAbilitiesTilesFollowTheLevelAndTheBar(t *testing.T) {
 		}
 	}
 	tiles := abilityTiles(bow, tu, 5, [progress.BarSlots]uint8{})
-	if len(tiles) != 5 {
+	if len(tiles) != 6 {
 		t.Fatalf("tiles %+v", tiles)
 	}
-	if a := tiles[0]; a.sk == nil || a.sk.ID != "rain_of_arrows" || !a.open || a.slot != 1 {
+	if a := tiles[0]; a.sk == nil || a.sk.ID != "volley" || !a.open || a.slot != 1 {
 		t.Errorf("the signature: %+v", a)
 	}
-	if a := tiles[3]; a.level != 6 || a.sk == nil || a.sk.ID != "piercing_arrow" || a.open || a.slot != 0 {
+	if a := tiles[1]; a.sk == nil || a.sk.ID != "rain_of_arrows" || !a.open || a.slot != 2 {
+		t.Errorf("rain of arrows, still to choose: %+v", a)
+	}
+	if a := tiles[4]; a.level != 6 || a.sk == nil || a.sk.ID != "piercing_arrow" || a.open || a.slot != 0 {
 		t.Errorf("piercing arrow at level 5: %+v", a)
 	}
 	tiles = abilityTiles(bow, tu, 6, [progress.BarSlots]uint8{6})
-	if a := tiles[3]; !a.open || a.slot != 1 || tiles[0].slot != 2 {
-		t.Errorf("piercing arrow in slot 1: %+v, rain %+v", a, tiles[0])
+	if a := tiles[4]; !a.open || a.slot != 1 || tiles[1].slot != 2 {
+		t.Errorf("piercing arrow in slot 1: %+v, rain %+v", a, tiles[1])
 	}
 	// From a bar of only Rain of Arrows and Piercing Arrow.
 	kept := [progress.BarSlots]uint8{1, 6}

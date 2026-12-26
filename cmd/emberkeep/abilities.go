@@ -11,7 +11,7 @@ import (
 
 // The ABILITIES section of Talents & Abilities (K, #371, docs/skills.md
 // "The loadout and the bar"): the signature skill and the skills of the
-// four skill levels, five tiles. An unlocked skill says which slot of the
+// four skill levels, five tiles, or six (abilityTiles). An unlocked skill says which slot of the
 // fighting bar it is in, or has "Put on bar", then four slot buttons;
 // a locked one has a padlock and "Reach Level n"; a skill level whose
 // skill is not built yet stays "Coming soon!".
@@ -25,16 +25,20 @@ type abilityTile struct {
 	slot  int           // its slot on the bar, from 1; 0 for off the bar
 }
 
-// abilityTiles gives the tiles of a weapon: one for the signature skill
-// and one for each skill level, in level order.
+// abilityTiles gives the tiles of a weapon: one for the skill of level 1 and
+// one for each skill level, in level order. A weapon with a signature skill
+// besides (#606: Volley) has it first.
 func abilityTiles(w *combat.Weapon, t *progress.Tuning, level int, kept [progress.BarSlots]uint8) []abilityTile {
 	bar := w.Bar(level, kept)
 	levels := append([]int{1}, t.SkillLevels[:]...)
 	var out []abilityTile
-	for _, l := range levels {
+	if w.Signature != 0 {
+		levels = append([]int{1}, levels...)
+	}
+	for j, l := range levels {
 		a := abilityTile{level: l}
 		for i := range w.Skills {
-			if w.Skills[i].Level == l {
+			if w.Skills[i].Level == l && (i+1 == w.Signature) == (w.Signature != 0 && j == 0) {
 				a.n, a.sk = i+1, &w.Skills[i]
 			}
 		}

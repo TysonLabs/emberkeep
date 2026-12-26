@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "id": "bow_shots",
+  "name": "The Bow's three shots",
+  "do": "Tap for quick shots. Hold until the gold ring closes, and let go. Press 1 for three arrows.",
+  "ask": ["Did the bow do what you wanted, near and far?", "Could you tell when the big shot was ready?"],
+  "level": 3,
+  "weapons": [{"id": "bow"}, {"id": "sword_shield"}],
+  "place": {"zone": "mossy_meadowlands", "site": "pocket"},
+  "creatures": [{"id": "sproutling", "level": 3, "count": 8}, {"id": "acorn_slinger", "level": 3, "count": 2}],
+  "hour": 11
+}

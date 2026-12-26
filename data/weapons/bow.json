@@ -7,13 +7,22 @@
     "family": "Ranged",
     "length_blocks": 0,
     "basic": {
-      "name": "Arrow",
-      "note": "Hold to draw, let go to shoot!",
+      "name": "Quick Shot",
+      "note": "Tap for a quick arrow. Hold for a mighty one!",
       "clip": "bow-shot",
       "harm": 12,
       "wait_s": 0,
-      "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
-      "draw": {"full_s": 0.7, "tap_power": 0.25, "tap_speed": 0.7, "full_bonus": 1.25}
+      "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.25, "assist_deg": 6},
+      "draw": {"starts_s": 0.2, "full_s": 0.8, "tap_power": 0.25, "tap_speed": 0.95, "full_bonus": 1.25, "full_through": 2, "through_share": 0.2}
+    },
+    "signature": {
+      "id": "volley",
+      "name": "Volley",
+      "note": "Three arrows at once, in a fan!",
+      "clip": "bow-volley",
+      "harm": 7,
+      "wait_s": 6,
+      "shot": {"speed_blocks_s": 30, "range_blocks": 16, "width_blocks": 1.25, "assist_deg": 6, "count": 3, "spread_deg": 15}
     },
     "skills": [{
       "id": "rain_of_arrows",

@@ -18,7 +18,7 @@ import (
 // change them. Whoever tunes a starter on purpose puts the new sum here.
 var starterSums = map[progress.Type]string{
 	progress.SwordShield: "00379fa7375ea46b",
-	progress.Bow:         "8cc8d5ae0e05c7c5",
+	progress.Bow:         "96cb4a910c40e87c",
 	progress.FireStaff:   "77db514e697a04b5",
 	progress.EmberCenser: "71aa1c5bfab36be5",
 }
@@ -41,7 +41,7 @@ func TestTheStartersMixesAreAsBefore(t *testing.T) {
 			ms = append(ms, m)
 		}
 	}
-	const want = "1b9bf0661caa785f"
+	const want = "c27ed74713511ff0"
 	if got := sumOf(ms); got != want {
 		t.Errorf("the mixes are not as they were: sum %s, want %s", got, want)
 	}

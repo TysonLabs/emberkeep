@@ -295,6 +295,7 @@ var Motions = map[string]Motion{
 	"bow-triple":    {Lead: bowStanding, Then: bowStanding, Act: BowTriple},
 	"bow-pierce":    {Lead: bowStanding, Then: bowStanding, Act: BowPierce},
 	"bow-snare":     {Lead: bowStanding, Then: bowStanding, Act: BowSnare},
+	"bow-volley":    {Lead: bowStanding, Then: bowStanding, Act: BowVolley},
 	"censer idle":   {Lead: censerStanding, Then: censerStanding, Still: 30},
 	"censer run":    {Lead: censerRunning, Then: censerRunning, Still: 30},
 

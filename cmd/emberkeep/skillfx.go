@@ -128,7 +128,7 @@ func showSkillFX(g *game, name string) {
 			g.animate(1.0 / 60)
 		}
 	case "arrow":
-		g.learnShot(g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.Bow, Speed: 30, Range: 24, At: now - 0.17}, 0))
+		g.learnShot(g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.Bow, Speed: 30, Range: 24, At: now - 0.17}, 0)) // a power shot
 	case "bolt", "bolt-hit":
 		shot := g.atReticle(proto.Shot{ID: 1 << 30, Who: me, Family: progress.FireStaff, Speed: 30, Range: 14, At: now - 0.15}, 0)
 		g.learnShot(shot)
@@ -204,7 +204,7 @@ func showSkillLook(g *game, f progress.Type, place int, name string, now float64
 	}
 	c := &g.progress.Character
 	c.Weapons[f].Level, c.Weapons[f].Unlocked = progress.MaxLevel, true
-	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}
+	c.Loadout[f] = combat.Of(f).Loadout([progress.BarSlots]int{place})
 	g.wield(f)
 	w := combat.Of(f)
 	sk := w.Pick(place)
@@ -241,7 +241,7 @@ func showSkillLook(g *game, f progress.Type, place int, name string, now float64
 		play(0.3)
 	case "leap_back":
 		play(0.12) // its puff of dust as the feet leave the ground
-	case "triple_shot", "piercing_arrow", "fireball":
+	case "volley", "triple_shot", "piercing_arrow", "fireball":
 		play(sk.Act.HitTime())
 		yaws := []float64{0}
 		if sk.Shot.Spread > 0 {
