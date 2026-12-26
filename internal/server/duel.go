@@ -101,14 +101,16 @@ func onSand(pos [3]float64) bool {
 
 // rivals says whether one player may hurt another at a moment: only on the
 // two sides of a round, while it is fought, both of them still in it and
-// inside the ring. This is the only harm there is between players.
+// inside the ring, and the other not in the untouchable middle of a dodge roll,
+// so that a dodged hit starts no burn either. This is the only harm there is
+// between players.
 func (s *Server) rivals(p, o *player, at float64) bool {
 	d := s.duel
 	if d == nil || d.phase != proto.DuelFighting || d.done || at < d.from || at >= d.until {
 		return false
 	}
 	a, b := d.side(p), d.side(o)
-	return a >= 0 && b >= 0 && a != b && !d.out[p] && !d.out[o] &&
+	return a >= 0 && b >= 0 && a != b && !d.out[p] && !d.out[o] && !o.untouchable(at) &&
 		p.here && o.here && p.in == proto.Grounds && o.in == proto.Grounds && onSand(p.pos) && onSand(o.pos)
 }
 
@@ -132,7 +134,7 @@ func (s *Server) duelBars(p *player) bool {
 // rival's armour, raised shield and ward, and is made fit for a duel.
 func (s *Server) duelStruck(p *player, t *thing, harm int, at float64) {
 	o, d := t.of, s.duel
-	if harm <= 0 || o.untouchable(at) || !s.rivals(p, o, at) {
+	if harm <= 0 || !s.rivals(p, o, at) {
 		return
 	}
 	s.echoStopAt(o, at)

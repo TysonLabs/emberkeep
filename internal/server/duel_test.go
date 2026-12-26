@@ -873,3 +873,30 @@ func TestDuelRollIsUntouchable(t *testing.T) {
 		t.Fatal("nothing reached a rival who gets up")
 	}
 }
+
+// A blow whose hit was dodged starts no burn that hurts after the roll.
+func TestDuelRollDodgesTheBurn(t *testing.T) {
+	t.Parallel()
+	for _, rolls := range []bool{true, false} {
+		s, all := duelists(t, 2)
+		a, b := all[0], all[1]
+		arm(a, progress.FireStaff, 1, progress.Twists{})
+		begin(t, s, 1, true, true, a, b)
+		goTo(s, a, 0, 0)
+		goTo(s, b, 1.5, 0)
+		pass(s, 0.05)
+		r := fluidity.Tuned().Roll
+		lands := s.now
+		if rolls {
+			s.Handle(b.number, proto.Motion{What: proto.MotionRoll})
+			lands += (r.UntouchableStartMS + r.UntouchableMS/2) / 1000
+		}
+		whole := b.health
+		m := &mixRun{Server: s, t: t}
+		m.hit(a, m.blow(a, "fire_ring", [3]float64{}, 0, lands))
+		pass(s, 2)
+		if (b.health == whole) != rolls {
+			t.Errorf("rolls %v: health %d of %d", rolls, b.health, whole)
+		}
+	}
+}
