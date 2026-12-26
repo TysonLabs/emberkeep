@@ -163,7 +163,7 @@ piece counts only with its weapon type in hand, as its numbers do. The numbers a
 
 | Perk | What it does | Placeholder |
 |---|---|---|
-| Big Shove | A hit that takes a big share of a creature's full health pushes it away, never through a wall, another body or out of its place, and the same creature only after a rest. Bosses, leaders, large creatures and rooted ones stay where they are | 35% of its health, 1.5 blocks, 2 s |
+| Big Shove | A hit that takes a big share of a creature's full health pushes it away, never through a wall, another body or out of its place, and the same creature only after a rest. Bosses, leaders, large creatures and rooted ones stay where they are. It is the push every hit has ([Pushes and poise](architecture.md#pushes-and-poise-639)) | 35% of its health, 1.5 blocks, 2 s |
 | Lantern Light | The keeper carries a light. It shows at night, in caves and in dungeons, to friends too. One keeper has one light, whatever they wear | 9 blocks |
 | Second Wind | An enemy that falls in the keeper's fight gives some of their most health back | 5% |
 | Warm Spark | A hit throws a cream and gold spark at the nearest other enemy in the fight that no wall hides. It does a share of the hit's harm. Harm of a spark, a thorn or a burn throws none | 20% of the harm, 5 blocks, one each 0.5 s |

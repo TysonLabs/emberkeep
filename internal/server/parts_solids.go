@@ -55,12 +55,12 @@ func (s *Server) raiseSolid(p *player, b blow) {
 			return
 		}
 		if r.Ring {
-			s.shove(t, at, area.Radius+t.girth+solidStep-flat(t.pos, at))
+			s.putOut(t, at, area.Radius+t.girth+solidStep-flat(t.pos, at))
 		} else if r.Radius > 0 {
-			s.shove(t, at, r.Radius+t.girth+solidStep-flat(t.pos, at))
+			s.putOut(t, at, r.Radius+t.girth+solidStep-flat(t.pos, at))
 		} else {
 			ahead := (t.pos[0]-area.At[0])*cos + (t.pos[2]-area.At[2])*sin
-			s.shove(t, [3]float64{t.pos[0] - cos, t.pos[1], t.pos[2] - sin}, r.Depth+t.girth+solidStep-ahead)
+			s.putOut(t, [3]float64{t.pos[0] - cos, t.pos[1], t.pos[2] - sin}, r.Depth+t.girth+solidStep-ahead)
 		}
 		if b.skill.Toss > 0 {
 			s.toss(t, b.skill.Toss, b.lands)

@@ -132,6 +132,7 @@ func (s *Server) thingStates(t *thing) (out []proto.Event) {
 	if s.now < t.parts.stopUntil {
 		out = append(out, proto.Status{Thing: t.id, What: proto.StatusHeld, Until: t.parts.stopUntil, At: s.now}) // #469
 	}
+	out = append(out, s.staggerSaid(t, s.now)...) // #639
 	if s.now < t.pinUntil {
 		out = append(out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
 	}

@@ -56,6 +56,13 @@ var Checks embed.FS
 //go:embed movement/*.json
 var Movement embed.FS
 
+// Knockback holds how far hits push creatures and the poise of the strong
+// ones: knockback/knockback.json, read by internal/knockback (#639). See
+// "knockback/knockback.json" in docs/tooling.md.
+//
+//go:embed knockback/*.json
+var Knockback embed.FS
+
 // Progress holds Season 1's progression: progress/progress.json, the XP
 // each level needs, what each win gives, and the levels that bring a pick
 // (#322). See "progress.json" in docs/tooling.md.

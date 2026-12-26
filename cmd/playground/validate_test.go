@@ -136,7 +136,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/", "weapons/mixes/", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "daytime/daytime.json", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/", "weapons/mixes/", "gear/gear.json", "dungeons/spring.json", "wildlife/wildlife.json", "daytime/daytime.json", "knockback/knockback.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -473,6 +473,22 @@ func TestTheDaytimeFileIsChecked(t *testing.T) {
 	want := filepath.Join(dir, "daytime", "daytime.json") + ": "
 	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) || !strings.Contains(v.problems[0], "keys[1]") {
 		t.Errorf("problems %q, want one starting %q naming keys[1]", v.problems, want)
+	}
+}
+
+// The pushes and poise (#639) are checked: a stagger that is too long names
+// the file and the field.
+func TestTheKnockbackFileIsChecked(t *testing.T) {
+	good := shipped(t, "knockback/knockback.json")
+	if v := validate(dataFolder(t, map[string][]byte{"knockback/knockback.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"window_s": 2.2`), []byte(`"window_s": 9`), 1)
+	dir := dataFolder(t, map[string][]byte{"knockback/knockback.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "knockback", "knockback.json") + ": "
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) || !strings.Contains(v.problems[0], "poise.window_s") {
+		t.Errorf("problems %q, want one starting %q naming poise.window_s", v.problems, want)
 	}
 }
 

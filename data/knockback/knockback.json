@@ -1,0 +1,43 @@
+{
+  "$schema_version": 1,
+  "note": "PLACEHOLDERS (#639): every number here waits for Design and the playtest. poise.on stays false until the games show a stagger. Every push_blocks is 0: the weapons were balanced without a push, and the Sword & Shield's combo is locked (#606). See knockback/knockback.json in docs/tooling.md.",
+  "basic_rest_s": 1,
+  "weapons": {
+    "sword_shield": {"push_blocks": 0, "poise": 0},
+    "bow": {"push_blocks": 0, "poise": 6},
+    "fire_staff": {"push_blocks": 0, "poise": 6},
+    "ember_censer": {"push_blocks": 0, "poise": 4},
+    "herb_satchel": {"push_blocks": 0, "poise": 4},
+    "frost_staff": {"push_blocks": 0, "poise": 5},
+    "great_axe": {"push_blocks": 0, "poise": 14},
+    "war_drum": {"push_blocks": 0, "poise": 10},
+    "sling": {"push_blocks": 0, "poise": 8},
+    "warding_bell": {"push_blocks": 0, "poise": 8},
+    "twin_daggers": {"push_blocks": 0, "poise": 4},
+    "throwing_axes": {"push_blocks": 0, "poise": 8},
+    "crossbow": {"push_blocks": 0, "poise": 10},
+    "stone_wand": {"push_blocks": 0, "poise": 9},
+    "storm_rod": {"push_blocks": 0, "poise": 5},
+    "spear": {"push_blocks": 0, "poise": 8}
+  },
+  "poise": {"on": false, "window_s": 2.2, "harm_factor": 1.25, "immune_s": 8, "refills_after_s": 10},
+  "ranks": {
+    "common": {"resists": 0, "poise": 0},
+    "strong": {"resists": 0.75, "poise": 100},
+    "boss": {"resists": 1, "poise": 150},
+    "end_boss": {"resists": 1, "poise": 200}
+  },
+  "creatures": {
+    "swamp_bear": {"resists": 0.75, "poise": 100},
+    "crag_troll": {"resists": 0.75, "poise": 100},
+    "amber_treant": {"resists": 0.75, "poise": 100},
+    "obsidian_gargoyle": {"resists": 0.75, "poise": 100},
+    "mossy_ruin_golem": {"resists": 1, "poise": 150},
+    "barf_hound": {"resists": 1, "poise": 150},
+    "crystal_troll_boss": {"resists": 1, "poise": 150},
+    "elder_owlbear": {"resists": 1, "poise": 150},
+    "ashen_dread_knight": {"resists": 1, "poise": 150},
+    "bloomwarden": {"resists": 1, "poise": 150},
+    "old_rootmother": {"resists": 1, "poise": 150}
+  }
+}

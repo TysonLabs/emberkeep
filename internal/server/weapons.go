@@ -251,6 +251,7 @@ func (s *Server) around(p *player, b blow) {
 		if b.skill.Knock > 0 {
 			s.knock(p, t, b.skill.Knock) // Fire Ring's push (#371 S3)
 		}
+		s.basicPush(t, b.family, b.n, p.pos, b.lands) // #639
 		s.moved(p, t, b.skill, b.lands)
 	}
 	for _, t := range beaten {
@@ -321,6 +322,9 @@ func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bo
 	s.tellThing(t, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0, Cause: cause})
 	switch {
 	case t.health > 0:
+		if foe && harm > 0 {
+			s.hitPoise(p, t, at, cause) // #639
+		}
 	case foe:
 		return true
 	default:
@@ -504,6 +508,7 @@ func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
 	if f.skill.Knock > 0 { // the way it flies (#469)
 		s.shove(t, [3]float64{t.pos[0] - f.dir[0], t.pos[1], t.pos[2] - f.dir[2]}, f.skill.Knock)
 	}
+	s.basicPush(t, f.family, f.n, [3]float64{t.pos[0] - f.dir[0], t.pos[1], t.pos[2] - f.dir[2]}, when) // #639
 	s.touches(f.by, t, f.skill, when)
 	s.mixHits(f, t, when) // #484
 }
@@ -672,21 +677,6 @@ func (s *Server) slowAt(t *thing) float64 {
 		}
 	}
 	return min(share, s.stopped(t), s.drowsing(t), s.giantSlows(t)) // a Lullaby (#480), the Old Keeper's lantern (#485)
-}
-
-// knock pushes a creature a skill hit away from the player, on the sand
-// and apart from the others: a skill's knock_blocks.
-func (s *Server) knock(p *player, t *thing, blocks float64) {
-	if t.brain == nil || t.rooted() {
-		return // the dummy, a seedling and the end boss stand
-	}
-	dx, dz := t.pos[0]-p.pos[0], t.pos[2]-p.pos[2]
-	d := math.Hypot(dx, dz)
-	if d < 1e-9 {
-		dx, dz, d = math.Cos(p.yaw), math.Sin(p.yaw), 1
-	}
-	to := [3]float64{t.pos[0] + dx/d*blocks, t.pos[1], t.pos[2] + dz/d*blocks}
-	s.moveTo(t, s.room(t, to), t.yaw)
 }
 
 // spotTick is one tick of a spot at a moment.

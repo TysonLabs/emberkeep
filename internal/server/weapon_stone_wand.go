@@ -390,7 +390,7 @@ func (s *Server) wandTeeth(p *player, b blow) bool {
 	s.showArea(p.in, p, b.family, b.n, look, area, b.lands, b.lands+burstShown)
 	area.Form, area.Inner = combat.Circle, 0
 	s.strikeArea(p, area, b.skill.Harm, b.lands, proto.CauseBlow, func(t *thing) {
-		s.shove(t, p.pos, area.Radius+t.girth+solidStep-flat(t.pos, p.pos))
+		s.putOut(t, p.pos, area.Radius+t.girth+solidStep-flat(t.pos, p.pos))
 		s.touches(p, t, b.skill, b.lands)
 	})
 	quiet := *b.skill
