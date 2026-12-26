@@ -291,6 +291,9 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	if t.kind == proto.Dummy {
 		return true
 	}
+	if t.arena().resting(at) {
+		return false
+	}
 	return t.run != nil && t.run.has(p) && t.active(at) && t.minds(p)
 }
 
@@ -395,6 +398,12 @@ func (s *Server) flyShots() {
 	s.takeFlights() // hops and ways home that started (#480)
 }
 
+// A shot from a sealed fight stops at its last step inside the wall.
+func (f *shot) leavesArena(to [3]float64) bool {
+	a := f.by.arena
+	return a.shut() && a.world() == f.in && !a.edge.Holds(to[0], to[2], -physics.HalfWidth)
+}
+
 // flyShot moves one shot on, and gives whether it stopped.
 func (s *Server) flyShot(f *shot) bool {
 	sh := f.skill.Shot
@@ -419,6 +428,10 @@ func (s *Server) flyShot(f *shot) bool {
 		to := f.pos
 		for i := range to {
 			to[i] = f.from[i] + f.dir[i]*f.gone
+		}
+		if f.leavesArena(to) {
+			f.gone = fromGone
+			return s.burst(f, f.at+fromGone/sh.Speed)
 		}
 		blockHit, blockAt, blocked := s.stopsShot(f.in, from, to)
 		s.shotProps(f, from, to) // a dungeon's panes and lanterns (#324)

@@ -6,9 +6,11 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/arenas"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -318,5 +320,117 @@ func TestAMiniBossesRoomIsShut(t *testing.T) {
 	pass(s, 0.05)
 	if b := r.delve.arena; !b.shut() || q.arena != b {
 		t.Error("Bob has no fight")
+	}
+}
+
+func TestArenaHoldsAboveSiteHeight(t *testing.T) {
+	t.Parallel()
+	s, a, _, cs := arenaFight(t, "Ann")
+	high := s.at(cs[0].who).pos
+	high[1] = a.pocket.y + pocketTall + 1
+	walkTo(s, cs[0], high)
+	s.Tick(.05)
+	if at := walkTo(s, cs[0], offEdge(s, a.pocket, 5)); !a.shut() || !a.edge.Holds(at[0], at[2], 0) {
+		t.Fatalf("climbed out at %v", at)
+	}
+}
+
+func TestArenaRetryAfterLateLastFall(t *testing.T) {
+	t.Parallel()
+	s, a, _, cs := arenaFight(t, "Ann", "Bob")
+	stepTo(s, cs[1], offEdge(s, a.pocket, -10))
+	pass(s, .1)
+	ann, bob := s.at(cs[0].who), s.at(cs[1].who)
+	s.knockDown(ann, s.now)
+	pass(s, 10)
+	s.knockDown(bob, s.now)
+	pass(s, 2.2)
+	if !ann.down || !bob.down {
+		t.Fatal("up before three seconds after the last fall")
+	}
+	pass(s, 1)
+	if ann.down || bob.down {
+		t.Fatal("still waiting after three seconds")
+	}
+}
+
+func TestArenaStopsOutgoingArrow(t *testing.T) {
+	t.Parallel()
+	s, a, _, cs := arenaFight(t, "Ann")
+	p := s.at(cs[0].who)
+	s.fireWay(p, blow{skill: &combat.Of(progress.Bow).Basic, family: progress.Bow, lands: s.now}, [3]float64{1, 0, 0})
+	pass(s, .2)
+	e, ok := last[proto.ShotEnded](s.Events(p.number))
+	if !ok || a.pocket.away(e.Pos) > 0 {
+		t.Fatalf("arrow still flying or outside %v %+v", ok, e)
+	}
+}
+
+func TestArenaResetUnmarksBoss(t *testing.T) {
+	t.Parallel()
+	s, _, boss, cs := arenaFight(t, "Ann")
+	p := s.at(cs[0].who)
+	f := &shot{id: 1234, by: p, in: p.in, skill: &combat.Of(progress.ThrowingAxes).Basic, on: boss, pos: chest(boss.pos), at: s.now}
+	s.endShot(f)
+	if len(s.parts.marks) != 1 {
+		t.Fatal("no axe stuck")
+	}
+	s.knockDown(p, s.now)
+	s.Tick(.05)
+	if e, ok := last[proto.ShotEnded](s.Events(p.number)); !ok || e.ID != f.id || len(s.parts.marks) != 0 {
+		t.Fatalf("axe left on reset boss, ended %+v", e)
+	}
+}
+
+func TestArenaCalmBlocksAnotherOpener(t *testing.T) {
+	t.Parallel()
+	s, a, boss, cs := arenaFight(t, "Ann")
+	pass(s, sparCue)
+	p := s.at(cs[0].who)
+	s.bossReset(a)
+	if s.mayHurt(p, boss, s.now) {
+		t.Fatal("another blow can start a fight during calm")
+	}
+	s.Events(p.number)
+	s.bounces(p, boss, s.now)
+	if e, ok := last[proto.Hurt](s.Events(p.number)); !ok || e.Harm != 0 || a.on {
+		t.Errorf("a blow at a resting boss shows %+v, %v", e, ok)
+	}
+}
+
+func TestArenaWardAbsorbsWithoutExtendingFight(t *testing.T) {
+	t.Parallel()
+	s, a, boss, cs := arenaFight(t, "Ann")
+	p := s.at(cs[0].who)
+	p.safeUntil, p.loadsUntil, p.ward, p.wardUntil = 0, 0, 20, s.now+2
+	before := a.last
+	pass(s, .1)
+	if !s.harm(p, boss, 5, s.now) || p.ward == 20 || a.last != before {
+		t.Fatal("fully absorbed hit advanced idle clock")
+	}
+}
+
+func TestArenaBarOnImmediateReconnect(t *testing.T) {
+	t.Parallel()
+	s, _, boss, cs := arenaFight(t, "Ann")
+	s.Leave(cs[0].who)
+	events := joinEvents(t, s, "Ann")
+	s.Tick(.05)
+	events = append(events, s.Events(cs[0].who)...)
+	if b, ok := last[proto.Boss](events); !ok || b.ID != boss.id || b.Health == 0 {
+		t.Fatalf("missing boss bar %+v", b)
+	}
+}
+
+func TestArenaGateCannotBeCancelledByOutsideRevive(t *testing.T) {
+	t.Parallel()
+	s, a, _, cs := arenaFight(t, "Ann", "Bob")
+	p := s.at(cs[0].who)
+	walkTo(s, cs[0], offEdge(s, a.pocket, 1))
+	walkTo(s, cs[1], offEdge(s, a.pocket, .2))
+	s.knockDown(p, s.now)
+	pass(s, arenas.Built().Retry+.1)
+	if p.down || p.health != p.most() || a.pocket.away(p.pos) == 0 {
+		t.Fatalf("outside friend interrupted retry, down %v, health %d at %v", p.down, p.health, p.pos)
 	}
 }

@@ -42,7 +42,7 @@ func (r *run) opensAt(p *player, rules *keepplan.Wards) float64 {
 
 // openBubbles opens the bubbles of a ward whose time has come, but for a
 // keeper whom a friend is helping up now, or the Old Keeper is coming for.
-// A time only ever becomes earlier, and those near are told as it does.
+// A wipe replaces the usual deadline with the last fall's retry time.
 func (s *Server) openBubbles(kw *keepWard, rules *keepplan.Wards) {
 	r := kw.run
 	for _, p := range r.players {
@@ -51,9 +51,9 @@ func (s *Server) openBubbles(kw *keepWard, rules *keepplan.Wards) {
 		}
 		at := r.opensAt(p, rules)
 		if p.gate != nil {
-			at = min(at, p.gateAt) // nobody in the boss's fight was up (#670)
+			at = p.gateAt // nobody in the boss's fight was up (#670)
 		}
-		if at < p.bubbleUntil {
+		if at < p.bubbleUntil || p.gate != nil && at != p.bubbleUntil {
 			p.bubbleUntil = at
 			for _, e := range s.fallNews(r, p) {
 				s.tellOf(r, e)

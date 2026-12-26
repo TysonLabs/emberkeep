@@ -84,7 +84,11 @@ func (s *Server) notch(t *thing) {
 		each += n[0] + s.rand().IntN(n[1]-n[0]+1)
 	}
 	for _, p := range t.run.players {
-		if d := t.den(); d != nil && !d.pocket.holds(p.pos, d.pocket.leash()) || walled(p, t) {
+		if a := t.arena(); a != nil {
+			if !a.has(p) {
+				continue
+			}
+		} else if d := t.den(); d != nil && !d.pocket.holds(p.pos, d.pocket.leash()) || walled(p, t) {
 			continue
 		}
 		s.layOrbs(p, t, each, proto.OrbNotch)

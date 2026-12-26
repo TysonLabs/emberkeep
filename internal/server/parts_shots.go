@@ -301,6 +301,9 @@ func (s *Server) flyMend(f *shot) bool {
 		for i := range to {
 			to[i] += f.dir[i] * step
 		}
+		if f.leavesArena(to) {
+			return s.endShot(f)
+		}
 		blockHit, blockAt, blocked := s.stopsShot(f.in, from, to)
 		var friend *player
 		first := 2.0

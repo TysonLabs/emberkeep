@@ -3854,12 +3854,13 @@ A tick has 50 ms, so creatures need not be sent by distance yet (#595).
   the server holds what a game says (`enclosed`). It has no top, so no roll,
   leap, blink, push, block or flight goes over it. Creatures stay in as well.
 - **Across it** nobody harms anybody (`walled`): a blow or shot at the boss from
-  outside shows the hit with no harm (`bounces`), and he looks up.
+  outside shows the hit with no harm (`bounces`), and he looks up. A shot fired out of the fight ends at the edge.
 - **Leaving.** Whoever is put elsewhere (a warp, a bubble) or quits has left;
   `arenaTick` sees it by where they are.
 - **`bossReset`** is the one way back to a whole boss. It runs when nobody in the
-  fight is up, nobody is left, or `idle_s` went by with no blow. It clears the
-  phase (`arena.phase`), the attack, stagger and states, burns, taunts and
+  fight is up, nobody is left, or `idle_s` went by with no harm. For `calm_s` after
+  it he takes no harm and begins no fight (`resting`). It clears the
+  phase (`arena.phase`), the attack, stagger and states, burns, taunts, axes stuck in him and
   Heroic mode, puts him in his place and opens the edge. What a boss gets more
   is to be cleared there too. A Heroic banner stays on, so the next try is
   Heroic, with a new clock.
@@ -3868,7 +3869,7 @@ A tick has 50 ms, so creatures need not be sent by distance yet (#595).
 - **The gate.** On the land those who fell get up together `retry_s` after the
   last fall, whole, on safe ground outside the edge on the side they came in
   from (`fogGate`). With a friend up in the fight a bubble opens after its usual
-  12 seconds, at the gate too. A friend inside helps them up where they lie.
+  12 seconds, at the gate too. Only a friend inside can help them up, where they lie.
 - **The bar.** `Boss` goes to each keeper in a fight of the land, and once more
   with no `Health` as they are in it no more (`bossBars`).
 - **Later.** Who comes into the world is told of every shut arena (`toldArenas`).

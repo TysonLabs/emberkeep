@@ -110,6 +110,9 @@ func (a *arena) has(p *player) bool {
 // shut says whether an arena's edge is closed.
 func (a *arena) shut() bool { return a != nil && a.sealed && a.on }
 
+// resting says whether a boss was just made whole, and no fight begins yet.
+func (a *arena) resting(at float64) bool { return a != nil && !a.on && at < a.calm }
+
 // walled says whether a closed edge, or that of a sealed arena with no fight
 // yet, is between a keeper and a creature: neither harms the other.
 func walled(p *player, t *thing) bool {
@@ -121,9 +124,9 @@ func walled(p *player, t *thing) bool {
 }
 
 // bounces shows a keeper that their blow, which met a creature at a moment,
-// does nothing across an arena's edge. The boss looks up, and no more.
+// does nothing across an arena's edge, or to a boss just made whole. The boss looks up, and no more.
 func (s *Server) bounces(p *player, t *thing, at float64) {
-	if p.down || t.in != p.in || t.hidden || t.run == nil || !t.run.has(p) || !t.active(at) || !walled(p, t) || s.now < p.bounced {
+	if p.down || t.in != p.in || t.hidden || t.run == nil || !t.run.has(p) || !t.active(at) || !walled(p, t) && !t.arena().resting(at) || s.now < p.bounced {
 		return
 	}
 	p.bounced = s.now + bounceRest
@@ -270,9 +273,17 @@ func (s *Server) bossReset(a *arena) {
 		for _, p := range a.inside {
 			if p.down {
 				p.gate, p.gateAt = a, at
+				p.helped, p.revive = false, 0
 			}
 		}
 	}
+	s.parts.marks = keepIf(s.parts.marks, func(m *mark) bool {
+		if m.on != nil && m.on.arena() == a {
+			s.unmark(m)
+			return false
+		}
+		return true
+	})
 	a.phase = proto.PhaseWhole
 	s.arenaOpens(a)
 	a.calm = s.now + tune.Calm

@@ -441,7 +441,6 @@ func (s *Server) pocketTick() {
 	}
 	s.rise(kw.run)
 	s.revives(kw.run)
-	s.openBubbles(kw, s.wardRules())
 	for _, pk := range b.pockets {
 		if pk.awake && !pk.cleared {
 			if pk.arena != nil {
@@ -453,6 +452,7 @@ func (s *Server) pocketTick() {
 			s.fightCounts(pk)
 		}
 	}
+	s.openBubbles(kw, s.wardRules())
 	s.bossBars()
 }
 
@@ -504,6 +504,10 @@ func (b *landPacks) together(p, o [3]float64) bool {
 // they are in until a site of the other is nearer by zoneMargin, so that a
 // step to and fro does not tell them again and again.
 func (b *landPacks) zoneAt(p *player) *packZone {
+	// Once inside, climbing above the site's notice height cannot release a keeper.
+	if a := p.arena; a.shut() && a.pocket != nil && a.edge.Holds(p.pos[0], p.pos[2], 0) {
+		return a.pocket.zone
+	}
 	var zone *packZone
 	best := math.Inf(1)
 	for _, pk := range b.pockets {
