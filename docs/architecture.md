@@ -2343,6 +2343,62 @@ Tags 32 to 34 are the messages for joining, so the events after them
 start at 40. A game of protocol 3 is refused when it joins, as any game
 of another protocol is.
 
+## Potions, orbs and sealed arenas (protocol 37, #670)
+
+These are the messages for the potions, orbs, alert beat and leash of #670 and
+for the bosses of #639 and #635 (`internal/proto/survive.go`). **None is in use
+yet**: the server ignores a `Drink` and sends none of the rest, and the game
+shows nothing of them. Nothing here is saved: the save form stays 25.
+
+| Tag | Message | Who sends it, to whom | When | Used first by |
+|---|---|---|---|---|
+| 198 | `Drink{}` | the game | the player presses the potion key | potions |
+| 199 | `Potions{Charges, Most, Next, From, Until, Refused}` | the server, to its keeper only | they join, their potions change, and after every `Drink`. `Refused` says why one was not drunk: `DrinkEmpty`, `DrinkFull`, `DrinkSoon`, `DrinkCannot` | potions |
+| 200 | `Orb{ID, Source, Thing, Pos, From, Until}` | the server, to the orb's keeper only | an orb comes out of a defeated creature (`OrbCreature`) or at a notch of a boss's bar (`OrbNotch`) | orbs; bosses for the notches |
+| 201 | `OrbGone{ID, Why, At}` | the server, to the orb's keeper only | nobody took it (`OrbOver`), or the server gave its keeper a charge (`OrbCharge`) or health (`OrbHeal`) | orbs |
+| 202 | `Arena{Boss, At, Radius, Half, From, Until, Inside}` | the server, to everyone in that world, and to who comes later | the arena seals, a keeper in `Inside` changes, and it opens (`Until`): the boss is defeated, or resets | boss arenas |
+
+The new states of `Status` go to everyone in the world, and to who comes later:
+
+| State | Of | When | Used first by |
+|---|---|---|---|
+| `StatusAlert` 23 | a creature | it has seen a keeper and stands for its beat, until `Until`. `Amount` is 1 for the one of its pack that barks | the alert beat |
+| `StatusEvading` 24 | a creature | it runs home past its leash and nothing hurts it. `Until` 0 ends it | the leash |
+| `StatusDrinks` 25 | a keeper | they drank, and the slow part heals until `Until`. This is all that others see of a drink | potions |
+
+`StatusSpots` stays the Acorn Slinger's own notice, with his own clip.
+
+**An arena's shape.** A site on the land is a circle (`Radius`); a dungeon's
+room is a box (`Radius` 0, and `Half` to each side of `At`). The fog edge and
+the stop of a game's own body both come from it.
+
+How the planned features will use older messages. The server does not yet
+estimate sprint speed for creature notice, and the game does not yet show
+a shimmer for regeneration.
+
+| What | Carried by |
+|---|---|
+| A held block, seen by others | `Guarded` with an `Until` far ahead as it is raised, and again with `Until` at the time it is lowered. It goes to everyone in the world, and to who comes later |
+| Health of a potion or an orb | `Mended` with `By` 0 for each part that heals, for the +n; `Vitals` where no +n is to show |
+| Regeneration out of combat | `Vitals`. The keeper's game sees its health rise with the same `Most`, no `Mended`, and no slow part of a potion under way (`Potions.Until`): that is regeneration, and its bar shimmers |
+| A boss's bar on the land, its phase and its reset | `Boss`. The notches are 75, 50 and 25 % of the thing's `Most`. `Phase` is `PhaseWhole` or `PhaseHalf`, or -1 for a boss with no phases. The Nature Elemental alone has `PhaseRoots` to `PhaseBlossom` with the same numbers: the `Kind` tells which. A reset is a `Boss` with full `Health` and `PhaseWhole`, and an `Arena` with its `Until`. Until the bosses' change the game ignores a `Boss` outside a dungeon, and draws the Elemental's marks for every phase but -1 |
+| Several blows in one attack | Each blow will have its own attack number and a `WindUp` when it starts. Only `WindUp` carries `Attack`. `Landed` gives the creature's `ID` and hit time `At`. A delayed blow will have a longer wind-up. Only the last blow will be followed by `Opened` |
+| The time to punish | `Opened` starts it and says when it ends; `Closed` ends it |
+| A retry after a wipe | `Up`, with the `Pos` of the fog gate outside the arena: the server puts a keeper wherever it says. In a dungeon `DungeonAgain` asks for it, as before |
+| Whether a keeper sprints, for the shorter notice | `Moved` reports position without a sprint flag. The plan is to estimate speed over several reports. Base forward speeds are 9 blocks a second walking and 14 sprinting. Haste, slows, attacks, guarding and water can change those speeds |
+
+**New attack numbers** (`proto.WindUp.Attack`) may be added at the end of their
+list under protocol 37 with no new version, until a build that speaks 37 is
+published: no released game speaks it. After that a new number needs a new
+version, as an older game drops an attack it does not know. The same holds for
+new states of `Status`.
+
+**Who comes later.** The change that first sends a state or an `Arena` also
+tells it to a keeper who comes into the world or sees the creature only then:
+a keeper's states in `partStates`, a creature's in `thingStates`. A stagger is
+told there already (`staggerSaid`). An attack under way is told only for
+creatures with antics; the bosses' change is to tell a chain's current `WindUp` too.
+
 ## Carving (protocol 5, #203)
 
 Hits in a combat place take whole layers of small cubes off the top of
@@ -3215,7 +3271,8 @@ one from the Game Guide, from anywhere; the server runs it
   `WindUp` now carries `Arc` and `Inner` (a fan's width in radians, a
   ring's safe radius) and `Lob` (a thrown seed's speed, 0 for none); an
   attack with several shapes sends one `WindUp` for each, with the same
-  `Start`.
+  `Start`. From protocol 37 `Boss` may tell of a boss on the land too: see
+  [Potions, orbs and sealed arenas](#potions-orbs-and-sealed-arenas-protocol-37-670).
   `DungeonState`, notes and hauls go to the run's keepers; things and
   props to everyone in its world.
 - **The deeds record** (`Deeds.Append`, `dungeon.ReadDeeds`) has its own

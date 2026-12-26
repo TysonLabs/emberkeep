@@ -17,6 +17,14 @@ How playtesters report what they see, and what to try in the current build.
   2.8.0): the game keeps a picture and your note on your computer. See
   [the playtest journal](playtest-journal.md).
 
+## What to try in the next build
+
+The next build is protocol 37 and save form 25: it does not play with 2.10.0. Every game
+and server must update. A world of 2.10.0 opens in it, and still opens in 2.10.0 after.
+
+- **Nothing to see yet (#670).** The game and the server only learned the messages for potions, health orbs,
+  a creature's alert beat and sealed boss arenas. Play a fight and a dungeon: is all as it was in 2.10.0?
+
 ## What to try in 2.10.0
 
 2.10.0 is protocol 36 and save form 25: it does not play with 2.9.0. Every game
