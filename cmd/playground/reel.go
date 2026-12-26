@@ -166,6 +166,9 @@ func runReel(args []string) error {
 		shift := 0.0
 		if clip := k.Clips[c.clip]; clip != nil {
 			since := math.Mod(t, clip.Length()+c.gap) - c.gap
+			if c.far > 0 { // once: what he threw is still about after it
+				since = t - c.gap
+			}
 			a.PlayClip(clip, since)
 			shift = a.Shift()
 			if was < clip.Hit && since >= clip.Hit && (c.clip[0] == 'a' || c.clip == "special") {
