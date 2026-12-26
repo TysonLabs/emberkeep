@@ -156,7 +156,8 @@ type placesHeard struct {
 	kettle   string
 	names    map[string]bool // the zones there are
 	fixed    []heardThing
-	falls    []keep.Fall // the Keep's, in the world's blocks
+	falls    []keep.Fall            // the Keep's, in the world's blocks
+	leveling map[hexgrid.Hex]string // the leveling zone of a hexagon (#607)
 	hearths  [][2]float64
 	heartsAt [2]float64 // the Keep's own hearth
 	inKeep   bool       // the land has a Keep
@@ -229,6 +230,12 @@ func (p *placesHeard) make(g *game) {
 	}
 	p.kettle = pieces[homeKettle]
 	p.hearths = g.land.Hearths()
+	p.leveling = map[hexgrid.Hex]string{}
+	for _, z := range mapZones(g.land).All() {
+		for _, h := range z.Hexes {
+			p.leveling[h] = z.ID
+		}
+	}
 	far := func(event string) float64 {
 		if e := t.Events[event]; e != nil && e.Distance != nil {
 			return e.Distance.Far * e.Distance.Far
@@ -455,10 +462,15 @@ func (p *placesHeard) zonesNow(g *game, ears [3]float64) []string {
 	if inKeep {
 		return append(out, "keep")
 	}
+	h := g.land.Grid().At(x, z)
+	// Before the shore: the pools of the bog are the bog's.
+	if n := p.leveling[h]; p.names[n] {
+		out = append(out, n)
+	}
 	if p.wet > shoreCells {
 		out = append(out, "shore")
 	}
-	if h := g.land.Grid().At(x, z); h != (hexgrid.Hex{}) && g.land.Kind(h) == worldgen.Plot {
+	if h != (hexgrid.Hex{}) && g.land.Kind(h) == worldgen.Plot {
 		if who := g.land.Owner(h); who != 0 && who != me {
 			out = append(out, "friend")
 		}
