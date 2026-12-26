@@ -1655,7 +1655,7 @@ out in `cmd/internal/smallmap` (`whole.go`).
   The same plate shows within 1.8 blocks of the boss's pedestal in the Trophy & Keepsake Hall, from stage 3 on. A small gold and slate
   plaque marks each of the five pedestals, in the order of `world/heroic.json`.
 - **A new best time** is a toast for everyone in the world.
-- **Pictures:** `-seed 7 -x 496 -z 822 -face 499.5,820.5 -fight -menu heroic -screenshot …` has every banner on and made-up times. The banner and the plaque are placeholders until Design's models.
+- **Pictures:** `-seed 7 -x 494 -z 834 -face 495.5,830.5 -fight -menu heroic -screenshot …` has every banner on and made-up times. The banner and the plaque are placeholders until Design's models.
 
 ### Game menu
 
