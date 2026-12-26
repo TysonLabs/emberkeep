@@ -475,7 +475,8 @@ A release is made by pushing a version tag. Nothing else publishes one.
 entry of `cmd/launcher/notes.json` to the new version, and adds the
 day. A day before the one of the note below it fails a test. What's New then shows the right version and day. If there is no
 `next` entry, add one for the release. Give
-`cmd/launcher/highlights.json` the same version, with its pictures. Then run
+`cmd/launcher/highlights.json` the same version, with its pictures. The first release with save form 25 must also hold the build
+bar numbers of #637 ([why](architecture.md#saved-worlds-carry-forward-441)). Then run
 `make release-check` on `main`: the release workflow runs no tests.
 
 ```sh

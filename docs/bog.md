@@ -99,8 +99,9 @@ several seeds and places.
 
 ## What it is built of
 
-Fourteen block types, `world.Peat` to `world.LilyPad`, at the end of the list. No
-menu offers them to a player. The ruins are of the Keep's mossy stone and swamp-slate.
+Fourteen block types, `world.Peat` to `world.LilyPad`, at the end of the list. The
+Build Library's Bog tab offers the whole blocks (#637), not the plants and other small
+shapes. The ruins are of the Keep's mossy stone and swamp-slate.
 
 - **`BogPool`** is a block of its own and not tinted water, so no water elsewhere
   changes and the water's flow never moves it. It is opaque and not solid.

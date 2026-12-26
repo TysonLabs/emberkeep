@@ -51,7 +51,7 @@ func TestMeetingThingsFindsTheirEntries(t *testing.T) {
 }
 
 func TestEveryBlockOnTheBarHasAnEntry(t *testing.T) {
-	for _, b := range build.Palette {
+	for _, b := range build.Palette[:build.Everyday] {
 		f := codex.Found{}
 		if got := codexBook.Meet(f, codex.PlaceBlock, b.String()); len(got) != 1 {
 			t.Errorf("placing %s finds %d entries, want 1", b, len(got))
