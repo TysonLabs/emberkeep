@@ -1,0 +1,30 @@
+{
+  "$schema_version": 2,
+  "id": "ashen_dread_knight",
+  "name": "Ashen Dread-Knight",
+  "do": "Fight the Dread-Knight. At half its health it roars, and its blows change.",
+  "ask": ["Did you see that the fight changed at half health?", "Could you roll or parry each blow of its three?"],
+  "level": 10,
+  "weapons": [
+    {"id": "sword_shield", "level": 10, "twists": [1, 1, 1, 1], "mastery": 1},
+    {"id": "bow", "level": 1},
+    {"id": "fire_staff", "level": 1},
+    {"id": "ember_censer", "level": 1},
+    {"id": "herb_satchel", "level": 1},
+    {"id": "frost_staff", "level": 2},
+    {"id": "great_axe", "level": 2},
+    {"id": "war_drum", "level": 2},
+    {"id": "sling", "level": 2},
+    {"id": "warding_bell", "level": 4},
+    {"id": "twin_daggers", "level": 4},
+    {"id": "throwing_axes", "level": 4},
+    {"id": "crossbow", "level": 4},
+    {"id": "stone_wand", "level": 4},
+    {"id": "storm_rod", "level": 4},
+    {"id": "spear", "level": 4}
+  ],
+  "essence": 397,
+  "materials": {"root_fibre": 67},
+  "place": {"zone": "dragons_mountain_keep", "site": "court"},
+  "hour": 11
+}

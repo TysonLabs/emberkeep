@@ -77,8 +77,8 @@ func TestABossRoars(t *testing.T) {
 		if burst := len(r.thrown.Motes()) > 0; burst == late {
 			t.Errorf("late %v: it burst: %v", late, burst)
 		}
-		if !late && !slices.Contains(got, "creatures."+voiceOf(proto.CrystalTrollBoss)+"_windup") {
-			t.Errorf("its roar was not heard: %v", got)
+		if heard := slices.Contains(got, "creatures."+voiceOf(proto.CrystalTrollBoss)+"_windup"); heard == late {
+			t.Errorf("late %v: its roar was heard: %v", late, heard)
 		}
 		if down := off(r.run(101+roar+0.6), calm.run(101+roar+0.6)); down > 0.1 {
 			t.Errorf("late %v: after its roar it is still turned %.2f", late, down)

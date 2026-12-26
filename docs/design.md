@@ -876,6 +876,10 @@ Examples from issue #120, all melee:
   challenge (#635) warns for 0.85 of its own time, and never for less than
   0.7 s; the reader of `world/heroic.json` refuses a least under 0.65 s.
   Without the challenge every warning is the boss's own.
+- **Bosses fight in combos** (#635): two or three blows in a fixed order that a
+  child can learn, one of them held up longer, then a long rest in which to hit back. At
+  half health a boss roars once and makes another combo. The table of all
+  bosses is in [Boss combos and half health](architecture.md#boss-combos-and-half-health-635).
 - A player skill shows its outline while aimed, and flashes it on release.
 
 **6. Aiming**

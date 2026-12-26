@@ -940,12 +940,12 @@ creature that no push moves has something to parry (`TestWhatCanBeParried`).
 | Boss | Parried | Only blocked |
 |---|---|---|
 | Drowned Gardener | Watering Can Splash, as it is all he does | |
-| Bloomwarden | Thorn Ring, as it is all she does | |
+| Bloomwarden | Thorn Ring | Bloom Burst |
 | Old Rootmother | Root Sweep | Root Slam |
 | Nature Elemental | Root Sweep | Root Slam, Thorn Walls, Bloom Blast, Falling Petals |
 | Barf Hound | Triple-Bite | Slime-Lob |
 | Crystal Troll | Maul Chop | Crystal Slam |
-| Elder Owlbear | Claw Combo | Wing Gust |
+| Elder Owlbear | Claw Combo, Second Swipe | Wing Gust |
 | Obsidian Gargoyle | Obsidian Rake | Stone Slam |
 
 The Swamp Bear, the Crag Troll, the Amber Treant, the Mossy Ruin Golem and the

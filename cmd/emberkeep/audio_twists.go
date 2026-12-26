@@ -344,7 +344,7 @@ func (d *director) stateComes(g *game, e proto.Status) {
 			at = up(t.beast.shown, max(t.beast.top, 1)/2)
 		}
 		if e.What == proto.StatusRoar {
-			if now-e.At > breakFresh {
+			if !freshRoar(e) || now-e.At > breakFresh {
 				return // it roared before this game saw it
 			}
 			event = "creatures." + voiceOf(t.kind) + "_windup" // in its own voice (#635)

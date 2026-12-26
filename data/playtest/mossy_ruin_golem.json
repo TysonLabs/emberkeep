@@ -1,0 +1,19 @@
+{
+  "$schema_version": 2,
+  "id": "mossy_ruin_golem",
+  "name": "Mossy Ruin Golem",
+  "do": "Go up to the Golem. Watch its blows, then hit back while it hangs under its stars.",
+  "ask": ["Did you know which blow came next, and when to hit back?", "Did the slam that waits catch you, and was that fair?"],
+  "level": 3,
+  "weapons": [
+    {"id": "sword_shield", "level": 3, "twists": [1, 0, 0, 0]},
+    {"id": "bow", "level": 1},
+    {"id": "fire_staff", "level": 1},
+    {"id": "ember_censer", "level": 1},
+    {"id": "herb_satchel", "level": 1}
+  ],
+  "essence": 80,
+  "materials": {"bright_sap": 2},
+  "place": {"zone": "mossy_meadowlands", "site": "arena"},
+  "hour": 11
+}

@@ -65,6 +65,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `world/zones.json` | 1 | `internal/zones/zonefile`, and `internal/zones` for the game; the quests and dungeons it names are checked against the folder's, else the built-in ones | "world/zones.json" below |
 | `world/encounters.json` | 2 | `internal/encounter`; its zones and levels are checked against `world/zones.json` (the folder's, else the built-in one) | "world/encounters.json" below, and "Encounter pockets" in [Architecture](architecture.md) |
 | `world/heroic.json` | 1 | `internal/heroic`; `playground -validate` checks that each boss is a creature at that site of that zone | "world/heroic.json" below |
+| `world/combos.json` | 1 | `internal/combos`; its creatures and attacks are checked against the game's | "world/combos.json" below |
 | `rack/rack.json` | 1 | `internal/rack` | "rack/rack.json" below |
 | `world/home_keep.json` | 1 | `internal/homekeep`; the dungeons it names are checked against the folder's, else the built-in ones | [The Home Keep's stages](home-keep.md#the-file) |
 | `knockback/knockback.json` | 1 | `internal/knockback` | "Pushes and poise" in [Architecture](architecture.md), and "knockback/knockback.json" below |
@@ -123,6 +124,28 @@ The bosses with a Heroic challenge, and how much harder they are in it (#635). T
 | `bosses[]` | `creature` (its id, also in the save: do not change it), `name` on screen, `zone`, and the role of its `site` |
 
 What it drops is `heroic_leader` or `heroic_boss` in `gear/catalogue.json`.
+
+### world/combos.json
+
+What each boss does in a fight (#635). **Every number is a first value** for the playtest. The
+table of all bosses and the rules are in [Boss combos and half health](architecture.md#boss-combos-and-half-health-635).
+Look at a change with [`playground -combos`](playground.md#previewing-a-bosss-combos).
+
+| Key | What it is |
+|---|---|
+| `note` | Words for people |
+| `roar_s` | The pause at half health in seconds, 1 to 5 |
+| `bosses[]` | `creature` is its id, once. `whole` has its moves from the start, `half` those after its roar. Each list begins with a single blow and has a combo |
+| `whole[].rest_s` | The time from the last hit to the next wind-up in seconds, 1.2 to 10, and never less than its last attack takes to end |
+| `whole[].harm` | Multiplies the harm of each blow of the move, 0.1 to 1. Left out, it is 1 |
+| `whole[].steps[]` | One blow, or 2 or 3 |
+| `steps[].attack` | The attack's number: the boss's own two, or one made for a combo (`Own` in `internal/creature/attack.go`) |
+| `steps[].after_s` | From the hit before to the start of this wind-up, 0.2 to before the end of the attack that it cuts. Not in the first step |
+| `steps[].delay_s` | How much longer it waits with its blow raised, 0 to 1.5. Only for a lob, or an attack with a `Hold` |
+| `steps[].aim` | It turns to its target again as the wind-up starts |
+| `steps[].gaps` | A splash of three goes into the two gaps of the one before |
+
+No warning may be under 0.65 s.
 
 ### duel/duel.json
 

@@ -54,7 +54,13 @@ func (b *beast) restLeft(now float64) float64 {
 // it starts.
 func (b *beast) roars(e proto.Status) {
 	b.boss.roarAt, b.boss.roarEnds = e.At, e.Until
-	b.boss.burst = math.Abs(e.Until-e.At-combos.Built().Roar) < 1e-3
+	b.boss.burst = freshRoar(e)
+}
+
+// freshRoar says whether a roar is told of as it starts, and not to a keeper
+// who arrives in the middle of it, or as it ends.
+func freshRoar(e proto.Status) bool {
+	return math.Abs(e.Until-e.At-combos.Built().Roar) < 1e-3
 }
 
 // roarClip gives the clip a boss roars with, and where in it: it rises as for
