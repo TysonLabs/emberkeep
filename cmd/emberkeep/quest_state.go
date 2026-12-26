@@ -351,6 +351,7 @@ func (g *game) passQuests(dt float64) {
 	}
 	g.passTalk(dt)
 	g.passPeople(dt)
+	g.passWaypoint()
 	g.passTrail(dt)
 	g.passTracker(dt)
 	g.passThings(dt)

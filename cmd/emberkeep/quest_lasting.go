@@ -207,8 +207,8 @@ func drawLasting(l lastingShown) {
 
 // mapDoor is a door the keeper knows the key of, from the Keep's middle.
 type mapDoor struct {
-	x, z float64
-	name string // its room's
+	x, y, z float64
+	name    string // its room's
 }
 
 // mapDoors gives the doors on the keeper's map: a reward "map_" and a key's
@@ -221,11 +221,11 @@ func (g *game) mapDoors() (out []mapDoor) {
 	if _, _, _, _, ok := g.land.KeepFar(); !ok || s == nil {
 		return nil
 	}
-	x, _, z := g.land.KeepOrigin()
+	x, y, z := g.land.KeepOrigin()
 	for _, r := range s.Rooms {
 		if r.Key != "" && g.opened(mapKey+r.Key) {
 			fx, fz := r.Front()
-			out = append(out, mapDoor{float64(x+fx) + 0.5, float64(z+fz) + 0.5, r.Name})
+			out = append(out, mapDoor{float64(x+fx) + 0.5, float64(y + r.Base), float64(z+fz) + 0.5, r.Name})
 		}
 	}
 	return out

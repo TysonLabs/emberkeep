@@ -4,15 +4,18 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/madelook"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/quest"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // filled gives a T with every field set to a value of its own, so that a
@@ -54,6 +57,20 @@ func filled[T any]() any {
 	return out
 }
 
+// shutStand is a message of an armour stand that is not open: that is not
+// sent, as a stand is no door.
+func shutStand(m any) any {
+	switch m := m.(type) {
+	case proto.StandAct:
+		m.At.Fitting.Open = false
+		return m
+	case proto.Stand:
+		m.At.Fitting.Open = false
+		return m
+	}
+	return m
+}
+
 func look(id uint32) madelook.Look {
 	l := madelook.Look{ID: id, Name: "Sir Splash", Maker: "Maya", Type: progress.SwordShield, Sound: 1, Wobbly: true}
 	for _, b := range madelook.Boxes(l.Type) {
@@ -91,7 +108,7 @@ func laterMessages() []any {
 		filled[proto.QuestNote](), filled[proto.TalkOpened](), filled[proto.QuestReward](), filled[proto.QuestProp](),
 		filled[proto.CastAt](), filled[proto.QuestMarker](), proto.QuestMarker{}, filled[proto.SceneState](),
 		filled[proto.TalkAnswered](), filled[proto.QuestTold](), filled[proto.UseLasting](),
-		filled[proto.StandAct](), filled[proto.Stand](), proto.Stand{Who: 1},
+		shutStand(filled[proto.StandAct]()), shutStand(filled[proto.Stand]()), proto.Stand{Who: 1},
 		filled[proto.PickTwist](), filled[proto.Outfit](), proto.Outfit{Who: 2}, filled[proto.UseCharm](), filled[proto.CharmUsed](),
 		proto.SaveLook{Look: small(0)}, filled[proto.LookAct](), proto.MadeLook{Who: 3, Look: small(9)},
 		proto.Looks{Shelf: s, Refused: true}, proto.Looks{},
@@ -103,6 +120,15 @@ func laterMessages() []any {
 		filled[proto.Lantern](), filled[proto.HoldKey](), filled[proto.KeyHeld](), filled[proto.OldKeeper](),
 		filled[proto.Motion](), filled[proto.Motioned](), filled[proto.Built](),
 		filled[proto.LootDropped](), proto.LootDropped{}, filled[proto.TakeLoot](), filled[proto.LootNote](), filled[proto.PerkSpark](),
+		filled[proto.PlayerHurt](), filled[proto.Block](), filled[proto.DuelAct](), filled[proto.HeroicAct](), filled[proto.Warp](), proto.Warp{},
+		filled[proto.Ping](), filled[proto.ArrivalAct](),
+		proto.UseFitting{Cell: [3]int{1, -2, 3}, Fitting: world.Fitting{ID: 7, At: [3]uint8{4, 5, 6}, Turn: 3, Mirror: true}, Open: true},
+		filled[proto.Parried](), filled[proto.Duel](), filled[proto.DuelScores](), proto.DuelScores{}, filled[proto.Heroic](),
+		proto.BestTimes{Bests: feats.Bests{
+			{Boss: "swamp_bear", MS: 1, Names: []string{"Ann"}},
+			{Boss: "swamp_bear", Heroic: true, Party: true, MS: feats.MaxMS, Names: []string{"Ann", "Ben Ben"}},
+		}}, proto.BestTimes{},
+		filled[proto.Waystones](), proto.Waystones{}, filled[proto.WarpNote](), filled[proto.Pinged](), filled[proto.Arrival](),
 	}
 }
 
@@ -146,6 +172,9 @@ func TestALaterMessageThatIsNotOne(t *testing.T) {
 		proto.QuestAct{Quest: "Late Book"},
 		proto.QuestMarker{Marks: make([][3]float64, proto.MaxMarkers+1)},
 		proto.Outfit{Keepsakes: make([]string, proto.MaxKeepsakes+1)},
+		proto.HeroicAct{Boss: "Crystal Troll"},
+		proto.Warp{Waystone: strings.Repeat("a", 41)},
+		proto.DuelScores{Scores: make([]proto.DuelScore, proto.MaxDuelScores+1)},
 	} {
 		if _, err := Append(nil, m); !errors.Is(err, ErrMessage) {
 			t.Errorf("%+v was sent: %v", m, err)
@@ -157,7 +186,16 @@ func TestALaterMessageThatIsNotOne(t *testing.T) {
 		"more marks than bytes":  {tQuestMarker, 0, 0, 5, 1, 2, 3},
 		"a later journal":        {tJournal, 9, 0, 0, 0, 0, 0, 0},
 		"a look that is not one": {tSaveLook, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-		"a kind not there yet":   {tBuilt + 1, 0},
+		"a kind not there yet":   {tArrival + 1, 0},
+		"a block of 2":           {tBlock, 2},
+		"too many scores":        append([]byte{tDuelScores, proto.MaxDuelScores + 1}, make([]byte, 3*(proto.MaxDuelScores+1))...),
+		"more scores than bytes": {tDuelScores, 5, 1, 2, 3},
+		"too many waystones":     append([]byte{tWaystones, feats.MaxWaystones + 1}, make([]byte, 60)...),
+		"waystones out of order": {tWaystones, 2, 1, 'b', 1, 'a', 0, 0},
+		"a later best times":     {tBestTimes, 2, 0},
+		"too many best times":    append([]byte{tBestTimes, 1, feats.MaxBests + 1}, make([]byte, 600)...),
+		"a fitting of turn 4":    {tUseFitting, 0, 0, 0, 7, 0, 0, 0, 4, 0, 1},
+		"a fitting there is not": {tUseFitting, 0, 0, 0, 0xA0, 0x1F, 0, 0, 0, 0, 0, 1},
 	} {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
 			t.Errorf("%s was read as %#v, %v", name, m, err)

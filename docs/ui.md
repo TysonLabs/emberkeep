@@ -65,6 +65,7 @@ scrollwork, carved frames, wood or parchment.
 | `copper` | `#B87235` to `#965522` from top to foot, edge `gold`, words `#FFFAF2` | The primary button, and `Positive`: a good next step such as Equip Weapon, Pick or Again |
 | `warmGold` | `#E6B84C` | Gold over the world: stars, the trail, a dot that something waits |
 | `ember` | `#FF8A24` | Danger and warnings only (#540, #542), as reds are. Never decoration |
+| `sky` | `#5CC8FF` | The player's own waypoint, on the Map and over the world, and the trail to it (#633) |
 | `text` | `#F5F2EC` | Primary text |
 | `textDim` | `#A9ABB3` | Secondary text and labels |
 | `textOnLight` | `#1A120A` | Text on gold, copper or ember |
@@ -1523,7 +1524,7 @@ gold kept for critical blows.
 
 **Built** (#542, and the full screen of #546). Code in `cmd/emberkeep`:
 `worldmap.go` (the marks, the layout and the drawing), `map_view.go` (what it looks
-at: no window needed), `map_quests.go` (the quests' marks) and `map_zones.go` (the
+at: no window needed), `map_quests.go` (the quests' marks), `waypoint.go` (the player's own pin) and `map_zones.go` (the
 hexagons, the zones and the words on the land). The picture of the land is worked
 out in `cmd/internal/smallmap` (`whole.go`).
 
@@ -1559,13 +1560,26 @@ out in `cmd/internal/smallmap` (`whole.go`).
   may go beside their hexagons, never over a friend's land, and the Home Keep's gives way
   to a zone's that has no other place. Nothing of the old Keep is marked or named: no wards, secrets or key doors.
 - **Marks.** Rest the pointer on one for its name and a line (the nearest wins); click it, and a card
-  keeps them until you click elsewhere. The list beside the picture says what those
-  shown mean. The keeper, their hearth, friends and the next step of the quest are
-  pinned to the rim when they are beyond it.
+  keeps them until you click it again or elsewhere. A click on open land shows a card for that spot. The list beside
+  the picture says what the marks shown mean. The keeper, their hearth, their waypoint, friends and the next step of
+  the quest are pinned to the rim when they are beyond it.
+- **Waypoint** (`waypoint.go`, #633). A right-click on open land or on a mark drops the one sky-blue pin there, in place
+  of the one before; a right-click on the pin takes it away. The other way is a click and the card's button, **Set
+  Waypoint** or **Clear Waypoint**. The keeper's own arrow has no button. In the mist, and where the keeper stands
+  already, it is refused.
+  - While there is one, [the trail](#quests) and the pin over the world lead to it, in sky blue, and not to
+    the quest: with no quest tracked too. The Map's gold star stays at the quest.
+  - Within 5 blocks, and no more than 6 up or down, it is reached: it goes, with the soft chime of the Codex
+    (`codex.found`), and the trail leads to the quest again.
+  - It is at the height of what is there: a floor, a roof over solid blocks, the top of water, or beside a trunk. On
+    a friend it stays where they were.
+  - It is a place of the land: in a dungeon or a workshop the quest leads, and back on the land the waypoint does.
+  - It is this player's alone, for as long as the game is open. It is not saved, and no one else sees it.
 
 | Mark | What it is | Filter |
 |---|---|---|
 | Gold arrow | The keeper, and the way they face | |
+| Sky-blue pin | Their waypoint | |
 | Copper diamond | Their hearth; with a light in it, the Keep's or the Home Keep's | |
 | Gold arch | A dungeon's door | |
 | Gold star | The next step of the quest they follow; a small one, who needs them | Quests |
@@ -1595,8 +1609,8 @@ out in `cmd/internal/smallmap` (`whole.go`).
   fade at once. The way to another world closes it. A drag ends when the window
   loses the pointer, and one let go over a button does not press it.
 - **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
-  `map-card`, `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
-  with that filter off. `-menu map-zones -map-zones <folder>` draws the zones of
+  `map-card`, `map-waypoint` (its pin and card), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
+  with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. `-menu map-zones -map-zones <folder>` draws the zones of
   `world/zones.json` in that folder in place of the game's:
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
   `-screenshot`.
@@ -2677,8 +2691,10 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   so the trail comes once a wall is opened.
 
   ![The trail over the ground](images/quest-trail.png)
+- **To a waypoint** the player put on [the Map](#map) the trail and the pin lead in sky blue (`#5CC8FF`), and not to the
+  quest, until it is reached or cleared.
 - **The dot key** (`.`) turns the trail off and on in play. It is kept on this computer (`quest_trail_off` in the
-  settings), and the pin stays. The quest book names the key beside the quest that is followed.
+  settings), and the pin stays: for a waypoint too. The quest book names the key beside the quest that is followed.
 - **A quest that is not tracked** has no pin and no trail: only a gold star over the one who gave it, and a small one on
   the Map (M). `F` beside them ("Help The Cook") tracks it again.
 - **Things** of a step are made of pieces and stand in the world, with a light

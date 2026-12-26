@@ -3,6 +3,7 @@ package server
 import (
 	"slices"
 
+	"github.com/TysonLabs/emberkeep/internal/feats"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/loot"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -22,6 +23,7 @@ import (
 // already is never changed by it.
 func (s *Server) newKeeper(p *player) {
 	defer s.armAll(p)
+	p.arrival = feats.ArrivalDone // there is nothing to see yet: #609 starts them at ArrivalNew
 	if !s.armed {
 		p.char, p.kit = progress.Newcomer(), gear.StartBare(s.gearTuning())
 		return
