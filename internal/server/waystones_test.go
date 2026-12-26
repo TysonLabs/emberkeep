@@ -118,6 +118,31 @@ func TestWarpingToEachWaystone(t *testing.T) {
 	}
 }
 
+// A keeper whose first word after a warp comes from too far off, after a slow
+// frame and a roll, is heeded again once their safe time is over.
+func TestAKeeperIsHeededAgainAfterAWarp(t *testing.T) {
+	t.Parallel()
+	s := homeZonesServer(t, 7, 1)
+	ann := join(t, s, "Ann")
+	if n := warpAnswer(s, ann, proto.Warp{}); n >= 0 {
+		t.Fatalf("the warp answers %d", n)
+	}
+	p := s.at(ann.who)
+	away := p.pos
+	away[0] += settleReach + 1
+	s.Handle(ann.who, proto.Moved{Pos: away})
+	if p.pos == away {
+		t.Fatal("a far Moved was heeded at once")
+	}
+	for end := p.safeUntil + 0.2; s.now < end; {
+		s.Tick(0.05)
+	}
+	s.Handle(ann.who, proto.Moved{Pos: away})
+	if p.pos != away {
+		t.Errorf("the server still has them at %v, not %v", p.pos, away)
+	}
+}
+
 func TestWarpIsRefused(t *testing.T) {
 	t.Parallel()
 	s := homeZonesServer(t, 7, 2)

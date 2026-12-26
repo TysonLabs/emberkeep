@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.10.0",
+    "date": "2026-12-26",
+    "title": "Travel in a blink, and play as a team!",
+    "new": [
+      "Grown-ups first: every computer needs 2.10 to play together. Your worlds from 2.6 to 2.9 open with everything in them.",
+      "Waystones! Walk up to one to light it. Then press M, click it, and Fast Travel there at once. Right-click the Map to put your own blue waypoint, and follow the trail.",
+      "The Build Library has tabs now. Build with blocks from every land, and with pieces of the Keep. Click a star to keep your favourites.",
+      "Play as a team! See your friends' health, warp to them from the Map, and press comma to show a sign: Follow me, Look here, or Need heal.",
+      "Friendly duels in the sparring ring! Play one against one, or two against two. Your friend has to say yes first.",
+      "Heroic Challenges: turn on the gold banner by a big boss. It gets stronger and faster, with better loot. Can you beat your best time?",
+      "New moves! Hold the Bow for a power shot. The Fire Staff throws Lantern Bolts, and its Arcane Nova pushes small enemies away.",
+      "New here? Take your first weapon from the rack by the Hearth."
+    ],
+    "better": [
+      "The Acorn Slinger came alive! He gloats, he hides, he runs out of acorns. Bat his acorns back at him!",
+      "Roll right through an attack: the middle of a roll keeps you safe. Hit as you fall from a jump to strike harder.",
+      "Creatures flash, flinch and fall over when you hit them. They have more health now, too.",
+      "Knocked out on the open land? A Hearth-Bubble keeps you safe. A friend can help you up, or wait and get up by yourself.",
+      "Each of the five lands has its own sounds, and loot pops and chimes."
+    ],
+    "fixed": [
+      "The quest step \"Jump 5 times\" now counts your jumps."
+    ],
+    "grown_ups": "For grown-ups: worlds from 2.6 to 2.9 open in 2.10. After that a world does not open in 2.9 again; the game keeps a copy from before, next to the save. 2.10 and 2.9 cannot play together, so update every computer and any server you run by hand. In a duel nobody loses anything."
+  },
+  {
     "version": "2.9.0",
     "date": "2026-12-25",
     "title": "Loot! Shiny, shiny loot!",

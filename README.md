@@ -9,7 +9,7 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-The newest release is 2.9.0. It opens the worlds of 2.6.0 to 2.8.1. Only a world
+The newest release is 2.10.0. It opens the worlds of 2.6.0 to 2.9.0. Only a world
 made in 2.8.0 or later has the new land with its five zones. A world made in 1.0.0 does not open in it. One to four players on a family's own server can:
 
 - **Build** on their own land with half-metre blocks, down to pieces of 3 cm.

@@ -17,9 +17,9 @@ How playtesters report what they see, and what to try in the current build.
   2.8.0): the game keeps a picture and your note on your computer. See
   [the playtest journal](playtest-journal.md).
 
-## What to try in the next build
+## What to try in 2.10.0
 
-The next build is protocol 36 and save form 25: it does not play with 2.9.0. Every game
+2.10.0 is protocol 36 and save form 25: it does not play with 2.9.0. Every game
 and server must update. Worlds of 2.6.0 to 2.9.0 open in it, but a world that was opened
 in it does not open in 2.9.0 again. Try a copy of a world.
 
@@ -34,6 +34,14 @@ in it does not open in 2.9.0 again. Try a copy of a world.
 - **Three signs (#609).** In a party press the comma key, then 1, 2 or 3: Follow me!, Look here! and Need heal!. Can
   you tell the three apart by shape and by ear? Is comma easy to reach? Is a wait of 3 seconds right, and 6 seconds to
   see a sign?
+- **Waystones (#633).** Walk to the one in the meadow. Does its ember light, and does Fast Travel on the Map bring you
+  back? Run or roll the moment you arrive: do your friends still see you move?
+- **Friendly duels (#635).** On the sand of the training grounds, press Tab, Sparring, and ask a friend. Is the round of
+  90 seconds right, and does nobody get hurt outside the duel?
+- **A Heroic boss (#635).** `make playtest SCENE="heroic_crystal_troll"` starts before the banner. Is it a dare, or unfair?
+- **New moves (#606).** Hold the Bow for a power shot, and use Volley. Click with the Fire Staff, then press 1 for Arcane
+  Nova. Is your bar as you chose it?
+- **The first weapon (#609).** Join as a new keeper. Can a child find the rack by the Hearth and choose?
 - **To your friends at once (#609).** In a party, press M, click a friend and press Warp. Then let one player join late:
   does the box "Warp to Party" come, and is Backspace a good key? Try it while your friend swims, stands on a roof,
   fights or is knocked out. You must never land in a wall, a creature or a danger mark.
@@ -41,7 +49,7 @@ in it does not open in 2.9.0 again. Try a copy of a world.
   must not jump, and nobody may heal or weaken it by a walk out and in. Is it too hard for one when the
   others have left? Harm does not grow.
 
-One person can try the last two on one computer: start a server and two games in windows, each with its own key.
+One person can try what needs two keepers on one computer: start a server and two games in windows, each with its own key.
 
 ```sh
 ./bin/emberkeep-server -dir /tmp/two-keepers

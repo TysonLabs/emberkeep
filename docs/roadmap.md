@@ -4,7 +4,7 @@ Milestones in build order. Each one ends with something you can run.
 
 ## Where we are
 
-As of 25 December 2026:
+As of 26 December 2026:
 
 - **Released:** 1.0.0, on 21 December. It is Season 1: three Spring
   dungeons, the Nature Elemental, four weapons, levels and gear, and the
@@ -17,6 +17,7 @@ As of 25 December 2026:
   has the new land.
 - **Released:** 2.9.0, on 25 December, with loot and gear (#604). Worlds of 2.6.0 to 2.8.1 open
   in it, and their gear is changed to the new kind.
+- **Released:** 2.10.0, on 26 December. Worlds of 2.6.0 to 2.9.0 open in it.
 
 | Release | What is in it |
 |---|---|
@@ -29,6 +30,8 @@ As of 25 December 2026:
 | 2.6 | What the first playtest of 2.5 asked for (#499 to #507): spoken lines and Pip's jokes, one place for a quest's information, a trail that stays, F as the action key, aiming up and down, shapes that lie on the ground, a hedgehog and a fox |
 | 2.7 | The launcher's new look, updates while it is open and games found on the home network (#540), a small HUD and one look for the menus with a basic Map on M (#542), and a loading screen (#545) |
 | 2.8 | New worlds have a new land (#549): the Home Hex with a Home Keep to rebuild ([home-keep.md](home-keep.md)), and five zones with their creatures: the [meadow](meadow.md), the [crags](crags.md), the [bog](bog.md), the [Amberwood](amberwood.md) and the [mountain](mountain.md). Also the full Map (#546), My Blocks on a turntable (#537) and answers read aloud (#560) |
+| 2.9 | Loot on the ground, ten places for gear, making and salvage, perks and armour stands (#604, [Loot and gear](loot_and_gear.md)) |
+| 2.10 | Waystones and a waypoint of your own (#633), the Build Library in tabs (#637), party bars, signs and warp to a friend (#609), friendly duels and Heroic bosses (#635), new moves for the Bow and the Fire Staff (#606), the Acorn Slinger's ways, and sounds for the five zones (#607) |
 
 - **Balanced by robots:** the weapons, the parties and the quests' XP
   ([Balance](balance.md)).
