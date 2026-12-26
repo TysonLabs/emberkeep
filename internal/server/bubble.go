@@ -85,6 +85,7 @@ func (s *Server) openBubble(kw *keepWard, p *player, rules *keepplan.Wards) {
 		p.pos, p.yaw, hearth = physics.Spawn(s.world, x, z).Pos, -math.Pi/2, true // facing north, to the hearth
 	}
 	p.resetVitals()
+	s.refill(p) // #670
 	p.prev, p.settling, p.safeUntil = p.pos, true, s.now+s.revive().Safe
 	if a := p.arena; a != nil && p.pos != fell {
 		a.leaves(p) // told before they are up, or its edge would hold their body

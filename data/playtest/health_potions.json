@@ -1,0 +1,12 @@
+{
+  "$schema_version": 2,
+  "id": "health_potions",
+  "name": "Health Potions and health orbs",
+  "do": "Let them hurt you, then press R to drink. Walk over the blue drops they leave. Then stand still for five seconds and watch your health.",
+  "ask": ["Did you want to walk over the blue drops?", "Did you ever run out of potions, and was that fair?"],
+  "level": 4,
+  "weapons": [{"id": "sword_shield"}, {"id": "bow"}],
+  "place": {"zone": "mossy_meadowlands", "site": "pocket"},
+  "hour": 11,
+  "creatures": [{"id": "sproutling", "level": 4, "count": 8}, {"id": "swamp_bear", "level": 4, "count": 1}]
+}

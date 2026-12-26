@@ -71,7 +71,9 @@ var guideText = [guideEntries]string{
 	guideLand: "Your own hexagon of land. Build anything on it: no one else can change it. " +
 		"Your hearth burns at its middle. The Guide can take you to other places from anywhere.",
 	guideGrounds: "An arena with a target dummy to practise fighting on. " +
-		"You arrive in fighting mode: try your skills on the dummy.",
+		"You arrive in fighting mode: try your skills on the dummy. " +
+		"When a fight has hurt you, press R to drink a Health Potion. A lit waystone fills them up. " +
+		"A big boss shuts a ring of mist round the fight. Friends can still walk in, and if you all fall you may try again at once.",
 	guideSparring: "In the training grounds, stand in the gold ring to spar: " +
 		"a timed run against the dummy, with a score at the end.",
 	guideWorkshop: "Your own place to build, seen from above. Build anything, with brushes down to 1/8 of a block, " +

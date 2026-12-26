@@ -47,12 +47,10 @@ type Wards struct {
 	// SleepAfter is how long after the last keeper left its wake reach a
 	// ward sleeps; HealAfter how long after the last keeper left it its
 	// creatures are whole again; BackAfter how long after its defeat a
-	// creature comes back; RestAfter how long after leaving every ward a
-	// keeper's health is whole again; in seconds.
+	// creature comes back; in seconds.
 	SleepAfter float64 `json:"sleep_after_s"`
 	HealAfter  float64 `json:"heal_after_s"`
 	BackAfter  float64 `json:"back_after_s"`
-	RestAfter  float64 `json:"rest_after_s"`
 	// SpawnClear is how near a keeper may stand to a spawn point for a
 	// creature to come out there, in blocks: no creature appears on top
 	// of a keeper.
@@ -185,7 +183,6 @@ func (w *Wards) check(p *Plan, t *dungeon.Tier) error {
 	in("sleep_after_s", w.SleepAfter, 1, 600)
 	in("heal_after_s", w.HealAfter, 1, 600)
 	in("back_after_s", w.BackAfter, 1, 3600)
-	in("rest_after_s", w.RestAfter, 1, 600)
 	in("spawn_clear_blocks", w.SpawnClear, 0, 32)
 	in("revive_s", w.Revive, 0.5, 30)
 	in("bubble_s", w.Bubble, w.Revive, 60)

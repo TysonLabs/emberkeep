@@ -657,17 +657,19 @@ type scene struct {
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
 	keepChestT float64
-	loot       []lootShown    // the loot on the ground (loot_drops.go, #604)
-	lootArt    lootArt        // the pictures of the keeper's loot (lootpane_draw.go, #604)
-	quest      questScene     // what the quests draw (#464)
-	rack       rackShown      // the Starter Weapon Rack (rack.go, #609)
-	waystones  waystonesShown // the pillars and the swirls (waystones.go, #633)
-	arenas     []arenaWall    // the edges of the shut arenas (arenas.go, #670)
-	heroic     heroicShown    // the banners and the plaques (heroic.go, #635)
-	charms     charmsShown    // the keepsakes' looks (charms.go, #466)
-	hints      hintArt        // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
-	echoes     []echoLook     // the Echoes' (echoes.go, #486)
-	bubbles    []bubbleLook   // the Hearth-Bubbles (hearthbubble.go, #609)
+	orbs       []impact.OrbLook   // the player's health orbs (potions.go, #670)
+	drinks     []impact.DrinkLook // the keepers who drink a potion
+	loot       []lootShown        // the loot on the ground (loot_drops.go, #604)
+	lootArt    lootArt            // the pictures of the keeper's loot (lootpane_draw.go, #604)
+	quest      questScene         // what the quests draw (#464)
+	rack       rackShown          // the Starter Weapon Rack (rack.go, #609)
+	waystones  waystonesShown     // the pillars and the swirls (waystones.go, #633)
+	arenas     []arenaWall        // the edges of the shut arenas (arenas.go, #670)
+	heroic     heroicShown        // the banners and the plaques (heroic.go, #635)
+	charms     charmsShown        // the keepsakes' looks (charms.go, #466)
+	hints      hintArt            // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
+	echoes     []echoLook         // the Echoes' (echoes.go, #486)
+	bubbles    []bubbleLook       // the Hearth-Bubbles (hearthbubble.go, #609)
 	ground     *impact.Shape
 	// The gear on armour stands (stands.go, #604).
 	stands       []standDrawn
@@ -1474,6 +1476,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	if len(s.loot) > 0 && !lootWaits {
 		parts.run("loot", func() { s.drawLootLights(lens) })
 	}
+	if !lootWaits {
+		impact.DrawOrbs(lens, &s.frames, s.orbs, s.drinks) // #670: under every danger mark too
+	}
 	if len(s.bubbles) > 0 && !lootWaits {
 		drawBubbles(s.bubbles) // as the light of loot: under every danger mark
 	}
@@ -1524,6 +1529,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	pass.end()
 	if len(s.loot) > 0 && lootWaits {
 		parts.run("loot", func() { s.drawLootLights(lens) })
+	}
+	if lootWaits {
+		impact.DrawOrbs(lens, &s.frames, s.orbs, s.drinks)
 	}
 	if len(s.bubbles) > 0 && lootWaits {
 		drawBubbles(s.bubbles)

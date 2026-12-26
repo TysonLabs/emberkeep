@@ -116,6 +116,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-calm` | With `-bench` or `-screenshot`: play with Reduced motion on |
 | `-cast-level N` | With `-bench` or `-screenshot`: show the player's own effects as with a weapon of level N, 1 to 10 (#479) |
 | `-stand-demo NAME` | Show armour stands with gear on before the start, in this game's own copy only (#604): `row` (one for each tier), `hall` (20, for `-bench`) or `screen` (the screen that dresses one, for `-screenshot`). Not with `-join` |
+| `-potion-demo NAME` | Show the Potion slot, the health bar and health orbs at a moment, in this game's own copy only (#670): `orbs`, `drink`, `empty`, `refused` or `rest`. Not with `-join` |
 | `-loot-demo NAME` | Show loot on the ground before the start, in this game's own copy only (#604): `fountain`, `beams` (one piece of each rarity) or `card`. In play the fountain comes again every 6 s, with its chimes. With `-screenshot`, `fountain,SECONDS` is that long after the pop. With `-bench`, fountain and beams show 20 pieces. Not with `-join` |
 | `-log FILE` | Keep the log of this run in `FILE`, or `none` for no log. Default: `logs/game.log` in the Emberkeep folder. See [Logs](docs/logs.md) |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, with the weapon in hand |
@@ -130,6 +131,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Q E | Run to the side |
 | Space | Jump. In water, swim up. When someone talks to you, and at the end of a quest: go on (Enter does it too) |
 | Left Shift | Dodge roll |
+| R | In fighting mode: drink a Health Potion |
 | Left Ctrl | Sprint |
 | Hold G | When the party's lantern is full: call the Old Keeper |
 | F | Use what is near: talk, open a chest, pull a lever, take, open the Hearth beside your hearth, enter a dungeon arch. The hint above the action bar names it (**F Open chest**). Hold it where the hint says "(hold)". With nothing near, F does nothing. F also closes the page it opened |
@@ -198,6 +200,18 @@ your character looks when you stand still. You cannot steer or jump during
 it, and the next roll is ready 1.3 s after the last one started. In the
 middle of a roll no creature's attack touches you, so you can roll through
 one. The start and the end of the roll are open.
+
+### Health Potions and health orbs
+
+In fighting mode R drinks a Health Potion: it heals a third of your health at once and some
+more over 3 seconds. You have 4. Your first dungeon cleared gives you a 5th, and
+the Spring Ember in your hearth a 6th. They fill up again at a lit waystone, at
+home, and when you get up again after a knockout. With full health a press spends nothing.
+
+Creatures sometimes leave a health orb, a glowing blue drop. Walk near it and you
+get a potion back, or some health when your potions are full. Each keeper has their
+own, so nobody can take yours. Big bosses drop some at each blue mark on their
+health bar. Stay out of a fight for 5 seconds and your health comes back by itself.
 
 ### The character and its gear
 

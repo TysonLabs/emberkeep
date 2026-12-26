@@ -283,6 +283,7 @@ func (s *Server) quitDungeon(p *player) {
 	s.untaunt(p)
 	s.dropOwn(p)
 	p.resetVitals()
+	s.refill(p)
 	if p.here {
 		p.out = append(p.out, proto.DungeonState{}, p.vitals())
 	}
@@ -500,6 +501,7 @@ func (s *Server) delveDefeat(r *run, t *thing, at float64) {
 		return
 	}
 	r.foes = slices.DeleteFunc(r.foes, func(o *thing) bool { return o == t })
+	s.orbFrom(t, r.players) // #670
 	for _, p := range r.players {
 		s.award(r, p, s.tuning().Awards.Enemy, xpFrom{proto.XPEnemy, t.pos})
 		s.lootFor(r, p, t.loot)
@@ -591,6 +593,7 @@ func (s *Server) dungeonWon(r *run, at float64) {
 			p.deeds, s.dirty = deeds, true
 			p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
 		}
+		s.refill(p)
 		for _, c := range done {
 			p.out = append(p.out, proto.DungeonNote{Note: proto.NoteChallenge, Challenge: c, At: at})
 		}

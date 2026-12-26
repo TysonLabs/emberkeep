@@ -225,9 +225,14 @@ type player struct {
 	pingAgain   float64 // when they may give a sign again (pings.go, #609)
 
 	// inWard is the Keep's ward they stand in (wards.go, #443), nil for
-	// none; restAt is when their health is whole again out of every ward.
+	// none.
 	inWard *keepWard
-	restAt float64
+	// Potions, orbs and the rest out of a fight (potions.go, orbs.go, #670).
+	flask    flask
+	orbs     []*orb
+	foughtAt float64 // when they last took harm or did some
+	rested   float64 // up to when their rest has healed them, 0 for none
+	atStone  bool    // where their potions are filled
 	// The Hearth-Bubble (bubble.go, #609): when, downed in a ward, theirs
 	// opens by itself, until when the Old Keeper holds it, and the last safe
 	// ground of the land they stood on, nil for none yet.
@@ -572,6 +577,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, proto.Waystones{Lit: s.waystones})
 	s.toldHeroic(p) // #635
 	p.out = append(p.out, p.vitals())
+	s.potionsJoin(p) // #670
 	s.meet(p)
 	s.partyNews = true
 	s.diaryHere(p, journal.EventJoin)
@@ -601,6 +607,7 @@ func (s *Server) Leave(who int) {
 	s.sweepLoot(p) // #604
 	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
+	p.orbs = nil                                     // release the world even if this keeper never rejoins
 	p.friendsTold = [dungeon.MaxParty]proto.Vitals{} // their next game knows nothing
 	p.fighting, p.blows = false, nil
 	p.landSteps = landHistory{}
@@ -762,6 +769,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.Touch:
 		s.askStraw(p, r.ID) // #484
 		s.ownAsked(p, r.ID) // #469
+		return 0
+	case proto.Drink: // #670
+		s.drink(p)
 		return 0
 	case proto.TakeLoot: // #604
 		s.takeLoot(p, r.ID)

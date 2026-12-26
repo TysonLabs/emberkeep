@@ -510,6 +510,8 @@ tooltip, and Dodge is a small pill after them.
   18 high, `capFill`, 1 px `border`, the key in `small` strong `text`.
 - **Dodge pill:** the roll glyph, 22 wide, and "Shift". Its edge is gold when a
   roll is ready; its wait is a shade that draws back to the left.
+- **Potion slot** (#670): its own tile, in a place that does not move. See
+  "Health Potions".
 - **Mode pill:** 30 above the tiles, 22 high, fully round, `panel`:
   a copper dot, "Fighting mode", `[B]` and "Build mode". While a
   skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
@@ -568,7 +570,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   in `hud.go`), 16 from the edge and 70 from the bottom. A slim bar 22 high and
   at most 280 wide, less where the action bar comes near, with "n / most" in it. After
   it stands the "Lv 6" pill, and under it a gold line 2 high, the Keeper XP.
-  Green (`good`); below 25% it turns `danger` and pulses from full to 70%
+  The Potion slot stands right of them. Green (`good`); below 25% it turns `danger` and pulses from full to 70%
   opacity and back each second. It keeps a `trail` of what was lost, as
   the health over a target does. Only Sparring and dungeons hurt the player: there
   the server's `PlayerHurt`, `Up` and `Vitals` set it. Elsewhere the bar
@@ -578,6 +580,29 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   used, and in gold what a friend's skill gave the player (#480): "Fast 3" and
   "Hidden 2" with the seconds left, "Caught 2" with the shots kept. "Slow 2" is
   a creature's chill (#578).
+- **Health Potions** (#670, `cmd/emberkeep/potions.go`): <a id="health-potions"></a>a
+  tile of the action bar's own look, 16 left of where the longest bar begins.
+  Its key is R, and it shows a round flask of sky `#5CC8FF` with a gold cork. Over it stands a
+  pip for each charge: sky with a cream `#FFF4DC` edge, or hollow. Nothing of healing is ever red or
+  orange. Engineering drew the look, for design to review.
+  - *Waiting:* the dark sweep of a skill, for the second between drinks.
+  - *Healing:* a sky edge for the 3 s, and on the health bar the health still to come in
+    pale sky, with a soft sky light that goes along the bar. The rest has that
+    light alone. With reduced motion the light stands still.
+  - *Empty:* a grey, empty flask.
+  - *Refused:* it shakes, with a cream edge for 0.25 s and the sound of a refusal. With no charges
+    or full health a line says why. Reduced motion has only the edge.
+  - *Charges come:* the full pips are cream for 0.6 s.
+  - *A drink on the body:* a soft sky flash of 0.45 s and small cream motes that
+    rise for the 3 s. Everybody sees it. Reduced motion has no motes.
+- **Health orbs** (#670, `cmd/internal/impact/orbs_draw.go`): a sky droplet with a cream core and a gold
+  rim, 0.6 blocks high, that bobs a little over a small pool of light. In its last 5 s it dims to 40%
+  and back once a second. One taken flies to its keeper in 0.25 s. They are drawn see-through
+  and under every danger mark, so none is hidden.
+- **Notches of a boss's bar** (#670): at 75, 50 and 25% a sky line with a
+  droplet's dot under it, dim once the health is past. The Obsidian Gargoyle has none.
+- `-potion-demo orbs`, `drink`, `empty`, `refused` or `rest` with `-screenshot`
+  shows each of these.
 - **The dodge,** in fighting mode: the small pill after the fighting bar's tiles.
   Its look is in "Action bar".
 - **The reticule,** in both modes: the light cross with a dark edge at
@@ -3162,6 +3187,21 @@ Built from #609. Code: `cmd/emberkeep/partywarp.go`; the server's side is [Fast 
 - **Placeholders** until Design decides: the Backspace key, the 120 blocks and the 20 seconds.
 - **Pictures:** `-menu map-friend` and `-menu party-warp`.
 
+### Sealed arenas
+
+The edge that shuts round a boss's fight (#670). Code: `cmd/emberkeep/arenas.go`;
+the server's side is [Sealed arenas](architecture.md#sealed-arenas-670).
+
+- **A low wall of mist**, 1.6 blocks, thickest at the ground and gone at its top:
+  half cool white and half the boss's own muted colour (`looks` in
+  `data/world/arenas.json`), never orange or red. The fight shows through and over it.
+  On the land it stands round the site, on the ground there. In a dungeon it is across the doorway.
+- It comes and goes in 0.5 s, and at once with reduced motion.
+- **It holds the keeper in the fight**, in each tick of the body (`Enclose`): they slide
+  along it, with no jump back. Friends outside walk in. Flying (build mode) does not start inside,
+  and a keeper who flew as it shut lands inside.
+- No words tell of it, but the boss's bar comes with it.
+
 ### The Elemental's Garden
 
 Built from #325. Code: `cmd/emberkeep/garden.go`; the server's side is
@@ -3175,8 +3215,8 @@ evil, and it is "calmed", never killed.
   small window) in the danger colour with the loss trail. The Nature
   Elemental's bar has three marks, 26 square with a gold edge: a blossom
   at a third of its health, a thorn at two thirds and roots at the full
-  end, where each phase starts; a phase gone is dimmed. A mini-boss's
-  bar has its name alone. The boss's health does not also show over its
+  end, where each phase starts; a phase gone is dimmed. Every bar has a droplet at 75, 50 and 25 % (#670).
+  On the land the bar shows to the keepers in the fight, and goes when they are in it no more. The boss's health does not also show over its
   head; the harm of each blow on it does, just over its head (#340).
 - **Banners** (as the run's): [roots] "Nature Elemental" (gold) as it
   comes out; [thorn] "Thorns!"; [blossom] "Blossom!"; [gold sun] "Hit
