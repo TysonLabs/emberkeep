@@ -3250,6 +3250,13 @@ in [ui.md](ui.md)).
   order it formed, the parties that invited them (by their first
   keeper), and every other keeper here with `Invited` for those their
   party invited. Each with name and weapon.
+- **Health** (#609). `Vitals` of each member goes to the others of the party as they join it and whenever it
+  changes, wherever each is (`tellFriends`, once a tick).
+- **Pings** (#609, `internal/server/pings.go`). `Ping{What, At}` from a keeper with a friend in their party goes to
+  every member in the same world, them too, as `Pinged{Who, What, At, Until}`, for `proto.PingShown` (6 s). The server
+  says where: `At` is the keeper's own place, and only a `PingLook` keeps the asked one, if it is finite and within
+  `proto.PingReach` (160 blocks). One each `proto.PingAgain` (3 s) for each keeper; an earlier one, an unknown one and
+  one without a party are dropped with no answer. A keeper who is down may ping. Nothing is saved.
 - **Starting.** `DungeonGo` from any member starts the run for the whole
   party, from wherever each is. It is refused while any member is in a
   dungeon run (`NoteStarted` to the asker) or in Sparring, and while two

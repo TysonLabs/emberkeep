@@ -28,6 +28,12 @@ in it does not open in 2.9.0 again. Try a copy of a world.
 - **The Build Library (#637).** On your own land press B, then X. Place a giant throne from the Keep tab and a
   glowing cap from the Bog tab, and turn a chair with R. One click on a picture puts the thing in your hand
   and closes the Library: is that good, or in the way?
+- **Your friends at a glance (#609).** On one server, make a party on the Dungeons page (Invite friends, Join). Each
+  friend has a bar at the top left with their health, in the open world too. Turn away from one: does the arrow at the
+  edge of the screen lead you back? Let one be knocked out, and let one go into a dungeon alone.
+- **Three signs (#609).** In a party press the comma key, then 1, 2 or 3: Follow me!, Look here! and Need heal!. Can
+  you tell the three apart by shape and by ear? Is comma easy to reach? Is a wait of 3 seconds right, and 6 seconds to
+  see a sign?
 
 ## What to try in 2.9.0
 

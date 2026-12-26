@@ -137,7 +137,15 @@ const (
 	Pings      = 3
 )
 
-// Ping asks to show the player's friends a sign at a place.
+// What the server and the games keep to about signs.
+const (
+	PingShown = 6.0   // seconds a sign shows
+	PingAgain = 3.0   // and until the same keeper may give another
+	PingReach = 160.0 // blocks from the keeper that Look here! may be
+)
+
+// Ping asks to show the player's party a sign: over the player, or for
+// PingLook at the place At.
 type Ping struct {
 	What int
 	At   [3]float64

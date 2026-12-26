@@ -377,6 +377,7 @@ func (s *Server) Tick(dt float64) {
 	s.think()
 	s.tickWards() // Keep Warm (#482)
 	s.tellParties()
+	s.tellFriends()
 	s.tellOutfits()
 	s.tellStands() // #604
 	s.tellBuilt()

@@ -42,7 +42,8 @@ type gearTold struct {
 	// toasts are the loot toasts waiting or showing: the first
 	// toastsShown show. big is the banner of an Epic or Legendary piece, "" for none.
 	toasts []toast
-	fit    int // how many had room when they were drawn last; 0 before that
+	fit    int     // how many had room when they were drawn last; 0 before that
+	under  float32 // where they ended when they were drawn last
 	big    string
 	bigAge float64
 }
@@ -331,6 +332,7 @@ func (s *scene) drawToasts(g *game, still bool) {
 			k.Label(r.X+52, r.Y+toastTall-6, ts.hint, ui.Small, ui.Strong, ink)
 		}
 	}
+	gt.under = y
 	if gt.big == "" {
 		return
 	}
