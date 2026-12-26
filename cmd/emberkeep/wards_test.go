@@ -114,3 +114,59 @@ func TestAWardWaitFromNoWardGivesUp(t *testing.T) {
 		t.Errorf("in a ward: %v", err)
 	}
 }
+
+// On the open land a keeper who is down has a bubble (#609), whose ring runs
+// out until it opens, and fills another while a friend helps.
+func TestABubbleShowsItsTimeAndTheHelp(t *testing.T) {
+	g := keeperOnTheLand(t)
+	g.hear([]proto.Event{proto.WardState{Name: "Garden Ward", Levels: [2]int{1, 3}}})
+	if len(g.bubblesNow()) != 0 {
+		t.Fatal("a bubble shows with nobody down")
+	}
+	g.others = map[int]*other{me + 1: {name: "Bo", shown: [3]float64{3, 0, 0}}}
+	g.hear([]proto.Event{proto.Downed{Who: me, At: 0, UpAt: 12}, proto.Downed{Who: me + 1, At: 0, UpAt: 12}})
+	setNow(g, 3)
+	g.hear([]proto.Event{proto.Revive{Who: me + 1, Share: 0.5, At: 3}})
+	all := g.bubblesNow()
+	if len(all) != 2 {
+		t.Fatalf("%d bubbles, want the player's and Bo's", len(all))
+	}
+	for i, b := range all {
+		if b.left < 0.74 || b.left > 0.76 || b.size != 1 {
+			t.Errorf("bubble %d has %v of its time left and is %v grown, want 0.75 and 1", i, b.left, b.size)
+		}
+	}
+	if all[0].revived != 0 || all[1].revived != 0.5 {
+		t.Errorf("helped up %v and %v, want 0 and 0.5", all[0].revived, all[1].revived)
+	}
+	if g.friendNear() {
+		t.Error("Bo is down and counts as one who may help")
+	}
+	g.hear([]proto.Event{proto.Up{Who: me + 1, Pos: [3]float64{3, 0, 0}, Health: 50}})
+	if n := len(g.bubblesNow()); n != 1 || !g.friendNear() {
+		t.Errorf("with Bo up there are %d bubbles, a friend near %v", n, g.friendNear())
+	}
+	g.hear([]proto.Event{proto.Up{Who: me, Health: playerMost}})
+	if n := len(g.bubblesNow()); n != 0 {
+		t.Errorf("with both up there are %d bubbles", n)
+	}
+}
+
+func TestADungeonHasNoBubbles(t *testing.T) {
+	g, _ := delver(t)
+	g.hear([]proto.Event{proto.Downed{Who: me, At: 0}})
+	if !g.downed() || len(g.bubblesNow()) != 0 || g.inBubble() {
+		t.Errorf("down %v in a dungeon, with %d bubbles", g.downed(), len(g.bubblesNow()))
+	}
+}
+
+func TestBubbleGoneOnReconnect(t *testing.T) {
+	g := keeperOnTheLand(t)
+	friend := proto.Player{Who: me + 1, Name: "Bo"}
+	g.hear([]proto.Event{proto.WardState{Name: "Garden Ward"}, friend,
+		proto.Downed{Who: friend.Who, UpAt: 12}, proto.Revive{Who: friend.Who, Share: 0.5},
+		proto.Gone{Who: friend.Who}, friend})
+	if len(g.bubblesNow()) != 0 || len(g.ward.revives) != 0 {
+		t.Fatal("Bo returned standing but still has a bubble or revive ring")
+	}
+}

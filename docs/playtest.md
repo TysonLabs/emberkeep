@@ -411,8 +411,10 @@ A taller world with smaller hexagons and a big Heart (#368).
   you come near. Further north are the Library and Forge Wards (4 to 7);
   up the great stair, the Middle Ward (5 to 8); and on the citadel round
   the Great Hall, the Spire Court (8 to 10). Fight them in fighting mode
-  as in a dungeon. Fall alone and you wake by the Hearthyard's hearth;
-  with a friend, stand by them to help them up. Check: no creature ever
+  as in a dungeon. Fall alone and you wait in a blue bubble for 12 s, then
+  get up on safe ground near by; with a friend, stand by their bubble for
+  2 s to help them up. Check: you never get up beside the creatures that
+  felled you, in water or in the air; no creature ever
   comes into the Hearthyard or climbs out of its ward; a fresh keeper
   finds the Spire Court far too strong; with friends, every attack's
   telegraph shows for everyone near. Report a creature stuck in a wall,

@@ -215,10 +215,14 @@ type player struct {
 	party *party
 
 	// inWard is the Keep's ward they stand in (wards.go, #443), nil for
-	// none; restAt is when their health is whole again out of every ward,
-	// and homeAt when, downed in a ward, they wake in the Hearthyard.
-	inWard         *keepWard
-	restAt, homeAt float64
+	// none; restAt is when their health is whole again out of every ward.
+	inWard *keepWard
+	restAt float64
+	// The Hearth-Bubble (bubble.go, #609): when, downed in a ward, theirs
+	// opens by itself, until when the Old Keeper holds it, and the last safe
+	// ground of the land they stood on, nil for none yet.
+	bubbleUntil, bubbleHeld float64
+	safeSpot                *[3]float64
 	// packZone is the zone they were last told of in the packs' ward
 	// (pockets.go, #570).
 	packZone *packZone

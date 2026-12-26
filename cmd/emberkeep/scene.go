@@ -663,12 +663,13 @@ type scene struct {
 	// keepChestT the time their glow breathes by (#451).
 	keepChests []keepChestShown
 	keepChestT float64
-	loot       []lootShown // the loot on the ground (loot_drops.go, #604)
-	lootArt    lootArt     // the pictures of the keeper's loot (lootpane_draw.go, #604)
-	quest      questScene  // what the quests draw (#464)
-	charms     charmsShown // the keepsakes' looks (charms.go, #466)
-	hints      hintArt     // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
-	echoes     []echoLook  // the Echoes' (echoes.go, #486)
+	loot       []lootShown  // the loot on the ground (loot_drops.go, #604)
+	lootArt    lootArt      // the pictures of the keeper's loot (lootpane_draw.go, #604)
+	quest      questScene   // what the quests draw (#464)
+	charms     charmsShown  // the keepsakes' looks (charms.go, #466)
+	hints      hintArt      // the pictures of the mixes and Echoes (codexhintsdraw.go, #483)
+	echoes     []echoLook   // the Echoes' (echoes.go, #486)
+	bubbles    []bubbleLook // the Hearth-Bubbles (hearthbubble.go, #609)
 	ground     *impact.Shape
 	// The gear on armour stands (stands.go, #604).
 	stands       []standDrawn
@@ -1456,6 +1457,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	if len(s.loot) > 0 && !lootWaits {
 		parts.run("loot", func() { s.drawLootLights(lens) })
 	}
+	if len(s.bubbles) > 0 && !lootWaits {
+		drawBubbles(s.bubbles) // as the light of loot: under every danger mark
+	}
 	parts.run("telegraphs", func() { telegraph.Draw(s.telegraphs, s.telegraphNow) })
 	drawGarden(s.garden, s.still)     // #325: seeds, the weak spot, the mending, the hearth
 	s.hpieces.draw(s.hearth.pieces()) // #337: the Hearth's signpost and anvil
@@ -1502,6 +1506,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	pass.end()
 	if len(s.loot) > 0 && lootWaits {
 		parts.run("loot", func() { s.drawLootLights(lens) })
+	}
+	if len(s.bubbles) > 0 && lootWaits {
+		drawBubbles(s.bubbles)
 	}
 	if !underwater {
 		s.bog.draw(s, lens, eye)

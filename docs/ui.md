@@ -2987,17 +2987,27 @@ never "wipe".
 - **In a ward of the Keep** (#443): coming in, the banner with the
   ward's name (Title, Strong, gold) and "Enemy levels 1 to 3" (Body
   Strong) under it, as a dungeon's start banner; walking out, nothing.
-  Down there: "Hang on! A friend can help you up!" with the kneeling
-  keeper and the revive ring, as in a dungeon, but no second winds.
-  Woken in the Hearthyard after a fall: the banner [hearth ember] "You
-  woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
+  Up in the Hearthyard after a fall: the banner [hearth ember] "You woke
+  by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
   `-x` and `-z` in a ward.
+- **The Hearth-Bubble** (#609; `hearthbubble.go`): on the open land (the
+  Keep's wards and the encounter sites) each keeper who is down is in a
+  see-through sky-blue `#5CC8FF` bubble, 3.8 blocks across, with a small
+  shine; from inside, in first person, only its rings show. A thin ring low round it runs out until it opens by itself; a
+  thick ring round its middle fills while a friend helps (2 s), and the
+  revive chime plays as they get up. It grows in over 0.35 s; with reduced
+  motion it is there at once. It lies under every danger mark. The keeper's
+  own box says "Hang on! A friend can help you up!" with a friend who is up
+  within 40 blocks, or else "Hang on! You will be up again soon!"; the ring
+  round the kneeling keeper runs out with the bubble's time, and fills
+  while a friend helps. No second winds. Pictures: `-screenshot -menu
+  bubble` (a friend's, being helped up) and `-menu bubble-own`.
 - **The Home Keep's new stage** (#549): the same banner with the stage's name, and
   "The Home Keep" under it, once, when the player is on the land with no menu open. Picture:
   `-home-stage 2 -demo -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
-  by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.
+  by (about 3 s; 2 s on the open land, in the bubble's `#5CC8FF`), and "Help up!" (Small Strong, sky blue) under it.
   Sky blue is the keepers' healing colour; orange and red stay the
   enemies'.
 - **"Keep going?"** when a friend goes home during a run: scrim, a panel
@@ -3531,7 +3541,7 @@ Not chosen: see "Open decisions".
 | HUD | In fighting mode the player's health at the bottom left; in both modes the Keeper Level, the XP line and the weapon there, the quest line and the bounties at the top right, and the bar of buttons at the bottom right. No small map: the Map (M) has the land. During a Sparring run, the wave dots and clean-dodge counter. See "HUD" | `cmd/emberkeep/hud.go`, `rpg.go`, `quest_tracker.go`, `sparring.go` |
 | Sparring | The ring, "F Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
-| Keep wards | A ward's banner with its name and enemy levels, "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go` |
+| Keep wards | A ward's banner with its name and enemy levels, the Hearth-Bubble (#609), "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go`, `hearthbubble.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
