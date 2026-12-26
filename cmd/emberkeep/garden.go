@@ -285,7 +285,7 @@ func (g *game) gardenNow(local float64) gardenMarks {
 		})
 	}
 	for _, t := range g.things {
-		if b := t.beast; b != nil {
+		if b := t.beast; b != nil && !b.fading {
 			if at, ok := b.home.flies([3]float64{b.shown[0], b.shown[1] + 1, b.shown[2]}, now); ok {
 				m.nuts = append(m.nuts, at)
 			}

@@ -380,11 +380,24 @@ func TestSlingerLosesCompanyBeforeFirstTurn(t *testing.T) {
 	t.Parallel()
 	s, ann, pk, foe, sprout := meadowPack(t)
 	// A fresh fight can lose its other creature to a blow before thinkRun.
-	s.pocketWhole(pk, 1)
+	s.pocketWhole(pk, 1, true)
 	s.defeat(sprout, s.now)
 	s.at(ann.who).health = 1e6
 	pass(s, 6)
 	if k := foe.brain.mood; k == nil || !k.last {
 		t.Errorf("the last slinger never fled: %+v", k)
+	}
+}
+
+// Behind a friend who stands close to his target he goes back until he is
+// far enough, and does not stop just short of it.
+func TestTheSlingerHidesFarEnough(t *testing.T) {
+	t.Parallel()
+	s, ann, _, foe, sprout := meadowPack(t)
+	p := s.at(ann.who)
+	sprout.pos = [3]float64{p.pos[0] + 3, foe.pos[1], p.pos[2]}
+	foe.pos = [3]float64{p.pos[0] + slinger.back - 0.2, foe.pos[1], p.pos[2]}
+	if _, _, far, ok := s.hides(foe, slinger, p); !ok || math.Abs(far-0.2) > 1e-6 {
+		t.Errorf("he goes %v back, %v; want 0.2", far, ok)
 	}
 }

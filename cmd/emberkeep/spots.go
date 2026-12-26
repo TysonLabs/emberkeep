@@ -97,6 +97,12 @@ func (g *game) learnShot(e proto.Shot) {
 		g.flights = map[int]*flight{}
 	}
 	g.flights[e.ID] = &flight{shot: e}
+	// An acorn that a skill turned is this shot, and not a batted one too.
+	for _, t := range g.things {
+		if b := t.beast; b != nil && b.home.at == e.At && b.home.from == e.From {
+			b.home = batted{}
+		}
+	}
 }
 
 // learnShotEnded keeps where a shot stopped.

@@ -111,3 +111,28 @@ func TestTheSlingersShotIsReadFromHisAcorn(t *testing.T) {
 		t.Errorf("his scatter shows %d marks on the ground, want 1", n)
 	}
 }
+
+// A skill that turns his acorn makes a Shot of it, and he may be beaten while
+// a batted one flies: no other acorn is seen to fly back then.
+func TestOnlyOneAcornFliesBack(t *testing.T) {
+	creatureModelsForTest(t)
+	at := [3]float64{8, 2, 0}
+	for name, after := range map[string]proto.Event{
+		"turned": proto.Shot{ID: 9, From: at, Dir: [3]float64{-1, 0, 0}, Speed: 30, Range: 24, At: 1},
+		"beaten": proto.Vanished{ID: 2, Fade: true, At: 1.1},
+	} {
+		g, _ := delver(t)
+		setNow(g, 1)
+		g.hear([]proto.Event{
+			proto.Thing{ID: 2, Kind: proto.AcornSlinger, Pos: [3]float64{0, 1, 0}, Health: 18, Most: 18},
+			proto.LobStopped{Thing: 2, By: me, Back: true, Pos: at, At: 1, Ground: at},
+		})
+		if len(g.gardenNow(1.2).nuts) != 1 {
+			t.Fatal("the batted acorn does not fly")
+		}
+		g.hear([]proto.Event{after})
+		if n := len(g.gardenNow(1.2).nuts); n != 0 {
+			t.Errorf("%s: %d acorns fly back too", name, n)
+		}
+	}
+}
