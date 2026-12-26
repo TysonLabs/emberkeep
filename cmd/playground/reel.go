@@ -53,6 +53,7 @@ var reelScenes = []scene{
 	{"Mood: puffed out", 2.8, 0, "puffed", .3, 0, 0.6},
 	{"Mood: his own acorn hit him", 3, 0, "dazed", .3, 0, 0.6},
 	{"New: the giant acorn bomb", 5.4, 0, bombScene, .7, 10.5, 1.3},
+	{"New: the acorn bazooka", 5.2, 0, bazookaScene, .7, 8.5, 1.35},
 }
 
 // bombScene is the giant acorn's clip.
@@ -194,8 +195,8 @@ func runReel(args []string) error {
 			}
 		}
 		high += (0.8 + 0.6*a.Raised() - high) * (1 - math.Exp(-8*dt))
-		if c.clip == bombScene {
-			ahead += (bombFar*0.5 - ahead) * (1 - math.Exp(-3*dt))
+		if c.far > 0 {
+			ahead += (map[string]float64{bombScene: bombFar * 0.5, bazookaScene: 0}[c.clip] - ahead) * (1 - math.Exp(-3*dt))
 		} else {
 			ahead *= math.Exp(-5 * dt)
 		}
@@ -222,6 +223,11 @@ func runReel(args []string) error {
 				}
 			}
 			nuts = keep
+			if c.clip == bazookaScene {
+				r, _ := f.Where("hand_r")
+				big.bazooka(was, r, x, z, yaw, shift, a.Raised(), dt)
+				big.fly(dt)
+			}
 			if c.clip == bombScene {
 				l, _ := f.Where("hand_l")
 				r, _ := f.Where("hand_r")

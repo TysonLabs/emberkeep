@@ -13,8 +13,8 @@ import (
 type bomb struct {
 	cubes []bombCube
 	bits  []bombBit
-	burst float64 // seconds since it burst, or less than 0
-	last  float64
+	burst float64    // seconds since it burst, or less than 0
+	log   []bombCube // the bazooka (bazooka.go)
 }
 
 type bombCube struct {
@@ -156,6 +156,11 @@ func (b *bomb) draw(at float64, mid [3]float64, x, z, yaw, dt float64) {
 			rl.DrawCylinderEx(rl.NewVector3(float32(to[0]), 0.02, float32(to[2])), rl.NewVector3(float32(to[0]), 0.05, float32(to[2])), r, r, 40, rl.NewColor(232, 150, 60, uint8(120*(1-s))))
 		}
 	}
+	b.fly(dt)
+}
+
+// fly moves and draws the loose bits.
+func (b *bomb) fly(dt float64) {
 	keep := b.bits[:0]
 	for _, q := range b.bits {
 		if q.life -= dt; q.life <= 0 {
