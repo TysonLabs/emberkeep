@@ -70,7 +70,7 @@ game design, the architecture decisions, and the roadmap.
   burst) draws a level-up from a dungeon clear: the +XP rising, the banner and the gold burst (`cmd/emberkeep/grind.go`).
   `-menu paperdoll` (and `paperdoll-pack`, `-hands`, `-empty`, `-busy`) and `-menu lootcraft` (and `lootcraft-weapon`, `-salvage`, `-sure`) draw the
   keeper's ten slots, making and salvage over made-up loot (`cmd/emberkeep/lootpane.go`, #604). P and I open them in play over the real kit (`keeperloot.go`): `-menu character`, `keeper-stats`, `inventory` and `salvage`.
-  `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
+  `-menu map` (and `map-world`, `map-local`, `map-tip`, `map-card`, `map-waypoint`, `map-spot`, `map-friends`, `map-no-quests` and more, see README.md) draws the Map (`cmd/emberkeep/worldmap.go`);
   `-scene crystal_troll -menu panel-keeper` (and more, see docs/ui.md) draws the playtest panel (`cmd/emberkeep/playpanel.go`);
   `-menu map-zones -map-zones cmd/emberkeep/testdata/mapzones` draws it with made-up zones, in place of the game's own.
   `-bog cmd/emberkeep/testdata/bog` makes the land with the Bubbling Bog on made-up hexagons instead of the game's own, for a picture or `-bench` (docs/bog.md).

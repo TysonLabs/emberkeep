@@ -30,6 +30,7 @@ var (
 	Copper      = Slate.PlayTop                      // the primary button
 	WarmGold    = color.RGBA{0xE6, 0xB8, 0x4C, 0xFF} // a positive button, as Again on Dungeon Clear (#338)
 	Ember       = color.RGBA{0xFF, 0x8A, 0x24, 0xFF} // danger and warnings only
+	Sky         = color.RGBA{0x5C, 0xC8, 0xFF, 0xFF} // the keeper's own waypoint and the trail to it (#633)
 	Text        = Slate.Text
 	White       = color.RGBA{0xFF, 0xFF, 0xFF, 0xFF} // the harm of a blow, over the world
 	TextDim     = Slate.Dim                          // secondary text and labels

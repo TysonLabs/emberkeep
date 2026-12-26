@@ -85,7 +85,7 @@ func TestPlaytestGuideNamesTheCurrentProtocol(t *testing.T) {
 	}
 	// Released sections are history: a protocol bump for the next build
 	// must not rewrite which protocol the last release spoke.
-	for _, released := range []string{"2.8.0 is protocol 34", "2.7.0 is protocol 32", "2.6.0 is protocol 32", "2.5.0 is protocol 31", "2.4.0 is protocol 30", "2.2.0 is protocol 29", "1.0.0 is protocol 27", "0.8.6 is protocol 13", "0.8.5 is protocol 13"} {
+	for _, released := range []string{"2.9.0 is protocol 35", "2.8.0 is protocol 34", "2.7.0 is protocol 32", "2.6.0 is protocol 32", "2.5.0 is protocol 31", "2.4.0 is protocol 30", "2.2.0 is protocol 29", "1.0.0 is protocol 27", "0.8.6 is protocol 13", "0.8.5 is protocol 13"} {
 		if !strings.Contains(doc, released) {
 			t.Errorf("the playtest guide does not keep %q", released)
 		}

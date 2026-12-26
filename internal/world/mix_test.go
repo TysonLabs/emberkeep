@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -214,6 +215,46 @@ func TestFittingsKeepTheirRules(t *testing.T) {
 	}
 	if w.StoredChunks() == nil {
 		t.Error("a chunk of air with fittings is not listed, so it would not be saved")
+	}
+}
+
+// An open door is the shut one to add, take and sort, and only its open bit
+// tells the two apart in the bytes of a chunk and of a cell.
+func TestAnOpenFittingIsTheSameFitting(t *testing.T) {
+	shut := Fitting{ID: 7, At: [3]uint8{8, 0, 8}, Turn: 3, Mirror: true}
+	open := shut
+	open.Open = true
+	low, high := Fitting{ID: 7, At: [3]uint8{0, 0, 8}}, Fitting{ID: 7, At: [3]uint8{12, 0, 8}}
+	read := func(door Fitting) ([]Fitting, []byte) {
+		w := new(World)
+		for _, f := range []Fitting{high, door, low} {
+			if !w.AddFitting(5, 5, 5, f) {
+				t.Fatalf("%+v was not added", f)
+			}
+		}
+		data := w.AppendChunk(nil, 0, 0, 0)
+		got := new(World)
+		if err := got.LoadChunk(0, 0, 0, data); err != nil {
+			t.Fatal(err)
+		}
+		return got.Fittings(5, 5, 5), data
+	}
+	a, shutData := read(shut)
+	b, openData := read(open)
+	if len(a) != 3 || len(b) != 3 {
+		t.Fatalf("read %v and %v", a, b)
+	}
+	for i := range a {
+		if !a[i].Is(b[i]) {
+			t.Errorf("fitting %d is %+v shut and %+v open: the order changed", i, a[i], b[i])
+		}
+	}
+	if !slices.Contains(a, shut) || !slices.Contains(b, open) || bytes.Equal(shutData, openData) || len(shutData) != len(openData) {
+		t.Errorf("the open bit was lost: %v, %v", a, b)
+	}
+	w := new(World)
+	if !w.AddFitting(5, 5, 5, open) || w.AddFitting(5, 5, 5, shut) || !w.TakeFitting(5, 5, 5, shut) || len(w.Fittings(5, 5, 5)) != 0 {
+		t.Error("the open door is another than the shut one")
 	}
 }
 
