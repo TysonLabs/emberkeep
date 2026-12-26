@@ -1635,6 +1635,17 @@ change the files.
 A mistake in the folder, a missing part, an unknown clip or a file that
 cannot be written stops the command with the reason, and exit code 1.
 
+## A creature's reel
+
+```
+go run ./cmd/playground reel DIR [FRAMES-DIR [SCENE]]
+```
+
+It shows all that a creature with a [life](models.md#life) can do, one thing after another, on the move. `DIR` holds its
+`creature.json`, its parts, and its clips in `animation`. The left and right keys choose a scene, L held stays in it, R plays it
+again, S is slow motion, the space bar stops it, and the mouse looks round. With `FRAMES-DIR` it opens no window: it saves twelve
+pictures a second there, of all the scenes or of the one numbered `SCENE`.
+
 ## Reading a sheet
 
 - The ground has a line at every block. A block is half a metre.
