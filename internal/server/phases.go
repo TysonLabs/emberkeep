@@ -18,6 +18,7 @@ func (s *Server) roars(t *thing) bool {
 		b.course.roar = s.now + combos.Built().Roar
 		b.ready = max(b.ready, b.course.roar)
 		s.thingStatus(t, proto.StatusRoar, 0, 0, b.course.roar)
+		s.phaseIs(t, proto.PhaseHalf)
 	}
 	return s.now < b.course.roar
 }

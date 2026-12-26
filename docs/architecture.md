@@ -3810,6 +3810,12 @@ phases. Every other creature attacks as before.
 - **At half health,** once in a fight, a boss roars for 1.5 s when its move under way
   is over: `Status` with `StatusRoar`. It hits nobody then and can be hit. After it, it
   makes the moves of `half`, with shorter rests. A reset makes it whole again.
+  In an arena its bar is told with the roar: `Boss` with `PhaseHalf` (`phaseIs`).
+  The game draws nothing for that yet: it shows the roar and the `damaged` look.
+- **A shut edge** (#670) stops a combo as it stops all else. A keeper who is put outside
+  gets no next blow. A leap starts only if the boss's whole body has room where it ends,
+  a lunge stops where he touches the edge, and a lobbed or thrown circle that would
+  come down past it comes down at it.
 - **Heroic:** the warning is shorter as always, never under 0.7 s; `delay_s` is added
   to that. A rest is 0.8 as long and never under 1.2 s.
 - **Harm.** A combo multiplies the harm of each of its blows, so that a boss does
@@ -3923,7 +3929,7 @@ A tick has 50 ms, so creatures need not be sent by distance yet (#595).
 - **`bossReset`** is the one way back to a whole boss. It runs when nobody in the
   fight is up, nobody is left, or `idle_s` went by with no harm. For `calm_s` after
   it he takes no harm and begins no fight (`resting`). It clears the
-  phase (`arena.phase`), the attack, poise, stagger and states, the notches, the counters of parries, burns, taunts, axes stuck in him and
+  phase (`arena.phase`), the combo under way (`newCourse`), the attack, poise, stagger and states, the notches, the counters of parries, burns, taunts, axes stuck in him and
   Heroic mode, puts him in his place and opens the edge. What a boss gets more
   is to be cleared there too. A Heroic banner stays on, so the next try is
   Heroic, with a new clock.

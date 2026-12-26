@@ -34,7 +34,7 @@ type arena struct {
 	boss   *thing // the boss of the fight under way, or of the last
 
 	on     bool
-	phase  int     // proto.PhaseWhole, until something moves it on; bossReset takes it back
+	phase  int     // proto.PhaseWhole, or PhaseHalf from its roar on (roars); bossReset takes it back
 	from   float64 // when the fight began
 	last   float64 // when a blow last did harm, either way
 	left   float64 // when somebody who is up was last in it
@@ -320,10 +320,24 @@ func (s *Server) bossReset(a *arena) {
 	}
 	s.pocketWhole(pk, 1, true)
 	if a.boss != nil {
-		for _, p := range s.players {
-			if p.here && p.bossBar == a {
-				p.out = append(p.out, a.said())
-			}
+		s.tellBar(a)
+	}
+}
+
+// phaseIs moves the fight of an arena's boss on to a phase, or back, and tells
+// everyone with its bar. Any other creature has none.
+func (s *Server) phaseIs(t *thing, phase int) {
+	if a := t.arena(); a != nil && a.boss == t && a.phase != phase {
+		a.phase = phase
+		s.tellBar(a)
+	}
+}
+
+// tellBar tells everyone with an arena's bar how its boss is now.
+func (s *Server) tellBar(a *arena) {
+	for _, p := range s.players {
+		if p.here && p.bossBar == a {
+			p.out = append(p.out, a.said())
 		}
 	}
 }

@@ -52,6 +52,7 @@ func (s *Server) newCourse(t *thing) {
 		s.thingStatus(t, proto.StatusRoar, 0, 0, s.now)
 	}
 	b.course = course{}
+	s.phaseIs(t, proto.PhaseWhole) // a court's knight goes home without a bossReset too
 }
 
 // last says whether no blow follows the one under way.
@@ -107,6 +108,11 @@ func (s *Server) strikes(t *thing, aim [3]float64) {
 		areas = splashes(area, facing, -0.5, 0.5)
 	case a == creature.Splash:
 		areas = splashes(area, facing, 0, -1, 1)
+	}
+	if arena := t.arena(); arena != nil && arena.shut() && a.Form == combat.Circle {
+		for i := range areas { // nothing lands past a shut edge (#670)
+			areas[i].At = arena.edge.Keep(areas[i].At)
+		}
 	}
 	shift := step.Delay + t.heroicShift(a)
 	if a.Lob > 0 {
