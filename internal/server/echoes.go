@@ -178,7 +178,7 @@ func (s *Server) tickEchoes() {
 			p.echo = echoes{}
 			continue
 		}
-		if p.echo.doing != "" && (!s.echoing(p) || p.down || len(p.blows) > 0 || s.now < p.guardUntil || s.embattled(p) ||
+		if p.echo.doing != "" && (!s.echoing(p) || p.down || len(p.blows) > 0 || s.now < p.guardUntil || p.block.up || s.embattled(p) ||
 			flat(p.pos, p.echo.pos) > echoStray || math.Abs(p.pos[1]-p.echo.pos[1]) > 3*echoStray) {
 			s.echoStop(p)
 		}

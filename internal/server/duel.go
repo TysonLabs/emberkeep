@@ -132,13 +132,19 @@ func (s *Server) duelBars(p *player) bool {
 
 // duelStruck is a player's skill hitting a rival: the harm goes through the
 // rival's armour, raised shield and ward, and is made fit for a duel.
-func (s *Server) duelStruck(p *player, t *thing, harm int, at float64) {
+func (s *Server) duelStruck(p *player, t *thing, harm int, at float64, melee bool) {
 	o, d := t.of, s.duel
 	if harm <= 0 || !s.rivals(p, o, at) {
 		return
 	}
 	s.echoStopAt(o, at)
 	harm = s.armoured(o, max(1, int(math.Round(float64(harm)*s.duelNumbers().HarmShare))))
+	if melee && o.inTime(d.bodies[p], at) {
+		// A parry in a duel takes the harm of a block, and only slows the
+		// rival a moment, with a rest: nobody is locked (#635).
+		s.tellThing(d.bodies[p], proto.Parried{Who: o.number, Thing: d.bodies[p].id, At: at})
+		s.hinder(d.bodies[p], hinderPush, at)
+	}
 	harm = s.guarded(o, d.bodies[p], harm, at)
 	harm = s.warded(o, harm, at)
 	if harm <= 0 {

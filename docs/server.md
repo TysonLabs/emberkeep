@@ -114,6 +114,8 @@ the training grounds (#635; `internal/server/duel.go`).
   air or on the ground. Watchers, teammates and pets take nothing. Watchers
   cannot strike the dummy during a round.
 - **What reaches a rival.** Nothing in the untouchable middle of their dodge roll.
+  Half the harm of a blow through a held block or a Perfect Parry; a parry also
+  slows the striker for a moment (#635).
   Else harm, times `harm_share`; a hit in the fall of a jump counts as against
   creatures, but no crit shows. A push, stun, freeze, pull
   or slow becomes one short slow, with a rest before the next. The server has no
@@ -145,6 +147,7 @@ waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new kee
 (`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
 waystones' messages, to travel ([Fast travel](#fast-travel)), the duels' ([Friendly duels](#friendly-duels)),
 and the Heroic fights and best times ([Heroic challenges](#heroic-challenges)).
+`Block`, `Parried`, `StatusCounter` and `CritCounter` work (#635, [the rules](movement.md#the-held-block-and-the-perfect-parry)).
 `Hurt.Crit` says that a blow landed in the fall of a jump (`CritJump`, #635). `ArrivalAct` `ArrivalTake` takes a new keeper's first weapon from the
 [Starter Weapon Rack](quests.md#a-new-keepers-first-weapon) (#609); its other acts and `Arrival` wait. **No feature uses the others yet**: this server ignores
 those requests and sends none of those events (#609, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces

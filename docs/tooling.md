@@ -174,11 +174,13 @@ Pushes and poise (#639). **Every number is a first guess** for Design and the pl
 | `poise.window_s` | 1.8 to 2.5 | How long a stagger lasts |
 | `poise.harm_factor` | 1 to 2 | Times the harm of a hit on a staggered creature |
 | `poise.immune_s` | 3 to 60 | How long after a stagger nothing drains poise. Then it is full |
+| `poise.parry_share`, `poise.counter_share`, `poise.roll_share` | 0 to 1 each | The share of a creature's whole poise that a Perfect Parry, the counter after it and a roll through a blow drain (#635) |
 | `poise.refills_after_s` | 1 to 60 | Poise is full again after so long with no drain |
 | `ranks` | | What a creature stands for its rank: `common`, `strong` (it drops as a strong enemy or a leader), `boss` and `end_boss` |
 | `creatures.<folder>` | | What a kind stands. The higher of its rank's and its kind's number counts |
 | `resists` | 0 to 1; a boss's rank 0.9 to 1 | The share of a push it does not feel |
 | `poise` (of a rank or creature) | 0 to 10000 | What it takes to stagger it; 0 is never |
+| `timed_poise` (of a rank or creature) | 0 to 10000 | Optional. For one with `poise` 0: a poise that only parries, counters and rolls through a blow drain (#635) |
 
 ### world/zones.json
 
@@ -572,6 +574,7 @@ file from before them lacks the fields too:
 | `movement/fluidity.json` | 1 | The `relaxed` section | #270 |
 | `movement/fluidity.json` | 1 | The `attack` section (`move_share`) | #339 |
 | `movement/fluidity.json` | 1 | The `roll` section (`untouchable_start_ms`, `untouchable_ms`) and the `jump_crit` section (`harm_factor`) | #635 |
+| `movement/fluidity.json` | 1 | The `block` section, [its values](movement.md#the-held-block-and-the-perfect-parry) | #635 |
 | `effects/vfx.json` | 3 | The `build_pop` section | #280 |
 | `effects/emitters.json` | 1 | The move `moves.build_break` | #280 |
 | `blending/blending.json` | 1 | The crossfade `build-swing` to `build-swing`, which needs `animation/build-swing.json` | #280 |

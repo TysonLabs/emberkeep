@@ -64,6 +64,11 @@ type Poise struct {
 	Harm    float64 `json:"harm_factor"`     // times the harm of a hit in it
 	Immune  float64 `json:"immune_s"`        // how long after it nothing drains
 	Refills float64 `json:"refills_after_s"` // full again after so long undrained
+	// The shares of a full poise that good timing drains (#635): a perfect
+	// parry, the counter after it, and a dodge roll through an attack.
+	Parry   float64 `json:"parry_share"`
+	Counter float64 `json:"counter_share"`
+	Roll    float64 `json:"roll_share"`
 }
 
 // Ranks are the ranks a creature is of by what it drops.
@@ -81,6 +86,9 @@ type Stand struct {
 	// Poise is what is to be drained to stagger it. 0 is no poise: it is
 	// never staggered.
 	Poise float64 `json:"poise"`
+	// Timed is the poise of a creature with Poise 0 that only good timing
+	// drains, never a hit. It does not refill while the fight goes on.
+	Timed float64 `json:"timed_poise,omitempty"`
 }
 
 // Read reads a knockback.json. name is the file's name, for messages.
@@ -149,6 +157,9 @@ func (t *Tuning) check() error {
 		in("poise.harm_factor", t.Poise.Harm, 1, 2),
 		in("poise.immune_s", t.Poise.Immune, 3, 60),
 		in("poise.refills_after_s", t.Poise.Refills, 1, 60),
+		in("poise.parry_share", t.Poise.Parry, 0, 1),
+		in("poise.counter_share", t.Poise.Counter, 0, 1),
+		in("poise.roll_share", t.Poise.Roll, 0, 1),
 	); err != nil {
 		return err
 	}
@@ -177,7 +188,7 @@ func (t *Tuning) check() error {
 		}
 	}
 	stand := func(field string, s Stand, least float64) error {
-		return first(in(field+".resists", s.Resists, least, 1), in(field+".poise", s.Poise, 0, 10000))
+		return first(in(field+".resists", s.Resists, least, 1), in(field+".poise", s.Poise, 0, 10000), in(field+".timed_poise", s.Timed, 0, 10000))
 	}
 	if err := first(stand("ranks.common", t.Ranks.Common, 0), stand("ranks.strong", t.Ranks.Strong, 0),
 		stand("ranks.boss", t.Ranks.Boss, bossResists), stand("ranks.end_boss", t.Ranks.EndBoss, bossResists)); err != nil {

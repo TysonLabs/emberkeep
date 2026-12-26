@@ -137,7 +137,7 @@ and your hexagon, and cross ponds on plank bridges.
 | F | Use what is near: talk, open a chest, pull a lever, take, open the Hearth beside your hearth, enter a dungeon arch. The hint above the action bar names it (**F Open chest**). Hold it where the hint says "(hold)". With nothing near, F does nothing. F also closes the page it opened |
 | Mouse | Turn your character and the camera together |
 | Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed |
-| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed |
+| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed. With none aimed and the Sword & Shield in hand: hold it to block. Raise the shield just before a blow lands to parry it, and your next hit is a strong counter |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks |
 | Middle mouse button | Pick the block you aim at: a building block, one of your own blocks or a small thing. Of a block of several materials it takes the one you point at. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot |
 | 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks, a blueprint or a small thing. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow, Raise Shield, Shield Bang, Leap Back) goes at once |

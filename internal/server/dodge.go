@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -23,6 +24,7 @@ const rollSlack = 0.2
 // after the last gives no untouchable middle, and nothing else happens to
 // it: the keeper's body rolls all the same.
 func (s *Server) dodgeRoll(p *player) {
+	s.unblock(p)
 	s.delveRoll(p) // each roll counts for Brave and bold (#325), also one that cancels nothing
 	if p.hasRolled && s.now-p.rolled < physics.RollGap-rollSlack {
 		return
@@ -121,8 +123,16 @@ func (s *Server) jumpFalls(p *player, at float64) bool {
 
 // critical gives the harm of a player's melee hit at its landing time, and what
 // kind of critical hit it is: proto.CritJump in the fall of a jump, else
-// proto.CritNone. A counter after a parry has its place here.
+// proto.CritNone. The counter after a perfect parry goes before both.
 func (s *Server) critical(p *player, harm int, at float64) (int, int) {
+	if harm > 0 && p.char.Hand == progress.SwordShield && at < p.block.counter {
+		return int(math.Round(float64(harm) * fluidity.Tuned().Block.CounterHarmFactor)), proto.CritCounter
+	}
+	return s.jumpCritical(p, harm, at)
+}
+
+// A circle skill can land a jump strike, but never a counter.
+func (s *Server) jumpCritical(p *player, harm int, at float64) (int, int) {
 	f := fluidity.Tuned().JumpCrit.HarmFactor
 	if harm <= 0 || f <= 1 || !s.jumpFalls(p, at) {
 		return harm, proto.CritNone

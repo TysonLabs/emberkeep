@@ -117,6 +117,9 @@ func (s *Server) partStates(p *player) (out []proto.Event) {
 	if s.now < k.slowUntil {
 		out = append(out, proto.Status{Who: p.number, What: proto.StatusSlow, Amount: k.slow, Until: k.slowUntil, At: s.now})
 	}
+	if s.now < p.block.counter {
+		out = append(out, proto.Status{Who: p.number, What: proto.StatusCounter, Until: p.block.counter, At: s.now}) // #635
+	}
 	if s.now < k.hiddenUntil {
 		out = append(out, proto.Status{Who: p.number, What: proto.StatusHidden, Until: k.hiddenUntil, At: s.now})
 	}

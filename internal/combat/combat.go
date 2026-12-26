@@ -223,7 +223,7 @@ func (w *Weapon) Reach(s *Skill) float64 {
 // from data/weapons as the program starts (#371, families.go).
 var SwordAndShield = &Weapon{
 	Kind:     progress.SwordShield,
-	Basic:    Skill{Name: "Swing", Note: "Swing your sword. Three swings make a combo!", Act: pose.Slash, Harm: 10},
+	Basic:    Skill{Name: "Swing", Note: "Swing your sword. Three swings make a combo! Hold the right mouse button to block.", Act: pose.Slash, Harm: 10},
 	Back:     Skill{Name: "Swing", Note: "A sweep of the sword back up, after a swing.", Act: pose.Slash, Harm: 10},
 	Finisher: "Shield finisher",
 }

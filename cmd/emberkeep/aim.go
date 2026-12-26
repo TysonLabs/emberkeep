@@ -115,6 +115,8 @@ func (g *game) steer(was float64, pushing bool, dt float64) {
 	switch {
 	case g.aiml.blowHeld:
 		g.bodyAim = g.aiml.blowYaw
+	case g.shield.up:
+		g.bodyAim, g.aiml.hipTurn = g.aimYaw(), false // the shield goes to the aim (#635)
 	case pushing || g.player.Rolling() > 0:
 		g.aiml.hipTurn = false // the legs follow the movement
 	default:

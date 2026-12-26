@@ -4,13 +4,14 @@ import (
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/knockback"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
 // The shared skill parts' pictures (#480) for -skill-fx: each puts some of
 // them round the player as a server would tell of them.
-var partsFXNames = []string{"parts-raised", "parts-waves", "parts-ground", "parts-states", "parts-stagger", "parts-alert", "parts-shots", "parts-danger"}
+var partsFXNames = []string{"parts-raised", "parts-waves", "parts-ground", "parts-states", "parts-stagger", "parts-alert", "parts-shots", "parts-danger", "parts-block", "parts-parry"}
 
 // showParts stages a picture of the shared parts, and says whether the name
 // is one.
@@ -126,6 +127,29 @@ func showParts(g *game, name string, now float64) bool {
 			spot(0, proto.Spot{Form: proto.Strip, At: at(2, 0), Length: 10, Width: 4, Yaw: yaw, Thick: 2, From: now - 0.6, Until: now + 0.6}),
 			proto.LobStopped{Thing: t, By: me, Pos: chest(7, 4), Ground: at(6, 5), At: now - 0.4},
 		})
+	case "parts-block", "parts-parry":
+		// The player and a friend behind their shields (#635); in the second
+		// one the player just parried.
+		friend(2, 3, 3)
+		thing(1, 2.4, 0)
+		o := g.others[2]
+		o.weapon, o.fighting = progress.SwordShield, true
+		g.shield = blocking{want: true, up: true, told: true, from: g.now()}
+		g.anim.Start(guardClip())
+		g.hear([]proto.Event{proto.Guarded{Who: 2, From: now - 1, Until: now + 1e6}})
+		for range 33 {
+			g.animate(1.0 / 60)
+			o.anim.Advance(pose.Input{Forward: 2, Ground: true, Ready: true}, 1.0/60) // the friend walks
+			g.holdGuard(2, &o.anim, true)
+		}
+		if name == "parts-parry" {
+			g.hear([]proto.Event{
+				proto.Parried{Who: me, Thing: id + 1, At: now},
+				proto.Status{Who: me, What: proto.StatusCounter, Until: now + 4, At: now},
+				proto.Status{Thing: id + 1, What: proto.StatusStaggered, Until: now + 1, At: now},
+			})
+			g.thrown.Pass(0.08)
+		}
 	default:
 		return showMix(g, name, now, at, chest) // #484
 	}

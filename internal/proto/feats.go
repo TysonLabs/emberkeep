@@ -8,8 +8,9 @@ import (
 
 // The messages of protocol 36: the held block and the parry, duels, Heroic
 // bosses and best times (#635), waystones (#633), pings and the arrival
-// (#609), and doors (#637). Until its feature is built a server does nothing
-// with a request here, and sends none of the events.
+// (#609), and doors (#637). The block, the parry, duels, Heroic bosses, best
+// times, waystones and pings are built. Until its feature is built a server
+// does nothing with another request here, and sends none of its events.
 //
 // As in every request, only the form of what is asked was checked when it
 // was read (package wire). The server checks the rest: a player who is not

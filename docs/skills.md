@@ -128,7 +128,7 @@ Signature: Shield Slam, a rectangle 6 × 3 blocks, harm 25, wait 6 s
 
 | Level | Skill (id) | Key line (the note, a tooltip) | Shape and size | Harm / effect | Wait | Value | Clip (S5's own in bold) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Raise Shield** (`raise_shield`) survival **Built (S3)** | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
+| 2 | **Raise Shield** (`raise_shield`) survival **Built (S3)** | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it. With the [held block](movement.md#the-held-block-and-the-perfect-parry) (half) the better one counts, not both | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
 | 4 | **Shield Bang** (`shield_bang`) **Built (S3)** | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | **`shield-bang`** (240 ms) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
 | 6 | **Spin Slash** (`spin_slash`) **Built (S2)** | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | **`spin`** (300 ms) | The Swing's blade trail, a full circle | `self`, `around` |
 | 8 | **Shield Charge** (`shield_charge`) **Built (S4)** | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | **`shield-charge`** (360 ms; the slam's strip) | Slam's debris and dust along the path | `move`, `knock_blocks` |
@@ -928,6 +928,31 @@ An example, the Bow's level-8 skill:
 Each part updates design.md (the weapon sections), ui.md (the bar and
 Talents & Abilities), movement.md where a move is added, tooling.md for the
 data format, and `docs/playtest.md` with what to try.
+
+## What can be parried
+
+A Perfect Parry ([the rules](movement.md#the-held-block-and-the-perfect-parry),
+#635) turns away a blow of a creature's body or weapon from the front:
+`Attack.Parry` in `internal/creature/attack.go`. A held block still halves
+everything else from the front: a slam, a burst round the body, a shot. Every
+creature that no push moves has something to parry (`TestWhatCanBeParried`).
+
+| Boss | Parried | Only blocked |
+|---|---|---|
+| Drowned Gardener | Watering Can Splash, as it is all he does | |
+| Bloomwarden | Thorn Ring, as it is all she does | |
+| Old Rootmother | Root Sweep | Root Slam |
+| Nature Elemental | Root Sweep | Root Slam, Thorn Walls, Bloom Blast, Falling Petals |
+| Barf Hound | Triple-Bite | Slime-Lob |
+| Crystal Troll | Maul Chop | Crystal Slam |
+| Elder Owlbear | Claw Combo | Wing Gust |
+| Obsidian Gargoyle | Obsidian Rake | Stone Slam |
+
+The Swamp Bear, the Crag Troll, the Amber Treant, the Mossy Ruin Golem and the
+Ashen Dread Knight are the same: their ordinary blow can be parried, and their
+slam cannot. Of the rest, those who only throw or cast give nothing to parry:
+the Mire Newt, the Bloom Spitter, the Acorn Slinger, the Barf Blob, the
+Shrine Wisp, and the mages, shamans and sappers.
 
 ## Effects (S5, built)
 

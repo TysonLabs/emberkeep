@@ -714,6 +714,7 @@ type game struct {
 	// guards and wards are each keeper's raised shield and ward, by
 	// their number, as the server told them (states.go, #371 S3).
 	guards   map[int]guardSeen
+	shield   blocking        // the player's own held block (#635)
 	pins     map[int]pinSeen // the enemies Snare Arrows hold, by thing (#371 S5)
 	wards    map[int]wardSeen
 	hitBurns map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
@@ -1038,6 +1039,9 @@ func (g *game) wantsMouse(toggled, altHeld bool) bool {
 	}
 	return toggled && !altHeld
 }
+
+// fightHelp is the second line of the debug help in fighting mode.
+const fightHelp = "Left click attack   1-4 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   Hold right click block (Sword & Shield)   B build mode"
 
 // controlHelp is the first line of the debug help for the current view.
 func (g *game) controlHelp() string {
@@ -2461,6 +2465,7 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 			}
 			g.passLines(float64(rl.GetFrameTime()))
 			g.passHeroic() // #635
+			g.passBlock(captured && !hidden && !g.busy() && !g.inMenu() && !g.pings.used && rl.IsWindowFocused(), rl.IsMouseButtonDown(rl.MouseButtonRight))
 			g.passMarks(float64(rl.GetFrameTime()), letterDown())
 		}
 		g.wait(float64(rl.GetFrameTime()))
@@ -2973,7 +2978,7 @@ func run(seed uint32, screenshot string, x, z float64, demo bool, strike string,
 		help := g.controlHelp()
 		tools := g.buildToolHelp()
 		if g.mode == fighting {
-			tools = "Left click attack   1-4 aim a skill (hold it and let go to use it): left click uses it, right click or Esc cancels   B build mode"
+			tools = fightHelp
 		}
 		if !loading.done() {
 			tools = "Building and fighting start when the land has loaded"

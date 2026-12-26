@@ -27,6 +27,8 @@ func TestAMistakeIsRefused(t *testing.T) {
 		{`"harm_factor": 1.25`, `"harm_factor": 0.5`, "poise.harm_factor"},
 		{`"immune_s": 8`, `"immune_s": 0`, "poise.immune_s"},
 		{`"refills_after_s": 10`, `"refills_after_s": 0`, "poise.refills_after_s"},
+		{`"parry_share": 0.34`, `"parry_share": 1.5`, "poise.parry_share"},
+		{`"timed_poise": 100`, `"timed_poise": -1`, "ranks.end_boss.timed_poise"},
 		{`"basic_rest_s": 1`, `"basic_rest_s": 0`, "basic_rest_s"},
 		{`"great_axe": {"push_blocks": 0`, `"great_axe": {"push_blocks": 3`, "weapons.great_axe.push_blocks"},
 		{`"poise": 22`, `"poise": -1`, "weapons.great_axe.poise"},
