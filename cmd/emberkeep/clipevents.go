@@ -30,32 +30,6 @@ type boneBurst struct {
 	clear   float64
 }
 
-// sinceAt gives how many seconds into an attack a moment of the clip it
-// plays comes: clipAt the other way round.
-func sinceAt(k *creature.Kind, w *attacking, at float64) float64 {
-	ka, _ := k.Played(w.attack)
-	a, shift := w.attack, w.shift
-	if w.waits() {
-		shift = 0
-	}
-	if a != ka || shift != 0 && a.Lob == 0 {
-		from, hit := playedPart(a, ka)
-		wu := a.WindUp + shift
-		if at <= hit {
-			at = (at - from) * wu / (hit - from)
-		} else {
-			at = wu + (at-hit)*(a.RecoverEnd-a.WindUp)/(ka.RecoverEnd-hit)
-		}
-	}
-	if w.waits() && at > a.Hold {
-		at += w.shift
-	}
-	if at > a.OpenEnd+w.shift {
-		at += w.rest
-	}
-	return at
-}
-
 // marksNow gives the marks of the creature's attack that came since the
 // last frame, each once, now in server seconds.
 // Sample before move so a late frame only turns and advances to the mark.
@@ -75,7 +49,7 @@ func (b *beast) marksNow(id int, now, dt float64) []boneBurst {
 		if m.Ground && w.attack.Form != combat.Circle {
 			continue // the boss also plays its slam clip for a sweep and walls
 		}
-		due := sinceAt(b.kind, w, m.At)
+		due := b.kind.SinceAt(w.timing(), m.At)
 		if m.Ground && w.attack.Lob > 0 {
 			due += w.shift // the seed is still in the air
 		}

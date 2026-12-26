@@ -12,7 +12,8 @@ import (
 
 // How a boss shows its combos (#635). A delayed blow waits raised, and the
 // ground fills to its true hit. After the last one the body stands spent
-// until the server says it is open no more; it rises just before, and a glint
+// until the server says it is open no more, hanging as in a stagger; it rises
+// just before, and a glint
 // at its weak spot says so slumpEnds before the next wind-up may come. At half
 // its health it roars. See "Creature cues" in docs/ui.md.
 
@@ -27,24 +28,6 @@ type bossShows struct {
 // hasMoves says whether a creature is a boss that makes combos.
 func (b *beast) hasMoves() bool { return b.kind != nil && combos.Built().Of(b.kind.Folder) != nil }
 
-// waits says whether the blow waits raised for a later hit.
-func (w *attacking) waits() bool { return w.attack.Hold > 0 && w.shift > 0 && w.attack.Lob == 0 }
-
-// risen takes out of a time since the start of an attack what the creature
-// has stood spent of it.
-func (w *attacking) risen(since float64) float64 {
-	spent := w.attack.OpenEnd + w.shift
-	return min(since, max(spent, since-w.rest))
-}
-
-// playedPart gives the part of the clip an attack plays up to its hit.
-func playedPart(a, played *creature.Attack) (from, hit float64) {
-	if a.ClipHit > 0 {
-		return a.ClipFrom, a.ClipHit
-	}
-	return 0, played.WindUp
-}
-
 // rests has a boss stand spent as long as it is open.
 func (b *beast) rests(e proto.Opened) {
 	w := b.wind
@@ -56,6 +39,15 @@ func (b *beast) rests(e proto.Opened) {
 	if w.rest > 0 {
 		b.boss.glintAt = e.Until - slumpEnds
 	}
+}
+
+// restLeft is how much longer a boss hangs spent after its last blow, in
+// seconds, or 0.
+func (b *beast) restLeft(now float64) float64 {
+	if w := b.wind; w == nil || w.ended || w.rest <= 0 || !b.open || now < b.openAt {
+		return 0
+	}
+	return max(0, b.closeAt-now)
 }
 
 // roars takes a roar the server tells of. Its burst is only for one heard as

@@ -121,6 +121,11 @@ func (t *Tuning) check() error {
 		if b.Creature == "" || t.Of(b.Creature) != b {
 			return fmt.Errorf("bosses[%d]: a creature is needed, once", i)
 		}
+		at := slices.IndexFunc(creature.Kinds, func(k *creature.Kind) bool { return k.Folder == b.Creature })
+		if at < 0 {
+			return fmt.Errorf("bosses[%d]: no creature is called %q", i, b.Creature)
+		}
+		k := creature.Kinds[at]
 		for _, half := range []bool{false, true} {
 			moves := b.Moves(half)
 			if len(moves) == 0 || len(moves[0].Steps) != 1 {
@@ -132,6 +137,11 @@ func (t *Tuning) check() error {
 			for j := range moves {
 				if err := moves[j].check(); err != nil {
 					return fmt.Errorf("%s: move %d: %w", b.Creature, j, err)
+				}
+				for _, s := range moves[j].Steps {
+					if a := s.Blow(); a != k.Attack && a != k.Special && !a.Own {
+						return fmt.Errorf("%s: move %d: %s is not one of its attacks", b.Creature, j, a.Name)
+					}
 				}
 			}
 		}

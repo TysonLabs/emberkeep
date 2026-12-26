@@ -43,6 +43,8 @@ func TestReadRefuses(t *testing.T) {
 		{`"after_s": 0.4`, `"after_s": 9`, "after_s"},
 		{`"harm": 0.45`, `"harm": 2`, "harm"},
 		{`"attack": 29`, `"attack": 9999`, "9999"},
+		{`"attack": 29`, `"attack": 42`, "not one of its attacks"},
+		{`"creature": "swamp_bear"`, `"creature": "swamp_beer"`, "swamp_beer"},
 		{`"aim": true`, `"aims": true`, "aims"},
 		{`"creature": "swamp_bear"`, `"creature": "mossy_ruin_golem"`, "once"},
 	} {

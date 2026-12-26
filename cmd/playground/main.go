@@ -48,6 +48,16 @@ func checkTelegraphSheetOptions(given []string) error {
 	return nil
 }
 
+// checkComboOptions checks what goes with -combos.
+func checkComboOptions(given []string) error {
+	for _, name := range given {
+		if name != "combos" && name != "model" {
+			return fmt.Errorf("-combos makes a strip of its own: -%s does not go with it; use only -model", name)
+		}
+	}
+	return nil
+}
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "reel" {
 		runtime.LockOSThread()
@@ -101,6 +111,7 @@ func main() {
 	at := flag.String("at", "", atUsage)
 	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up; with a player's effect (-vfx slam): lay a Cinderhound's Ember Lunge telegraph across the hit")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
+	comboStrip := flag.String("combos", "", "save a strip of the combos of the boss that -model names (data/world/combos.json), as a keeper in front of it sees them, to this PNG file and exit")
 	vfxName := flag.String("vfx", "", "show an effect by the design's name, with the movement that makes it: "+effectNames())
 	vfxSheet := flag.String("vfx-sheet", "", "save a review sheet of every ability effect of abilities.json, each at its clearest moment, to this PNG file and exit")
 	moveName := flag.String("move", "", "show a movement by the design's name: "+moveNames())
@@ -347,6 +358,15 @@ func main() {
 		}
 		cam = &spec.cam
 		r.cam, r.angle = cam, cam.angle
+	}
+	if *comboStrip != "" {
+		if err := checkComboOptions(given); err != nil {
+			fail(err)
+		}
+		if err := drawCombos(*comboStrip, *model); err != nil {
+			fail(err)
+		}
+		return
 	}
 	if *telegraphs != "" {
 		if err := checkTelegraphSheetOptions(given); err != nil {

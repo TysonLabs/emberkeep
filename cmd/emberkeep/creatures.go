@@ -234,31 +234,11 @@ type attacking struct {
 }
 
 // end is when the attack's recovery ends, from its start.
-func (w *attacking) end() float64 { return w.attack.RecoverEnd + w.shift + w.rest }
+func (w *attacking) end() float64 { return w.timing().End() }
 
-// clipAt gives where in its kind's attack clip a creature is, since
-// seconds into its attack. Its own attack and its special play as made; a lob throws on
-// time, and its seed flies after. Another attack with no clip of its own
-// (#325: the Old Rootmother's slam, the Nature Elemental's patterns), or
-// a wind-up of the boss's own length, is its kind's clip stretched: the
-// wind-up to the clip's hit, the rest to its end.
-func clipAt(k *creature.Kind, w *attacking, since float64) float64 {
-	ka, _ := k.Played(w.attack)
-	a := w.attack
-	since = w.risen(since)
-	shift := w.shift
-	if w.waits() {
-		since, shift = a.Clock(since, shift), 0
-	}
-	if a == ka && (shift == 0 || a.Lob > 0) {
-		return since
-	}
-	from, hit := playedPart(a, ka)
-	wu, end := a.WindUp+shift, a.RecoverEnd+shift
-	if since < wu {
-		return from + since*(hit-from)/wu
-	}
-	return hit + (since-wu)*(ka.RecoverEnd-hit)/math.Max(end-wu, 1e-6)
+// timing is when the attack hits, for its clip.
+func (w *attacking) timing() creature.Timing {
+	return creature.Timing{Attack: w.attack, Shift: w.shift, Rest: w.rest}
 }
 
 // warning is the ground telegraph of one attack, in server seconds.
@@ -617,7 +597,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 			g.thrown.StopBursts(id)
 			b.reel = reeling{}
 		}
-		b.reel.moves(left, dt)
+		b.reel.moves(left, b.restLeft(now), dt)
 		if g.settings.ReducedMotion {
 			b.reel.slump = 0
 		}
@@ -701,11 +681,11 @@ func (b *beast) move(t *seen, now, dt float64) {
 			b.turned = pose.Turn(b.turned, w.facing, attackTurn, dt)
 			b.anim.Advance(creature.Input{}, dt)
 			if b.kind != nil {
-				b.anim.PlayAttackAt(w.attack, clipAt(b.kind, w, since), w.toArea)
+				b.anim.PlayAttackAt(w.attack, b.kind.ClipAt(w.timing(), since), w.toArea)
 				if w.vary != nil {
 					at := since
 					if w.attack.Lob == 0 {
-						at = clipAt(b.kind, w, since) // a Heroic boss's (#635)
+						at = b.kind.ClipAt(w.timing(), since) // a Heroic boss's (#635)
 					}
 					b.anim.PlayClip(w.vary, at)
 				}
