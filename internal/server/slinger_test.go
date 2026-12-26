@@ -603,6 +603,8 @@ func TestTheOneThatGotAway(t *testing.T) {
 	if k := foe.brain.mood; k == nil || k.what != proto.StatusBoasts {
 		t.Errorf("his mood is %+v", k)
 	}
+	s.at(ann.who).loadsUntil = 0
+	stepTo(s, ann, [3]float64{foe.pos[0] + 5, foe.pos[1], foe.pos[2]})
 	kit := fmt.Sprint(p.kit)
 	s.defeat(foe, s.now)
 	if pk.grudge || foe.loot != gear.FromStrongEnemy || fmt.Sprint(p.kit) == kit && len(p.drops) == 0 {
