@@ -1,10 +1,10 @@
 {
-  "version": "2.10.0",
-  "short": "Fast travel, duels & Heroics",
+  "version": "2.11.0",
+  "short": "Potions, parries & boss fights",
   "cards": [
-    {"picture": "highlights/waystone", "title": "Travel in a blink", "line": "Light a Waystone, then pick it on the Map."},
-    {"picture": "highlights/library", "title": "So much to build with", "line": "Blocks from every land, and from the Keep."},
-    {"picture": "highlights/duel", "title": "Friendly duels", "line": "One against one, or two against two."},
-    {"picture": "highlights/heroic", "title": "Dare a Heroic boss", "line": "Stronger and faster, with better loot!"}
+    {"picture": "highlights/potion", "title": "Health Potions", "line": "Press Q in a fight, and run over the blue drops."},
+    {"picture": "highlights/parry", "title": "Block and parry", "line": "Raise your shield just in time, then hit back!"},
+    {"picture": "highlights/boss", "title": "Big boss fights", "line": "Each mark on its bar drops blue health for you."},
+    {"picture": "highlights/alert", "title": "They have seen you!", "line": "A \"!\" shows before they come. Run far to get away."}
   ]
 }
