@@ -24,7 +24,7 @@ type idea struct {
 
 // ideas are the cards, top to bottom.
 var ideas = []idea{
-	{title: "Light up your house", text: "Press X and open Small Things. Click a lantern, point at a wall and right click.", small: "house_lantern"},
+	{title: "Light up your house", text: "Press X and open Furniture. Click a lantern, point at a wall and right click.", small: "house_lantern"},
 	{title: "Make tiny furniture", text: "Press T until the brush is 1/8 of a block. Build a chair of planks, with a brick seat."},
 	{title: "Build a house", text: "In your workshop, build half a house. Then click Mirror X to finish it."},
 	{title: "Try Sparring", text: "At the training grounds, stand in the gold ring. Beat your best score!", icon: "target"},

@@ -3,13 +3,14 @@ package server
 import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/fitting"
+	keepplan "github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // Each player's build bar (#311, protocol 11): 8 slots, each empty or
-// holding a built-in block, one of the player's own blocks or one of their
-// blueprints. It is saved with the world (save form 5). A slot never names
+// holding a built-in block, one of the player's own blocks, one of their
+// blueprints or one of the Keep's free pieces (#637). It is saved with the world (save form 5). A slot never names
 // an empty blueprint or own block slot: one is emptied on the bar when it
 // is emptied, so a blueprint or block saved there later does not appear on
 // the bar by itself.
@@ -26,7 +27,7 @@ func barSlotOK(b proto.BarSlot) bool {
 	case proto.BarMyBlock:
 		return b.Index >= 0 && b.Index < world.CustomSlots
 	case proto.BarBlueprint:
-		return b.Index >= 0 && b.Index < build.Slots
+		return b.Index >= 0 && b.Index < build.Slots || keepplan.Free(b.Index) != nil
 	case proto.BarFitting:
 		c, err := fitting.Shipped()
 		return err == nil && b.Index > 0 && b.Index < int(world.FittingEnd) && c.Spec(world.FittingID(b.Index)) != nil
@@ -40,7 +41,7 @@ func (p *player) keptBar(bar [proto.BarSlots]proto.BarSlot) [proto.BarSlots]prot
 	for i, b := range bar {
 		switch {
 		case b.Kind == proto.BarMyBlock && p.blocks[b.Index] == nil,
-			b.Kind == proto.BarBlueprint && p.blueprints[b.Index] == nil:
+			b.Kind == proto.BarBlueprint && b.Index < build.Slots && p.blueprints[b.Index] == nil:
 			bar[i] = proto.BarSlot{}
 		}
 	}

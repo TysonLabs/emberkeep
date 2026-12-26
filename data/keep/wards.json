@@ -10,8 +10,8 @@
   "back_after_s": 180,
   "rest_after_s": 10,
   "spawn_clear_blocks": 12,
-  "home_alone_s": 3,
-  "home_wait_s": 8,
+  "revive_s": 2,
+  "bubble_s": 12,
   "party_health": [1, 1.5, 2, 2.5],
   "hearthyard": {
     "points": [[-232, 8], [-116, 8], [-75, 80], [-14, 80], [-14, 70], [14, 70], [14, 80], [75, 80], [116, 8], [232, 8], [118, 206], [-118, 206]],

@@ -1,0 +1,11 @@
+{
+  "$schema_version": 2,
+  "id": "waystones",
+  "name": "Waystones",
+  "do": "Follow the south trail to the Mossy Meadowlands and find the Waystone by one of its two ways in. Stand by it, press F and travel home from the Map. Travel back, then try it in a fight.",
+  "ask": ["Did you see the Waystone light, and know how to travel?", "Was it clear why you cannot leave a fight?"],
+  "level": 3,
+  "weapons": [{"id": "sword_shield"}],
+  "place": {"spot": "central_hearth"},
+  "hour": 11
+}

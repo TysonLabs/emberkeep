@@ -10,8 +10,9 @@ import (
 // makes them before they are drawn. Call it just before prepareThumbs.
 func (s *scene) askSmall(g *game) {
 	want := g.bar[:]
-	if g.library.open && g.library.tab == libSmall {
-		want = append(want[:len(want):len(want)], g.libraryItems(libSmall)...)
+	if g.library.open && !g.library.tab.own() {
+		want = append(want[:len(want):len(want)], g.libraryItems(g.library.tab)...)
+		want = append(want, g.libraryItems(libFavorites)...) // the strip
 	}
 	for _, b := range want {
 		if b.Kind == proto.BarFitting && b.Index > 0 && b.Index < int(world.FittingEnd) {

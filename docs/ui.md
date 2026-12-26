@@ -65,7 +65,7 @@ scrollwork, carved frames, wood or parchment.
 | `copper` | `#B87235` to `#965522` from top to foot, edge `gold`, words `#FFFAF2` | The primary button, and `Positive`: a good next step such as Equip Weapon, Pick or Again |
 | `warmGold` | `#E6B84C` | Gold over the world: stars, the trail, a dot that something waits |
 | `ember` | `#FF8A24` | Danger and warnings only (#540, #542), as reds are. Never decoration |
-| `sky` | `#5CC8FF` | The player's own waypoint, on the Map and over the world, and the trail to it (#633) |
+| `sky` | `#5CC8FF` | The player's own waypoint, on the Map and over the world, and the trail to it (#633). A friend who is down, and Need heal! ([Pings](#pings), #609) |
 | `text` | `#F5F2EC` | Primary text |
 | `textDim` | `#A9ABB3` | Secondary text and labels |
 | `textOnLight` | `#1A120A` | Text on gold, copper or ember |
@@ -396,8 +396,8 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   exactly: the edit and the preview are worked out by the same function.
   - A break: a frame round the outside of the blocks it takes, a light line
     with a dark line just inside.
-  - A place: a faint ghost of the cells it fills, in the chosen block's
-    colour (35% fill, a lighter edge).
+  - A place: a faint ghost of the cells it fills, cream with a gold edge
+    (#637). While N is held to paint, in the chosen block's colour.
   - Refused, in danger orange `#FF5A1F`: a place into anyone's body (the
     whole ghost), cells that are not the player's own land or are on a road,
     and an aimed block up to 2 m past reach (the whole preview).
@@ -405,7 +405,7 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     pasted, the preview is the ghost of the whole
     copy in its own blocks' colours, see-through (alpha 150 of 255, drawn
     with the thumbnails' plain shader, `cmd/emberkeep/ghost.go`), with the
-    outline of its cells in the colour of the block it has most of and
+    outline of its cells in gold and
     each cell that would not be filled in orange. Out of reach the whole
     copy is orange. Nothing shows for an empty slot. The arrow keys move
     it one block (away, back, left, right along the ground axis nearest
@@ -414,10 +414,10 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     chosen. The bar's notes: G turn, Arrows move, Ctrl+Z
     undo, J flip.
   - With a small thing in hand (#459), its see-through ghost where a right
-    click puts it, with a thin frame; in danger orange when it cannot go
+    click puts it, tinted cream with a thin gold frame; in danger orange when it cannot go
     there, with one short line over the bar that says why ("Try a wall",
-    "Something is there"). Nothing is placed twice by a held button. G
-    turns it, J flips it, and the arrow keys, Page Up and Page Down move it
+    "Something is there"). Nothing is placed twice by a held button. R
+    turns it, and so does G (#637), J flips it, and the arrow keys, Page Up and Page Down move it
     3 cm, as long as it is in hand.
   - A small thing pointed at has a frame of its own, and no block behind it
     has: the left button takes the small thing. A brush's break frames the
@@ -1537,7 +1537,7 @@ gold kept for critical blows.
 
 **Built** (#542, and the full screen of #546). Code in `cmd/emberkeep`:
 `worldmap.go` (the marks, the layout and the drawing), `map_view.go` (what it looks
-at: no window needed), `map_quests.go` (the quests' marks), `waypoint.go` (the player's own pin) and `map_zones.go` (the
+at: no window needed), `map_quests.go` (the quests' marks), `waypoint.go` (the player's own pin), `waystones.go` (the waystones and fast travel) and `map_zones.go` (the
 hexagons, the zones and the words on the land). The picture of the land is worked
 out in `cmd/internal/smallmap` (`whole.go`).
 
@@ -1588,12 +1588,26 @@ out in `cmd/internal/smallmap` (`whole.go`).
     a friend it stays where they were.
   - It is a place of the land: in a dungeon or a workshop the quest leads, and back on the land the waypoint does.
   - It is this player's alone, for as long as the game is open. It is not saved, and no one else sees it.
+- **Waystones** (`waystones.go`, #633). A stone pillar with an ember stands by the Central Hearth and in each zone the
+  world has ([where](world_hex_map.md#waystones)). The one at home is always lit. A keeper who comes within 6 blocks of
+  another lights it for the whole world, and it stays lit: its ember turns gold (`#F5C451`), a chime
+  (`keep.secret_found`) and a line tell everyone. Nobody has to press a key.
+  - The Map shows only the lit ones. A click on one, then **Fast Travel** on its card, takes the keeper there at once,
+    for nothing. The Map closes. **F** within 4 blocks of a lit one (the prompt says **Waystone**) opens the Map on
+    the whole land.
+  - A swirl of warm gold shows where a keeper leaves and arrives, with a soft chime (`codex.found`). With Reduced
+    motion it fades and does not turn.
+  - The server decides ([Fast travel](server.md#fast-travel)). In a fight, by a danger mark or down it says
+    "Finish the fight first!". From a dungeon, a workshop, the training grounds or a quest's scene there is no Map, and
+    a request is refused.
+  - The pillar is a placeholder until Design's `waystone.vox`. One can walk through it.
 
 | Mark | What it is | Filter |
 |---|---|---|
 | Gold arrow | The keeper, and the way they face | |
 | Sky-blue pin | Their waypoint | |
 | Copper diamond | Their hearth; with a light in it, the Keep's or the Home Keep's | |
+| Pillar with a gold star | A lit waystone | |
 | Gold arch | A dungeon's door | |
 | Gold star | The next step of the quest they follow; a small one, who needs them | Quests |
 | Gold ! in a ring | A quest to take now, over who gives it | Quests |
@@ -1622,8 +1636,8 @@ out in `cmd/internal/smallmap` (`whole.go`).
   fade at once. The way to another world closes it. A drag ends when the window
   loses the pointer, and one let go over a button does not press it.
 - **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
-  `map-card`, `map-waypoint` (its pin and card), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
-  with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. `-menu map-zones -map-zones <folder>` draws the zones of
+  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
+  with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. Nor is `-menu waystone`: the swirl of fast travel by the Hearth Waystone (`-x 899.5 -z 916.5 -face 891,907`). `-menu map-zones -map-zones <folder>` draws the zones of
   `world/zones.json` in that folder in place of the game's:
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
   `-screenshot`.
@@ -2198,8 +2212,17 @@ card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
 - **Reduced motion.** A piece lies where it lands from the start, its beam
   stands at once, its sparkles stand still, and no sparks fly.
 - **The chimes** are a ladder, each richer and louder than the last (see
-  [Sound](audio.md)). Of a fountain the best rarity's is heard in full as its
-  piece lands, and before it at most two others at a quarter of the loudness.
+  [Sound](audio.md)): 0.55, 0.85, 1.85, 2.6 and 4.2 s long, all in D major. Of a
+  fountain the best rarity's is heard in full 0.2 s after its piece lands, and
+  before it at most two others at a quarter of the loudness. A keeper hears only
+  their own drops, as the server tells nobody else of them.
+- **The other sounds** (#607), in `data/audio/events/loot.json`: a pop with a
+  whoosh as a fountain goes up, a soft tick for each piece that lands (at most
+  3 at once), and a short pluck for a piece picked up, higher for a rarer one.
+  The pluck takes the place of the sound of a piece found. The card has a very
+  quiet tick, once for a piece. With Reduced motion there are no landing ticks,
+  and the chime is 0.2 s after its piece shows. A piece put on the Armor Stand has a
+  knock on wood; taking on, taking off and salvage sound as in the menus.
 - **The card** shows for a piece within 6 blocks: the one aimed at, else the
   nearest, and never two. It is 264 wide, at the left, half way up: clear of
   the middle, the health and the toasts. Its edge is the rarity's colour. It has
@@ -2226,7 +2249,7 @@ card), `cmd/internal/impact/loot.go` and `loot_draw.go` (the light),
   gloves, amulet and ring, and a tier's weapon that is not a sword.
 
 `-loot-demo fountain`, `beams` or `card` shows each, in play too, where the
-fountain comes again every 6 s with its chimes. `-loot-demo fountain,SECONDS`
+fountain comes again every 6 s with its sounds. `-loot-demo fountain,SECONDS`
 with `-screenshot` is that long after the pop. With `-bench`, `fountain` and
 `beams` show 20 pieces: `-bench 20 -bench-still -loot-demo beams -bench-parts`, and again with
 `-bench-skip loot`.
@@ -2560,7 +2583,7 @@ and `travel.go`.
   high, 8 apart, full width) of ideas, each with a 64 by 64 picture in a
   slot at the left (a small build drawn like a blueprint's thumbnail, or
   an icon in gold), a Heading Strong gold title and a Small line of what
-  to try. Light up your house (a lantern, from Small Things), Make tiny
+  to try. Light up your house (a lantern, from Furniture), Make tiny
   furniture (a chair of small cubes of two materials), Build a house (with Mirror X), Try Sparring (target
   icon). Nothing is locked or required. The words are drafts for the
   Player Experience lead (`cmd/emberkeep/ideas.go`).
@@ -2679,7 +2702,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   the bars. When something new comes a gold ring goes out from the dot for 1.8 seconds; with reduced motion it stands
   still. When a step is done the words turn green and a small tick takes the dot's place, before the next objective.
   Under a talk only the line shows.
-- **Where the rest is:** the party's cards in the top left corner, the bounties and the loot toasts under the
+- **Where the rest is:** the party's bars in the top left corner, the bounties and the loot toasts under the
   quest line (`columnUnder`), and the answers of friends at the top, left of it. A pin that would be on the line waits
   at its left, and one that would be over the bar, the health or the buttons stands on top of them (`pinOver`).
 
@@ -2773,7 +2796,7 @@ of it, is in [Quests](quests.md). Code: `cmd/emberkeep/quest_*.go`.
   page "Hold it now" (`U`, Quiet) takes it in hand. Level banners wait until it is closed. The first talk of the quest
   it leads on to waits for that.
 - **The party banner** (`quest_banner.go`), from lesson 5, stands by the
-  keeper's own hearth from then on. A small one hangs over the party's cards,
+  keeper's own hearth from then on. A small one hangs over the party's bars,
   with a sign for each job: shield, arrow, flame and plus. Those whose weapon
   somebody in the party holds are bright.
 - **Steps in any order** (`quest_group.go`) are in the quest book under "Also open now", a line each with
@@ -2961,13 +2984,18 @@ never "wipe".
   shows, which is then the main button). Start!
   asks the server; the party goes in together. It fits a 1024 by 600
   window.
-- **The HUD** in the top left corner, which no quest moves: a row for each friend in the party
-  (`panel` at 80%, 220 wide): their weapon icon (gold), name (Body
-  Strong, cream; `textDim` while down), a health bar 150 wide in green,
-  and while they are down their revive ring at the right. Outside a run
-  a friend's party that invited the keeper shows "Name · Join" with a
-  gold edge. A keeper alone in a dungeon has [hearth ember] "×2" over
+- **The HUD** in the top left corner, which no quest moves (`partyhud.go`, #609): a slim bar for each friend in
+  the party, 208 by 32 and 36 from one to the next (`panel`, a 1 px `border` line): their name (Small Strong, cream),
+  under it a green health bar, and at the right their state. Down: "Down" and a sky-blue `#5CC8FF` bubble with
+  the cream heart, whose ring fills as they are helped up. In another world: "Away" and a house, and the health still
+  counts. The name is `textDim` for both. A sign they gave ([Pings](#pings)) takes the picture's place while it
+  shows. The server tells the health of the whole party wherever each is, in the open world too. Alone there are no bars. Outside a run a friend's party that invited the keeper shows
+  "Name · Join" with a gold edge. A keeper alone in a dungeon has [hearth ember] "×2" over
   their health: the second winds left, icon and count, no words.
+- **The way to a friend out of view** (#609): an arrow at the edge of the screen, a disc 30 wide with two
+  keepers in it (the heart while they are down) and the name under it. There is one in the open world and in a dungeon,
+  and none for a friend in another world. It moves aside for the bars, the quest line with what is under it, the
+  gold pin, the boss's bar, the lantern and all at the foot of the screen (`hudTaken`, `placeArrows`).
 - **Down** in a dungeon: no scrim. "Hang on! A friend can help you up!"
   (Title, Strong, cream, in the "Up you get!" box) with a kneeling
   keeper and, while a friend helps, the sky-blue `#58C4FF` revive ring
@@ -2978,17 +3006,27 @@ never "wipe".
 - **In a ward of the Keep** (#443): coming in, the banner with the
   ward's name (Title, Strong, gold) and "Enemy levels 1 to 3" (Body
   Strong) under it, as a dungeon's start banner; walking out, nothing.
-  Down there: "Hang on! A friend can help you up!" with the kneeling
-  keeper and the revive ring, as in a dungeon, but no second winds.
-  Woken in the Hearthyard after a fall: the banner [hearth ember] "You
-  woke by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
+  Up in the Hearthyard after a fall: the banner [hearth ember] "You woke
+  by the hearth" (cream). Picture: `-screenshot -ward-wait 4` with
   `-x` and `-z` in a ward.
+- **The Hearth-Bubble** (#609; `hearthbubble.go`): on the open land (the
+  Keep's wards and the encounter sites) each keeper who is down is in a
+  see-through sky-blue `#5CC8FF` bubble, 3.8 blocks across, with a small
+  shine; from inside, in first person, only its rings show. A thin ring low round it runs out until it opens by itself; a
+  thick ring round its middle fills while a friend helps (2 s), and the
+  revive chime plays as they get up. It grows in over 0.35 s; with reduced
+  motion it is there at once. It lies under every danger mark. The keeper's
+  own box says "Hang on! A friend can help you up!" with a friend who is up
+  within 40 blocks, or else "Hang on! You will be up again soon!"; the ring
+  round the kneeling keeper runs out with the bubble's time, and fills
+  while a friend helps. No second winds. Pictures: `-screenshot -menu
+  bubble` (a friend's, being helped up) and `-menu bubble-own`.
 - **The Home Keep's new stage** (#549): the same banner with the stage's name, and
   "The Home Keep" under it, once, when the player is on the land with no menu open. Picture:
   `-home-stage 2 -demo -menu keeprise`.
 - **Over a friend who is down:** the cream heart and their name, as in
   Sparring, inside the sky-blue revive ring, which fills as someone stands
-  by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.
+  by (about 3 s; 2 s on the open land, in the bubble's `#5CC8FF`), and "Help up!" (Small Strong, sky blue) under it.
   Sky blue is the keepers' healing colour; orange and red stay the
   enemies'.
 - **"Keep going?"** when a friend goes home during a run: scrim, a panel
@@ -3008,9 +3046,33 @@ never "wipe".
   `party-family` (two melee weapons refused), `party-invited` (a
   friend's party asking to join) and `party-lesson` (no weapon yet); `-dungeon glasshouse -dungeon-screen
   party|hangon|windwait|wind|revive|up|fell|home|back`, and `-dungeon
-  elementals_garden -dungeon-screen fell` for the garden's words.
+  elementals_garden -dungeon-screen fell` for the garden's words. `-menu party-hud` has the bars of three friends,
+  one hurt, one down and one away.
 - **Not built:** a list of the keepers on the server to invite one by
   one ("Invite friends" asks them all).
+
+### Pings
+
+Built from #609. Code: `cmd/emberkeep/pings.go`; the server's side is "Pings" in
+[architecture.md](architecture.md). Three things to say to the party without typing:
+
+| Sign | Shape | Colour | Where | Sound |
+|---|---|---|---|---|
+| 1 Follow me! | A flag | `#F5C451` | Over the keeper, and goes with them | `progress.ping_follow` |
+| 2 Look here! | An eye | `#FFF4DC` | The place in the middle of the view as the wheel opened | `progress.ping_look` |
+| 3 Need heal! | A cross | `#5CC8FF` | Over the keeper, and goes with them | `progress.ping_heal` |
+
+- **The wheel:** the comma key opens and closes it, Esc closes it. Three tiles of 120 by 64 stand left of, over and
+  right of the middle, so what is fought there stays in sight; nothing is darkened. 1, 2 or 3 or a click gives a sign
+  at once; the arrow keys and Enter do too. The keeper stands still while it is open, as with the Echo wheel. A keeper
+  who is down may use it. Alone the key says "Join a party to call your friends!".
+- **In the world:** a dark disc 38 wide with the shape, a point down and "Name: words" over it, for 6 seconds. It is
+  seen through walls. A keeper sees their own sign over themselves only in third person; the sound comes to them in
+  both. Out of view it is an arrow at the edge with the sign in it, and it is on the friend's bar as well.
+- **The wait** is 3 seconds, and the server keeps it. Before that the key says "Wait a moment!".
+- **Colour** is never the only signal: the shapes and the words differ too. Ember and orange stay the enemies'.
+- **Placeholders** until Design decides: the comma key, the 3 and 6 seconds and the 160 blocks a Look here! may be away.
+- **Pictures:** `-menu pings` and `-menu ping-wheel`, with `-third`.
 
 ### The Elemental's Garden
 
@@ -3507,8 +3569,8 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit (#311): 8 slots with key numbers, each empty or holding a built-in block (its side tile), one of the player's own blocks (its painted side) or a small thing (its picture, #459), or a blueprint (a small 3D picture of the build, or the block it has most of until the picture is drawn, and a gold house badge, 18 a side, in its lower right corner), with its name under it, cut to fit with …; the chosen slot marked gold. A slot whose own block or blueprint is not known yet reads "My Block" or "Blueprint" and is empty. A ninth cell at the right end is the Build Library's button: the X key chip, a gold book, "Library" under it, outlined gold while the Library is open; a click opens or closes it. The line reads `[R] brush 2` (1/8 to 8), `[Ctrl+Z] undo`, `[N] paint` for a block's slot; G turn, Arrows move, Ctrl+Z undo, J flip for a blueprint's; G turn, Ctrl+Z undo, J flip, Arrows nudge for a small thing's; `[N] painting: right mouse changes the block` while N is held. Keys that do not fit are left out from the end (`barKeys`); to chip, a BUILD MODE tag, and the B key with the mode it leads to. A new player's bar is the 8 building blocks, the first of the built-in blocks; the server keeps the bar (`proto.SetBar`, `proto.Bar`) | `cmd/emberkeep/buildbar.go` |
-| Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; four Quiet tabs, Blocks, My Blocks, Blueprints and Small Things (124 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). Blocks holds the 8 building blocks, then the torch, the lantern and the lit window (#400), each shown by its side tile. My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. Small Things (#459) has a row of headings (Lights, Doors, Garden, Signs, Home, Friends) and pictures 88 a side, 6 to a row, each with its name; a click puts the thing in hand and closes the Library, with "Point at a wall and right click". The line under a grid with more rows ends in "Turn the wheel for more". An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Small Things. `-workshop -demo -menu library`, `-menu librarymine` and `-menu librarysmall` take its pictures; `-menu small`, `smallfloor`, `smalldone` and `paint` take those of the tools | `cmd/emberkeep/library.go`, `smalldraw.go`, `smallthings.go`, `paint.go`, `finedemo.go` |
+| Build bar | Drawn with the kit (#311): 8 slots with key numbers, each empty or holding a built-in block (its side tile), one of the player's own blocks (its painted side) or a small thing (its picture, #459), or a blueprint (a small 3D picture of the build, or the block it has most of until the picture is drawn, and a gold house badge, 18 a side, in its lower right corner), with its name under it, cut to fit with …; the chosen slot marked gold. A slot whose own block or blueprint is not known yet reads "My Block" or "Blueprint" and is empty. A ninth cell at the right end is the Build Library's button: the X key chip, a gold book, "Library" under it, outlined gold while the Library is open; a click opens or closes it. The line reads `[R] brush 2` (1/8 to 8), `[Ctrl+Z] undo`, `[N] paint` for a block's slot; G turn, Arrows move, Ctrl+Z undo, J flip for a blueprint's; R turn, Ctrl+Z undo, J flip, Arrows nudge for a small thing's (G turns it too, #637); `[N] painting: right mouse changes the block` while N is held. Keys that do not fit are left out from the end (`barKeys`); to chip, a BUILD MODE tag, and the B key with the mode it leads to. A new player's bar is the 8 building blocks, the first of the built-in blocks; the server keeps the bar (`proto.SetBar`, `proto.Bar`) | `cmd/emberkeep/buildbar.go` |
+| Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel 880 wide (the window less its margins when that is narrower), 12 above the bar, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; two rows of six cells: the eleven tabs (#637), each a picture and a short name, the shown one marked, and "Reset bar" (Quiet, disabled while the bar is the default) in the last; the tab; a strip along the bottom; and a line of help. The tabs are Favorites, Furniture, Doors & Windows, Building Blocks, Meadow, Crags, Bog, Amberwood, Keep, My Blocks and Blueprints. The first nine are pictures 88 a side, 6 to a row (fewer in a narrow window), each with its name under it and a star in its corner, under small headings, and the wheel turns them a row at a time. An item may be in more than one tab. A small thing goes to a tab by its heading in `data/fittings/fittings.json`: Doors and Windows to Doors & Windows, Garden to Meadow, every other to Furniture, so a new one needs an entry there and nothing else. Blocks go where `libBlockLists` says. The Keep's tab ends in "Ready to place", the Keep's free pieces ([Keep](keep.md#pieces-a-player-may-place)). Gifts a player has not earned, and anything else that is not free, are not shown. A click on a picture puts it in hand and closes the Library, with "Point at a wall and right click" or the like for a small thing; a drag, or pointing at it and pressing 1 to 8, puts it on that slot. A click on its star adds it to Favorites or takes it off. Favorites holds the starred, then "Placed last" (the last 12 placed); with neither it says "Star things you like and they show up here.", and the Library then opens at Building Blocks. The strip shows the same, 44 a side, in every picture tab. Stars and the last placed are kept in `settings.json` on the player's computer (`library`), never sent; My Blocks and the player's own blueprints have no star, as their numbers mean another thing in another world. My Blocks and Blueprints are as before: a grid of 8 slots a row (the bar's slot size), a line "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold); My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. The line under a tab with more rows ends in "Turn the wheel for more". While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Blueprints. `-workshop -demo -menu librarytab0` to `librarytab10` take a picture of each tab, `librarytabempty` of Favorites with nothing in it, and `library`, `librarymine` and `librarysmall` of three of them as before; `-menu small`, `smallfloor`, `smalldone` and `paint` take those of the tools | `cmd/emberkeep/library.go`, `libtabs.go`, `smalldraw.go`, `smallthings.go`, `paint.go`, `finedemo.go` |
 | Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. Both count down in every frame, also while flying or in a menu, and why the small thing in hand does not go where it is aimed shows before either (`game.lineShown`). Opening the Build Library takes an older line away. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a small thing, a building block or the player's own (of a mixed block, the small cube aimed at), chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, the four skill slots of the keeper's loadout (#371) with their keys in the tiles and their names in tooltips, Dodge as a small pill, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
@@ -3522,7 +3584,7 @@ Not chosen: see "Open decisions".
 | HUD | In fighting mode the player's health at the bottom left; in both modes the Keeper Level, the XP line and the weapon there, the quest line and the bounties at the top right, and the bar of buttons at the bottom right. No small map: the Map (M) has the land. During a Sparring run, the wave dots and clean-dodge counter. See "HUD" | `cmd/emberkeep/hud.go`, `rpg.go`, `quest_tracker.go`, `sparring.go` |
 | Sparring | The ring, "F Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
-| Keep wards | A ward's banner with its name and enemy levels, "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go` |
+| Keep wards | A ward's banner with its name and enemy levels, the Hearth-Bubble (#609), "Hang on!" and a friend's mark there, "You woke by the hearth" (#443). See "Parties" | `cmd/emberkeep/wards.go`, `hearthbubble.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |

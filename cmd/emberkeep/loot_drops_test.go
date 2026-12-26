@@ -120,7 +120,7 @@ func TestAFountainIsHeardAsItsBestPiece(t *testing.T) {
 	full, all := 0, 0
 	for _, c := range h.cues {
 		h.known(c.Event)
-		if !strings.HasPrefix(c.Event, "loot.") {
+		if _, chime := loot.RarityByID(strings.TrimPrefix(c.Event, "loot.")); !chime {
 			continue
 		}
 		all++

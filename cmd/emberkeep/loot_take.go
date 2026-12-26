@@ -24,7 +24,7 @@ const lootAt = 3.5
 func (g *game) learnLoot(e proto.LootDropped) {
 	drops := make([]lootdrop.Drop, len(e.Drops))
 	for i, d := range e.Drops {
-		drops[i] = lootdrop.Drop{ID: d.ID, Item: d.Item, From: e.From, To: d.To, At: d.At, Seed: d.Seed}
+		drops[i] = lootdrop.Drop{ID: d.ID, Item: d.Item, From: e.From, To: d.To, At: g.sclock.local(d.At), Seed: d.Seed}
 	}
 	g.dropLoot(drops)
 }

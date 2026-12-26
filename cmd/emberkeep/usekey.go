@@ -35,8 +35,9 @@ func (g *game) pressUse() {
 		use() // a friend's hand (#469)
 		return
 	}
-	if g.useQuest() || g.takeLoot() || g.useStand() || g.useSecret() || g.pressKeep() || g.askStraw() {
+	if g.useQuest() || g.takeLoot() || g.useStand() || g.useWaystone() || g.useSecret() || g.pressKeep() || g.askStraw() {
 		// A quest's thing (#464), loot on the ground or an armour stand (#604), a
+		// waystone (#633), a
 		// secret, a chest of the Keep (#451) or a straw keeper (#484).
 		return
 	}

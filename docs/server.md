@@ -60,6 +60,25 @@ new zone. To play in the zones, start a server in a new, empty folder (`-dir`). 
 opens. Keepers, their levels and gear, and blueprints belong to a world, so they do not
 come along ([Which worlds have it](bog.md#which-worlds-have-it)).
 
+## Fast travel
+
+The server lights the waystones and moves keepers between them (#633, `internal/server/waystones.go`).
+Where they stand is `Land.Waystones` ([Where](world_hex_map.md#waystones)).
+
+- **Lighting.** At each tick, a keeper on the land who is not down lights each waystone within 6 blocks of
+  them, no more than 4 up or down. Everyone gets `Waystones`, and the save keeps its zone. A game gets the list when it joins.
+- **Travel.** `Warp` names a zone, or nothing for home. The keeper is put on free ground within 5 blocks of the
+  arrival place: no block, raised wall or pillar, no creature and no other keeper is in it, so two who arrive at once stand side by side.
+  They are safe for as long as after getting up. Everyone gets `Up`. The game has the whole land already.
+- **Refused**, with a `WarpNote`, and nothing changes:
+
+| Note | When |
+|---|---|
+| `WarpDanger` | The keeper is down, has a blow under way, is fighting quest foes, has a creature after them, or is within 4 blocks of a danger mark |
+| `WarpNoPlace` | They are not on the land (a dungeon, a workshop, the training grounds, a scene), the world has no such zone, or no free ground is there |
+| `WarpUnlit` | Nobody has lit it |
+| `WarpNobody` | It is to a friend (`Who`): not built yet |
+
 ## Update it
 
 A server and the games that join it must be the same version. The first
@@ -67,8 +86,9 @@ line the server prints gives its protocol: the messages it speaks. This
 version is protocol 36: the messages for blocking and parrying (`Block`, `Parried`), duels
 (`DuelAct`, `Duel`, `DuelScores`), Heroic fights and best times (`HeroicAct`, `Heroic`, `BestTimes`),
 waystones (`Warp`, `Waystones`, `WarpNote`), pings (`Ping`, `Pinged`), a new keeper's arrival
-(`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **No feature uses them yet**: this server ignores
-the requests and sends none of the events (#609, #633, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
+(`ArrivalAct`, `Arrival`) and doors (`UseFitting`). **Pings work** (#609), and so do the
+waystones' messages, to travel ([Fast travel](#fast-travel)). **No feature uses the others yet**: this server ignores
+those requests and sends none of those events (#609, #635, #637, #639). Protocol 35: Loot & Gear (#604), with gear of ten slots, tiers, perks and signature pieces
 (`Gear`, `Found`, `DungeonHaul`, `Craft`, `Forge`, `Outfit`), loot on the ground (`LootDropped`, `TakeLoot`,
 `LootNote`), `TakeOff`, and armour stands (`StandAct`, `Stand`). Protocol 34: `Welcome` says which layout of the hexagons this world has, and the stage of
 its Home Keep (`Layout`, `KeepStage`, #549), and the message `KeepStage` tells of a later one. Protocol 33: The Bubbling Bog (#567), with its blocks and creatures, and in `Welcome`
@@ -276,7 +296,8 @@ The world is one file, `world.emberkeep`, in the server's folder.
   what they found of the Codex and their made looks, and who in the world
   found each mix and Echo first ([Quests: the formats](quests.md#what-is-saved)).
   The file is form 25: it adds the lit waystones, the best time against each boss, how far each
-  keeper's arrival is, and which doors are open. No feature changes these yet. From form 24 on (#604) a keeper's gear is in ten slots, with tiers, perks,
+  keeper's arrival is, and which doors are open. No feature changes these yet. A build bar in it may
+  hold the blocks of the Keep and the zones and the Keep's free pieces (#637). From form 24 on (#604) a keeper's gear is in ten slots, with tiers, perks,
   the zones' materials and what is on their armour stands; loot that lay on the ground is in their
   pack. If the kit already holds 2000 pieces, further ground loot is broken down instead.
   From form 23 (#549) it says which layout of the hexagons the world has,

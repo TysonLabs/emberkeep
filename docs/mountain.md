@@ -94,6 +94,8 @@ bridge, through the keep's gate and the courtyard, and up the stairs to the summ
 
 **The summit gate** is a landmark. Its doors are shut and nothing opens them.
 
+**Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)). The Summit's waits for #579.
+
 ## Creatures and packs
 
 Each site has creatures that come back. The numbers are the entry `dragons_mountain_keep`
@@ -147,8 +149,8 @@ air or past its leash while it fights on its own site.
 
 ## What it is built of
 
-Fourteen block types, `world.Basalt` to `world.AshTuft`, at the end of the list. No menu
-offers them to a player.
+Fourteen block types, `world.Basalt` to `world.AshTuft`, at the end of the list. The Build
+Library's Keep tab offers them under "Dragon's mountain" (#637), but for the ash tufts.
 
 - The cliffs are columns of `Basalt`, each 3 or 4 blocks wide with a top of its own, and
   `EmberCrack` seams run through the rock that shows.

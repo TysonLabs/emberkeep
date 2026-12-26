@@ -119,15 +119,16 @@ func TestFWithNothingToUse(t *testing.T) {
 // a menu, a talk or a fight's screen (#507).
 func TestFAndZWaitWhileTheKeysAreTaken(t *testing.T) {
 	for name, set := range map[string]func(g *game){
-		"typing a name":  func(g *game) { g.at.menu, g.guide.used = true, true; g.shop.name.Focus() },
-		"the painter":    func(g *game) { g.at.menu, g.guide.used = true, true; g.guide.painting = &painter{} },
-		"the game menu":  func(g *game) { g.escape() },
-		"Inventory":      func(g *game) { g.openRPG(rpgInventory) },
-		"the Library":    func(g *game) { g.library.open = true },
-		"the Guide":      func(g *game) { g.toggleGuide() },
-		"the Echo wheel": func(g *game) { g.echoes.wheel = true },
-		"a Sparring end": func(g *game) { g.sparUI.modal = modalEnd },
-		"Dungeon Clear":  func(g *game) { g.dungeon = &delving{phase: proto.DungeonClear} },
+		"typing a name":      func(g *game) { g.at.menu, g.guide.used = true, true; g.shop.name.Focus() },
+		"the painter":        func(g *game) { g.at.menu, g.guide.used = true, true; g.guide.painting = &painter{} },
+		"the game menu":      func(g *game) { g.escape() },
+		"Inventory":          func(g *game) { g.openRPG(rpgInventory) },
+		"the Library":        func(g *game) { g.library.open = true },
+		"the Guide":          func(g *game) { g.toggleGuide() },
+		"the Echo wheel":     func(g *game) { g.echoes.wheel = true },
+		"the wheel of signs": func(g *game) { g.pings.wheel = true },
+		"a Sparring end":     func(g *game) { g.sparUI.modal = modalEnd },
+		"Dungeon Clear":      func(g *game) { g.dungeon = &delving{phase: proto.DungeonClear} },
 	} {
 		g, _, _ := joined(t)
 		byHearth(g)

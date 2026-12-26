@@ -1069,8 +1069,8 @@ A creature's clip may start an effect or a cue at one of its bones
   not pass the far end or the sides of a strip of 6 x 1.5 blocks. A shot
   flies the way the bone points as it starts, and a swinging arm turns
   fast: `bomb_lob` starts at 780 ms and `crystal_bolt` at 730 ms of their
-  clips, just before the hit. At the hit itself both bones point at the
-  ground.
+  clips, just before the hit, while their bones point ahead and level. At
+  the hit itself both bones already point down.
 
   The five of the amberwood are made for one attack each. `ember_spark`
   starts 120 ms before its hit, so that it arrives with the hit, and flies

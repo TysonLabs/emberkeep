@@ -32,6 +32,10 @@ func (d *director) hears(g *game, e proto.Event) {
 	switch e := e.(type) {
 	case proto.Entered:
 		d.enters()
+	case proto.Pinged:
+		if g.pingHeard(e) {
+			d.here(pingLooks[e.What].sound) // #609
+		}
 	case proto.Hurt:
 		d.hurt(g, e)
 	case proto.PlayerHurt:
@@ -45,7 +49,17 @@ func (d *director) hears(g *game, e proto.Event) {
 		if at, ok := d.of(g, e.Who); ok {
 			d.stamped(g, "hits.downed", at, e.At)
 		}
+	case proto.Waystones:
+		if e.New != "" {
+			d.here("keep.secret_found") // the whole world hears it (#633)
+		}
+	case proto.WarpNote:
+		d.here("menus.refuse")
 	case proto.Up:
+		if g.warps(e) {
+			d.cue("codex.found", e.Pos) // the chime of fast travel (#633)
+			break
+		}
 		d.cue("hits.revive", e.Pos)
 	case proto.Mended:
 		if at, ok := d.of(g, e.Who); ok && e.Heal > 0 {
@@ -89,6 +103,8 @@ func (d *director) hears(g *game, e proto.Event) {
 		d.gained(g, e)
 	case proto.Gear:
 		d.geared(g, e)
+	case proto.LootNote:
+		d.tookLoot(g, e)
 	case proto.Found:
 		d.found(e.Found)
 	case proto.Party:
@@ -257,7 +273,7 @@ func (d *director) geared(g *game, e proto.Gear) {
 		}
 	case proto.ActStand:
 		if e.Kit.OnStand(e.Piece) {
-			d.here("menus.equip")
+			d.here("loot.stand_place")
 		} else {
 			d.here("menus.unequip")
 		}
@@ -284,9 +300,12 @@ const foundApart = 0.28
 func (d *director) found(f gear.Found) {
 	var say []string
 	best := -1
-	for _, p := range f.Pieces {
-		best = max(best, int(p.Rarity))
+	if !d.loots.taken { // else it was heard as it was picked up (tookLoot)
+		for _, p := range f.Pieces {
+			best = max(best, int(p.Rarity))
+		}
 	}
+	d.loots.taken = false
 	switch {
 	case best >= int(loot.Epic):
 		say = append(say, "loot_ember_forged")

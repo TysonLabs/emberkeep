@@ -398,7 +398,7 @@ The shared parts, for any skill that uses them:
 | `echoes.<id>` | The funny moment of an Echo (`pop_ms`), at its keeper. One that is stopped before it is silent. A friend's is at 75% |
 | `echoes.leaf_1` to `leaf_3` | A leaf lights, each a step higher |
 | `echoes.learned` | An Echo is learned. It takes the place of `codex.found` |
-| `codex.found` | A mix is new to the Codex, 0.9 s after the mix, so that both are heard |
+| `codex.found` | A mix is new to the Codex, 0.9 s after the mix, so that both are heard; also a waypoint reached, and fast travel |
 | `codex.page` | Any other new entry of the Codex |
 
 In lesson 5 the lantern and the Old Keeper sound as in a fight. How full the lantern is when a keeper comes, the visit that is under way,
