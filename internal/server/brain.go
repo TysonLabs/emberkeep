@@ -468,7 +468,7 @@ func (s *Server) roam(t *thing) {
 	d := flat(p.pos, t.pos)
 	if s.now >= b.ready {
 		for _, a := range []*creature.Attack{b.pickSpecial(m, d, s.now), b.pickTrick(m, d, s.now), b.pick(m, d)} {
-			if a != nil && !(a.Lob > 0 && s.hushed(t)) && !(a == m.special && a.Leap && !s.canLeap(t, p.pos)) {
+			if a != nil && !((a.Lob > 0 || a.Throw > 0) && s.hushed(t)) && !(a == m.special && a.Leap && !s.canLeap(t, p.pos)) {
 				s.windUp(t, a, p)
 				return
 			}

@@ -384,7 +384,7 @@ func (s *Server) fires(t *thing, at float64) {
 			if t.run == nil || !slices.Contains(t.run.foes, t) {
 				return
 			}
-			hit := false
+			hit, flew := false, !spent
 			home := t.den() != nil && t.den().pocket.home != nil && t.den().pocket.home(p.pos)
 			switch {
 			case spent || home || !t.run.up(p) || !sameFloor(t, p):
@@ -402,7 +402,7 @@ func (s *Server) fires(t *thing, at float64) {
 			if hit && t.brain.mood != nil {
 				t.brain.mood.gloats = true
 			}
-			if hit || i == len(ps)-1 && !spent {
+			if flew && (spent || i == len(ps)-1) { // once: as it bursts, or passes the last
 				s.diaryAttack(t, hit)
 			}
 		}})
