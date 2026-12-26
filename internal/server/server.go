@@ -209,8 +209,11 @@ type player struct {
 
 	echo echoes // the Echoes (#486, echoes.go)
 
-	// party is their party (party.go, #326), or nil for none.
-	party *party
+	// party is their party (party.go, #326), or nil for none, and
+	// friendsTold what they were last told of its other keepers' health.
+	party       *party
+	friendsTold [dungeon.MaxParty]proto.Vitals
+	pingAgain   float64 // when they may give a sign again (pings.go, #609)
 
 	// inWard is the Keep's ward they stand in (wards.go, #443), nil for
 	// none; restAt is when their health is whole again out of every ward,
@@ -568,6 +571,7 @@ func (s *Server) Leave(who int) {
 	s.sweepLoot(p) // #604
 	s.diaryHere(p, journal.EventLeave)
 	p.here, p.out, s.dirty = false, nil, true
+	p.friendsTold = [dungeon.MaxParty]proto.Vitals{} // their next game knows nothing
 	p.fighting, p.blows = false, nil
 	p.landSteps = landHistory{}
 	s.dropOwn(p)
@@ -599,6 +603,7 @@ func (s *Server) Events(who int) []proto.Event {
 		return nil
 	}
 	s.tellParties()
+	s.tellFriends()
 	out := p.out
 	p.out = nil
 	return out
@@ -672,6 +677,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Emote:
 		s.emote(p, r)
+		return 0
+	case proto.Ping:
+		s.ping(p, r)
 		return 0
 	case proto.Motion:
 		s.motion(p, r)

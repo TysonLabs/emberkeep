@@ -128,7 +128,6 @@ func TestTheRequestsOfProtocolThirtySixDoNothingYet(t *testing.T) {
 		proto.HeroicAct{Boss: "crystal_troll", On: true},
 		proto.Warp{Waystone: "mossy_meadowlands"},
 		proto.Warp{Who: bob.who},
-		proto.Ping{What: proto.PingLook},
 		proto.ArrivalAct{Act: proto.ArrivalLight},
 		proto.UseFitting{Cell: at, Fitting: fineBarrel, Open: true},
 	} {
