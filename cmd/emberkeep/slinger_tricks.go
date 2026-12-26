@@ -30,6 +30,7 @@ type trickBit struct {
 	size, life   float64
 	ink          rl.Color
 	floats, glow bool
+	nut          bool // an acorn, with its cap
 	floor        float64
 }
 
@@ -261,6 +262,23 @@ func (g *game) trickSparks(at [3]float64, perSecond, dt float64) {
 	}
 }
 
+// spill throws acorns out of his satchel as he is hit, and all that is in it
+// with the last blow.
+func (g *game) spill(at [3]float64, last bool) {
+	n := 2 + rand.IntN(2)
+	if last {
+		n = 11
+	}
+	if g.settings.ReducedMotion {
+		n = (n + 1) / 2
+	}
+	for range n {
+		w, v := rand.Float64()*2*math.Pi, 1+2*rand.Float64()
+		g.trickBit(trickBit{at: [3]float64{at[0], at[1] + 0.7, at[2]}, v: [3]float64{v * math.Cos(w), 2.5 + 2.5*rand.Float64(), v * math.Sin(w)},
+			size: 0.13, life: 1.6 + 1.2*rand.Float64(), ink: rl.NewColor(196, 122, 44, 255), nut: true, floor: at[1]})
+	}
+}
+
 // trickBang bursts an acorn: shell and cap all over, a ring of dust as wide
 // as it hurts, smoke that rises, and a flash.
 func (g *game) trickBang(at [3]float64, wide float64) {
@@ -338,6 +356,11 @@ func drawTricks(things []trickThing, bits []trickBit, flashes []trickFlash) {
 			q.ink = rl.NewColor(150, 132, 116, 255)
 		}
 		rl.DrawCube(v3(q.at), e, e, e, q.ink)
+		if q.nut {
+			cap := v3(q.at)
+			cap.Y += e * 0.6
+			rl.DrawCube(cap, e*1.25, e*0.5, e*1.25, rl.NewColor(83, 50, 28, 255))
+		}
 	}
 	for _, f := range flashes {
 		if s := f.age / 0.16; s < 1 {

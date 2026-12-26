@@ -162,6 +162,14 @@ type beastSound struct {
 	mood   float64 // until when the mood it was last heard in lasts
 	fused  bool    // the fuse of its giant acorn was heard
 	home   float64 // when the acorn that a keeper sent back set out
+
+	// What its clips start (audio_clips.go): its attack's, of the attack
+	// clipOf, its flinch's, of the one that began at flinchAt, and its
+	// fall's. at is the middle of its body.
+	attack, flinch, fall *clipSound
+	clipOf               *attacking
+	flinchAt             float64
+	at                   [3]float64
 }
 
 // borrowedVoices are the creatures that have no sounds of their own yet and
@@ -190,6 +198,7 @@ var borrowedVoices = map[int]string{
 var moodWords = map[int]string{
 	proto.StatusGloats: "gloat", proto.StatusEmpty: "empty", proto.StatusPanics: "panic",
 	proto.StatusDigs: "dig", proto.StatusPuffed: "puffed", proto.StatusDazed: "dizzy",
+	proto.StatusSpots: "notice", proto.StatusBoasts: "boast",
 }
 
 // voiceOf gives the folder a creature's sounds are named after
@@ -221,6 +230,8 @@ func (d *director) beastSounds(g *game, now, dt float64) {
 			s.faded = b.fading && now-b.fadeAt > audio.Late
 		}
 		at := up(b.shown, max(b.top, 1)/2)
+		s.at = at
+		d.clipSounds(g, name, s, b, now)
 		if b.fading {
 			if !s.faded {
 				s.faded = true
@@ -267,8 +278,9 @@ func (d *director) beastSounds(g *game, now, dt float64) {
 			}
 		}
 	}
-	for id := range d.beasts {
+	for id, s := range d.beasts {
 		if g.things[id] == nil {
+			d.clipsGone(g, s, now)
 			delete(d.beasts, id)
 		}
 	}
@@ -300,16 +312,25 @@ func stride(kind int) float64 {
 	return 2.6
 }
 
-// attack hears one attack of a creature from its wind-up to where it lands,
-// at the moments the server gave it.
-func (d *director) attack(g *game, name string, s *beastSound, w *attacking, at [3]float64, id int, now float64) {
-	windup, strike := name+"_windup", name+"_attack"
+// attackSounds gives the events of an attack: its wind-up's and its hit's.
+func attackSounds(name string, w *attacking) (windup, strike string) {
 	if boss := bossAttack(w.attack.ID); boss != "" {
-		windup, strike = "bosses."+boss+"_windup", "bosses."+boss+"_attack"
+		return "bosses." + boss + "_windup", "bosses." + boss + "_attack"
 	}
 	switch w.attack.ID { // the Acorn Slinger's tricks
 	case proto.AcornBomb:
-		windup, strike = name+"_bomb", name+"_bang"
+		return name + "_bomb", name + "_bang"
+	case proto.AcornBazooka:
+		return name + "_load", name + "_fwoomp"
+	}
+	return name + "_windup", name + "_attack"
+}
+
+// attack hears one attack of a creature from its wind-up to where it lands,
+// at the moments the server gave it.
+func (d *director) attack(g *game, name string, s *beastSound, w *attacking, at [3]float64, id int, now float64) {
+	windup, strike := attackSounds(name, w)
+	if w.attack.ID == proto.AcornBomb { // it lies there, and bursts there
 		if lands := w.start + w.attack.Lands; !s.fused && s.wind == w && !w.ended && now >= lands {
 			s.fused = true
 			d.stamped(g, name+"_fuse", d.landsAt(g, id, at), lands)
@@ -317,8 +338,6 @@ func (d *director) attack(g *game, name string, s *beastSound, w *attacking, at 
 		if s.wind == w && now >= w.start+w.attack.WindUp {
 			at = d.landsAt(g, id, at)
 		}
-	case proto.AcornBazooka:
-		windup, strike = name+"_load", name+"_fwoomp"
 	}
 	if s.wind != w {
 		s.wind, s.struck, s.landed, s.fused = w, false, false, false

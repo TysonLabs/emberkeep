@@ -459,7 +459,7 @@ func (s *Server) roam(t *thing) {
 		s.stroll(t) // a pocket's creature goes home (#567)
 		return
 	}
-	if p == nil || !sameFloor(t, p) {
+	if p == nil || !sameFloor(t, p) || t.den() != nil && s.now < t.den().pocket.hush {
 		return
 	}
 	if s.onlyBarks(t, p) { // quest_turns.go

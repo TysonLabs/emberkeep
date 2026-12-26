@@ -54,7 +54,18 @@ var reelScenes = []scene{
 	{"Mood: his own acorn hit him", 3, 0, "dazed", .3, 0, 0.6},
 	{"New: the giant acorn bomb", 5.4, 0, bombScene, .7, 10.5, 1.3},
 	{"New: the acorn bazooka", 5.2, 0, bazookaScene, .7, 8.5, 1.35},
+	{"New: uh-oh, a keeper!", 2.1, 0, "spots", .3, 0, 0.4},
+	{"New: the one that got away is back", 3.2, 0, boastScene, .3, 0, 0.35},
+	{"New: a blow lands", 1.2, 0, "hurt", .35, 0, 0.6},
+	{"New: his greatest role", 3.6, 0, deathScene, .4, 4.6, 0.7},
 }
+
+// boastScene and deathScene are the clips he plays with his bandage on, and
+// once, and then lies there.
+const (
+	boastScene = "boast"
+	deathScene = "death"
+)
 
 // bombScene is the giant acorn's clip.
 const bombScene = "bomb"
@@ -169,6 +180,9 @@ func runReel(args []string) error {
 			if c.far > 0 { // once: what he threw is still about after it
 				since = t - c.gap
 			}
+			if c.clip == deathScene && since >= 0 {
+				since = math.Min(since, clip.Length()-1e-6)
+			}
 			a.PlayClip(clip, since)
 			shift = a.Shift()
 			if was < clip.Hit && since >= clip.Hit && (c.clip[0] == 'a' || c.clip == "special") {
@@ -187,6 +201,9 @@ func runReel(args []string) error {
 		stance, lift := a.Stance(s)
 		s = stance
 		f := &figure.Figure{Model: &m, X: float32(x + shift*math.Cos(yaw)), Z: float32(z + shift*math.Sin(yaw)), Yaw: float32(yaw), Stance: s, Lift: lift, Hidden: a.Hidden(), Squash: float32(a.Squash()), Sun: 1}
+		if c.clip == boastScene {
+			f.Look = "grudge"
+		}
 		look += math.Remainder(yaw-look, 2*math.Pi) * (1 - math.Exp(-3*dt))
 		if n == 0 {
 			look = yaw

@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/encounter"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -299,7 +300,7 @@ func TestTheSlingersMoodIsToldAndForgotten(t *testing.T) {
 func TestTheSlingersMoodsLastAsTheirClips(t *testing.T) {
 	t.Parallel()
 	k := creature.Named("acorn_slinger")
-	for name, long := range map[string]float64{"cheeky": gloatFor, "empty": emptyFor, "dig": digFor, "puffed": puffFor, "dazed": dazeFor} {
+	for name, long := range map[string]float64{"cheeky": gloatFor, "empty": emptyFor, "dig": digFor, "puffed": puffFor, "dazed": dazeFor, "spots": spotFor, "boast": boastFor} {
 		if c := k.Clips[name]; c == nil || math.Abs(c.Length()-long) > 0.01 {
 			t.Errorf("%s does not last %v s", name, long)
 		}
@@ -529,5 +530,82 @@ func TestTheRocketTakesItsTime(t *testing.T) {
 		if steps && (hurt != 0 || p.dodges != 1) || !steps && (hurt < 0.45 || hurt > 0.6) {
 			t.Errorf("stepped aside %v: hurt after %.2f s, %d dodges", steps, hurt, p.dodges)
 		}
+	}
+}
+
+// He freezes as he sees a keeper, and his pack comes only at his squeal.
+func TestTheSlingerSeesAKeeper(t *testing.T) {
+	t.Parallel()
+	s, ann, pk, foe, sprout := meadowPack(t)
+	s.at(ann.who).safeUntil = 1e9
+	for foe.brain.attack != nil || sprout.brain.attack != nil || foe.brain.mood.what != 0 {
+		s.Tick(0.05)
+	}
+	pk.roused, foe.brain.ready = false, s.now
+	s.pocketFight(pk)
+	k := foe.brain.mood
+	if !pk.roused || k.what != proto.StatusSpots || k.until != s.now+spotFor || pk.hush != s.now+squealAt {
+		t.Fatalf("roused %v, his mood %+v, hush %v at %v", pk.roused, k, pk.hush, s.now)
+	}
+	at := sprout.pos
+	stepTo(s, ann, [3]float64{sprout.pos[0] + 6, sprout.pos[1], sprout.pos[2]})
+	pass(s, squealAt-0.15)
+	if sprout.pos != at || sprout.brain.attack != nil {
+		t.Error("the Sproutling did not wait for his squeal")
+	}
+	pass(s, 1)
+	if sprout.pos == at && sprout.brain.attack == nil {
+		t.Error("the Sproutling did not come at his squeal")
+	}
+	// A blow wakes them at once.
+	pk.hush = s.now + squealAt
+	s.alarm(foe)
+	if pk.hush > s.now {
+		t.Error("they wait though one of them was hurt")
+	}
+}
+
+// One who got away comes back with a grudge: whoever comes is told, he
+// boasts, and caught he drops more, once.
+func TestTheOneThatGotAway(t *testing.T) {
+	t.Parallel()
+	s, ann, pk, foe, sprout := meadowPack(t)
+	p := s.at(ann.who)
+	p.health = 1e6
+	for foe.brain.attack != nil || foe.brain.mood.what != 0 {
+		s.Tick(0.05)
+	}
+	s.defeat(sprout, s.now)
+	pass(s, fleeFor+0.5)
+	if !pk.cleared || !pk.grudge {
+		t.Fatalf("cleared %v, grudge %v after he got away", pk.cleared, pk.grudge)
+	}
+	s.pocketEmpty(pk)
+	approach(t, s, ann, pk)
+	foe = nil
+	for _, sl := range pk.slots {
+		if sl.thing != nil && sl.thing.kind == proto.AcornSlinger {
+			foe = sl.thing
+		}
+	}
+	if foe == nil || !foe.grudge() {
+		t.Fatal("he did not come back with a grudge")
+	}
+	told := slices.ContainsFunc(s.thingStates(foe), func(e proto.Event) bool {
+		st, ok := e.(proto.Status)
+		return ok && st.What == proto.StatusGrudge && st.Amount == 1
+	})
+	if !told {
+		t.Error("one who comes late is not told of his grudge")
+	}
+	pk.roused, foe.brain.attack, foe.brain.mood = true, nil, nil
+	s.spotted(pk)
+	if k := foe.brain.mood; k == nil || k.what != proto.StatusBoasts {
+		t.Errorf("his mood is %+v", k)
+	}
+	kit := fmt.Sprint(p.kit)
+	s.defeat(foe, s.now)
+	if pk.grudge || foe.loot != gear.FromStrongEnemy || fmt.Sprint(p.kit) == kit && len(p.drops) == 0 {
+		t.Errorf("grudge %v, loot %v, %d drops", pk.grudge, foe.loot, len(p.drops))
 	}
 }

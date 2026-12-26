@@ -93,6 +93,8 @@ type pocket struct {
 	left    float64 // when the last keeper went out of its wake reach, 0 with one in it
 	again   float64 // when it may next look for ground
 	roused  bool    // its creatures go for the keepers within their leash
+	hush    float64 // until when they wait for the squeal of the one who saw the keeper
+	grudge  bool    // one of them got away the last time, and comes back with a grudge; it is not saved
 	fought  bool    // a keeper came to its creatures since they were last whole
 	touched bool    // fought in since this fill, even after healing or sleeping
 	lastIn  float64 // when a keeper was last at them
@@ -628,6 +630,9 @@ func (s *Server) pocketWake(pk *pocket) full {
 		s.things = append(s.things, t)
 		r.foes = append(r.foes, t)
 		s.tellOf(r, t.said())
+		if t.grudge() {
+			s.tellOf(r, proto.Status{Thing: t.id, What: proto.StatusGrudge, Amount: 1, At: s.now})
+		}
 	}
 	return notFull
 }
@@ -786,10 +791,12 @@ func (s *Server) wild(x, z int) bool {
 // there for a while they are whole again.
 func (s *Server) pocketFight(pk *pocket) {
 	r, tune := s.packs.ward.run, pk.zone.tune
-	at, there := false, 0
+	at, there, seen := false, 0, false
 	for _, p := range r.players {
 		if pk.fights(p.pos) {
-			pk.roused = pk.roused || s.noticed(pk, p)
+			if !pk.roused && s.noticed(pk, p) {
+				pk.roused, seen = true, true
+			}
 			at = at || pk.roused
 		}
 		// One who is safe at home makes the pack no harder for the others.
@@ -806,6 +813,9 @@ func (s *Server) pocketFight(pk *pocket) {
 				pk.dawn = false // a whole pack's fight starts after that sunrise
 			}
 			s.pocketWhole(pk, tune.Party(max(there, s.scene.Party)), false)
+		}
+		if seen {
+			s.spotted(pk)
 		}
 	case pk.roused && s.now >= pk.lastIn+tune.GiveUp:
 		pk.roused = false // they go home, and must notice a keeper anew
@@ -836,7 +846,7 @@ func (s *Server) noticed(pk *pocket, p *player) bool {
 // alarm rouses a site, as one of its creatures was hurt.
 func (s *Server) alarm(t *thing) {
 	if d := t.den(); d != nil {
-		d.pocket.roused, d.pocket.lastIn = true, s.now
+		d.pocket.roused, d.pocket.lastIn, d.pocket.hush = true, s.now, 0
 	}
 }
 
@@ -891,6 +901,14 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 		}
 	}
 	caught := beaten && t.brain.mood != nil && t.brain.mood.last
+	grudge := t.grudge()
+	switch {
+	case !beaten:
+		d.pocket.grudge = true
+	case grudge:
+		d.pocket.grudge = false
+		t.loot = gear.FromStrongEnemy // what he has gathered since
+	}
 	for _, p := range there.players {
 		if !beaten {
 			break
@@ -900,11 +918,14 @@ func (s *Server) pocketGone(r *run, t *thing, beaten bool) {
 			p.packXP = make(map[*pocket]float64)
 		}
 		p.packXP[d.pocket] += float64(s.tuning().Awards.Enemy) * d.kind.XPShare * zone.tune.XPFor(p.char.Level, zone.levels[1])
-		if d.kind.Loot != encounter.LootNone && (d.kind.LootChance == nil || s.rand().Float64() < *d.kind.LootChance) {
+		if d.kind.Loot != encounter.LootNone && (grudge || d.kind.LootChance == nil || s.rand().Float64() < *d.kind.LootChance) {
 			s.wardDrop(p, t)
 		}
 		if caught && d.kind.Loot != encounter.LootNone {
 			s.wardDrop(p, t) // the last one was caught as he ran for it
+		}
+		if grudge && d.kind.Loot != encounter.LootNone {
+			s.wardDrop(p, t)
 		}
 	}
 	if beaten {

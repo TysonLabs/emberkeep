@@ -16,6 +16,8 @@ var moodClips = map[int]string{
 	proto.StatusDigs:   "dig",
 	proto.StatusPuffed: "puffed",
 	proto.StatusDazed:  "dazed",
+	proto.StatusSpots:  "spots",
+	proto.StatusBoasts: "boast",
 }
 
 // mood is what a creature is up to, until a server time.
@@ -46,6 +48,19 @@ func (m *mood) clip(k *creature.Kind, now float64) (*creature.Clip, float64) {
 		return c, math.Mod(math.Max(now, 0), c.Length())
 	}
 	return c, math.Max(0, c.Length()-(m.until-now))
+}
+
+// grudgeLook is what one who got away before wears.
+const grudgeLook = "grudge"
+
+// look gives the look a creature wears, with so much of its health.
+func (b *beast) look(health, most int) string {
+	if b.grudge && b.kind != nil {
+		if _, ok := b.kind.Looks[grudgeLook]; ok {
+			return grudgeLook
+		}
+	}
+	return b.kind.LookOf(b.staggered, health, most)
 }
 
 // batted is an acorn that a keeper sent back, from a place at a server time.

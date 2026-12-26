@@ -43,6 +43,10 @@ const (
 	puffFor  = 2.4
 	dazeFor  = 2.6
 	fleeFor  = 7.0
+	spotFor  = 1.5
+	boastFor = 2.6
+	// squealAt is how long into both he squeals: his pack waits for it.
+	squealAt = 0.7
 	// A keeper bats an acorn back with a blow that lands so long before it
 	// arrives or so long after, or with a shield that is up.
 	batBefore, batAfter = 0.12, 0.18
@@ -409,6 +413,34 @@ func (s *Server) fires(t *thing, at float64) {
 	}
 }
 
+// spotted has those with antics in a site that has just seen a keeper stop and
+// stare, and then squeal; the others of the site only come then. One who
+// got away before has something to say first.
+func (s *Server) spotted(pk *pocket) {
+	for _, sl := range pk.slots {
+		t := sl.thing
+		if t == nil || manners[t.kind].antics == nil || t.brain.attack != nil {
+			continue
+		}
+		if k := t.brain.moodOf(manners[t.kind].antics); k.what != 0 || k.last {
+			continue
+		}
+		what, long := proto.StatusSpots, spotFor
+		if pk.grudge {
+			what, long = proto.StatusBoasts, boastFor
+		}
+		s.feels(t, what, s.now, long)
+		pk.hush = s.now + squealAt
+	}
+}
+
+// grudge says whether a creature is one that got away from its site before,
+// and has come back.
+func (t *thing) grudge() bool {
+	d := t.den()
+	return d != nil && d.pocket.grudge && manners[t.kind].antics != nil
+}
+
 // slipAway takes away those who got away from the keepers: no XP and no
 // drop, and the site is as cleared as if they were beaten.
 func (s *Server) slipAway(r *run) {
@@ -417,6 +449,7 @@ func (s *Server) slipAway(r *run) {
 		if t.brain == nil || t.brain.mood == nil || !t.brain.mood.last || s.now < t.brain.mood.until {
 			continue
 		}
+		s.diarySlipped(t)
 		s.removeThing(t)
 		s.tellThing(t, proto.Vanished{ID: t.id, At: s.now, Fade: true})
 		s.pocketGone(r, t, false)

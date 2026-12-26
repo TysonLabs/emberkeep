@@ -135,6 +135,9 @@ func (s *Server) thingStates(t *thing) (out []proto.Event) {
 	if s.now < t.pinUntil {
 		out = append(out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
 	}
+	if t.grudge() {
+		out = append(out, proto.Status{Thing: t.id, What: proto.StatusGrudge, Amount: 1, At: s.now})
+	}
 	if b := t.brain; b != nil && manners[t.kind].antics != nil {
 		if b.attack != nil && s.now < b.recoverAt() {
 			out = append(out, t.windUpEvent(b.area))
