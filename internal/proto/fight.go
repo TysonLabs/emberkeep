@@ -124,7 +124,7 @@ const (
 	// StatusGrudge is no mood: he got away before, and wears his bandage.
 	// Amount is 1, and Until is always 0.
 	StatusGrudge = 22
-	// The states of protocol 37 (#670). No server sends them yet.
+	// The states of protocol 37 (#670). Only StatusDrinks is in use yet.
 	//
 	// StatusAlert is of a creature that has just seen a keeper: it stands for
 	// the beat before it attacks. Amount is 1 for the one of its pack that
