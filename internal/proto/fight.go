@@ -59,7 +59,7 @@ type SpotEnded struct {
 // How a Shot turned.
 const (
 	ShotReturns = 0 // it flies back to who threw it
-	ShotHops    = 1 // to the next enemy, from Thing
+	ShotHops    = 1 // to the next enemy, from Thing; with no Thing it steers in the air (#606)
 	ShotBounces = 2 // off a wall or the ground
 	ShotBack    = 3 // a shield, a bell or a pinwheel turned it back
 	ShotSticks  = 4 // it stays in Thing, or in the ground
