@@ -40,6 +40,9 @@ type thing struct {
 	// hidden is the dummy, out of the way during a sparring run: nobody
 	// sees it or can hit it.
 	hidden bool
+	// of is whose body it is in a round of a duel, or nil (#635, duel.go). No
+	// game is told of it.
+	of *player
 	// brain is what a creature of a sparring run has in mind; nil for the
 	// dummy.
 	brain *brain
@@ -163,7 +166,7 @@ func (s *Server) meet(p *player) {
 	for _, t := range s.things {
 		// A ward's creatures are told to the keepers near it (#443), and a
 		// quest's to those in its fight (#462).
-		if t.in == p.in && !t.hidden && (t.run == nil || t.run.kw == nil && t.run.quest == nil) {
+		if t.in == p.in && !t.hidden && t.of == nil && (t.run == nil || t.run.kw == nil && t.run.quest == nil) {
 			p.out = append(p.out, t.said())
 			p.out = append(p.out, s.thingStates(t)...)
 		}
@@ -201,6 +204,9 @@ func (s *Server) stance(p *player, fighting bool) {
 func (s *Server) strike(p *player, r proto.Strike) {
 	if !p.char.Hand.Built() {
 		return // bare hands strike nothing (#466)
+	}
+	if s.duelBars(p) {
+		return // #635
 	}
 	// The combo step (#235, #243) picks the blow: slash up has the basic
 	// attack's harm, reach and shape, and the finisher the finisher
@@ -323,6 +329,7 @@ func (s *Server) Tick(dt float64) {
 	// planned landing time, so one due after a spawn cue must land in the
 	// fight even when this Tick is the first to notice both boundaries.
 	s.sparTick()
+	s.duelTick() // #635
 	s.dungeonTick()
 	s.wardTick()       // the Keep's wards (#443)
 	s.pocketTick()     // the encounter pockets of the open land (#567)

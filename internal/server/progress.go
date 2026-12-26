@@ -143,6 +143,9 @@ func (s *Server) sparXP(r *run, at [3]float64) {
 // Every harm, heal and ward a blow gives comes from its skill (a hit, a
 // shot and its burn, a spot), so this one place serves them all, once.
 func (s *Server) levelled(p *player, skill *combat.Skill, f progress.Type) *combat.Skill {
+	if p.equal {
+		return skill // a duel with equal gear (#635)
+	}
 	t := s.tuning()
 	return combat.Levelled(skill, t.Harm(p.char, f), t.Heal(p.char, f))
 }

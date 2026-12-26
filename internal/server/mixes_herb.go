@@ -94,7 +94,7 @@ func (s *Server) tickFlowers() {
 			return false
 		}
 		for _, t := range s.things {
-			if t.brain == nil || f.held[t] || s.now < t.pinUntil || !s.mayHurt(f.by, t, s.now) ||
+			if !t.fair() || f.held[t] || s.now < t.pinUntil || !s.mayHurt(f.by, t, s.now) ||
 				!slices.ContainsFunc(f.of, func(o *solid) bool { return o.in == t.in && o.area.Inside(t.pos, t.girth+spearNear) }) {
 				continue
 			}

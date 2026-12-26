@@ -26,12 +26,19 @@ func (t *thing) rooted() bool { return t.brain != nil && (t.brain.rooted || mann
 // shift puts a creature somewhere it may stand, with the attack it may be
 // in the middle of.
 func (s *Server) shift(t *thing, to [3]float64) {
+	if t.of != nil {
+		return // a keeper stands where their game says (#635)
+	}
 	s.carry(t, s.barred(t, s.keep(t, s.room(t, to))))
 }
 
 // pull drags a creature to so many blocks from a player, unless it is
 // nearer or a solid block is between them.
 func (s *Server) pull(p *player, t *thing, to float64) {
+	if t.of != nil {
+		s.hinder(t, hinderPush, s.now) // #635
+		return
+	}
 	d := flat(t.pos, p.pos)
 	to = max(to, t.girth+physics.HalfWidth)
 	if t.steady() || d <= to {
@@ -50,6 +57,10 @@ const tossFall = 24.0
 // toss throws a creature up. In the air it does nothing, and an attack it
 // was winding up is given up.
 func (s *Server) toss(t *thing, blocks, at float64) {
+	if t.of != nil {
+		s.hinder(t, hinderPush, at) // #635
+		return
+	}
 	if t.steady() {
 		return
 	}
@@ -112,7 +123,7 @@ func (s *Server) spotStates(g *spot, at float64) {
 			if sp.Haste != nil {
 				s.giveHaste(o, g.by, sp.Haste, at)
 			}
-			if sp.Hide > 0 {
+			if sp.Hide > 0 && s.mayHelp(g.by, o) {
 				if until := at + sp.Hide; until > o.parts.hiddenUntil {
 					o.parts.hiddenUntil = until
 					s.status(o, proto.StatusHidden, g.by.number, 0, until)
@@ -124,7 +135,11 @@ func (s *Server) spotStates(g *spot, at float64) {
 		return
 	}
 	for _, t := range s.things {
-		if t.in != g.in || t.brain == nil && sp.Sleep == nil || !s.mayHurt(g.by, t, at) || !s.inside(t.in, area, t.pos, t.girth) {
+		if t.in != g.in || !t.fair() && sp.Sleep == nil || !s.mayHurt(g.by, t, at) || !s.inside(t.in, area, t.pos, t.girth) {
+			continue
+		}
+		if t.of != nil {
+			s.hinder(t, max(sp.Push*hinderPush, sp.Wander, hinderSleep(sp)), at) // #635
 			continue
 		}
 		if sp.Push > 0 {
@@ -154,6 +169,9 @@ func (s *Server) spotStates(g *spot, at float64) {
 // giveHaste makes a player run faster from a moment. A faster haste they
 // still have stays, with the longer time. by is whose skill it is.
 func (s *Server) giveHaste(p, by *player, h *combat.Haste, at float64) {
+	if !s.mayHelp(by, p) {
+		return // #635
+	}
 	k := &p.parts
 	was, until := k.haste, k.hasteUntil
 	if at >= k.hasteUntil {

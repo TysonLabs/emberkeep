@@ -1,0 +1,7 @@
+{
+  "$schema_version": 1,
+  "note": "Friendly duels in the sparring ring (#635). The numbers are PLACEHOLDERS for Design and the playtest.",
+  "harm_share": 0.5,
+  "round_s": 90,
+  "slow": {"share": 0.55, "most_s": 1.2, "rest_s": 3}
+}

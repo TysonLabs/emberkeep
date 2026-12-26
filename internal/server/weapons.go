@@ -262,7 +262,7 @@ func (s *Server) around(p *player, b blow) {
 // ignite starts a burn on a creature a player's skill hit at a moment;
 // the dummy does not burn. A nil burn is none.
 func (s *Server) ignite(p *player, t *thing, b *combat.Burn, when float64) {
-	if b != nil && t.kind != proto.Dummy {
+	if b != nil && (t.kind != proto.Dummy || t.of != nil) {
 		s.burns = append(s.burns, &burn{t: t, by: p, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
 	}
 }
@@ -274,6 +274,9 @@ func (s *Server) ignite(p *player, t *thing, b *combat.Burn, when float64) {
 func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	if t.in != p.in || t.hidden {
 		return false
+	}
+	if t.of != nil {
+		return s.rivals(p, t.of, at) // #635
 	}
 	if t.kind == proto.Dummy {
 		return true
@@ -293,6 +296,10 @@ func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 // hurtBy is hurt, with what the harm came of: a proto.CauseBlow and the
 // others.
 func (s *Server) hurtBy(p *player, t *thing, harm int, at float64, cause int) bool {
+	if t.of != nil {
+		s.duelStruck(p, t, harm, at) // a rival in a duel, who is never defeated (#635)
+		return false
+	}
 	foe := t.kind != proto.Dummy
 	weak, raw := glowing(t, at), harm
 	harm = s.against(p, t, harm)
@@ -732,7 +739,7 @@ func (s *Server) spotHarm(g *spot, harm int, at float64) {
 func (s *Server) mend(p, by *player, heal int) {
 	most := p.vitals().Most
 	heal = min(heal, most-p.health)
-	if heal <= 0 {
+	if heal <= 0 || !s.mayHelp(by, p) {
 		return
 	}
 	p.health += heal

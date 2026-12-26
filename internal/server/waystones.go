@@ -98,7 +98,7 @@ func (s *Server) warpGoal(p *player, r proto.Warp) (to [3]float64, note int) {
 // inDanger says whether a keeper is in a fight: down, with a blow of their own
 // under way, facing quest foes, with a creature after them, or by a danger mark.
 func (s *Server) inDanger(p *player) bool {
-	if p.down || len(p.blows) > 0 {
+	if p.down || len(p.blows) > 0 || s.dueling(p) {
 		return true
 	}
 	// Quest foes can all be after another member of the party.
