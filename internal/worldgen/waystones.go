@@ -102,20 +102,20 @@ func (l Land) zoneWaystone(sites []zoneplan.Site, walks []zoneplan.Walk) (best W
 			ax, az := w.At(s + waystoneOn)
 			// Its column is on the side of the path.
 			ux, uz := (w.BX-w.AX)/w.Length, (w.BZ-w.AZ)/w.Length
-			at := Waystone{Pos: l.onColumn(x+uz*waystoneAside, z-ux*waystoneAside), Arrive: l.onColumn(ax, az)}
-			if !l.levelAt(at.Pos) || !l.levelAt(at.Arrive) || math.Abs(at.Pos[1]-at.Arrive[1]) > 1 {
-				continue
-			}
 			calm := math.Inf(1)
 			for _, one := range sites {
-				calm = min(calm, math.Hypot(at.Arrive[0]-one.X, at.Arrive[2]-one.Z)-one.Radius)
+				calm = min(calm, math.Hypot(ax-one.X, az-one.Z)-one.Radius)
 			}
 			score := calm - 1e6
 			if calm >= waystoneCalm {
 				score = -math.Hypot(x-float64(hx), z-float64(hz))
 			}
 			// Rounded, so every processor finds the same one.
-			if score = math.Round(score*64) / 64; score > most {
+			if score = math.Round(score*64) / 64; score <= most {
+				continue
+			}
+			at := Waystone{Pos: l.onColumn(x+uz*waystoneAside, z-ux*waystoneAside), Arrive: l.onColumn(ax, az)}
+			if l.levelAt(at.Pos, 0) && l.levelAt(at.Arrive, 1) && math.Abs(at.Pos[1]-at.Arrive[1]) <= 1 {
 				most, best, ok = score, at, true
 			}
 		}
@@ -129,11 +129,12 @@ func (l Land) onColumn(x, z float64) [3]float64 {
 	return [3]float64{cx + 0.5, float64(l.Ground(int(cx), int(cz))), cz + 0.5}
 }
 
-// levelAt says whether no column round a place is more than a step off it.
-func (l Land) levelAt(at [3]float64) bool {
+// levelAt says whether no column round a place is more than a step under it,
+// or more than up over it.
+func (l Land) levelAt(at [3]float64, up float64) bool {
 	for dx := -1.0; dx <= 1; dx++ {
 		for dz := -1.0; dz <= 1; dz++ {
-			if math.Abs(l.onColumn(at[0]+dx, at[2]+dz)[1]-at[1]) > 1 {
+			if d := l.onColumn(at[0]+dx, at[2]+dz)[1] - at[1]; d < -1 || d > up {
 				return false
 			}
 		}

@@ -1524,7 +1524,7 @@ gold kept for critical blows.
 
 **Built** (#542, and the full screen of #546). Code in `cmd/emberkeep`:
 `worldmap.go` (the marks, the layout and the drawing), `map_view.go` (what it looks
-at: no window needed), `map_quests.go` (the quests' marks), `waypoint.go` (the player's own pin) and `map_zones.go` (the
+at: no window needed), `map_quests.go` (the quests' marks), `waypoint.go` (the player's own pin), `waystones.go` (the waystones and fast travel) and `map_zones.go` (the
 hexagons, the zones and the words on the land). The picture of the land is worked
 out in `cmd/internal/smallmap` (`whole.go`).
 
@@ -1575,12 +1575,26 @@ out in `cmd/internal/smallmap` (`whole.go`).
     a friend it stays where they were.
   - It is a place of the land: in a dungeon or a workshop the quest leads, and back on the land the waypoint does.
   - It is this player's alone, for as long as the game is open. It is not saved, and no one else sees it.
+- **Waystones** (`waystones.go`, #633). A stone pillar with an ember stands by the Central Hearth and in each zone the
+  world has ([where](world_hex_map.md#waystones)). The one at home is always lit. A keeper who comes within 6 blocks of
+  another lights it for the whole world, and it stays lit: its ember turns gold (`#F5C451`), a chime
+  (`keep.secret_found`) and a line tell everyone. Nobody has to press a key.
+  - The Map shows only the lit ones. A click on one, then **Fast Travel** on its card, takes the keeper there at once,
+    for nothing. The Map closes. **F** within 4 blocks of a lit one (the prompt says **Waystone**) opens the Map on
+    the whole land.
+  - A swirl of warm gold shows where a keeper leaves and arrives, with a soft chime (`codex.found`). With Reduced
+    motion it fades and does not turn.
+  - The server decides ([Fast travel](server.md#fast-travel)). In a fight, by a danger mark or down it says
+    "Finish the fight first!". From a dungeon, a workshop, the training grounds or a quest's scene there is no Map, and
+    a request is refused.
+  - The pillar is a placeholder until Design's `waystone.vox`. One can walk through it.
 
 | Mark | What it is | Filter |
 |---|---|---|
 | Gold arrow | The keeper, and the way they face | |
 | Sky-blue pin | Their waypoint | |
 | Copper diamond | Their hearth; with a light in it, the Keep's or the Home Keep's | |
+| Pillar with a gold star | A lit waystone | |
 | Gold arch | A dungeon's door | |
 | Gold star | The next step of the quest they follow; a small one, who needs them | Quests |
 | Gold ! in a ring | A quest to take now, over who gives it | Quests |
@@ -1609,8 +1623,8 @@ out in `cmd/internal/smallmap` (`whole.go`).
   fade at once. The way to another world closes it. A drag ends when the window
   loses the pointer, and one let go over a button does not press it.
 - **Pictures:** `-screenshot … -menu map`, `map-world`, `map-local`, `map-tip`,
-  `map-card`, `map-waypoint` (its pin and card), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
-  with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. `-menu map-zones -map-zones <folder>` draws the zones of
+  `map-card`, `map-waypoint` (its pin and card), `map-waystone` (lit waystones, and the card of one), `map-spot` (the card of open land), `map-friends`, and `map-no-quests`, `-family`, `-secrets` or `-danger`
+  with that filter off. `-menu waypoint` is no menu: the trail to a waypoint ahead. Nor is `-menu waystone`: the swirl of fast travel by the Hearth Waystone (`-x 899.5 -z 916.5 -face 891,907`). `-menu map-zones -map-zones <folder>` draws the zones of
   `world/zones.json` in that folder in place of the game's:
   `cmd/emberkeep/testdata/mapzones` has some made up ones. It works only with
   `-screenshot`.

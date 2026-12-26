@@ -496,6 +496,7 @@ func (g *game) sparUp(e proto.Up) {
 	if !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw, e.SafeUntil) {
 		return
 	}
+	g.warped(e) // by a waystone (#633)
 	if e.Who != me {
 		if f := g.fightRun().fallenOf(e.Who); f != nil && !f.rising {
 			f.up, f.rising = g.now(), true // the body gets up, then the entry goes

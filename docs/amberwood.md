@@ -86,6 +86,8 @@ it shares with the other zones is in `internal/zoneplan`.
 `amberwood_test.go` in `internal/amberwood` does so for the target hexagons
 `[1, -3]`, `[2, -3]` and `[1, -4]`, with no world.
 
+**Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
+
 ## Who lives there
 
 `data/world/encounters.json` says who comes out at each site, and `amberwoodSites`

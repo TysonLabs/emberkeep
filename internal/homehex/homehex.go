@@ -60,8 +60,8 @@ var Pip = Spot{X: 8, Z: 14}
 // where one who travels to it comes, at every stage. An Old land has them as
 // far from the hearth of its Keep.
 var (
-	Waystone       = Spot{X: -7, Z: 12}
-	WaystoneArrive = Spot{X: -4, Z: 13}
+	Waystone       = Spot{X: -5, Z: 12}
+	WaystoneArrive = Spot{X: -2, Z: 10}
 )
 
 // Arches are the dungeons' arches, at every stage: those of the Hearthyard,

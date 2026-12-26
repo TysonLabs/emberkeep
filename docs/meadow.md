@@ -92,6 +92,8 @@ several seeds and places, beside the bog too. `meadow_test.go` in `internal/mead
 does so for the three hexagons Tyson chose, with `[0, 0]` as open land: a trail comes
 in from both sides of home.
 
+**Its waystone** stands at the edge of a path, away from every site ([Waystones](world_hex_map.md#waystones)).
+
 ## What it is built of
 
 Nine block types, `world.Clover` to `world.GlassGold`, at the end of the list. No menu

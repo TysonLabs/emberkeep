@@ -45,7 +45,17 @@ func (d *director) hears(g *game, e proto.Event) {
 		if at, ok := d.of(g, e.Who); ok {
 			d.stamped(g, "hits.downed", at, e.At)
 		}
+	case proto.Waystones:
+		if e.New != "" {
+			d.here("keep.secret_found") // the whole world hears it (#633)
+		}
+	case proto.WarpNote:
+		d.here("menus.refuse")
 	case proto.Up:
+		if g.warps(e) {
+			d.cue("codex.found", e.Pos) // the chime of fast travel (#633)
+			break
+		}
 		d.cue("hits.revive", e.Pos)
 	case proto.Mended:
 		if at, ok := d.of(g, e.Who); ok && e.Heal > 0 {
